@@ -1,0 +1,22 @@
+@startuml
+skinparam componentStyle rectangle
+left to right direction
+title System – components
+component "payment" as p1 #D5E8D4
+interface "PaymentApi" as i1
+p1 -- i1
+component "registry\n(planned)" <<partner>> <<planned>> as p2 #F5F5F5;line.dashed;line:9E9E9E;text:757575
+component "shop" as p3 #D5E8D4
+p2 .[#9E9E9E,dashed].> p3
+p3 --> i1 : PaymentRestClient
+interface "BankRestClient?" <<unresolved>> as u1
+p1 --> u1
+legend top left
+|= Legend |
+|<#D5E8D4> analysed application |
+|<#F5F5F5> planned system, not connected yet |
+| -> derived from the code |
+| - - -> declared in the workspace file |
+| X? — client without matching interface |
+endlegend
+@enduml

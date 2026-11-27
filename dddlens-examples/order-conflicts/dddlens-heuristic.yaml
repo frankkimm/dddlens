@@ -1,0 +1,14 @@
+# Same as dddlens.yaml, with the heuristic inheritRoleToSubtypes switched on.
+
+heuristics:
+  inheritRoleToSubtypes: true
+
+version: 1
+basePackage: com.example.order
+scope:
+  packages: [domain.., application..]
+
+classes:
+  - { class: domain.OrderLine, role: VALUE_OBJECT }
+  - { class: application.PlaceOrderUseCase, role: [APPLICATION_SERVICE, PRIMARY_PORT] }
+  - { class: domain.Missing, role: ENTITY }

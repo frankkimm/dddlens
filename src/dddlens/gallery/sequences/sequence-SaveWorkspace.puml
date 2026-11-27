@@ -1,0 +1,167 @@
+@startuml
+title dddlens – Sequence SaveWorkspace
+hide footbox
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam participant {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<EntityManager>> #C0C0C0
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<Repository>> #C0C0C0
+}
+participant "⟦app:app⟧ SaveWorkspaceHandler" as P1 <<ApplicationService>>
+participant "⟦app:app⟧ WizardService" as P2 <<ApplicationService>>
+participant "⟦a.out:aoy⟧ YamlWorkspaceAdapter" as P3 <<Adapter>>
+participant "⟦a.out:aoy⟧ YamlLocations" as P4 <<Adapter>>
+participant "⟦a.out:aoy⟧ OutputSettingsReader" as P5 <<Adapter>>
+participant "⟦a.out:aoy⟧ DocumentationSettingsReader" as P6 <<Adapter>>
+participant "⟦d:dom⟧ WizardPolicy" as P7 <<DomainService>>
+participant "⟦a.out:aog⟧ GitRemoteRepositoryAdapter" as P8 <<Adapter>>
+participant "⟦a.out:aog⟧ GitCommands" as P9 <<Adapter>>
+participant "⟦a.out:aor⟧ ProjectFolderAdapter" as P10 <<Adapter>>
+participant "⟦a.out:aom⟧ MavenProjectStructureAdapter" as P11 <<Adapter>>
+participant "⟦a.out:aom⟧ MimaContexts" as P12 <<Adapter>>
+participant "⟦a.out:aom⟧ ProjectModelResolver" as P13 <<Adapter>>
+participant "⟦a.out:aoy⟧ YamlWorkspaceEditAdapter" as P14 <<Adapter>>
+participant "⟦a.out:aoy⟧ YamlConfigurationEditAdapter" as P15 <<Adapter>>
+participant "⟦a.out:aoy⟧ YamlConfigurationWriterAdapter" as P16 <<Adapter>>
+participant "⟦a.out:aoy⟧ YamlTextEditor" as P17 <<Adapter>>
+participant "⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter" as P18 <<Adapter>>
+participant "⟦a.out:aog⟧ GitRecordingAdapter" as P19 <<Adapter>>
+participant "⟦app:app⟧ WorkspaceSnapshotService" as P20 <<ApplicationService>>
+participant "⟦a.out:aor⟧ TextFileAdapter" as P21 <<Adapter>>
+participant "⟦a.out:aoj⟧ RunRecordAdapter" as P22 <<Adapter>>
+participant "⟦a.out:aoj⟧ ModelExportReaderAdapter" as P23 <<Adapter>>
+participant "⟦a.out:aoj⟧ JsonTree" as P24 <<Adapter>>
+participant "⟦a.out:aoj⟧ SystemExportReaderAdapter" as P25 <<Adapter>>
+[-> P1 : execute(Save)
+activate P1
+P1 -> P2 : save(Save)
+activate P2
+note right of P2 : internal: path
+P2 -> P3 : load(Path) [WorkspacePort]
+activate P3
+P3 -> P4 : entries()
+P3 -> P5 : formats()
+P3 -> P5 : images()
+P3 -> P5 : page()
+P3 -> P6 : read()
+deactivate P3
+note right of P2 : internal: names,\nlower,\ndraft
+P2 -> P7 : duplicates(List)
+P2 -> P8 : head(String) [RemoteRepositoryPort]
+activate P8
+P8 -> P9 : run()
+deactivate P8
+P2 -> P10 : inspect(Path) [ProjectFolderPort]
+P2 -> P11 : read(Path, RepositorySettings) [ProjectStructurePort]
+activate P11
+P11 -> P12 : overrides()
+P11 -> P13 : newCopy()
+P11 -> P13 : remote()
+P11 -> P12 : rootMessage()
+deactivate P11
+P2 -> P10 : hasClasses(Path) [ProjectFolderPort]
+P2 -> P7 : check(ProjectDraft, ProjectFacts, Set)
+activate P7
+note right of P7 : internal: kinds
+deactivate P7
+P2 -> P8 : resolve(String, String) [RemoteRepositoryPort]
+activate P8
+P8 -> P9 : run()
+deactivate P8
+note right of P2 : internal: relative
+P2 -> P14 : read(Path) [WorkspaceEditPort]
+activate P14
+P14 -> P15 : read()
+deactivate P14
+P2 -> P14 : withApplications(EditableText, List, List) [WorkspaceEditPort]
+activate P14
+P14 -> P16 : scalar()
+P14 -> P17 : appendItems()
+P14 -> P17 : removeItems()
+P14 -> P3 : load()
+deactivate P14
+P2 -> P14 : write(Path, String, String) [WorkspaceEditPort]
+activate P14
+P14 -> P15 : write()
+deactivate P14
+P2 -> P14 : newWorkspace(Path, List) [WorkspaceEditPort]
+activate P14
+P14 -> P16 : scalar()
+P14 -> P3 : load()
+deactivate P14
+P2 -> P14 : create(Path, String) [WorkspaceEditPort]
+activate P14
+P14 -> P15 : read()
+deactivate P14
+P2 -> P18 : locate(Path) [WorkspaceRepositoryPort]
+activate P18
+P18 -> P9 : run()
+deactivate P18
+P2 -> P19 : init(Path) [RecordingPort]
+activate P19
+P19 -> P9 : run()
+deactivate P19
+P2 -> P20 : open(Path)
+activate P20
+P20 -> P3 : load(Path) [WorkspacePort]
+P20 -> P21 : modified(Path) [TextFilePort]
+P20 -> P22 : read(Path) [RunRecordPort]
+P20 -> P21 : modified(Path) [TextFilePort]
+P20 -> P21 : read(Path) [TextFilePort]
+P20 -> P23 : read(String, String) [ModelExportReaderPort]
+activate P23
+P23 -> P24 : parse()
+P23 -> P24 : text()
+P23 -> P24 : texts()
+P23 -> P24 : list()
+deactivate P23
+P20 -> P21 : modified(Path) [TextFilePort]
+P20 -> P21 : read(Path) [TextFilePort]
+P20 -> P23 : read(String, String) [ModelExportReaderPort]
+P20 -> P21 : modified(Path) [TextFilePort]
+P20 -> P18 : locate(Path) [WorkspaceRepositoryPort]
+P20 -> P18 : stateFile(Path) [WorkspaceRepositoryPort]
+activate P18
+P18 -> P9 : run()
+deactivate P18
+P20 -> P21 : read(Path) [TextFilePort]
+P20 -> P18 : resolve(Path, String) [WorkspaceRepositoryPort]
+activate P18
+P18 -> P9 : run()
+deactivate P18
+P20 -> P18 : fileAt(Path, String, String) [WorkspaceRepositoryPort]
+activate P18
+P18 -> P9 : run()
+deactivate P18
+P20 -> P21 : read(Path) [TextFilePort]
+P20 -> P25 : read(String, String) [SystemExportReaderPort]
+activate P25
+P25 -> P24 : parse()
+P25 -> P24 : text()
+P25 -> P24 : list()
+P25 -> P24 : texts()
+deactivate P25
+deactivate P20
+deactivate P2
+deactivate P1
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#EEE8D5> ApplicationService | d — Domain | aog — dddlens-adapter-out-git |
+|<#E0E0E0> DomainService | app — Application | aoj — dddlens-adapter-out-json |
+|<#F8CECC> Adapter | a.out — Outbound adapter | aom — dddlens-adapter-out-maven |
+|  |  | aor — dddlens-adapter-out-render |
+|  |  | aoy — dddlens-adapter-out-yaml |
+|  |  | app — dddlens-application |
+|  |  | dom — dddlens-domain |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

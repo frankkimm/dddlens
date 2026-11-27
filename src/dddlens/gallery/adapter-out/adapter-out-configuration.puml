@@ -1,0 +1,69 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title dddlens – Outbound adapter configuration
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<SecondaryPort>> #FFE6CC
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+class "⟦a.out:aoy⟧ YamlConfigurationAdapter" as C_YamlConfigurationAdapter <<Adapter>>
+class "⟦out:app⟧ ConfigurationPort" as C_ConfigurationPort <<SecondaryPort>> {
+  --
+  {method} +DddlensConfiguration load(Path)
+}
+class "⟦a.out:aoy⟧ YamlRoleSourceAdapter" as C_YamlRoleSourceAdapter <<Adapter>>
+class "⟦out:app⟧ RoleSourcePort" as C_RoleSourcePort <<SecondaryPort>> {
+  --
+  {method} +RoleSourceKind kind()
+  {method} +RoleSourceResult contribute(SourceContext)
+}
+class "⟦a.out:aol⟧ LiquibaseForeignKeysAdapter" as C_LiquibaseForeignKeysAdapter <<Adapter>>
+class "⟦out:app⟧ SchemaPort" as C_SchemaPort <<SecondaryPort>> {
+  --
+  {method} +List<ForeignKey> foreignKeys(AnalysisInput, directory: String)
+}
+C_ConfigurationPort <|.. C_YamlConfigurationAdapter
+C_RoleSourcePort <|.. C_YamlRoleSourceAdapter
+C_SchemaPort <|.. C_LiquibaseForeignKeysAdapter
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#FFE6CC> SecondaryPort | out — Outbound port | aol — dddlens-adapter-out-liquibase |
+|<#F8CECC> Adapter | a.out — Outbound adapter | aoy — dddlens-adapter-out-yaml |
+|  |  | app — dddlens-application |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

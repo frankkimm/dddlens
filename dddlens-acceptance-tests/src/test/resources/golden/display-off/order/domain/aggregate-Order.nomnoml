@@ -1,0 +1,107 @@
+#.AF:visual=frame align=left
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.PP:fill=#D5E8D4 bold
+#.SP:fill=#FFE6CC bold
+#.PT:fill=#FFF2CC bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.E:fill=#88AAFF bold
+#.RM:fill=#FFCCE5 bold
+#.APM:fill=#E1D5E7 bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.LG:fill=#FFFFFF italic
+#font:Helvetica
+#direction:down
+#acycler: greedy
+#ranker: network-simplex
+#background: transparent
+[<LG> Legend |
+[<AR> AggregateRoot]
+[<E> Entity]
+[<VO> ValueObject]
+[<DC> DomainCommand]
+[<AS> ApplicationService]
+[<DS> DomainService]
+[<R> Repository]
+[<RM> ReadModel]
+]
+// !!! com.example.order.application.PlaceOrderCommand !!!
+[<DC> PlaceOrderCommand <<DomainCommand>> |
+customer: String
+products: List<String>
+shippingAddress: Address
+]
+// !!! com.example.order.domain.OrderRepository !!!
+[<R> OrderRepository <<Repository>> |
++ List<Order> findByCustomer(String)
++ void save(Order)
+]
+// !!! com.example.order.application.OrderService !!!
+[<AS> OrderService <<ApplicationService>> |
++ List<OrderSummary> findOrders(FindOrdersQuery)
++ OrderId placeOrder(PlaceOrderCommand)
+]
+// !!! com.example.order.domain.PricingPolicy !!!
+[<DS> PricingPolicy <<DomainService>> |
++ Money priceOf(Order)
+]
+// !!! com.example.order.application.OrderSummary !!!
+[<RM> OrderSummary <<ReadModel>> |
+orderId: OrderId
+total: Money
+]
+[<AF> Order <<Aggregate>>|
+// !!! com.example.order.domain.Order !!!
+[<AR> Order <<AggregateRoot>> |
+orderId: OrderId
+lines: List<OrderLine>
+shippingAddress: Address
+version: long
+|
++ void addLine(OrderLine)
++ long concurrencyVersion()
++ OrderId id()
++ OrderPlaced place()
++ Money total()
+]
+// !!! com.example.order.domain.Address !!!
+[<VO> Address <<ValueObject>> |
+street: String
+city: String
+]
+// !!! com.example.order.domain.Money !!!
+[<VO> Money <<ValueObject>> |
+amount: BigDecimal
+currency: String
+|
++ Money plus(Money)
+]
+// !!! com.example.order.domain.OrderLine !!!
+[<E> OrderLine <<Entity>> |
+lineId: OrderLineId
+product: String
+price: Money
+quantity: int
+|
++ long concurrencyVersion()
++ OrderLineId id()
++ Money subtotal()
+]
+[<AR>Order <<AggregateRoot>>]  +-[<label> lines 0..*] - [<E>OrderLine <<Entity>>]
+[<AR>Order <<AggregateRoot>>]  +-[<label> shippingAddress] - [<VO>Address <<ValueObject>>]
+[<E>OrderLine <<Entity>>]  +-[<label> price] - [<VO>Money <<ValueObject>>]
+]
+[<AS>OrderService <<ApplicationService>>]  -> [<R>OrderRepository <<Repository>>]
+[<AS>OrderService <<ApplicationService>>]  -> [<DS>PricingPolicy <<DomainService>>]
+[<DC>PlaceOrderCommand <<DomainCommand>>]  --[<label> <<is processed by>> OrderService.placeOrder] --> [<AS>OrderService <<ApplicationService>>]
+[<AS>OrderService <<ApplicationService>>]  --[<label> <<provides>> OrderService.findOrders] --> [<RM>OrderSummary <<ReadModel>>]
+[<AS>OrderService <<ApplicationService>>]  --[<label> <<calls>> Order.id, Order.place] --> [<AF> Order <<Aggregate>>]
+[<DS>PricingPolicy <<DomainService>>]  --[<label> <<calls>> Order.total] --> [<AF> Order <<Aggregate>>]
+[<R>OrderRepository <<Repository>>]  --> [<AF> Order <<Aggregate>>]
+[<RM>OrderSummary <<ReadModel>>]  --[<label> <<id-ref>> OrderSummary.orderId] --> [<AF> Order <<Aggregate>>]

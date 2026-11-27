@@ -1,0 +1,98 @@
+// versions: dddlens ${dddlens.version}
+#.AF:visual=frame align=left
+#.CT:fill=#D5E8D4 bold
+#.API:fill=#EEE8D5 bold
+#.AM:fill=#DAE8FC bold
+#.AD:fill=#F8CECC bold
+#.JR:fill=#C0C0C0 bold
+#.JE:fill=#FFE6CC bold
+#.JK:fill=#FFF2CC bold
+#.TB:fill=#FFF2CC bold
+#.AR:fill=#88FF88 bold
+#.E:fill=#88AAFF bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.RM:fill=#FFCCE5 bold
+#.ND:fill=#EAEAEA
+#.PP:fill=#D5E8D4 bold
+#.RC:fill=#EEE8D5 bold
+#.SP:fill=#FFE6CC bold
+#.LG:fill=#FFFFFF italic
+#.LGS:fill=#FFFFFF
+#font: Helvetica
+#direction: right
+#background: transparent
+[<LG> Legend |
+[<LGS> Roles |
+[<AR> AggregateRoot]
+[<AS> ApplicationService]
+[<R> Repository]
+[<PP> PrimaryPort]
+[<SP> SecondaryPort]
+[<CT> Controller]
+[<AD> Adapter]
+[<JR> JpaRepository]
+[<TB> Table]
+[<RC> ExternalSystem]
+]
+[<LGS> Layers |
+d — Domain
+app — Application
+in — Inbound port
+out — Outbound port
+a.in — Inbound adapter
+a.out — Outbound adapter
+]
+[<LGS> Modules |
+oa — order-adapters
+]
+]
+[<AF> Callers <<Layer>>|
+[<CT> ⟦a.in:oa⟧ OrdersController <<Controller>> ]
+]
+[<AF> Use case <<Layer>>|
+[<PP> ⟦in:oa⟧ PlaceOrderUseCase <<PrimaryPort>> ]
+]
+[<AF> Application <<Layer>>|
+[<AS> ⟦app:oa⟧ PlaceOrderHandler <<ApplicationService>> ]
+]
+[<AF> Domain <<Layer>>|
+[<AR> ⟦d:oa⟧ Order <<AggregateRoot>> ]
+]
+[<AF> Outbound ports <<Layer>>|
+[<R> ⟦out:oa⟧ OrderRepository <<Repository>> ]
+[<SP> ⟦out:oa⟧ PaymentPort <<SecondaryPort>> ]
+]
+[<AF> Outbound adapters <<Layer>>|
+[<AD> ⟦a.out:oa⟧ OrderPersistenceAdapter <<Adapter>> ]
+[<AD> ⟦a.out:oa⟧ PaymentClientAdapter <<Adapter>> ]
+]
+[<AF> Persistence <<Layer>>|
+[<JR> ⟦a.out:oa⟧ OrderJpaRepository <<JpaRepository>> ]
+]
+[<AF> Endpoints <<Layer>>|
+[<TB> order_line (W) <<Table>> ]
+[<TB> order_tags (W) <<Table>> ]
+[<TB> orders (W) <<Table>> ]
+[<RC> ⟦a.out:oa⟧ PaymentRestClient <<ExternalSystem>> ]
+]
+[<CT>⟦a.in:oa⟧ OrdersController <<Controller>>]  -> [<PP>⟦in:oa⟧ PlaceOrderUseCase <<PrimaryPort>>]
+[<AD>⟦a.out:oa⟧ PaymentClientAdapter <<Adapter>>]  -> [<RC>⟦a.out:oa⟧ PaymentRestClient <<ExternalSystem>>]
+[<JR>⟦a.out:oa⟧ OrderJpaRepository <<JpaRepository>>]  -> [<TB>order_line (W) <<Table>>]
+[<JR>⟦a.out:oa⟧ OrderJpaRepository <<JpaRepository>>]  -> [<TB>order_tags (W) <<Table>>]
+[<JR>⟦a.out:oa⟧ OrderJpaRepository <<JpaRepository>>]  -> [<TB>orders (W) <<Table>>]
+[<AD>⟦a.out:oa⟧ OrderPersistenceAdapter <<Adapter>>]  -> [<JR>⟦a.out:oa⟧ OrderJpaRepository <<JpaRepository>>]
+[<PP>⟦in:oa⟧ PlaceOrderUseCase <<PrimaryPort>>]  -> [<AS>⟦app:oa⟧ PlaceOrderHandler <<ApplicationService>>]
+[<R>⟦out:oa⟧ OrderRepository <<Repository>>]  -> [<AD>⟦a.out:oa⟧ OrderPersistenceAdapter <<Adapter>>]
+[<SP>⟦out:oa⟧ PaymentPort <<SecondaryPort>>]  -> [<AD>⟦a.out:oa⟧ PaymentClientAdapter <<Adapter>>]
+[<AS>⟦app:oa⟧ PlaceOrderHandler <<ApplicationService>>]  -> [<R>⟦out:oa⟧ OrderRepository <<Repository>>]
+[<AS>⟦app:oa⟧ PlaceOrderHandler <<ApplicationService>>]  -> [<SP>⟦out:oa⟧ PaymentPort <<SecondaryPort>>]
+[<AS>⟦app:oa⟧ PlaceOrderHandler <<ApplicationService>>]  -> [<AR>⟦d:oa⟧ Order <<AggregateRoot>>]

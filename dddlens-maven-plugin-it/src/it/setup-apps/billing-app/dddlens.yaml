@@ -1,0 +1,8 @@
+version: 1
+basePackage: com.example.ws.billing
+scope:
+  packages: [com.example.ws.billing]
+classes:
+  - { class: Invoice, role: AGGREGATE_ROOT }
+  - { class: InvoiceId, role: IDENTITY }
+  - { class: InvoiceRepository, role: REPOSITORY, aggregate: Invoice }

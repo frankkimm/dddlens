@@ -1,0 +1,192 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title dddlens – Area WorkspaceDiff
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<SecondaryPort>> #FFE6CC
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "WorkspaceDiff" as F_WorkspaceDiff <<Model>> {
+  class "⟦app:app⟧ WorkspaceDiff" as C_WorkspaceDiff__WorkspaceDiff <<ApplicationModel>> {
+    {field} name: String
+    {field} from: String
+    {field} to: String
+    {field} applications: List<ApplicationDiff>
+    {field} system: SystemDiff
+    {field} systemSkippedReason: String
+    {field} report: Document
+    {field} export: Document
+    {field} writtenFiles: List<Path>
+    {field} metConditions: Map<DiffCondition, Integer>
+  }
+  class "⟦app:app⟧ ApplicationDiff" as C_WorkspaceDiff__ApplicationDiff <<ApplicationModel>> {
+    {field} name: String
+    {field} state: ApplicationDiff.State
+    {field} reason: String
+    {field} diff: ModelDiff
+  }
+  class "State" as C_WorkspaceDiff__State <<Enum>> {
+    {field} COMPARED
+    {field} ADDED
+    {field} REMOVED
+    {field} NOT_COMPARABLE
+  }
+  C_WorkspaceDiff__WorkspaceDiff *-- C_WorkspaceDiff__ApplicationDiff : applications 0..*
+  C_WorkspaceDiff__ApplicationDiff *-- C_WorkspaceDiff__State : state
+}
+class "⟦in:app⟧ CompareCodeStatesCommand" as C_CompareCodeStatesCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} application: String
+  {field} from: String
+  {field} to: String
+  {field} options: RunOptions
+  {field} conditions: Set<DiffCondition>
+  {field} output: DiffOutput
+  {field} progress: WorkspaceProgress
+}
+class "⟦in:app⟧ CompareModelsCommand" as C_CompareModelsCommand <<DomainCommand>> {
+  {field} from: ModelSource
+  {field} to: ModelSource
+  {field} conditions: Set<DiffCondition>
+  {field} output: DiffOutput
+}
+class "⟦in:app⟧ CompareWorkspaceCommand" as C_CompareWorkspaceCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} fromRef: String
+  {field} toRef: String
+  {field} applications: Set<String>
+  {field} conditions: Set<DiffCondition>
+  {field} output: DiffOutput
+}
+class "⟦in:app⟧ CompareCodeStatesUseCase" as C_CompareCodeStatesUseCase <<ApplicationService>> {
+  {field} + CodeStatesDiff execute(CompareCodeStatesCommand)
+}
+class "⟦in:app⟧ CompareModelsUseCase" as C_CompareModelsUseCase <<ApplicationService>> {
+  {field} + ModelDiffResult execute(CompareModelsCommand)
+}
+class "⟦in:app⟧ CompareWorkspaceUseCase" as C_CompareWorkspaceUseCase <<ApplicationService>> {
+  {field} + WorkspaceDiff execute(CompareWorkspaceCommand)
+}
+class "⟦in:app⟧ LoadCodeChangesUseCase" as C_LoadCodeChangesUseCase <<ApplicationService>> {
+  {field} + View.CodeChanges execute(String, String, String)
+}
+class "⟦in:app⟧ LoadCodeDiffUseCase" as C_LoadCodeDiffUseCase <<ApplicationService>> {
+  {field} + View.CodeDiff execute(String, String, String, String)
+}
+class "⟦in:app⟧ LoadComparisonUseCase" as C_LoadComparisonUseCase <<ApplicationService>> {
+  {field} + View.Comparison execute(String, String)
+}
+class "⟦in:app⟧ LoadHistoryUseCase" as C_LoadHistoryUseCase <<ApplicationService>> {
+  {field} + View.History execute(String, int, int)
+}
+class "⟦in:app⟧ LoadViewUseCase" as C_LoadViewUseCase <<ApplicationService>> {
+  {field} + View execute(ViewQuery)
+}
+class "⟦out:app⟧ DiffExportPort" as C_DiffExportPort <<SecondaryPort>> {
+  {field} + Document export(ModelDiff, Map)
+  {field} + Document export(WorkspaceDiff, Map)
+}
+class "⟦out:app⟧ DiffReportPort" as C_DiffReportPort <<SecondaryPort>> {
+  {field} + Document render(ModelDiff, DiffOutput, Map)
+  {field} + Document render(WorkspaceDiff, DiffOutput, Map)
+}
+class "⟦app:app⟧ CodeChangesService" as C_CodeChangesService <<ApplicationService>> {
+  {field} + View.CodeChanges changes(String, String, String)
+  {field} + View.CodeDiff diff(String, String, String, String)
+}
+class "⟦app:app⟧ ComparisonService" as C_ComparisonService <<ApplicationService>> {
+  {field} + View.Comparison compare(String, String)
+}
+class "⟦app:app⟧ DiffService" as C_DiffService <<ApplicationService>> {
+  {field} + ModelDiff compare(ExportedModel, ExportedModel)
+  {field} + SystemDiff compare(ExportedSystem, ExportedSystem)
+  {field} + ModelDiffResult finish(ModelDiff, Set, DiffOutput)
+  {field} + WorkspaceDiff finish(WorkspaceDiff, Set, DiffOutput)
+  {field} + DddlensException invalid(String)
+  {field} + Map<DiffCondition, Integer> metConditions(Set, Collection, SystemDiff, int)
+  {field} + ExportedModel read(ModelSource)
+  {field} + Optional<String> readExport(Path)
+  {field} + Optional<String> readFile(Path)
+  {field} + ExportedModel readModel(String, String)
+  {field} + ExportedSystem readSystem(String, String)
+}
+class "⟦app:app⟧ HistoryService" as C_HistoryService <<ApplicationService>> {
+  {field} + View.History history(String, int, int)
+}
+class "⟦app:app⟧ StateSnapshotService" as C_StateSnapshotService <<ApplicationService>> {
+  {field} + WorkspaceSnapshot current()
+  {field} + List<String> exportPaths(Path, Application)
+  {field} + Optional<StateSnapshotService.Committed> model(Path, String, Application)
+  {field} + Optional<StateSnapshotService.Committed> read(Path, String, Application)
+  {field} + Optional<Path> repository()
+  {field} + String resolve(Path, String)
+  {field} + StateSnapshotService.State state(String)
+  {field} + String systemPath(Path)
+}
+C_DiffExportPort ..> C_WorkspaceDiff__WorkspaceDiff : «uses»
+C_DiffReportPort ..> C_WorkspaceDiff__WorkspaceDiff : «uses»
+C_CodeChangesService --> C_StateSnapshotService
+C_ComparisonService --> C_StateSnapshotService
+C_ComparisonService --> C_DiffService
+C_DiffService --> C_DiffReportPort
+C_DiffService --> C_DiffExportPort
+C_DiffService ..> C_WorkspaceDiff__WorkspaceDiff : «uses»
+C_DiffService ..> C_WorkspaceDiff__WorkspaceDiff : «provides» DiffService.finish
+C_HistoryService --> C_StateSnapshotService
+C_StateSnapshotService --> C_DiffService
+C_CompareCodeStatesUseCase --> C_DiffService
+C_CompareCodeStatesCommand ..> C_CompareCodeStatesUseCase : «is processed by» CompareCodeStatesHandler.execute
+C_CompareModelsUseCase --> C_DiffService
+C_CompareModelsCommand ..> C_CompareModelsUseCase : «is processed by» CompareModelsHandler.execute
+C_CompareWorkspaceUseCase --> C_DiffService
+C_CompareWorkspaceCommand ..> C_CompareWorkspaceUseCase : «is processed by» CompareWorkspaceHandler.execute
+C_CompareWorkspaceUseCase ..> C_WorkspaceDiff__WorkspaceDiff : «provides» CompareWorkspaceHandler.execute
+C_LoadCodeChangesUseCase --> C_CodeChangesService
+C_LoadCodeDiffUseCase --> C_CodeChangesService
+C_LoadComparisonUseCase --> C_ComparisonService
+C_LoadHistoryUseCase --> C_HistoryService
+C_LoadViewUseCase --> C_StateSnapshotService
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#FFFFCC> Enum | app — Application | app — dddlens-application |
+|<#FFB266> DomainCommand | in — Inbound port |  |
+|<#EEE8D5> ApplicationService | out — Outbound port |  |
+|<#FFFFFF> ApplicationModel |  |  |
+|<#FFE6CC> SecondaryPort |  |  |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

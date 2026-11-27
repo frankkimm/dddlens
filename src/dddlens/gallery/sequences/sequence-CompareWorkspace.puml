@@ -1,0 +1,131 @@
+@startuml
+title dddlens – Sequence CompareWorkspace
+hide footbox
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam participant {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<EntityManager>> #C0C0C0
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<Repository>> #C0C0C0
+}
+participant "⟦app:app⟧ CompareWorkspaceHandler" as P1 <<ApplicationService>>
+participant "⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter" as P2 <<Adapter>>
+participant "⟦a.out:aog⟧ GitCommands" as P3 <<Adapter>>
+participant "⟦app:app⟧ DiffService" as P4 <<ApplicationService>>
+participant "⟦a.out:aor⟧ TextFileAdapter" as P5 <<Adapter>>
+participant "⟦a.out:aoy⟧ YamlWorkspaceAdapter" as P6 <<Adapter>>
+participant "⟦a.out:aoy⟧ YamlLocations" as P7 <<Adapter>>
+participant "⟦a.out:aoy⟧ OutputSettingsReader" as P8 <<Adapter>>
+participant "⟦a.out:aoy⟧ DocumentationSettingsReader" as P9 <<Adapter>>
+participant "⟦a.out:aoj⟧ ModelExportReaderAdapter" as P10 <<Adapter>>
+participant "⟦a.out:aoj⟧ JsonTree" as P11 <<Adapter>>
+participant "⟦d:dom⟧ ModelDiffService" as P12 <<DomainService>>
+participant "⟦a.out:aoj⟧ SystemExportReaderAdapter" as P13 <<Adapter>>
+participant "⟦d:dom⟧ SystemDiffService" as P14 <<DomainService>>
+participant "⟦a.out:aor⟧ DiffReportAdapter" as P15 <<Adapter>>
+participant "⟦a.out:aor⟧ MarkdownSection" as P16 <<Adapter>>
+participant "⟦a.out:aoj⟧ DiffExportAdapter" as P17 <<Adapter>>
+[-> P1 : execute(CompareWorkspaceCommand)
+activate P1
+P1 -> P2 : locate(Path) [WorkspaceRepositoryPort]
+activate P2
+P2 -> P3 : run()
+deactivate P2
+P1 -> P4 : invalid(String)
+P1 -> P2 : resolve(Path, String) [WorkspaceRepositoryPort]
+activate P2
+P2 -> P3 : run()
+deactivate P2
+P1 -> P4 : readFile(Path)
+activate P4
+P4 -> P5 : read(Path) [TextFilePort]
+deactivate P4
+P1 -> P2 : fileAt(Path, String, String) [WorkspaceRepositoryPort]
+activate P2
+P2 -> P3 : run()
+deactivate P2
+note right of P1 : internal: relative
+P1 -> P6 : parse(Path, String) [WorkspaceTextPort]
+activate P6
+P6 -> P7 : entries()
+P6 -> P8 : formats()
+P6 -> P8 : images()
+P6 -> P8 : page()
+P6 -> P9 : read()
+deactivate P6
+P1 -> P4 : readFile(Path)
+activate P4
+P4 -> P5 : read(Path) [TextFilePort]
+deactivate P4
+P1 -> P2 : fileAt(Path, String, String) [WorkspaceRepositoryPort]
+note right of P1 : internal: relative,\nlabel
+P1 -> P4 : readModel(String, String)
+activate P4
+P4 -> P10 : read(String, String) [ModelExportReaderPort]
+activate P10
+P10 -> P11 : parse()
+P10 -> P11 : text()
+P10 -> P11 : texts()
+P10 -> P11 : list()
+deactivate P10
+deactivate P4
+P1 -> P4 : compare(ExportedModel, ExportedModel)
+activate P4
+P4 -> P12 : compare(ExportedModel, ExportedModel)
+activate P12
+note right of P12 : internal: byName,\nmoves,\ntypes,\nrelations,\nedges,\nfindings
+deactivate P12
+deactivate P4
+note right of P1 : internal: names,\nlabel
+P1 -> P4 : readSystem(String, String)
+activate P4
+P4 -> P13 : read(String, String) [SystemExportReaderPort]
+activate P13
+P13 -> P11 : parse()
+P13 -> P11 : text()
+P13 -> P11 : list()
+P13 -> P11 : texts()
+deactivate P13
+deactivate P4
+P1 -> P4 : compare(ExportedSystem, ExportedSystem)
+activate P4
+P4 -> P14 : compare(ExportedSystem, ExportedSystem)
+activate P14
+note right of P14 : internal: participants,\ninterfaceRelations,\ncontextRelations,\nconceptLinks
+deactivate P14
+deactivate P4
+P1 -> P4 : finish(WorkspaceDiff, Set, DiffOutput)
+activate P4
+note right of P4 : internal: metConditions
+P4 -> P15 : render(WorkspaceDiff, DiffOutput, Map) [DiffReportPort]
+activate P15
+P15 -> P16 : row()
+P15 -> P16 : note()
+P15 -> P16 : hasContent()
+P15 -> P16 : render()
+P15 -> P16 : shownRows()
+P15 -> P16 : shorten()
+deactivate P15
+P4 -> P17 : export(WorkspaceDiff, Map) [DiffExportPort]
+P4 -> P5 : write(Path, List) [TextFilePort]
+deactivate P4
+deactivate P1
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#EEE8D5> ApplicationService | d — Domain | aog — dddlens-adapter-out-git |
+|<#E0E0E0> DomainService | app — Application | aoj — dddlens-adapter-out-json |
+|<#F8CECC> Adapter | a.out — Outbound adapter | aor — dddlens-adapter-out-render |
+|  |  | aoy — dddlens-adapter-out-yaml |
+|  |  | app — dddlens-application |
+|  |  | dom — dddlens-domain |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>de.kimmlingen.dddlens</groupId>
+        <artifactId>dddlens-parent</artifactId>
+        <version>0.1.0</version>
+    </parent>
+
+    <artifactId>dddlens-examples</artifactId>
+    <packaging>pom</packaging>
+    <name>dddlens-examples</name>
+    <description>Neutral example applications used by the acceptance tests. Not published.</description>
+
+    <modules>
+        <module>order-markers</module>
+        <module>order-yaml</module>
+        <module>order-mixed</module>
+        <module>order-conflicts</module>
+        <module>order-application-only</module>
+        <module>order-adapters</module>
+        <module>payment</module>
+        <module>shop-contexts</module>
+        <module>library-layered</module>
+        <module>order-spring</module>
+        <module>billing-spring</module>
+        <module>library-contexts</module>
+        <module>order-modules</module>
+        <module>order-modules-violations</module>
+        <module>shop-modules</module>
+    </modules>
+
+    <properties>
+        <!-- Installed: the acceptance tests name the POMs of the examples, so that a parallel build (-T) orders them
+             first, and the example system resolves them from the local repository -->
+        <maven.deploy.skip>true</maven.deploy.skip>
+    </properties>
+</project>

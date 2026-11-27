@@ -1,0 +1,68 @@
+#.CT:fill=#D5E8D4 bold
+#.API:fill=#EEE8D5 bold
+#.AM:fill=#DAE8FC bold
+#.AD:fill=#F8CECC bold
+#.JR:fill=#C0C0C0 bold
+#.JE:fill=#FFE6CC bold
+#.JK:fill=#FFF2CC bold
+#.TB:fill=#FFF2CC bold
+#.AR:fill=#88FF88 bold
+#.E:fill=#88AAFF bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.RM:fill=#FFCCE5 bold
+#.ND:fill=#EAEAEA
+#font: Helvetica
+#direction: down
+#background: transparent
+
+[<AD> OrderPersistenceAdapter <<Adapter>> ]
+[<R> OrderRepository <<Repository>> ]
+[<OS> OrderQueryPort <<OutboundService>> ]
+[<JR> OrderJpaRepository <<JpaRepository>> ]
+[<TB> order_tags <<CollectionTable>> |
+order_id (foreign key)
+tag: String
+]
+[<JE> OrderEntity <<JpaEntity>> |
+id: UUID (id, PK)
+customer: String (customer_name)
+tags: List<String> (order_tags)
+]
+[<JE> OrderLineEntity <<JpaEntity>> |
+id: UUID (id, PK)
+orderId: UUID (order_id)
+product: String (product)
+quantity: int (quantity)
+]
+[<AR> Order <<AggregateRoot>> |
+id: OrderId
+customer: String
+lines: List<OrderLine>
+placed: boolean
+]
+[<RM> OrderSummary <<ReadModel>> |
+id: UUID
+customer: String
+totalQuantity: int
+]
+
+[<R>OrderRepository <<Repository>>]  <:-- [<AD>OrderPersistenceAdapter <<Adapter>>]
+[<OS>OrderQueryPort <<OutboundService>>]  <:-- [<AD>OrderPersistenceAdapter <<Adapter>>]
+[<AD>OrderPersistenceAdapter <<Adapter>>]  -> [<JR>OrderJpaRepository <<JpaRepository>>]
+[<JE>OrderEntity <<JpaEntity>>]  +-[<label> tags] - [<TB>order_tags <<CollectionTable>>]
+[<JR>OrderJpaRepository <<JpaRepository>>]  --[<label> uses] --> [<JE>OrderEntity <<JpaEntity>>]
+[<JR>OrderJpaRepository <<JpaRepository>>]  --[<label> uses] --> [<JE>OrderLineEntity <<JpaEntity>>]
+[<JE>OrderLineEntity <<JpaEntity>>]  -[<label> FK order_id] -> [<JE>OrderEntity <<JpaEntity>>]
+[<AR>Order <<AggregateRoot>>]  --[<label> mapped by OrderEntityMapper] --> [<JE>OrderEntity <<JpaEntity>>]
+[<JE>OrderEntity <<JpaEntity>>]  --[<label> mapped by OrderEntityMapper] --> [<RM>OrderSummary <<ReadModel>>]
+[<OS>OrderQueryPort <<OutboundService>>]  --[<label> <<reads from>>] --> [<AR>Order <<AggregateRoot>>]
+[<RM>OrderSummary <<ReadModel>>]  --[<label> <<projected from>>] --> [<AR>Order <<AggregateRoot>>]

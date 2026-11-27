@@ -1,0 +1,46 @@
+package de.kimmlingen.dddlens.domain.documentation;
+
+import de.kimmlingen.dddlens.domain.diagram.DiagramSpec;
+import de.kimmlingen.dddlens.domain.model.ArchitectureModel;
+import de.kimmlingen.dddlens.domain.usecase.UseCaseView;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+
+/**
+ * What the architecture page of an application is built from: the model of the run and what the run produced.
+ *
+ * @param model          the model with adapters, partitioning and findings
+ * @param header         where the page comes from
+ * @param basePackage    base package of the application; type names are shown relative to it
+ * @param diagrams       the diagrams of the run
+ * @param useCaseViews   the views of the use cases; {@code null} when they are switched off
+ * @param unused         interfaces of the application without a known consumer; {@code null} outside of a workspace
+ *                       with a system overview, where it cannot be known
+ * @param sections       the sections to write
+ */
+public record ApplicationPageInput(ArchitectureModel model, PageHeader header, String basePackage,
+        List<DiagramSpec> diagrams, List<UseCaseView> useCaseViews, List<UnusedInterface> unused,
+        Set<SectionId> sections) {
+
+    /**
+     * Validates the components and copies the lists.
+     *
+     * @param model        model; required
+     * @param header       origin; required
+     * @param basePackage  base package or {@code null}
+     * @param diagrams     diagrams or {@code null}
+     * @param useCaseViews views or {@code null}
+     * @param unused       unused interfaces or {@code null}
+     * @param sections     sections or {@code null} for all
+     */
+    public ApplicationPageInput {
+        Objects.requireNonNull(model, "model");
+        Objects.requireNonNull(header, "header");
+        diagrams = diagrams == null ? List.of() : List.copyOf(diagrams);
+        useCaseViews = useCaseViews == null ? null : List.copyOf(useCaseViews);
+        unused = unused == null ? null : List.copyOf(unused);
+        sections = sections == null ? EnumSet.allOf(SectionId.class) : Set.copyOf(sections);
+    }
+}

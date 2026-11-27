@@ -1,0 +1,665 @@
+{
+  "formatVersion": 1,
+  "generator": {
+    "dddlens": "${dddlens.version}"
+  },
+  "language": "en",
+  "application": {
+    "basePackage": "com.example.order",
+    "scope": [
+      "domain..",
+      "application.."
+    ],
+    "ignoredPackages": []
+  },
+  "types": [
+    {
+      "name": "com.example.order.application.FindOrdersQuery",
+      "kind": "RECORD",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "DOMAIN_COMMAND",
+          "source": {
+            "kind": "YAML_CLASS",
+            "ref": "classes[application.FindOrdersQuery]",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Application",
+          "abbreviation": "app"
+        },
+        "module": "order-mixed"
+      },
+      "fields": {
+        "customer": "java.lang.String"
+      }
+    },
+    {
+      "name": "com.example.order.application.OrderQueryPort",
+      "kind": "INTERFACE",
+      "roles": [
+        {
+          "family": "HEXAGONAL",
+          "role": "SECONDARY_PORT",
+          "source": {
+            "kind": "YAML_CLASS",
+            "ref": "classes[application.OrderQueryPort]",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Application",
+          "abbreviation": "app"
+        },
+        "module": "order-mixed"
+      }
+    },
+    {
+      "name": "com.example.order.application.OrderService",
+      "kind": "CLASS",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "APPLICATION_SERVICE",
+          "source": {
+            "kind": "YAML_CLASS",
+            "ref": "classes[application.OrderService]",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Application",
+          "abbreviation": "app"
+        },
+        "module": "order-mixed"
+      },
+      "fields": {
+        "orderRepository": "com.example.order.domain.OrderRepository",
+        "pricingPolicy": "com.example.order.domain.PricingPolicy",
+        "orderQueryPort": "com.example.order.application.OrderQueryPort"
+      }
+    },
+    {
+      "name": "com.example.order.application.OrderSummary",
+      "kind": "RECORD",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "READ_MODEL",
+          "source": {
+            "kind": "YAML_CLASS",
+            "ref": "classes[application.OrderSummary]",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Application",
+          "abbreviation": "app"
+        },
+        "module": "order-mixed"
+      },
+      "fields": {
+        "orderId": "com.example.order.domain.OrderId",
+        "total": "com.example.order.domain.Money"
+      }
+    },
+    {
+      "name": "com.example.order.application.PlaceOrderCommand",
+      "kind": "RECORD",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "DOMAIN_COMMAND",
+          "source": {
+            "kind": "YAML_CLASS",
+            "ref": "classes[application.PlaceOrderCommand]",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Application",
+          "abbreviation": "app"
+        },
+        "module": "order-mixed"
+      },
+      "fields": {
+        "customer": "java.lang.String",
+        "products": "java.lang.String",
+        "shippingAddress": "com.example.order.domain.Address"
+      }
+    },
+    {
+      "name": "com.example.order.domain.Address",
+      "kind": "RECORD",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "VALUE_OBJECT",
+          "source": {
+            "kind": "YAML_RULE",
+            "ref": "values",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Domain",
+          "abbreviation": "d"
+        },
+        "module": "order-mixed"
+      },
+      "fields": {
+        "street": "java.lang.String",
+        "city": "java.lang.String"
+      }
+    },
+    {
+      "name": "com.example.order.domain.Money",
+      "kind": "RECORD",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "VALUE_OBJECT",
+          "source": {
+            "kind": "YAML_RULE",
+            "ref": "values",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Domain",
+          "abbreviation": "d"
+        },
+        "module": "order-mixed"
+      },
+      "fields": {
+        "amount": "java.math.BigDecimal",
+        "currency": "java.lang.String"
+      }
+    },
+    {
+      "name": "com.example.order.domain.Order",
+      "kind": "CLASS",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "AGGREGATE_ROOT",
+          "source": {
+            "kind": "CODE_MARKER_DLC",
+            "ref": "AggregateRoot",
+            "priority": 0
+          },
+          "details": {
+            "identityField": "orderId"
+          },
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Domain",
+          "abbreviation": "d"
+        },
+        "module": "order-mixed"
+      },
+      "fields": {
+        "orderId": "com.example.order.domain.OrderId",
+        "lines": "com.example.order.domain.OrderLine",
+        "shippingAddress": "com.example.order.domain.Address",
+        "version": "long"
+      }
+    },
+    {
+      "name": "com.example.order.domain.OrderId",
+      "kind": "RECORD",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "IDENTITY",
+          "source": {
+            "kind": "CODE_MARKER_DLC",
+            "ref": "Identity",
+            "priority": 0
+          },
+          "details": {
+            "valueType": "java.lang.String"
+          },
+          "overruled": [
+            {
+              "role": "IDENTITY",
+              "source": {
+                "kind": "YAML_RULE",
+                "ref": "identities",
+                "priority": 10
+              }
+            },
+            {
+              "role": "VALUE_OBJECT",
+              "source": {
+                "kind": "YAML_RULE",
+                "ref": "values",
+                "priority": 0
+              }
+            }
+          ]
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Domain",
+          "abbreviation": "d"
+        },
+        "module": "order-mixed"
+      },
+      "fields": {
+        "value": "java.lang.String"
+      }
+    },
+    {
+      "name": "com.example.order.domain.OrderLine",
+      "kind": "CLASS",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "ENTITY",
+          "source": {
+            "kind": "CODE_MARKER_DLC",
+            "ref": "Entity",
+            "priority": 0
+          },
+          "details": {
+            "identityField": "lineId"
+          },
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Domain",
+          "abbreviation": "d"
+        },
+        "module": "order-mixed"
+      },
+      "fields": {
+        "lineId": "com.example.order.domain.OrderLineId",
+        "product": "java.lang.String",
+        "price": "com.example.order.domain.Money",
+        "quantity": "int"
+      }
+    },
+    {
+      "name": "com.example.order.domain.OrderLineId",
+      "kind": "RECORD",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "IDENTITY",
+          "source": {
+            "kind": "CODE_MARKER_DLC",
+            "ref": "Identity",
+            "priority": 0
+          },
+          "details": {
+            "valueType": "java.lang.String"
+          },
+          "overruled": [
+            {
+              "role": "IDENTITY",
+              "source": {
+                "kind": "YAML_RULE",
+                "ref": "identities",
+                "priority": 10
+              }
+            },
+            {
+              "role": "VALUE_OBJECT",
+              "source": {
+                "kind": "YAML_RULE",
+                "ref": "values",
+                "priority": 0
+              }
+            }
+          ]
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Domain",
+          "abbreviation": "d"
+        },
+        "module": "order-mixed"
+      },
+      "fields": {
+        "value": "java.lang.String"
+      }
+    },
+    {
+      "name": "com.example.order.domain.OrderPlaced",
+      "kind": "RECORD",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "DOMAIN_EVENT",
+          "source": {
+            "kind": "YAML_CLASS",
+            "ref": "classes[domain.OrderPlaced]",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": [
+            {
+              "role": "VALUE_OBJECT",
+              "source": {
+                "kind": "YAML_RULE",
+                "ref": "values",
+                "priority": 0
+              }
+            }
+          ]
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Domain",
+          "abbreviation": "d"
+        },
+        "module": "order-mixed"
+      },
+      "fields": {
+        "orderId": "com.example.order.domain.OrderId",
+        "total": "com.example.order.domain.Money"
+      }
+    },
+    {
+      "name": "com.example.order.domain.OrderRepository",
+      "kind": "INTERFACE",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "REPOSITORY",
+          "source": {
+            "kind": "YAML_CLASS",
+            "ref": "classes[domain.OrderRepository]",
+            "priority": 0
+          },
+          "details": {
+            "aggregate": "com.example.order.domain.Order"
+          },
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Domain",
+          "abbreviation": "d"
+        },
+        "module": "order-mixed"
+      }
+    },
+    {
+      "name": "com.example.order.domain.PricingPolicy",
+      "kind": "CLASS",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "DOMAIN_SERVICE",
+          "source": {
+            "kind": "YAML_CLASS",
+            "ref": "classes[domain.PricingPolicy]",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Domain",
+          "abbreviation": "d"
+        },
+        "module": "order-mixed"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "com.example.order.application.FindOrdersQuery",
+      "to": "com.example.order.application.OrderService",
+      "kind": "PROCESSES",
+      "label": "findOrders",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.order.application.OrderQueryPort",
+      "to": "com.example.order.application.OrderSummary",
+      "kind": "PROVIDES",
+      "label": "findSummaries",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.order.application.OrderService",
+      "to": "com.example.order.application.OrderQueryPort",
+      "kind": "USES",
+      "label": "orderQueryPort",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.order.application.OrderService",
+      "to": "com.example.order.application.OrderSummary",
+      "kind": "PROVIDES",
+      "label": "findOrders",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.order.application.OrderService",
+      "to": "com.example.order.domain.OrderId",
+      "kind": "PROVIDES",
+      "label": "placeOrder",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.order.application.OrderService",
+      "to": "com.example.order.domain.OrderRepository",
+      "kind": "USES",
+      "label": "orderRepository",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.order.application.OrderService",
+      "to": "com.example.order.domain.PricingPolicy",
+      "kind": "USES",
+      "label": "pricingPolicy",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.order.application.OrderSummary",
+      "to": "com.example.order.domain.Order",
+      "kind": "REFERENCES_BY_ID",
+      "label": "orderId",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.order.application.PlaceOrderCommand",
+      "to": "com.example.order.application.OrderService",
+      "kind": "PROCESSES",
+      "label": "placeOrder",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.order.domain.Order",
+      "to": "com.example.order.domain.Address",
+      "kind": "CONTAINS",
+      "label": "shippingAddress",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.order.domain.Order",
+      "to": "com.example.order.domain.OrderId",
+      "kind": "IDENTIFIED_BY",
+      "label": "orderId",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.order.domain.Order",
+      "to": "com.example.order.domain.OrderLine",
+      "kind": "CONTAINS",
+      "label": "lines",
+      "cardinality": "MANY"
+    },
+    {
+      "from": "com.example.order.domain.OrderLine",
+      "to": "com.example.order.domain.Money",
+      "kind": "CONTAINS",
+      "label": "price",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.order.domain.OrderLine",
+      "to": "com.example.order.domain.OrderLineId",
+      "kind": "IDENTIFIED_BY",
+      "label": "lineId",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.order.domain.OrderPlaced",
+      "to": "com.example.order.domain.Order",
+      "kind": "REFERENCES_BY_ID",
+      "label": "orderId",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.order.domain.OrderRepository",
+      "to": "com.example.order.domain.Order",
+      "kind": "MANAGES",
+      "label": null,
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.order.domain.PricingPolicy",
+      "to": "com.example.order.domain.Money",
+      "kind": "PROVIDES",
+      "label": "priceOf",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.order.domain.PricingPolicy",
+      "to": "com.example.order.domain.Order",
+      "kind": "USES",
+      "label": "priceOf",
+      "cardinality": "ONE"
+    }
+  ],
+  "findings": [
+    {
+      "category": "USE_CASE_CHAIN_OPEN",
+      "code": "DDDLENS-117",
+      "severity": "INFO",
+      "type": "com.example.order.application.OrderService",
+      "message": "Use case OrderService: the chain ends at OrderQueryPort (port without adapter)."
+    },
+    {
+      "category": "USE_CASE_CHAIN_OPEN",
+      "code": "DDDLENS-117",
+      "severity": "INFO",
+      "type": "com.example.order.application.OrderService",
+      "message": "Use case OrderService: the chain ends at OrderRepository (port without adapter)."
+    },
+    {
+      "category": "USE_CASE_CHAIN_OPEN",
+      "code": "DDDLENS-117",
+      "severity": "INFO",
+      "type": "com.example.order.application.OrderService",
+      "message": "Use case OrderService: the chain ends at OrderService (no inbound adapter)."
+    }
+  ],
+  "useCases": [
+    {
+      "entry": "com.example.order.application.OrderService",
+      "entryKind": "SERVICE",
+      "input": "com.example.order.application.FindOrdersQuery",
+      "kind": "WRITE",
+      "participants": [
+        {
+          "type": "com.example.order.application.OrderService",
+          "layer": "APPLICATION",
+          "reach": "DIRECT"
+        },
+        {
+          "type": "com.example.order.domain.Order",
+          "layer": "DOMAIN",
+          "reach": "DIRECT"
+        },
+        {
+          "type": "com.example.order.domain.OrderLine",
+          "layer": "DOMAIN",
+          "reach": "DIRECT"
+        },
+        {
+          "type": "com.example.order.domain.PricingPolicy",
+          "layer": "DOMAIN",
+          "reach": "DIRECT"
+        },
+        {
+          "type": "com.example.order.application.OrderQueryPort",
+          "layer": "OUTBOUND_PORT",
+          "reach": "DIRECT"
+        },
+        {
+          "type": "com.example.order.domain.OrderRepository",
+          "layer": "OUTBOUND_PORT",
+          "reach": "DIRECT"
+        }
+      ],
+      "aggregates": [
+        {
+          "aggregate": "com.example.order.domain.Order",
+          "access": "WRITE"
+        }
+      ],
+      "endpoints": [],
+      "openEnds": [
+        {
+          "at": "com.example.order.application.OrderQueryPort",
+          "reason": "PORT_WITHOUT_ADAPTER"
+        },
+        {
+          "at": "com.example.order.application.OrderService",
+          "reason": "NO_INBOUND_ADAPTER"
+        },
+        {
+          "at": "com.example.order.domain.OrderRepository",
+          "reason": "PORT_WITHOUT_ADAPTER"
+        }
+      ]
+    }
+  ]
+}

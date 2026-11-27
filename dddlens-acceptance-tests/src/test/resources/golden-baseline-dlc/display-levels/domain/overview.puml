@@ -1,0 +1,88 @@
+@startuml
+title Overview
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "Order" as F_Order <<Aggregate>> {
+  class "Order" as C_Order__Order <<AggregateRoot>> {
+    {field} + Order place(OrderId,String,List<OrderLine>)
+    {field} + int totalQuantity()
+  }
+  class "OrderLine" as C_Order__OrderLine <<ValueObject>> {
+  }
+  C_Order__Order *-- C_Order__OrderLine : lines 0..*
+}
+class "FindOrderQuery" as C_FindOrderQuery <<Query>>
+class "PlaceOrderCommand" as C_PlaceOrderCommand <<DomainCommand>>
+class "FindOrderUseCase" as C_FindOrderUseCase <<ApplicationService>> {
+  {field} + OrderSummary execute(FindOrderQuery)
+}
+class "PlaceOrderUseCase" as C_PlaceOrderUseCase <<ApplicationService>> {
+  {field} + OrderId execute(PlaceOrderCommand)
+}
+class "OrderRepository" as C_OrderRepository <<Repository>> {
+  {field} + void save(Order)
+}
+class "OrderSummary" as C_OrderSummary <<ReadModel>>
+class "OrderQueryPort" as C_OrderQueryPort <<OutboundService>> {
+  {field} + Optional<OrderSummary> find(OrderId)
+}
+class "PaymentPort" as C_PaymentPort <<OutboundService>> {
+  {field} + void charge(OrderId,int)
+}
+C_FindOrderUseCase ..> C_OrderSummary : «provides» FindOrderHandler.execute
+C_FindOrderUseCase --> C_OrderQueryPort
+C_PlaceOrderUseCase --> C_PaymentPort
+C_PlaceOrderUseCase --> C_OrderRepository
+C_FindOrderQuery ..> C_FindOrderUseCase : «is processed by» FindOrderHandler.execute
+C_PlaceOrderCommand ..> C_PlaceOrderUseCase : «is processed by» PlaceOrderHandler.execute
+C_OrderQueryPort ..> C_OrderSummary : «provides» OrderQueryPort.find
+C_OrderQueryPort ..> C_Order__Order : «reads from»
+C_OrderRepository ..> C_Order__Order
+C_OrderSummary ..> C_Order__Order : «projected from»
+legend top left
+|= Legend |
+|<#88FF88> AggregateRoot |
+|<#FFFFCC> ValueObject |
+|<#FFB266> DomainCommand |
+|<#FFB266> Query |
+|<#EEE8D5> ApplicationService |
+|<#C0C0C0> Repository |
+|<#C0C0C0> OutboundService |
+|<#FFCCE5> ReadModel |
+endlegend
+@enduml

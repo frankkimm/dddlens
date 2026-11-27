@@ -1,0 +1,79 @@
+// versions: dddlens ${dddlens.version}
+#.AF:visual=frame align=left
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.PP:fill=#D5E8D4 bold
+#.SP:fill=#FFE6CC bold
+#.PT:fill=#FFF2CC bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.E:fill=#88AAFF bold
+#.RM:fill=#FFCCE5 bold
+#.APM:fill=#E1D5E7 bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.LG:fill=#FFFFFF italic
+#.LGS:fill=#FFFFFF
+#font:Helvetica
+#direction:down
+#acycler: greedy
+#ranker: network-simplex
+#background: transparent
+[<LG> Legend |
+[<LGS> Roles |
+[<AR> AggregateRoot]
+[<VO> ValueObject]
+[<DC> DomainCommand]
+[<AS> ApplicationService]
+[<R> Repository]
+]
+[<LGS> Layers |
+d — Domain
+app — Application
+out — Outbound port
+]
+[<LGS> Modules |
+sc — shop-contexts
+]
+[<LGS> Bounded contexts |
+bil — Billing
+sha — Shared
+]
+]
+// !!! com.example.shop.application.CreateInvoiceCommand !!!
+[<DC> ⟦app:sc:bil⟧ CreateInvoiceCommand <<DomainCommand>> |
+order: OrderId
+amount: Money
+]
+// !!! com.example.shop.application.port.out.InvoiceRepository !!!
+[<R> ⟦out:sc:bil⟧ InvoiceRepository <<Repository>> |
++ void save(Invoice)
+]
+// !!! com.example.shop.application.InvoiceService !!!
+[<AS> ⟦app:sc:bil⟧ InvoiceService <<ApplicationService>> |
++ InvoiceId create(CreateInvoiceCommand)
+]
+[<AF> Invoice <<Aggregate>>|
+// !!! com.example.shop.domain.Invoice !!!
+[<AR> ⟦d:sc:bil⟧ Invoice <<AggregateRoot>> |
+invoiceId: InvoiceId
+order: OrderId
+amount: Money
+|
++ InvoiceId id()
+]
+// !!! com.example.shop.domain.common.Money !!!
+[<VO> ⟦d:sc:sha⟧ Money <<ValueObject>> |
+amount: BigDecimal
+currency: String
+]
+[<AR>⟦d:sc:bil⟧ Invoice <<AggregateRoot>>]  +-[<label> amount] - [<VO>⟦d:sc:sha⟧ Money <<ValueObject>>]
+]
+[<AS>⟦app:sc:bil⟧ InvoiceService <<ApplicationService>>]  -> [<R>⟦out:sc:bil⟧ InvoiceRepository <<Repository>>]
+[<DC>⟦app:sc:bil⟧ CreateInvoiceCommand <<DomainCommand>>]  --[<label> <<is processed by>> InvoiceService.create] --> [<AS>⟦app:sc:bil⟧ InvoiceService <<ApplicationService>>]
+[<AS>⟦app:sc:bil⟧ InvoiceService <<ApplicationService>>]  --[<label> <<calls>> Invoice.amount, Invoice.id] --> [<AF> Invoice <<Aggregate>>]
+[<R>⟦out:sc:bil⟧ InvoiceRepository <<Repository>>]  --> [<AF> Invoice <<Aggregate>>]

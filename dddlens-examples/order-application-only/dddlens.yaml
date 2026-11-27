@@ -1,0 +1,21 @@
+# Import application without a domain layer: logic in the application layer, ports and adapters around it.
+version: 1
+basePackage: com.example.orderimport
+scope:
+  packages: [application.., adapter..]
+
+rules:
+  - { id: use-cases, package: application.port.in, nameSuffix: UseCase, role: [APPLICATION_SERVICE, PRIMARY_PORT] }
+  - { id: commands, package: application.port.in, nameSuffix: Command, role: DOMAIN_COMMAND }
+  - { id: handlers, package: application.usecase, nameSuffix: Handler, role: APPLICATION_SERVICE }
+  - { id: read-models, package: application.model, kind: record, role: READ_MODEL }
+  - { id: ports, package: application.port.out, kind: interface, nameSuffix: Port, role: SECONDARY_PORT }
+  - { id: primary-adapters, package: adapter.in.., role: PRIMARY_ADAPTER }
+  - { id: secondary-adapters, package: adapter.out.., role: SECONDARY_ADAPTER }
+
+classes:
+  # The result of the command is data of the application layer, no projection of an aggregate.
+  - { class: application.model.ImportResult, role: APPLICATION_MODEL }
+
+diagrams:
+  sequences: true

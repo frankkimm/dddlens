@@ -1,0 +1,78 @@
+// versions: dddlens ${dddlens.version} · dddlens ${dddlens.version}
+#.AF:visual=frame align=left
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.PP:fill=#D5E8D4 bold
+#.SP:fill=#FFE6CC bold
+#.PT:fill=#FFF2CC bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.E:fill=#88AAFF bold
+#.RM:fill=#FFCCE5 bold
+#.APM:fill=#E1D5E7 bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.LG:fill=#FFFFFF italic
+#.LGS:fill=#FFFFFF
+#font:Helvetica
+#direction:down
+#acycler: greedy
+#ranker: network-simplex
+#background: transparent
+[<LG> Legend |
+[<LGS> Roles |
+[<DC> DomainCommand]
+[<AS> ApplicationService]
+[<APM> ApplicationModel]
+[<SP> SecondaryPort]
+]
+[<LGS> Layers |
+app — Application
+in — Inbound port
+out — Outbound port
+]
+[<LGS> Modules |
+app — dddlens-application
+]
+]
+// !!! de.kimmlingen.dddlens.application.port.in.RunWorkspaceCommand !!!
+[<DC> ⟦in:app⟧ RunWorkspaceCommand <<DomainCommand>> |
+workspaceFile: Path
+applications: Set<String>
+options: RunOptions
+progress: WorkspaceProgress
+]
+// !!! de.kimmlingen.dddlens.application.port.in.RunWorkspaceUseCase !!!
+[<AS> ⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>> |
++ WorkspaceResult execute(RunWorkspaceCommand)
+]
+// !!! de.kimmlingen.dddlens.application.port.out.SystemDiagramPort !!!
+[<SP> ⟦out:app⟧ SystemDiagramPort <<SecondaryPort>> |
++ List<DiagramText> texts(SystemModel, SystemSettings)
++ List<Path> write(SystemModel, SystemSettings)
++ List<Path> writeImages(List, Set, SystemSettings)
+]
+// !!! de.kimmlingen.dddlens.application.service.SystemOverviewService !!!
+[<AS> ⟦app:app⟧ SystemOverviewService <<ApplicationService>> |
++ SystemResult create(Workspace, Collection)
++ Optional<SystemModel> model(Workspace, Collection)
+]
+[<AF> DiagramText <<Model>>|
+// !!! de.kimmlingen.dddlens.application.model.DiagramText !!!
+[<APM> ⟦app:app⟧ DiagramText <<ApplicationModel>> |
+id: String
+title: String
+section: String
+folder: String
+nomnoml: String
+plantUml: String
+]
+]
+[<SP>⟦out:app⟧ SystemDiagramPort <<SecondaryPort>>]  --[<label> <<provides>> SystemDiagramPort.texts] --> [<AF> DiagramText <<Model>>]
+[<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ SystemDiagramPort <<SecondaryPort>>]
+[<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]
+[<DC>⟦in:app⟧ RunWorkspaceCommand <<DomainCommand>>]  --[<label> <<is processed by>> RunWorkspaceHandler.execute] --> [<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]

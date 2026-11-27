@@ -1,0 +1,9 @@
+# Order example: all roles come from the code (DomainLifeCycles markers, jMolecules annotations).
+version: 1
+basePackage: com.example.order
+scope:
+  packages: [domain.., application..]
+
+# The three order variants render the same diagrams; the module would tell them apart, so only the layer is shown.
+display:
+  origin: layer

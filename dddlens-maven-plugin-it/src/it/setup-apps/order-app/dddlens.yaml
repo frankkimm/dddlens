@@ -1,0 +1,8 @@
+version: 1
+basePackage: com.example.ws.order
+scope:
+  packages: [com.example.ws.order]
+classes:
+  - { class: Order, role: AGGREGATE_ROOT }
+  - { class: OrderId, role: IDENTITY }
+  - { class: OrderRepository, role: REPOSITORY, aggregate: Order }

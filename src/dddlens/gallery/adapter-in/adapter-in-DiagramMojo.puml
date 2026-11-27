@@ -1,0 +1,107 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title dddlens – Inbound adapter DiagramMojo
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<PrimaryAdapter>> #DAE8FC
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+class "⟦a.in:mp⟧ DiagramMojo" as C_DiagramMojo <<PrimaryAdapter>> {
+  --
+  {method} +void execute()
+}
+class "⟦in:app⟧ BuildArchitectureModelUseCase" as C_BuildArchitectureModelUseCase <<ApplicationService>> {
+  --
+  {method} +BuildModelResult execute(BuildModelCommand)
+}
+class "⟦in:app⟧ BuildModelCommand" as C_BuildModelCommand <<DomainCommand>> {
+  {field} configFile: Path
+  {field} input: AnalysisInput
+  {field} strict: boolean
+}
+class "⟦in:app⟧ BuildModelResult" as C_BuildModelResult <<ApplicationModel>> {
+  {field} model: ArchitectureModel
+  {field} configuration: DddlensConfiguration
+}
+class "⟦in:app⟧ GenerateDiagramsUseCase" as C_GenerateDiagramsUseCase <<ApplicationService>> {
+  --
+  {method} +GenerationResult execute(GenerateDiagramsCommand)
+}
+class "⟦in:app⟧ GenerateDiagramsCommand" as C_GenerateDiagramsCommand <<DomainCommand>> {
+  {field} model: BuildModelResult
+  {field} input: AnalysisInput
+  {field} outputDirectory: Path
+}
+class "⟦in:app⟧ GenerationResult" as C_GenerationResult <<ApplicationModel>> {
+  {field} files: List<Path>
+  {field} findings: List<Finding>
+  {field} report: Path
+}
+class "⟦in:app⟧ CompileSourcesUseCase" as C_CompileSourcesUseCase <<ApplicationService>> {
+  --
+  {method} +CompiledInput execute(CompileSourcesCommand)
+}
+class "⟦in:app⟧ CompileSourcesCommand" as C_CompileSourcesCommand <<DomainCommand>> {
+  {field} analysed: List<ProjectModule>
+  {field} analysedEntries: List<Path>
+  {field} classpath: List<Path>
+  {field} name: String
+  {field} version: String
+  {field} reason: String
+}
+class "⟦in:app⟧ CompiledInput" as C_CompiledInput <<ApplicationModel>> {
+  {field} input: AnalysisInput
+  {field} temporaryFolder: Path
+}
+C_DiagramMojo --> C_BuildArchitectureModelUseCase
+C_BuildModelCommand ..> C_BuildArchitectureModelUseCase : «is processed by»
+C_BuildArchitectureModelUseCase ..> C_BuildModelResult : provides
+C_DiagramMojo --> C_GenerateDiagramsUseCase
+C_GenerateDiagramsCommand ..> C_GenerateDiagramsUseCase : «is processed by»
+C_GenerateDiagramsUseCase ..> C_GenerationResult : provides
+C_DiagramMojo --> C_CompileSourcesUseCase
+C_CompileSourcesCommand ..> C_CompileSourcesUseCase : «is processed by»
+C_CompileSourcesUseCase ..> C_CompiledInput : provides
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#FFB266> DomainCommand | in — Inbound port | app — dddlens-application |
+|<#EEE8D5> ApplicationService | a.in — Inbound adapter | mp — dddlens-maven-plugin |
+|<#FFFFFF> ApplicationModel |  |  |
+|<#DAE8FC> PrimaryAdapter |  |  |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

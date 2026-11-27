@@ -1,0 +1,17 @@
+# Billing example: dddlens finds its controller and its channels by their annotations; the section adapters names
+# only the package of its outbound adapters.
+version: 1
+basePackage: com.example.billing
+scope:
+  packages: [domain.., application..]
+
+classes:
+  - { class: domain.Payment, role: AGGREGATE_ROOT }
+  - { class: domain.PaymentId, role: IDENTITY }
+  - { class: application.PaymentService, role: APPLICATION_SERVICE }
+  - { class: application.Payments, role: REPOSITORY, aggregate: domain.Payment }
+
+adapters:
+  out:
+    package: persistence..
+    portPackage: application

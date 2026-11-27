@@ -1,0 +1,2655 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title dddlens – Domain model
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<SecondaryPort>> #FFE6CC
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "Accepted" as F_Accepted <<Model>> {
+  class "⟦d:dom⟧ Accepted" as C_Accepted__Accepted <<ValueObject>>
+  class "⟦d:dom⟧ Key" as C_Accepted__Key <<ValueObject>>
+  class "⟦d:dom⟧ Description" as C_Accepted__Description <<ValueObject>>
+  class "⟦d:dom⟧ TypeRef" as C_Accepted__TypeRef <<ValueObject>>
+  class "⟦d:dom⟧ Role" as C_Accepted__Role <<Enum>>
+  class "⟦d:dom⟧ TypeKind" as C_Accepted__TypeKind <<Enum>>
+  C_Accepted__Accepted *-- C_Accepted__Key : key
+  C_Accepted__Accepted *-- C_Accepted__Description : description
+  C_Accepted__Accepted *-- C_Accepted__TypeRef : matches 0..*
+  C_Accepted__Accepted *-- C_Accepted__TypeRef : members 0..*
+  C_Accepted__Key *-- C_Accepted__Role : roles 0..*
+  C_Accepted__Description *-- C_Accepted__TypeKind : kind
+  C_Accepted__Description *-- C_Accepted__TypeRef : supertype
+}
+package "ArchitectureModel" as F_ArchitectureModel <<Model>> {
+  class "⟦d:dom⟧ ArchitectureModel" as C_ArchitectureModel__ArchitectureModel <<ValueObject>>
+  class "⟦d:dom⟧ TypeInfo" as C_ArchitectureModel__TypeInfo <<ValueObject>>
+  class "⟦d:dom⟧ ResolvedRoles" as C_ArchitectureModel__ResolvedRoles <<ValueObject>>
+  class "⟦d:dom⟧ Relation" as C_ArchitectureModel__Relation <<ValueObject>>
+  class "⟦d:dom⟧ Scope" as C_ArchitectureModel__Scope <<ValueObject>>
+  class "⟦d:dom⟧ AdapterModel" as C_ArchitectureModel__AdapterModel <<ValueObject>>
+  class "⟦d:dom⟧ TypePlacement" as C_ArchitectureModel__TypePlacement <<ValueObject>>
+  class "⟦d:dom⟧ Partitioning" as C_ArchitectureModel__Partitioning <<ValueObject>>
+  class "⟦d:dom⟧ ModuleFacts" as C_ArchitectureModel__ModuleFacts <<ValueObject>>
+  class "⟦d:dom⟧ FieldInfo" as C_ArchitectureModel__FieldInfo <<ValueObject>>
+  class "⟦d:dom⟧ MethodInfo" as C_ArchitectureModel__MethodInfo <<ValueObject>>
+  class "⟦d:dom⟧ ResolvedRole" as C_ArchitectureModel__ResolvedRole <<ValueObject>>
+  class "⟦d:dom⟧ RelationKind" as C_ArchitectureModel__RelationKind <<Enum>>
+  class "⟦d:dom⟧ Cardinality" as C_ArchitectureModel__Cardinality <<Enum>>
+  class "⟦d:dom⟧ PackagePattern" as C_ArchitectureModel__PackagePattern <<ValueObject>>
+  class "⟦d:dom⟧ AdapterType" as C_ArchitectureModel__AdapterType <<ValueObject>>
+  class "⟦d:dom⟧ InboundAdapterInfo" as C_ArchitectureModel__InboundAdapterInfo <<ValueObject>>
+  class "⟦d:dom⟧ OutboundAdapterInfo" as C_ArchitectureModel__OutboundAdapterInfo <<ValueObject>>
+  class "⟦d:dom⟧ PersistenceEntity" as C_ArchitectureModel__PersistenceEntity <<ValueObject>>
+  class "⟦d:dom⟧ ForeignKey" as C_ArchitectureModel__ForeignKey <<ValueObject>>
+  class "⟦d:dom⟧ MapperInfo" as C_ArchitectureModel__MapperInfo <<ValueObject>>
+  class "⟦d:dom⟧ ClientUse" as C_ArchitectureModel__ClientUse <<ValueObject>>
+  class "⟦d:dom⟧ UnresolvedInterface" as C_ArchitectureModel__UnresolvedInterface <<ValueObject>>
+  class "⟦d:dom⟧ Layer" as C_ArchitectureModel__Layer <<ValueObject>>
+  class "⟦d:dom⟧ ModuleRef" as C_ArchitectureModel__ModuleRef <<ValueObject>>
+  class "⟦d:dom⟧ PartRef" as C_ArchitectureModel__PartRef <<ValueObject>>
+  class "⟦d:dom⟧ PartitionAssignments" as C_ArchitectureModel__PartitionAssignments <<ValueObject>>
+  class "⟦d:dom⟧ ForeignConcept" as C_ArchitectureModel__ForeignConcept <<ValueObject>>
+  class "⟦d:dom⟧ ConceptualDependency" as C_ArchitectureModel__ConceptualDependency <<ValueObject>>
+  class "⟦d:dom⟧ ModuleInfo" as C_ArchitectureModel__ModuleInfo <<ValueObject>>
+  class "⟦d:dom⟧ ModuleDependency" as C_ArchitectureModel__ModuleDependency <<ValueObject>>
+  class "⟦d:dom⟧ ModuleViolation" as C_ArchitectureModel__ModuleViolation <<ValueObject>>
+  class "⟦d:dom⟧ ModuleCut" as C_ArchitectureModel__ModuleCut <<ValueObject>>
+  class "⟦d:dom⟧ CallSite" as C_ArchitectureModel__CallSite <<ValueObject>>
+  class "⟦d:dom⟧ RoleAssignment" as C_ArchitectureModel__RoleAssignment <<ValueObject>>
+  class "⟦d:dom⟧ TypeField" as C_ArchitectureModel__TypeField <<ValueObject>>
+  class "⟦d:dom⟧ ServiceCall" as C_ArchitectureModel__ServiceCall <<ValueObject>>
+  class "⟦d:dom⟧ Collaborator" as C_ArchitectureModel__Collaborator <<ValueObject>>
+  class "⟦d:dom⟧ EntityMember" as C_ArchitectureModel__EntityMember <<ValueObject>>
+  class "⟦d:dom⟧ EntityPart" as C_ArchitectureModel__EntityPart <<ValueObject>>
+  class "⟦d:dom⟧ TypeMapping" as C_ArchitectureModel__TypeMapping <<ValueObject>>
+  class "⟦d:dom⟧ ModelUse" as C_ArchitectureModel__ModelUse <<ValueObject>>
+  class "⟦d:dom⟧ ClientStyle" as C_ArchitectureModel__ClientStyle <<Enum>>
+  class "⟦d:dom⟧ PartitionKind" as C_ArchitectureModel__PartitionKind <<Enum>>
+  class "⟦d:dom⟧ Partition" as C_ArchitectureModel__Partition <<ValueObject>>
+  class "⟦d:dom⟧ PartitionAssignment" as C_ArchitectureModel__PartitionAssignment <<ValueObject>>
+  class "⟦d:dom⟧ ExternalDependency" as C_ArchitectureModel__ExternalDependency <<ValueObject>>
+  class "⟦d:dom⟧ ModuleLayer" as C_ArchitectureModel__ModuleLayer <<Enum>>
+  class "⟦d:dom⟧ LayerShare" as C_ArchitectureModel__LayerShare <<ValueObject>>
+  class "Assessment" as C_ArchitectureModel__Assessment <<Enum>>
+  class "Kind" as C_ArchitectureModel__Kind <<Enum>>
+  class "⟦d:dom⟧ Unit" as C_ArchitectureModel__Unit <<ValueObject>>
+  class "⟦d:dom⟧ RoleDetails" as C_ArchitectureModel__RoleDetails <<ValueObject>>
+  class "⟦d:dom⟧ RoleSource" as C_ArchitectureModel__RoleSource <<ValueObject>>
+  class "⟦d:dom⟧ SignatureType" as C_ArchitectureModel__SignatureType <<ValueObject>>
+  class "⟦d:dom⟧ MemberKind" as C_ArchitectureModel__MemberKind <<Enum>>
+  class "⟦d:dom⟧ Direction" as C_ArchitectureModel__Direction <<Enum>>
+  class "⟦d:dom⟧ Basis" as C_ArchitectureModel__Basis <<Enum>>
+  class "⟦d:dom⟧ LibraryGroup" as C_ArchitectureModel__LibraryGroup <<Enum>>
+  class "⟦d:dom⟧ RoleSourceKind" as C_ArchitectureModel__RoleSourceKind <<Enum>>
+  C_ArchitectureModel__ArchitectureModel *-- C_ArchitectureModel__TypeInfo : types 0..*
+  C_ArchitectureModel__ArchitectureModel *-- C_ArchitectureModel__ResolvedRoles : roles 0..*
+  C_ArchitectureModel__ArchitectureModel *-- C_ArchitectureModel__Relation : relations 0..*
+  C_ArchitectureModel__ArchitectureModel *-- C_ArchitectureModel__Scope : scope
+  C_ArchitectureModel__ArchitectureModel *-- C_ArchitectureModel__AdapterModel : adapters
+  C_ArchitectureModel__ArchitectureModel *-- C_ArchitectureModel__TypePlacement : placements 0..*
+  C_ArchitectureModel__ArchitectureModel *-- C_ArchitectureModel__Partitioning : partitioning
+  C_ArchitectureModel__ArchitectureModel *-- C_ArchitectureModel__ModuleFacts : modules
+  C_ArchitectureModel__TypeInfo *-- C_ArchitectureModel__FieldInfo : fields 0..*
+  C_ArchitectureModel__TypeInfo *-- C_ArchitectureModel__MethodInfo : methods 0..*
+  C_ArchitectureModel__ResolvedRoles *-- C_ArchitectureModel__ResolvedRole : ddd
+  C_ArchitectureModel__ResolvedRoles *-- C_ArchitectureModel__ResolvedRole : hexagonal
+  C_ArchitectureModel__Relation *-- C_ArchitectureModel__RelationKind : kind
+  C_ArchitectureModel__Relation *-- C_ArchitectureModel__Cardinality : cardinality
+  C_ArchitectureModel__Scope *-- C_ArchitectureModel__PackagePattern : packages 0..*
+  C_ArchitectureModel__Scope *-- C_ArchitectureModel__PackagePattern : ignorePackages 0..*
+  C_ArchitectureModel__AdapterModel *-- C_ArchitectureModel__AdapterType : types 0..*
+  C_ArchitectureModel__AdapterModel *-- C_ArchitectureModel__InboundAdapterInfo : inbound 0..*
+  C_ArchitectureModel__AdapterModel *-- C_ArchitectureModel__OutboundAdapterInfo : outbound 0..*
+  C_ArchitectureModel__AdapterModel *-- C_ArchitectureModel__PersistenceEntity : entities 0..*
+  C_ArchitectureModel__AdapterModel *-- C_ArchitectureModel__ForeignKey : foreignKeys 0..*
+  C_ArchitectureModel__AdapterModel *-- C_ArchitectureModel__MapperInfo : mappers 0..*
+  C_ArchitectureModel__AdapterModel *-- C_ArchitectureModel__ClientUse : clients 0..*
+  C_ArchitectureModel__AdapterModel *-- C_ArchitectureModel__UnresolvedInterface : unresolved 0..*
+  C_ArchitectureModel__TypePlacement *-- C_ArchitectureModel__Layer : layer
+  C_ArchitectureModel__TypePlacement *-- C_ArchitectureModel__ModuleRef : module
+  C_ArchitectureModel__TypePlacement *-- C_ArchitectureModel__PartRef : part
+  C_ArchitectureModel__Partitioning *-- C_ArchitectureModel__PartitionAssignments : assignments
+  C_ArchitectureModel__Partitioning *-- C_ArchitectureModel__ForeignConcept : concepts 0..*
+  C_ArchitectureModel__Partitioning *-- C_ArchitectureModel__ConceptualDependency : dependencies 0..*
+  C_ArchitectureModel__ModuleFacts *-- C_ArchitectureModel__ModuleInfo : modules 0..*
+  C_ArchitectureModel__ModuleFacts *-- C_ArchitectureModel__ModuleDependency : dependencies 0..*
+  C_ArchitectureModel__ModuleFacts *-- C_ArchitectureModel__ModuleViolation : violations 0..*
+  C_ArchitectureModel__ModuleFacts *-- C_ArchitectureModel__ModuleCut : cut
+  C_ArchitectureModel__FieldInfo *-- C_ArchitectureModel__Cardinality : cardinality
+  C_ArchitectureModel__MethodInfo *-- C_ArchitectureModel__CallSite : calls 0..*
+  C_ArchitectureModel__ResolvedRole *-- C_ArchitectureModel__RoleAssignment : effective
+  C_ArchitectureModel__ResolvedRole *-- C_ArchitectureModel__RoleAssignment : overruled 0..*
+  C_ArchitectureModel__AdapterType *-- C_ArchitectureModel__TypeField : fields 0..*
+  C_ArchitectureModel__InboundAdapterInfo *-- C_ArchitectureModel__ServiceCall : services 0..*
+  C_ArchitectureModel__OutboundAdapterInfo *-- C_ArchitectureModel__Collaborator : collaborators 0..*
+  C_ArchitectureModel__PersistenceEntity *-- C_ArchitectureModel__EntityMember : members 0..*
+  C_ArchitectureModel__PersistenceEntity *-- C_ArchitectureModel__EntityPart : parts 0..*
+  C_ArchitectureModel__MapperInfo *-- C_ArchitectureModel__TypeMapping : mappings 0..*
+  C_ArchitectureModel__ClientUse *-- C_ArchitectureModel__ModelUse : models 0..*
+  C_ArchitectureModel__ClientUse *-- C_ArchitectureModel__ClientStyle : style
+  C_ArchitectureModel__PartitionAssignments *-- C_ArchitectureModel__PartitionKind : kind
+  C_ArchitectureModel__PartitionAssignments *-- C_ArchitectureModel__Partition : partitions 0..*
+  C_ArchitectureModel__PartitionAssignments *-- C_ArchitectureModel__PartitionAssignment : byType 0..*
+  C_ArchitectureModel__ModuleInfo *-- C_ArchitectureModel__ExternalDependency : external 0..*
+  C_ArchitectureModel__ModuleInfo *-- C_ArchitectureModel__ModuleLayer : layer
+  C_ArchitectureModel__ModuleInfo *-- C_ArchitectureModel__LayerShare : shares 0..*
+  C_ArchitectureModel__ModuleDependency *-- C_ArchitectureModel__Assessment : assessment
+  C_ArchitectureModel__ModuleViolation *-- C_ArchitectureModel__Kind : kind
+  C_ArchitectureModel__ModuleCut *-- C_ArchitectureModel__Unit : subjects 0..*
+  C_ArchitectureModel__ModuleCut *-- C_ArchitectureModel__Unit : shared 0..*
+  C_ArchitectureModel__RoleAssignment *-- C_ArchitectureModel__RoleDetails : details
+  C_ArchitectureModel__RoleAssignment *-- C_ArchitectureModel__RoleSource : source
+  C_ArchitectureModel__ServiceCall *-- C_ArchitectureModel__SignatureType : signature 0..*
+  C_ArchitectureModel__EntityMember *-- C_ArchitectureModel__MemberKind : kind
+  C_ArchitectureModel__ModelUse *-- C_ArchitectureModel__Direction : direction
+  C_ArchitectureModel__PartitionAssignment *-- C_ArchitectureModel__Basis : basis
+  C_ArchitectureModel__ExternalDependency *-- C_ArchitectureModel__LibraryGroup : group
+  C_ArchitectureModel__LayerShare *-- C_ArchitectureModel__ModuleLayer : layer
+  C_ArchitectureModel__Unit *-- C_ArchitectureModel__ModuleLayer : layers 0..*
+  C_ArchitectureModel__RoleSource *-- C_ArchitectureModel__RoleSourceKind : kind
+  C_ArchitectureModel__SignatureType *-- C_ArchitectureModel__Direction : direction
+}
+package "AccessOptions" as F_AccessOptions <<Model>> {
+  class "⟦app:app⟧ AccessOptions" as C_AccessOptions__AccessOptions <<ApplicationModel>>
+  class "⟦app:app⟧ ElementRef" as C_AccessOptions__ElementRef <<ApplicationModel>>
+  class "⟦app:app⟧ AccessMethod" as C_AccessOptions__AccessMethod <<ApplicationModel>>
+  class "Kind" as C_AccessOptions__Kind <<Enum>>
+  C_AccessOptions__AccessOptions *-- C_AccessOptions__ElementRef : useCase
+  C_AccessOptions__AccessOptions *-- C_AccessOptions__AccessMethod : methods 0..*
+  C_AccessOptions__ElementRef *-- C_AccessOptions__Kind : kind
+  C_AccessOptions__AccessMethod *-- C_AccessOptions__ElementRef : port
+  C_AccessOptions__AccessMethod *-- C_AccessOptions__ElementRef : adapters 0..*
+}
+package "Workspace" as F_Workspace <<Model>> {
+  class "⟦d:dom⟧ Workspace" as C_Workspace__Workspace <<ValueObject>>
+  class "⟦d:dom⟧ Application" as C_Workspace__Application <<ValueObject>>
+  class "⟦d:dom⟧ SystemSettings" as C_Workspace__SystemSettings <<ValueObject>>
+  class "⟦d:dom⟧ DeclaredRelation" as C_Workspace__DeclaredRelation <<ValueObject>>
+  class "⟦d:dom⟧ DocumentationSettings" as C_Workspace__DocumentationSettings <<ValueObject>>
+  class "⟦d:dom⟧ UiSettings" as C_Workspace__UiSettings <<ValueObject>>
+  class "⟦d:dom⟧ ArtifactCoordinate" as C_Workspace__ArtifactCoordinate <<ValueObject>>
+  class "⟦d:dom⟧ OutputLocation" as C_Workspace__OutputLocation <<ValueObject>>
+  class "⟦d:dom⟧ Build" as C_Workspace__Build <<ValueObject>>
+  class "⟦d:dom⟧ ProjectSource" as C_Workspace__ProjectSource <<ValueObject>>
+  class "⟦d:dom⟧ ImageSettings" as C_Workspace__ImageSettings <<ValueObject>>
+  class "⟦d:dom⟧ PageSettings" as C_Workspace__PageSettings <<ValueObject>>
+  class "⟦d:dom⟧ DocumentationFormat" as C_Workspace__DocumentationFormat <<Enum>>
+  class "⟦d:dom⟧ EmbedMode" as C_Workspace__EmbedMode <<Enum>>
+  class "⟦d:dom⟧ RepositorySource" as C_Workspace__RepositorySource <<ValueObject>>
+  class "⟦d:dom⟧ SourceSelection" as C_Workspace__SourceSelection <<Enum>>
+  class "⟦d:dom⟧ FixedState" as C_Workspace__FixedState <<ValueObject>>
+  class "⟦d:dom⟧ ImageSource" as C_Workspace__ImageSource <<Enum>>
+  class "⟦d:dom⟧ ImageLayout" as C_Workspace__ImageLayout <<Enum>>
+  class "⟦d:dom⟧ ImageBackground" as C_Workspace__ImageBackground <<Enum>>
+  class "⟦d:dom⟧ ImageIsolation" as C_Workspace__ImageIsolation <<Enum>>
+  C_Workspace__Workspace *-- C_Workspace__Application : applications 0..*
+  C_Workspace__Workspace *-- C_Workspace__SystemSettings : system
+  C_Workspace__Workspace *-- C_Workspace__DeclaredRelation : relations 0..*
+  C_Workspace__Workspace *-- C_Workspace__DocumentationSettings : documentation
+  C_Workspace__Workspace *-- C_Workspace__UiSettings : ui
+  C_Workspace__Application *-- C_Workspace__ArtifactCoordinate : analysis 0..*
+  C_Workspace__Application *-- C_Workspace__ArtifactCoordinate : classpath 0..*
+  C_Workspace__Application *-- C_Workspace__OutputLocation : output
+  C_Workspace__Application *-- C_Workspace__Build : build
+  C_Workspace__Application *-- C_Workspace__ProjectSource : project
+  C_Workspace__SystemSettings *-- C_Workspace__ImageSettings : svg
+  C_Workspace__SystemSettings *-- C_Workspace__PageSettings : page
+  C_Workspace__DocumentationSettings *-- C_Workspace__DocumentationFormat : format
+  C_Workspace__DocumentationSettings *-- C_Workspace__EmbedMode : embed
+  C_Workspace__ProjectSource *-- C_Workspace__RepositorySource : repository
+  C_Workspace__ProjectSource *-- C_Workspace__SourceSelection : selection
+  C_Workspace__ProjectSource *-- C_Workspace__FixedState : fixed
+  C_Workspace__ImageSettings *-- C_Workspace__ImageSource : sources 0..*
+  C_Workspace__ImageSettings *-- C_Workspace__ImageLayout : layout
+  C_Workspace__ImageSettings *-- C_Workspace__ImageBackground : background
+  C_Workspace__ImageSettings *-- C_Workspace__ImageIsolation : isolation
+  C_Workspace__PageSettings *-- C_Workspace__ImageSource : source
+}
+package "View" as F_View <<Model>> {
+  class "⟦app:app⟧ View" as C_View__View <<ApplicationModel>>
+}
+package "ApplicationParticipant" as F_ApplicationParticipant <<Model>> {
+  class "⟦d:dom⟧ ApplicationParticipant" as C_ApplicationParticipant__ApplicationParticipant <<ValueObject>>
+  class "⟦d:dom⟧ OfferedInterface" as C_ApplicationParticipant__OfferedInterface <<ValueObject>>
+  class "⟦d:dom⟧ UsedInterface" as C_ApplicationParticipant__UsedInterface <<ValueObject>>
+  class "⟦d:dom⟧ Classification" as C_ApplicationParticipant__Classification <<Enum>>
+  class "⟦d:dom⟧ BoundedContext" as C_ApplicationParticipant__BoundedContext <<ValueObject>>
+  class "⟦d:dom⟧ InternalPartitionRelation" as C_ApplicationParticipant__InternalPartitionRelation <<ValueObject>>
+  class "⟦d:dom⟧ MessageChannel" as C_ApplicationParticipant__MessageChannel <<ValueObject>>
+  class "⟦d:dom⟧ DatabaseUse" as C_ApplicationParticipant__DatabaseUse <<ValueObject>>
+  class "⟦d:dom⟧ Operation" as C_ApplicationParticipant__Operation <<ValueObject>>
+  class "⟦d:dom⟧ InterfaceKind" as C_ApplicationParticipant__InterfaceKind <<Enum>>
+  class "⟦d:dom⟧ RelationKind" as C_ApplicationParticipant__RelationKind <<Enum>>
+  class "⟦d:dom⟧ UsageEvidence" as C_ApplicationParticipant__UsageEvidence <<ValueObject>>
+  class "⟦d:dom⟧ Technology" as C_ApplicationParticipant__Technology <<Enum>>
+  class "⟦d:dom⟧ Flow" as C_ApplicationParticipant__Flow <<Enum>>
+  class "⟦d:dom⟧ Access" as C_ApplicationParticipant__Access <<Enum>>
+  class "⟦d:dom⟧ Parameter" as C_ApplicationParticipant__Parameter <<ValueObject>>
+  class "⟦d:dom⟧ HttpEndpoint" as C_ApplicationParticipant__HttpEndpoint <<ValueObject>>
+  class "Kind" as C_ApplicationParticipant__Kind <<Enum>>
+  C_ApplicationParticipant__ApplicationParticipant *-- C_ApplicationParticipant__OfferedInterface : offered 0..*
+  C_ApplicationParticipant__ApplicationParticipant *-- C_ApplicationParticipant__UsedInterface : clients 0..*
+  C_ApplicationParticipant__ApplicationParticipant *-- C_ApplicationParticipant__Classification : classification
+  C_ApplicationParticipant__ApplicationParticipant *-- C_ApplicationParticipant__BoundedContext : boundedContexts 0..*
+  C_ApplicationParticipant__ApplicationParticipant *-- C_ApplicationParticipant__InternalPartitionRelation : contextRelations 0..*
+  C_ApplicationParticipant__ApplicationParticipant *-- C_ApplicationParticipant__MessageChannel : channels 0..*
+  C_ApplicationParticipant__ApplicationParticipant *-- C_ApplicationParticipant__DatabaseUse : database
+  C_ApplicationParticipant__OfferedInterface *-- C_ApplicationParticipant__Operation : operations 0..*
+  C_ApplicationParticipant__OfferedInterface *-- C_ApplicationParticipant__InterfaceKind : kind
+  C_ApplicationParticipant__UsedInterface *-- C_ApplicationParticipant__Operation : operations 0..*
+  C_ApplicationParticipant__BoundedContext *-- C_ApplicationParticipant__Classification : classification
+  C_ApplicationParticipant__InternalPartitionRelation *-- C_ApplicationParticipant__RelationKind : kind
+  C_ApplicationParticipant__InternalPartitionRelation *-- C_ApplicationParticipant__UsageEvidence : evidence 0..*
+  C_ApplicationParticipant__MessageChannel *-- C_ApplicationParticipant__Technology : technology
+  C_ApplicationParticipant__MessageChannel *-- C_ApplicationParticipant__Flow : flow
+  C_ApplicationParticipant__DatabaseUse *-- C_ApplicationParticipant__Access : access 0..*
+  C_ApplicationParticipant__Operation *-- C_ApplicationParticipant__Parameter : parameters 0..*
+  C_ApplicationParticipant__Operation *-- C_ApplicationParticipant__HttpEndpoint : http
+  C_ApplicationParticipant__UsageEvidence *-- C_ApplicationParticipant__Kind : kind
+}
+package "Applied" as F_Applied <<Model>> {
+  class "⟦d:dom⟧ Applied" as C_Applied__Applied <<ValueObject>>
+  class "⟦d:dom⟧ PortStep" as C_Applied__PortStep <<ValueObject>>
+  class "⟦d:dom⟧ Finding" as C_Applied__Finding <<ValueObject>>
+  class "⟦d:dom⟧ Endpoint" as C_Applied__Endpoint <<ValueObject>>
+  class "⟦d:dom⟧ AccessKind" as C_Applied__AccessKind <<Enum>>
+  class "⟦d:dom⟧ FindingCategory" as C_Applied__FindingCategory <<Enum>>
+  class "⟦d:dom⟧ Severity" as C_Applied__Severity <<Enum>>
+  class "⟦d:dom⟧ EndpointKind" as C_Applied__EndpointKind <<Enum>>
+  C_Applied__Applied *-- C_Applied__PortStep : steps 0..*
+  C_Applied__Applied *-- C_Applied__Finding : findings 0..*
+  C_Applied__PortStep *-- C_Applied__Endpoint : endpoints 0..*
+  C_Applied__PortStep *-- C_Applied__AccessKind : calls
+  C_Applied__Finding *-- C_Applied__FindingCategory : category
+  C_Applied__Finding *-- C_Applied__Severity : severity
+  C_Applied__Endpoint *-- C_Applied__EndpointKind : kind
+  C_Applied__Endpoint *-- C_Applied__AccessKind : access
+}
+package "BuildModelResult" as F_BuildModelResult <<Model>> {
+  class "⟦in:app⟧ BuildModelResult" as C_BuildModelResult__BuildModelResult <<ApplicationModel>>
+  class "⟦app:app⟧ DddlensConfiguration" as C_BuildModelResult__DddlensConfiguration <<ApplicationModel>>
+  class "⟦app:app⟧ ScopeConfig" as C_BuildModelResult__ScopeConfig <<ApplicationModel>>
+  class "⟦app:app⟧ SourcesConfig" as C_BuildModelResult__SourcesConfig <<ApplicationModel>>
+  class "⟦app:app⟧ HeuristicsConfig" as C_BuildModelResult__HeuristicsConfig <<ApplicationModel>>
+  class "⟦app:app⟧ RuleConfig" as C_BuildModelResult__RuleConfig <<ApplicationModel>>
+  class "⟦app:app⟧ ClassConfig" as C_BuildModelResult__ClassConfig <<ApplicationModel>>
+  class "⟦app:app⟧ AdaptersConfig" as C_BuildModelResult__AdaptersConfig <<ApplicationModel>>
+  class "⟦app:app⟧ DiagramsConfig" as C_BuildModelResult__DiagramsConfig <<ApplicationModel>>
+  class "⟦app:app⟧ OutputConfig" as C_BuildModelResult__OutputConfig <<ApplicationModel>>
+  class "⟦app:app⟧ LayerConfig" as C_BuildModelResult__LayerConfig <<ApplicationModel>>
+  class "⟦app:app⟧ PartitionsConfig" as C_BuildModelResult__PartitionsConfig <<ApplicationModel>>
+  class "⟦app:app⟧ UseCasesConfig" as C_BuildModelResult__UseCasesConfig <<ApplicationModel>>
+  class "⟦app:app⟧ PartitionConfig" as C_BuildModelResult__PartitionConfig <<ApplicationModel>>
+  class "⟦app:app⟧ RelationConfig" as C_BuildModelResult__RelationConfig <<ApplicationModel>>
+  class "⟦app:app⟧ ForeignConceptConfig" as C_BuildModelResult__ForeignConceptConfig <<ApplicationModel>>
+  class "⟦app:app⟧ AccessConfig" as C_BuildModelResult__AccessConfig <<ApplicationModel>>
+  C_BuildModelResult__BuildModelResult *-- C_BuildModelResult__DddlensConfiguration : configuration
+  C_BuildModelResult__DddlensConfiguration *-- C_BuildModelResult__ScopeConfig : scope
+  C_BuildModelResult__DddlensConfiguration *-- C_BuildModelResult__SourcesConfig : sources
+  C_BuildModelResult__DddlensConfiguration *-- C_BuildModelResult__HeuristicsConfig : heuristics
+  C_BuildModelResult__DddlensConfiguration *-- C_BuildModelResult__RuleConfig : rules 0..*
+  C_BuildModelResult__DddlensConfiguration *-- C_BuildModelResult__ClassConfig : classes 0..*
+  C_BuildModelResult__DddlensConfiguration *-- C_BuildModelResult__AdaptersConfig : adapters
+  C_BuildModelResult__DddlensConfiguration *-- C_BuildModelResult__DiagramsConfig : diagrams
+  C_BuildModelResult__DddlensConfiguration *-- C_BuildModelResult__OutputConfig : output
+  C_BuildModelResult__DddlensConfiguration *-- C_BuildModelResult__LayerConfig : layers 0..*
+  C_BuildModelResult__DddlensConfiguration *-- C_BuildModelResult__PartitionsConfig : partitions
+  C_BuildModelResult__DiagramsConfig *-- C_BuildModelResult__UseCasesConfig : useCases
+  C_BuildModelResult__PartitionsConfig *-- C_BuildModelResult__PartitionConfig : entries 0..*
+  C_BuildModelResult__PartitionsConfig *-- C_BuildModelResult__RelationConfig : relations 0..*
+  C_BuildModelResult__PartitionsConfig *-- C_BuildModelResult__ForeignConceptConfig : concepts 0..*
+  C_BuildModelResult__UseCasesConfig *-- C_BuildModelResult__AccessConfig : access 0..*
+}
+package "ConfigurationProposal" as F_ConfigurationProposal <<Model>> {
+  class "⟦d:dom⟧ ConfigurationProposal" as C_ConfigurationProposal__ConfigurationProposal <<ValueObject>>
+  class "⟦d:dom⟧ ProfileAssessment" as C_ConfigurationProposal__ProfileAssessment <<ValueObject>>
+  class "⟦d:dom⟧ StructureProposal" as C_ConfigurationProposal__StructureProposal <<ValueObject>>
+  class "⟦d:dom⟧ RuleProposal" as C_ConfigurationProposal__RuleProposal <<ValueObject>>
+  class "⟦d:dom⟧ ClassProposal" as C_ConfigurationProposal__ClassProposal <<ValueObject>>
+  class "⟦d:dom⟧ AnalysisStatus" as C_ConfigurationProposal__AnalysisStatus <<Enum>>
+  class "⟦d:dom⟧ PartitionProposal" as C_ConfigurationProposal__PartitionProposal <<ValueObject>>
+  class "⟦d:dom⟧ ProfileCharacteristic" as C_ConfigurationProposal__ProfileCharacteristic <<ValueObject>>
+  class "⟦d:dom⟧ IgnoreProposal" as C_ConfigurationProposal__IgnoreProposal <<ValueObject>>
+  class "⟦d:dom⟧ AdapterStructure" as C_ConfigurationProposal__AdapterStructure <<ValueObject>>
+  class "⟦d:dom⟧ Evidence" as C_ConfigurationProposal__Evidence <<ValueObject>>
+  class "⟦d:dom⟧ Confidence" as C_ConfigurationProposal__Confidence <<Enum>>
+  class "⟦d:dom⟧ EvidenceKind" as C_ConfigurationProposal__EvidenceKind <<Enum>>
+  C_ConfigurationProposal__ConfigurationProposal *-- C_ConfigurationProposal__ProfileAssessment : assessments 0..*
+  C_ConfigurationProposal__ConfigurationProposal *-- C_ConfigurationProposal__StructureProposal : structure
+  C_ConfigurationProposal__ConfigurationProposal *-- C_ConfigurationProposal__RuleProposal : rules 0..*
+  C_ConfigurationProposal__ConfigurationProposal *-- C_ConfigurationProposal__ClassProposal : classes 0..*
+  C_ConfigurationProposal__ConfigurationProposal *-- C_ConfigurationProposal__AnalysisStatus : status
+  C_ConfigurationProposal__ConfigurationProposal *-- C_ConfigurationProposal__PartitionProposal : partitions 0..*
+  C_ConfigurationProposal__ProfileAssessment *-- C_ConfigurationProposal__ProfileCharacteristic : characteristics 0..*
+  C_ConfigurationProposal__StructureProposal *-- C_ConfigurationProposal__IgnoreProposal : ignorePackages 0..*
+  C_ConfigurationProposal__StructureProposal *-- C_ConfigurationProposal__AdapterStructure : adapters
+  C_ConfigurationProposal__RuleProposal *-- C_ConfigurationProposal__Evidence : evidence 0..*
+  C_ConfigurationProposal__RuleProposal *-- C_ConfigurationProposal__Confidence : confidence
+  C_ConfigurationProposal__ClassProposal *-- C_ConfigurationProposal__Evidence : evidence 0..*
+  C_ConfigurationProposal__ClassProposal *-- C_ConfigurationProposal__Confidence : confidence
+  C_ConfigurationProposal__Evidence *-- C_ConfigurationProposal__EvidenceKind : kind
+}
+package "Diagram" as F_Diagram <<Model>> {
+  class "⟦d:dom⟧ Diagram" as C_Diagram__Diagram <<ValueObject>>
+  class "⟦d:dom⟧ DiagramSpec" as C_Diagram__DiagramSpec <<ValueObject>>
+  class "⟦d:dom⟧ Sequence" as C_Diagram__Sequence <<ValueObject>>
+  class "⟦d:dom⟧ DiagramKind" as C_Diagram__DiagramKind <<Enum>>
+  class "⟦d:dom⟧ DisplayProfile" as C_Diagram__DisplayProfile <<ValueObject>>
+  class "⟦d:dom⟧ Participant" as C_Diagram__Participant <<ValueObject>>
+  class "Step" as C_Diagram__Step <<ValueObject>>
+  class "⟦d:dom⟧ LegendLayout" as C_Diagram__LegendLayout <<Enum>>
+  class "⟦d:dom⟧ OriginDisplay" as C_Diagram__OriginDisplay <<Enum>>
+  class "⟦d:dom⟧ VersionDisplay" as C_Diagram__VersionDisplay <<Enum>>
+  class "⟦d:dom⟧ StepKind" as C_Diagram__StepKind <<Enum>>
+  C_Diagram__Diagram *-- C_Diagram__DiagramSpec : spec
+  C_Diagram__Diagram *-- C_Diagram__Sequence : sequence
+  C_Diagram__DiagramSpec *-- C_Diagram__DiagramKind : kind
+  C_Diagram__DiagramSpec *-- C_Diagram__DisplayProfile : display
+  C_Diagram__Sequence *-- C_Diagram__Participant : participants 0..*
+  C_Diagram__Sequence *-- C_Diagram__Step : steps 0..*
+  C_Diagram__Sequence *-- C_Diagram__Step : lastCall
+  C_Diagram__DisplayProfile *-- C_Diagram__LegendLayout : legendLayout
+  C_Diagram__DisplayProfile *-- C_Diagram__OriginDisplay : origin
+  C_Diagram__DisplayProfile *-- C_Diagram__VersionDisplay : versions
+  C_Diagram__Step *-- C_Diagram__StepKind : kind
+}
+package "Application" as F_Application <<Model>> {
+  class "⟦d:dom⟧ Application" as C_Application__Application <<ApplicationModel>>
+  class "⟦app:app⟧ ApplicationCard" as C_Application__ApplicationCard <<ApplicationModel>>
+  class "⟦app:app⟧ AggregateRow" as C_Application__AggregateRow <<ApplicationModel>>
+  class "Node" as C_Application__Node <<ApplicationModel>>
+  class "⟦a.out:aor⟧ Edge" as C_Application__Edge <<ApplicationModel>>
+  class "⟦app:app⟧ PartRow" as C_Application__PartRow <<ApplicationModel>>
+  class "⟦app:app⟧ ModuleRow" as C_Application__ModuleRow <<ApplicationModel>>
+  class "⟦app:app⟧ UseCaseRow" as C_Application__UseCaseRow <<ApplicationModel>>
+  class "⟦app:app⟧ InterfaceRow" as C_Application__InterfaceRow <<ApplicationModel>>
+  class "⟦app:app⟧ TableRow" as C_Application__TableRow <<ApplicationModel>>
+  class "⟦d:dom⟧ Finding" as C_Application__Finding <<ApplicationModel>>
+  class "⟦app:app⟧ FileLink" as C_Application__FileLink <<ApplicationModel>>
+  class "State" as C_Application__State <<Enum>>
+  class "⟦d:dom⟧ Metrics" as C_Application__Metrics <<ApplicationModel>>
+  class "⟦app:app⟧ AggregateMember" as C_Application__AggregateMember <<ApplicationModel>>
+  C_Application__Application *-- C_Application__ApplicationCard : card
+  C_Application__Application *-- C_Application__AggregateRow : aggregates 0..*
+  C_Application__Application *-- C_Application__Node : aggregateNodes 0..*
+  C_Application__Application *-- C_Application__Edge : aggregateEdges 0..*
+  C_Application__Application *-- C_Application__PartRow : parts 0..*
+  C_Application__Application *-- C_Application__ModuleRow : modules 0..*
+  C_Application__Application *-- C_Application__UseCaseRow : useCases 0..*
+  C_Application__Application *-- C_Application__InterfaceRow : interfaces 0..*
+  C_Application__Application *-- C_Application__TableRow : tables 0..*
+  C_Application__Application *-- C_Application__Finding : findings 0..*
+  C_Application__Application *-- C_Application__FileLink : files 0..*
+  C_Application__ApplicationCard *-- C_Application__State : state
+  C_Application__ApplicationCard *-- C_Application__Metrics : metrics
+  C_Application__AggregateRow *-- C_Application__AggregateMember : members 0..*
+}
+package "Application" as F_Application <<Model>> {
+  class "⟦d:dom⟧ Application" as C_Application__Application <<ApplicationModel>>
+}
+package "Document" as F_Document <<Model>> {
+  class "⟦d:dom⟧ Document" as C_Document__Document <<ValueObject>>
+}
+package "Called" as F_Called <<Model>> {
+  class "⟦d:dom⟧ Called" as C_Called__Called <<ValueObject>>
+  class "⟦d:dom⟧ Certainty" as C_Called__Certainty <<Enum>>
+  class "⟦d:dom⟧ UseCaseView" as C_Called__UseCaseView <<ValueObject>>
+  class "⟦d:dom⟧ EntryPoint" as C_Called__EntryPoint <<ValueObject>>
+  class "⟦d:dom⟧ Participant" as C_Called__Participant <<ValueObject>>
+  class "⟦d:dom⟧ CallEdge" as C_Called__CallEdge <<ValueObject>>
+  class "⟦d:dom⟧ AggregateAccess" as C_Called__AggregateAccess <<ValueObject>>
+  class "⟦d:dom⟧ OpenEnd" as C_Called__OpenEnd <<ValueObject>>
+  class "⟦d:dom⟧ Continuation" as C_Called__Continuation <<ValueObject>>
+  class "⟦d:dom⟧ EntryKind" as C_Called__EntryKind <<Enum>>
+  class "⟦d:dom⟧ ViewLayer" as C_Called__ViewLayer <<Enum>>
+  class "⟦d:dom⟧ Reach" as C_Called__Reach <<Enum>>
+  class "⟦d:dom⟧ OpenEndReason" as C_Called__OpenEndReason <<Enum>>
+  C_Called__Called *-- C_Called__Certainty : certainty
+  C_Called__Called *-- C_Called__UseCaseView : views 0..*
+  C_Called__UseCaseView *-- C_Called__EntryPoint : entry
+  C_Called__UseCaseView *-- C_Called__Participant : participants 0..*
+  C_Called__UseCaseView *-- C_Called__CallEdge : edges 0..*
+  C_Called__UseCaseView *-- C_Called__AggregateAccess : aggregates 0..*
+  C_Called__UseCaseView *-- C_Called__OpenEnd : openEnds 0..*
+  C_Called__UseCaseView *-- C_Called__Continuation : continuations 0..*
+  C_Called__EntryPoint *-- C_Called__EntryKind : kind
+  C_Called__Participant *-- C_Called__ViewLayer : layer
+  C_Called__Participant *-- C_Called__Reach : reach
+  C_Called__OpenEnd *-- C_Called__OpenEndReason : reason
+  C_Called__Continuation *-- C_Called__Certainty : certainty
+  C_Called__Continuation *-- C_Called__UseCaseView : views 0..*
+}
+package "RenderingEnvironment" as F_RenderingEnvironment <<Model>> {
+  class "⟦app:app⟧ RenderingEnvironment" as C_RenderingEnvironment__RenderingEnvironment <<ApplicationModel>>
+}
+package "Result" as F_Result <<Model>> {
+  class "Result" as C_Result__Result <<ApplicationModel>>
+}
+package "Result" as F_Result <<Model>> {
+  class "Result" as C_Result__Result <<ApplicationModel>>
+}
+package "Result" as F_Result <<Model>> {
+  class "Result" as C_Result__Result <<ValueObject>>
+}
+package "Result" as F_Result <<Model>> {
+  class "Result" as C_Result__Result <<ValueObject>>
+}
+package "Result" as F_Result <<Model>> {
+  class "Result" as C_Result__Result <<ValueObject>>
+}
+package "Result" as F_Result <<Model>> {
+  class "Result" as C_Result__Result <<ValueObject>>
+}
+package "Result" as F_Result <<Model>> {
+  class "Result" as C_Result__Result <<ValueObject>>
+}
+package "Result" as F_Result <<Model>> {
+  class "Result" as C_Result__Result <<ValueObject>>
+}
+package "SystemModel" as F_SystemModel <<Model>> {
+  class "⟦d:dom⟧ SystemModel" as C_SystemModel__SystemModel <<ValueObject>>
+  class "⟦d:dom⟧ SystemParticipant" as C_SystemModel__SystemParticipant <<ValueObject>>
+  class "⟦d:dom⟧ InterfaceRelation" as C_SystemModel__InterfaceRelation <<ValueObject>>
+  class "⟦d:dom⟧ ContextRelation" as C_SystemModel__ContextRelation <<ValueObject>>
+  class "⟦d:dom⟧ SystemFinding" as C_SystemModel__SystemFinding <<ValueObject>>
+  class "⟦d:dom⟧ ConceptualRelation" as C_SystemModel__ConceptualRelation <<ValueObject>>
+  class "⟦d:dom⟧ ChannelRelation" as C_SystemModel__ChannelRelation <<ValueObject>>
+  class "End" as C_SystemModel__End <<ValueObject>>
+  class "Source" as C_SystemModel__Source <<ValueObject>>
+  class "⟦d:dom⟧ Origin" as C_SystemModel__Origin <<Enum>>
+  class "⟦d:dom⟧ KindSuggestion" as C_SystemModel__KindSuggestion <<ValueObject>>
+  class "⟦d:dom⟧ Category" as C_SystemModel__Category <<Enum>>
+  C_SystemModel__SystemModel *-- C_SystemModel__SystemParticipant : participants 0..*
+  C_SystemModel__SystemModel *-- C_SystemModel__InterfaceRelation : interfaceRelations 0..*
+  C_SystemModel__SystemModel *-- C_SystemModel__ContextRelation : contextRelations 0..*
+  C_SystemModel__SystemModel *-- C_SystemModel__SystemFinding : findings 0..*
+  C_SystemModel__SystemModel *-- C_SystemModel__ConceptualRelation : conceptualRelations 0..*
+  C_SystemModel__SystemModel *-- C_SystemModel__ChannelRelation : channelRelations 0..*
+  C_SystemModel__InterfaceRelation *-- C_SystemModel__End : from
+  C_SystemModel__InterfaceRelation *-- C_SystemModel__End : to
+  C_SystemModel__InterfaceRelation *-- C_SystemModel__Source : source
+  C_SystemModel__ContextRelation *-- C_SystemModel__Origin : origin
+  C_SystemModel__ContextRelation *-- C_SystemModel__KindSuggestion : overridden 0..*
+  C_SystemModel__SystemFinding *-- C_SystemModel__Category : category
+}
+package "DocumentedApplication" as F_DocumentedApplication <<Model>> {
+  class "⟦app:app⟧ DocumentedApplication" as C_DocumentedApplication__DocumentedApplication <<ApplicationModel>>
+  class "⟦app:app⟧ BuiltModel" as C_DocumentedApplication__BuiltModel <<ApplicationModel>>
+  class "⟦app:app⟧ GeneratedOutput" as C_DocumentedApplication__GeneratedOutput <<ApplicationModel>>
+  C_DocumentedApplication__DocumentedApplication *-- C_DocumentedApplication__BuiltModel : model
+  C_DocumentedApplication__DocumentedApplication *-- C_DocumentedApplication__GeneratedOutput : generated
+}
+package "CompiledInput" as F_CompiledInput <<Model>> {
+  class "⟦in:app⟧ CompiledInput" as C_CompiledInput__CompiledInput <<ApplicationModel>>
+  class "⟦app:app⟧ AnalysisInput" as C_CompiledInput__AnalysisInput <<ApplicationModel>>
+  C_CompiledInput__CompiledInput *-- C_CompiledInput__AnalysisInput : input
+}
+package "Page" as F_Page <<Model>> {
+  class "⟦d:dom⟧ Page" as C_Page__Page <<ValueObject>>
+  class "⟦d:dom⟧ PageHeader" as C_Page__PageHeader <<ValueObject>>
+  class "⟦d:dom⟧ Section" as C_Page__Section <<ValueObject>>
+  class "⟦d:dom⟧ SectionId" as C_Page__SectionId <<Enum>>
+  class "⟦d:dom⟧ Block" as C_Page__Block <<ValueObject>>
+  C_Page__Page *-- C_Page__PageHeader : header
+  C_Page__Page *-- C_Page__Section : sections 0..*
+  C_Page__Section *-- C_Page__SectionId : id
+  C_Page__Section *-- C_Page__Block : blocks 0..*
+}
+package "ExportedSystem" as F_ExportedSystem <<Model>> {
+  class "⟦d:dom⟧ ExportedSystem" as C_ExportedSystem__ExportedSystem <<ValueObject>>
+  class "⟦d:dom⟧ Participant" as C_ExportedSystem__Participant <<ValueObject>>
+  class "⟦d:dom⟧ InterfaceLink" as C_ExportedSystem__InterfaceLink <<ValueObject>>
+  class "⟦d:dom⟧ ContextLink" as C_ExportedSystem__ContextLink <<ValueObject>>
+  class "⟦d:dom⟧ ConceptLink" as C_ExportedSystem__ConceptLink <<ValueObject>>
+  C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__Participant : participants 0..*
+  C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__InterfaceLink : interfaceRelations 0..*
+  C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__ContextLink : contextRelations 0..*
+  C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__ConceptLink : conceptLinks 0..*
+}
+package "AnalysisOutcome" as F_AnalysisOutcome <<Model>> {
+  class "⟦app:app⟧ AnalysisOutcome" as C_AnalysisOutcome__AnalysisOutcome <<ApplicationModel>>
+  class "⟦app:app⟧ Provenance" as C_AnalysisOutcome__Provenance <<ApplicationModel>>
+  class "⟦app:app⟧ AnalysisOptions" as C_AnalysisOutcome__AnalysisOptions <<ApplicationModel>>
+  class "⟦app:app⟧ InputBasis" as C_AnalysisOutcome__InputBasis <<ApplicationModel>>
+  class "⟦app:app⟧ BasisKind" as C_AnalysisOutcome__BasisKind <<Enum>>
+  class "⟦app:app⟧ SourceReport" as C_AnalysisOutcome__SourceReport <<ApplicationModel>>
+  class "⟦app:app⟧ RepositoryOrigin" as C_AnalysisOutcome__RepositoryOrigin <<ApplicationModel>>
+  class "⟦app:app⟧ SkippedFile" as C_AnalysisOutcome__SkippedFile <<ApplicationModel>>
+  class "⟦app:app⟧ LombokUse" as C_AnalysisOutcome__LombokUse <<ApplicationModel>>
+  class "Reason" as C_AnalysisOutcome__Reason <<Enum>>
+  class "⟦app:app⟧ Mode" as C_AnalysisOutcome__Mode <<Enum>>
+  C_AnalysisOutcome__AnalysisOutcome *-- C_AnalysisOutcome__Provenance : provenance
+  C_AnalysisOutcome__AnalysisOutcome *-- C_AnalysisOutcome__AnalysisOptions : options
+  C_AnalysisOutcome__AnalysisOutcome *-- C_AnalysisOutcome__InputBasis : basis
+  C_AnalysisOutcome__InputBasis *-- C_AnalysisOutcome__BasisKind : kind
+  C_AnalysisOutcome__InputBasis *-- C_AnalysisOutcome__SourceReport : sources
+  C_AnalysisOutcome__InputBasis *-- C_AnalysisOutcome__RepositoryOrigin : repository
+  C_AnalysisOutcome__SourceReport *-- C_AnalysisOutcome__SkippedFile : skippedFiles 0..*
+  C_AnalysisOutcome__SourceReport *-- C_AnalysisOutcome__LombokUse : lombok
+  C_AnalysisOutcome__SkippedFile *-- C_AnalysisOutcome__Reason : reason
+  C_AnalysisOutcome__LombokUse *-- C_AnalysisOutcome__Mode : mode
+}
+package "SourceContext" as F_SourceContext <<Model>> {
+  class "⟦app:app⟧ SourceContext" as C_SourceContext__SourceContext <<ApplicationModel>>
+  class "⟦app:app⟧ TypeInventory" as C_SourceContext__TypeInventory <<ApplicationModel>>
+  C_SourceContext__SourceContext *-- C_SourceContext__TypeInventory : inventory
+}
+package "Analysis" as F_Analysis <<Model>> {
+  class "⟦app:app⟧ Analysis" as C_Analysis__Analysis <<ApplicationModel>>
+  class "Assessment" as C_Analysis__Assessment <<ApplicationModel>>
+  C_Analysis__Analysis *-- C_Analysis__Assessment : assessments 0..*
+}
+package "Analysis" as F_Analysis <<Model>> {
+  class "⟦app:app⟧ Analysis" as C_Analysis__Analysis <<ApplicationModel>>
+  class "⟦app:app⟧ Deviation" as C_Analysis__Deviation <<ApplicationModel>>
+  class "⟦app:app⟧ ProposedRule" as C_Analysis__ProposedRule <<ApplicationModel>>
+  class "⟦app:app⟧ Proposal" as C_Analysis__Proposal <<ApplicationModel>>
+  C_Analysis__Analysis *-- C_Analysis__Deviation : deviations 0..*
+  C_Analysis__Analysis *-- C_Analysis__ProposedRule : rules 0..*
+  C_Analysis__Deviation *-- C_Analysis__Proposal : proposal
+}
+package "DiagramScope" as F_DiagramScope <<Model>> {
+  class "⟦d:dom⟧ DiagramScope" as C_DiagramScope__DiagramScope <<ValueObject>>
+}
+package "SystemDiff" as F_SystemDiff <<Model>> {
+  class "⟦d:dom⟧ SystemDiff" as C_SystemDiff__SystemDiff <<ValueObject>>
+  class "⟦d:dom⟧ ParticipantChange" as C_SystemDiff__ParticipantChange <<ValueObject>>
+  class "⟦d:dom⟧ InterfaceRelationChange" as C_SystemDiff__InterfaceRelationChange <<ValueObject>>
+  class "⟦d:dom⟧ ContextRelationChange" as C_SystemDiff__ContextRelationChange <<ValueObject>>
+  class "⟦d:dom⟧ ConceptLinkChange" as C_SystemDiff__ConceptLinkChange <<ValueObject>>
+  C_SystemDiff__SystemDiff *-- C_SystemDiff__ParticipantChange : participants 0..*
+  C_SystemDiff__SystemDiff *-- C_SystemDiff__InterfaceRelationChange : interfaceRelations 0..*
+  C_SystemDiff__SystemDiff *-- C_SystemDiff__ContextRelationChange : contextRelations 0..*
+  C_SystemDiff__SystemDiff *-- C_SystemDiff__ConceptLinkChange : conceptLinks 0..*
+}
+package "ExportedModel" as F_ExportedModel <<Model>> {
+  class "⟦d:dom⟧ ExportedModel" as C_ExportedModel__ExportedModel <<ValueObject>>
+  class "⟦d:dom⟧ ExportedApplication" as C_ExportedModel__ExportedApplication <<ValueObject>>
+  class "⟦d:dom⟧ ExportedType" as C_ExportedModel__ExportedType <<ValueObject>>
+  class "⟦d:dom⟧ ExportedRelation" as C_ExportedModel__ExportedRelation <<ValueObject>>
+  class "⟦d:dom⟧ ExportedFinding" as C_ExportedModel__ExportedFinding <<ValueObject>>
+  class "⟦d:dom⟧ ExportedEdges" as C_ExportedModel__ExportedEdges <<ValueObject>>
+  class "⟦d:dom⟧ ExportedViews" as C_ExportedModel__ExportedViews <<ValueObject>>
+  class "⟦d:dom⟧ ExportedRole" as C_ExportedModel__ExportedRole <<ValueObject>>
+  class "⟦d:dom⟧ Inbound" as C_ExportedModel__Inbound <<ValueObject>>
+  class "⟦d:dom⟧ Outbound" as C_ExportedModel__Outbound <<ValueObject>>
+  class "⟦d:dom⟧ PersistenceType" as C_ExportedModel__PersistenceType <<ValueObject>>
+  class "⟦d:dom⟧ ForeignKey" as C_ExportedModel__ForeignKey <<ValueObject>>
+  class "Mapping" as C_ExportedModel__Mapping <<ValueObject>>
+  class "⟦d:dom⟧ Partition" as C_ExportedModel__Partition <<ValueObject>>
+  class "UseCase" as C_ExportedModel__UseCase <<ValueObject>>
+  class "Module" as C_ExportedModel__Module <<ValueObject>>
+  class "⟦d:dom⟧ ModuleDependency" as C_ExportedModel__ModuleDependency <<ValueObject>>
+  class "⟦d:dom⟧ Diagram" as C_ExportedModel__Diagram <<ValueObject>>
+  class "Interface" as C_ExportedModel__Interface <<ValueObject>>
+  class "⟦d:dom⟧ PartitionUse" as C_ExportedModel__PartitionUse <<ValueObject>>
+  class "⟦d:dom⟧ Participant" as C_ExportedModel__Participant <<ValueObject>>
+  class "⟦d:dom⟧ AggregateAccess" as C_ExportedModel__AggregateAccess <<ValueObject>>
+  class "⟦d:dom⟧ Endpoint" as C_ExportedModel__Endpoint <<ValueObject>>
+  class "⟦d:dom⟧ OpenEnd" as C_ExportedModel__OpenEnd <<ValueObject>>
+  class "⟦d:dom⟧ Continuation" as C_ExportedModel__Continuation <<ValueObject>>
+  class "⟦d:dom⟧ ExportedOperation" as C_ExportedModel__ExportedOperation <<ValueObject>>
+  C_ExportedModel__ExportedModel *-- C_ExportedModel__ExportedApplication : application
+  C_ExportedModel__ExportedModel *-- C_ExportedModel__ExportedType : types 0..*
+  C_ExportedModel__ExportedModel *-- C_ExportedModel__ExportedRelation : relations 0..*
+  C_ExportedModel__ExportedModel *-- C_ExportedModel__ExportedFinding : findings 0..*
+  C_ExportedModel__ExportedModel *-- C_ExportedModel__ExportedEdges : edges
+  C_ExportedModel__ExportedModel *-- C_ExportedModel__ExportedViews : views
+  C_ExportedModel__ExportedType *-- C_ExportedModel__ExportedRole : roles 0..*
+  C_ExportedModel__ExportedEdges *-- C_ExportedModel__Inbound : inbound 0..*
+  C_ExportedModel__ExportedEdges *-- C_ExportedModel__Outbound : outbound 0..*
+  C_ExportedModel__ExportedEdges *-- C_ExportedModel__PersistenceType : persistenceTypes 0..*
+  C_ExportedModel__ExportedEdges *-- C_ExportedModel__ForeignKey : foreignKeys 0..*
+  C_ExportedModel__ExportedEdges *-- C_ExportedModel__Mapping : mappings 0..*
+  C_ExportedModel__ExportedViews *-- C_ExportedModel__Partition : partitions 0..*
+  C_ExportedModel__ExportedViews *-- C_ExportedModel__UseCase : useCases 0..*
+  C_ExportedModel__ExportedViews *-- C_ExportedModel__Module : modules 0..*
+  C_ExportedModel__ExportedViews *-- C_ExportedModel__ModuleDependency : moduleDependencies 0..*
+  C_ExportedModel__ExportedViews *-- C_ExportedModel__Diagram : diagrams 0..*
+  C_ExportedModel__Inbound *-- C_ExportedModel__Interface : apis 0..*
+  C_ExportedModel__Outbound *-- C_ExportedModel__Interface : clients 0..*
+  C_ExportedModel__Partition *-- C_ExportedModel__PartitionUse : uses 0..*
+  C_ExportedModel__UseCase *-- C_ExportedModel__Participant : participants 0..*
+  C_ExportedModel__UseCase *-- C_ExportedModel__AggregateAccess : aggregates 0..*
+  C_ExportedModel__UseCase *-- C_ExportedModel__Endpoint : endpoints 0..*
+  C_ExportedModel__UseCase *-- C_ExportedModel__OpenEnd : openEnds 0..*
+  C_ExportedModel__UseCase *-- C_ExportedModel__Continuation : continuations 0..*
+  C_ExportedModel__Interface *-- C_ExportedModel__ExportedOperation : operations 0..*
+}
+package "WorkspaceDiff" as F_WorkspaceDiff <<Model>> {
+  class "⟦app:app⟧ WorkspaceDiff" as C_WorkspaceDiff__WorkspaceDiff <<ApplicationModel>>
+  class "⟦app:app⟧ ApplicationDiff" as C_WorkspaceDiff__ApplicationDiff <<ApplicationModel>>
+  class "State" as C_WorkspaceDiff__State <<Enum>>
+  C_WorkspaceDiff__WorkspaceDiff *-- C_WorkspaceDiff__ApplicationDiff : applications 0..*
+  C_WorkspaceDiff__ApplicationDiff *-- C_WorkspaceDiff__State : state
+}
+package "CorrectionResult" as F_CorrectionResult <<Model>> {
+  class "⟦app:app⟧ CorrectionResult" as C_CorrectionResult__CorrectionResult <<ApplicationModel>>
+}
+package "WorkspaceSnapshot" as F_WorkspaceSnapshot <<Model>> {
+  class "⟦app:app⟧ WorkspaceSnapshot" as C_WorkspaceSnapshot__WorkspaceSnapshot <<ApplicationModel>>
+  class "⟦app:app⟧ LoadedApplication" as C_WorkspaceSnapshot__LoadedApplication <<ApplicationModel>>
+  C_WorkspaceSnapshot__WorkspaceSnapshot *-- C_WorkspaceSnapshot__LoadedApplication : applications 0..*
+}
+package "ModelDiff" as F_ModelDiff <<Model>> {
+  class "⟦d:dom⟧ ModelDiff" as C_ModelDiff__ModelDiff <<ValueObject>>
+  class "⟦d:dom⟧ StateInfo" as C_ModelDiff__StateInfo <<ValueObject>>
+  class "⟦d:dom⟧ TypeChange" as C_ModelDiff__TypeChange <<ValueObject>>
+  class "⟦d:dom⟧ RelationChange" as C_ModelDiff__RelationChange <<ValueObject>>
+  class "⟦d:dom⟧ EdgeChange" as C_ModelDiff__EdgeChange <<ValueObject>>
+  class "⟦d:dom⟧ GroupState" as C_ModelDiff__GroupState <<ValueObject>>
+  class "⟦d:dom⟧ FindingChange" as C_ModelDiff__FindingChange <<ValueObject>>
+  class "⟦d:dom⟧ ChangeKind" as C_ModelDiff__ChangeKind <<Enum>>
+  class "⟦d:dom⟧ TypeSnapshot" as C_ModelDiff__TypeSnapshot <<ValueObject>>
+  class "⟦d:dom⟧ EdgeCategory" as C_ModelDiff__EdgeCategory <<Enum>>
+  C_ModelDiff__ModelDiff *-- C_ModelDiff__StateInfo : from
+  C_ModelDiff__ModelDiff *-- C_ModelDiff__StateInfo : to
+  C_ModelDiff__ModelDiff *-- C_ModelDiff__TypeChange : types 0..*
+  C_ModelDiff__ModelDiff *-- C_ModelDiff__RelationChange : relations 0..*
+  C_ModelDiff__ModelDiff *-- C_ModelDiff__EdgeChange : edges 0..*
+  C_ModelDiff__ModelDiff *-- C_ModelDiff__GroupState : edgesState
+  C_ModelDiff__ModelDiff *-- C_ModelDiff__GroupState : placementState
+  C_ModelDiff__ModelDiff *-- C_ModelDiff__FindingChange : findings 0..*
+  C_ModelDiff__TypeChange *-- C_ModelDiff__ChangeKind : kinds 0..*
+  C_ModelDiff__TypeChange *-- C_ModelDiff__TypeSnapshot : before
+  C_ModelDiff__TypeChange *-- C_ModelDiff__TypeSnapshot : after
+  C_ModelDiff__EdgeChange *-- C_ModelDiff__EdgeCategory : category
+}
+package "CodeStates" as F_CodeStates <<Model>> {
+  class "⟦app:app⟧ CodeStates" as C_CodeStates__CodeStates <<ApplicationModel>>
+}
+package "Wizard" as F_Wizard <<Model>> {
+  class "⟦app:app⟧ Wizard" as C_Wizard__Wizard <<ApplicationModel>>
+}
+package "UseCase" as F_UseCase <<Model>> {
+  class "UseCase" as C_UseCase__UseCase <<ApplicationModel>>
+  class "⟦app:app⟧ Column" as C_UseCase__Column <<ApplicationModel>>
+  class "⟦d:dom⟧ OpenEnd" as C_UseCase__OpenEnd <<ApplicationModel>>
+  class "⟦d:dom⟧ Continuation" as C_UseCase__Continuation <<ApplicationModel>>
+  class "⟦a.out:aor⟧ Box" as C_UseCase__Box <<ApplicationModel>>
+  C_UseCase__UseCase *-- C_UseCase__Column : columns 0..*
+  C_UseCase__UseCase *-- C_UseCase__OpenEnd : openEnds 0..*
+  C_UseCase__UseCase *-- C_UseCase__Continuation : continuations 0..*
+  C_UseCase__Column *-- C_UseCase__Box : boxes 0..*
+}
+package "UseCase" as F_UseCase <<Model>> {
+  class "UseCase" as C_UseCase__UseCase <<ApplicationModel>>
+}
+package "ProfileProposal" as F_ProfileProposal <<Model>> {
+  class "⟦d:dom⟧ ProfileProposal" as C_ProfileProposal__ProfileProposal <<ValueObject>>
+  class "⟦d:dom⟧ RoleCandidate" as C_ProfileProposal__RoleCandidate <<ValueObject>>
+  C_ProfileProposal__ProfileProposal *-- C_ProfileProposal__RoleCandidate : candidates 0..*
+}
+package "CodeStatesDiff" as F_CodeStatesDiff <<Model>> {
+  class "⟦app:app⟧ CodeStatesDiff" as C_CodeStatesDiff__CodeStatesDiff <<ApplicationModel>>
+  class "⟦app:app⟧ AnalysedState" as C_CodeStatesDiff__AnalysedState <<ApplicationModel>>
+  class "⟦app:app⟧ ModelDiffResult" as C_CodeStatesDiff__ModelDiffResult <<ApplicationModel>>
+  C_CodeStatesDiff__CodeStatesDiff *-- C_CodeStatesDiff__AnalysedState : from
+  C_CodeStatesDiff__CodeStatesDiff *-- C_CodeStatesDiff__AnalysedState : to
+  C_CodeStatesDiff__CodeStatesDiff *-- C_CodeStatesDiff__ModelDiffResult : diff
+}
+package "EditableText" as F_EditableText <<Model>> {
+  class "⟦app:app⟧ EditableText" as C_EditableText__EditableText <<ApplicationModel>>
+}
+package "RuleChangeResult" as F_RuleChangeResult <<Model>> {
+  class "⟦app:app⟧ RuleChangeResult" as C_RuleChangeResult__RuleChangeResult <<ApplicationModel>>
+  class "⟦d:dom⟧ TypeChange" as C_RuleChangeResult__TypeChange <<ApplicationModel>>
+  class "NotApplied" as C_RuleChangeResult__NotApplied <<ApplicationModel>>
+  C_RuleChangeResult__RuleChangeResult *-- C_RuleChangeResult__TypeChange : changed 0..*
+  C_RuleChangeResult__RuleChangeResult *-- C_RuleChangeResult__NotApplied : notApplied 0..*
+}
+package "System" as F_System <<Model>> {
+  class "⟦app:app⟧ System" as C_System__System <<ApplicationModel>>
+  class "⟦app:app⟧ ExternalRow" as C_System__ExternalRow <<ApplicationModel>>
+  class "⟦app:app⟧ RelationRow" as C_System__RelationRow <<ApplicationModel>>
+  C_System__System *-- C_System__ExternalRow : callers 0..*
+  C_System__System *-- C_System__ExternalRow : externals 0..*
+  C_System__System *-- C_System__RelationRow : relations 0..*
+}
+package "System" as F_System <<Model>> {
+  class "⟦app:app⟧ System" as C_System__System <<ApplicationModel>>
+}
+package "Type" as F_Type <<Model>> {
+  class "⟦app:app⟧ Type" as C_Type__Type <<ApplicationModel>>
+  class "⟦app:app⟧ Occurrence" as C_Type__Occurrence <<ApplicationModel>>
+  class "⟦app:app⟧ RelationOfType" as C_Type__RelationOfType <<ApplicationModel>>
+  class "⟦app:app⟧ SourceInfo" as C_Type__SourceInfo <<ApplicationModel>>
+  C_Type__Type *-- C_Type__Occurrence : useCases 0..*
+  C_Type__Type *-- C_Type__RelationOfType : relations 0..*
+  C_Type__Type *-- C_Type__SourceInfo : source
+}
+package "Type" as F_Type <<Model>> {
+  class "⟦app:app⟧ Type" as C_Type__Type <<ApplicationModel>>
+}
+package "ApplicationPageInput" as F_ApplicationPageInput <<Model>> {
+  class "⟦d:dom⟧ ApplicationPageInput" as C_ApplicationPageInput__ApplicationPageInput <<ApplicationModel>>
+}
+package "ModuleSettings" as F_ModuleSettings <<Model>> {
+  class "⟦d:dom⟧ ModuleSettings" as C_ModuleSettings__ModuleSettings <<ValueObject>>
+}
+package "Check" as F_Check <<Model>> {
+  class "⟦app:app⟧ Check" as C_Check__Check <<ApplicationModel>>
+  class "⟦app:app⟧ CodeState" as C_Check__CodeState <<ApplicationModel>>
+  C_Check__Check *-- C_Check__CodeState : found
+}
+package "RunOptions" as F_RunOptions <<Model>> {
+  class "⟦app:app⟧ RunOptions" as C_RunOptions__RunOptions <<ApplicationModel>>
+  class "⟦app:app⟧ RepositorySettings" as C_RunOptions__RepositorySettings <<ApplicationModel>>
+  C_RunOptions__RunOptions *-- C_RunOptions__RepositorySettings : repository
+}
+package "CodeDiff" as F_CodeDiff <<Model>> {
+  class "⟦app:app⟧ CodeDiff" as C_CodeDiff__CodeDiff <<ApplicationModel>>
+  class "⟦app:app⟧ ExcerptLine" as C_CodeDiff__ExcerptLine <<ApplicationModel>>
+  C_CodeDiff__CodeDiff *-- C_CodeDiff__ExcerptLine : excerpt 0..*
+}
+package "FixOptions" as F_FixOptions <<Model>> {
+  class "⟦app:app⟧ FixOptions" as C_FixOptions__FixOptions <<ApplicationModel>>
+  class "⟦app:app⟧ RoleRow" as C_FixOptions__RoleRow <<ApplicationModel>>
+  class "⟦app:app⟧ FieldRow" as C_FixOptions__FieldRow <<ApplicationModel>>
+  C_FixOptions__FixOptions *-- C_FixOptions__RoleRow : roles 0..*
+  C_FixOptions__FixOptions *-- C_FixOptions__RoleRow : codeRoles 0..*
+  C_FixOptions__FixOptions *-- C_FixOptions__FieldRow : fields 0..*
+}
+package "PendingChanges" as F_PendingChanges <<Model>> {
+  class "⟦app:app⟧ PendingChanges" as C_PendingChanges__PendingChanges <<ApplicationModel>>
+}
+package "CorrectionFacts" as F_CorrectionFacts <<Model>> {
+  class "⟦d:dom⟧ CorrectionFacts" as C_CorrectionFacts__CorrectionFacts <<ValueObject>>
+}
+package "DisplayValues" as F_DisplayValues <<Model>> {
+  class "⟦d:dom⟧ DisplayValues" as C_DisplayValues__DisplayValues <<ValueObject>>
+}
+package "SystemPageInput" as F_SystemPageInput <<Model>> {
+  class "⟦d:dom⟧ SystemPageInput" as C_SystemPageInput__SystemPageInput <<ApplicationModel>>
+}
+package "RimFacts" as F_RimFacts <<Model>> {
+  class "⟦d:dom⟧ RimFacts" as C_RimFacts__RimFacts <<ValueObject>>
+  class "⟦d:dom⟧ Caller" as C_RimFacts__Caller <<ValueObject>>
+  class "⟦d:dom⟧ Receiver" as C_RimFacts__Receiver <<ValueObject>>
+  C_RimFacts__RimFacts *-- C_RimFacts__Caller : callers 0..*
+  C_RimFacts__RimFacts *-- C_RimFacts__Receiver : receivers 0..*
+}
+package "ApplicationFiles" as F_ApplicationFiles <<Model>> {
+  class "⟦app:app⟧ ApplicationFiles" as C_ApplicationFiles__ApplicationFiles <<ApplicationModel>>
+  class "⟦app:app⟧ File" as C_ApplicationFiles__File <<ApplicationModel>>
+  class "Kind" as C_ApplicationFiles__Kind <<Enum>>
+  C_ApplicationFiles__ApplicationFiles *-- C_ApplicationFiles__File : files 0..*
+  C_ApplicationFiles__File *-- C_ApplicationFiles__Kind : kind
+}
+package "Comparison" as F_Comparison <<Model>> {
+  class "Comparison" as C_Comparison__Comparison <<ApplicationModel>>
+  class "⟦app:app⟧ Difference" as C_Comparison__Difference <<ApplicationModel>>
+  C_Comparison__Comparison *-- C_Comparison__Difference : differences 0..*
+}
+package "Interface" as F_Interface <<Model>> {
+  class "Interface" as C_Interface__Interface <<ApplicationModel>>
+  class "⟦d:dom⟧ Operation" as C_Interface__Operation <<ApplicationModel>>
+  C_Interface__Interface *-- C_Interface__Operation : operations 0..*
+}
+package "Interface" as F_Interface <<Model>> {
+  class "Interface" as C_Interface__Interface <<ApplicationModel>>
+}
+package "Part" as F_Part <<Model>> {
+  class "⟦app:app⟧ Part" as C_Part__Part <<ApplicationModel>>
+  class "⟦app:app⟧ PartUse" as C_Part__PartUse <<ApplicationModel>>
+  C_Part__Part *-- C_Part__PartUse : uses 0..*
+  C_Part__Part *-- C_Part__PartUse : usedBy 0..*
+}
+package "Part" as F_Part <<Model>> {
+  class "⟦app:app⟧ Part" as C_Part__Part <<ApplicationModel>>
+}
+package "Reach" as F_Reach <<Model>> {
+  class "⟦d:dom⟧ Reach" as C_Reach__Reach <<ApplicationModel>>
+  class "⟦app:app⟧ ReachRow" as C_Reach__ReachRow <<ApplicationModel>>
+  C_Reach__Reach *-- C_Reach__ReachRow : rows 0..*
+}
+package "Reach" as F_Reach <<Model>> {
+  class "⟦d:dom⟧ Reach" as C_Reach__Reach <<ApplicationModel>>
+}
+package "TypeFacts" as F_TypeFacts <<Model>> {
+  class "⟦d:dom⟧ TypeFacts" as C_TypeFacts__TypeFacts <<ValueObject>>
+}
+package "Facts" as F_Facts <<Model>> {
+  class "⟦d:dom⟧ Facts" as C_Facts__Facts <<ValueObject>>
+  class "⟦d:dom⟧ AccessOverride" as C_Facts__AccessOverride <<ValueObject>>
+  class "⟦d:dom⟧ ConfiguredAccess" as C_Facts__ConfiguredAccess <<Enum>>
+  C_Facts__Facts *-- C_Facts__AccessOverride : existing
+  C_Facts__AccessOverride *-- C_Facts__ConfiguredAccess : access
+  C_Facts__AccessOverride *-- C_Facts__ConfiguredAccess : tables 0..*
+}
+package "Facts" as F_Facts <<Model>> {
+  class "⟦d:dom⟧ Facts" as C_Facts__Facts <<ValueObject>>
+  class "Rule" as C_Facts__Rule <<ValueObject>>
+  C_Facts__Facts *-- C_Facts__Rule : rules 0..*
+}
+package "AddRule" as F_AddRule <<Model>> {
+  class "⟦d:dom⟧ AddRule" as C_AddRule__AddRule <<ValueObject>>
+  class "⟦d:dom⟧ RuleSpec" as C_AddRule__RuleSpec <<ValueObject>>
+  C_AddRule__AddRule *-- C_AddRule__RuleSpec : rule
+}
+package "Impact" as F_Impact <<Model>> {
+  class "⟦d:dom⟧ Impact" as C_Impact__Impact <<ValueObject>>
+  class "⟦d:dom⟧ Change" as C_Impact__Change <<ValueObject>>
+  class "NotApplied" as C_Impact__NotApplied <<ValueObject>>
+  class "Reason" as C_Impact__Reason <<Enum>>
+  C_Impact__Impact *-- C_Impact__Change : changed 0..*
+  C_Impact__Impact *-- C_Impact__NotApplied : notApplied 0..*
+  C_Impact__NotApplied *-- C_Impact__Reason : reason
+}
+package "BulletList" as F_BulletList <<Model>> {
+  class "⟦d:dom⟧ BulletList" as C_BulletList__BulletList <<ValueObject>>
+  class "⟦d:dom⟧ Cell" as C_BulletList__Cell <<ValueObject>>
+  class "⟦d:dom⟧ Text" as C_BulletList__Text <<ValueObject>>
+  class "⟦d:dom⟧ TextKey" as C_BulletList__TextKey <<Enum>>
+  C_BulletList__BulletList *-- C_BulletList__Cell : items 0..*
+  C_BulletList__Cell *-- C_BulletList__Text : text
+  C_BulletList__Text *-- C_BulletList__TextKey : key
+}
+package "WorkspaceResult" as F_WorkspaceResult <<Model>> {
+  class "⟦d:dom⟧ WorkspaceResult" as C_WorkspaceResult__WorkspaceResult <<ValueObject>>
+  class "⟦d:dom⟧ ApplicationResult" as C_WorkspaceResult__ApplicationResult <<ValueObject>>
+  class "⟦d:dom⟧ SystemResult" as C_WorkspaceResult__SystemResult <<ValueObject>>
+  class "⟦d:dom⟧ ApplicationFailure" as C_WorkspaceResult__ApplicationFailure <<ValueObject>>
+  C_WorkspaceResult__WorkspaceResult *-- C_WorkspaceResult__ApplicationResult : applications 0..*
+  C_WorkspaceResult__WorkspaceResult *-- C_WorkspaceResult__SystemResult : system
+  C_WorkspaceResult__ApplicationResult *-- C_WorkspaceResult__ApplicationFailure : failure
+}
+package "RoleSourceResult" as F_RoleSourceResult <<Model>> {
+  class "⟦app:app⟧ RoleSourceResult" as C_RoleSourceResult__RoleSourceResult <<ApplicationModel>>
+}
+package "RecordResult" as F_RecordResult <<Model>> {
+  class "⟦app:app⟧ RecordResult" as C_RecordResult__RecordResult <<ApplicationModel>>
+}
+package "Configuration" as F_Configuration <<Model>> {
+  class "⟦app:app⟧ Configuration" as C_Configuration__Configuration <<ApplicationModel>>
+  class "⟦app:app⟧ RuleRow" as C_Configuration__RuleRow <<ApplicationModel>>
+  class "⟦app:app⟧ EntryRow" as C_Configuration__EntryRow <<ApplicationModel>>
+  class "⟦app:app⟧ PartConfig" as C_Configuration__PartConfig <<ApplicationModel>>
+  class "⟦app:app⟧ ModuleProposal" as C_Configuration__ModuleProposal <<ApplicationModel>>
+  C_Configuration__Configuration *-- C_Configuration__RuleRow : rules 0..*
+  C_Configuration__Configuration *-- C_Configuration__EntryRow : entries 0..*
+  C_Configuration__Configuration *-- C_Configuration__PartConfig : parts 0..*
+  C_Configuration__Configuration *-- C_Configuration__ModuleProposal : moduleProposals 0..*
+}
+package "Settings" as F_Settings <<Model>> {
+  class "⟦app:app⟧ Settings" as C_Settings__Settings <<ApplicationModel>>
+}
+package "Status" as F_Status <<Model>> {
+  class "⟦app:app⟧ Status" as C_Status__Status <<ApplicationModel>>
+}
+package "Status" as F_Status <<Model>> {
+  class "⟦app:app⟧ Status" as C_Status__Status <<ApplicationModel>>
+}
+package "WorkspaceIndex" as F_WorkspaceIndex <<Model>> {
+  class "⟦app:app⟧ WorkspaceIndex" as C_WorkspaceIndex__WorkspaceIndex <<ApplicationModel>>
+}
+package "ComparisonResult" as F_ComparisonResult <<Model>> {
+  class "⟦d:dom⟧ ComparisonResult" as C_ComparisonResult__ComparisonResult <<ValueObject>>
+  class "⟦d:dom⟧ RoleDeviation" as C_ComparisonResult__RoleDeviation <<ValueObject>>
+  class "⟦d:dom⟧ DetailDeviation" as C_ComparisonResult__DetailDeviation <<ValueObject>>
+  class "⟦d:dom⟧ ComparedRoles" as C_ComparisonResult__ComparedRoles <<ValueObject>>
+  class "State" as C_ComparisonResult__State <<Enum>>
+  C_ComparisonResult__ComparisonResult *-- C_ComparisonResult__RoleDeviation : deviations 0..*
+  C_ComparisonResult__ComparisonResult *-- C_ComparisonResult__DetailDeviation : detailDeviations 0..*
+  C_ComparisonResult__RoleDeviation *-- C_ComparisonResult__ComparedRoles : existing
+  C_ComparisonResult__RoleDeviation *-- C_ComparisonResult__ComparedRoles : proposed
+  C_ComparisonResult__ComparedRoles *-- C_ComparisonResult__State : state
+}
+package "PartitionDeclaration" as F_PartitionDeclaration <<Model>> {
+  class "⟦d:dom⟧ PartitionDeclaration" as C_PartitionDeclaration__PartitionDeclaration <<ValueObject>>
+}
+package "Decision" as F_Decision <<Model>> {
+  class "⟦d:dom⟧ Decision" as C_Decision__Decision <<ValueObject>>
+  class "⟦d:dom⟧ ConfigurationChange" as C_Decision__ConfigurationChange <<ValueObject>>
+  class "⟦d:dom⟧ Rejection" as C_Decision__Rejection <<ValueObject>>
+  class "⟦d:dom⟧ Code" as C_Decision__Code <<Enum>>
+  C_Decision__Decision *-- C_Decision__ConfigurationChange : change
+  C_Decision__Decision *-- C_Decision__Rejection : rejection
+  C_Decision__Rejection *-- C_Decision__Code : code
+}
+package "UnusedInterface" as F_UnusedInterface <<Model>> {
+  class "⟦d:dom⟧ UnusedInterface" as C_UnusedInterface__UnusedInterface <<ValueObject>>
+  class "⟦d:dom⟧ Certainty" as C_UnusedInterface__Certainty <<Enum>>
+  C_UnusedInterface__UnusedInterface *-- C_UnusedInterface__Certainty : certainty
+}
+package "UseCaseViewSettings" as F_UseCaseViewSettings <<Model>> {
+  class "⟦d:dom⟧ UseCaseViewSettings" as C_UseCaseViewSettings__UseCaseViewSettings <<ValueObject>>
+  class "⟦d:dom⟧ UseCaseSelection" as C_UseCaseViewSettings__UseCaseSelection <<Enum>>
+  C_UseCaseViewSettings__UseCaseViewSettings *-- C_UseCaseViewSettings__UseCaseSelection : select
+}
+package "RunRecord" as F_RunRecord <<Model>> {
+  class "⟦d:dom⟧ RunRecord" as C_RunRecord__RunRecord <<ValueObject>>
+  class "⟦d:dom⟧ FailureStage" as C_RunRecord__FailureStage <<Enum>>
+  C_RunRecord__RunRecord *-- C_RunRecord__FailureStage : stage
+}
+package "AccessCommand" as F_AccessCommand <<Model>> {
+  class "⟦app:app⟧ AccessCommand" as C_AccessCommand__AccessCommand <<ApplicationModel>>
+}
+package "Content" as F_Content <<Model>> {
+  class "⟦app:app⟧ Content" as C_Content__Content <<ApplicationModel>>
+}
+package "CheckedOutRepository" as F_CheckedOutRepository <<Model>> {
+  class "⟦app:app⟧ CheckedOutRepository" as C_CheckedOutRepository__CheckedOutRepository <<ApplicationModel>>
+}
+package "ConfigurationDraft" as F_ConfigurationDraft <<Model>> {
+  class "⟦app:app⟧ ConfigurationDraft" as C_ConfigurationDraft__ConfigurationDraft <<ApplicationModel>>
+}
+package "CorrectionCommand" as F_CorrectionCommand <<Model>> {
+  class "⟦app:app⟧ CorrectionCommand" as C_CorrectionCommand__CorrectionCommand <<ApplicationModel>>
+  class "Kind" as C_CorrectionCommand__Kind <<Enum>>
+  C_CorrectionCommand__CorrectionCommand *-- C_CorrectionCommand__Kind : kind
+}
+package "RuleCommand" as F_RuleCommand <<Model>> {
+  class "⟦app:app⟧ RuleCommand" as C_RuleCommand__RuleCommand <<ApplicationModel>>
+  class "Kind" as C_RuleCommand__Kind <<Enum>>
+  class "Rule" as C_RuleCommand__Rule <<ApplicationModel>>
+  class "⟦app:app⟧ Part" as C_RuleCommand__Part <<ApplicationModel>>
+  C_RuleCommand__RuleCommand *-- C_RuleCommand__Kind : kind
+  C_RuleCommand__RuleCommand *-- C_RuleCommand__Rule : rule
+  C_RuleCommand__RuleCommand *-- C_RuleCommand__Part : newPart
+}
+package "Inspection" as F_Inspection <<Model>> {
+  class "⟦app:app⟧ Inspection" as C_Inspection__Inspection <<ApplicationModel>>
+  class "Found" as C_Inspection__Found <<ApplicationModel>>
+  class "Module" as C_Inspection__Module <<ApplicationModel>>
+  class "Kind" as C_Inspection__Kind <<ApplicationModel>>
+  class "⟦app:app⟧ Project" as C_Inspection__Project <<ApplicationModel>>
+  C_Inspection__Inspection *-- C_Inspection__Found : projects 0..*
+  C_Inspection__Found *-- C_Inspection__Module : modules 0..*
+  C_Inspection__Found *-- C_Inspection__Kind : kinds 0..*
+  C_Inspection__Found *-- C_Inspection__Project : proposal
+}
+package "Save" as F_Save <<Model>> {
+  class "⟦app:app⟧ Save" as C_Save__Save <<ApplicationModel>>
+}
+package "CodeChanges" as F_CodeChanges <<Model>> {
+  class "⟦app:app⟧ CodeChanges" as C_CodeChanges__CodeChanges <<ApplicationModel>>
+  class "⟦app:app⟧ ProjectChanges" as C_CodeChanges__ProjectChanges <<ApplicationModel>>
+  class "⟦app:app⟧ CodeCommit" as C_CodeChanges__CodeCommit <<ApplicationModel>>
+  class "⟦app:app⟧ CodeFile" as C_CodeChanges__CodeFile <<ApplicationModel>>
+  C_CodeChanges__CodeChanges *-- C_CodeChanges__ProjectChanges : projects 0..*
+  C_CodeChanges__ProjectChanges *-- C_CodeChanges__CodeCommit : commits 0..*
+  C_CodeChanges__ProjectChanges *-- C_CodeChanges__CodeFile : files 0..*
+}
+package "History" as F_History <<Model>> {
+  class "⟦app:app⟧ History" as C_History__History <<ApplicationModel>>
+  class "⟦d:dom⟧ HistoryEntry" as C_History__HistoryEntry <<ApplicationModel>>
+  class "⟦app:app⟧ Figures" as C_History__Figures <<ApplicationModel>>
+  C_History__History *-- C_History__HistoryEntry : entries 0..*
+  C_History__HistoryEntry *-- C_History__Figures : figures
+}
+package "RepositoryUse" as F_RepositoryUse <<Model>> {
+  class "⟦d:dom⟧ RepositoryUse" as C_RepositoryUse__RepositoryUse <<ValueObject>>
+}
+package "Selection" as F_Selection <<Model>> {
+  class "⟦d:dom⟧ Selection" as C_Selection__Selection <<ValueObject>>
+}
+package "Generalization" as F_Generalization <<Model>> {
+  class "⟦d:dom⟧ Generalization" as C_Generalization__Generalization <<ValueObject>>
+}
+package "Validation" as F_Validation <<Model>> {
+  class "⟦d:dom⟧ Validation" as C_Validation__Validation <<ValueObject>>
+}
+package "Resolution" as F_Resolution <<Model>> {
+  class "⟦d:dom⟧ Resolution" as C_Resolution__Resolution <<ValueObject>>
+}
+package "ProjectDraft" as F_ProjectDraft <<Model>> {
+  class "⟦d:dom⟧ ProjectDraft" as C_ProjectDraft__ProjectDraft <<ValueObject>>
+  class "⟦d:dom⟧ SourceKind" as C_ProjectDraft__SourceKind <<Enum>>
+  class "⟦d:dom⟧ ConfigPlace" as C_ProjectDraft__ConfigPlace <<Enum>>
+  C_ProjectDraft__ProjectDraft *-- C_ProjectDraft__SourceKind : kind
+  C_ProjectDraft__ProjectDraft *-- C_ProjectDraft__ConfigPlace : configPlace
+}
+package "ClearedCopies" as F_ClearedCopies <<Model>> {
+  class "⟦app:app⟧ ClearedCopies" as C_ClearedCopies__ClearedCopies <<ApplicationModel>>
+  class "⟦app:app⟧ StateCopy" as C_ClearedCopies__StateCopy <<ApplicationModel>>
+  C_ClearedCopies__ClearedCopies *-- C_ClearedCopies__StateCopy : copies 0..*
+  C_ClearedCopies__ClearedCopies *-- C_ClearedCopies__StateCopy : removed 0..*
+  C_ClearedCopies__ClearedCopies *-- C_ClearedCopies__StateCopy : kept 0..*
+}
+package "CompiledSources" as F_CompiledSources <<Model>> {
+  class "⟦app:app⟧ CompiledSources" as C_CompiledSources__CompiledSources <<ApplicationModel>>
+}
+package "DiffOutput" as F_DiffOutput <<Model>> {
+  class "⟦app:app⟧ DiffOutput" as C_DiffOutput__DiffOutput <<ApplicationModel>>
+}
+package "MachineSettings" as F_MachineSettings <<Model>> {
+  class "⟦app:app⟧ MachineSettings" as C_MachineSettings__MachineSettings <<ApplicationModel>>
+}
+package "ProjectStructure" as F_ProjectStructure <<Model>> {
+  class "⟦app:app⟧ ProjectStructure" as C_ProjectStructure__ProjectStructure <<ApplicationModel>>
+  class "⟦app:app⟧ ProjectModule" as C_ProjectStructure__ProjectModule <<ApplicationModel>>
+  C_ProjectStructure__ProjectStructure *-- C_ProjectStructure__ProjectModule : modules 0..*
+}
+package "SettingsCommand" as F_SettingsCommand <<Model>> {
+  class "⟦app:app⟧ SettingsCommand" as C_SettingsCommand__SettingsCommand <<ApplicationModel>>
+}
+package "BuildTest" as F_BuildTest <<Model>> {
+  class "⟦app:app⟧ BuildTest" as C_BuildTest__BuildTest <<ApplicationModel>>
+}
+package "Saved" as F_Saved <<Model>> {
+  class "⟦app:app⟧ Saved" as C_Saved__Saved <<ApplicationModel>>
+  class "Problem" as C_Saved__Problem <<ApplicationModel>>
+  C_Saved__Saved *-- C_Saved__Problem : problems 0..*
+}
+package "Sources" as F_Sources <<Model>> {
+  class "⟦app:app⟧ Sources" as C_Sources__Sources <<ApplicationModel>>
+}
+package "Search" as F_Search <<Model>> {
+  class "⟦app:app⟧ Search" as C_Search__Search <<ApplicationModel>>
+  class "⟦app:app⟧ SearchGroup" as C_Search__SearchGroup <<ApplicationModel>>
+  class "⟦app:app⟧ SearchHit" as C_Search__SearchHit <<ApplicationModel>>
+  class "⟦app:app⟧ SearchCount" as C_Search__SearchCount <<ApplicationModel>>
+  C_Search__Search *-- C_Search__SearchGroup : groups 0..*
+  C_Search__SearchGroup *-- C_Search__SearchHit : hits 0..*
+  C_Search__SearchGroup *-- C_Search__SearchCount : moreIn 0..*
+}
+package "Search" as F_Search <<Model>> {
+  class "⟦app:app⟧ Search" as C_Search__Search <<ApplicationModel>>
+}
+package "Types" as F_Types <<Model>> {
+  class "⟦app:app⟧ Types" as C_Types__Types <<ApplicationModel>>
+  class "⟦app:app⟧ TypeRow" as C_Types__TypeRow <<ApplicationModel>>
+  C_Types__Types *-- C_Types__TypeRow : rows 0..*
+}
+package "Types" as F_Types <<Model>> {
+  class "⟦app:app⟧ Types" as C_Types__Types <<ApplicationModel>>
+}
+package "At" as F_At <<Model>> {
+  class "⟦app:app⟧ At" as C_At__At <<ApplicationModel>>
+  class "⟦app:app⟧ ViewQuery" as C_At__ViewQuery <<ApplicationModel>>
+  C_At__At *-- C_At__ViewQuery : query
+}
+package "AnalysisResult" as F_AnalysisResult <<Model>> {
+  class "⟦in:app⟧ AnalysisResult" as C_AnalysisResult__AnalysisResult <<ApplicationModel>>
+}
+package "ChoosePathQuery" as F_ChoosePathQuery <<Model>> {
+  class "⟦in:app⟧ ChoosePathQuery" as C_ChoosePathQuery__ChoosePathQuery <<ApplicationModel>>
+  class "⟦app:app⟧ PathKind" as C_ChoosePathQuery__PathKind <<Enum>>
+  C_ChoosePathQuery__ChoosePathQuery *-- C_ChoosePathQuery__PathKind : kind
+}
+package "GenerationResult" as F_GenerationResult <<Model>> {
+  class "⟦in:app⟧ GenerationResult" as C_GenerationResult__GenerationResult <<ApplicationModel>>
+}
+package "Changes" as F_Changes <<Model>> {
+  class "⟦out:app⟧ Changes" as C_Changes__Changes <<ApplicationModel>>
+  class "⟦out:app⟧ Commit" as C_Changes__Commit <<ApplicationModel>>
+  class "⟦out:app⟧ FileChange" as C_Changes__FileChange <<ApplicationModel>>
+  C_Changes__Changes *-- C_Changes__Commit : commits 0..*
+  C_Changes__Changes *-- C_Changes__FileChange : files 0..*
+}
+package "PageContext" as F_PageContext <<Model>> {
+  class "⟦out:app⟧ PageContext" as C_PageContext__PageContext <<ApplicationModel>>
+  class "⟦out:app⟧ DiagramFiles" as C_PageContext__DiagramFiles <<ApplicationModel>>
+  C_PageContext__PageContext *-- C_PageContext__DiagramFiles : diagrams 0..*
+}
+package "PageWriteResult" as F_PageWriteResult <<Model>> {
+  class "⟦out:app⟧ PageWriteResult" as C_PageWriteResult__PageWriteResult <<ApplicationModel>>
+}
+package "EmbeddedKey" as F_EmbeddedKey <<Model>> {
+  class "⟦d:dom⟧ EmbeddedKey" as C_EmbeddedKey__EmbeddedKey <<ValueObject>>
+}
+package "Entry" as F_Entry <<Model>> {
+  class "Entry" as C_Entry__Entry <<ValueObject>>
+}
+package "AddPart" as F_AddPart <<Model>> {
+  class "⟦d:dom⟧ AddPart" as C_AddPart__AddPart <<ValueObject>>
+  class "⟦d:dom⟧ PartSpec" as C_AddPart__PartSpec <<ValueObject>>
+  C_AddPart__AddPart *-- C_AddPart__PartSpec : part
+}
+package "AddPart" as F_AddPart <<Model>> {
+  class "⟦d:dom⟧ AddPart" as C_AddPart__AddPart <<ValueObject>>
+}
+package "UpsertClassEntry" as F_UpsertClassEntry <<Model>> {
+  class "⟦d:dom⟧ UpsertClassEntry" as C_UpsertClassEntry__UpsertClassEntry <<ValueObject>>
+}
+package "AssignRole" as F_AssignRole <<Model>> {
+  class "⟦d:dom⟧ AssignRole" as C_AssignRole__AssignRole <<ValueObject>>
+}
+package "EnhancementPlan" as F_EnhancementPlan <<Model>> {
+  class "⟦d:dom⟧ EnhancementPlan" as C_EnhancementPlan__EnhancementPlan <<ValueObject>>
+}
+package "ClassLinks" as F_ClassLinks <<Model>> {
+  class "⟦d:dom⟧ ClassLinks" as C_ClassLinks__ClassLinks <<ValueObject>>
+}
+package "LayerRule" as F_LayerRule <<Model>> {
+  class "⟦d:dom⟧ LayerRule" as C_LayerRule__LayerRule <<ValueObject>>
+}
+package "RepositoryState" as F_RepositoryState <<Model>> {
+  class "⟦d:dom⟧ RepositoryState" as C_RepositoryState__RepositoryState <<ValueObject>>
+}
+package "Target" as F_Target <<Model>> {
+  class "⟦d:dom⟧ Target" as C_Target__Target <<ValueObject>>
+}
+package "ExternalParticipant" as F_ExternalParticipant <<Model>> {
+  class "⟦d:dom⟧ ExternalParticipant" as C_ExternalParticipant__ExternalParticipant <<ValueObject>>
+  class "⟦d:dom⟧ ExternalSystem" as C_ExternalParticipant__ExternalSystem <<ValueObject>>
+  class "Kind" as C_ExternalParticipant__Kind <<Enum>>
+  class "⟦d:dom⟧ SystemStatus" as C_ExternalParticipant__SystemStatus <<Enum>>
+  C_ExternalParticipant__ExternalParticipant *-- C_ExternalParticipant__ExternalSystem : system
+  C_ExternalParticipant__ExternalSystem *-- C_ExternalParticipant__Kind : kind
+  C_ExternalParticipant__ExternalSystem *-- C_ExternalParticipant__SystemStatus : status
+}
+package "OpenEndKey" as F_OpenEndKey <<Model>> {
+  class "⟦d:dom⟧ OpenEndKey" as C_OpenEndKey__OpenEndKey <<ValueObject>>
+}
+package "Call" as F_Call <<Model>> {
+  class "Call" as C_Call__Call <<ApplicationModel>>
+}
+package "BuildRun" as F_BuildRun <<Model>> {
+  class "⟦app:app⟧ BuildRun" as C_BuildRun__BuildRun <<ApplicationModel>>
+}
+package "DiagramText" as F_DiagramText <<Model>> {
+  class "⟦app:app⟧ DiagramText" as C_DiagramText__DiagramText <<ApplicationModel>>
+}
+package "ModelSource" as F_ModelSource <<Model>> {
+  class "⟦app:app⟧ ModelSource" as C_ModelSource__ModelSource <<ApplicationModel>>
+}
+package "ModulePom" as F_ModulePom <<Model>> {
+  class "⟦app:app⟧ ModulePom" as C_ModulePom__ModulePom <<ApplicationModel>>
+  class "⟦app:app⟧ Dependency" as C_ModulePom__Dependency <<ApplicationModel>>
+  C_ModulePom__ModulePom *-- C_ModulePom__Dependency : dependencies 0..*
+}
+package "PageTexts" as F_PageTexts <<Model>> {
+  class "PageTexts" as C_PageTexts__PageTexts <<ApplicationModel>>
+}
+package "RenderedImage" as F_RenderedImage <<Model>> {
+  class "⟦app:app⟧ RenderedImage" as C_RenderedImage__RenderedImage <<ApplicationModel>>
+}
+package "RendererCoordinates" as F_RendererCoordinates <<Model>> {
+  class "⟦app:app⟧ RendererCoordinates" as C_RendererCoordinates__RendererCoordinates <<ApplicationModel>>
+}
+package "CheckStateQuery" as F_CheckStateQuery <<Model>> {
+  class "⟦in:app⟧ CheckStateQuery" as C_CheckStateQuery__CheckStateQuery <<ApplicationModel>>
+}
+package "CodeStatesQuery" as F_CodeStatesQuery <<Model>> {
+  class "⟦in:app⟧ CodeStatesQuery" as C_CodeStatesQuery__CodeStatesQuery <<ApplicationModel>>
+}
+package "ReadFileQuery" as F_ReadFileQuery <<Model>> {
+  class "⟦in:app⟧ ReadFileQuery" as C_ReadFileQuery__ReadFileQuery <<ApplicationModel>>
+}
+package "Source" as F_Source <<Model>> {
+  class "Source" as C_Source__Source <<ApplicationModel>>
+}
+package "WorkspaceAnalysisResult" as F_WorkspaceAnalysisResult <<Model>> {
+  class "⟦in:app⟧ WorkspaceAnalysisResult" as C_WorkspaceAnalysisResult__WorkspaceAnalysisResult <<ApplicationModel>>
+}
+package "Folder" as F_Folder <<Model>> {
+  class "⟦out:app⟧ Folder" as C_Folder__Folder <<ApplicationModel>>
+}
+package "Revision" as F_Revision <<Model>> {
+  class "⟦d:dom⟧ Revision" as C_Revision__Revision <<ApplicationModel>>
+}
+package "State" as F_State <<Model>> {
+  class "State" as C_State__State <<ApplicationModel>>
+}
+package "MapperUse" as F_MapperUse <<Model>> {
+  class "⟦d:dom⟧ MapperUse" as C_MapperUse__MapperUse <<ValueObject>>
+}
+package "Sign" as F_Sign <<Model>> {
+  class "⟦d:dom⟧ Sign" as C_Sign__Sign <<ValueObject>>
+}
+package "DeclaredPartitionRelation" as F_DeclaredPartitionRelation <<Model>> {
+  class "⟦d:dom⟧ DeclaredPartitionRelation" as C_DeclaredPartitionRelation__DeclaredPartitionRelation <<ValueObject>>
+}
+package "AssignPartClass" as F_AssignPartClass <<Model>> {
+  class "⟦d:dom⟧ AssignPartClass" as C_AssignPartClass__AssignPartClass <<ValueObject>>
+}
+package "ChangePart" as F_ChangePart <<Model>> {
+  class "⟦d:dom⟧ ChangePart" as C_ChangePart__ChangePart <<ValueObject>>
+}
+package "ChangePart" as F_ChangePart <<Model>> {
+  class "⟦d:dom⟧ ChangePart" as C_ChangePart__ChangePart <<ValueObject>>
+}
+package "InsertRule" as F_InsertRule <<Model>> {
+  class "⟦d:dom⟧ InsertRule" as C_InsertRule__InsertRule <<ValueObject>>
+}
+package "RemoveClassEntry" as F_RemoveClassEntry <<Model>> {
+  class "⟦d:dom⟧ RemoveClassEntry" as C_RemoveClassEntry__RemoveClassEntry <<ValueObject>>
+}
+package "ReplaceRule" as F_ReplaceRule <<Model>> {
+  class "⟦d:dom⟧ ReplaceRule" as C_ReplaceRule__ReplaceRule <<ValueObject>>
+}
+package "Correction" as F_Correction <<Model>> {
+  class "⟦d:dom⟧ Correction" as C_Correction__Correction <<ValueObject>>
+}
+package "AssignPart" as F_AssignPart <<Model>> {
+  class "⟦d:dom⟧ AssignPart" as C_AssignPart__AssignPart <<ValueObject>>
+}
+package "Exclude" as F_Exclude <<Model>> {
+  class "⟦d:dom⟧ Exclude" as C_Exclude__Exclude <<ValueObject>>
+}
+package "RemoveAssignment" as F_RemoveAssignment <<Model>> {
+  class "⟦d:dom⟧ RemoveAssignment" as C_RemoveAssignment__RemoveAssignment <<ValueObject>>
+}
+package "RuleChange" as F_RuleChange <<Model>> {
+  class "⟦d:dom⟧ RuleChange" as C_RuleChange__RuleChange <<ValueObject>>
+}
+package "ChangeRule" as F_ChangeRule <<Model>> {
+  class "⟦d:dom⟧ ChangeRule" as C_ChangeRule__ChangeRule <<ValueObject>>
+}
+package "Use" as F_Use <<Model>> {
+  class "⟦d:dom⟧ Use" as C_Use__Use <<ValueObject>>
+}
+package "Member" as F_Member <<Model>> {
+  class "⟦d:dom⟧ Member" as C_Member__Member <<ValueObject>>
+}
+package "ViewsDiff" as F_ViewsDiff <<Model>> {
+  class "⟦d:dom⟧ ViewsDiff" as C_ViewsDiff__ViewsDiff <<ValueObject>>
+  class "⟦d:dom⟧ ElementChange" as C_ViewsDiff__ElementChange <<ValueObject>>
+  class "Kind" as C_ViewsDiff__Kind <<Enum>>
+  C_ViewsDiff__ViewsDiff *-- C_ViewsDiff__ElementChange : parts 0..*
+  C_ViewsDiff__ViewsDiff *-- C_ViewsDiff__ElementChange : useCases 0..*
+  C_ViewsDiff__ViewsDiff *-- C_ViewsDiff__ElementChange : interfaces 0..*
+  C_ViewsDiff__ElementChange *-- C_ViewsDiff__Kind : kind
+}
+package "DiagramRef" as F_DiagramRef <<Model>> {
+  class "⟦d:dom⟧ DiagramRef" as C_DiagramRef__DiagramRef <<ValueObject>>
+}
+package "Notice" as F_Notice <<Model>> {
+  class "⟦d:dom⟧ Notice" as C_Notice__Notice <<ValueObject>>
+}
+package "Paragraph" as F_Paragraph <<Model>> {
+  class "⟦d:dom⟧ Paragraph" as C_Paragraph__Paragraph <<ValueObject>>
+}
+package "Table" as F_Table <<Model>> {
+  class "⟦d:dom⟧ Table" as C_Table__Table <<ValueObject>>
+}
+package "ApplicationEntry" as F_ApplicationEntry <<Model>> {
+  class "⟦d:dom⟧ ApplicationEntry" as C_ApplicationEntry__ApplicationEntry <<ValueObject>>
+}
+package "HistoryEntry" as F_HistoryEntry <<Model>> {
+  class "⟦d:dom⟧ HistoryEntry" as C_HistoryEntry__HistoryEntry <<ValueObject>>
+  class "⟦d:dom⟧ Revision" as C_HistoryEntry__Revision <<ValueObject>>
+  class "⟦d:dom⟧ Metrics" as C_HistoryEntry__Metrics <<ValueObject>>
+  C_HistoryEntry__HistoryEntry *-- C_HistoryEntry__Revision : revision
+  C_HistoryEntry__HistoryEntry *-- C_HistoryEntry__Metrics : metrics
+}
+package "Declared" as F_Declared <<Model>> {
+  class "⟦d:dom⟧ Declared" as C_Declared__Declared <<ValueObject>>
+  class "⟦d:dom⟧ SourceLocation" as C_Declared__SourceLocation <<ValueObject>>
+  C_Declared__Declared *-- C_Declared__SourceLocation : location
+}
+package "Visit" as F_Visit <<Model>> {
+  class "⟦d:dom⟧ Visit" as C_Visit__Visit <<ValueObject>>
+}
+package "ProjectFacts" as F_ProjectFacts <<Model>> {
+  class "⟦d:dom⟧ ProjectFacts" as C_ProjectFacts__ProjectFacts <<ValueObject>>
+  class "Module" as C_ProjectFacts__Module <<ValueObject>>
+  C_ProjectFacts__ProjectFacts *-- C_ProjectFacts__Module : modules 0..*
+}
+package "Problem" as F_Problem <<Model>> {
+  class "Problem" as C_Problem__Problem <<ValueObject>>
+}
+package "Step" as F_Step <<Model>> {
+  class "Step" as C_Step__Step <<ApplicationModel>>
+}
+package "DiagramImages" as F_DiagramImages <<Model>> {
+  class "⟦app:app⟧ DiagramImages" as C_DiagramImages__DiagramImages <<ApplicationModel>>
+}
+package "ImageRequest" as F_ImageRequest <<Model>> {
+  class "⟦app:app⟧ ImageRequest" as C_ImageRequest__ImageRequest <<ApplicationModel>>
+}
+package "DirectorySource" as F_DirectorySource <<Model>> {
+  class "⟦app:app⟧ DirectorySource" as C_DirectorySource__DirectorySource <<ApplicationModel>>
+}
+package "FileSource" as F_FileSource <<Model>> {
+  class "⟦app:app⟧ FileSource" as C_FileSource__FileSource <<ApplicationModel>>
+}
+package "TextSource" as F_TextSource <<Model>> {
+  class "⟦app:app⟧ TextSource" as C_TextSource__TextSource <<ApplicationModel>>
+}
+package "NewApplication" as F_NewApplication <<Model>> {
+  class "⟦app:app⟧ NewApplication" as C_NewApplication__NewApplication <<ApplicationModel>>
+}
+package "PageEntry" as F_PageEntry <<Model>> {
+  class "⟦app:app⟧ PageEntry" as C_PageEntry__PageEntry <<ApplicationModel>>
+}
+package "QuickRunOutputs" as F_QuickRunOutputs <<Model>> {
+  class "⟦app:app⟧ QuickRunOutputs" as C_QuickRunOutputs__QuickRunOutputs <<ApplicationModel>>
+}
+package "CollectionTable" as F_CollectionTable <<Model>> {
+  class "⟦d:dom⟧ CollectionTable" as C_CollectionTable__CollectionTable <<ValueObject>>
+}
+package "TypeUsages" as F_TypeUsages <<Model>> {
+  class "⟦d:dom⟧ TypeUsages" as C_TypeUsages__TypeUsages <<ValueObject>>
+}
+package "RemovePart" as F_RemovePart <<Model>> {
+  class "⟦d:dom⟧ RemovePart" as C_RemovePart__RemovePart <<ValueObject>>
+}
+package "RemovePart" as F_RemovePart <<Model>> {
+  class "⟦d:dom⟧ RemovePart" as C_RemovePart__RemovePart <<ValueObject>>
+}
+package "RemoveRule" as F_RemoveRule <<Model>> {
+  class "⟦d:dom⟧ RemoveRule" as C_RemoveRule__RemoveRule <<ValueObject>>
+}
+package "RemoveRule" as F_RemoveRule <<Model>> {
+  class "⟦d:dom⟧ RemoveRule" as C_RemoveRule__RemoveRule <<ValueObject>>
+}
+package "SetAccess" as F_SetAccess <<Model>> {
+  class "⟦d:dom⟧ SetAccess" as C_SetAccess__SetAccess <<ValueObject>>
+}
+package "DiffSummary" as F_DiffSummary <<Model>> {
+  class "⟦d:dom⟧ DiffSummary" as C_DiffSummary__DiffSummary <<ValueObject>>
+}
+package "Key" as F_Key <<Model>> {
+  class "⟦d:dom⟧ Key" as C_Key__Key <<ValueObject>>
+}
+package "Key" as F_Key <<Model>> {
+  class "⟦d:dom⟧ Key" as C_Key__Key <<ValueObject>>
+  class "⟦d:dom⟧ PathTemplate" as C_Key__PathTemplate <<ValueObject>>
+  C_Key__Key *-- C_Key__PathTemplate : path
+}
+package "RolePair" as F_RolePair <<Model>> {
+  class "⟦d:dom⟧ RolePair" as C_RolePair__RolePair <<ValueObject>>
+}
+package "Recorded" as F_Recorded <<Model>> {
+  class "⟦d:dom⟧ Recorded" as C_Recorded__Recorded <<ValueObject>>
+}
+package "Derived" as F_Derived <<Model>> {
+  class "⟦d:dom⟧ Derived" as C_Derived__Derived <<ValueObject>>
+  class "⟦d:dom⟧ OperationMatch" as C_Derived__OperationMatch <<ValueObject>>
+  C_Derived__Derived *-- C_Derived__OperationMatch : matches 0..*
+}
+package "WorkspaceViolation" as F_WorkspaceViolation <<Model>> {
+  class "⟦d:dom⟧ WorkspaceViolation" as C_WorkspaceViolation__WorkspaceViolation <<ValueObject>>
+}
+class "⟦in:app⟧ AnalyzeApplicationCommand" as C_AnalyzeApplicationCommand <<DomainCommand>>
+class "⟦in:app⟧ AnalyzeWorkspaceCommand" as C_AnalyzeWorkspaceCommand <<DomainCommand>>
+class "⟦in:app⟧ BuildModelCommand" as C_BuildModelCommand <<DomainCommand>>
+class "⟦in:app⟧ ClearCopiesCommand" as C_ClearCopiesCommand <<DomainCommand>>
+class "⟦in:app⟧ CompareCodeStatesCommand" as C_CompareCodeStatesCommand <<DomainCommand>>
+class "⟦in:app⟧ CompareModelsCommand" as C_CompareModelsCommand <<DomainCommand>>
+class "⟦in:app⟧ CompareWorkspaceCommand" as C_CompareWorkspaceCommand <<DomainCommand>>
+class "⟦in:app⟧ CompileSourcesCommand" as C_CompileSourcesCommand <<DomainCommand>>
+class "⟦in:app⟧ GenerateDiagramsCommand" as C_GenerateDiagramsCommand <<DomainCommand>>
+class "⟦in:app⟧ Command" as C_Command <<DomainCommand>>
+class "⟦in:app⟧ Command" as C_Command <<DomainCommand>>
+class "⟦in:app⟧ RunWorkspaceCommand" as C_RunWorkspaceCommand <<DomainCommand>>
+class "⟦in:app⟧ AnalyzeApplicationUseCase" as C_AnalyzeApplicationUseCase <<ApplicationService>>
+class "⟦in:app⟧ AnalyzeWorkspaceUseCase" as C_AnalyzeWorkspaceUseCase <<ApplicationService>>
+class "⟦in:app⟧ BuildArchitectureModelUseCase" as C_BuildArchitectureModelUseCase <<ApplicationService>>
+class "⟦in:app⟧ ChangeRulesUseCase" as C_ChangeRulesUseCase <<ApplicationService>>
+class "⟦in:app⟧ ChangeSettingsUseCase" as C_ChangeSettingsUseCase <<ApplicationService>>
+class "⟦in:app⟧ CheckCodeStateUseCase" as C_CheckCodeStateUseCase <<ApplicationService>>
+class "⟦in:app⟧ CheckPathDialogUseCase" as C_CheckPathDialogUseCase <<ApplicationService>>
+class "⟦in:app⟧ ChoosePathUseCase" as C_ChoosePathUseCase <<ApplicationService>>
+class "⟦in:app⟧ ClearCopiesUseCase" as C_ClearCopiesUseCase <<ApplicationService>>
+class "⟦in:app⟧ CommitChangesUseCase" as C_CommitChangesUseCase <<ApplicationService>>
+class "⟦in:app⟧ CompareCodeStatesUseCase" as C_CompareCodeStatesUseCase <<ApplicationService>>
+class "⟦in:app⟧ CompareModelsUseCase" as C_CompareModelsUseCase <<ApplicationService>>
+class "⟦in:app⟧ CompareWorkspaceUseCase" as C_CompareWorkspaceUseCase <<ApplicationService>>
+class "⟦in:app⟧ CompileSourcesUseCase" as C_CompileSourcesUseCase <<ApplicationService>>
+class "⟦in:app⟧ CorrectAssignmentUseCase" as C_CorrectAssignmentUseCase <<ApplicationService>>
+class "⟦in:app⟧ DiscardChangesUseCase" as C_DiscardChangesUseCase <<ApplicationService>>
+class "⟦in:app⟧ GenerateConfigurationUseCase" as C_GenerateConfigurationUseCase <<ApplicationService>>
+class "⟦in:app⟧ GenerateDiagramsUseCase" as C_GenerateDiagramsUseCase <<ApplicationService>>
+class "⟦in:app⟧ InspectSourcesUseCase" as C_InspectSourcesUseCase <<ApplicationService>>
+class "⟦in:app⟧ LoadAccessOptionsUseCase" as C_LoadAccessOptionsUseCase <<ApplicationService>>
+class "⟦in:app⟧ LoadAnalysisViewUseCase" as C_LoadAnalysisViewUseCase <<ApplicationService>>
+class "⟦in:app⟧ LoadApplicationFilesUseCase" as C_LoadApplicationFilesUseCase <<ApplicationService>>
+class "⟦in:app⟧ LoadCodeChangesUseCase" as C_LoadCodeChangesUseCase <<ApplicationService>>
+class "⟦in:app⟧ LoadCodeDiffUseCase" as C_LoadCodeDiffUseCase <<ApplicationService>>
+class "⟦in:app⟧ LoadCodeStatesUseCase" as C_LoadCodeStatesUseCase <<ApplicationService>>
+class "⟦in:app⟧ LoadComparisonUseCase" as C_LoadComparisonUseCase <<ApplicationService>>
+class "⟦in:app⟧ LoadConfigurationViewUseCase" as C_LoadConfigurationViewUseCase <<ApplicationService>>
+class "⟦in:app⟧ LoadFixOptionsUseCase" as C_LoadFixOptionsUseCase <<ApplicationService>>
+class "⟦in:app⟧ LoadHistoryUseCase" as C_LoadHistoryUseCase <<ApplicationService>>
+class "⟦in:app⟧ LoadPendingChangesUseCase" as C_LoadPendingChangesUseCase <<ApplicationService>>
+class "⟦in:app⟧ LoadSettingsUseCase" as C_LoadSettingsUseCase <<ApplicationService>>
+class "⟦in:app⟧ LoadViewUseCase" as C_LoadViewUseCase <<ApplicationService>>
+class "⟦in:app⟧ OpenInIdeUseCase" as C_OpenInIdeUseCase <<ApplicationService>>
+class "⟦in:app⟧ OpenWorkspaceUseCase" as C_OpenWorkspaceUseCase <<ApplicationService>>
+class "⟦in:app⟧ PreviewAccessUseCase" as C_PreviewAccessUseCase <<ApplicationService>>
+class "⟦in:app⟧ PreviewCorrectionUseCase" as C_PreviewCorrectionUseCase <<ApplicationService>>
+class "⟦in:app⟧ PreviewRuleChangeUseCase" as C_PreviewRuleChangeUseCase <<ApplicationService>>
+class "⟦in:app⟧ QuickRunUseCase" as C_QuickRunUseCase <<ApplicationService>>
+class "⟦in:app⟧ ReadApplicationFileUseCase" as C_ReadApplicationFileUseCase <<ApplicationService>>
+class "⟦in:app⟧ ReadSourceFileUseCase" as C_ReadSourceFileUseCase <<ApplicationService>>
+class "⟦in:app⟧ RecordStateUseCase" as C_RecordStateUseCase <<ApplicationService>>
+class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationService>>
+class "⟦in:app⟧ SaveWorkspaceUseCase" as C_SaveWorkspaceUseCase <<ApplicationService>>
+class "⟦in:app⟧ SetAccessUseCase" as C_SetAccessUseCase <<ApplicationService>>
+class "⟦in:app⟧ StartAnalysisUseCase" as C_StartAnalysisUseCase <<ApplicationService>>
+class "⟦in:app⟧ TestBuildCommandUseCase" as C_TestBuildCommandUseCase <<ApplicationService>>
+class "⟦out:app⟧ AdapterCodePort" as C_AdapterCodePort <<SecondaryPort>>
+class "⟦out:app⟧ AdapterDiagramPort" as C_AdapterDiagramPort <<SecondaryPort>>
+class "⟦out:app⟧ AdapterSourcePort" as C_AdapterSourcePort <<SecondaryPort>>
+class "⟦out:app⟧ AnalysisExportPort" as C_AnalysisExportPort <<SecondaryPort>>
+class "⟦out:app⟧ AnalysisReportPort" as C_AnalysisReportPort <<SecondaryPort>>
+class "⟦out:app⟧ ArchitectureProfilePort" as C_ArchitectureProfilePort <<SecondaryPort>>
+class "⟦out:app⟧ ArtifactResolutionPort" as C_ArtifactResolutionPort <<SecondaryPort>>
+class "⟦out:app⟧ BuildPort" as C_BuildPort <<SecondaryPort>>
+class "⟦out:app⟧ CodeChangesPort" as C_CodeChangesPort <<SecondaryPort>>
+class "⟦out:app⟧ ConfigurationEditPort" as C_ConfigurationEditPort <<SecondaryPort>>
+class "⟦out:app⟧ ConfigurationPort" as C_ConfigurationPort <<SecondaryPort>>
+class "⟦out:app⟧ ConfigurationWriterPort" as C_ConfigurationWriterPort <<SecondaryPort>>
+class "⟦out:app⟧ DiagramPagePort" as C_DiagramPagePort <<SecondaryPort>>
+class "⟦out:app⟧ DiagramRenderPort" as C_DiagramRenderPort <<SecondaryPort>>
+class "⟦out:app⟧ DiffExportPort" as C_DiffExportPort <<SecondaryPort>>
+class "⟦out:app⟧ DiffReportPort" as C_DiffReportPort <<SecondaryPort>>
+class "⟦out:app⟧ DocumentationPagePort" as C_DocumentationPagePort <<SecondaryPort>>
+class "⟦out:app⟧ EnhancementPort" as C_EnhancementPort <<SecondaryPort>>
+class "⟦out:app⟧ HistoryPort" as C_HistoryPort <<SecondaryPort>>
+class "⟦out:app⟧ IdeLauncherPort" as C_IdeLauncherPort <<SecondaryPort>>
+class "⟦out:app⟧ ImageRenderPort" as C_ImageRenderPort <<SecondaryPort>>
+class "⟦out:app⟧ ImagesPagePort" as C_ImagesPagePort <<SecondaryPort>>
+class "⟦out:app⟧ MachineSettingsPort" as C_MachineSettingsPort <<SecondaryPort>>
+class "⟦out:app⟧ ModelExportPort" as C_ModelExportPort <<SecondaryPort>>
+class "⟦out:app⟧ ModelExportReaderPort" as C_ModelExportReaderPort <<SecondaryPort>>
+class "⟦out:app⟧ ModelSequenceDiagramPort" as C_ModelSequenceDiagramPort <<SecondaryPort>>
+class "⟦out:app⟧ ModuleDiagramPort" as C_ModuleDiagramPort <<SecondaryPort>>
+class "⟦out:app⟧ ModulePomPort" as C_ModulePomPort <<SecondaryPort>>
+class "⟦out:app⟧ OutputPort" as C_OutputPort <<SecondaryPort>>
+class "⟦out:app⟧ PageOutputPort" as C_PageOutputPort <<SecondaryPort>>
+class "⟦out:app⟧ PathDialogPort" as C_PathDialogPort <<SecondaryPort>>
+class "⟦out:app⟧ ProjectFolderPort" as C_ProjectFolderPort <<SecondaryPort>>
+class "⟦out:app⟧ ProjectRevisionPort" as C_ProjectRevisionPort <<SecondaryPort>>
+class "⟦out:app⟧ ProjectStructurePort" as C_ProjectStructurePort <<SecondaryPort>>
+class "⟦out:app⟧ RecordingPort" as C_RecordingPort <<SecondaryPort>>
+class "⟦out:app⟧ RelationSourcePort" as C_RelationSourcePort <<SecondaryPort>>
+class "⟦out:app⟧ RemoteRepositoryPort" as C_RemoteRepositoryPort <<SecondaryPort>>
+class "⟦out:app⟧ RendererProvisionPort" as C_RendererProvisionPort <<SecondaryPort>>
+class "⟦out:app⟧ ReportPort" as C_ReportPort <<SecondaryPort>>
+class "⟦out:app⟧ RepositoryCheckoutPort" as C_RepositoryCheckoutPort <<SecondaryPort>>
+class "⟦out:app⟧ RepositoryStatesPort" as C_RepositoryStatesPort <<SecondaryPort>>
+class "⟦out:app⟧ RoleSourcePort" as C_RoleSourcePort <<SecondaryPort>>
+class "⟦out:app⟧ RunRecordPort" as C_RunRecordPort <<SecondaryPort>>
+class "⟦out:app⟧ SchemaPort" as C_SchemaPort <<SecondaryPort>>
+class "⟦out:app⟧ SourceCompilationPort" as C_SourceCompilationPort <<SecondaryPort>>
+class "⟦out:app⟧ SourceFilePort" as C_SourceFilePort <<SecondaryPort>>
+class "⟦out:app⟧ StateCopiesPort" as C_StateCopiesPort <<SecondaryPort>>
+class "⟦out:app⟧ SystemDiagramPort" as C_SystemDiagramPort <<SecondaryPort>>
+class "⟦out:app⟧ SystemExportPort" as C_SystemExportPort <<SecondaryPort>>
+class "⟦out:app⟧ SystemExportReaderPort" as C_SystemExportReaderPort <<SecondaryPort>>
+class "⟦out:app⟧ SystemReportPort" as C_SystemReportPort <<SecondaryPort>>
+class "⟦out:app⟧ TextFilePort" as C_TextFilePort <<SecondaryPort>>
+class "⟦out:app⟧ TypeInventoryPort" as C_TypeInventoryPort <<SecondaryPort>>
+class "⟦out:app⟧ UseCaseDiagramPort" as C_UseCaseDiagramPort <<SecondaryPort>>
+class "⟦out:app⟧ WorkspaceEditPort" as C_WorkspaceEditPort <<SecondaryPort>>
+class "⟦out:app⟧ WorkspaceIndexPort" as C_WorkspaceIndexPort <<SecondaryPort>>
+class "⟦out:app⟧ WorkspacePort" as C_WorkspacePort <<SecondaryPort>>
+class "⟦out:app⟧ WorkspaceRepositoryPort" as C_WorkspaceRepositoryPort <<SecondaryPort>>
+class "⟦out:app⟧ WorkspaceTextPort" as C_WorkspaceTextPort <<SecondaryPort>>
+class "⟦out:app⟧ WovenSequenceDiagramPort" as C_WovenSequenceDiagramPort <<SecondaryPort>>
+class "⟦app:app⟧ AccessCorrectionService" as C_AccessCorrectionService <<ApplicationService>>
+class "⟦app:app⟧ AdapterModelService" as C_AdapterModelService <<ApplicationService>>
+class "⟦app:app⟧ AnalysisService" as C_AnalysisService <<ApplicationService>>
+class "⟦app:app⟧ AnalysisViewService" as C_AnalysisViewService <<ApplicationService>>
+class "⟦app:app⟧ ApplicationFilesService" as C_ApplicationFilesService <<ApplicationService>>
+class "⟦app:app⟧ CodeChangesService" as C_CodeChangesService <<ApplicationService>>
+class "⟦app:app⟧ CodeStatesService" as C_CodeStatesService <<ApplicationService>>
+class "⟦app:app⟧ ComparisonService" as C_ComparisonService <<ApplicationService>>
+class "⟦app:app⟧ CorrectionService" as C_CorrectionService <<ApplicationService>>
+class "⟦app:app⟧ DiagramPageService" as C_DiagramPageService <<ApplicationService>>
+class "⟦app:app⟧ DiagramRenderingService" as C_DiagramRenderingService <<ApplicationService>>
+class "⟦app:app⟧ DiagramSelectionService" as C_DiagramSelectionService <<ApplicationService>>
+class "⟦app:app⟧ DiffService" as C_DiffService <<ApplicationService>>
+class "⟦app:app⟧ DocumentationPagesService" as C_DocumentationPagesService <<ApplicationService>>
+class "⟦app:app⟧ DocumentationService" as C_DocumentationService <<ApplicationService>>
+class "⟦app:app⟧ HistoryService" as C_HistoryService <<ApplicationService>>
+class "⟦app:app⟧ ImageRenderingService" as C_ImageRenderingService <<ApplicationService>>
+class "⟦app:app⟧ ModelAssemblyService" as C_ModelAssemblyService <<ApplicationService>>
+class "⟦app:app⟧ ModuleFactsService" as C_ModuleFactsService <<ApplicationService>>
+class "⟦app:app⟧ PendingChangesService" as C_PendingChangesService <<ApplicationService>>
+class "⟦app:app⟧ ProjectInputService" as C_ProjectInputService <<ApplicationService>>
+class "⟦app:app⟧ RecordingService" as C_RecordingService <<ApplicationService>>
+class "⟦app:app⟧ RulesService" as C_RulesService <<ApplicationService>>
+class "⟦app:app⟧ SettingsService" as C_SettingsService <<ApplicationService>>
+class "⟦app:app⟧ StateSnapshotService" as C_StateSnapshotService <<ApplicationService>>
+class "⟦app:app⟧ SystemOverviewService" as C_SystemOverviewService <<ApplicationService>>
+class "⟦app:app⟧ UseCaseViewsService" as C_UseCaseViewsService <<ApplicationService>>
+class "⟦app:app⟧ ViewAssemblyService" as C_ViewAssemblyService <<ApplicationService>>
+class "⟦app:app⟧ WizardService" as C_WizardService <<ApplicationService>>
+class "⟦app:app⟧ WorkspacePagesService" as C_WorkspacePagesService <<ApplicationService>>
+class "⟦app:app⟧ WorkspacePreparationService" as C_WorkspacePreparationService <<ApplicationService>>
+class "⟦app:app⟧ WorkspaceSnapshotService" as C_WorkspaceSnapshotService <<ApplicationService>>
+class "⟦d:dom⟧ ConfidenceRule" as C_ConfidenceRule <<DomainService>>
+class "⟦d:dom⟧ ModuleEvidence" as C_ModuleEvidence <<DomainService>>
+class "⟦d:dom⟧ ModulePartitionRule" as C_ModulePartitionRule <<DomainService>>
+class "⟦d:dom⟧ PartitionRule" as C_PartitionRule <<DomainService>>
+class "⟦d:dom⟧ ProfileSelection" as C_ProfileSelection <<DomainService>>
+class "⟦d:dom⟧ ProposalComparison" as C_ProposalComparison <<DomainService>>
+class "⟦d:dom⟧ RuleGeneralizer" as C_RuleGeneralizer <<DomainService>>
+class "⟦d:dom⟧ ConceptualDependencyDerivation" as C_ConceptualDependencyDerivation <<DomainService>>
+class "⟦d:dom⟧ PartitionAssignmentService" as C_PartitionAssignmentService <<DomainService>>
+class "⟦d:dom⟧ PartitionRelationDerivation" as C_PartitionRelationDerivation <<DomainService>>
+class "⟦d:dom⟧ AccessPolicy" as C_AccessPolicy <<DomainService>>
+class "⟦d:dom⟧ CorrectionPolicy" as C_CorrectionPolicy <<DomainService>>
+class "⟦d:dom⟧ RuleImpact" as C_RuleImpact <<DomainService>>
+class "⟦d:dom⟧ RulePolicy" as C_RulePolicy <<DomainService>>
+class "⟦d:dom⟧ DiagramContent" as C_DiagramContent <<DomainService>>
+class "⟦d:dom⟧ DisplaySettings" as C_DisplaySettings <<DomainService>>
+class "⟦d:dom⟧ SequenceEntries" as C_SequenceEntries <<DomainService>>
+class "⟦d:dom⟧ ModelDiffService" as C_ModelDiffService <<DomainService>>
+class "⟦d:dom⟧ SystemDiffService" as C_SystemDiffService <<DomainService>>
+class "⟦d:dom⟧ ViewsDiffService" as C_ViewsDiffService <<DomainService>>
+class "⟦d:dom⟧ ApplicationPageAssembler" as C_ApplicationPageAssembler <<DomainService>>
+class "⟦d:dom⟧ SystemPageAssembler" as C_SystemPageAssembler <<DomainService>>
+class "⟦d:dom⟧ MetricsCalculator" as C_MetricsCalculator <<DomainService>>
+class "⟦d:dom⟧ RelationDerivation" as C_RelationDerivation <<DomainService>>
+class "⟦d:dom⟧ LibraryGroups" as C_LibraryGroups <<DomainService>>
+class "⟦d:dom⟧ ModuleCutService" as C_ModuleCutService <<DomainService>>
+class "⟦d:dom⟧ ModuleLayerService" as C_ModuleLayerService <<DomainService>>
+class "⟦d:dom⟧ ModuleRuleService" as C_ModuleRuleService <<DomainService>>
+class "⟦d:dom⟧ RecordingPolicy" as C_RecordingPolicy <<DomainService>>
+class "⟦d:dom⟧ FailureChain" as C_FailureChain <<DomainService>>
+class "⟦d:dom⟧ ModelValidator" as C_ModelValidator <<DomainService>>
+class "⟦d:dom⟧ PlacementService" as C_PlacementService <<DomainService>>
+class "⟦d:dom⟧ PrecedenceRule" as C_PrecedenceRule <<DomainService>>
+class "⟦d:dom⟧ AnticorruptionLayerRule" as C_AnticorruptionLayerRule <<DomainService>>
+class "⟦d:dom⟧ ConformistRule" as C_ConformistRule <<DomainService>>
+class "⟦d:dom⟧ InterfaceMatcher" as C_InterfaceMatcher <<DomainService>>
+class "⟦d:dom⟧ RelationKindRule" as C_RelationKindRule <<DomainService>>
+class "⟦d:dom⟧ SystemAssembler" as C_SystemAssembler <<DomainService>>
+class "⟦d:dom⟧ UnusedInterfaces" as C_UnusedInterfaces <<DomainService>>
+class "⟦d:dom⟧ AccessOverrideService" as C_AccessOverrideService <<DomainService>>
+class "⟦d:dom⟧ CrossApplicationViewService" as C_CrossApplicationViewService <<DomainService>>
+class "⟦d:dom⟧ ReverseIndex" as C_ReverseIndex <<DomainService>>
+class "⟦d:dom⟧ UseCaseKinds" as C_UseCaseKinds <<DomainService>>
+class "⟦d:dom⟧ UseCaseViewService" as C_UseCaseViewService <<DomainService>>
+class "⟦d:dom⟧ WizardPolicy" as C_WizardPolicy <<DomainService>>
+C_Call__Call ..> C_Accepted__Accepted : owner TypeRef
+C_AnalysisOutcome__AnalysisOutcome ..> C_ConfigurationProposal__ConfigurationProposal : proposal
+C_AnalysisOutcome__AnalysisOutcome ..> C_ComparisonResult__ComparisonResult : comparison
+C_Content__Content ..> C_ApplicationFiles__ApplicationFiles : file File
+C_CheckedOutRepository__CheckedOutRepository ..> C_Workspace__Workspace : source RepositorySource
+C_CodeStates__CodeStates ..> C_Check__Check : head CodeState
+C_CodeStates__CodeStates ..> C_Check__Check : commits CodeState
+C_CodeStates__CodeStates ..> C_Check__Check : branches CodeState
+C_CodeStates__CodeStates ..> C_Check__Check : tags CodeState
+C_CodeStatesDiff__CodeStatesDiff ..> C_ModelDiff__ModelDiff : diff
+C_CodeStatesDiff__CodeStatesDiff ..> C_Document__Document : report
+C_CodeStatesDiff__CodeStatesDiff ..> C_Document__Document : export
+C_CompiledSources__CompiledSources ..> C_AnalysisOutcome__AnalysisOutcome : report SourceReport
+C_ConfigurationDraft__ConfigurationDraft ..> C_BuildModelResult__BuildModelResult : configuration DddlensConfiguration
+C_ConfigurationDraft__ConfigurationDraft ..> C_ConfigurationProposal__ConfigurationProposal : partitions PartitionProposal
+C_DocumentedApplication__DocumentedApplication ..> C_CompiledInput__CompiledInput : input AnalysisInput
+C_DocumentedApplication__DocumentedApplication ..> C_Applied__Applied : findings Finding
+C_DocumentedApplication__DocumentedApplication ..> C_Called__Called : views UseCaseView
+C_DocumentedApplication__DocumentedApplication ..> C_ArchitectureModel__ArchitectureModel : model
+C_DocumentedApplication__DocumentedApplication ..> C_BuildModelResult__BuildModelResult : configuration DddlensConfiguration
+C_DocumentedApplication__DocumentedApplication ..> C_Called__Called : useCaseViews UseCaseView
+C_DocumentedApplication__DocumentedApplication ..> C_Diagram__Diagram : diagrams DiagramSpec
+C_ProjectStructure__ProjectStructure ..> C_Workspace__Workspace : coordinate ArtifactCoordinate
+C_RenderingEnvironment__RenderingEnvironment ..> C_BuildModelResult__BuildModelResult : configuration DddlensConfiguration
+C_RenderingEnvironment__RenderingEnvironment ..> C_CompiledInput__CompiledInput : input AnalysisInput
+C_RenderingEnvironment__RenderingEnvironment ..> C_ArchitectureModel__ArchitectureModel : placements TypePlacement
+C_RenderingEnvironment__RenderingEnvironment ..> C_AnalysisOutcome__AnalysisOutcome : provenance Provenance
+C_RenderingEnvironment__RenderingEnvironment ..> C_Called__Called : useCaseViews UseCaseView
+C_RoleSourceResult__RoleSourceResult ..> C_ArchitectureModel__ArchitectureModel : assignments RoleAssignment
+C_RoleSourceResult__RoleSourceResult ..> C_Applied__Applied : findings Finding
+C_RoleSourceResult__RoleSourceResult ..> C_Accepted__Accepted : ignored TypeRef
+C_RunOptions__RunOptions ..> C_Workspace__Workspace : source SourceSelection
+C_SourceContext__SourceContext ..> C_BuildModelResult__BuildModelResult : configuration DddlensConfiguration
+C_SourceContext__SourceContext ..> C_CompiledInput__CompiledInput : input AnalysisInput
+C_SourceContext__SourceContext ..> C_ArchitectureModel__ArchitectureModel : types TypeInfo
+C_Save__Save ..> C_Inspection__Inspection : projects Project
+C_WorkspaceDiff__WorkspaceDiff ..> C_SystemDiff__SystemDiff : system
+C_WorkspaceDiff__WorkspaceDiff ..> C_Document__Document : report
+C_WorkspaceDiff__WorkspaceDiff ..> C_Document__Document : export
+C_WorkspaceDiff__WorkspaceDiff ..> C_ModelDiff__ModelDiff : diff
+C_CorrectionResult__CorrectionResult ..> C_CodeDiff__CodeDiff : excerpt ExcerptLine
+C_RuleChangeResult__RuleChangeResult ..> C_AccessOptions__AccessOptions : hits ElementRef
+C_RuleChangeResult__RuleChangeResult ..> C_CodeDiff__CodeDiff : excerpt ExcerptLine
+C_RuleChangeResult__RuleChangeResult ..> C_AccessOptions__AccessOptions : type ElementRef
+C_Analysis__Analysis ..> C_AccessOptions__AccessOptions : application ElementRef
+C_Analysis__Analysis ..> C_AccessOptions__AccessOptions : type ElementRef
+C_Application__Application ..> C_AccessOptions__AccessOptions : ref ElementRef
+C_Application__Application ..> C_AccessOptions__AccessOptions : part ElementRef
+C_Application__Application ..> C_AccessOptions__AccessOptions : repository ElementRef
+C_Application__Application ..> C_AccessOptions__AccessOptions : other ElementRef
+C_Application__Application ..> C_AccessOptions__AccessOptions : type ElementRef
+C_Application__Application ..> C_AccessOptions__AccessOptions : of ElementRef
+C_CodeChanges__CodeChanges ..> C_AccessOptions__AccessOptions : ref ElementRef
+C_CodeDiff__CodeDiff ..> C_AccessOptions__AccessOptions : ref ElementRef
+C_Comparison__Comparison ..> C_AccessOptions__AccessOptions : ref ElementRef
+C_Comparison__Comparison ..> C_AccessOptions__AccessOptions : added ElementRef
+C_Comparison__Comparison ..> C_AccessOptions__AccessOptions : removed ElementRef
+C_Configuration__Configuration ..> C_AccessOptions__AccessOptions : application ElementRef
+C_Configuration__Configuration ..> C_AccessOptions__AccessOptions : type ElementRef
+C_FixOptions__FixOptions ..> C_AccessOptions__AccessOptions : ref ElementRef
+C_FixOptions__FixOptions ..> C_AccessOptions__AccessOptions : aggregates ElementRef
+C_FixOptions__FixOptions ..> C_Analysis__Analysis : proposal Proposal
+C_History__History ..> C_AccessOptions__AccessOptions : subject ElementRef
+C_Interface__Interface ..> C_AccessOptions__AccessOptions : ref ElementRef
+C_Interface__Interface ..> C_AccessOptions__AccessOptions : callers ElementRef
+C_Interface__Interface ..> C_AccessOptions__AccessOptions : target ElementRef
+C_Interface__Interface ..> C_Application__Application : files FileLink
+C_Interface__Interface ..> C_AccessOptions__AccessOptions : useCase ElementRef
+C_Part__Part ..> C_AccessOptions__AccessOptions : ref ElementRef
+C_Part__Part ..> C_Application__Application : nodes Node
+C_Part__Part ..> C_Application__Application : edges Edge
+C_Part__Part ..> C_Application__Application : useCases UseCaseRow
+C_Part__Part ..> C_Application__Application : files FileLink
+C_PendingChanges__PendingChanges ..> C_AccessOptions__AccessOptions : application ElementRef
+C_PendingChanges__PendingChanges ..> C_CodeDiff__CodeDiff : excerpt ExcerptLine
+C_Reach__Reach ..> C_AccessOptions__AccessOptions : ref ElementRef
+C_Reach__Reach ..> C_AccessOptions__AccessOptions : application ElementRef
+C_Reach__Reach ..> C_AccessOptions__AccessOptions : useCase ElementRef
+C_Reach__Reach ..> C_AccessOptions__AccessOptions : via ElementRef
+C_Search__Search ..> C_AccessOptions__AccessOptions : kind Kind
+C_Search__Search ..> C_AccessOptions__AccessOptions : ref ElementRef
+C_Status__Status ..> C_Application__Application : applications ApplicationCard
+C_System__System ..> C_Application__Application : applications ApplicationCard
+C_System__System ..> C_Application__Application : nodes Node
+C_System__System ..> C_Application__Application : edges Edge
+C_System__System ..> C_Application__Application : files FileLink
+C_System__System ..> C_AccessOptions__AccessOptions : ref ElementRef
+C_System__System ..> C_AccessOptions__AccessOptions : from ElementRef
+C_System__System ..> C_AccessOptions__AccessOptions : to ElementRef
+C_Type__Type ..> C_AccessOptions__AccessOptions : ref ElementRef
+C_Type__Type ..> C_FixOptions__FixOptions : roles RoleRow
+C_Type__Type ..> C_AccessOptions__AccessOptions : part ElementRef
+C_Type__Type ..> C_Application__Application : findings Finding
+C_Type__Type ..> C_Application__Application : files FileLink
+C_Type__Type ..> C_AccessOptions__AccessOptions : useCase ElementRef
+C_Type__Type ..> C_AccessOptions__AccessOptions : other ElementRef
+C_Types__Types ..> C_AccessOptions__AccessOptions : application ElementRef
+C_Types__Types ..> C_AccessOptions__AccessOptions : ref ElementRef
+C_UseCase__UseCase ..> C_AccessOptions__AccessOptions : ref ElementRef
+C_UseCase__UseCase ..> C_AccessOptions__AccessOptions : part ElementRef
+C_UseCase__UseCase ..> C_AccessOptions__AccessOptions : input ElementRef
+C_UseCase__UseCase ..> C_AccessOptions__AccessOptions : startedBy ElementRef
+C_UseCase__UseCase ..> C_Application__Application : files FileLink
+C_UseCase__UseCase ..> C_AccessOptions__AccessOptions : type ElementRef
+C_UseCase__UseCase ..> C_AccessOptions__AccessOptions : application ElementRef
+C_UseCase__UseCase ..> C_AccessOptions__AccessOptions : useCases ElementRef
+C_Reach__Reach ..> C_AccessOptions__AccessOptions : kind Kind
+C_WorkspaceIndex__WorkspaceIndex ..> C_AccessOptions__AccessOptions : targets ElementRef
+C_WorkspaceIndex__WorkspaceIndex ..> C_AccessOptions__AccessOptions : searchable ElementRef
+C_WorkspaceSnapshot__WorkspaceSnapshot ..> C_Workspace__Workspace : workspace
+C_WorkspaceSnapshot__WorkspaceSnapshot ..> C_ExportedSystem__ExportedSystem : system
+C_WorkspaceSnapshot__WorkspaceSnapshot ..> C_Workspace__Workspace : application Application
+C_WorkspaceSnapshot__WorkspaceSnapshot ..> C_ExportedModel__ExportedModel : model
+C_WorkspaceSnapshot__WorkspaceSnapshot ..> C_RunRecord__RunRecord : record
+C_AnalysisResult__AnalysisResult ..> C_ConfigurationProposal__ConfigurationProposal : status AnalysisStatus
+C_BuildModelResult__BuildModelResult ..> C_ArchitectureModel__ArchitectureModel : model
+C_BuildModelResult__BuildModelResult ..> C_ModuleSettings__ModuleSettings : mavenModules
+C_BuildModelResult__BuildModelResult ..> C_Accepted__Accepted : kind TypeKind
+C_BuildModelResult__BuildModelResult ..> C_Accepted__Accepted : roles Role
+C_BuildModelResult__BuildModelResult ..> C_Workspace__Workspace : svg ImageSettings
+C_BuildModelResult__BuildModelResult ..> C_Workspace__Workspace : page PageSettings
+C_BuildModelResult__BuildModelResult ..> C_Workspace__Workspace : documentation DocumentationSettings
+C_BuildModelResult__BuildModelResult ..> C_ArchitectureModel__ArchitectureModel : kind PartitionKind
+C_BuildModelResult__BuildModelResult ..> C_UseCaseViewSettings__UseCaseViewSettings : select UseCaseSelection
+C_BuildModelResult__BuildModelResult ..> C_ApplicationParticipant__ApplicationParticipant : classification Classification
+C_BuildModelResult__BuildModelResult ..> C_ApplicationParticipant__ApplicationParticipant : kind RelationKind
+C_BuildModelResult__BuildModelResult ..> C_Facts__Facts : access ConfiguredAccess
+C_BuildModelResult__BuildModelResult ..> C_Facts__Facts : tables ConfiguredAccess
+C_CompiledInput__CompiledInput ..> C_AnalysisOutcome__AnalysisOutcome : provenance Provenance
+C_CompiledInput__CompiledInput ..> C_AnalysisOutcome__AnalysisOutcome : basis InputBasis
+C_GenerationResult__GenerationResult ..> C_Applied__Applied : findings Finding
+C_PageContext__PageContext ..> C_Workspace__Workspace : embed EmbedMode
+C_MapperUse__MapperUse ..> C_Accepted__Accepted : mapper TypeRef
+C_RepositoryUse__RepositoryUse ..> C_Accepted__Accepted : repository TypeRef
+C_RepositoryUse__RepositoryUse ..> C_Accepted__Accepted : managedEntity TypeRef
+C_RepositoryUse__RepositoryUse ..> C_Accepted__Accepted : usedEntities TypeRef
+C_EmbeddedKey__EmbeddedKey ..> C_Accepted__Accepted : type TypeRef
+C_EmbeddedKey__EmbeddedKey ..> C_ArchitectureModel__ArchitectureModel : columns EntityMember
+C_ComparisonResult__ComparisonResult ..> C_Accepted__Accepted : type TypeRef
+C_ComparisonResult__ComparisonResult ..> C_Accepted__Accepted : roles Role
+C_ConfigurationProposal__ConfigurationProposal ..> C_Accepted__Accepted : open TypeRef
+C_ConfigurationProposal__ConfigurationProposal ..> C_Applied__Applied : findings Finding
+C_ConfigurationProposal__ConfigurationProposal ..> C_Accepted__Accepted : kind TypeKind
+C_ConfigurationProposal__ConfigurationProposal ..> C_Accepted__Accepted : supertype TypeRef
+C_ConfigurationProposal__ConfigurationProposal ..> C_Accepted__Accepted : roles Role
+C_ConfigurationProposal__ConfigurationProposal ..> C_Accepted__Accepted : matches TypeRef
+C_ConfigurationProposal__ConfigurationProposal ..> C_Accepted__Accepted : type TypeRef
+C_ConfigurationProposal__ConfigurationProposal ..> C_ArchitectureModel__ArchitectureModel : details RoleDetails
+C_Sign__Sign ..> C_ArchitectureModel__ArchitectureModel : layer ModuleLayer
+C_Result__Result ..> C_ConfigurationProposal__ConfigurationProposal : partitions PartitionProposal
+C_ProfileProposal__ProfileProposal ..> C_ConfigurationProposal__ConfigurationProposal : structure StructureProposal
+C_ProfileProposal__ProfileProposal ..> C_Accepted__Accepted : type TypeRef
+C_ProfileProposal__ProfileProposal ..> C_Accepted__Accepted : roles Role
+C_ProfileProposal__ProfileProposal ..> C_ArchitectureModel__ArchitectureModel : details RoleDetails
+C_ProfileProposal__ProfileProposal ..> C_ConfigurationProposal__ConfigurationProposal : evidence Evidence
+C_ProfileProposal__ProfileProposal ..> C_ConfigurationProposal__ConfigurationProposal : confidence Confidence
+C_Selection__Selection ..> C_ConfigurationProposal__ConfigurationProposal : status AnalysisStatus
+C_Selection__Selection ..> C_ConfigurationProposal__ConfigurationProposal : ranking ProfileAssessment
+C_Generalization__Generalization ..> C_ConfigurationProposal__ConfigurationProposal : rules RuleProposal
+C_Generalization__Generalization ..> C_ConfigurationProposal__ConfigurationProposal : classes ClassProposal
+C_TypeFacts__TypeFacts ..> C_ArchitectureModel__ArchitectureModel : types TypeInfo
+C_TypeFacts__TypeFacts ..> C_Accepted__Accepted : codeRoles TypeRef
+C_TypeFacts__TypeFacts ..> C_ArchitectureModel__ArchitectureModel : moduleLayers ModuleLayer
+C_Entry__Entry ..> C_Accepted__Accepted : concepts TypeRef
+C_Entry__Entry ..> C_Accepted__Accepted : users TypeRef
+C_Result__Result ..> C_ArchitectureModel__ArchitectureModel : dependencies ConceptualDependency
+C_Result__Result ..> C_Applied__Applied : findings Finding
+C_DeclaredPartitionRelation__DeclaredPartitionRelation ..> C_ApplicationParticipant__ApplicationParticipant : kind RelationKind
+C_Result__Result ..> C_ArchitectureModel__ArchitectureModel : assignments PartitionAssignments
+C_PartitionDeclaration__PartitionDeclaration ..> C_ApplicationParticipant__ApplicationParticipant : classification Classification
+C_PartitionDeclaration__PartitionDeclaration ..> C_ArchitectureModel__ArchitectureModel : packages PackagePattern
+C_PartitionDeclaration__PartitionDeclaration ..> C_Accepted__Accepted : aggregates TypeRef
+C_PartitionDeclaration__PartitionDeclaration ..> C_Accepted__Accepted : classes TypeRef
+C_Result__Result ..> C_ApplicationParticipant__ApplicationParticipant : relations InternalPartitionRelation
+C_Facts__Facts ..> C_Accepted__Accepted : port TypeRef
+C_AssignPartClass__AssignPartClass ..> C_Accepted__Accepted : type TypeRef
+C_ChangePart__ChangePart ..> C_AddPart__AddPart : part PartSpec
+C_InsertRule__InsertRule ..> C_AddRule__AddRule : rule RuleSpec
+C_RemoveClassEntry__RemoveClassEntry ..> C_Accepted__Accepted : type TypeRef
+C_ReplaceRule__ReplaceRule ..> C_AddRule__AddRule : rule RuleSpec
+C_UpsertClassEntry__UpsertClassEntry ..> C_Accepted__Accepted : type TypeRef
+C_UpsertClassEntry__UpsertClassEntry ..> C_Accepted__Accepted : roles Role
+C_AssignPart__AssignPart ..> C_Accepted__Accepted : type TypeRef
+C_AssignRole__AssignRole ..> C_Accepted__Accepted : type TypeRef
+C_AssignRole__AssignRole ..> C_Accepted__Accepted : roles Role
+C_Exclude__Exclude ..> C_Accepted__Accepted : type TypeRef
+C_RemoveAssignment__RemoveAssignment ..> C_Accepted__Accepted : type TypeRef
+C_CorrectionFacts__CorrectionFacts ..> C_Accepted__Accepted : type TypeRef
+C_CorrectionFacts__CorrectionFacts ..> C_Accepted__Accepted : codeRoles Role
+C_CorrectionFacts__CorrectionFacts ..> C_Accepted__Accepted : fields TypeRef
+C_CorrectionFacts__CorrectionFacts ..> C_Accepted__Accepted : identities TypeRef
+C_CorrectionFacts__CorrectionFacts ..> C_Accepted__Accepted : aggregates TypeRef
+C_AddPart__AddPart ..> C_AddPart__AddPart : part PartSpec
+C_AddRule__AddRule ..> C_Accepted__Accepted : kind TypeKind
+C_AddRule__AddRule ..> C_Accepted__Accepted : roles Role
+C_ChangeRule__ChangeRule ..> C_AddRule__AddRule : rule RuleSpec
+C_Impact__Impact ..> C_Accepted__Accepted : hits TypeRef
+C_Impact__Impact ..> C_Accepted__Accepted : type TypeRef
+C_Impact__Impact ..> C_Accepted__Accepted : before Role
+C_Impact__Impact ..> C_Accepted__Accepted : after Role
+C_Diagram__Diagram ..> C_Accepted__Accepted : legendRoles Role
+C_Diagram__Diagram ..> C_Accepted__Accepted : focus TypeRef
+C_Diagram__Diagram ..> C_Accepted__Accepted : flowsFrom TypeRef
+C_Member__Member ..> C_Accepted__Accepted : type TypeRef
+C_DiagramScope__DiagramScope ..> C_Accepted__Accepted : focus TypeRef
+C_DiagramScope__DiagramScope ..> C_Accepted__Accepted : included TypeRef
+C_DiagramScope__DiagramScope ..> C_Accepted__Accepted : referenced TypeRef
+C_DisplayValues__DisplayValues ..> C_Diagram__Diagram : legendLayout LegendLayout
+C_DisplayValues__DisplayValues ..> C_Diagram__Diagram : origin OriginDisplay
+C_DisplayValues__DisplayValues ..> C_Diagram__Diagram : versions VersionDisplay
+C_EnhancementPlan__EnhancementPlan ..> C_ArchitectureModel__ArchitectureModel : entries ResolvedRole
+C_ModelDiff__ModelDiff ..> C_ExportedModel__ExportedModel : relation ExportedRelation
+C_ModelDiff__ModelDiff ..> C_ExportedModel__ExportedModel : finding ExportedFinding
+C_SystemDiff__SystemDiff ..> C_ExportedSystem__ExportedSystem : before Participant
+C_SystemDiff__SystemDiff ..> C_ExportedSystem__ExportedSystem : after Participant
+C_SystemDiff__SystemDiff ..> C_ExportedSystem__ExportedSystem : link InterfaceLink
+C_SystemDiff__SystemDiff ..> C_ExportedSystem__ExportedSystem : before ContextLink
+C_SystemDiff__SystemDiff ..> C_ExportedSystem__ExportedSystem : after ContextLink
+C_SystemDiff__SystemDiff ..> C_ExportedSystem__ExportedSystem : link ConceptLink
+C_ApplicationPageInput__ApplicationPageInput ..> C_ArchitectureModel__ArchitectureModel : model
+C_ApplicationPageInput__ApplicationPageInput ..> C_Page__Page : header PageHeader
+C_ApplicationPageInput__ApplicationPageInput ..> C_Diagram__Diagram : diagrams DiagramSpec
+C_ApplicationPageInput__ApplicationPageInput ..> C_Called__Called : useCaseViews UseCaseView
+C_ApplicationPageInput__ApplicationPageInput ..> C_UnusedInterface__UnusedInterface : unused
+C_ApplicationPageInput__ApplicationPageInput ..> C_Page__Page : sections SectionId
+C_DiagramRef__DiagramRef ..> C_BulletList__BulletList : caption Text
+C_Notice__Notice ..> C_BulletList__BulletList : text Text
+C_Paragraph__Paragraph ..> C_BulletList__BulletList : text Text
+C_Table__Table ..> C_BulletList__BulletList : columns Text
+C_Page__Page ..> C_BulletList__BulletList : title Text
+C_SystemPageInput__SystemPageInput ..> C_Page__Page : header PageHeader
+C_SystemPageInput__SystemPageInput ..> C_SystemModel__SystemModel : system
+C_SystemPageInput__SystemPageInput ..> C_ApplicationEntry__ApplicationEntry : applications
+C_SystemPageInput__SystemPageInput ..> C_UnusedInterface__UnusedInterface : unused
+C_SystemPageInput__SystemPageInput ..> C_Page__Page : sections SectionId
+C_ArchitectureModel__ArchitectureModel ..> C_Applied__Applied : findings Finding
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : type TypeRef
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : kind TypeKind
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : supertypes TypeRef
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : annotations TypeRef
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : from TypeRef
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : to TypeRef
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : ignoreTypes TypeRef
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : analysedTypes TypeRef
+C_ArchitectureModel__ArchitectureModel ..> C_ApplicationParticipant__ApplicationParticipant : sent MessageChannel
+C_ArchitectureModel__ArchitectureModel ..> C_ApplicationParticipant__ApplicationParticipant : database DatabaseUse
+C_ArchitectureModel__ArchitectureModel ..> C_ApplicationParticipant__ApplicationParticipant : relations InternalPartitionRelation
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : parameterTypes TypeRef
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : returnType TypeRef
+C_ArchitectureModel__ArchitectureModel ..> C_ApplicationParticipant__ApplicationParticipant : operations Operation
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : apis TypeRef
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : requestModels TypeRef
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : mappers TypeRef
+C_ArchitectureModel__ArchitectureModel ..> C_ApplicationParticipant__ApplicationParticipant : endpoints Operation
+C_ArchitectureModel__ArchitectureModel ..> C_ApplicationParticipant__ApplicationParticipant : kind InterfaceKind
+C_ArchitectureModel__ArchitectureModel ..> C_ApplicationParticipant__ApplicationParticipant : received MessageChannel
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : ports TypeRef
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : entities TypeRef
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : mapper TypeRef
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : uses TypeRef
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : client TypeRef
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : types TypeRef
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : concepts TypeRef
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : usedBy TypeRef
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : owner TypeRef
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : role Role
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : ownTypes TypeRef
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : service TypeRef
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : source TypeRef
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : target TypeRef
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : model TypeRef
+C_ArchitectureModel__ArchitectureModel ..> C_ApplicationParticipant__ApplicationParticipant : classification Classification
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : identityOf TypeRef
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : valueType TypeRef
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : aggregate TypeRef
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : readModel TypeRef
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : projectionOf TypeRef
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : readsFrom TypeRef
+C_ArchitectureModel__ArchitectureModel ..> C_Accepted__Accepted : writesTo TypeRef
+C_ClassLinks__ClassLinks ..> C_Accepted__Accepted : identityOf TypeRef
+C_LayerRule__LayerRule ..> C_ArchitectureModel__ArchitectureModel : pattern PackagePattern
+C_LayerRule__LayerRule ..> C_ArchitectureModel__ArchitectureModel : layer Layer
+C_ModuleSettings__ModuleSettings ..> C_Applied__Applied : severity Severity
+C_ModuleSettings__ModuleSettings ..> C_ArchitectureModel__ArchitectureModel : layers ModuleLayer
+C_ModuleSettings__ModuleSettings ..> C_ArchitectureModel__ArchitectureModel : libraryGroups LibraryGroup
+C_Validation__Validation ..> C_ArchitectureModel__ArchitectureModel : roles ResolvedRoles
+C_Validation__Validation ..> C_Applied__Applied : findings Finding
+C_Resolution__Resolution ..> C_ArchitectureModel__ArchitectureModel : roles ResolvedRoles
+C_Resolution__Resolution ..> C_Applied__Applied : findings Finding
+C_Result__Result ..> C_ApplicationParticipant__ApplicationParticipant : withEndpoint Operation
+C_Target__Target ..> C_ApplicationParticipant__ApplicationParticipant : offered OfferedInterface
+C_Target__Target ..> C_ApplicationParticipant__ApplicationParticipant : operation Operation
+C_SystemModel__SystemModel ..> C_ApplicationParticipant__ApplicationParticipant : kind RelationKind
+C_SystemModel__SystemModel ..> C_Applied__Applied : severity Severity
+C_SystemModel__SystemModel ..> C_Accepted__Accepted : concepts TypeRef
+C_SystemModel__SystemModel ..> C_Accepted__Accepted : usedBy TypeRef
+C_SystemModel__SystemModel ..> C_ApplicationParticipant__ApplicationParticipant : technology Technology
+C_SystemModel__SystemModel ..> C_Accepted__Accepted : type TypeRef
+C_ApplicationParticipant__ApplicationParticipant ..> C_Accepted__Accepted : type TypeRef
+C_ApplicationParticipant__ApplicationParticipant ..> C_Accepted__Accepted : adapter TypeRef
+C_ApplicationParticipant__ApplicationParticipant ..> C_Accepted__Accepted : client TypeRef
+C_ApplicationParticipant__ApplicationParticipant ..> C_Accepted__Accepted : models TypeRef
+C_ApplicationParticipant__ApplicationParticipant ..> C_Accepted__Accepted : evidence TypeRef
+C_ApplicationParticipant__ApplicationParticipant ..> C_Accepted__Accepted : from TypeRef
+C_ApplicationParticipant__ApplicationParticipant ..> C_Accepted__Accepted : to TypeRef
+C_ExternalParticipant__ExternalParticipant ..> C_ApplicationParticipant__ApplicationParticipant : classification Classification
+C_Applied__Applied ..> C_Accepted__Accepted : port TypeRef
+C_Applied__Applied ..> C_Accepted__Accepted : adapter TypeRef
+C_Applied__Applied ..> C_Accepted__Accepted : persistence TypeRef
+C_Applied__Applied ..> C_Accepted__Accepted : type TypeRef
+C_Called__Called ..> C_Accepted__Accepted : input TypeRef
+C_Called__Called ..> C_Applied__Applied : kind AccessKind
+C_Called__Called ..> C_Applied__Applied : endpoints Endpoint
+C_Called__Called ..> C_Accepted__Accepted : type TypeRef
+C_Called__Called ..> C_ArchitectureModel__ArchitectureModel : part PartRef
+C_Called__Called ..> C_Accepted__Accepted : aggregate TypeRef
+C_Called__Called ..> C_Applied__Applied : access AccessKind
+C_Called__Called ..> C_Accepted__Accepted : at TypeRef
+C_RimFacts__RimFacts ..> C_Applied__Applied : portSteps PortStep
+C_RimFacts__RimFacts ..> C_Accepted__Accepted : adapter TypeRef
+C_RimFacts__RimFacts ..> C_Accepted__Accepted : useCase TypeRef
+C_RimFacts__RimFacts ..> C_ArchitectureModel__ArchitectureModel : calls CallSite
+C_OpenEndKey__OpenEndKey ..> C_Accepted__Accepted : at TypeRef
+C_OpenEndKey__OpenEndKey ..> C_Called__Called : reason OpenEndReason
+C_Result__Result ..> C_Called__Called : views UseCaseView
+C_Visit__Visit ..> C_Accepted__Accepted : type TypeRef
+C_UseCaseViewSettings__UseCaseViewSettings ..> C_Accepted__Accepted : include TypeRef
+C_UseCaseViewSettings__UseCaseViewSettings ..> C_Accepted__Accepted : exclude TypeRef
+C_Workspace__Workspace ..> C_ExternalParticipant__ExternalParticipant : externalSystems ExternalSystem
+C_Workspace__Workspace ..> C_ApplicationParticipant__ApplicationParticipant : classification Classification
+C_Workspace__Workspace ..> C_ApplicationParticipant__ApplicationParticipant : kind RelationKind
+C_Workspace__Workspace ..> C_Declared__Declared : location SourceLocation
+C_Workspace__Workspace ..> C_Page__Page : sections SectionId
+C_WorkspaceResult__WorkspaceResult ..> C_RunRecord__RunRecord : stage FailureStage
+C_AdapterCodePort ..> C_RenderingEnvironment__RenderingEnvironment : «uses»
+C_AdapterDiagramPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_AdapterDiagramPort ..> C_RenderingEnvironment__RenderingEnvironment : «uses»
+C_AdapterDiagramPort ..> C_Diagram__Diagram : «provides» AdapterDiagramPort.render
+C_AdapterSourcePort ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_AdapterSourcePort ..> C_BuildModelResult__BuildModelResult : «uses» DddlensConfiguration
+C_AdapterSourcePort ..> C_CompiledInput__CompiledInput : «uses» AnalysisInput
+C_AdapterSourcePort ..> C_ArchitectureModel__ArchitectureModel : «provides» AdapterSourcePort.read AdapterModel
+C_AnalysisExportPort ..> C_AnalysisOutcome__AnalysisOutcome : «uses»
+C_AnalysisExportPort ..> C_Document__Document : «provides» AnalysisExportPort.export
+C_AnalysisReportPort ..> C_AnalysisOutcome__AnalysisOutcome : «uses»
+C_AnalysisReportPort ..> C_Document__Document : «provides» AnalysisReportPort.report
+C_AnalysisReportPort ..> C_Document__Document : «uses»
+C_AnalysisReportPort ..> C_Document__Document : «provides» AnalysisReportPort.page
+C_ArchitectureProfilePort ..> C_TypeFacts__TypeFacts : «uses»
+C_ArchitectureProfilePort ..> C_ConfigurationProposal__ConfigurationProposal : «provides» ArchitectureProfilePort.assess ProfileAssessment
+C_ArchitectureProfilePort ..> C_ProfileProposal__ProfileProposal : «provides» ArchitectureProfilePort.propose
+C_ArtifactResolutionPort ..> C_RunOptions__RunOptions : «uses» RepositorySettings
+C_ArtifactResolutionPort ..> C_CompiledInput__CompiledInput : «provides» ArtifactResolutionPort.resolve AnalysisInput
+C_BuildPort ..> C_Workspace__Workspace : «uses» Build
+C_BuildPort ..> C_BuildRun__BuildRun : «provides» BuildPort.run
+C_CodeChangesPort ..> C_Changes__Changes : «provides» CodeChangesPort.between
+C_ConfigurationEditPort ..> C_EditableText__EditableText : «provides» ConfigurationEditPort.read
+C_ConfigurationEditPort ..> C_EditableText__EditableText : «uses»
+C_ConfigurationEditPort ..> C_Decision__Decision : «uses» ConfigurationChange
+C_ConfigurationEditPort ..> C_BuildModelResult__BuildModelResult : «provides» ConfigurationEditPort.configuration DddlensConfiguration
+C_ConfigurationEditPort ..> C_EditableText__EditableText : «provides» ConfigurationEditPort.write
+C_ConfigurationPort ..> C_BuildModelResult__BuildModelResult : «provides» ConfigurationPort.load DddlensConfiguration
+C_ConfigurationWriterPort ..> C_ConfigurationDraft__ConfigurationDraft : «uses»
+C_DiagramPagePort ..> C_Document__Document : «provides» DiagramPagePort.page
+C_DiagramRenderPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_DiagramRenderPort ..> C_RenderingEnvironment__RenderingEnvironment : «uses»
+C_DiagramRenderPort ..> C_Diagram__Diagram : «provides» DiagramRenderPort.render
+C_DiagramRenderPort ..> C_Diagram__Diagram : «uses»
+C_DiagramRenderPort ..> C_Diagram__Diagram : «provides» DiagramRenderPort.complete
+C_DiffExportPort ..> C_ModelDiff__ModelDiff : «uses»
+C_DiffExportPort ..> C_Document__Document : «provides» DiffExportPort.export
+C_DiffExportPort ..> C_WorkspaceDiff__WorkspaceDiff : «uses»
+C_DiffReportPort ..> C_ModelDiff__ModelDiff : «uses»
+C_DiffReportPort ..> C_DiffOutput__DiffOutput : «uses»
+C_DiffReportPort ..> C_Document__Document : «provides» DiffReportPort.render
+C_DiffReportPort ..> C_WorkspaceDiff__WorkspaceDiff : «uses»
+C_DocumentationPagePort ..> C_Workspace__Workspace : «provides» DocumentationPagePort.format DocumentationFormat
+C_DocumentationPagePort ..> C_Page__Page : «uses»
+C_DocumentationPagePort ..> C_PageContext__PageContext : «uses»
+C_DocumentationPagePort ..> C_Document__Document : «provides» DocumentationPagePort.render
+C_EnhancementPort ..> C_EnhancementPlan__EnhancementPlan : «uses»
+C_EnhancementPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_EnhancementPort ..> C_RenderingEnvironment__RenderingEnvironment : «uses»
+C_HistoryPort ..> C_Changes__Changes : «provides» HistoryPort.log Commit
+C_ImageRenderPort ..> C_Workspace__Workspace : «provides» ImageRenderPort.source ImageSource
+C_ImageRenderPort ..> C_Workspace__Workspace : «uses» ImageSettings
+C_ImageRenderPort ..> C_RenderedImage__RenderedImage : «provides» ImageRenderPort.render
+C_ImagesPagePort ..> C_PageTexts__PageTexts : «uses»
+C_ImagesPagePort ..> C_Document__Document : «provides» ImagesPagePort.page
+C_MachineSettingsPort ..> C_MachineSettings__MachineSettings : «provides» MachineSettingsPort.read
+C_MachineSettingsPort ..> C_MachineSettings__MachineSettings : «uses»
+C_ModelExportPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_ModelExportPort ..> C_RenderingEnvironment__RenderingEnvironment : «uses»
+C_ModelExportPort ..> C_Document__Document : «provides» ModelExportPort.export
+C_ModelExportReaderPort ..> C_ExportedModel__ExportedModel : «provides» ModelExportReaderPort.read
+C_ModelSequenceDiagramPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_ModelSequenceDiagramPort ..> C_RenderingEnvironment__RenderingEnvironment : «uses»
+C_ModelSequenceDiagramPort ..> C_Diagram__Diagram : «provides» ModelSequenceDiagramPort.render
+C_ModuleDiagramPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_ModuleDiagramPort ..> C_RenderingEnvironment__RenderingEnvironment : «uses»
+C_ModuleDiagramPort ..> C_Diagram__Diagram : «provides» ModuleDiagramPort.render
+C_ModulePomPort ..> C_ModulePom__ModulePom : «provides» ModulePomPort.read
+C_OutputPort ..> C_RenderingEnvironment__RenderingEnvironment : «uses»
+C_PageOutputPort ..> C_PageWriteResult__PageWriteResult : «provides» PageOutputPort.write
+C_PathDialogPort ..> C_ChoosePathQuery__ChoosePathQuery : «uses» PathKind
+C_ProjectFolderPort ..> C_Folder__Folder : «provides» ProjectFolderPort.inspect
+C_ProjectRevisionPort ..> C_Revision__Revision : «provides» ProjectRevisionPort.revision
+C_ProjectStructurePort ..> C_RunOptions__RunOptions : «uses» RepositorySettings
+C_ProjectStructurePort ..> C_ProjectStructure__ProjectStructure : «provides» ProjectStructurePort.read
+C_RecordingPort ..> C_RepositoryState__RepositoryState : «provides» RecordingPort.state
+C_RelationSourcePort ..> C_SourceContext__SourceContext : «uses»
+C_RelationSourcePort ..> C_ArchitectureModel__ArchitectureModel : «provides» RelationSourcePort.contribute Relation
+C_RemoteRepositoryPort ..> C_State__State : «provides» RemoteRepositoryPort.resolve
+C_RendererProvisionPort ..> C_RendererCoordinates__RendererCoordinates : «uses»
+C_RendererProvisionPort ..> C_Workspace__Workspace : «uses» ImageSettings
+C_ReportPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_ReportPort ..> C_RenderingEnvironment__RenderingEnvironment : «uses»
+C_ReportPort ..> C_Document__Document : «provides» ReportPort.report
+C_RepositoryCheckoutPort ..> C_Workspace__Workspace : «uses» RepositorySource
+C_RepositoryCheckoutPort ..> C_CheckedOutRepository__CheckedOutRepository : «provides» RepositoryCheckoutPort.checkout
+C_RepositoryStatesPort ..> C_CodeStates__CodeStates : «provides» RepositoryStatesPort.states
+C_RepositoryStatesPort ..> C_Check__Check : «provides» RepositoryStatesPort.describe CodeState
+C_RepositoryStatesPort ..> C_CodeStates__CodeStates : «provides» RepositoryStatesPort.describe
+C_RoleSourcePort ..> C_ArchitectureModel__ArchitectureModel : «provides» RoleSourcePort.kind RoleSourceKind
+C_RoleSourcePort ..> C_SourceContext__SourceContext : «uses»
+C_RoleSourcePort ..> C_RoleSourceResult__RoleSourceResult : «provides» RoleSourcePort.contribute
+C_RunRecordPort ..> C_RunRecord__RunRecord : «provides» RunRecordPort.read
+C_SchemaPort ..> C_CompiledInput__CompiledInput : «uses» AnalysisInput
+C_SchemaPort ..> C_ArchitectureModel__ArchitectureModel : «provides» SchemaPort.foreignKeys ForeignKey
+C_SourceCompilationPort ..> C_CompiledSources__CompiledSources : «provides» SourceCompilationPort.compile
+C_StateCopiesPort ..> C_ClearedCopies__ClearedCopies : «provides» StateCopiesPort.list StateCopy
+C_SystemDiagramPort ..> C_SystemModel__SystemModel : «uses»
+C_SystemDiagramPort ..> C_Workspace__Workspace : «uses» SystemSettings
+C_SystemDiagramPort ..> C_DiagramText__DiagramText : «provides» SystemDiagramPort.texts
+C_SystemExportPort ..> C_SystemModel__SystemModel : «uses»
+C_SystemExportPort ..> C_Workspace__Workspace : «uses» SystemSettings
+C_SystemExportReaderPort ..> C_ExportedSystem__ExportedSystem : «provides» SystemExportReaderPort.read
+C_SystemReportPort ..> C_SystemModel__SystemModel : «uses»
+C_SystemReportPort ..> C_Workspace__Workspace : «uses» SystemSettings
+C_TypeInventoryPort ..> C_CompiledInput__CompiledInput : «uses» AnalysisInput
+C_TypeInventoryPort ..> C_SourceContext__SourceContext : «provides» TypeInventoryPort.read TypeInventory
+C_UseCaseDiagramPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_UseCaseDiagramPort ..> C_RenderingEnvironment__RenderingEnvironment : «uses»
+C_UseCaseDiagramPort ..> C_Diagram__Diagram : «provides» UseCaseDiagramPort.render
+C_WorkspaceEditPort ..> C_EditableText__EditableText : «provides» WorkspaceEditPort.read
+C_WorkspaceEditPort ..> C_EditableText__EditableText : «uses»
+C_WorkspaceEditPort ..> C_Workspace__Workspace : «uses» UiSettings
+C_WorkspaceEditPort ..> C_EditableText__EditableText : «provides» WorkspaceEditPort.write
+C_WorkspaceEditPort ..> C_EditableText__EditableText : «provides» WorkspaceEditPort.create
+C_WorkspaceIndexPort ..> C_Workspace__Workspace : «uses»
+C_WorkspaceIndexPort ..> C_WorkspaceResult__WorkspaceResult : «uses»
+C_WorkspacePort ..> C_Workspace__Workspace : «provides» WorkspacePort.load
+C_WorkspaceTextPort ..> C_Workspace__Workspace : «provides» WorkspaceTextPort.parse
+C_WovenSequenceDiagramPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_WovenSequenceDiagramPort ..> C_RenderingEnvironment__RenderingEnvironment : «uses»
+C_WovenSequenceDiagramPort ..> C_Diagram__Diagram : «provides» WovenSequenceDiagramPort.render
+C_AccessCorrectionService --> C_WorkspaceSnapshotService
+C_AccessCorrectionService --> C_ConfigurationEditPort
+C_AccessCorrectionService --> C_RulesService
+C_AccessCorrectionService --> C_UseCaseViewsService
+C_AccessCorrectionService --> C_AccessPolicy
+C_AccessCorrectionService ..> C_AccessOptions__AccessOptions : «provides» AccessCorrectionService.options
+C_AccessCorrectionService ..> C_View__View : «provides» AccessCorrectionService.options
+C_AccessCorrectionService ..> C_AccessCommand__AccessCommand : «uses»
+C_AccessCorrectionService ..> C_CorrectionResult__CorrectionResult : «provides» AccessCorrectionService.preview
+C_AccessCorrectionService ..> C_CorrectionResult__CorrectionResult : «provides» AccessCorrectionService.save
+C_AdapterModelService --> C_AdapterSourcePort
+C_AdapterModelService --> C_SchemaPort
+C_AdapterModelService ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_AdapterModelService ..> C_BuildModelResult__BuildModelResult : «uses» DddlensConfiguration
+C_AdapterModelService ..> C_CompiledInput__CompiledInput : «uses» AnalysisInput
+C_AdapterModelService ..> C_ArchitectureModel__ArchitectureModel : «provides» AdapterModelService.enrich
+C_AnalysisService --> C_DocumentationService
+C_AnalysisService --> C_ConfigurationPort
+C_AnalysisService --> C_RoleSourcePort
+C_AnalysisService --> C_ArchitectureProfilePort
+C_AnalysisService --> C_ConfigurationWriterPort
+C_AnalysisService --> C_AnalysisReportPort
+C_AnalysisService --> C_AnalysisExportPort
+C_AnalysisService --> C_TextFilePort
+C_AnalysisService --> C_SchemaPort
+C_AnalysisService --> C_ProfileSelection
+C_AnalysisService --> C_RuleGeneralizer
+C_AnalysisService --> C_ProposalComparison
+C_AnalysisService ..> C_CompiledInput__CompiledInput : «uses» AnalysisInput
+C_AnalysisService ..> C_AnalysisOutcome__AnalysisOutcome : «uses» AnalysisOptions
+C_AnalysisViewService --> C_WorkspaceSnapshotService
+C_AnalysisViewService --> C_WorkspacePreparationService
+C_AnalysisViewService --> C_AnalysisService
+C_AnalysisViewService ..> C_Analysis__Analysis : «provides» AnalysisViewService.run
+C_AnalysisViewService ..> C_View__View : «provides» AnalysisViewService.run
+C_AnalysisViewService ..> C_Analysis__Analysis : «provides» AnalysisViewService.view
+C_AnalysisViewService ..> C_View__View : «provides» AnalysisViewService.view
+C_AnalysisViewService ..> C_Analysis__Analysis : «provides» AnalysisViewService.proposal Proposal
+C_AnalysisViewService ..> C_View__View : «provides» AnalysisViewService.proposal
+C_ApplicationFilesService --> C_WorkspacePreparationService
+C_ApplicationFilesService --> C_TextFilePort
+C_ApplicationFilesService ..> C_ApplicationFiles__ApplicationFiles : «provides» ApplicationFilesService.list
+C_ApplicationFilesService ..> C_ApplicationFiles__ApplicationFiles : «provides» ApplicationFilesService.read
+C_ApplicationFilesService ..> C_Content__Content : «provides» ApplicationFilesService.read
+C_CodeChangesService --> C_StateSnapshotService
+C_CodeChangesService --> C_WorkspaceRepositoryPort
+C_CodeChangesService --> C_CodeChangesPort
+C_CodeChangesService ..> C_CodeChanges__CodeChanges : «provides» CodeChangesService.changes
+C_CodeChangesService ..> C_View__View : «provides» CodeChangesService.changes
+C_CodeChangesService ..> C_CodeDiff__CodeDiff : «provides» CodeChangesService.diff
+C_CodeChangesService ..> C_View__View : «provides» CodeChangesService.diff
+C_CodeStatesService --> C_WorkspacePreparationService
+C_CodeStatesService --> C_DocumentationService
+C_CodeStatesService --> C_WorkspaceRepositoryPort
+C_CodeStatesService ..> C_Workspace__Workspace : «uses» Application
+C_CodeStatesService ..> C_RunOptions__RunOptions : «uses»
+C_CodeStatesService ..> C_CodeStatesDiff__CodeStatesDiff : «provides» CodeStatesService.analyse AnalysedState
+C_CodeStatesService ..> C_Workspace__Workspace : «provides» CodeStatesService.application Application
+C_ComparisonService --> C_StateSnapshotService
+C_ComparisonService --> C_DiffService
+C_ComparisonService --> C_ViewsDiffService
+C_ComparisonService ..> C_Comparison__Comparison : «provides» ComparisonService.compare
+C_ComparisonService ..> C_View__View : «provides» ComparisonService.compare
+C_CorrectionService --> C_WorkspaceSnapshotService
+C_CorrectionService --> C_ConfigurationPort
+C_CorrectionService --> C_ConfigurationEditPort
+C_CorrectionService --> C_AnalysisViewService
+C_CorrectionService --> C_CorrectionPolicy
+C_CorrectionService ..> C_FixOptions__FixOptions : «provides» CorrectionService.options
+C_CorrectionService ..> C_View__View : «provides» CorrectionService.options
+C_CorrectionService ..> C_CorrectionCommand__CorrectionCommand : «uses»
+C_CorrectionService ..> C_CorrectionResult__CorrectionResult : «provides» CorrectionService.preview
+C_CorrectionService ..> C_CorrectionResult__CorrectionResult : «provides» CorrectionService.save
+C_DiagramPageService --> C_DiagramPagePort
+C_DiagramPageService --> C_ImagesPagePort
+C_DiagramPageService ..> C_Workspace__Workspace : «uses» PageSettings
+C_DiagramPageService ..> C_Document__Document : «provides» DiagramPageService.page
+C_DiagramPageService ..> C_Document__Document : «provides» DiagramPageService.indexPage
+C_DiagramRenderingService --> C_DiagramSelectionService
+C_DiagramRenderingService --> C_EnhancementPort
+C_DiagramRenderingService --> C_WovenSequenceDiagramPort
+C_DiagramRenderingService --> C_ModelSequenceDiagramPort
+C_DiagramRenderingService --> C_AdapterDiagramPort
+C_DiagramRenderingService --> C_DiagramRenderPort
+C_DiagramRenderingService --> C_UseCaseViewsService
+C_DiagramRenderingService --> C_UseCaseDiagramPort
+C_DiagramRenderingService --> C_ModuleDiagramPort
+C_DiagramRenderingService ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_DiagramRenderingService ..> C_RenderingEnvironment__RenderingEnvironment : «uses»
+C_DiagramRenderingService ..> C_Called__Called : «provides» DiagramRenderingService.useCaseViews UseCaseView
+C_DiagramRenderingService ..> C_Diagram__Diagram : «provides» DiagramRenderingService.renderUseCases
+C_DiagramSelectionService ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_DiagramSelectionService ..> C_BuildModelResult__BuildModelResult : «uses» DddlensConfiguration
+C_DiagramSelectionService ..> C_Diagram__Diagram : «provides» DiagramSelectionService.select DiagramSpec
+C_DiffService --> C_ModelExportReaderPort
+C_DiffService --> C_SystemExportReaderPort
+C_DiffService --> C_TextFilePort
+C_DiffService --> C_DiffReportPort
+C_DiffService --> C_DiffExportPort
+C_DiffService --> C_ModelDiffService
+C_DiffService --> C_SystemDiffService
+C_DiffService ..> C_ModelSource__ModelSource : «uses»
+C_DiffService ..> C_ExportedModel__ExportedModel : «provides» DiffService.read
+C_DiffService ..> C_ExportedModel__ExportedModel : «provides» DiffService.readModel
+C_DiffService ..> C_ExportedSystem__ExportedSystem : «provides» DiffService.readSystem
+C_DiffService ..> C_ExportedModel__ExportedModel : «uses»
+C_DiffService ..> C_ModelDiff__ModelDiff : «provides» DiffService.compare
+C_DiffService ..> C_ExportedSystem__ExportedSystem : «uses»
+C_DiffService ..> C_SystemDiff__SystemDiff : «provides» DiffService.compare
+C_DiffService ..> C_SystemDiff__SystemDiff : «uses»
+C_DiffService ..> C_ModelDiff__ModelDiff : «uses»
+C_DiffService ..> C_DiffOutput__DiffOutput : «uses»
+C_DiffService ..> C_CodeStatesDiff__CodeStatesDiff : «provides» DiffService.finish ModelDiffResult
+C_DiffService ..> C_WorkspaceDiff__WorkspaceDiff : «uses»
+C_DiffService ..> C_WorkspaceDiff__WorkspaceDiff : «provides» DiffService.finish
+C_DocumentationPagesService --> C_DocumentationPagePort
+C_DocumentationPagesService --> C_PageOutputPort
+C_DocumentationPagesService --> C_ApplicationPageAssembler
+C_DocumentationPagesService ..> C_DocumentedApplication__DocumentedApplication : «uses» BuiltModel
+C_DocumentationPagesService ..> C_DocumentedApplication__DocumentedApplication : «uses» GeneratedOutput
+C_DocumentationPagesService ..> C_AnalysisOutcome__AnalysisOutcome : «uses» Provenance
+C_DocumentationPagesService ..> C_Workspace__Workspace : «uses» DocumentationSettings
+C_DocumentationPagesService ..> C_Page__Page : «provides» DocumentationPagesService.applicationPage
+C_DocumentationPagesService ..> C_Page__Page : «uses»
+C_DocumentationPagesService ..> C_Document__Document : «provides» DocumentationPagesService.render
+C_DocumentationPagesService ..> C_Document__Document : «provides» DocumentationPagesService.architecturePage
+C_DocumentationPagesService ..> C_Applied__Applied : «provides» DocumentationPagesService.write Finding
+C_DocumentationPagesService ..> C_Applied__Applied : «provides» DocumentationPagesService.writeApplication Finding
+C_DocumentationPagesService ..> C_PageWriteResult__PageWriteResult : «provides» DocumentationPagesService.writePages
+C_DocumentationService --> C_ConfigurationPort
+C_DocumentationService --> C_TypeInventoryPort
+C_DocumentationService --> C_ModelAssemblyService
+C_DocumentationService --> C_AdapterModelService
+C_DocumentationService --> C_DiagramRenderingService
+C_DocumentationService --> C_ReportPort
+C_DocumentationService --> C_ModelExportPort
+C_DocumentationService --> C_OutputPort
+C_DocumentationService --> C_ImageRenderingService
+C_DocumentationService --> C_DiagramPageService
+C_DocumentationService --> C_DocumentationPagesService
+C_DocumentationService ..> C_CompiledInput__CompiledInput : «uses» AnalysisInput
+C_DocumentationService ..> C_DocumentedApplication__DocumentedApplication : «provides» DocumentationService.buildModel BuiltModel
+C_DocumentationService ..> C_BuildModelResult__BuildModelResult : «uses» DddlensConfiguration
+C_DocumentationService ..> C_SourceContext__SourceContext : «uses» TypeInventory
+C_DocumentationService ..> C_DocumentedApplication__DocumentedApplication : «provides» DocumentationService.buildModelTolerant BuiltModel
+C_DocumentationService ..> C_ArchitectureModel__ArchitectureModel : «provides» DocumentationService.readModules ModuleFacts
+C_DocumentationService ..> C_Accepted__Accepted : «provides» DocumentationService.moduleOfType TypeRef
+C_DocumentationService ..> C_SourceContext__SourceContext : «provides» DocumentationService.readTypes TypeInventory
+C_DocumentationService ..> C_DocumentedApplication__DocumentedApplication : «uses» BuiltModel
+C_DocumentationService ..> C_Called__Called : «provides» DocumentationService.useCaseViews UseCaseView
+C_DocumentationService ..> C_DocumentedApplication__DocumentedApplication : «provides» DocumentationService.generate GeneratedOutput
+C_DocumentationService ..> C_DocumentedApplication__DocumentedApplication : «uses» GeneratedOutput
+C_HistoryService --> C_StateSnapshotService
+C_HistoryService --> C_HistoryPort
+C_HistoryService --> C_RecordingPort
+C_HistoryService --> C_MetricsCalculator
+C_HistoryService ..> C_History__History : «provides» HistoryService.history
+C_HistoryService ..> C_View__View : «provides» HistoryService.history
+C_ImageRenderingService --> C_RendererProvisionPort
+C_ImageRenderingService --> C_ImageRenderPort
+C_ImageRenderingService ..> C_Workspace__Workspace : «uses» ImageSettings
+C_ModelAssemblyService --> C_RoleSourcePort
+C_ModelAssemblyService --> C_RelationSourcePort
+C_ModelAssemblyService --> C_PrecedenceRule
+C_ModelAssemblyService --> C_ModelValidator
+C_ModelAssemblyService --> C_PartitionAssignmentService
+C_ModelAssemblyService --> C_PartitionRelationDerivation
+C_ModelAssemblyService --> C_ConceptualDependencyDerivation
+C_ModelAssemblyService --> C_RelationDerivation
+C_ModelAssemblyService --> C_ModuleFactsService
+C_ModelAssemblyService ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_ModelAssemblyService ..> C_BuildModelResult__BuildModelResult : «uses» DddlensConfiguration
+C_ModelAssemblyService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModelAssemblyService.modules
+C_ModelAssemblyService ..> C_SourceContext__SourceContext : «uses» TypeInventory
+C_ModelAssemblyService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModelAssemblyService.readModules ModuleFacts
+C_ModelAssemblyService ..> C_Accepted__Accepted : «provides» ModelAssemblyService.moduleOfType TypeRef
+C_ModelAssemblyService ..> C_SourceContext__SourceContext : «uses»
+C_ModelAssemblyService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModelAssemblyService.assemble
+C_ModelAssemblyService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModelAssemblyService.place
+C_ModelAssemblyService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModelAssemblyService.partition
+C_ModuleFactsService --> C_ModulePomPort
+C_ModuleFactsService --> C_ModuleLayerService
+C_ModuleFactsService --> C_ModuleRuleService
+C_ModuleFactsService ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_ModuleFactsService ..> C_BuildModelResult__BuildModelResult : «uses» DddlensConfiguration
+C_ModuleFactsService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModuleFactsService.attach
+C_ModuleFactsService ..> C_ModuleSettings__ModuleSettings : «uses»
+C_ModuleFactsService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModuleFactsService.read ModuleFacts
+C_ModuleFactsService ..> C_Accepted__Accepted : «provides» ModuleFactsService.moduleOfType TypeRef
+C_PendingChangesService --> C_WorkspaceSnapshotService
+C_PendingChangesService --> C_WorkspaceRepositoryPort
+C_PendingChangesService --> C_ConfigurationEditPort
+C_PendingChangesService --> C_RecordingPort
+C_PendingChangesService --> C_RecordingPolicy
+C_PendingChangesService ..> C_RecordResult__RecordResult : «provides» PendingChangesService.commit
+C_PendingChangesService ..> C_PendingChanges__PendingChanges : «provides» PendingChangesService.changes
+C_PendingChangesService ..> C_View__View : «provides» PendingChangesService.changes
+C_PendingChangesService ..> C_PendingChanges__PendingChanges : «provides» PendingChangesService.discard
+C_PendingChangesService ..> C_View__View : «provides» PendingChangesService.discard
+C_ProjectInputService --> C_ProjectStructurePort
+C_ProjectInputService --> C_SourceCompilationPort
+C_ProjectInputService --> C_ArtifactResolutionPort
+C_ProjectInputService ..> C_Workspace__Workspace : «uses» Application
+C_ProjectInputService ..> C_Workspace__Workspace : «uses» SourceSelection
+C_ProjectInputService ..> C_RunOptions__RunOptions : «uses» RepositorySettings
+C_RecordingService --> C_WorkspaceSnapshotService
+C_RecordingService --> C_WorkspaceRepositoryPort
+C_RecordingService --> C_RecordingPort
+C_RecordingService --> C_WorkspaceEditPort
+C_RecordingService --> C_RecordingPolicy
+C_RecordingService ..> C_RecordResult__RecordResult : «provides» RecordingService.record
+C_RulesService --> C_WorkspaceSnapshotService
+C_RulesService --> C_WorkspacePreparationService
+C_RulesService --> C_DocumentationService
+C_RulesService --> C_ConfigurationEditPort
+C_RulesService --> C_RulePolicy
+C_RulesService --> C_RuleImpact
+C_RulesService ..> C_Configuration__Configuration : «provides» RulesService.configuration
+C_RulesService ..> C_View__View : «provides» RulesService.configuration
+C_RulesService ..> C_RuleCommand__RuleCommand : «uses»
+C_RulesService ..> C_RuleChangeResult__RuleChangeResult : «provides» RulesService.preview
+C_RulesService ..> C_RuleChangeResult__RuleChangeResult : «provides» RulesService.save
+C_RulesService ..> C_BuildModelResult__BuildModelResult : «uses» DddlensConfiguration
+C_SettingsService --> C_WorkspaceSnapshotService
+C_SettingsService --> C_WorkspaceEditPort
+C_SettingsService --> C_RecordingService
+C_SettingsService --> C_RecordingPolicy
+C_SettingsService --> C_MachineSettingsPort
+C_SettingsService ..> C_Settings__Settings : «provides» SettingsService.settings
+C_SettingsService ..> C_View__View : «provides» SettingsService.settings
+C_SettingsService ..> C_SettingsCommand__SettingsCommand : «uses»
+C_SettingsService ..> C_Settings__Settings : «provides» SettingsService.change
+C_SettingsService ..> C_View__View : «provides» SettingsService.change
+C_StateSnapshotService --> C_WorkspaceSnapshotService
+C_StateSnapshotService --> C_WorkspaceRepositoryPort
+C_StateSnapshotService --> C_DiffService
+C_StateSnapshotService ..> C_WorkspaceSnapshot__WorkspaceSnapshot : «provides» StateSnapshotService.current
+C_StateSnapshotService ..> C_Workspace__Workspace : «uses» Application
+C_SystemOverviewService --> C_SystemAssembler
+C_SystemOverviewService --> C_SystemDiagramPort
+C_SystemOverviewService --> C_SystemReportPort
+C_SystemOverviewService --> C_SystemExportPort
+C_SystemOverviewService --> C_ImageRenderingService
+C_SystemOverviewService --> C_DiagramPageService
+C_SystemOverviewService ..> C_Workspace__Workspace : «uses»
+C_SystemOverviewService ..> C_SystemModel__SystemModel : «provides» SystemOverviewService.model
+C_SystemOverviewService ..> C_WorkspaceResult__WorkspaceResult : «provides» SystemOverviewService.create SystemResult
+C_UseCaseViewsService --> C_AdapterCodePort
+C_UseCaseViewsService --> C_UseCaseViewService
+C_UseCaseViewsService ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_UseCaseViewsService ..> C_RenderingEnvironment__RenderingEnvironment : «uses»
+C_UseCaseViewsService ..> C_Called__Called : «provides» UseCaseViewsService.views UseCaseView
+C_UseCaseViewsService ..> C_Accepted__Accepted : «uses» TypeRef
+C_ViewAssemblyService --> C_TextFilePort
+C_ViewAssemblyService --> C_SourceFilePort
+C_ViewAssemblyService ..> C_WorkspaceSnapshot__WorkspaceSnapshot : «uses»
+C_ViewAssemblyService ..> C_WorkspaceIndex__WorkspaceIndex : «uses»
+C_ViewAssemblyService ..> C_At__At : «uses» ViewQuery
+C_ViewAssemblyService ..> C_View__View : «provides» ViewAssemblyService.assemble
+C_ViewAssemblyService ..> C_Status__Status : «provides» ViewAssemblyService.closed
+C_ViewAssemblyService ..> C_View__View : «provides» ViewAssemblyService.closed
+C_ViewAssemblyService ..> C_Status__Status : «provides» ViewAssemblyService.status
+C_ViewAssemblyService ..> C_View__View : «provides» ViewAssemblyService.status
+C_WizardService --> C_ProjectFolderPort
+C_WizardService --> C_ProjectStructurePort
+C_WizardService --> C_RemoteRepositoryPort
+C_WizardService --> C_BuildPort
+C_WizardService --> C_WorkspacePort
+C_WizardService --> C_WorkspaceEditPort
+C_WizardService --> C_WorkspaceRepositoryPort
+C_WizardService --> C_RecordingPort
+C_WizardService --> C_ConfigurationEditPort
+C_WizardService --> C_WorkspaceSnapshotService
+C_WizardService --> C_WorkspacePreparationService
+C_WizardService --> C_AnalysisService
+C_WizardService --> C_WizardPolicy
+C_WizardService ..> C_Sources__Sources : «uses»
+C_WizardService ..> C_Inspection__Inspection : «provides» WizardService.inspect
+C_WizardService ..> C_Wizard__Wizard : «provides» WizardService.inspect
+C_WizardService ..> C_BuildTest__BuildTest : «provides» WizardService.testBuild
+C_WizardService ..> C_Wizard__Wizard : «provides» WizardService.testBuild
+C_WizardService ..> C_Save__Save : «uses»
+C_WizardService ..> C_Saved__Saved : «provides» WizardService.save
+C_WizardService ..> C_Wizard__Wizard : «provides» WizardService.save
+C_WizardService ..> C_Analysis__Analysis : «provides» WizardService.generate
+C_WizardService ..> C_Wizard__Wizard : «provides» WizardService.generate
+C_WorkspacePagesService --> C_DocumentationPagesService
+C_WorkspacePagesService ..> C_Workspace__Workspace : «uses»
+C_WorkspacePagesService ..> C_Applied__Applied : «provides» WorkspacePagesService.write Finding
+C_WorkspacePreparationService --> C_WorkspacePort
+C_WorkspacePreparationService --> C_BuildPort
+C_WorkspacePreparationService --> C_ArtifactResolutionPort
+C_WorkspacePreparationService --> C_ProjectInputService
+C_WorkspacePreparationService --> C_RepositoryCheckoutPort
+C_WorkspacePreparationService --> C_ProjectRevisionPort
+C_WorkspacePreparationService ..> C_Workspace__Workspace : «provides» WorkspacePreparationService.load
+C_WorkspacePreparationService ..> C_Workspace__Workspace : «uses»
+C_WorkspacePreparationService ..> C_Workspace__Workspace : «provides» WorkspacePreparationService.select
+C_WorkspacePreparationService ..> C_Workspace__Workspace : «uses» Application
+C_WorkspacePreparationService ..> C_RunOptions__RunOptions : «uses»
+C_WorkspacePreparationService ..> C_Workspace__Workspace : «uses» RepositorySource
+C_WorkspacePreparationService ..> C_CheckedOutRepository__CheckedOutRepository : «provides» WorkspacePreparationService.checkout
+C_WorkspacePreparationService ..> C_RunRecord__RunRecord : «uses» FailureStage
+C_WorkspacePreparationService ..> C_WorkspaceResult__WorkspaceResult : «provides» WorkspacePreparationService.failure ApplicationFailure
+C_WorkspaceSnapshotService --> C_WorkspacePort
+C_WorkspaceSnapshotService --> C_TextFilePort
+C_WorkspaceSnapshotService --> C_ModelExportReaderPort
+C_WorkspaceSnapshotService --> C_SystemExportReaderPort
+C_WorkspaceSnapshotService --> C_RunRecordPort
+C_WorkspaceSnapshotService --> C_WorkspaceRepositoryPort
+C_WorkspaceSnapshotService ..> C_WorkspaceSnapshot__WorkspaceSnapshot : «provides» WorkspaceSnapshotService.open
+C_WorkspaceSnapshotService ..> C_WorkspaceSnapshot__WorkspaceSnapshot : «provides» WorkspaceSnapshotService.current
+C_WorkspaceSnapshotService ..> C_WorkspaceIndex__WorkspaceIndex : «provides» WorkspaceSnapshotService.index
+C_AnalyzeApplicationUseCase --> C_AnalysisService
+C_AnalyzeApplicationCommand ..> C_AnalyzeApplicationUseCase : «is processed by» AnalyzeApplicationHandler.execute
+C_AnalyzeApplicationUseCase ..> C_AnalysisResult__AnalysisResult : «provides» AnalyzeApplicationHandler.execute
+C_AnalyzeWorkspaceUseCase --> C_WorkspacePreparationService
+C_AnalyzeWorkspaceUseCase --> C_AnalysisService
+C_AnalyzeWorkspaceCommand ..> C_AnalyzeWorkspaceUseCase : «is processed by» AnalyzeWorkspaceHandler.execute
+C_AnalyzeWorkspaceUseCase ..> C_WorkspaceAnalysisResult__WorkspaceAnalysisResult : «provides» AnalyzeWorkspaceHandler.execute
+C_BuildArchitectureModelUseCase --> C_DocumentationService
+C_BuildModelCommand ..> C_BuildArchitectureModelUseCase : «is processed by» BuildArchitectureModelHandler.execute
+C_BuildArchitectureModelUseCase ..> C_BuildModelResult__BuildModelResult : «provides» BuildArchitectureModelHandler.execute
+C_ChangeRulesUseCase --> C_RulesService
+C_ChangeRulesUseCase ..> C_RuleCommand__RuleCommand : «uses»
+C_ChangeRulesUseCase ..> C_RuleChangeResult__RuleChangeResult : «provides» ChangeRulesHandler.execute
+C_ChangeSettingsUseCase --> C_SettingsService
+C_ChangeSettingsUseCase ..> C_SettingsCommand__SettingsCommand : «uses»
+C_ChangeSettingsUseCase ..> C_Settings__Settings : «provides» ChangeSettingsHandler.execute
+C_ChangeSettingsUseCase ..> C_View__View : «provides» ChangeSettingsHandler.execute
+C_CheckCodeStateUseCase --> C_CodeStatesService
+C_CheckCodeStateUseCase --> C_RepositoryStatesPort
+C_CheckCodeStateUseCase ..> C_CheckStateQuery__CheckStateQuery : «uses»
+C_CheckCodeStateUseCase ..> C_Check__Check : «provides» CheckCodeStateHandler.execute
+C_CheckCodeStateUseCase ..> C_CodeStates__CodeStates : «provides» CheckCodeStateHandler.execute
+C_CheckPathDialogUseCase --> C_PathDialogPort
+C_ChoosePathUseCase --> C_PathDialogPort
+C_ChoosePathUseCase ..> C_ChoosePathQuery__ChoosePathQuery : «uses»
+C_ClearCopiesUseCase --> C_WorkspacePreparationService
+C_ClearCopiesUseCase --> C_StateCopiesPort
+C_ClearCopiesCommand ..> C_ClearCopiesUseCase : «is processed by» ClearCopiesHandler.execute
+C_ClearCopiesUseCase ..> C_ClearedCopies__ClearedCopies : «provides» ClearCopiesHandler.execute
+C_CommitChangesUseCase --> C_PendingChangesService
+C_CommitChangesUseCase ..> C_RecordResult__RecordResult : «provides» CommitChangesHandler.execute
+C_CompareCodeStatesUseCase --> C_WorkspacePreparationService
+C_CompareCodeStatesUseCase --> C_CodeStatesService
+C_CompareCodeStatesUseCase --> C_DiffService
+C_CompareCodeStatesCommand ..> C_CompareCodeStatesUseCase : «is processed by» CompareCodeStatesHandler.execute
+C_CompareCodeStatesUseCase ..> C_CodeStatesDiff__CodeStatesDiff : «provides» CompareCodeStatesHandler.execute
+C_CompareModelsUseCase --> C_DiffService
+C_CompareModelsCommand ..> C_CompareModelsUseCase : «is processed by» CompareModelsHandler.execute
+C_CompareModelsUseCase ..> C_CodeStatesDiff__CodeStatesDiff : «provides» CompareModelsHandler.execute ModelDiffResult
+C_CompareWorkspaceUseCase --> C_WorkspaceRepositoryPort
+C_CompareWorkspaceUseCase --> C_WorkspaceTextPort
+C_CompareWorkspaceUseCase --> C_DiffService
+C_CompareWorkspaceCommand ..> C_CompareWorkspaceUseCase : «is processed by» CompareWorkspaceHandler.execute
+C_CompareWorkspaceUseCase ..> C_WorkspaceDiff__WorkspaceDiff : «provides» CompareWorkspaceHandler.execute
+C_CompileSourcesUseCase --> C_SourceCompilationPort
+C_CompileSourcesCommand ..> C_CompileSourcesUseCase : «is processed by» CompileSourcesHandler.execute
+C_CompileSourcesUseCase ..> C_CompiledInput__CompiledInput : «provides» CompileSourcesHandler.execute
+C_CorrectAssignmentUseCase --> C_CorrectionService
+C_CorrectAssignmentUseCase ..> C_CorrectionCommand__CorrectionCommand : «uses»
+C_CorrectAssignmentUseCase ..> C_CorrectionResult__CorrectionResult : «provides» CorrectAssignmentHandler.execute
+C_DiscardChangesUseCase --> C_PendingChangesService
+C_DiscardChangesUseCase ..> C_PendingChanges__PendingChanges : «provides» DiscardChangesHandler.execute
+C_DiscardChangesUseCase ..> C_View__View : «provides» DiscardChangesHandler.execute
+C_GenerateConfigurationUseCase --> C_WizardService
+C_GenerateConfigurationUseCase ..> C_Analysis__Analysis : «provides» GenerateConfigurationHandler.execute
+C_GenerateConfigurationUseCase ..> C_Wizard__Wizard : «provides» GenerateConfigurationHandler.execute
+C_GenerateDiagramsUseCase --> C_DocumentationService
+C_GenerateDiagramsCommand ..> C_GenerateDiagramsUseCase : «is processed by» GenerateDiagramsHandler.execute
+C_GenerateDiagramsUseCase ..> C_GenerationResult__GenerationResult : «provides» GenerateDiagramsHandler.execute
+C_InspectSourcesUseCase --> C_WizardService
+C_InspectSourcesUseCase ..> C_Sources__Sources : «uses»
+C_InspectSourcesUseCase ..> C_Inspection__Inspection : «provides» InspectSourcesHandler.execute
+C_InspectSourcesUseCase ..> C_Wizard__Wizard : «provides» InspectSourcesHandler.execute
+C_LoadAccessOptionsUseCase --> C_AccessCorrectionService
+C_LoadAccessOptionsUseCase ..> C_AccessOptions__AccessOptions : «provides» LoadAccessOptionsHandler.execute
+C_LoadAccessOptionsUseCase ..> C_View__View : «provides» LoadAccessOptionsHandler.execute
+C_LoadAnalysisViewUseCase --> C_AnalysisViewService
+C_LoadAnalysisViewUseCase ..> C_Analysis__Analysis : «provides» LoadAnalysisViewHandler.execute
+C_LoadAnalysisViewUseCase ..> C_View__View : «provides» LoadAnalysisViewHandler.execute
+C_LoadApplicationFilesUseCase --> C_ApplicationFilesService
+C_LoadApplicationFilesUseCase ..> C_ApplicationFiles__ApplicationFiles : «provides» LoadApplicationFilesHandler.execute
+C_LoadCodeChangesUseCase --> C_CodeChangesService
+C_LoadCodeChangesUseCase ..> C_CodeChanges__CodeChanges : «provides» LoadCodeChangesHandler.execute
+C_LoadCodeChangesUseCase ..> C_View__View : «provides» LoadCodeChangesHandler.execute
+C_LoadCodeDiffUseCase --> C_CodeChangesService
+C_LoadCodeDiffUseCase ..> C_CodeDiff__CodeDiff : «provides» LoadCodeDiffHandler.execute
+C_LoadCodeDiffUseCase ..> C_View__View : «provides» LoadCodeDiffHandler.execute
+C_LoadCodeStatesUseCase --> C_CodeStatesService
+C_LoadCodeStatesUseCase --> C_RepositoryStatesPort
+C_LoadCodeStatesUseCase ..> C_CodeStatesQuery__CodeStatesQuery : «uses»
+C_LoadCodeStatesUseCase ..> C_CodeStates__CodeStates : «provides» LoadCodeStatesHandler.execute
+C_LoadComparisonUseCase --> C_ComparisonService
+C_LoadComparisonUseCase ..> C_Comparison__Comparison : «provides» LoadComparisonHandler.execute
+C_LoadComparisonUseCase ..> C_View__View : «provides» LoadComparisonHandler.execute
+C_LoadConfigurationViewUseCase --> C_RulesService
+C_LoadConfigurationViewUseCase ..> C_Configuration__Configuration : «provides» LoadConfigurationViewHandler.execute
+C_LoadConfigurationViewUseCase ..> C_View__View : «provides» LoadConfigurationViewHandler.execute
+C_LoadFixOptionsUseCase --> C_CorrectionService
+C_LoadFixOptionsUseCase ..> C_FixOptions__FixOptions : «provides» LoadFixOptionsHandler.execute
+C_LoadFixOptionsUseCase ..> C_View__View : «provides» LoadFixOptionsHandler.execute
+C_LoadHistoryUseCase --> C_HistoryService
+C_LoadHistoryUseCase ..> C_History__History : «provides» LoadHistoryHandler.execute
+C_LoadHistoryUseCase ..> C_View__View : «provides» LoadHistoryHandler.execute
+C_LoadPendingChangesUseCase --> C_PendingChangesService
+C_LoadPendingChangesUseCase ..> C_PendingChanges__PendingChanges : «provides» LoadPendingChangesHandler.execute
+C_LoadPendingChangesUseCase ..> C_View__View : «provides» LoadPendingChangesHandler.execute
+C_LoadSettingsUseCase --> C_SettingsService
+C_LoadSettingsUseCase ..> C_Settings__Settings : «provides» LoadSettingsHandler.execute
+C_LoadSettingsUseCase ..> C_View__View : «provides» LoadSettingsHandler.execute
+C_LoadViewUseCase --> C_WorkspaceSnapshotService
+C_LoadViewUseCase --> C_ViewAssemblyService
+C_LoadViewUseCase --> C_StateSnapshotService
+C_LoadViewUseCase ..> C_At__At : «uses» ViewQuery
+C_LoadViewUseCase ..> C_View__View : «provides» LoadViewHandler.execute
+C_OpenInIdeUseCase --> C_WorkspaceSnapshotService
+C_OpenInIdeUseCase --> C_SourceFilePort
+C_OpenInIdeUseCase --> C_TextFilePort
+C_OpenInIdeUseCase --> C_MachineSettingsPort
+C_OpenInIdeUseCase --> C_IdeLauncherPort
+C_Command ..> C_OpenInIdeUseCase : «is processed by» OpenInIdeHandler.execute
+C_OpenInIdeUseCase ..> C_Result__Result : «provides» OpenInIdeHandler.execute
+C_OpenWorkspaceUseCase --> C_WorkspaceSnapshotService
+C_OpenWorkspaceUseCase --> C_ViewAssemblyService
+C_OpenWorkspaceUseCase ..> C_Status__Status : «provides» OpenWorkspaceHandler.execute
+C_OpenWorkspaceUseCase ..> C_View__View : «provides» OpenWorkspaceHandler.execute
+C_PreviewAccessUseCase --> C_AccessCorrectionService
+C_PreviewAccessUseCase ..> C_AccessCommand__AccessCommand : «uses»
+C_PreviewAccessUseCase ..> C_CorrectionResult__CorrectionResult : «provides» PreviewAccessHandler.execute
+C_PreviewCorrectionUseCase --> C_CorrectionService
+C_PreviewCorrectionUseCase ..> C_CorrectionCommand__CorrectionCommand : «uses»
+C_PreviewCorrectionUseCase ..> C_CorrectionResult__CorrectionResult : «provides» PreviewCorrectionHandler.execute
+C_PreviewRuleChangeUseCase --> C_RulesService
+C_PreviewRuleChangeUseCase ..> C_RuleCommand__RuleCommand : «uses»
+C_PreviewRuleChangeUseCase ..> C_RuleChangeResult__RuleChangeResult : «provides» PreviewRuleChangeHandler.execute
+C_QuickRunUseCase --> C_WorkspacePreparationService
+C_QuickRunUseCase --> C_DocumentationService
+C_QuickRunUseCase --> C_ConfigurationPort
+C_Command ..> C_QuickRunUseCase : «is processed by» QuickRunHandler.execute
+C_QuickRunUseCase ..> C_Result__Result : «provides» QuickRunHandler.execute
+C_ReadApplicationFileUseCase --> C_ApplicationFilesService
+C_ReadApplicationFileUseCase ..> C_ReadFileQuery__ReadFileQuery : «uses»
+C_ReadApplicationFileUseCase ..> C_ApplicationFiles__ApplicationFiles : «provides» ReadApplicationFileHandler.execute
+C_ReadApplicationFileUseCase ..> C_Content__Content : «provides» ReadApplicationFileHandler.execute
+C_ReadSourceFileUseCase --> C_WorkspaceSnapshotService
+C_ReadSourceFileUseCase --> C_SourceFilePort
+C_ReadSourceFileUseCase --> C_TextFilePort
+C_ReadSourceFileUseCase ..> C_Source__Source : «provides» ReadSourceFileHandler.execute
+C_RecordStateUseCase --> C_RecordingService
+C_RecordStateUseCase ..> C_RecordResult__RecordResult : «provides» RecordStateHandler.execute
+C_RunWorkspaceUseCase --> C_WorkspacePreparationService
+C_RunWorkspaceUseCase --> C_DocumentationService
+C_RunWorkspaceUseCase --> C_WorkspaceIndexPort
+C_RunWorkspaceUseCase --> C_SystemOverviewService
+C_RunWorkspaceUseCase --> C_WorkspacePagesService
+C_RunWorkspaceUseCase --> C_RunRecordPort
+C_RunWorkspaceCommand ..> C_RunWorkspaceUseCase : «is processed by» RunWorkspaceHandler.execute
+C_RunWorkspaceUseCase ..> C_WorkspaceResult__WorkspaceResult : «provides» RunWorkspaceHandler.execute
+C_SaveWorkspaceUseCase --> C_WizardService
+C_SaveWorkspaceUseCase ..> C_Save__Save : «uses»
+C_SaveWorkspaceUseCase ..> C_Saved__Saved : «provides» SaveWorkspaceHandler.execute
+C_SaveWorkspaceUseCase ..> C_Wizard__Wizard : «provides» SaveWorkspaceHandler.execute
+C_SetAccessUseCase --> C_AccessCorrectionService
+C_SetAccessUseCase ..> C_AccessCommand__AccessCommand : «uses»
+C_SetAccessUseCase ..> C_CorrectionResult__CorrectionResult : «provides» SetAccessHandler.execute
+C_StartAnalysisUseCase --> C_AnalysisViewService
+C_StartAnalysisUseCase ..> C_Analysis__Analysis : «provides» StartAnalysisHandler.execute
+C_StartAnalysisUseCase ..> C_View__View : «provides» StartAnalysisHandler.execute
+C_TestBuildCommandUseCase --> C_WizardService
+C_TestBuildCommandUseCase ..> C_BuildTest__BuildTest : «provides» TestBuildCommandHandler.execute
+C_TestBuildCommandUseCase ..> C_Wizard__Wizard : «provides» TestBuildCommandHandler.execute
+C_ConfidenceRule ..> C_ConfigurationProposal__ConfigurationProposal : «provides» ConfidenceRule.rate Confidence
+C_ModuleEvidence --> C_ConfidenceRule
+C_ModuleEvidence ..> C_ArchitectureModel__ArchitectureModel : «uses» ModuleFacts
+C_ModuleEvidence ..> C_ProfileProposal__ProfileProposal : «provides» ModuleEvidence.apply RoleCandidate
+C_ModuleEvidence ..> C_Accepted__Accepted : «provides» ModuleEvidence.hints TypeRef
+C_ModuleEvidence ..> C_ArchitectureModel__ArchitectureModel : «provides» ModuleEvidence.hints ModuleLayer
+C_ModulePartitionRule ..> C_ArchitectureModel__ArchitectureModel : «uses» ModuleCut
+C_ModulePartitionRule ..> C_ConfigurationProposal__ConfigurationProposal : «provides» ModulePartitionRule.propose PartitionProposal
+C_PartitionRule ..> C_Result__Result : «provides» PartitionRule.propose
+C_ProfileSelection ..> C_Selection__Selection : «provides» ProfileSelection.select
+C_ProposalComparison ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_ProposalComparison ..> C_ComparisonResult__ComparisonResult : «provides» ProposalComparison.compare
+C_RuleGeneralizer ..> C_TypeFacts__TypeFacts : «uses»
+C_RuleGeneralizer ..> C_Generalization__Generalization : «provides» RuleGeneralizer.generalize
+C_ConceptualDependencyDerivation ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_ConceptualDependencyDerivation ..> C_ArchitectureModel__ArchitectureModel : «uses» PartitionAssignments
+C_ConceptualDependencyDerivation ..> C_Result__Result : «provides» ConceptualDependencyDerivation.derive
+C_ConceptualDependencyDerivation ..> C_Accepted__Accepted : «uses» TypeRef
+C_PartitionAssignmentService ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_PartitionAssignmentService ..> C_ArchitectureModel__ArchitectureModel : «uses» PartitionKind
+C_PartitionAssignmentService ..> C_Result__Result : «provides» PartitionAssignmentService.assign
+C_PartitionAssignmentService ..> C_Accepted__Accepted : «provides» PartitionAssignmentService.considered TypeRef
+C_PartitionRelationDerivation ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_PartitionRelationDerivation ..> C_ArchitectureModel__ArchitectureModel : «uses» PartitionAssignments
+C_PartitionRelationDerivation ..> C_Result__Result : «provides» PartitionRelationDerivation.derive
+C_PartitionRelationDerivation ..> C_ApplicationParticipant__ApplicationParticipant : «uses» InternalPartitionRelation
+C_AccessPolicy ..> C_Facts__Facts : «uses»
+C_AccessPolicy ..> C_Decision__Decision : «provides» AccessPolicy.decide
+C_CorrectionPolicy ..> C_Correction__Correction : «uses»
+C_CorrectionPolicy ..> C_CorrectionFacts__CorrectionFacts : «uses»
+C_CorrectionPolicy ..> C_Decision__Decision : «provides» CorrectionPolicy.decide
+C_RuleImpact ..> C_Impact__Impact : «provides» RuleImpact.compare
+C_RuleImpact ..> C_Use__Use : «provides» RuleImpact.use
+C_RulePolicy ..> C_RuleChange__RuleChange : «uses»
+C_RulePolicy ..> C_Facts__Facts : «uses»
+C_RulePolicy ..> C_Decision__Decision : «provides» RulePolicy.decide
+C_DiagramContent ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_DiagramContent ..> C_DiagramScope__DiagramScope : «provides» DiagramContent.forOverview
+C_DiagramContent ..> C_Accepted__Accepted : «uses» TypeRef
+C_DiagramContent ..> C_DiagramScope__DiagramScope : «provides» DiagramContent.forAggregate
+C_DiagramContent ..> C_DiagramScope__DiagramScope : «provides» DiagramContent.forTopic
+C_DiagramContent ..> C_DiagramScope__DiagramScope : «provides» DiagramContent.forPart
+C_DiagramContent ..> C_Accepted__Accepted : «provides» DiagramContent.pictureFrames TypeRef
+C_DiagramContent ..> C_DiagramScope__DiagramScope : «provides» DiagramContent.forArea
+C_DiagramContent ..> C_DiagramScope__DiagramScope : «uses»
+C_DiagramContent ..> C_DiagramScope__DiagramScope : «provides» DiagramContent.forFocus
+C_DisplaySettings ..> C_Diagram__Diagram : «uses» DiagramSpec
+C_DisplaySettings ..> C_Diagram__Diagram : «provides» DisplaySettings.profileFor DisplayProfile
+C_DisplaySettings ..> C_DisplayValues__DisplayValues : «provides» DisplaySettings.all
+C_DisplaySettings ..> C_DisplayValues__DisplayValues : «provides» DisplaySettings.families
+C_DisplaySettings ..> C_DisplayValues__DisplayValues : «provides» DisplaySettings.diagrams
+C_SequenceEntries ..> C_Accepted__Accepted : «provides» SequenceEntries.useCases TypeRef
+C_SequenceEntries ..> C_Accepted__Accepted : «uses» TypeRef
+C_ModelDiffService ..> C_ExportedModel__ExportedModel : «uses»
+C_ModelDiffService ..> C_ModelDiff__ModelDiff : «provides» ModelDiffService.compare
+C_SystemDiffService ..> C_ExportedSystem__ExportedSystem : «uses»
+C_SystemDiffService ..> C_SystemDiff__SystemDiff : «provides» SystemDiffService.compare
+C_ViewsDiffService ..> C_ExportedModel__ExportedModel : «uses»
+C_ViewsDiffService ..> C_ViewsDiff__ViewsDiff : «provides» ViewsDiffService.compare
+C_ApplicationPageAssembler ..> C_ApplicationPageInput__ApplicationPageInput : «uses»
+C_ApplicationPageAssembler ..> C_Page__Page : «provides» ApplicationPageAssembler.assemble
+C_SystemPageAssembler ..> C_SystemPageInput__SystemPageInput : «uses»
+C_SystemPageAssembler ..> C_Page__Page : «provides» SystemPageAssembler.assemble
+C_MetricsCalculator ..> C_ExportedModel__ExportedModel : «uses»
+C_MetricsCalculator ..> C_HistoryEntry__HistoryEntry : «provides» MetricsCalculator.calculate Metrics
+C_RelationDerivation ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_RelationDerivation ..> C_ClassLinks__ClassLinks : «uses»
+C_RelationDerivation ..> C_ArchitectureModel__ArchitectureModel : «provides» RelationDerivation.derive Relation
+C_LibraryGroups ..> C_ArchitectureModel__ArchitectureModel : «provides» LibraryGroups.group LibraryGroup
+C_ModuleCutService ..> C_ArchitectureModel__ArchitectureModel : «uses» ModuleFacts
+C_ModuleCutService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModuleCutService.cut ModuleCut
+C_ModuleLayerService ..> C_Accepted__Accepted : «uses» Role
+C_ModuleLayerService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModuleLayerService.layerOf ModuleLayer
+C_ModuleLayerService ..> C_ArchitectureModel__ArchitectureModel : «uses» ModuleFacts
+C_ModuleLayerService ..> C_ModuleSettings__ModuleSettings : «uses»
+C_ModuleLayerService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModuleLayerService.assign ModuleFacts
+C_ModuleRuleService ..> C_ArchitectureModel__ArchitectureModel : «uses» ModuleFacts
+C_ModuleRuleService ..> C_ModuleSettings__ModuleSettings : «uses»
+C_ModuleRuleService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModuleRuleService.check ModuleFacts
+C_ModuleRuleService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModuleRuleService.suggested ModuleLayer
+C_RecordingPolicy ..> C_RepositoryState__RepositoryState : «uses»
+C_ModelValidator ..> C_Accepted__Accepted : «uses» TypeRef
+C_ModelValidator ..> C_ArchitectureModel__ArchitectureModel : «uses» Scope
+C_ModelValidator ..> C_Validation__Validation : «provides» ModelValidator.validate
+C_PlacementService ..> C_Accepted__Accepted : «provides» PlacementService.placements TypeRef
+C_PlacementService ..> C_ArchitectureModel__ArchitectureModel : «provides» PlacementService.placements TypePlacement
+C_PlacementService ..> C_Accepted__Accepted : «uses» TypeRef
+C_PlacementService ..> C_ArchitectureModel__ArchitectureModel : «provides» PlacementService.layer Layer
+C_PrecedenceRule ..> C_Resolution__Resolution : «provides» PrecedenceRule.resolve
+C_AnticorruptionLayerRule ..|> C_RelationKindRule
+C_ConformistRule ..|> C_RelationKindRule
+C_InterfaceMatcher ..> C_ApplicationParticipant__ApplicationParticipant : «uses» UsedInterface
+C_InterfaceMatcher ..> C_Result__Result : «provides» InterfaceMatcher.match
+C_RelationKindRule ..> C_ApplicationParticipant__ApplicationParticipant : «uses» UsedInterface
+C_RelationKindRule ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_RelationKindRule ..> C_SystemModel__SystemModel : «provides» RelationKindRule.suggest KindSuggestion
+C_SystemAssembler --> C_RelationKindRule
+C_SystemAssembler ..> C_Workspace__Workspace : «uses»
+C_SystemAssembler ..> C_SystemModel__SystemModel : «provides» SystemAssembler.assemble
+C_UnusedInterfaces ..> C_SystemModel__SystemModel : «uses»
+C_UnusedInterfaces ..> C_UnusedInterface__UnusedInterface : «provides» UnusedInterfaces.find
+C_UnusedInterfaces ..> C_UnusedInterface__UnusedInterface : «provides» UnusedInterfaces.of
+C_AccessOverrideService ..> C_Applied__Applied : «provides» AccessOverrideService.apply
+C_CrossApplicationViewService ..> C_SystemModel__SystemModel : «uses»
+C_CrossApplicationViewService ..> C_Called__Called : «provides» CrossApplicationViewService.extend UseCaseView
+C_ReverseIndex ..> C_Applied__Applied : «uses» EndpointKind
+C_ReverseIndex ..> C_Applied__Applied : «provides» ReverseIndex.all EndpointKind
+C_UseCaseKinds ..> C_Accepted__Accepted : «provides» UseCaseKinds.reading TypeRef
+C_UseCaseKinds ..> C_Accepted__Accepted : «provides» UseCaseKinds.conflicts TypeRef
+C_UseCaseKinds ..> C_Applied__Applied : «provides» UseCaseKinds.ofPortMethod AccessKind
+C_UseCaseKinds ..> C_Applied__Applied : «provides» UseCaseKinds.ofHttpMethod AccessKind
+C_UseCaseKinds ..> C_Applied__Applied : «uses» AccessKind
+C_UseCaseKinds ..> C_Applied__Applied : «provides» UseCaseKinds.stronger AccessKind
+C_UseCaseKinds ..> C_Applied__Applied : «uses» PortStep
+C_UseCaseViewService ..> C_Applied__Applied : «provides» UseCaseViewService.access AccessKind
+C_UseCaseViewService ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_UseCaseViewService ..> C_RimFacts__RimFacts : «uses»
+C_UseCaseViewService ..> C_UseCaseViewSettings__UseCaseViewSettings : «uses»
+C_UseCaseViewService ..> C_Called__Called : «provides» UseCaseViewService.views UseCaseView
+C_UseCaseViewService ..> C_Result__Result : «provides» UseCaseViewService.viewsAndKinds
+C_UseCaseViewService ..> C_Accepted__Accepted : «uses» TypeRef
+C_UseCaseViewService ..> C_Applied__Applied : «provides» UseCaseViewService.reachedSteps PortStep
+C_UseCaseViewService ..> C_RimFacts__RimFacts : «provides» UseCaseViewService.reachedSteps
+C_WizardPolicy ..> C_ProjectFacts__ProjectFacts : «uses»
+C_WizardPolicy ..> C_ProjectDraft__ProjectDraft : «provides» WizardPolicy.kinds SourceKind
+C_WizardPolicy ..> C_ProjectDraft__ProjectDraft : «provides» WizardPolicy.propose
+C_WizardPolicy ..> C_ProjectDraft__ProjectDraft : «uses»
+C_WizardPolicy ..> C_Problem__Problem : «provides» WizardPolicy.check
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#FFFFCC> ValueObject | d — Domain | aor — dddlens-adapter-out-render |
+|<#FFFFCC> Enum | app — Application | app — dddlens-application |
+|<#FFB266> DomainCommand | in — Inbound port | dom — dddlens-domain |
+|<#EEE8D5> ApplicationService | out — Outbound port |  |
+|<#E0E0E0> DomainService | a.out — Outbound adapter |  |
+|<#FFFFFF> ApplicationModel |  |  |
+|<#FFE6CC> SecondaryPort |  |  |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

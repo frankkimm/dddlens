@@ -1,0 +1,208 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title dddlens – Use case CompareCodeStatesUseCase
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<PrimaryPort>> #D5E8D4
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<SecondaryPort>> #FFE6CC
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "Use case" as F_Use_case <<Layer>> {
+  package "Comparison" as F_Comparison <<Part>> {
+    class "⟦in:app⟧ CompareCodeStatesUseCase" as C_Comparison__CompareCodeStatesUseCase <<PrimaryPort>>
+  }
+}
+package "Application" as F_Application <<Layer>> {
+  class "⟦app:app⟧ AdapterCode" as C_Application__AdapterCode <<ApplicationService>>
+  class "⟦a.out:aob⟧ AdapterCodeAdapter.ClassFileAdapterCode" as C_Application__AdapterCodeAdapter_ClassFileAdapterCode <<ApplicationService>>
+  class "⟦a.in:mp⟧ MavenLogProgress" as C_Application__MavenLogProgress <<ApplicationService>>
+  package "Adapter model" as F_Adapter_model <<Part>> {
+    class "⟦app:app⟧ AdapterModelService" as C_Adapter_model__AdapterModelService <<ApplicationService>>
+  }
+  package "Comparison" as F_Comparison <<Part>> {
+    class "⟦app:app⟧ CodeStatesService" as C_Comparison__CodeStatesService <<ApplicationService>>
+    class "⟦app:app⟧ CompareCodeStatesHandler" as C_Comparison__CompareCodeStatesHandler <<ApplicationService>>
+    class "⟦app:app⟧ DiffService" as C_Comparison__DiffService <<ApplicationService>>
+  }
+  package "Diagrams" as F_Diagrams <<Part>> {
+    class "⟦app:app⟧ DiagramPageService" as C_Diagrams__DiagramPageService <<ApplicationService>>
+    class "⟦app:app⟧ DiagramRenderingService" as C_Diagrams__DiagramRenderingService <<ApplicationService>>
+    class "⟦app:app⟧ DiagramSelectionService" as C_Diagrams__DiagramSelectionService <<ApplicationService>>
+    class "⟦app:app⟧ DocumentationPagesService" as C_Diagrams__DocumentationPagesService <<ApplicationService>>
+    class "⟦app:app⟧ DocumentationService" as C_Diagrams__DocumentationService <<ApplicationService>>
+    class "⟦app:app⟧ ImageRenderingService" as C_Diagrams__ImageRenderingService <<ApplicationService>>
+  }
+  package "Role model" as F_Role_model <<Part>> {
+    class "⟦app:app⟧ ModelAssemblyService" as C_Role_model__ModelAssemblyService <<ApplicationService>>
+    class "⟦app:app⟧ ModuleFactsService" as C_Role_model__ModuleFactsService <<ApplicationService>>
+  }
+}
+package "Domain" as F_Domain <<Layer>> {
+  package "Use case views" as F_Use_case_views <<Part>> {
+    class "⟦d:dom⟧ AccessOverrideService" as C_Use_case_views__AccessOverrideService <<DomainService>>
+  }
+  package "Diagrams" as F_Diagrams <<Part>> {
+    class "⟦d:dom⟧ ApplicationPageAssembler" as C_Diagrams__ApplicationPageAssembler <<DomainService>>
+    class "⟦d:dom⟧ DiagramContent" as C_Diagrams__DiagramContent <<DomainService>>
+    class "⟦d:dom⟧ DisplaySettings" as C_Diagrams__DisplaySettings <<DomainService>>
+  }
+  package "Parts" as F_Parts <<Part>> {
+    class "⟦d:dom⟧ ConceptualDependencyDerivation" as C_Parts__ConceptualDependencyDerivation <<DomainService>>
+    class "⟦d:dom⟧ PartitionAssignmentService" as C_Parts__PartitionAssignmentService <<DomainService>>
+    class "⟦d:dom⟧ PartitionRelationDerivation" as C_Parts__PartitionRelationDerivation <<DomainService>>
+  }
+  package "Role model" as F_Role_model <<Part>> {
+    class "⟦d:dom⟧ FailureChain" as C_Role_model__FailureChain <<DomainService>>
+    class "⟦d:dom⟧ LibraryGroups" as C_Role_model__LibraryGroups <<DomainService>>
+    class "⟦d:dom⟧ ModelValidator" as C_Role_model__ModelValidator <<DomainService>>
+    class "⟦d:dom⟧ ModuleCutService" as C_Role_model__ModuleCutService <<DomainService>>
+    class "⟦d:dom⟧ ModuleLayerService" as C_Role_model__ModuleLayerService <<DomainService>>
+    class "⟦d:dom⟧ ModuleRuleService" as C_Role_model__ModuleRuleService <<DomainService>>
+    class "⟦d:dom⟧ PlacementService" as C_Role_model__PlacementService <<DomainService>>
+  }
+  package "Comparison" as F_Comparison <<Part>> {
+    class "⟦d:dom⟧ ModelDiffService" as C_Comparison__ModelDiffService <<DomainService>>
+  }
+}
+package "Outbound ports" as F_Outbound_ports <<Layer>> {
+  package "Adapter model" as F_Adapter_model <<Part>> {
+    class "⟦out:app⟧ AdapterCodePort" as C_Adapter_model__AdapterCodePort <<SecondaryPort>>
+    class "⟦out:app⟧ AdapterSourcePort" as C_Adapter_model__AdapterSourcePort <<SecondaryPort>>
+  }
+  package "Diagrams" as F_Diagrams <<Part>> {
+    class "⟦out:app⟧ AdapterDiagramPort" as C_Diagrams__AdapterDiagramPort <<SecondaryPort>>
+    class "⟦out:app⟧ DiagramPagePort" as C_Diagrams__DiagramPagePort <<SecondaryPort>>
+    class "⟦out:app⟧ DiagramRenderPort" as C_Diagrams__DiagramRenderPort <<SecondaryPort>>
+    class "⟦out:app⟧ DocumentationPagePort" as C_Diagrams__DocumentationPagePort <<SecondaryPort>>
+    class "⟦out:app⟧ ImageRenderPort" as C_Diagrams__ImageRenderPort <<SecondaryPort>>
+    class "⟦out:app⟧ ImagesPagePort" as C_Diagrams__ImagesPagePort <<SecondaryPort>>
+    class "⟦out:app⟧ ModelExportPort" as C_Diagrams__ModelExportPort <<SecondaryPort>>
+  }
+  package "Workspace and system" as F_Workspace_and_system <<Part>> {
+    class "⟦out:app⟧ ArtifactResolutionPort" as C_Workspace_and_system__ArtifactResolutionPort <<SecondaryPort>>
+    class "⟦out:app⟧ BuildPort" as C_Workspace_and_system__BuildPort <<SecondaryPort>>
+  }
+  package "Role model" as F_Role_model <<Part>> {
+    class "⟦out:app⟧ ConfigurationPort" as C_Role_model__ConfigurationPort <<SecondaryPort>>
+    class "⟦out:app⟧ EnhancementPort" as C_Role_model__EnhancementPort <<SecondaryPort>>
+  }
+  package "Comparison" as F_Comparison <<Part>> {
+    class "⟦out:app⟧ DiffExportPort" as C_Comparison__DiffExportPort <<SecondaryPort>>
+    class "⟦out:app⟧ DiffReportPort" as C_Comparison__DiffReportPort <<SecondaryPort>>
+  }
+}
+package "Outbound adapters" as F_Outbound_adapters <<Layer>> {
+  class "⟦a.out:aob⟧ AdapterCodeAdapter" as C_Outbound_adapters__AdapterCodeAdapter <<Adapter>>
+  class "⟦a.out:aor⟧ AdapterDiagramAdapter" as C_Outbound_adapters__AdapterDiagramAdapter <<Adapter>>
+  class "⟦a.out:aob⟧ AdapterModelAdapter" as C_Outbound_adapters__AdapterModelAdapter <<Adapter>>
+  class "⟦a.out:aor⟧ AsciiDocPageAdapter" as C_Outbound_adapters__AsciiDocPageAdapter <<Adapter>>
+  class "⟦a.out:aob⟧ ClassFileInventoryAdapter" as C_Outbound_adapters__ClassFileInventoryAdapter <<Adapter>>
+  class "⟦a.out:aoj⟧ DiffExportAdapter" as C_Outbound_adapters__DiffExportAdapter <<Adapter>>
+  class "⟦a.out:aor⟧ DiffReportAdapter" as C_Outbound_adapters__DiffReportAdapter <<Adapter>>
+  class "⟦a.out:aob⟧ DlcMarkerRoleSourceAdapter" as C_Outbound_adapters__DlcMarkerRoleSourceAdapter <<Adapter>>
+  class "⟦a.out:aod⟧ DlcSequenceDiagramAdapter" as C_Outbound_adapters__DlcSequenceDiagramAdapter <<Adapter>>
+  class "⟦a.out:aos⟧ EcjSourceCompilationAdapter" as C_Outbound_adapters__EcjSourceCompilationAdapter <<Adapter>>
+  class "⟦a.out:aob⟧ EnhancementAdapter" as C_Outbound_adapters__EnhancementAdapter <<Adapter>>
+  class "⟦a.out:aor⟧ FileOutputAdapter" as C_Outbound_adapters__FileOutputAdapter <<Adapter>>
+  class "⟦a.out:aor⟧ GeneratedPagesOutputAdapter" as C_Outbound_adapters__GeneratedPagesOutputAdapter <<Adapter>>
+  class "⟦a.out:aog⟧ GitCheckoutAdapter" as C_Outbound_adapters__GitCheckoutAdapter <<Adapter>>
+  class "⟦a.out:aog⟧ GitProjectRevisionAdapter" as C_Outbound_adapters__GitProjectRevisionAdapter <<Adapter>>
+}
+C_Comparison__CompareCodeStatesUseCase ..> C_open__CompareCodeStatesUseCase___no_inbound_adapter
+C_Application__AdapterCode --> C_Application__AdapterCodeAdapter_ClassFileAdapterCode
+C_Comparison__CompareCodeStatesUseCase --> C_Comparison__CompareCodeStatesHandler
+C_Adapter_model__AdapterCodePort --> C_Outbound_adapters__AdapterCodeAdapter
+C_Diagrams__AdapterDiagramPort --> C_Outbound_adapters__AdapterDiagramAdapter
+C_Adapter_model__AdapterSourcePort --> C_Outbound_adapters__AdapterModelAdapter
+C_Comparison__DiffExportPort --> C_Outbound_adapters__DiffExportAdapter
+C_Comparison__DiffReportPort --> C_Outbound_adapters__DiffReportAdapter
+C_Diagrams__DocumentationPagePort --> C_Outbound_adapters__AsciiDocPageAdapter
+C_Role_model__EnhancementPort --> C_Outbound_adapters__EnhancementAdapter
+C_Adapter_model__AdapterModelService --> C_Adapter_model__AdapterSourcePort
+C_Comparison__CodeStatesService --> C_Diagrams__DocumentationService
+C_Diagrams__DiagramPageService --> C_Diagrams__DiagramPagePort
+C_Diagrams__DiagramPageService --> C_Diagrams__ImagesPagePort
+C_Diagrams__DiagramRenderingService --> C_Diagrams__AdapterDiagramPort
+C_Diagrams__DiagramRenderingService --> C_Diagrams__DiagramRenderPort
+C_Diagrams__DiagramRenderingService --> C_Role_model__EnhancementPort
+C_Diagrams__DiagramRenderingService --> C_Diagrams__DiagramSelectionService
+C_Diagrams__DiagramRenderingService --> C_Diagrams__DisplaySettings
+C_Diagrams__DiagramRenderingService --> C_Role_model__FailureChain
+C_Diagrams__DiagramSelectionService --> C_Diagrams__DiagramContent
+C_Diagrams__DiagramSelectionService --> C_Diagrams__DisplaySettings
+C_Comparison__DiffService --> C_Comparison__DiffExportPort
+C_Comparison__DiffService --> C_Comparison__DiffReportPort
+C_Comparison__DiffService --> C_Comparison__ModelDiffService
+C_Diagrams__DocumentationPagesService --> C_Diagrams__DocumentationPagePort
+C_Diagrams__DocumentationPagesService --> C_Diagrams__ApplicationPageAssembler
+C_Diagrams__DocumentationService --> C_Role_model__ConfigurationPort
+C_Diagrams__DocumentationService --> C_Diagrams__ModelExportPort
+C_Diagrams__DocumentationService --> C_Adapter_model__AdapterModelService
+C_Diagrams__DocumentationService --> C_Diagrams__DiagramPageService
+C_Diagrams__DocumentationService --> C_Diagrams__DiagramRenderingService
+C_Diagrams__DocumentationService --> C_Diagrams__DocumentationPagesService
+C_Diagrams__DocumentationService --> C_Diagrams__ImageRenderingService
+C_Diagrams__DocumentationService --> C_Role_model__ModelAssemblyService
+C_Diagrams__ImageRenderingService --> C_Diagrams__ImageRenderPort
+C_Role_model__ModelAssemblyService --> C_Role_model__ModuleFactsService
+C_Role_model__ModelAssemblyService --> C_Parts__ConceptualDependencyDerivation
+C_Role_model__ModelAssemblyService --> C_Parts__PartitionAssignmentService
+C_Role_model__ModelAssemblyService --> C_Parts__PartitionRelationDerivation
+C_Role_model__ModelAssemblyService --> C_Role_model__ModelValidator
+C_Role_model__ModelAssemblyService --> C_Role_model__PlacementService
+C_Role_model__ModuleFactsService --> C_Role_model__LibraryGroups
+C_Role_model__ModuleFactsService --> C_Role_model__ModuleLayerService
+C_Role_model__ModuleFactsService --> C_Role_model__ModuleRuleService
+C_Role_model__ModuleFactsService --> C_Role_model__PlacementService
+C_Comparison__CompareCodeStatesHandler --> C_Comparison__CodeStatesService
+C_Comparison__CompareCodeStatesHandler --> C_Comparison__DiffService
+C_Role_model__ModuleCutService --> C_Role_model__ModuleRuleService
+C_Role_model__ModuleLayerService --> C_Role_model__ModuleCutService
+C_Role_model__ModuleRuleService --> C_Role_model__LibraryGroups
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |= Modules |
+|<#EEE8D5> ApplicationService | d — Domain | aob — dddlens-adapter-out-bytecode | mp — dddlens-maven-plugin |
+|<#E0E0E0> DomainService | app — Application | aod — dddlens-adapter-out-dlc |  |
+|<#D5E8D4> PrimaryPort | in — Inbound port | aog — dddlens-adapter-out-git |  |
+|<#FFE6CC> SecondaryPort | out — Outbound port | aoj — dddlens-adapter-out-json |  |
+|<#F8CECC> Adapter | a.in — Inbound adapter | aor — dddlens-adapter-out-render |  |
+|<#FFFFFF> More | a.out — Outbound adapter | aos — dddlens-adapter-out-sources |  |
+|<#FFFFFF> open |  | app — dddlens-application |  |
+|  |  | dom — dddlens-domain |  |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

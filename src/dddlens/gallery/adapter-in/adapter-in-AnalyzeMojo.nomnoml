@@ -1,0 +1,99 @@
+// versions: dddlens ${dddlens.version} · dddlens ${dddlens.version}
+#.CT:fill=#D5E8D4 bold
+#.API:fill=#EEE8D5 bold
+#.AM:fill=#DAE8FC bold
+#.AD:fill=#F8CECC bold
+#.JR:fill=#C0C0C0 bold
+#.JE:fill=#FFE6CC bold
+#.JK:fill=#FFF2CC bold
+#.TB:fill=#FFF2CC bold
+#.AR:fill=#88FF88 bold
+#.E:fill=#88AAFF bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.RM:fill=#FFCCE5 bold
+#.ND:fill=#EAEAEA
+#.APM:fill=#E1D5E7 bold
+#.PA:fill=#DAE8FC bold
+#.LG:fill=#FFFFFF italic
+#.LGS:fill=#FFFFFF
+#font: Helvetica
+#direction: down
+#background: transparent
+[<LG> Legend |
+[<LGS> Roles |
+[<DC> DomainCommand]
+[<AS> ApplicationService]
+[<APM> ApplicationModel]
+[<PA> PrimaryAdapter]
+]
+[<LGS> Layers |
+in — Inbound port
+a.in — Inbound adapter
+]
+[<LGS> Modules |
+app — dddlens-application
+mp — dddlens-maven-plugin
+]
+]
+
+[<PA> ⟦a.in:mp⟧ AnalyzeMojo <<PrimaryAdapter>> |
+|
++ void execute()
+]
+[<AS> ⟦in:app⟧ AnalyzeApplicationUseCase <<ApplicationService>> |
+|
++ AnalysisResult execute(AnalyzeApplicationCommand)
+]
+[<DC> ⟦in:app⟧ AnalyzeApplicationCommand <<DomainCommand>> |
+input: AnalysisInput
+configFile: Path
+analysisDirectory: Path
+options: AnalysisOptions
+]
+[<APM> ⟦in:app⟧ AnalysisResult <<ApplicationModel>> |
+status: AnalysisStatus
+selectedProfile: String
+score: double
+configurationWritten: Path
+proposalFile: Path
+report: Path
+export: Path
+agreement: Double
+deviations: int
+typesInScope: int
+typesWithRole: int
+openTypes: int
+existingProblem: String
+]
+[<AS> ⟦in:app⟧ CompileSourcesUseCase <<ApplicationService>> |
+|
++ CompiledInput execute(CompileSourcesCommand)
+]
+[<DC> ⟦in:app⟧ CompileSourcesCommand <<DomainCommand>> |
+analysed: List<ProjectModule>
+analysedEntries: List<Path>
+classpath: List<Path>
+name: String
+version: String
+reason: String
+]
+[<APM> ⟦in:app⟧ CompiledInput <<ApplicationModel>> |
+input: AnalysisInput
+temporaryFolder: Path
+]
+
+[<PA>⟦a.in:mp⟧ AnalyzeMojo <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ AnalyzeApplicationUseCase <<ApplicationService>>]
+[<DC>⟦in:app⟧ AnalyzeApplicationCommand <<DomainCommand>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ AnalyzeApplicationUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ AnalyzeApplicationUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦in:app⟧ AnalysisResult <<ApplicationModel>>]
+[<PA>⟦a.in:mp⟧ AnalyzeMojo <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ CompileSourcesUseCase <<ApplicationService>>]
+[<DC>⟦in:app⟧ CompileSourcesCommand <<DomainCommand>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ CompileSourcesUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ CompileSourcesUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦in:app⟧ CompiledInput <<ApplicationModel>>]

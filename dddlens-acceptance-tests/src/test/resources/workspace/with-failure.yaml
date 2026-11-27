@@ -1,0 +1,14 @@
+# Three applications: one cannot be resolved, one has error findings in strict mode, one succeeds.
+# ${examples} is replaced with the folder of the example applications before the run.
+version: 1
+applications:
+  - name: missing
+    analysis: com.example.examples:order-missing:1.0
+    config: ${examples}/order-yaml/dddlens.yaml
+  - name: conflicts
+    analysis: com.example.examples:order-conflicts:1.0
+    config: ${examples}/order-conflicts/dddlens.yaml
+    strict: true
+  - name: order-yaml
+    analysis: com.example.examples:order-yaml:1.0
+    config: ${examples}/order-yaml/dddlens.yaml

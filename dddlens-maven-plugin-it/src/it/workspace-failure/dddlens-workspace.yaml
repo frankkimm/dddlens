@@ -1,0 +1,8 @@
+version: 1
+applications:
+  - name: missing
+    analysis: com.example.ws:missing-app:1.0
+    config: ../setup-apps/order-app/dddlens.yaml
+  - name: order
+    analysis: com.example.ws:order-app:1.0
+    config: ../setup-apps/order-app/dddlens.yaml

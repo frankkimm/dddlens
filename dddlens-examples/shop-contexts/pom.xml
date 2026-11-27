@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>de.kimmlingen.dddlens</groupId>
+        <artifactId>dddlens-examples</artifactId>
+        <version>0.1.0</version>
+    </parent>
+    <artifactId>example-shop-contexts</artifactId>
+    <name>example-shop-contexts</name>
+    <description>Shop example with two bounded contexts in one domain package: orders and invoices, a shared kernel
+        and a client of a payment system used by the invoices.</description>
+    <dependencies>
+        <dependency>
+            <groupId>org.eclipse.microprofile.rest.client</groupId>
+            <artifactId>microprofile-rest-client-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.ws.rs</groupId>
+            <artifactId>jakarta.ws.rs-api</artifactId>
+        </dependency>
+    </dependencies>
+</project>

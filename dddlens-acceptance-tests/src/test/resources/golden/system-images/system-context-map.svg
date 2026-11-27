@@ -1,0 +1,181 @@
+<svg version="1.1" baseProfile="full" width="1635.0" height="577.0" viewBox="0 0 1635 577" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:ev="http://www.w3.org/2001/xml-events">
+	<desc >#direction: right
+	#spacing: 120
+	#padding: 16
+	#.context: fill=#D5E8D4 bold
+	#.notanalysed: fill=#F8CECC bold dashed
+	#.frontend: fill=#DAE8FC bold
+	#.partner: fill=#EAEAEA bold
+	#.core: fill=#A9D18E bold
+	#.LG:fill=#FFFFFF italic
+	[&lt;LG&gt; Legend |
+	[&lt;context&gt; Bounded context (application)]
+	[&lt;frontend&gt; front end]
+	[&lt;partner&gt; partner system]
+	|
+	U — upstream (is used)
+	D — downstream (uses)
+	CF — Conformist
+	ACL — Anticorruption Layer
+	? — suggested by dddlens, not declared
+	«core» — core domain (stronger colour)
+	«supporting» — supporting subdomain
+	]
+	[&lt;partner&gt; bank]
+	[&lt;core&gt; order-adapters | «core»]
+	[&lt;context&gt; payment | «supporting»]
+	[&lt;frontend&gt; shop-frontend]
+	[order-adapters] D --&gt; U ACL? [payment]
+	[payment] D -&gt; U CF [bank]
+	[shop-frontend] D -&gt; U [order-adapters]
+	
+	#background: #ffffff
+	</desc>
+	<g stroke-width="1.0" text-align="left" font="12pt Helvetica, Arial, sans-serif" font-size="12pt" font-family="Helvetica" font-weight="bold" font-style="normal">
+		<g font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round" stroke="#33322E">
+			<g stroke="transparent" fill="#ffffff">
+				<rect x="0.0" y="0.0" height="577.0" width="1635.0" stroke="none"></rect>
+			</g>
+			<g transform="translate(16, 16)" fill="#33322E">
+				<g transform="translate(20, 20)" fill="#33322E" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal">
+					<text x="1120.0" y="485.0" stroke="none">D</text>
+					<text x="1148.0" y="441.0" stroke="none">U ACL?</text>
+					<g stroke-dasharray="6 6">
+						<path d="M1104.0 457.0 L1164 457 L1204 457 L1204.0 457.0 " fill="none"></path>
+					</g>
+					<path d="M1184.0 473.0 L1204.0 457.0 L1184.0 441.0 L1224.0 457.0 Z"></path>
+					<text x="1388.0" y="485.0" stroke="none">D</text>
+					<text x="1437.0" y="441.0" stroke="none">U CF</text>
+					<path d="M1372.0 457.0 L1432 457 L1472 457 L1472.0 457.0 " fill="none"></path>
+					<path d="M1452.0 473.0 L1472.0 457.0 L1452.0 441.0 L1492.0 457.0 Z"></path>
+					<text x="504.5" y="485.0" stroke="none">D</text>
+					<text x="926.0" y="441.0" stroke="none">U</text>
+					<path d="M488.5 457.0 L894 457 L934 457 L934.0 457.0 " fill="none"></path>
+					<path d="M914.0 473.0 L934.0 457.0 L914.0 441.0 L954.0 457.0 Z"></path>
+					<g data-name="Legend">
+						<g fill="#FFFFFF" stroke="#33322E" data-name="Legend">
+							<rect x="0.0" y="0.0" height="313.0" width="834.0" data-name="Legend"></rect>
+							<path d="M0.0 48.0 L834.0 48.0" fill="none" data-name="Legend"></path>
+							<path d="M0.0 168.0 L834.0 168.0" fill="none" data-name="Legend"></path>
+						</g>
+						<g transform="translate(0, 0)" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="italic" data-name="Legend" data-compartment="0">
+							<g transform="translate(16, 16)" fill="#33322E" text-align="center" data-name="Legend" data-compartment="0">
+								<text x="401.0" y="14.1" stroke="none" text-anchor="middle" data-name="Legend" data-compartment="0">Legend</text>
+								
+							</g>
+						</g>
+						<g transform="translate(0, 48)" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal" data-name="Legend" data-compartment="1">
+							<g transform="translate(16, 16)" fill="#33322E" data-name="Legend" data-compartment="1">
+								<g transform="translate(20, 20)" data-name="Legend" data-compartment="1">
+									<g data-name="Bounded context (application)">
+										<g fill="#D5E8D4" stroke="#33322E" data-name="Bounded context (application)">
+											<rect x="0.0" y="0.0" height="48.0" width="269.0" data-name="Bounded context (application)"></rect>
+										</g>
+										<g transform="translate(0, 0)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="Bounded context (application)" data-compartment="0">
+											<g transform="translate(16, 16)" fill="#33322E" text-align="center" data-name="Bounded context (application)" data-compartment="0">
+												<text x="118.5" y="14.1" stroke="none" text-anchor="middle" data-name="Bounded context (application)" data-compartment="0">Bounded context (application)</text>
+												
+											</g>
+										</g>
+									</g>
+									<g data-name="front end">
+										<g fill="#DAE8FC" stroke="#33322E" data-name="front end">
+											<rect x="389.0" y="0.0" height="48.0" width="103.0" data-name="front end"></rect>
+										</g>
+										<g transform="translate(389, 0)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="front end" data-compartment="0">
+											<g transform="translate(16, 16)" fill="#33322E" text-align="center" data-name="front end" data-compartment="0">
+												<text x="35.5" y="14.1" stroke="none" text-anchor="middle" data-name="front end" data-compartment="0">front end</text>
+												
+											</g>
+										</g>
+									</g>
+									<g data-name="partner system">
+										<g fill="#EAEAEA" stroke="#33322E" data-name="partner system">
+											<rect x="612.0" y="0.0" height="48.0" width="150.0" data-name="partner system"></rect>
+										</g>
+										<g transform="translate(612, 0)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="partner system" data-compartment="0">
+											<g transform="translate(16, 16)" fill="#33322E" text-align="center" data-name="partner system" data-compartment="0">
+												<text x="59.0" y="14.1" stroke="none" text-anchor="middle" data-name="partner system" data-compartment="0">partner system</text>
+												
+											</g>
+										</g>
+									</g>
+								</g>
+							</g>
+						</g>
+						<g transform="translate(0, 168)" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal" data-name="Legend" data-compartment="2">
+							<g transform="translate(16, 16)" fill="#33322E" text-align="left" data-name="Legend" data-compartment="2">
+								<text x="0.0" y="14.1" stroke="none" data-name="Legend" data-compartment="2">U — upstream (is used)</text>
+								<text x="0.0" y="30.3" stroke="none" data-name="Legend" data-compartment="2">D — downstream (uses)</text>
+								<text x="0.0" y="46.5" stroke="none" data-name="Legend" data-compartment="2">CF — Conformist</text>
+								<text x="0.0" y="62.7" stroke="none" data-name="Legend" data-compartment="2">ACL — Anticorruption Layer</text>
+								<text x="0.0" y="78.9" stroke="none" data-name="Legend" data-compartment="2">? — suggested by dddlens, not declared</text>
+								<text x="0.0" y="95.1" stroke="none" data-name="Legend" data-compartment="2">«core» — core domain (stronger colour)</text>
+								<text x="0.0" y="111.3" stroke="none" data-name="Legend" data-compartment="2">«supporting» — supporting subdomain</text>
+								
+							</g>
+						</g>
+					</g>
+					<g data-name="bank">
+						<g fill="#EAEAEA" stroke="#33322E" data-name="bank">
+							<rect x="1492.0" y="433.0" height="48.0" width="71.0" data-name="bank"></rect>
+						</g>
+						<g transform="translate(1492, 433)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="bank" data-compartment="0">
+							<g transform="translate(16, 16)" fill="#33322E" text-align="center" data-name="bank" data-compartment="0">
+								<text x="19.5" y="14.1" stroke="none" text-anchor="middle" data-name="bank" data-compartment="0">bank</text>
+								
+							</g>
+						</g>
+					</g>
+					<g data-name="order-adapters">
+						<g fill="#A9D18E" stroke="#33322E" data-name="order-adapters">
+							<rect x="954.0" y="409.0" height="96.0" width="150.0" data-name="order-adapters"></rect>
+							<path d="M954.0 457.0 L1104.0 457.0" fill="none" data-name="order-adapters"></path>
+						</g>
+						<g transform="translate(954, 409)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="order-adapters" data-compartment="0">
+							<g transform="translate(16, 16)" fill="#33322E" text-align="center" data-name="order-adapters" data-compartment="0">
+								<text x="59.0" y="14.1" stroke="none" text-anchor="middle" data-name="order-adapters" data-compartment="0">order-adapters</text>
+								
+							</g>
+						</g>
+						<g transform="translate(954, 457)" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal" data-name="order-adapters" data-compartment="1">
+							<g transform="translate(16, 16)" fill="#33322E" text-align="left" data-name="order-adapters" data-compartment="1">
+								<text x="0.0" y="14.1" stroke="none" data-name="order-adapters" data-compartment="1">«core»</text>
+								
+							</g>
+						</g>
+					</g>
+					<g data-name="payment">
+						<g fill="#D5E8D4" stroke="#33322E" data-name="payment">
+							<rect x="1224.0" y="409.0" height="96.0" width="148.0" data-name="payment"></rect>
+							<path d="M1224.0 457.0 L1372.0 457.0" fill="none" data-name="payment"></path>
+						</g>
+						<g transform="translate(1224, 409)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="payment" data-compartment="0">
+							<g transform="translate(16, 16)" fill="#33322E" text-align="center" data-name="payment" data-compartment="0">
+								<text x="58.0" y="14.1" stroke="none" text-anchor="middle" data-name="payment" data-compartment="0">payment</text>
+								
+							</g>
+						</g>
+						<g transform="translate(1224, 457)" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal" data-name="payment" data-compartment="1">
+							<g transform="translate(16, 16)" fill="#33322E" text-align="left" data-name="payment" data-compartment="1">
+								<text x="0.0" y="14.1" stroke="none" data-name="payment" data-compartment="1">«supporting»</text>
+								
+							</g>
+						</g>
+					</g>
+					<g data-name="shop-frontend">
+						<g fill="#DAE8FC" stroke="#33322E" data-name="shop-frontend">
+							<rect x="345.5" y="433.0" height="48.0" width="143.0" data-name="shop-frontend"></rect>
+						</g>
+						<g transform="translate(345.5, 433)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="shop-frontend" data-compartment="0">
+							<g transform="translate(16, 16)" fill="#33322E" text-align="center" data-name="shop-frontend" data-compartment="0">
+								<text x="55.5" y="14.1" stroke="none" text-anchor="middle" data-name="shop-frontend" data-compartment="0">shop-frontend</text>
+								
+							</g>
+						</g>
+					</g>
+				</g>
+			</g>
+		</g>
+	</g>
+</svg>

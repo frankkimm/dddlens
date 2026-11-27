@@ -1,0 +1,67 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title dddlens – Area OpenInIdeUseCase.Result
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "Result" as F_Result <<Model>> {
+  class "Result" as C_Result__Result <<ApplicationModel>> {
+    {field} opened: boolean
+    {field} program: String
+    {field} file: String
+    {field} line: int
+  }
+}
+class "⟦in:app⟧ Command" as C_Command <<DomainCommand>> {
+  {field} application: String
+  {field} type: String
+  {field} ide: Ide
+}
+class "⟦in:app⟧ OpenInIdeUseCase" as C_OpenInIdeUseCase <<ApplicationService>> {
+  {field} + OpenInIdeUseCase.Result execute(OpenInIdeUseCase.Command)
+}
+C_Command ..> C_OpenInIdeUseCase : «is processed by» OpenInIdeHandler.execute
+C_OpenInIdeUseCase ..> C_Result__Result : «provides» OpenInIdeHandler.execute
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#FFB266> DomainCommand | in — Inbound port | app — dddlens-application |
+|<#EEE8D5> ApplicationService |  |  |
+|<#FFFFFF> ApplicationModel |  |  |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

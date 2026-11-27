@@ -1,0 +1,22 @@
+#direction: right
+#spacing: 120
+#padding: 16
+#.context: fill=#D5E8D4 bold
+#.notanalysed: fill=#F8CECC bold dashed
+#.frontend: fill=#DAE8FC bold
+#.partner: fill=#EAEAEA bold
+#.LG:fill=#FFFFFF italic
+[<LG> Legend |
+[<context> Bounded context (application)]
+[<partner> partner system]
+|
+U — upstream (is used)
+D — downstream (uses)
+]
+[<partner> AuditClient]
+[<context> billing]
+[<partner> http://routing.example.com:8080]
+[<context> order-spring]
+[order-spring] D -> U [AuditClient]
+[order-spring] D -> U [billing]
+[order-spring] D -> U [http://routing.example.com:8080]

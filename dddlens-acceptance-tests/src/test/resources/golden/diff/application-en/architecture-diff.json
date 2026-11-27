@@ -1,0 +1,290 @@
+{
+  "formatVersion": 1,
+  "kind": "application",
+  "from": {
+    "label": "main",
+    "applicationVersion": null,
+    "generatorVersion": "${dddlens.version}",
+    "revision": null
+  },
+  "to": {
+    "label": "feature",
+    "applicationVersion": null,
+    "generatorVersion": "${dddlens.version}",
+    "revision": null
+  },
+  "sameApplication": true,
+  "summary": {
+    "typesAdded": 0,
+    "typesRemoved": 0,
+    "typesMoved": 0,
+    "rolesChanged": 4,
+    "detailsChanged": 1,
+    "assignmentsChanged": 0,
+    "placementsChanged": 0,
+    "relationsAdded": 2,
+    "relationsRemoved": 7,
+    "edgesAdded": 0,
+    "edgesRemoved": 0,
+    "findingsNew": 2,
+    "findingsResolved": 1,
+    "newUnassigned": 1,
+    "newErrors": 1
+  },
+  "types": [
+    {
+      "type": "com.example.order.domain.Order",
+      "previousName": null,
+      "kinds": [
+        "DETAILS_CHANGED"
+      ],
+      "before": {
+        "roles": [
+          "AGGREGATE_ROOT"
+        ],
+        "details": {
+          "identityField": "orderId"
+        },
+        "sources": [
+          "YAML_CLASS classes[domain.Order]"
+        ],
+        "layer": "Domain",
+        "module": "order-yaml"
+      },
+      "after": {
+        "roles": [
+          "AGGREGATE_ROOT"
+        ],
+        "details": {},
+        "sources": [
+          "YAML_CLASS classes[domain.Order]"
+        ],
+        "layer": "Domain",
+        "module": "order-yaml"
+      }
+    },
+    {
+      "type": "com.example.order.domain.OrderId",
+      "previousName": null,
+      "kinds": [
+        "ROLE_CHANGED"
+      ],
+      "before": {
+        "roles": [
+          "IDENTITY"
+        ],
+        "details": {},
+        "sources": [
+          "YAML_RULE identities"
+        ],
+        "layer": "Domain",
+        "module": "order-yaml"
+      },
+      "after": {
+        "roles": [
+          "VALUE_OBJECT"
+        ],
+        "details": {},
+        "sources": [
+          "YAML_RULE values"
+        ],
+        "layer": "Domain",
+        "module": "order-yaml"
+      }
+    },
+    {
+      "type": "com.example.order.domain.OrderLine",
+      "previousName": null,
+      "kinds": [
+        "ROLE_CHANGED"
+      ],
+      "before": {
+        "roles": [
+          "ENTITY"
+        ],
+        "details": {
+          "identityField": "lineId"
+        },
+        "sources": [
+          "YAML_CLASS classes[domain.OrderLine]"
+        ],
+        "layer": "Domain",
+        "module": "order-yaml"
+      },
+      "after": {
+        "roles": [
+          "VALUE_OBJECT"
+        ],
+        "details": {},
+        "sources": [
+          "YAML_CLASS classes[domain.OrderLine]"
+        ],
+        "layer": "Domain",
+        "module": "order-yaml"
+      }
+    },
+    {
+      "type": "com.example.order.domain.OrderLineId",
+      "previousName": null,
+      "kinds": [
+        "ROLE_CHANGED"
+      ],
+      "before": {
+        "roles": [
+          "IDENTITY"
+        ],
+        "details": {},
+        "sources": [
+          "YAML_RULE identities"
+        ],
+        "layer": "Domain",
+        "module": "order-yaml"
+      },
+      "after": {
+        "roles": [
+          "VALUE_OBJECT"
+        ],
+        "details": {},
+        "sources": [
+          "YAML_RULE values"
+        ],
+        "layer": "Domain",
+        "module": "order-yaml"
+      }
+    },
+    {
+      "type": "com.example.order.domain.PricingPolicy",
+      "previousName": null,
+      "kinds": [
+        "ROLE_CHANGED"
+      ],
+      "before": {
+        "roles": [
+          "DOMAIN_SERVICE"
+        ],
+        "details": {},
+        "sources": [
+          "YAML_CLASS classes[domain.PricingPolicy]"
+        ],
+        "layer": "Domain",
+        "module": "order-yaml"
+      },
+      "after": {
+        "roles": [],
+        "details": {},
+        "sources": [],
+        "layer": "Domain",
+        "module": "order-yaml"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "change": "removed",
+      "from": "com.example.order.application.OrderService",
+      "to": "com.example.order.domain.PricingPolicy",
+      "kind": "USES",
+      "label": "pricingPolicy",
+      "cardinality": "ONE"
+    },
+    {
+      "change": "removed",
+      "from": "com.example.order.application.OrderSummary",
+      "to": "com.example.order.domain.Order",
+      "kind": "REFERENCES_BY_ID",
+      "label": "orderId",
+      "cardinality": "ONE"
+    },
+    {
+      "change": "added",
+      "from": "com.example.order.domain.Order",
+      "to": "com.example.order.domain.OrderId",
+      "kind": "CONTAINS",
+      "label": "orderId",
+      "cardinality": "ONE"
+    },
+    {
+      "change": "removed",
+      "from": "com.example.order.domain.Order",
+      "to": "com.example.order.domain.OrderId",
+      "kind": "IDENTIFIED_BY",
+      "label": "orderId",
+      "cardinality": "ONE"
+    },
+    {
+      "change": "added",
+      "from": "com.example.order.domain.OrderLine",
+      "to": "com.example.order.domain.OrderLineId",
+      "kind": "CONTAINS",
+      "label": "lineId",
+      "cardinality": "ONE"
+    },
+    {
+      "change": "removed",
+      "from": "com.example.order.domain.OrderLine",
+      "to": "com.example.order.domain.OrderLineId",
+      "kind": "IDENTIFIED_BY",
+      "label": "lineId",
+      "cardinality": "ONE"
+    },
+    {
+      "change": "removed",
+      "from": "com.example.order.domain.OrderPlaced",
+      "to": "com.example.order.domain.Order",
+      "kind": "REFERENCES_BY_ID",
+      "label": "orderId",
+      "cardinality": "ONE"
+    },
+    {
+      "change": "removed",
+      "from": "com.example.order.domain.PricingPolicy",
+      "to": "com.example.order.domain.Money",
+      "kind": "PROVIDES",
+      "label": "priceOf",
+      "cardinality": "ONE"
+    },
+    {
+      "change": "removed",
+      "from": "com.example.order.domain.PricingPolicy",
+      "to": "com.example.order.domain.Order",
+      "kind": "USES",
+      "label": "priceOf",
+      "cardinality": "ONE"
+    }
+  ],
+  "edges": {
+    "state": "compared",
+    "missingIn": [],
+    "changes": []
+  },
+  "placement": {
+    "state": "compared",
+    "missingIn": []
+  },
+  "findings": [
+    {
+      "change": "new",
+      "code": "DDDLENS-103",
+      "category": "UNASSIGNED_IN_SCOPE",
+      "severity": "WARNING",
+      "type": "com.example.order.domain.PricingPolicy"
+    },
+    {
+      "change": "new",
+      "code": "DDDLENS-105",
+      "category": "MISSING_IDENTITY",
+      "severity": "ERROR",
+      "type": "com.example.order.domain.Order"
+    },
+    {
+      "change": "resolved",
+      "code": "DDDLENS-117",
+      "category": "USE_CASE_CHAIN_OPEN",
+      "severity": "INFO",
+      "type": "com.example.order.application.OrderService"
+    }
+  ],
+  "failedConditions": [
+    "new-unassigned"
+  ]
+}

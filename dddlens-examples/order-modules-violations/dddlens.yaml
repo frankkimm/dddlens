@@ -1,0 +1,28 @@
+# The order modules with three violations of the dependency direction: the domain depends on the mail adapter and
+# on spring-context, and the web adapter depends on the persistence adapter.
+version: 1
+basePackage: com.example.order
+scope:
+  packages: [..]
+
+classes:
+  - { class: Order, role: AGGREGATE_ROOT }
+  - { class: OrderId, role: IDENTITY }
+  - { class: OrderLine, role: VALUE_OBJECT }
+  - { class: PlaceOrder, role: PRIMARY_PORT }
+  - { class: PlaceOrderService, role: APPLICATION_SERVICE }
+  - { class: Orders, role: REPOSITORY, aggregate: Order }
+  - { class: OrderController, role: IGNORE }
+  - { class: OrderEntity, role: IGNORE }
+  - { class: OrderJpaRepository, role: IGNORE }
+  - { class: OrderRepositoryAdapter, role: IGNORE }
+  - { class: MailSender, role: IGNORE }
+
+adapters:
+  out:
+    package: ..
+    portPackage: ..
+
+mavenModules:
+  layers:
+    order-adapter-mail: outbound

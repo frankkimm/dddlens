@@ -1,0 +1,21 @@
+# Library in layers: the persistence entities are the domain model, there is no domain layer of its own.
+version: 1
+basePackage: com.example.library
+
+scope:
+  packages: [model.., repository.., service.., web..]
+
+rules:
+  - { id: repositories, package: repository, kind: interface, nameSuffix: Repository, role: REPOSITORY }
+  - { id: services, package: service, nameSuffix: Service, role: APPLICATION_SERVICE }
+  - { id: controllers, package: web, nameSuffix: Controller, role: PRIMARY_ADAPTER }
+  - { id: transfer-objects, package: web, kind: record, role: IGNORE }
+
+classes:
+  - { class: model.Book, role: AGGREGATE_ROOT, identity: isbn }
+  - { class: model.Copy, role: ENTITY, identity: id }
+  - { class: model.Loan, role: AGGREGATE_ROOT, identity: id }
+  - { class: model.LoanId, role: IDENTITY }
+  - { class: model.Period, role: VALUE_OBJECT }
+  - { class: repository.BookRepository, role: REPOSITORY, aggregate: model.Book }
+  - { class: repository.LoanRepository, role: REPOSITORY, aggregate: model.Loan }

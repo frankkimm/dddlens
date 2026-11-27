@@ -1,0 +1,13 @@
+# Spellings of the same license as the POMs of libraries name them: canonical|pattern|pattern… (extended regular
+# expressions matching the whole name). The canonical names are the ones of allowed-licenses.txt.
+Apache License, Version 2.0|.*Apache.*2(\.0)?.*|Apache-2\.0|ASL.*2\.0.*|ASF 2\.0
+MIT License|MIT.*|The MIT License.*
+BSD 2-Clause License|BSD[- ]2[- ]Clause.*|.*Simplified BSD.*|BSD-2-Clause
+BSD 3-Clause License|BSD[- ]3[- ]Clause.*|.*New BSD.*|.*Revised BSD.*|BSD-3-Clause|BSD|The BSD License|BSD License.*
+Eclipse Public License, Version 2.0|.*Eclipse Public License.*2\.0.*|EPL[- ]2\.0|EPL 2\.0
+Eclipse Distribution License, Version 1.0|.*Eclipse Distribution License.*1\.0.*|EDL 1\.0
+Universal Permissive License, Version 1.0|.*Universal Permissive License.*|UPL.*1\.0
+Public Domain|.*Public Domain.*|CC0.*
+Bouncy Castle Licence|Bouncy Castle Licen[cs]e|.*bouncycastle.*licen[cs]e.*
+Unicode License|Unicode/ICU License|Unicode License.*|ICU License
+GNU Lesser General Public License, Version 2.1|.*LESSER GENERAL PUBLIC LICENSE.*2\.1.*|LGPL[- ]?2\.1.*|LGPL-2\.1-or-later

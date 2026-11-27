@@ -1,0 +1,85 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title dddlens – Area ClearedCopies
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<SecondaryPort>> #FFE6CC
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "ClearedCopies" as F_ClearedCopies <<Model>> {
+  class "⟦app:app⟧ ClearedCopies" as C_ClearedCopies__ClearedCopies <<ApplicationModel>> {
+    {field} copies: List<StateCopy>
+    {field} removed: List<StateCopy>
+    {field} kept: List<StateCopy>
+  }
+  class "⟦app:app⟧ StateCopy" as C_ClearedCopies__StateCopy <<ApplicationModel>> {
+    {field} folder: Path
+    {field} project: String
+    {field} commit: String
+    {field} bytes: long
+    {field} lastUsed: Instant
+  }
+  C_ClearedCopies__ClearedCopies *-- C_ClearedCopies__StateCopy : copies 0..*
+  C_ClearedCopies__ClearedCopies *-- C_ClearedCopies__StateCopy : removed 0..*
+  C_ClearedCopies__ClearedCopies *-- C_ClearedCopies__StateCopy : kept 0..*
+}
+class "⟦in:app⟧ ClearCopiesCommand" as C_ClearCopiesCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} olderThan: Duration
+  {field} dryRun: boolean
+  {field} all: boolean
+}
+class "⟦in:app⟧ ClearCopiesUseCase" as C_ClearCopiesUseCase <<ApplicationService>> {
+  {field} + ClearedCopies execute(ClearCopiesUseCase.ClearCopiesCommand)
+}
+class "⟦out:app⟧ StateCopiesPort" as C_StateCopiesPort <<SecondaryPort>> {
+  {field} + void delete(Path)
+  {field} + List<StateCopy> list(Path)
+}
+C_StateCopiesPort ..> C_ClearedCopies__ClearedCopies : «provides» StateCopiesPort.list StateCopy
+C_ClearCopiesUseCase --> C_StateCopiesPort
+C_ClearCopiesCommand ..> C_ClearCopiesUseCase : «is processed by» ClearCopiesHandler.execute
+C_ClearCopiesUseCase ..> C_ClearedCopies__ClearedCopies : «provides» ClearCopiesHandler.execute
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#FFB266> DomainCommand | app — Application | app — dddlens-application |
+|<#EEE8D5> ApplicationService | in — Inbound port |  |
+|<#FFFFFF> ApplicationModel | out — Outbound port |  |
+|<#FFE6CC> SecondaryPort |  |  |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

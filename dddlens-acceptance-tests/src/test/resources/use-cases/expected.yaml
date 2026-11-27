@@ -1,0 +1,79 @@
+# What the view of each use case of the examples must show, determined by hand from their code, not from a run of
+# dddlens. Per example and entry (simple name): the participants per layer, the access to each aggregate, the
+# endpoints and the open ends. "absent" names types that must not appear. Value objects (also records without a
+# role, like OrderLine), identities, enums,
+# commands and queries are not participants (as in the sequence diagrams); the input is named separately.
+order-adapters:
+  PlaceOrderUseCase:
+    kind: WRITE
+    input: PlaceOrderCommand
+    callers: [OrdersController]
+    participants:
+      INBOUND_ADAPTER: [OrdersController]
+      INBOUND_PORT: [PlaceOrderUseCase]
+      APPLICATION: [PlaceOrderHandler]
+      DOMAIN: [Order]
+      OUTBOUND_PORT: [OrderRepository, PaymentPort]
+      OUTBOUND_ADAPTER: [OrderPersistenceAdapter, PaymentClientAdapter]
+      PERSISTENCE: [OrderJpaRepository]
+    aggregates: { Order: WRITE }
+    endpoints:
+      TABLE: [order_line, order_tags, orders]
+      EXTERNAL_SYSTEM: [PaymentRestClient]
+    openEnds: []
+    absent: [FindOrderHandler, OrderQueryPort, FindOrderUseCase]
+  FindOrderUseCase:
+    kind: READ
+    input: FindOrderQuery
+    callers: [OrdersController]
+    participants:
+      INBOUND_ADAPTER: [OrdersController]
+      INBOUND_PORT: [FindOrderUseCase]
+      APPLICATION: [FindOrderHandler]
+      OUTBOUND_PORT: [OrderQueryPort]
+      OUTBOUND_ADAPTER: [OrderPersistenceAdapter]
+      PERSISTENCE: [OrderJpaRepository]
+    aggregates: {}
+    endpoints:
+      TABLE: [order_line, order_tags, orders]
+    openEnds: []
+    absent: [PlaceOrderHandler, PaymentPort, PaymentClientAdapter, Order]
+order-spring:
+  OrderService:
+    kind: WRITE
+    callers: [OrderPageController, OrderRestController, OrdersApiResource]
+    participants:
+      INBOUND_ADAPTER: [OrderPageController, OrderRestController, OrdersApiResource]
+      INBOUND_PORT: [OrderService]
+      APPLICATION: [OrderServiceImpl, OrderServiceImpl$Charge]
+      DOMAIN: [Order]
+      OUTBOUND_PORT: [OrderEvents, Payments]
+      OUTBOUND_ADAPTER: [OrderEventsAdapter, PaymentAdapter]
+    aggregates: { Order: READ }
+    endpoints:
+      EXTERNAL_SYSTEM: [PaymentClient]
+      CHANNEL: [orders.placed]
+    openEnds: []
+    absent: [OrderEventsPublisher, OrderEventsListener, PaymentClient]
+  OrderEventsListener:
+    kind: UNKNOWN
+    entryKind: MESSAGE_RECEIVER
+    channel: payments.completed
+    participants:
+      INBOUND_ADAPTER: [OrderEventsListener]
+    aggregates: {}
+    endpoints: {}
+    openEnds: []
+    absent: [OrderService]
+library-contexts:
+  PlacingOnHold:
+    kind: WRITE
+    entryKind: SERVICE
+    participants:
+      APPLICATION: [PlacingOnHold]
+      DOMAIN: [Patron]
+      OUTBOUND_PORT: [Patrons]
+    aggregates: { Patron: WRITE }
+    endpoints: {}
+    openEnds: [NO_INBOUND_ADAPTER, PORT_WITHOUT_ADAPTER]
+    absent: [Book, Books, InMemoryBooks]

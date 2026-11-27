@@ -1,0 +1,64 @@
+// versions: dddlens ${dddlens.version} · dddlens ${dddlens.version}
+#.CT:fill=#D5E8D4 bold
+#.API:fill=#EEE8D5 bold
+#.AM:fill=#DAE8FC bold
+#.AD:fill=#F8CECC bold
+#.JR:fill=#C0C0C0 bold
+#.JE:fill=#FFE6CC bold
+#.JK:fill=#FFF2CC bold
+#.TB:fill=#FFF2CC bold
+#.AR:fill=#88FF88 bold
+#.E:fill=#88AAFF bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.RM:fill=#FFCCE5 bold
+#.ND:fill=#EAEAEA
+#.SP:fill=#FFE6CC bold
+#.LG:fill=#FFFFFF italic
+#.LGS:fill=#FFFFFF
+#font: Helvetica
+#direction: down
+#background: transparent
+[<LG> Legend |
+[<LGS> Roles |
+[<SP> SecondaryPort]
+[<AD> Adapter]
+]
+[<LGS> Layers |
+out — Outbound port
+a.out — Outbound adapter
+]
+[<LGS> Modules |
+aoj — dddlens-adapter-out-json
+app — dddlens-application
+]
+]
+
+[<AD> ⟦a.out:aoj⟧ ModelExportReaderAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ ModelExportReaderPort <<SecondaryPort>> |
+|
++ ExportedModel read(json: String, label: String)
+]
+[<AD> ⟦a.out:aoj⟧ SystemExportReaderAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ SystemExportReaderPort <<SecondaryPort>> |
+|
++ ExportedSystem read(json: String, label: String)
+]
+[<AD> ⟦a.out:aoj⟧ DiffExportAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ DiffExportPort <<SecondaryPort>> |
+|
++ Document export(ModelDiff, Map<DiffCondition, Integer>)
++ Document export(WorkspaceDiff, Map<DiffCondition, Integer>)
+]
+
+[<SP>⟦out:app⟧ ModelExportReaderPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aoj⟧ ModelExportReaderAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ SystemExportReaderPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aoj⟧ SystemExportReaderAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ DiffExportPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aoj⟧ DiffExportAdapter <<Adapter>>]

@@ -1,0 +1,43 @@
+# The shop with its parts declared from the modules as the analysis proposes them, and a relation that is not used.
+version: 1
+basePackage: com.example.shop
+scope:
+  packages: [billing.., catalog.., shared.., shipping..]
+
+classes:
+  - { class: shared.domain.Money, role: VALUE_OBJECT }
+  - { class: catalog.domain.Product, role: AGGREGATE_ROOT }
+  - { class: catalog.domain.ProductId, role: IDENTITY }
+  - { class: catalog.application.Products, role: REPOSITORY, aggregate: catalog.domain.Product }
+  - { class: catalog.application.FindProduct, role: PRIMARY_PORT }
+  - { class: catalog.application.FindProductService, role: APPLICATION_SERVICE }
+  - { class: catalog.adapter.in.ProductController, role: PRIMARY_ADAPTER }
+  - { class: catalog.adapter.out.InMemoryProducts, role: SECONDARY_ADAPTER }
+  - { class: billing.domain.Invoice, role: AGGREGATE_ROOT }
+  - { class: billing.domain.InvoiceId, role: IDENTITY }
+  - { class: billing.application.Invoices, role: REPOSITORY, aggregate: billing.domain.Invoice }
+  - { class: billing.application.CreateInvoice, role: PRIMARY_PORT }
+  - { class: billing.application.CreateInvoiceService, role: APPLICATION_SERVICE }
+  - { class: billing.adapter.in.InvoiceController, role: PRIMARY_ADAPTER }
+  - { class: billing.adapter.out.InMemoryInvoices, role: SECONDARY_ADAPTER }
+  - { class: shipping.domain.Shipment, role: AGGREGATE_ROOT }
+  - { class: shipping.domain.ShipmentId, role: IDENTITY }
+  - { class: shipping.application.Shipments, role: REPOSITORY, aggregate: shipping.domain.Shipment }
+  - { class: shipping.application.ShipOrder, role: PRIMARY_PORT }
+  - { class: shipping.application.ShipOrderService, role: APPLICATION_SERVICE }
+  - { class: shipping.adapter.in.ShipmentController, role: PRIMARY_ADAPTER }
+  - { class: shipping.adapter.out.InMemoryShipments, role: SECONDARY_ADAPTER }
+
+partitionKind: bounded-context
+partitions:
+  - name: billing
+    modules: [shop-billing]
+  - name: catalog
+    modules: [shop-catalog]
+  - name: shared
+    kind: shared-kernel
+    modules: [shop-shared]
+  - name: shipping
+    modules: [shipping-adapter, shipping-application, shipping-domain]
+contextRelations:
+  - { from: shipping, to: catalog, kind: customer-supplier }

@@ -1,0 +1,4 @@
+target/
+dddlens-run.json
+index.html
+e2e-workspace.yaml

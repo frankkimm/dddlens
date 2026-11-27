@@ -1,0 +1,89 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title dddlens – Outbound adapter output
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<SecondaryPort>> #FFE6CC
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+class "⟦a.out:aor⟧ RenderAdapter" as C_RenderAdapter <<Adapter>>
+class "⟦out:app⟧ DiagramRenderPort" as C_DiagramRenderPort <<SecondaryPort>> {
+  --
+  {method} +List<Diagram> render(ArchitectureModel, List<DiagramSpec>, RenderingEnvironment)
+  {method} +Diagram complete(Diagram, RenderingEnvironment)
+}
+class "⟦a.out:aor⟧ ReportAdapter" as C_ReportAdapter <<Adapter>>
+class "⟦out:app⟧ ReportPort" as C_ReportPort <<SecondaryPort>> {
+  --
+  {method} +Document report(ArchitectureModel, RenderingEnvironment)
+}
+class "⟦a.out:aor⟧ AdapterDiagramAdapter" as C_AdapterDiagramAdapter <<Adapter>>
+class "⟦out:app⟧ AdapterDiagramPort" as C_AdapterDiagramPort <<SecondaryPort>> {
+  --
+  {method} +List<Diagram> render(ArchitectureModel, RenderingEnvironment)
+}
+class "⟦a.out:aor⟧ FileOutputAdapter" as C_FileOutputAdapter <<Adapter>>
+class "⟦out:app⟧ OutputPort" as C_OutputPort <<SecondaryPort>> {
+  --
+  {method} +List<Path> write(Path, List<Diagram>, List<Document>, Set<String>, RenderingEnvironment)
+  {method} +List<Path> writeDiagrams(Path, List<Diagram>, RenderingEnvironment)
+}
+class "⟦a.out:aor⟧ ModelSequenceDiagramAdapter" as C_ModelSequenceDiagramAdapter <<Adapter>>
+class "⟦out:app⟧ ModelSequenceDiagramPort" as C_ModelSequenceDiagramPort <<SecondaryPort>> {
+  --
+  {method} +List<Diagram> render(ArchitectureModel, RenderingEnvironment)
+}
+class "⟦a.out:aoj⟧ ModelExportAdapter" as C_ModelExportAdapter <<Adapter>>
+class "⟦out:app⟧ ModelExportPort" as C_ModelExportPort <<SecondaryPort>> {
+  --
+  {method} +Document export(ArchitectureModel, RenderingEnvironment)
+  {method} +Document export(ArchitectureModel, RenderingEnvironment, List<DiagramImages>)
+}
+C_DiagramRenderPort <|.. C_RenderAdapter
+C_ReportPort <|.. C_ReportAdapter
+C_AdapterDiagramPort <|.. C_AdapterDiagramAdapter
+C_OutputPort <|.. C_FileOutputAdapter
+C_ModelSequenceDiagramPort <|.. C_ModelSequenceDiagramAdapter
+C_ModelExportPort <|.. C_ModelExportAdapter
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#FFE6CC> SecondaryPort | out — Outbound port | aoj — dddlens-adapter-out-json |
+|<#F8CECC> Adapter | a.out — Outbound adapter | aor — dddlens-adapter-out-render |
+|  |  | app — dddlens-application |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

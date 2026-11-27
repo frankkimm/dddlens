@@ -1,0 +1,275 @@
+// versions: dddlens ${dddlens.version} · dddlens ${dddlens.version}
+#.AF:visual=frame align=left
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.PP:fill=#D5E8D4 bold
+#.SP:fill=#FFE6CC bold
+#.PT:fill=#FFF2CC bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.E:fill=#88AAFF bold
+#.RM:fill=#FFCCE5 bold
+#.APM:fill=#E1D5E7 bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.LG:fill=#FFFFFF italic
+#.LGS:fill=#FFFFFF
+#font:Helvetica
+#direction:down
+#acycler: greedy
+#ranker: network-simplex
+#background: transparent
+[<LG> Legend |
+[<LGS> Roles |
+[<VO> ValueObject]
+[<V> Enum]
+[<DC> DomainCommand]
+[<AS> ApplicationService]
+[<DS> DomainService]
+[<SP> SecondaryPort]
+]
+[<LGS> Layers |
+d — Domain
+app — Application
+in — Inbound port
+out — Outbound port
+]
+[<LGS> Modules |
+app — dddlens-application
+dom — dddlens-domain
+]
+]
+// !!! de.kimmlingen.dddlens.application.port.in.CompareCodeStatesCommand !!!
+[<DC> ⟦in:app⟧ CompareCodeStatesCommand <<DomainCommand>> |
+workspaceFile: Path
+application: String
+from: String
+to: String
+options: RunOptions
+conditions: Set<DiffCondition>
+output: DiffOutput
+progress: WorkspaceProgress
+]
+// !!! de.kimmlingen.dddlens.application.port.in.CompareModelsCommand !!!
+[<DC> ⟦in:app⟧ CompareModelsCommand <<DomainCommand>> |
+from: ModelSource
+to: ModelSource
+conditions: Set<DiffCondition>
+output: DiffOutput
+]
+// !!! de.kimmlingen.dddlens.application.port.in.CompareWorkspaceCommand !!!
+[<DC> ⟦in:app⟧ CompareWorkspaceCommand <<DomainCommand>> |
+workspaceFile: Path
+fromRef: String
+toRef: String
+applications: Set<String>
+conditions: Set<DiffCondition>
+output: DiffOutput
+]
+// !!! de.kimmlingen.dddlens.application.port.in.CompareCodeStatesUseCase !!!
+[<AS> ⟦in:app⟧ CompareCodeStatesUseCase <<ApplicationService>> |
++ CodeStatesDiff execute(CompareCodeStatesCommand)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.CompareModelsUseCase !!!
+[<AS> ⟦in:app⟧ CompareModelsUseCase <<ApplicationService>> |
++ ModelDiffResult execute(CompareModelsCommand)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.CompareWorkspaceUseCase !!!
+[<AS> ⟦in:app⟧ CompareWorkspaceUseCase <<ApplicationService>> |
++ WorkspaceDiff execute(CompareWorkspaceCommand)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.LoadCodeChangesUseCase !!!
+[<AS> ⟦in:app⟧ LoadCodeChangesUseCase <<ApplicationService>> |
++ View.CodeChanges execute(String, String, String)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.LoadCodeDiffUseCase !!!
+[<AS> ⟦in:app⟧ LoadCodeDiffUseCase <<ApplicationService>> |
++ View.CodeDiff execute(String, String, String, String)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.LoadComparisonUseCase !!!
+[<AS> ⟦in:app⟧ LoadComparisonUseCase <<ApplicationService>> |
++ View.Comparison execute(String, String)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.LoadHistoryUseCase !!!
+[<AS> ⟦in:app⟧ LoadHistoryUseCase <<ApplicationService>> |
++ View.History execute(String, int, int)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.LoadViewUseCase !!!
+[<AS> ⟦in:app⟧ LoadViewUseCase <<ApplicationService>> |
++ View execute(ViewQuery)
+]
+// !!! de.kimmlingen.dddlens.application.port.out.DiffExportPort !!!
+[<SP> ⟦out:app⟧ DiffExportPort <<SecondaryPort>> |
++ Document export(ModelDiff, Map)
++ Document export(WorkspaceDiff, Map)
+]
+// !!! de.kimmlingen.dddlens.application.port.out.DiffReportPort !!!
+[<SP> ⟦out:app⟧ DiffReportPort <<SecondaryPort>> |
++ Document render(ModelDiff, DiffOutput, Map)
++ Document render(WorkspaceDiff, DiffOutput, Map)
+]
+// !!! de.kimmlingen.dddlens.application.service.CodeChangesService !!!
+[<AS> ⟦app:app⟧ CodeChangesService <<ApplicationService>> |
++ View.CodeChanges changes(String, String, String)
++ View.CodeDiff diff(String, String, String, String)
+]
+// !!! de.kimmlingen.dddlens.application.service.ComparisonService !!!
+[<AS> ⟦app:app⟧ ComparisonService <<ApplicationService>> |
++ View.Comparison compare(String, String)
+]
+// !!! de.kimmlingen.dddlens.application.service.DiffService !!!
+[<AS> ⟦app:app⟧ DiffService <<ApplicationService>> |
++ ModelDiff compare(ExportedModel, ExportedModel)
++ SystemDiff compare(ExportedSystem, ExportedSystem)
++ ModelDiffResult finish(ModelDiff, Set, DiffOutput)
++ WorkspaceDiff finish(WorkspaceDiff, Set, DiffOutput)
++ DddlensException invalid(String)
++ Map<DiffCondition, Integer> metConditions(Set, Collection, SystemDiff, int)
++ ExportedModel read(ModelSource)
++ Optional<String> readExport(Path)
++ Optional<String> readFile(Path)
++ ExportedModel readModel(String, String)
++ ExportedSystem readSystem(String, String)
+]
+// !!! de.kimmlingen.dddlens.application.service.HistoryService !!!
+[<AS> ⟦app:app⟧ HistoryService <<ApplicationService>> |
++ View.History history(String, int, int)
+]
+// !!! de.kimmlingen.dddlens.application.service.StateSnapshotService !!!
+[<AS> ⟦app:app⟧ StateSnapshotService <<ApplicationService>> |
++ WorkspaceSnapshot current()
++ List<String> exportPaths(Path, Application)
++ Optional<StateSnapshotService.Committed> model(Path, String, Application)
++ Optional<StateSnapshotService.Committed> read(Path, String, Application)
++ Optional<Path> repository()
++ String resolve(Path, String)
++ StateSnapshotService.State state(String)
++ String systemPath(Path)
+]
+// !!! de.kimmlingen.dddlens.domain.diff.ModelDiffService !!!
+[<DS> ⟦d:dom⟧ ModelDiffService <<DomainService>> |
++ ModelDiff compare(ExportedModel, ExportedModel)
+]
+[<AF> ModelDiff <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.diff.ModelDiff !!!
+[<VO> ⟦d:dom⟧ ModelDiff <<ValueObject>> |
+from: StateInfo
+to: StateInfo
+fromBasePackage: String
+toBasePackage: String
+types: List<TypeChange>
+relations: List<RelationChange>
+edges: List<EdgeChange>
+edgesState: GroupState
+placementState: GroupState
+findings: List<FindingChange>
+]
+// !!! de.kimmlingen.dddlens.domain.diff.StateInfo !!!
+[<VO> ⟦d:dom⟧ StateInfo <<ValueObject>> |
+label: String
+generatorVersion: String
+applicationVersion: String
+revision: String
+]
+// !!! de.kimmlingen.dddlens.domain.diff.TypeChange !!!
+[<VO> ⟦d:dom⟧ TypeChange <<ValueObject>> |
+type: String
+previousName: String
+kinds: SortedSet<ChangeKind>
+before: TypeSnapshot
+after: TypeSnapshot
+]
+// !!! de.kimmlingen.dddlens.domain.diff.RelationChange !!!
+[<VO> ⟦d:dom⟧ RelationChange <<ValueObject>> |
+added: boolean
+relation: ExportedRelation
+]
+// !!! de.kimmlingen.dddlens.domain.diff.EdgeChange !!!
+[<VO> ⟦d:dom⟧ EdgeChange <<ValueObject>> |
+category: EdgeCategory
+added: boolean
+subject: String
+owner: String
+]
+// !!! de.kimmlingen.dddlens.domain.diff.GroupState !!!
+[<VO> ⟦d:dom⟧ GroupState <<ValueObject>> |
+comparable: boolean
+missingIn: List<String>
+]
+// !!! de.kimmlingen.dddlens.domain.diff.FindingChange !!!
+[<VO> ⟦d:dom⟧ FindingChange <<ValueObject>> |
+added: boolean
+finding: ExportedFinding
+]
+// !!! de.kimmlingen.dddlens.domain.diff.ChangeKind !!!
+[<V> ⟦d:dom⟧ ChangeKind <<Enum>> |
+ADDED
+REMOVED
+MOVED
+ROLE_CHANGED
+DETAILS_CHANGED
+ASSIGNMENT_CHANGED
+PLACEMENT_CHANGED
+]
+// !!! de.kimmlingen.dddlens.domain.diff.TypeSnapshot !!!
+[<VO> ⟦d:dom⟧ TypeSnapshot <<ValueObject>> |
+roles: List<String>
+details: SortedMap<String, String>
+sources: List<String>
+layer: String
+module: String
+]
+// !!! de.kimmlingen.dddlens.domain.diff.EdgeCategory !!!
+[<V> ⟦d:dom⟧ EdgeCategory <<Enum>> |
+INBOUND_PORT
+OUTBOUND_PORT
+INBOUND_ADAPTER
+OUTBOUND_ADAPTER
+OFFERED_INTERFACE
+USED_INTERFACE
+OPERATION
+PERSISTENCE_TYPE
+TABLE
+FOREIGN_KEY
+]
+[<VO>⟦d:dom⟧ ModelDiff <<ValueObject>>]  +-[<label> from] - [<VO>⟦d:dom⟧ StateInfo <<ValueObject>>]
+[<VO>⟦d:dom⟧ ModelDiff <<ValueObject>>]  +-[<label> to] - [<VO>⟦d:dom⟧ StateInfo <<ValueObject>>]
+[<VO>⟦d:dom⟧ ModelDiff <<ValueObject>>]  +-[<label> types 0..*] - [<VO>⟦d:dom⟧ TypeChange <<ValueObject>>]
+[<VO>⟦d:dom⟧ ModelDiff <<ValueObject>>]  +-[<label> relations 0..*] - [<VO>⟦d:dom⟧ RelationChange <<ValueObject>>]
+[<VO>⟦d:dom⟧ ModelDiff <<ValueObject>>]  +-[<label> edges 0..*] - [<VO>⟦d:dom⟧ EdgeChange <<ValueObject>>]
+[<VO>⟦d:dom⟧ ModelDiff <<ValueObject>>]  +-[<label> edgesState] - [<VO>⟦d:dom⟧ GroupState <<ValueObject>>]
+[<VO>⟦d:dom⟧ ModelDiff <<ValueObject>>]  +-[<label> placementState] - [<VO>⟦d:dom⟧ GroupState <<ValueObject>>]
+[<VO>⟦d:dom⟧ ModelDiff <<ValueObject>>]  +-[<label> findings 0..*] - [<VO>⟦d:dom⟧ FindingChange <<ValueObject>>]
+[<VO>⟦d:dom⟧ TypeChange <<ValueObject>>]  +-[<label> kinds 0..*] - [<V>⟦d:dom⟧ ChangeKind <<Enum>>]
+[<VO>⟦d:dom⟧ TypeChange <<ValueObject>>]  +-[<label> before] - [<VO>⟦d:dom⟧ TypeSnapshot <<ValueObject>>]
+[<VO>⟦d:dom⟧ TypeChange <<ValueObject>>]  +-[<label> after] - [<VO>⟦d:dom⟧ TypeSnapshot <<ValueObject>>]
+[<VO>⟦d:dom⟧ EdgeChange <<ValueObject>>]  +-[<label> category] - [<V>⟦d:dom⟧ EdgeCategory <<Enum>>]
+]
+[<SP>⟦out:app⟧ DiffExportPort <<SecondaryPort>>]  --[<label> <<uses>>] --> [<AF> ModelDiff <<Model>>]
+[<SP>⟦out:app⟧ DiffReportPort <<SecondaryPort>>]  --[<label> <<uses>>] --> [<AF> ModelDiff <<Model>>]
+[<AS>⟦app:app⟧ CodeChangesService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ StateSnapshotService <<ApplicationService>>]
+[<AS>⟦app:app⟧ ComparisonService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ StateSnapshotService <<ApplicationService>>]
+[<AS>⟦app:app⟧ ComparisonService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DiffService <<ApplicationService>>]
+[<AS>⟦app:app⟧ DiffService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ DiffReportPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ DiffService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ DiffExportPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ DiffService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ ModelDiffService <<DomainService>>]
+[<AS>⟦app:app⟧ DiffService <<ApplicationService>>]  --[<label> <<provides>> DiffService.compare] --> [<AF> ModelDiff <<Model>>]
+[<AS>⟦app:app⟧ DiffService <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> ModelDiff <<Model>>]
+[<AS>⟦app:app⟧ HistoryService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ StateSnapshotService <<ApplicationService>>]
+[<AS>⟦app:app⟧ StateSnapshotService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DiffService <<ApplicationService>>]
+[<AS>⟦in:app⟧ CompareCodeStatesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DiffService <<ApplicationService>>]
+[<DC>⟦in:app⟧ CompareCodeStatesCommand <<DomainCommand>>]  --[<label> <<is processed by>> CompareCodeStatesHandler.execute] --> [<AS>⟦in:app⟧ CompareCodeStatesUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ CompareModelsUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DiffService <<ApplicationService>>]
+[<DC>⟦in:app⟧ CompareModelsCommand <<DomainCommand>>]  --[<label> <<is processed by>> CompareModelsHandler.execute] --> [<AS>⟦in:app⟧ CompareModelsUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ CompareWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DiffService <<ApplicationService>>]
+[<DC>⟦in:app⟧ CompareWorkspaceCommand <<DomainCommand>>]  --[<label> <<is processed by>> CompareWorkspaceHandler.execute] --> [<AS>⟦in:app⟧ CompareWorkspaceUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadCodeChangesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CodeChangesService <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadCodeDiffUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CodeChangesService <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadComparisonUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ComparisonService <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadHistoryUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ HistoryService <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadViewUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ StateSnapshotService <<ApplicationService>>]
+[<DS>⟦d:dom⟧ ModelDiffService <<DomainService>>]  --[<label> <<provides>> ModelDiffService.compare] --> [<AF> ModelDiff <<Model>>]

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>de.kimmlingen.dddlens</groupId>
+        <artifactId>dddlens-parent</artifactId>
+        <version>0.1.0</version>
+    </parent>
+
+    <artifactId>dddlens-maven-plugin-it</artifactId>
+    <packaging>pom</packaging>
+    <name>dddlens-maven-plugin-it</name>
+    <description>Runs the goals of the Maven plugin in real Maven builds of the projects under src/it. A module of its
+        own, so that the acceptance tests need not wait for these builds and both run at the same time. Not
+        published.</description>
+
+    <properties>
+        <!-- The plugin under test, named in the projects under src/it -->
+        <dddlens.plugin.artifactId>dddlens-maven-plugin</dddlens.plugin.artifactId>
+        <maven.install.skip>true</maven.install.skip>
+        <maven.deploy.skip>true</maven.deploy.skip>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>de.kimmlingen.dddlens</groupId>
+            <artifactId>dddlens-maven-plugin</artifactId>
+            <version>${project.version}</version>
+            <type>maven-plugin</type>
+        </dependency>
+        <!-- Distribution of the command line, compared with the goal in workspace-goal-equals-cli -->
+        <dependency>
+            <groupId>de.kimmlingen.dddlens</groupId>
+            <artifactId>dddlens-cli</artifactId>
+            <version>${project.version}</version>
+            <type>zip</type>
+            <classifier>bin</classifier>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-invoker-plugin</artifactId>
+                <configuration>
+                    <cloneProjectsTo>${project.build.directory}/it</cloneProjectsTo>
+                    <localRepositoryPath>${project.build.directory}/local-repo</localRepositoryPath>
+                    <settingsFile>src/it/settings.xml</settingsFile>
+                    <!-- Applications the workspace tests document, installed into the test repository first -->
+                    <setupIncludes>
+                        <setupInclude>setup-apps/pom.xml</setupInclude>
+                    </setupIncludes>
+                    <!-- The workspace tests are folders without POM, as the goal is meant to be used -->
+                    <pomIncludes>
+                        <pomInclude>order-smoke/pom.xml</pomInclude>
+                        <pomInclude>analyze-smoke/pom.xml</pomInclude>
+                        <pomInclude>goals-from-sources/pom.xml</pomInclude>
+                        <pomInclude>workspace-goal</pomInclude>
+                        <pomInclude>workspace-goal-equals-cli</pomInclude>
+                        <pomInclude>workspace-failure</pomInclude>
+                        <pomInclude>workspace-build</pomInclude>
+                    </pomIncludes>
+                    <extraArtifacts>
+                        <extraArtifact>${project.groupId}:dddlens-cli:${project.version}:zip:bin</extraArtifact>
+                    </extraArtifacts>
+                    <scriptVariables>
+                        <projectVersion>${project.version}</projectVersion>
+                    </scriptVariables>
+                    <preBuildHookScript>prebuild</preBuildHookScript>
+                    <postBuildHookScript>verify</postBuildHookScript>
+                    <streamLogsOnFailures>true</streamLogsOnFailures>
+                    <!-- The runs write only into their own folders; setup-apps runs before them -->
+                    <parallelThreads>4</parallelThreads>
+                    <!-- The parallel runs are separate Maven processes sharing the test repository; without locks
+                         across processes one of them reads a plugin another one is still downloading -->
+                    <properties>
+                        <aether.syncContext.named.factory>file-lock</aether.syncContext.named.factory>
+                        <aether.syncContext.named.nameMapper>file-gav</aether.syncContext.named.nameMapper>
+                    </properties>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>integration-test</id>
+                        <goals>
+                            <goal>install</goal>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

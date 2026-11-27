@@ -1,0 +1,64 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title Domain model
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<SecondaryPort>> #FFE6CC
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "ImportResult" as F_ImportResult <<Model>> {
+  class "ImportResult" as C_ImportResult__ImportResult <<ApplicationModel>>
+}
+class "ImportOrdersCommand" as C_ImportOrdersCommand <<DomainCommand>>
+class "ImportOrdersUseCase" as C_ImportOrdersUseCase <<ApplicationService>>
+class "CatalogPort" as C_CatalogPort <<SecondaryPort>>
+class "OrderSourcePort" as C_OrderSourcePort <<SecondaryPort>>
+class "OrderOverview" as C_OrderOverview <<ReadModel>>
+C_ImportResult__ImportResult ..> C_OrderOverview : imported
+C_OrderSourcePort ..> C_OrderOverview : «provides» OrderSourcePort.fetch
+C_ImportOrdersUseCase --> C_OrderSourcePort
+C_ImportOrdersUseCase --> C_CatalogPort
+C_ImportOrdersCommand ..> C_ImportOrdersUseCase : «is processed by» ImportOrdersHandler.execute
+C_ImportOrdersUseCase ..> C_ImportResult__ImportResult : «provides» ImportOrdersHandler.execute
+legend top left
+|= Legend |
+|<#FFB266> DomainCommand |
+|<#EEE8D5> ApplicationService |
+|<#FFCCE5> ReadModel |
+|<#FFFFFF> ApplicationModel |
+|<#FFE6CC> SecondaryPort |
+endlegend
+@enduml

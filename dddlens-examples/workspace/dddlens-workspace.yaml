@@ -1,0 +1,41 @@
+# All example applications in one workspace. The examples are not installed by the normal build; install them with
+#   mvn -f ../pom.xml install
+# and run from this folder:
+#   dddlens run            (command line)
+#   mvn de.kimmlingen.dddlens:dddlens-maven-plugin:<version>:workspace
+# The outputs land in target/<application>/ next to this file, the system overview in target/system/, the entry page
+# in index.html.
+version: 1
+system:
+  output: target/system
+applications:
+  - name: order-markers
+    version: 0.1.0
+    analysis: de.kimmlingen.dddlens:example-order-markers
+    config: ../order-markers/dddlens.yaml
+    output: target/order-markers
+  - name: order-yaml
+    version: 0.1.0
+    analysis: de.kimmlingen.dddlens:example-order-yaml
+    config: ../order-yaml/dddlens.yaml
+    output: target/order-yaml
+  - name: order-mixed
+    version: 0.1.0
+    analysis: de.kimmlingen.dddlens:example-order-mixed
+    config: ../order-mixed/dddlens.yaml
+    output: target/order-mixed
+  - name: order-conflicts
+    version: 0.1.0
+    analysis: de.kimmlingen.dddlens:example-order-conflicts
+    config: ../order-conflicts/dddlens.yaml
+    output: target/order-conflicts
+  - name: order-application-only
+    version: 0.1.0
+    analysis: de.kimmlingen.dddlens:example-order-application-only
+    config: ../order-application-only/dddlens.yaml
+    output: target/order-application-only
+  - name: order-adapters
+    version: 0.1.0
+    analysis: de.kimmlingen.dddlens:example-order-adapters
+    config: ../order-adapters/dddlens.yaml
+    output: target/order-adapters

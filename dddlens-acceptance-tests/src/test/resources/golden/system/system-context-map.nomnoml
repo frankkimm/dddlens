@@ -1,0 +1,29 @@
+#direction: right
+#spacing: 120
+#padding: 16
+#.context: fill=#D5E8D4 bold
+#.notanalysed: fill=#F8CECC bold dashed
+#.frontend: fill=#DAE8FC bold
+#.partner: fill=#EAEAEA bold
+#.core: fill=#A9D18E bold
+#.LG:fill=#FFFFFF italic
+[<LG> Legend |
+[<context> Bounded context (application)]
+[<frontend> front end]
+[<partner> partner system]
+|
+U — upstream (is used)
+D — downstream (uses)
+CF — Conformist
+ACL — Anticorruption Layer
+? — suggested by dddlens, not declared
+«core» — core domain (stronger colour)
+«supporting» — supporting subdomain
+]
+[<partner> bank]
+[<core> order-adapters | «core»]
+[<context> payment | «supporting»]
+[<frontend> shop-frontend]
+[order-adapters] D --> U ACL? [payment]
+[payment] D -> U CF [bank]
+[shop-frontend] D -> U [order-adapters]

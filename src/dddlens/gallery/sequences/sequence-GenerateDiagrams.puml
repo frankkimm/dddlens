@@ -1,0 +1,244 @@
+@startuml
+title dddlens – Sequence GenerateDiagrams
+hide footbox
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam participant {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<EntityManager>> #C0C0C0
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<Repository>> #C0C0C0
+}
+participant "⟦app:app⟧ GenerateDiagramsHandler" as P1 <<ApplicationService>>
+participant "⟦app:app⟧ DocumentationService" as P2 <<ApplicationService>>
+participant "⟦app:app⟧ DiagramRenderingService" as P3 <<ApplicationService>>
+participant "⟦app:app⟧ DiagramSelectionService" as P4 <<ApplicationService>>
+participant "⟦d:dom⟧ DiagramContent" as P5 <<DomainService>>
+participant "⟦d:dom⟧ DisplaySettings" as P6 <<DomainService>>
+participant "⟦app:app⟧ UseCaseViewsService" as P7 <<ApplicationService>>
+participant "⟦d:dom⟧ UseCaseViewService" as P8 <<DomainService>>
+participant "⟦d:dom⟧ UseCaseKinds" as P9 <<DomainService>>
+participant "⟦d:dom⟧ AccessOverrideService" as P10 <<DomainService>>
+participant "⟦d:dom⟧ SequenceEntries" as P11 <<DomainService>>
+participant "⟦a.out:aob⟧ AdapterCodeAdapter" as P12 <<Adapter>>
+participant "⟦a.out:aob⟧ EnhancementAdapter" as P13 <<Adapter>>
+participant "⟦a.out:aob⟧ ClassFiles" as P14 <<Adapter>>
+participant "⟦a.out:aod⟧ DlcSequenceDiagramAdapter" as P15 <<Adapter>>
+participant "⟦d:dom⟧ FailureChain" as P16 <<DomainService>>
+participant "⟦a.out:aor⟧ ModelSequenceDiagramAdapter" as P17 <<Adapter>>
+participant "⟦a.out:aor⟧ RenderAdapter" as P18 <<Adapter>>
+participant "⟦a.out:aor⟧ DomainDiagramBuilder" as P19 <<Adapter>>
+participant "⟦a.out:aor⟧ PictureCompletion" as P20 <<Adapter>>
+participant "⟦a.out:aor⟧ AdapterDiagramAdapter" as P21 <<Adapter>>
+participant "⟦a.out:aor⟧ InAdapterDiagrams" as P22 <<Adapter>>
+participant "⟦a.out:aor⟧ AdapterGraph" as P23 <<Adapter>>
+participant "⟦a.out:aor⟧ AdapterDiagramBuilder" as P24 <<Adapter>>
+participant "⟦a.out:aor⟧ AdapterNodes" as P25 <<Adapter>>
+participant "⟦a.out:aor⟧ OutAdapterDiagrams" as P26 <<Adapter>>
+participant "⟦a.out:aor⟧ UseCaseDiagramAdapter" as P27 <<Adapter>>
+participant "⟦a.out:aor⟧ ModuleDiagramAdapter" as P28 <<Adapter>>
+participant "⟦a.out:aor⟧ SequencePlantUml" as P29 <<Adapter>>
+participant "⟦app:app⟧ ImageRenderingService" as P30 <<ApplicationService>>
+participant "⟦a.out:aom⟧ MimaRendererProvisionAdapter" as P31 <<Adapter>>
+participant "⟦a.out:aom⟧ RendererMain" as P32 <<Adapter>>
+participant "⟦out:app⟧ ImageRenderPort" as P33 <<OutboundService>>
+participant "⟦a.out:aor⟧ ReportAdapter" as P34 <<Adapter>>
+participant "⟦a.out:aor⟧ BasisSection" as P35 <<Adapter>>
+participant "⟦a.out:aor⟧ AssignmentReportWriter" as P36 <<Adapter>>
+participant "⟦app:app⟧ DiagramPageService" as P37 <<ApplicationService>>
+participant "⟦a.out:aor⟧ MarkdownDiagramPageAdapter" as P38 <<Adapter>>
+participant "⟦a.out:aor⟧ HtmlImagesPageAdapter" as P39 <<Adapter>>
+participant "⟦a.out:aor⟧ HtmlPages" as P40 <<Adapter>>
+participant "⟦a.out:aoj⟧ ModelExportAdapter" as P41 <<Adapter>>
+participant "⟦a.out:aoj⟧ UseCasesExport" as P42 <<Adapter>>
+participant "⟦a.out:aor⟧ FileOutputAdapter" as P43 <<Adapter>>
+participant "⟦a.out:aor⟧ TextFiles" as P44 <<Adapter>>
+participant "⟦a.out:aor⟧ MarkdownHtml" as P45 <<Adapter>>
+participant "⟦app:app⟧ DocumentationPagesService" as P46 <<ApplicationService>>
+participant "⟦d:dom⟧ ApplicationPageAssembler" as P47 <<DomainService>>
+participant "⟦out:app⟧ DocumentationPagePort" as P48 <<OutboundService>>
+participant "⟦a.out:aor⟧ GeneratedPagesOutputAdapter" as P49 <<Adapter>>
+[-> P1 : execute(GenerateDiagramsCommand)
+activate P1
+P1 -> P2 : generate(BuiltModel, AnalysisInput, Path)
+activate P2
+P2 -> P3 : render(ArchitectureModel, RenderingEnvironment)
+activate P3
+P3 -> P4 : select(ArchitectureModel, DddlensConfiguration)
+activate P4
+P4 -> P5 : pictureFrames(ArchitectureModel)
+P4 -> P5 : forArea(ArchitectureModel, TypeRef)
+activate P5
+note right of P5 : internal: pictureFrames
+deactivate P5
+P4 -> P5 : hasUseCase(ArchitectureModel, DiagramScope)
+P4 -> P5 : pictureFrames(ArchitectureModel)
+note right of P4 : internal: resolve,\nflowsOf,\npartitions
+P4 -> P6 : profileFor(DiagramSpec)
+deactivate P4
+P3 -> P7 : viewsWithFindings(ArchitectureModel, RenderingEnvironment)
+activate P7
+P7 -> P8 : writing(String)
+P7 -> P8 : access(String, String)
+note right of P7 : internal: tables,\nentityTables,\nclient,\nhttp
+P7 -> P9 : stronger(AccessKind, AccessKind)
+note right of P7 : internal: clientOf,\nsent
+note right of P7 : internal: persistenceTechnology
+P7 -> P8 : writing(String)
+note right of P7 : internal: tablesOf
+note right of P7 : internal: callers,\nreceiver
+note right of P7 : internal: overrides
+P7 -> P10 : apply(List, List)
+P7 -> P8 : viewsAndKinds(ArchitectureModel, RimFacts, List, UseCaseViewSettings)
+activate P8
+P8 -> P9 : none()
+P8 -> P11 : useCases(boolean)
+activate P11
+note right of P11 : internal: calledByServices,\nisInterfaceWithMethods,\nisClassWithMethods,\nreads
+deactivate P11
+P8 -> P11 : marked(TypeRef)
+activate P11
+note right of P11 : internal: isQuery
+deactivate P11
+deactivate P8
+note right of P7 : internal: settings
+P7 -> P12 : open(RenderingEnvironment) [AdapterCodePort]
+deactivate P7
+P3 -> P13 : enhance(EnhancementPlan, ArchitectureModel, RenderingEnvironment) [EnhancementPort]
+activate P13
+P13 -> P14 : locator()
+deactivate P13
+P3 -> P15 : render(ArchitectureModel, RenderingEnvironment) [WovenSequenceDiagramPort]
+P3 -> P16 : describe(Throwable)
+P3 -> P17 : render(ArchitectureModel, RenderingEnvironment) [ModelSequenceDiagramPort]
+P3 -> P17 : render(ArchitectureModel, RenderingEnvironment) [ModelSequenceDiagramPort]
+P3 -> P18 : render(ArchitectureModel, List, RenderingEnvironment) [DiagramRenderPort]
+activate P18
+P18 -> P19 : picture()
+P18 -> P20 : complete()
+P18 -> P19 : domain()
+deactivate P18
+P3 -> P21 : render(ArchitectureModel, RenderingEnvironment) [AdapterDiagramPort]
+activate P21
+P21 -> P22 : overview()
+P21 -> P23 : has()
+P21 -> P23 : connect()
+P21 -> P24 : build()
+P21 -> P20 : complete()
+P21 -> P25 : name()
+P21 -> P22 : detail()
+P21 -> P26 : overview()
+P21 -> P26 : detail()
+deactivate P21
+P3 -> P9 : conflicts()
+P3 -> P27 : render(List, ArchitectureModel, RenderingEnvironment) [UseCaseDiagramPort]
+activate P27
+P27 -> P20 : complete()
+deactivate P27
+note right of P3 : internal: openEnds
+P3 -> P28 : render(ArchitectureModel, RenderingEnvironment) [ModuleDiagramPort]
+activate P28
+P28 -> P20 : complete()
+deactivate P28
+P3 -> P6 : violations(Collection)
+activate P6
+note right of P6 : internal: check
+deactivate P6
+P3 -> P6 : unknownDiagrams(Collection)
+P3 -> P6 : profileFor(DiagramSpec)
+P3 -> P18 : complete(Diagram, RenderingEnvironment) [DiagramRenderPort]
+activate P18
+P18 -> P29 : write()
+deactivate P18
+deactivate P3
+P2 -> P30 : renderTexts(List, List, ImageSettings)
+activate P30
+note right of P30 : internal: name
+P30 -> P31 : provide(RendererCoordinates, ImageSettings) [RendererProvisionPort]
+activate P31
+P31 -> P32 : find()
+deactivate P31
+P30 -> P33 : render(List, ImageSettings)
+note right of P33 : implemented by RendererProcess, NomnomlImageRenderAdapter, PlantUmlImageRenderAdapter
+note right of P30 : internal: text,\npath,\nname
+deactivate P30
+P2 -> P34 : report(ArchitectureModel, RenderingEnvironment) [ReportPort]
+activate P34
+P34 -> P35 : lines()
+P34 -> P36 : render()
+deactivate P34
+P2 -> P37 : page(List, List, PageSettings, Set, String, String, Labels)
+activate P37
+note right of P37 : internal: entry
+P37 -> P38 : page(String, String, String, String, List) [DiagramPagePort]
+deactivate P37
+P2 -> P37 : indexPage(List, List, PageSettings, Set, String, String, Map, Labels)
+activate P37
+note right of P37 : internal: entry,\nbrowserEntry
+P37 -> P39 : page(String, String, String, PageTexts, List) [ImagesPagePort]
+activate P39
+P39 -> P40 : images()
+deactivate P39
+deactivate P37
+note right of P2 : internal: pictures
+P2 -> P41 : export(ArchitectureModel, RenderingEnvironment, List) [ModelExportPort]
+activate P41
+P41 -> P42 : of()
+deactivate P41
+P2 -> P43 : write(Path, List, List, Set, RenderingEnvironment) [OutputPort]
+activate P43
+P43 -> P44 : write()
+P43 -> P40 : page()
+P43 -> P40 : index()
+P43 -> P45 : page()
+deactivate P43
+P2 -> P46 : architecturePage(BuiltModel, GeneratedOutput, Provenance, Path)
+activate P46
+P46 -> P47 : assemble(ApplicationPageInput)
+activate P47
+note right of P47 : internal: add,\npageId
+deactivate P47
+P46 -> P48 : format()
+note right of P48 : implemented by AsciiDocPageAdapter, HtmlPageAdapter, MarkdownPageAdapter
+note right of P46 : internal: first
+P46 -> P48 : render(Page, PageContext)
+note right of P48 : implemented by AsciiDocPageAdapter, HtmlPageAdapter, MarkdownPageAdapter
+deactivate P46
+P2 -> P46 : writeApplication(BuiltModel, GeneratedOutput, Provenance, Path)
+activate P46
+P46 -> P47 : assemble(ApplicationPageInput)
+activate P47
+note right of P47 : internal: add,\npageId
+deactivate P47
+P46 -> P48 : format()
+note right of P48 : implemented by AsciiDocPageAdapter, HtmlPageAdapter, MarkdownPageAdapter
+note right of P46 : internal: first
+P46 -> P48 : render(Page, PageContext)
+note right of P48 : implemented by AsciiDocPageAdapter, HtmlPageAdapter, MarkdownPageAdapter
+P46 -> P49 : write(Path, List, Set) [PageOutputPort]
+activate P49
+P49 -> P44 : write()
+deactivate P49
+note right of P46 : internal: relative
+deactivate P46
+deactivate P2
+deactivate P1
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#EEE8D5> ApplicationService | d — Domain | aob — dddlens-adapter-out-bytecode |
+|<#E0E0E0> DomainService | app — Application | aod — dddlens-adapter-out-dlc |
+|<#C0C0C0> OutboundService | out — Outbound port | aoj — dddlens-adapter-out-json |
+|<#F8CECC> Adapter | a.out — Outbound adapter | aom — dddlens-adapter-out-maven |
+|  |  | aor — dddlens-adapter-out-render |
+|  |  | app — dddlens-application |
+|  |  | dom — dddlens-domain |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

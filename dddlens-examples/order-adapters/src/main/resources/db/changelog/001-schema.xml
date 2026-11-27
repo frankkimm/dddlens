@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog">
+    <changeSet id="1" author="example">
+        <createTable tableName="orders">
+            <column name="id" type="uuid"/>
+            <column name="customer_name" type="varchar(100)"/>
+        </createTable>
+        <createTable tableName="order_line">
+            <column name="id" type="uuid"/>
+            <column name="order_id" type="uuid"/>
+            <column name="product" type="varchar(100)"/>
+            <column name="quantity" type="int"/>
+        </createTable>
+        <addForeignKeyConstraint constraintName="fk_order_line_order" baseTableName="order_line"
+            baseColumnNames="order_id" referencedTableName="orders" referencedColumnNames="id"/>
+    </changeSet>
+</databaseChangeLog>

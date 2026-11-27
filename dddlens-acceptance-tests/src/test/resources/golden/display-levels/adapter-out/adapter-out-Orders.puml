@@ -1,0 +1,82 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title Outbound adapter Orders
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+class "OrderPersistenceAdapter" as C_OrderPersistenceAdapter <<Adapter>>
+class "OrderRepository" as C_OrderRepository <<Repository>>
+class "OrderQueryPort" as C_OrderQueryPort <<OutboundService>>
+class "OrderJpaRepository" as C_OrderJpaRepository <<JpaRepository>>
+class "order_tags" as C_order_tags <<CollectionTable>> {
+  {field} order_id (foreign key)
+  {field} tag: String
+}
+class "OrderEntity" as C_OrderEntity <<JpaEntity>> {
+  {field} id: UUID (id, PK)
+  {field} customer: String (customer_name)
+  {field} tags: List<String> (order_tags)
+}
+class "OrderLineEntity" as C_OrderLineEntity <<JpaEntity>> {
+  {field} id: UUID (id, PK)
+  {field} orderId: UUID (order_id)
+  {field} product: String (product)
+  {field} quantity: int (quantity)
+}
+class "Order" as C_Order <<AggregateRoot>> {
+  {field} id: OrderId
+  {field} customer: String
+  {field} lines: List<OrderLine>
+  {field} placed: boolean
+}
+class "OrderSummary" as C_OrderSummary <<ReadModel>> {
+  {field} id: UUID
+  {field} customer: String
+  {field} totalQuantity: int
+}
+C_OrderRepository <|.. C_OrderPersistenceAdapter
+C_OrderQueryPort <|.. C_OrderPersistenceAdapter
+C_OrderPersistenceAdapter --> C_OrderJpaRepository
+C_OrderEntity *-- C_order_tags : tags
+C_OrderJpaRepository ..> C_OrderEntity : uses
+C_OrderJpaRepository ..> C_OrderLineEntity : uses
+C_OrderLineEntity --> C_OrderEntity : FK order_id
+C_Order ..> C_OrderEntity : mapped by OrderEntityMapper
+C_OrderEntity ..> C_OrderSummary : mapped by OrderEntityMapper
+C_OrderQueryPort ..> C_Order : «reads from»
+C_OrderSummary ..> C_Order : «projected from»
+@enduml

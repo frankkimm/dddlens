@@ -1,0 +1,59 @@
+// versions: dddlens ${dddlens.version} · dddlens ${dddlens.version}
+#.AF:visual=frame align=left
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.PP:fill=#D5E8D4 bold
+#.SP:fill=#FFE6CC bold
+#.PT:fill=#FFF2CC bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.E:fill=#88AAFF bold
+#.RM:fill=#FFCCE5 bold
+#.APM:fill=#E1D5E7 bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.LG:fill=#FFFFFF italic
+#.LGS:fill=#FFFFFF
+#font:Helvetica
+#direction:down
+#acycler: greedy
+#ranker: network-simplex
+#background: transparent
+[<LG> Legend |
+[<LGS> Roles |
+[<DC> DomainCommand]
+[<AS> ApplicationService]
+[<APM> ApplicationModel]
+]
+[<LGS> Layers |
+in — Inbound port
+]
+[<LGS> Modules |
+app — dddlens-application
+]
+]
+// !!! de.kimmlingen.dddlens.application.port.in.OpenInIdeUseCase$Command !!!
+[<DC> ⟦in:app⟧ Command <<DomainCommand>> |
+application: String
+type: String
+ide: Ide
+]
+// !!! de.kimmlingen.dddlens.application.port.in.OpenInIdeUseCase !!!
+[<AS> ⟦in:app⟧ OpenInIdeUseCase <<ApplicationService>> |
++ OpenInIdeUseCase.Result execute(OpenInIdeUseCase.Command)
+]
+[<AF> Result <<Model>>|
+// !!! de.kimmlingen.dddlens.application.port.in.OpenInIdeUseCase$Result !!!
+[<APM> Result <<ApplicationModel>> |
+opened: boolean
+program: String
+file: String
+line: int
+]
+]
+[<DC>⟦in:app⟧ Command <<DomainCommand>>]  --[<label> <<is processed by>> OpenInIdeHandler.execute] --> [<AS>⟦in:app⟧ OpenInIdeUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ OpenInIdeUseCase <<ApplicationService>>]  --[<label> <<provides>> OpenInIdeHandler.execute] --> [<AF> Result <<Model>>]

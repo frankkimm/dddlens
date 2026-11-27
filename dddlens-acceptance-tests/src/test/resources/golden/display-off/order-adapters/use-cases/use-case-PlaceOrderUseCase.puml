@@ -1,0 +1,94 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title Use case PlaceOrderUseCase
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<PrimaryPort>> #D5E8D4
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<SecondaryPort>> #FFE6CC
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "Callers" as F_Callers <<Layer>> {
+  class "OrdersController" as C_Callers__OrdersController <<Controller>>
+}
+package "Use case" as F_Use_case <<Layer>> {
+  class "PlaceOrderUseCase" as C_Use_case__PlaceOrderUseCase <<PrimaryPort>>
+}
+package "Application" as F_Application <<Layer>> {
+  class "PlaceOrderHandler" as C_Application__PlaceOrderHandler <<ApplicationService>>
+}
+package "Domain" as F_Domain <<Layer>> {
+  class "Order" as C_Domain__Order <<AggregateRoot>>
+}
+package "Outbound ports" as F_Outbound_ports <<Layer>> {
+  class "OrderRepository" as C_Outbound_ports__OrderRepository <<Repository>>
+  class "PaymentPort" as C_Outbound_ports__PaymentPort <<SecondaryPort>>
+}
+package "Outbound adapters" as F_Outbound_adapters <<Layer>> {
+  class "OrderPersistenceAdapter" as C_Outbound_adapters__OrderPersistenceAdapter <<Adapter>>
+  class "PaymentClientAdapter" as C_Outbound_adapters__PaymentClientAdapter <<Adapter>>
+}
+package "Persistence" as F_Persistence <<Layer>> {
+  class "OrderJpaRepository" as C_Persistence__OrderJpaRepository <<JpaRepository>>
+}
+package "Endpoints" as F_Endpoints <<Layer>> {
+  class "PaymentRestClient" as C_Endpoints__PaymentRestClient <<ExternalSystem>>
+}
+C_Callers__OrdersController --> C_Use_case__PlaceOrderUseCase
+C_Outbound_adapters__PaymentClientAdapter --> C_Endpoints__PaymentRestClient
+C_Persistence__OrderJpaRepository --> C_order_line__W_
+C_Persistence__OrderJpaRepository --> C_order_tags__W_
+C_Persistence__OrderJpaRepository --> C_orders__W_
+C_Outbound_adapters__OrderPersistenceAdapter --> C_Persistence__OrderJpaRepository
+C_Use_case__PlaceOrderUseCase --> C_Application__PlaceOrderHandler
+C_Outbound_ports__OrderRepository --> C_Outbound_adapters__OrderPersistenceAdapter
+C_Outbound_ports__PaymentPort --> C_Outbound_adapters__PaymentClientAdapter
+C_Application__PlaceOrderHandler --> C_Outbound_ports__OrderRepository
+C_Application__PlaceOrderHandler --> C_Outbound_ports__PaymentPort
+C_Application__PlaceOrderHandler --> C_Domain__Order
+legend top left
+|= Legend |
+|<#88FF88> AggregateRoot |
+|<#EEE8D5> ApplicationService |
+|<#C0C0C0> Repository |
+|<#D5E8D4> PrimaryPort |
+|<#FFE6CC> SecondaryPort |
+|<#D5E8D4> Controller |
+|<#F8CECC> Adapter |
+|<#C0C0C0> JpaRepository |
+|<#FFF2CC> Table |
+|<#FFFFFF> ExternalSystem |
+endlegend
+@enduml

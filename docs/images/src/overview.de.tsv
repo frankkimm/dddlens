@@ -1,0 +1,58 @@
+# Texts of the German overview image: element, English text, German text, separated by tabs.
+# Element * means every line. scripts/Overview.java applies the rules in this order.
+*	aria-label="dddlens overview: it reads code, roles and configuration, builds one role and architecture model, and writes diagrams, reports and a model export; started from the Maven plugin, the command line or the web UI; distributed on Maven Central"	aria-label="dddlens im Überblick: liest Code, Rollen und Konfiguration, baut ein Rollen- und Architekturmodell und schreibt Diagramme, Berichte und einen Modell-Export; gestartet über Maven-Plugin, Kommandozeile oder Web-UI; bezogen über Maven Central"
+*	>makes the domain-driven design of a Java application visible<	>macht das Domain-Driven Design einer Java-Anwendung sichtbar<
+*	>RUN IT<	>STARTEN<
+*	>Maven plugin<	>Maven-Plugin<
+*	>Command line<	>Kommandozeile<
+*	>Web UI<	>Web-UI<
+*	>starts a run<	>startet einen Lauf<
+*	>READS<	>LIEST<
+*	>Java classes (bytecode), built or not:<	>Java-Klassen (Bytecode), auch ohne Build:<
+*	>sources compiled with ECJ,<	>Quellen, kompiliert mit ECJ,<
+*	>or a git repository at a fixed commit<	>oder ein Git-Repository an festem Commit<
+*	>Roles declared in the code<	>Rollen im Code<
+*	>DomainLifeCycles marker interfaces<	>DomainLifeCycles-Marker-Interfaces<
+*	>jMolecules annotations<	>jMolecules-Annotationen<
+*	>Configuration<	>Konfiguration<
+*	>single classes<	>einzelne Klassen<
+*	>pattern rules · parts<	>Musterregeln · Teile<
+*	>applications · external systems · relations<	>Anwendungen · externe Systeme · Beziehungen<
+*	>Around the code<	>Rund um den Code<
+*	>Liquibase changelogs → tables<	>Liquibase-Changelogs → Tabellen<
+*	>Maven artifacts, resolved on their own<	>Maven-Artefakte, selbst aufgelöst<
+*	>1–4: precedence of role sources, code wins over configuration<	>1–4: Rangfolge der Rollenquellen, Code vor Konfiguration<
+*	>collects<	>sammelt<
+*	>ONE MODEL<	>EIN MODELL<
+*	>Role model<	>Rollenmodell<
+*	>every type gets a role,<	>jeder Typ bekommt eine Rolle,<
+*	>every role knows its source<	>jede Rolle kennt ihre Quelle<
+*	>Architecture model<	>Architekturmodell<
+*	>aggregates · relations · use cases<	>Aggregate · Beziehungen · Use Cases<
+*	>ports · adapters · interfaces<	>Ports · Adapter · Schnittstellen<
+*	>parts · bounded contexts<	>Teile · Bounded Contexts<
+*	>tables · findings<	>Tabellen · Befunde<
+*	>roles woven into copies of the classes,<	>Rollen nur in Kopien der Klassen eingewebt,<
+*	>your code and artifacts stay untouched<	>Code und Artefakte bleiben unverändert<
+*	>WRITES<	>SCHREIBT<
+*	>Diagrams<	>Diagramme<
+*	>domain: overview, aggregates, areas<	>Domäne: Übersicht, Aggregate, Bereiche<
+*	>adapters: inbound and outbound<	>Adapter: eingehend und ausgehend<
+*	>sequences of the use cases<	>Sequenzen der Use Cases<
+*	>system: components, context map<	>System: Komponenten, Kontextlandkarte<
+*	>one per part or bounded context<	>je Teil oder Bounded Context<
+*	>Reports and exports<	>Berichte und Exporte<
+*	</tspan> role and source of every type<	</tspan> Rolle und Quelle jedes Typs<
+*	</tspan> the model for tools<	</tspan> das Modell für Werkzeuge<
+*	</tspan> for a pull request<	</tspan> für den Pull Request<
+*	>proposed <tspan	>vorgeschlagene <tspan
+*	>entry page index.html per workspace<	>Einstiegsseite index.html je Workspace<
+*	>Formats<	>Formate<
+*	>rendered in-process, deterministic<	>selbst gerendert, deterministisch<
+*	>labels in English or German<	>Beschriftung Deutsch oder Englisch<
+*	>renders<	>zeichnet<
+*	>In the web UI<	>In der Web-UI<
+*	>system → part → use case → type → code<	>System → Teil → Use Case → Typ → Code<
+*	>fix findings · rules with preview · history · compare two states<	>Befunde · Regeln mit Vorschau · Historie · Stände vergleichen<
+*	>GET IT<	>BEZUG<
+*	>renderers, loaded only for images<	>Renderer, nur für Bilder geladen<

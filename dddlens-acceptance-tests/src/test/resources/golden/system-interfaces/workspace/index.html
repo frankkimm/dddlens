@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System – report</title>
+<style>
+  body { margin: 0; padding: 16px; font-family: Helvetica, Arial, sans-serif; color: #222222; }
+  h1 { font-size: 20px; }
+  h2 { font-size: 16px; margin-top: 24px; }
+  table { border-collapse: collapse; }
+  th, td { text-align: left; vertical-align: top; padding: 4px 12px 4px 0; border-bottom: 1px solid #dddddd; }
+  td.error { color: #b00020; }
+  code { font-size: 13px; }
+  .figure { overflow: auto; }
+  .figure img { max-width: none; border: 1px solid #dddddd; }
+  .switch label { margin-right: 12px; }
+  ul { margin: 0; padding-left: 18px; }
+  a { color: #0b5cad; }
+</style>
+</head>
+<body>
+<h1>System – report</h1>
+<h2>Summary</h2>
+<p>2 application(s), 4 external system(s), 3 connection(s), 3 relationship(s), 0 error(s), 0 warning(s), 10 note(s)</p>
+<h2>Diagrams</h2>
+<ul>
+<li><a href="system-components.html">System – components</a></li>
+<li><a href="system-context-map.html">System – context map</a></li>
+</ul>
+<h2>Participants</h2>
+<table>
+<tr><th>Name</th><th>Kind</th><th>Status</th><th>Bounded contexts</th><th>offers</th><th>uses</th></tr>
+<tr><td>AuditClient</td><td>partner</td><td>target unknown</td><td></td><td></td><td></td></tr>
+<tr><td>billing</td><td>application</td><td>analysed</td><td>billing</td><td><ul><li>com.example.billing.web.PaymentController</li></ul></td><td></td></tr>
+<tr><td>billing database</td><td>database</td><td>found in the code: JPA, Spring Data</td><td></td><td></td><td></td></tr>
+<tr><td>http://routing.example.com:8080</td><td>partner</td><td>address from the code</td><td></td><td></td><td></td></tr>
+<tr><td>order-spring</td><td>application</td><td>analysed</td><td>order-spring</td><td><ul><li>com.example.orders.api.OrdersApi</li><li>com.example.orders.web.LegacyPageController</li><li>com.example.orders.web.OrderPageController</li><li>com.example.orders.web.OrderRestController</li><li>com.example.orders.web.StatusResource</li></ul></td><td><ul><li>com.example.orders.client.AuditClient</li><li>com.example.orders.client.PaymentClient</li><li>com.example.orders.client.RoutingClient</li></ul></td></tr>
+<tr><td>order-spring database</td><td>database</td><td>found in the code: JPA, Spring Data</td><td></td><td></td><td></td></tr>
+</table>
+<h2>Offered HTTP interfaces</h2>
+<table>
+<tr><th>application</th><th>Adapter</th><th>Kind</th><th>Endpoints</th></tr>
+<tr><td>billing</td><td>com.example.billing.web.PaymentController</td><td>rest</td><td><ul><li>POST /payments</li><li>GET /payments/{id}</li></ul></td></tr>
+<tr><td>order-spring</td><td>com.example.orders.web.LegacyPageController</td><td>web</td><td><ul><li>GET / (web)</li></ul></td></tr>
+<tr><td>order-spring</td><td>com.example.orders.web.OrderPageController</td><td>rest</td><td><ul><li>GET /orders (web)</li><li>GET /orders/{id} (web)</li><li>GET /orders/{id}/data</li></ul></td></tr>
+<tr><td>order-spring</td><td>com.example.orders.web.OrderRestController</td><td>rest</td><td><ul><li>GET /api/orders/{id}</li><li>POST /api/orders</li><li>DELETE /api/orders/{id}</li><li>ANY /api/orders/search</li><li>ANY /api/orders/find</li><li>GET /api/orders/${orders.export-path}/csv</li></ul></td></tr>
+<tr><td>order-spring</td><td>com.example.orders.web.StatusResource</td><td>rest</td><td><ul><li>GET /status</li></ul></td></tr>
+</table>
+<h2>Message channels</h2>
+<table>
+<tr><th>application</th><th>Name</th><th>Technology</th><th>Direction</th><th>Location</th></tr>
+<tr><td>billing</td><td>orders.placed</td><td>jms</td><td>receives</td><td>com.example.billing.messaging.OrderPlacedListener#placed</td></tr>
+<tr><td>billing</td><td>payments.completed</td><td>jms</td><td>sends</td><td>com.example.billing.messaging.OrderPlacedListener#placed</td></tr>
+<tr><td>order-spring</td><td>(no name)</td><td>jms</td><td>sends</td><td>com.example.orders.messaging.OrderEventsPublisher#forward</td></tr>
+<tr><td>order-spring</td><td>orders.placed</td><td>jms</td><td>sends</td><td>com.example.orders.messaging.OrderEventsPublisher#placed</td></tr>
+<tr><td>order-spring</td><td>payments.completed</td><td>jms</td><td>receives</td><td>com.example.orders.messaging.OrderEventsListener#paid</td></tr>
+</table>
+<h2>Databases</h2>
+<table>
+<tr><th>application</th><th>Name</th><th>Access</th><th>Evidence</th></tr>
+<tr><td>billing</td><td>billing database</td><td>JPA, Spring Data</td><td>PaymentEntity, PaymentJpaRepository</td></tr>
+<tr><td>order-spring</td><td>order-spring database</td><td>JPA, Spring Data</td><td>OrderEntity, OrderRepository</td></tr>
+</table>
+<h2>Connections</h2>
+<table>
+<tr><th>from</th><th>to</th><th>Source</th></tr>
+<tr><td>order-spring · AuditClient</td><td>AuditClient</td><td>derived: </td></tr>
+<tr><td>order-spring · PaymentClient</td><td>billing · PaymentController</td><td>derived: <ul><li>POST /payments (pay → pay)</li><li>GET /payments/{id} (state → state)</li></ul></td></tr>
+<tr><td>order-spring · RoutingClient</td><td>http://routing.example.com:8080</td><td>derived: </td></tr>
+</table>
+<h2>Relationships of the context map</h2>
+<table>
+<tr><th>from</th><th>to</th><th>Kind</th><th>Origin</th><th>Evidence</th><th>overridden</th></tr>
+<tr><td>order-spring (D)</td><td>AuditClient (U)</td><td></td><td>none</td><td></td><td></td></tr>
+<tr><td>order-spring (D)</td><td>billing (U)</td><td></td><td>none</td><td></td><td></td></tr>
+<tr><td>order-spring (D)</td><td>http://routing.example.com:8080 (U)</td><td></td><td>none</td><td></td><td></td></tr>
+</table>
+<h2>Open</h2>
+<table>
+<tr><th>application</th><th>Location</th><th>Message</th></tr>
+<tr><td>order-spring</td><td>com.example.orders.client.AuditClient</td><td>the target of AuditClient is not in the code; it is shown as partner system AuditClient</td></tr>
+<tr><td>order-spring</td><td>com.example.orders.messaging.OrderEventsPublisher#forward</td><td>the jms channel sent to by com.example.orders.messaging.OrderEventsPublisher#forward has no name in the code; it connects nothing</td></tr>
+</table>
+<h2>Findings</h2>
+<table>
+<tr><th>Severity</th><th>Category</th><th>application</th><th>Subject</th><th>Message</th></tr>
+<tr><td>info</td><td>interface-without-consumer</td><td>order-spring</td><td>com.example.orders.api.OrdersApi</td><td>order-spring offers com.example.orders.api.OrdersApi, but no relation of the system reaches it</td></tr>
+<tr><td>info</td><td>interface-without-consumer</td><td>order-spring</td><td>com.example.orders.web.LegacyPageController</td><td>order-spring offers com.example.orders.web.LegacyPageController, but no relation of the system reaches it</td></tr>
+<tr><td>info</td><td>interface-without-consumer</td><td>order-spring</td><td>com.example.orders.web.OrderPageController</td><td>order-spring offers com.example.orders.web.OrderPageController, but no relation of the system reaches it</td></tr>
+<tr><td>info</td><td>interface-without-consumer</td><td>order-spring</td><td>com.example.orders.web.OrderRestController</td><td>order-spring offers com.example.orders.web.OrderRestController, but no relation of the system reaches it</td></tr>
+<tr><td>info</td><td>interface-without-consumer</td><td>order-spring</td><td>com.example.orders.web.StatusResource</td><td>order-spring offers com.example.orders.web.StatusResource, but no relation of the system reaches it</td></tr>
+<tr><td>info</td><td>relation-without-kind</td><td>order-spring</td><td>order-spring -&gt; AuditClient</td><td>neither declared nor suggested</td></tr>
+<tr><td>info</td><td>relation-without-kind</td><td>order-spring</td><td>order-spring -&gt; billing</td><td>neither declared nor suggested</td></tr>
+<tr><td>info</td><td>relation-without-kind</td><td>order-spring</td><td>order-spring -&gt; http://routing.example.com:8080</td><td>neither declared nor suggested</td></tr>
+<tr><td>info</td><td>target-unknown</td><td>order-spring</td><td>com.example.orders.client.AuditClient</td><td>the target of AuditClient is not in the code; it is shown as partner system AuditClient</td></tr>
+<tr><td>info</td><td>channel-unnamed</td><td>order-spring</td><td>com.example.orders.messaging.OrderEventsPublisher#forward</td><td>the jms channel sent to by com.example.orders.messaging.OrderEventsPublisher#forward has no name in the code; it connects nothing</td></tr>
+</table>
+
+</body>
+</html>

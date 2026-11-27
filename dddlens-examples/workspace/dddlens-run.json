@@ -1,0 +1,29 @@
+{
+  "formatVersion": 1,
+  "applications": [
+    {
+      "name": "order-adapters",
+      "status": "SUCCESS"
+    },
+    {
+      "name": "order-application-only",
+      "status": "SUCCESS"
+    },
+    {
+      "name": "order-conflicts",
+      "status": "SUCCESS"
+    },
+    {
+      "name": "order-markers",
+      "status": "SUCCESS"
+    },
+    {
+      "name": "order-mixed",
+      "status": "SUCCESS"
+    },
+    {
+      "name": "order-yaml",
+      "status": "SUCCESS"
+    }
+  ]
+}

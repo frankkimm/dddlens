@@ -1,0 +1,17 @@
+# Library cut by its subject first. This hand-written configuration declares no parts: a normal run shows one bounded
+# context; the analysis proposes lending and catalogue.
+version: 1
+basePackage: com.example.library
+scope:
+  packages: [lending.., catalogue.., commons..]
+
+classes:
+  - { class: lending.domain.Patron, role: AGGREGATE_ROOT, identity: id }
+  - { class: lending.domain.PatronId, role: IDENTITY }
+  - { class: lending.domain.Patrons, role: REPOSITORY, aggregate: lending.domain.Patron }
+  - { class: lending.application.PlacingOnHold, role: APPLICATION_SERVICE }
+  - { class: catalogue.domain.Book, role: AGGREGATE_ROOT, identity: isbn }
+  - { class: catalogue.domain.Isbn, role: IDENTITY }
+  - { class: catalogue.domain.Books, role: REPOSITORY, aggregate: catalogue.domain.Book }
+  - { class: catalogue.infrastructure.InMemoryBooks, role: SECONDARY_ADAPTER }
+  - { class: commons.Version, role: VALUE_OBJECT }

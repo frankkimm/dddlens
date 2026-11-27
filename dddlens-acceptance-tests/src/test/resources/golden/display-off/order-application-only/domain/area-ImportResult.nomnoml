@@ -1,0 +1,46 @@
+#.AF:visual=frame align=left
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.PP:fill=#D5E8D4 bold
+#.SP:fill=#FFE6CC bold
+#.PT:fill=#FFF2CC bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.E:fill=#88AAFF bold
+#.RM:fill=#FFCCE5 bold
+#.APM:fill=#E1D5E7 bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.LG:fill=#FFFFFF italic
+#font:Helvetica
+#direction:down
+#acycler: greedy
+#ranker: network-simplex
+#background: transparent
+[<LG> Legend |
+[<DC> DomainCommand]
+[<AS> ApplicationService]
+[<APM> ApplicationModel]
+]
+// !!! com.example.orderimport.application.port.in.ImportOrdersCommand !!!
+[<DC> ImportOrdersCommand <<DomainCommand>> |
+source: String
+orderNumbers: List<String>
+]
+// !!! com.example.orderimport.application.port.in.ImportOrdersUseCase !!!
+[<AS> ImportOrdersUseCase <<ApplicationService>> |
++ ImportResult execute(ImportOrdersCommand)
+]
+[<AF> ImportResult <<Model>>|
+// !!! com.example.orderimport.application.model.ImportResult !!!
+[<APM> ImportResult <<ApplicationModel>> |
+imported: List<OrderOverview>
+rejected: List<String>
+]
+]
+[<DC>ImportOrdersCommand <<DomainCommand>>]  --[<label> <<is processed by>> ImportOrdersHandler.execute] --> [<AS>ImportOrdersUseCase <<ApplicationService>>]
+[<AS>ImportOrdersUseCase <<ApplicationService>>]  --[<label> <<provides>> ImportOrdersHandler.execute] --> [<AF> ImportResult <<Model>>]

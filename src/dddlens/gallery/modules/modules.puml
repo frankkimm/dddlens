@@ -1,0 +1,120 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title dddlens – Modules
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "Inbound adapters" as F_Inbound_adapters <<Layer>> {
+  class "dddlens-cli" as C_Inbound_adapters__dddlens_cli <<Module>>
+  class "dddlens-maven-plugin" as C_Inbound_adapters__dddlens_maven_plugin <<Module>>
+  class "dddlens-ui" as C_Inbound_adapters__dddlens_ui <<Module>> {
+    --
+    {method} SERIALIZATION
+  }
+}
+package "Application" as F_Application <<Layer>> {
+  class "dddlens-application" as C_Application__dddlens_application <<Module>>
+}
+package "Domain" as F_Domain <<Layer>> {
+  class "dddlens-domain" as C_Domain__dddlens_domain <<Module>>
+}
+package "Outbound adapters" as F_Outbound_adapters <<Layer>> {
+  class "dddlens-adapter-out-bytecode" as C_Outbound_adapters__dddlens_adapter_out_bytecode <<Module>>
+  class "dddlens-adapter-out-dlc" as C_Outbound_adapters__dddlens_adapter_out_dlc <<Module>>
+  class "dddlens-adapter-out-git" as C_Outbound_adapters__dddlens_adapter_out_git <<Module>>
+  class "dddlens-adapter-out-json" as C_Outbound_adapters__dddlens_adapter_out_json <<Module>> {
+    --
+    {method} SERIALIZATION
+  }
+  class "dddlens-adapter-out-liquibase" as C_Outbound_adapters__dddlens_adapter_out_liquibase <<Module>> {
+    --
+    {method} SERIALIZATION
+  }
+  class "dddlens-adapter-out-maven" as C_Outbound_adapters__dddlens_adapter_out_maven <<Module>>
+  class "dddlens-adapter-out-process" as C_Outbound_adapters__dddlens_adapter_out_process <<Module>>
+  class "dddlens-adapter-out-profiles" as C_Outbound_adapters__dddlens_adapter_out_profiles <<Module>>
+  class "dddlens-adapter-out-render" as C_Outbound_adapters__dddlens_adapter_out_render <<Module>>
+  class "dddlens-adapter-out-sources" as C_Outbound_adapters__dddlens_adapter_out_sources <<Module>>
+  class "dddlens-adapter-out-yaml" as C_Outbound_adapters__dddlens_adapter_out_yaml <<Module>> {
+    --
+    {method} SERIALIZATION
+  }
+  class "dddlens-renderer-nomnoml" as C_Outbound_adapters__dddlens_renderer_nomnoml <<Module>>
+  class "dddlens-renderer-plantuml" as C_Outbound_adapters__dddlens_renderer_plantuml <<Module>>
+}
+package "Configuration" as F_Configuration <<Layer>> {
+  class "dddlens-bootstrap" as C_Configuration__dddlens_bootstrap <<Module>>
+}
+package "Not analysed" as F_Not_analysed <<Layer>> {
+  class "dddlens-test-support" as C_Not_analysed__dddlens_test_support <<Module>>
+}
+C_Outbound_adapters__dddlens_adapter_out_bytecode --> C_Application__dddlens_application
+C_Outbound_adapters__dddlens_adapter_out_dlc --> C_Application__dddlens_application
+C_Outbound_adapters__dddlens_adapter_out_git --> C_Application__dddlens_application
+C_Outbound_adapters__dddlens_adapter_out_json --> C_Application__dddlens_application
+C_Outbound_adapters__dddlens_adapter_out_liquibase --> C_Application__dddlens_application
+C_Outbound_adapters__dddlens_adapter_out_maven --> C_Application__dddlens_application
+C_Outbound_adapters__dddlens_adapter_out_process --> C_Application__dddlens_application
+C_Outbound_adapters__dddlens_adapter_out_profiles --> C_Application__dddlens_application
+C_Outbound_adapters__dddlens_adapter_out_render --> C_Application__dddlens_application
+C_Outbound_adapters__dddlens_adapter_out_sources --> C_Application__dddlens_application
+C_Outbound_adapters__dddlens_adapter_out_yaml --> C_Application__dddlens_application
+C_Application__dddlens_application --> C_Domain__dddlens_domain
+C_Configuration__dddlens_bootstrap --> C_Outbound_adapters__dddlens_adapter_out_bytecode
+C_Configuration__dddlens_bootstrap --> C_Outbound_adapters__dddlens_adapter_out_dlc
+C_Configuration__dddlens_bootstrap --> C_Outbound_adapters__dddlens_adapter_out_git
+C_Configuration__dddlens_bootstrap --> C_Outbound_adapters__dddlens_adapter_out_json
+C_Configuration__dddlens_bootstrap --> C_Outbound_adapters__dddlens_adapter_out_liquibase
+C_Configuration__dddlens_bootstrap --> C_Outbound_adapters__dddlens_adapter_out_maven
+C_Configuration__dddlens_bootstrap --> C_Outbound_adapters__dddlens_adapter_out_process
+C_Configuration__dddlens_bootstrap --> C_Outbound_adapters__dddlens_adapter_out_profiles
+C_Configuration__dddlens_bootstrap --> C_Outbound_adapters__dddlens_adapter_out_render
+C_Configuration__dddlens_bootstrap --> C_Outbound_adapters__dddlens_adapter_out_sources
+C_Configuration__dddlens_bootstrap --> C_Outbound_adapters__dddlens_adapter_out_yaml
+C_Configuration__dddlens_bootstrap --> C_Application__dddlens_application
+C_Inbound_adapters__dddlens_cli --> C_Configuration__dddlens_bootstrap
+C_Inbound_adapters__dddlens_maven_plugin --> C_Configuration__dddlens_bootstrap
+C_Outbound_adapters__dddlens_renderer_nomnoml --> C_Application__dddlens_application
+C_Outbound_adapters__dddlens_renderer_plantuml --> C_Application__dddlens_application
+C_Inbound_adapters__dddlens_ui --> C_Configuration__dddlens_bootstrap
+C_Inbound_adapters__dddlens_ui --> C_Not_analysed__dddlens_test_support
+legend top left
+|= Legend |
+|<#FFFFFF> Module |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

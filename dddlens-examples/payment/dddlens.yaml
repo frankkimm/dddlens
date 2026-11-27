@@ -1,0 +1,26 @@
+# Payment example: offers the payment interface that order-adapters calls and calls a bank. Roles from this file.
+version: 1
+basePackage: com.example.payment
+scope:
+  packages: [domain.., application..]
+
+rules:
+  - { id: identities, package: domain, kind: record, nameSuffix: Id, role: IDENTITY, priority: 10 }
+  - { id: use-cases, package: application.port.in, nameSuffix: UseCase, role: APPLICATION_SERVICE }
+  - { id: commands, package: application.port.in, nameSuffix: Command, role: DOMAIN_COMMAND }
+  - { id: ports, package: application.port.out, kind: interface, role: OUTBOUND_SERVICE }
+
+classes:
+  - { class: domain.Payment, role: AGGREGATE_ROOT }
+
+adapters:
+  apiModelPackage: api.rest.model
+  in:
+    package: adapter.in..
+  out:
+    package: adapter.out..
+    portPackage: application.port.out..
+
+diagrams:
+  adapters: true
+  sequences: true

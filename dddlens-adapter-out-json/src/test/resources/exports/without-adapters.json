@@ -1,0 +1,316 @@
+{
+  "formatVersion": 1,
+  "language": "en",
+  "application": {
+    "basePackage": "com.example.shop",
+    "scope": [
+      "domain..",
+      "application.."
+    ],
+    "ignoredPackages": []
+  },
+  "types": [
+    {
+      "name": "com.example.shop.adapter.out.payment.PaymentClientAdapter",
+      "kind": "CLASS",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "OUTBOUND_SERVICE",
+          "source": {
+            "kind": "HEURISTIC",
+            "ref": "inheritRoleToSubtypes via PaymentPort",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ]
+    },
+    {
+      "name": "com.example.shop.adapter.out.persistence.OrderPersistenceAdapter",
+      "kind": "CLASS",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "OUTBOUND_SERVICE",
+          "source": {
+            "kind": "HEURISTIC",
+            "ref": "inheritRoleToSubtypes via OrderQueryPort",
+            "priority": 0
+          },
+          "details": {
+            "readsFrom": [
+              "com.example.shop.domain.Order"
+            ]
+          },
+          "overruled": []
+        }
+      ]
+    },
+    {
+      "name": "com.example.shop.application.model.OrderSummary",
+      "kind": "RECORD",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "READ_MODEL",
+          "source": {
+            "kind": "YAML_CLASS",
+            "ref": "classes[application.model.OrderSummary]",
+            "priority": 0
+          },
+          "details": {
+            "projectionOf": [
+              "com.example.shop.domain.Order"
+            ]
+          },
+          "overruled": []
+        }
+      ]
+    },
+    {
+      "name": "com.example.shop.application.port.in.FindOrderQuery",
+      "kind": "RECORD",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "DOMAIN_COMMAND",
+          "source": {
+            "kind": "YAML_RULE",
+            "ref": "queries",
+            "priority": 0
+          },
+          "details": {
+            "query": true
+          },
+          "overruled": []
+        }
+      ]
+    },
+    {
+      "name": "com.example.shop.application.port.in.FindOrderUseCase",
+      "kind": "INTERFACE",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "APPLICATION_SERVICE",
+          "source": {
+            "kind": "YAML_RULE",
+            "ref": "use-cases",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ]
+    },
+    {
+      "name": "com.example.shop.application.port.in.PlaceOrderCommand",
+      "kind": "RECORD",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "DOMAIN_COMMAND",
+          "source": {
+            "kind": "YAML_RULE",
+            "ref": "commands",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ]
+    },
+    {
+      "name": "com.example.shop.application.port.in.PlaceOrderUseCase",
+      "kind": "INTERFACE",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "APPLICATION_SERVICE",
+          "source": {
+            "kind": "YAML_RULE",
+            "ref": "use-cases",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ]
+    },
+    {
+      "name": "com.example.shop.application.port.out.OrderQueryPort",
+      "kind": "INTERFACE",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "OUTBOUND_SERVICE",
+          "source": {
+            "kind": "YAML_CLASS",
+            "ref": "classes[application.port.out.OrderQueryPort]",
+            "priority": 0
+          },
+          "details": {
+            "readsFrom": [
+              "com.example.shop.domain.Order"
+            ]
+          },
+          "overruled": [
+            {
+              "role": "OUTBOUND_SERVICE",
+              "source": {
+                "kind": "YAML_RULE",
+                "ref": "ports",
+                "priority": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "com.example.shop.application.port.out.OrderRepository",
+      "kind": "INTERFACE",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "REPOSITORY",
+          "source": {
+            "kind": "YAML_CLASS",
+            "ref": "classes[application.port.out.OrderRepository]",
+            "priority": 0
+          },
+          "details": {
+            "aggregate": "com.example.shop.domain.Order"
+          },
+          "overruled": [
+            {
+              "role": "OUTBOUND_SERVICE",
+              "source": {
+                "kind": "YAML_RULE",
+                "ref": "ports",
+                "priority": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "com.example.shop.application.port.out.PaymentPort",
+      "kind": "INTERFACE",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "OUTBOUND_SERVICE",
+          "source": {
+            "kind": "YAML_RULE",
+            "ref": "ports",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ]
+    },
+    {
+      "name": "com.example.shop.application.usecase.FindOrderHandler",
+      "kind": "CLASS",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "APPLICATION_SERVICE",
+          "source": {
+            "kind": "HEURISTIC",
+            "ref": "inheritRoleToSubtypes via FindOrderUseCase",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ]
+    },
+    {
+      "name": "com.example.shop.application.usecase.PlaceOrderHandler",
+      "kind": "CLASS",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "APPLICATION_SERVICE",
+          "source": {
+            "kind": "HEURISTIC",
+            "ref": "inheritRoleToSubtypes via PlaceOrderUseCase",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ]
+    },
+    {
+      "name": "com.example.shop.domain.Order",
+      "kind": "CLASS",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "AGGREGATE_ROOT",
+          "source": {
+            "kind": "YAML_CLASS",
+            "ref": "classes[domain.Order]",
+            "priority": 0
+          },
+          "details": {
+            "identityField": "id"
+          },
+          "overruled": []
+        }
+      ]
+    },
+    {
+      "name": "com.example.shop.domain.OrderId",
+      "kind": "RECORD",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "IDENTITY",
+          "source": {
+            "kind": "YAML_RULE",
+            "ref": "identities",
+            "priority": 10
+          },
+          "details": {},
+          "overruled": [
+            {
+              "role": "VALUE_OBJECT",
+              "source": {
+                "kind": "YAML_RULE",
+                "ref": "values",
+                "priority": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "com.example.shop.domain.OrderLine",
+      "kind": "RECORD",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "VALUE_OBJECT",
+          "source": {
+            "kind": "YAML_RULE",
+            "ref": "values",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ]
+    }
+  ],
+  "relations": [],
+  "findings": []
+}

@@ -1,0 +1,471 @@
+{
+  "formatVersion": 1,
+  "participants": [
+    {
+      "name": "AuditClient",
+      "type": "external",
+      "kind": "partner",
+      "description": "target unknown"
+    },
+    {
+      "name": "billing",
+      "type": "application",
+      "status": "analysed",
+      "boundedContexts": [
+        {
+          "name": "billing",
+          "kind": "REGULAR",
+          "implicit": true
+        }
+      ],
+      "offered": [
+        {
+          "interface": "com.example.billing.web.PaymentController",
+          "adapter": "com.example.billing.web.PaymentController",
+          "kind": "rest",
+          "operations": [
+            {
+              "name": "pay",
+              "http": {
+                "method": "POST",
+                "path": "/payments"
+              }
+            },
+            {
+              "name": "state",
+              "http": {
+                "method": "GET",
+                "path": "/payments/{id}"
+              }
+            }
+          ]
+        }
+      ],
+      "clients": [],
+      "channels": [
+        {
+          "name": "orders.placed",
+          "technology": "jms",
+          "direction": "in",
+          "adapter": "com.example.billing.messaging.OrderPlacedListener",
+          "method": "placed"
+        },
+        {
+          "name": "payments.completed",
+          "technology": "jms",
+          "direction": "out",
+          "adapter": "com.example.billing.messaging.OrderPlacedListener",
+          "method": "placed"
+        }
+      ],
+      "database": {
+        "name": "billing database",
+        "access": [
+          "jpa",
+          "spring-data"
+        ],
+        "evidence": [
+          "com.example.billing.persistence.PaymentEntity",
+          "com.example.billing.persistence.PaymentJpaRepository"
+        ]
+      }
+    },
+    {
+      "name": "billing database",
+      "type": "external",
+      "kind": "database",
+      "description": "found in the code: JPA, Spring Data"
+    },
+    {
+      "name": "http://routing.example.com:8080",
+      "type": "external",
+      "kind": "partner",
+      "description": "address from the code"
+    },
+    {
+      "name": "order-spring",
+      "type": "application",
+      "status": "analysed",
+      "boundedContexts": [
+        {
+          "name": "order-spring",
+          "kind": "REGULAR",
+          "implicit": true
+        }
+      ],
+      "offered": [
+        {
+          "interface": "com.example.orders.api.OrdersApi",
+          "adapter": "com.example.orders.web.OrdersApiResource",
+          "operations": [
+            {
+              "name": "amount",
+              "http": {
+                "method": "GET",
+                "path": "/v1/orders/{id}"
+              }
+            }
+          ]
+        },
+        {
+          "interface": "com.example.orders.web.LegacyPageController",
+          "adapter": "com.example.orders.web.LegacyPageController",
+          "kind": "web",
+          "operations": [
+            {
+              "name": "welcome",
+              "http": {
+                "method": "GET",
+                "path": "/",
+                "page": true
+              }
+            }
+          ]
+        },
+        {
+          "interface": "com.example.orders.web.OrderPageController",
+          "adapter": "com.example.orders.web.OrderPageController",
+          "kind": "rest",
+          "operations": [
+            {
+              "name": "list",
+              "http": {
+                "method": "GET",
+                "path": "/orders",
+                "page": true
+              }
+            },
+            {
+              "name": "show",
+              "http": {
+                "method": "GET",
+                "path": "/orders/{id}",
+                "page": true
+              }
+            },
+            {
+              "name": "data",
+              "http": {
+                "method": "GET",
+                "path": "/orders/{id}/data"
+              }
+            }
+          ]
+        },
+        {
+          "interface": "com.example.orders.web.OrderRestController",
+          "adapter": "com.example.orders.web.OrderRestController",
+          "kind": "rest",
+          "operations": [
+            {
+              "name": "get",
+              "http": {
+                "method": "GET",
+                "path": "/api/orders/{id}"
+              }
+            },
+            {
+              "name": "place",
+              "http": {
+                "method": "POST",
+                "path": "/api/orders"
+              }
+            },
+            {
+              "name": "cancel",
+              "http": {
+                "method": "DELETE",
+                "path": "/api/orders/{id}"
+              }
+            },
+            {
+              "name": "search",
+              "http": {
+                "method": "ANY",
+                "path": "/api/orders/search"
+              }
+            },
+            {
+              "name": "search",
+              "http": {
+                "method": "ANY",
+                "path": "/api/orders/find"
+              }
+            },
+            {
+              "name": "export",
+              "http": {
+                "method": "GET",
+                "path": "/api/orders/${orders.export-path}/csv"
+              }
+            }
+          ]
+        },
+        {
+          "interface": "com.example.orders.web.StatusResource",
+          "adapter": "com.example.orders.web.StatusResource",
+          "kind": "rest",
+          "operations": [
+            {
+              "name": "status",
+              "http": {
+                "method": "GET",
+                "path": "/status"
+              }
+            }
+          ]
+        }
+      ],
+      "clients": [
+        {
+          "client": "com.example.orders.client.AuditClient",
+          "adapter": "com.example.orders.client.AuditClient",
+          "name": "AuditClient",
+          "operations": [],
+          "models": []
+        },
+        {
+          "client": "com.example.orders.client.PaymentClient",
+          "adapter": "com.example.orders.outbound.PaymentAdapter",
+          "name": "billing",
+          "operations": [
+            {
+              "name": "pay",
+              "http": {
+                "method": "POST",
+                "path": "/payments"
+              }
+            },
+            {
+              "name": "state",
+              "http": {
+                "method": "GET",
+                "path": "/payments/{id}"
+              }
+            }
+          ],
+          "models": []
+        },
+        {
+          "client": "com.example.orders.client.RoutingClient",
+          "adapter": "com.example.orders.client.RoutingClient",
+          "name": "RoutingClient",
+          "target": "http://routing.example.com:8080/routes/{order}",
+          "operations": [
+            {
+              "name": "route",
+              "http": {
+                "method": "GET",
+                "path": "/routes/{order}"
+              }
+            }
+          ],
+          "models": []
+        }
+      ],
+      "channels": [
+        {
+          "technology": "jms",
+          "direction": "out",
+          "adapter": "com.example.orders.messaging.OrderEventsPublisher",
+          "method": "forward"
+        },
+        {
+          "name": "orders.placed",
+          "technology": "jms",
+          "direction": "out",
+          "adapter": "com.example.orders.messaging.OrderEventsPublisher",
+          "method": "placed"
+        },
+        {
+          "name": "payments.completed",
+          "technology": "jms",
+          "direction": "in",
+          "adapter": "com.example.orders.messaging.OrderEventsListener",
+          "method": "paid"
+        }
+      ],
+      "database": {
+        "name": "order-spring database",
+        "access": [
+          "jpa",
+          "spring-data"
+        ],
+        "evidence": [
+          "com.example.orders.persistence.OrderEntity",
+          "com.example.orders.persistence.OrderRepository"
+        ]
+      }
+    },
+    {
+      "name": "order-spring database",
+      "type": "external",
+      "kind": "database",
+      "description": "found in the code: JPA, Spring Data"
+    }
+  ],
+  "interfaceRelations": [
+    {
+      "from": {
+        "participant": "order-spring",
+        "client": "com.example.orders.client.AuditClient"
+      },
+      "to": {
+        "participant": "AuditClient"
+      },
+      "source": {
+        "type": "derived",
+        "matches": []
+      }
+    },
+    {
+      "from": {
+        "participant": "order-spring",
+        "client": "com.example.orders.client.PaymentClient"
+      },
+      "to": {
+        "participant": "billing",
+        "interface": "com.example.billing.web.PaymentController"
+      },
+      "source": {
+        "type": "derived",
+        "matches": [
+          {
+            "method": "POST",
+            "path": "/payments",
+            "clientOperation": "pay",
+            "offeredOperation": "pay"
+          },
+          {
+            "method": "GET",
+            "path": "/payments/{id}",
+            "clientOperation": "state",
+            "offeredOperation": "state"
+          }
+        ]
+      }
+    },
+    {
+      "from": {
+        "participant": "order-spring",
+        "client": "com.example.orders.client.RoutingClient"
+      },
+      "to": {
+        "participant": "http://routing.example.com:8080"
+      },
+      "source": {
+        "type": "derived",
+        "matches": []
+      }
+    }
+  ],
+  "channelRelations": [
+    {
+      "from": "order-spring",
+      "to": "billing",
+      "channel": "orders.placed",
+      "technology": "jms"
+    },
+    {
+      "from": "billing",
+      "to": "order-spring",
+      "channel": "payments.completed",
+      "technology": "jms"
+    }
+  ],
+  "contextRelations": [
+    {
+      "downstream": "order-spring",
+      "upstream": "AuditClient",
+      "kindOrigin": "none",
+      "evidence": [],
+      "overridden": []
+    },
+    {
+      "downstream": "order-spring",
+      "upstream": "billing",
+      "kindOrigin": "none",
+      "evidence": [],
+      "overridden": []
+    },
+    {
+      "downstream": "order-spring",
+      "upstream": "http://routing.example.com:8080",
+      "kindOrigin": "none",
+      "evidence": [],
+      "overridden": []
+    }
+  ],
+  "findings": [
+    {
+      "severity": "info",
+      "category": "interface-without-consumer",
+      "participant": "order-spring",
+      "subject": "com.example.orders.api.OrdersApi",
+      "message": "order-spring offers com.example.orders.api.OrdersApi, but no relation of the system reaches it"
+    },
+    {
+      "severity": "info",
+      "category": "interface-without-consumer",
+      "participant": "order-spring",
+      "subject": "com.example.orders.web.LegacyPageController",
+      "message": "order-spring offers com.example.orders.web.LegacyPageController, but no relation of the system reaches it"
+    },
+    {
+      "severity": "info",
+      "category": "interface-without-consumer",
+      "participant": "order-spring",
+      "subject": "com.example.orders.web.OrderPageController",
+      "message": "order-spring offers com.example.orders.web.OrderPageController, but no relation of the system reaches it"
+    },
+    {
+      "severity": "info",
+      "category": "interface-without-consumer",
+      "participant": "order-spring",
+      "subject": "com.example.orders.web.OrderRestController",
+      "message": "order-spring offers com.example.orders.web.OrderRestController, but no relation of the system reaches it"
+    },
+    {
+      "severity": "info",
+      "category": "interface-without-consumer",
+      "participant": "order-spring",
+      "subject": "com.example.orders.web.StatusResource",
+      "message": "order-spring offers com.example.orders.web.StatusResource, but no relation of the system reaches it"
+    },
+    {
+      "severity": "info",
+      "category": "relation-without-kind",
+      "participant": "order-spring",
+      "subject": "order-spring -> AuditClient",
+      "message": "neither declared nor suggested"
+    },
+    {
+      "severity": "info",
+      "category": "relation-without-kind",
+      "participant": "order-spring",
+      "subject": "order-spring -> billing",
+      "message": "neither declared nor suggested"
+    },
+    {
+      "severity": "info",
+      "category": "relation-without-kind",
+      "participant": "order-spring",
+      "subject": "order-spring -> http://routing.example.com:8080",
+      "message": "neither declared nor suggested"
+    },
+    {
+      "severity": "info",
+      "category": "target-unknown",
+      "participant": "order-spring",
+      "subject": "com.example.orders.client.AuditClient",
+      "message": "the target of AuditClient is not in the code; it is shown as partner system AuditClient"
+    },
+    {
+      "severity": "info",
+      "category": "channel-unnamed",
+      "participant": "order-spring",
+      "subject": "com.example.orders.messaging.OrderEventsPublisher#forward",
+      "message": "the jms channel sent to by com.example.orders.messaging.OrderEventsPublisher#forward has no name in the code; it connects nothing"
+    }
+  ]
+}

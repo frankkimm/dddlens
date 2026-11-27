@@ -1,0 +1,24 @@
+@startuml
+left to right direction
+title System – context map
+rectangle "bank" <<partner>> as p1 #EAEAEA
+rectangle "order-adapters" <<bounded context>> <<core>> as p2 #A9D18E;line.bold
+rectangle "payment" <<bounded context>> <<supporting>> as p4 #D5E8D4
+rectangle "shop-frontend" <<frontend>> as p5 #DAE8FC
+p2 "D" ..> "U" p4 : //ACL?//
+p4 "D" --> "U" p1 : CF
+p5 "D" --> "U" p2
+legend top left
+|= Legend |
+|<#D5E8D4> Bounded context (application) |
+|<#DAE8FC> front end |
+|<#EAEAEA> partner system |
+| U — upstream (is used) |
+| D — downstream (uses) |
+| CF — Conformist |
+| ACL — Anticorruption Layer |
+| ? — suggested by dddlens, not declared |
+| «core» — core domain (stronger colour) |
+| «supporting» — supporting subdomain |
+endlegend
+@enduml

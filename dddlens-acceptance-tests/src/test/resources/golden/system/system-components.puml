@@ -1,0 +1,27 @@
+@startuml
+skinparam componentStyle rectangle
+left to right direction
+title System – components
+component "bank" <<partner>> as p1 #EAEAEA
+component "order-adapters" as p2 #D5E8D4
+interface "OrdersApi" as i1
+p2 -- i1
+database "order-adapters database" as p3 #FFF2CC
+component "payment" as p4 #D5E8D4
+interface "PaymentApi" as i2
+p4 -- i2
+component "shop-frontend" <<frontend>> as p5 #DAE8FC
+p2 --> i2 : PaymentRestClient
+p4 ..> p1 : BankRestClient
+p5 ..> i1
+p2 --> p3 : JPA
+legend top left
+|= Legend |
+|<#D5E8D4> analysed application |
+|<#DAE8FC> front end |
+|<#EAEAEA> partner system |
+|<#FFF2CC> database (found in the code: kind of access on the connection) |
+| -> derived from the code |
+| - - -> declared in the workspace file |
+endlegend
+@enduml

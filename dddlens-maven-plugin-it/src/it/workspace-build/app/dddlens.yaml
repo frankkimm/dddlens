@@ -1,0 +1,7 @@
+version: 1
+basePackage: com.example.ws.shipping
+scope:
+  packages: [com.example.ws.shipping]
+classes:
+  - { class: Shipment, role: AGGREGATE_ROOT }
+  - { class: ShipmentId, role: IDENTITY }

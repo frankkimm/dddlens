@@ -1,0 +1,2260 @@
+openapi: 3.1.0
+info:
+  title: dddlens web UI
+  version: 0.1.0
+  description: |
+    Interface between the browser application of the dddlens web UI and its local server. This file is the master of
+    the interface: the browser application generates its types from it, and a test of the server checks that every
+    operation has exactly one route and that the views match the schemas.
+
+    Reading operations (`/api/query/…`) return finished views; the browser only shows them. Writing operations
+    (`/api/command/…`) need the header `X-Dddlens-Key` with the key from `/api/session` and must come from the
+    server's own origin. Progress and results of runs come as server-sent events from `/api/events`.
+servers:
+  - url: http://127.0.0.1:8686
+tags:
+  - name: session
+  - name: query
+  - name: command
+  - name: files
+paths:
+  /api/session:
+    get:
+      tags: [session]
+      operationId: getSession
+      summary: Key for the writing operations of this start
+      responses:
+        '200':
+          description: The key
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '403': { $ref: '#/components/responses/Problem' }
+  /api/events:
+    get:
+      tags: [session]
+      operationId: getEvents
+      summary: Stream of events (server-sent events)
+      description: Events `hello`, later `run.stage`, `run.recording`, `run.finished`, `compare.step`, `compare.finished`, `analysis.finished`, `workspace.reloaded`.
+      responses:
+        '200':
+          description: The stream
+          content:
+            text/event-stream:
+              schema: { type: string }
+  /api/query/status:
+    get:
+      tags: [query]
+      operationId: getStatus
+      summary: Whether a workspace is open and how its applications stand
+      responses:
+        '200':
+          description: The state
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StatusView' }
+  /api/query/log:
+    get:
+      tags: [query]
+      operationId: getServerLog
+      summary: The end of the log of the server
+      responses:
+        '200':
+          description: The last lines of the log
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ServerLogView' }
+  /api/query/system:
+    get:
+      tags: [query]
+      operationId: getSystem
+      summary: The system of all applications
+      parameters:
+        - $ref: '#/components/parameters/State'
+      responses:
+        '200':
+          description: The system view
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemView' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/query/search:
+    get:
+      tags: [query]
+      operationId: search
+      summary: Search across all applications
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string }, description: part of a name, at least two characters }
+        - { name: all, in: query, required: false, schema: { type: boolean, default: false }, description: "all hits of every kind instead of the first ones per kind" }
+      responses:
+        '200':
+          description: The hits
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SearchView' }
+  /api/query/history:
+    get:
+      tags: [query]
+      operationId: getWorkspaceHistory
+      summary: Recorded states of the whole workspace from its Git repository, newest first
+      parameters:
+        - $ref: '#/components/parameters/Skip'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: A page of the history
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/History' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/query/compare:
+    get:
+      tags: [query]
+      operationId: compareStates
+      summary: Differences between two states of the workspace
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string }, description: the older state, a commit or WORKING }
+        - { name: to, in: query, required: true, schema: { type: string }, description: the newer state, a commit or WORKING }
+      responses:
+        '200':
+          description: The differences
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Comparison' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/query/code-changes:
+    get:
+      tags: [query]
+      operationId: getCodeChanges
+      summary: Commits and changed files of the documented projects between two states of the workspace
+      parameters:
+        - { name: app, in: query, required: false, schema: { type: string }, description: the application; all without }
+        - { name: from, in: query, required: true, schema: { type: string }, description: the older state, a commit }
+        - { name: to, in: query, required: true, schema: { type: string }, description: the newer state, a commit or WORKING }
+      responses:
+        '200':
+          description: The changes per application
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CodeChanges' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/query/code-changes/file:
+    get:
+      tags: [query]
+      operationId: getCodeDiff
+      summary: Difference of one file of a documented project between two states of the workspace
+      parameters:
+        - { name: app, in: query, required: true, schema: { type: string }, description: the application }
+        - { name: from, in: query, required: true, schema: { type: string }, description: the older state, a commit }
+        - { name: to, in: query, required: true, schema: { type: string }, description: the newer state, a commit or WORKING }
+        - { name: path, in: query, required: true, schema: { type: string }, description: path of the file in the repository of the project }
+      responses:
+        '200':
+          description: The lines of the file
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CodeDiff' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/query/apps/{app}/history:
+    get:
+      tags: [query]
+      operationId: getApplicationHistory
+      summary: Recorded states of an application from the Git repository of the workspace, newest first
+      parameters:
+        - $ref: '#/components/parameters/App'
+        - $ref: '#/components/parameters/Skip'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: A page of the history
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/History' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/query/apps/{app}:
+    get:
+      tags: [query]
+      operationId: getApplication
+      summary: One application
+      parameters:
+        - $ref: '#/components/parameters/State'
+        - $ref: '#/components/parameters/App'
+      responses:
+        '200':
+          description: The application view
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApplicationView' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/query/apps/{app}/types:
+    get:
+      tags: [query]
+      operationId: listTypes
+      summary: The types of an application with filters
+      parameters:
+        - $ref: '#/components/parameters/State'
+        - $ref: '#/components/parameters/App'
+        - { name: q, in: query, schema: { type: string }, description: part of the simple name }
+        - { name: role, in: query, schema: { type: string } }
+        - { name: source, in: query, schema: { type: string } }
+        - { name: layer, in: query, schema: { type: string } }
+        - { name: part, in: query, schema: { type: string } }
+        - { name: noRole, in: query, schema: { type: boolean }, description: only types without role }
+      responses:
+        '200':
+          description: The types
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TypesView' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/query/apps/{app}/types/{id}:
+    get:
+      tags: [query]
+      operationId: getType
+      summary: One type
+      parameters:
+        - $ref: '#/components/parameters/State'
+        - $ref: '#/components/parameters/App'
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: The type view
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TypeView' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/query/apps/{app}/types/{id}/source:
+    get:
+      tags: [query]
+      operationId: getSource
+      summary: The source file of a type, read-only
+      parameters:
+        - $ref: '#/components/parameters/App'
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: The source
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Source' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/query/apps/{app}/parts/{id}:
+    get:
+      tags: [query]
+      operationId: getPart
+      summary: A part of an application, arranged for drawing
+      parameters:
+        - $ref: '#/components/parameters/State'
+        - $ref: '#/components/parameters/App'
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: The part view
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PartView' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/query/apps/{app}/use-cases/{id}:
+    get:
+      tags: [query]
+      operationId: getUseCase
+      summary: A use case as a path through the layers
+      parameters:
+        - $ref: '#/components/parameters/State'
+        - $ref: '#/components/parameters/App'
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: The use case view
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UseCaseView' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/query/apps/{app}/interfaces/{id}:
+    get:
+      tags: [query]
+      operationId: getInterface
+      summary: An offered or used interface
+      parameters:
+        - $ref: '#/components/parameters/State'
+        - $ref: '#/components/parameters/App'
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: The interface view
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InterfaceView' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/query/apps/{app}/types/{id}/fix:
+    get:
+      tags: [query]
+      operationId: getFixOptions
+      summary: What the user may do to correct the assignment of a type
+      parameters:
+        - $ref: '#/components/parameters/App'
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Roles that may be assigned, fields, aggregates, parts and the fingerprint of the configuration
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FixOptions' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/query/apps/{app}/corrections/preview:
+    post:
+      tags: [query]
+      operationId: previewCorrection
+      summary: What a correction would change in the configuration, or why it is not allowed; writes nothing
+      parameters:
+        - $ref: '#/components/parameters/App'
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CorrectionRequest' }
+      responses:
+        '200':
+          description: The rejection or the excerpt of the changed file
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CorrectionResult' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/query/apps/{app}/use-cases/{id}/access:
+    get:
+      tags: [query]
+      operationId: getAccessOptions
+      summary: The port methods through which a use case reaches a table, with the access each has to it; follows the use case on the types read once per application
+      parameters:
+        - $ref: '#/components/parameters/App'
+        - $ref: '#/components/parameters/Id'
+        - name: table
+          in: query
+          required: true
+          schema: { type: string }
+          description: name of the table
+      responses:
+        '200':
+          description: The methods and the fingerprint of the configuration
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccessOptions' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/query/apps/{app}/access/preview:
+    post:
+      tags: [query]
+      operationId: previewAccess
+      summary: What setting the access of a port method to a table would change in the configuration, or why it is not allowed; writes nothing
+      parameters:
+        - $ref: '#/components/parameters/App'
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AccessRequest' }
+      responses:
+        '200':
+          description: The rejection or the excerpt of the changed file
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CorrectionResult' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/query/apps/{app}/configuration:
+    get:
+      tags: [query]
+      operationId: getConfiguration
+      summary: Rules, single assignments and parts of an application with how many types each takes
+      parameters:
+        - $ref: '#/components/parameters/App'
+      responses:
+        '200':
+          description: The configuration with hits and marks of the rules
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ConfigurationView' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/query/apps/{app}/rules/preview:
+    post:
+      tags: [query]
+      operationId: previewRuleChange
+      summary: What a change of rules or parts would do to the types and the file, or why it is not allowed
+      parameters:
+        - $ref: '#/components/parameters/App'
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RuleRequest' }
+      responses:
+        '200':
+          description: The rejection or the impact with the excerpt of the file
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RuleChangeResult' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/query/apps/{app}/code-states:
+    get:
+      tags: [query]
+      operationId: getCodeStates
+      summary: >-
+        States of the code of an application to choose from for a comparison: what its project directory has checked
+        out, the last commits on it, its branches and tags
+      parameters:
+        - $ref: '#/components/parameters/App'
+      responses:
+        '200':
+          description: The states
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CodeStates' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/query/apps/{app}/code-states/check:
+    get:
+      tags: [query]
+      operationId: checkCodeState
+      summary: The commit a state as typed names, as a comparison would resolve it, or why it names none
+      parameters:
+        - $ref: '#/components/parameters/App'
+        - name: state
+          in: query
+          required: false
+          description: branch, tag, commit or another expression of git; empty for what the project directory has checked out
+          schema: { type: string }
+      responses:
+        '200':
+          description: The outcome of the check
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CodeStateCheck' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/query/code-comparisons/current:
+    get:
+      tags: [query]
+      operationId: getCurrentCodeComparison
+      summary: The running or last comparison of two states of the code since the start of the server
+      responses:
+        '200':
+          description: The comparison
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CodeComparison' }
+        '204': { description: No comparison since the start }
+  /api/query/apps/{app}/files:
+    get:
+      tags: [query]
+      operationId: getApplicationFiles
+      summary: The files of an application to look at, its configuration, the workspace file and the JSON outputs of its last run
+      parameters:
+        - $ref: '#/components/parameters/App'
+      responses:
+        '200':
+          description: The files
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApplicationFilesView' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/query/apps/{app}/files/{name}:
+    get:
+      tags: [query]
+      operationId: getApplicationFile
+      summary: One of the listed files with its content
+      parameters:
+        - $ref: '#/components/parameters/App'
+        - name: name
+          in: path
+          required: true
+          description: name of the file as listed
+          schema: { type: string }
+      responses:
+        '200':
+          description: The file with its content
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApplicationFileContent' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/query/path-dialog:
+    get:
+      tags: [query]
+      operationId: getPathDialog
+      summary: Whether the server can open the dialog of the operating system to choose a folder or file
+      responses:
+        '200':
+          description: Whether the dialog can be offered
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PathDialogAvailability' }
+  /api/query/copies:
+    get:
+      tags: [query]
+      operationId: getCopies
+      summary: The copies of states of the projects, with size and last use; those not of a fixed state can be removed
+      responses:
+        '200':
+          description: The copies; removed counts those that clearing would remove
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CopiesView' }
+  /api/query/runs/current:
+    get:
+      tags: [query]
+      operationId: getCurrentRun
+      summary: The running or last full run since the start of the server
+      responses:
+        '200':
+          description: The run
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FullRun' }
+        '204': { description: No full run since the start }
+  /api/query/settings:
+    get:
+      tags: [query]
+      operationId: getSettings
+      summary: Settings of the web UI in the workspace file, with the state of its repository
+      responses:
+        '200':
+          description: The settings
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SettingsView' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/query/apps/{app}/changes:
+    get:
+      tags: [query]
+      operationId: getPendingChanges
+      summary: Uncommitted changes of the configuration of an application against the last commit
+      parameters:
+        - $ref: '#/components/parameters/App'
+      responses:
+        '200':
+          description: The differences
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PendingChanges' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/query/apps/{app}/analysis:
+    get:
+      tags: [query]
+      operationId: getAnalysis
+      summary: The last analysis of an application in this session
+      parameters:
+        - $ref: '#/components/parameters/App'
+      responses:
+        '200':
+          description: The result; run is false before the first analysis
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AnalysisView' }
+  /api/query/reach/{kind}/{id}:
+    get:
+      tags: [query]
+      operationId: getReach
+      summary: Everything that reaches a table, an external system or a channel
+      parameters:
+        - $ref: '#/components/parameters/State'
+        - { name: kind, in: path, required: true, schema: { type: string, enum: [table, external, channel] } }
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: The reach view
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReachView' }
+        '400': { $ref: '#/components/responses/Problem' }
+  /api/files/{path}:
+    get:
+      tags: [files]
+      operationId: getFile
+      summary: An image or page of the last full run, below the folder of the workspace
+      parameters:
+        - { name: path, in: path, required: true, schema: { type: string }, description: path relative to the folder of the workspace }
+      responses:
+        '200':
+          description: The file
+          content:
+            '*/*':
+              schema: { type: string, format: binary }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/command/workspace/open:
+    post:
+      tags: [command]
+      operationId: openWorkspace
+      summary: Opens a workspace file
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/OpenRequest' }
+      responses:
+        '200':
+          description: The state of the opened workspace
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StatusView' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/command/apps/{app}/corrections:
+    post:
+      tags: [command]
+      operationId: correct
+      summary: Saves a correction while the configuration has the fingerprint the user saw, then runs the application quickly
+      parameters:
+        - $ref: '#/components/parameters/App'
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CorrectionRequest' }
+      responses:
+        '200':
+          description: The saved change with the new fingerprint; the end of the quick run comes as event run.finished
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CorrectionResult' }
+        '400': { description: The correction is not allowed; code is the reason, e.g. CODE_ROLE, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/command/apps/{app}/types/{id}/open:
+    post:
+      tags: [command]
+      operationId: openInIde
+      summary: Opens the source file of a type in a development environment on this computer, at the line of its declaration
+      parameters:
+        - $ref: '#/components/parameters/App'
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/IdeRequest' }
+      responses:
+        '200':
+          description: What was opened; opened is false if no program was found
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IdeOpened' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/command/apps/{app}/access:
+    post:
+      tags: [command]
+      operationId: setAccess
+      summary: Saves the access of a port method to a table while the configuration has the fingerprint the user saw, then runs the application quickly
+      parameters:
+        - $ref: '#/components/parameters/App'
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AccessRequest' }
+      responses:
+        '200':
+          description: The saved change with the new fingerprint; the end of the quick run comes as event run.finished
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CorrectionResult' }
+        '400': { description: The setting is not allowed; code is the reason, e.g. ACCESS_NOT_REACHED, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/command/apps/{app}/rules:
+    post:
+      tags: [command]
+      operationId: changeRules
+      summary: Saves a change of rules or parts while the configuration has the fingerprint the user saw, then runs the application quickly
+      parameters:
+        - $ref: '#/components/parameters/App'
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RuleRequest' }
+      responses:
+        '200':
+          description: The saved change with its impact and the new fingerprint
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RuleChangeResult' }
+        '400':
+          description: 'The change is not allowed; code is the reason, for example DUPLICATE_ID'
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/command/path-dialog:
+    post:
+      tags: [command]
+      operationId: choosePath
+      summary: Opens the dialog of the operating system on the computer of the server and waits until it closes
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PathDialogRequest' }
+      responses:
+        '200':
+          description: The chosen path, null if cancelled or not available
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PathDialogResult' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+  /api/command/code-comparisons:
+    post:
+      tags: [command]
+      operationId: startCodeComparison
+      summary: Starts comparing two states of the code of an application; progress comes as events compare.step, the end as compare.finished
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CompareRequest' }
+      responses:
+        '202':
+          description: Started
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CodeComparison' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/command/copies/clear:
+    post:
+      tags: [command]
+      operationId: clearCopies
+      summary: Removes the copies of states that no fixed state of the workspace file points to, or all of them
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                all: { type: [boolean, 'null'], description: also the copies of fixed states, which the next run fetches and builds again }
+      responses:
+        '200':
+          description: The copies left and the number removed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CopiesView' }
+        '403': { $ref: '#/components/responses/Problem' }
+  /api/command/runs:
+    post:
+      tags: [command]
+      operationId: startRun
+      summary: Starts a full run, with build unless switched off; progress comes as events run.stage, the commit afterwards as run.recording, the end as run.finished
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RunRequest' }
+      responses:
+        '202':
+          description: Started
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FullRun' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/command/runs/{id}/cancel:
+    post:
+      tags: [command]
+      operationId: cancelRun
+      summary: Cancels the running full run; nothing is recorded
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/Key'
+      responses:
+        '202':
+          description: Cancelled
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id]
+                properties:
+                  id: { type: string }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/command/record:
+    post:
+      tags: [command]
+      operationId: recordState
+      summary: Records the outputs of the workspace as one commit with exactly the files of the workspace
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RunRequest' }
+      responses:
+        '200':
+          description: The commit or why there is none
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RecordResult' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/query/wizard/inspect:
+    post:
+      tags: [query]
+      operationId: inspectSources
+      summary: Looks at the documentation folder and the projects of the wizard without changing anything
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WizardSources' }
+      responses:
+        '200':
+          description: The answer
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WizardInspection' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/command/wizard/build-test:
+    post:
+      tags: [command]
+      operationId: testBuildCommand
+      summary: Tries a build command in a project folder
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BuildTestRequest' }
+      responses:
+        '200':
+          description: The answer
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BuildTest' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/command/wizard/save:
+    post:
+      tags: [command]
+      operationId: saveWorkspace
+      summary: Writes the projects into a new or an existing workspace file, completely or not at all, and opens it
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WizardSave' }
+      responses:
+        '200':
+          description: The answer
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WizardSaved' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/command/wizard/apps/{app}/configuration:
+    post:
+      tags: [command]
+      operationId: generateConfiguration
+      summary: Fetches or builds an application, analyses it without configuration and writes its first configuration
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/App'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProfileRequest' }
+      responses:
+        '200':
+          description: The answer
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WizardAnalysis' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/command/settings:
+    post:
+      tags: [command]
+      operationId: changeSettings
+      summary: Writes the settings of the web UI into the section ui of the workspace file
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SettingsRequest' }
+      responses:
+        '200':
+          description: The settings now
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SettingsView' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/command/apps/{app}/changes/discard:
+    post:
+      tags: [command]
+      operationId: discardChanges
+      summary: Gives the configuration of an application the content of its last commit, then runs it quickly
+      parameters:
+        - $ref: '#/components/parameters/App'
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SettingsRequest' }
+      responses:
+        '200':
+          description: The changes afterwards
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PendingChanges' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/command/apps/{app}/changes/commit:
+    post:
+      tags: [command]
+      operationId: commitChanges
+      summary: Commits the changes of the configuration of an application in its repository, without a run; only this file
+      parameters:
+        - $ref: '#/components/parameters/App'
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CommitRequest' }
+      responses:
+        '200':
+          description: The commit or why there is none
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RecordResult' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '409': { $ref: '#/components/responses/Problem' }
+  /api/command/apps/{app}/quick-run:
+    post:
+      tags: [command]
+      operationId: quickRun
+      summary: Runs an application quickly again, e.g. after a failed quick run
+      parameters:
+        - $ref: '#/components/parameters/App'
+        - $ref: '#/components/parameters/Key'
+      responses:
+        '202':
+          description: Started; the end comes as event run.finished
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [application]
+                properties:
+                  application: { type: string }
+        '403': { $ref: '#/components/responses/Problem' }
+  /api/command/apps/{app}/analysis:
+    post:
+      tags: [command]
+      operationId: startAnalysis
+      summary: Analyses an application without build and compares the proposal with its configuration
+      parameters:
+        - $ref: '#/components/parameters/App'
+        - $ref: '#/components/parameters/Key'
+      responses:
+        '200':
+          description: The result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AnalysisView' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+components:
+  parameters:
+    State:
+      name: state
+      in: query
+      schema: { type: string }
+      description: show the view as it was in this state, a commit or WORKING; the files in the folder if omitted
+    Skip:
+      name: skip
+      in: query
+      schema: { type: integer, minimum: 0, default: 0 }
+      description: states to leave out, for the next page
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      description: states of a page
+    App:
+      name: app
+      in: path
+      required: true
+      schema: { type: string }
+      description: name of the application
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string }
+      description: identifier of the element, e.g. the qualified name of a type or of the entry of a use case
+    Key:
+      name: X-Dddlens-Key
+      in: header
+      required: true
+      schema: { type: string }
+      description: key from /api/session
+  responses:
+    Problem:
+      description: The problem
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    Problem:
+      type: object
+      required: [code, status, detail]
+      properties:
+        code: { type: string, description: e.g. DDDLENS-007 }
+        status: { type: integer }
+        detail: { type: string }
+        field: { type: [string, "null"], description: the input a rejection is about }
+    Session:
+      type: object
+      required: [key]
+      properties:
+        key: { type: string }
+    OpenRequest:
+      type: object
+      required: [path]
+      properties:
+        path: { type: string, description: path of the workspace file on this computer }
+    ElementKind:
+      type: string
+      enum: [SYSTEM, APPLICATION, PART, MODULE, USE_CASE, TYPE, TABLE, EXTERNAL, CHANNEL, INTERFACE]
+    ElementRef:
+      type: object
+      required: [kind, application, id, label]
+      properties:
+        kind: { $ref: '#/components/schemas/ElementKind' }
+        application: { type: [string, 'null'] }
+        id: { type: string }
+        label: { type: string }
+    ApplicationState:
+      type: string
+      enum: [OK, RUN_FAILED, NEVER_RUN, EXPORT_MISSING]
+    Metrics:
+      type: object
+      required: [types, withoutRole, findings, errors, warnings, useCases]
+      properties:
+        types: { type: integer }
+        withoutRole: { type: integer }
+        findings: { type: integer }
+        errors: { type: integer }
+        warnings: { type: integer }
+        useCases: { type: integer }
+    ApplicationCard:
+      type: object
+      required: [ref, version, revision, lastRun, state, failureStage, failureMessage, metrics, quick, pending]
+      properties:
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        version: { type: [string, 'null'] }
+        revision: { type: [string, 'null'] }
+        lastRun: { type: [string, 'null'], format: date-time }
+        state: { $ref: '#/components/schemas/ApplicationState' }
+        failureStage: { type: [string, 'null'] }
+        failureMessage: { type: [string, 'null'] }
+        quick: { type: boolean, description: the views show a quick run after a correction; the full run is due }
+        pending: { type: boolean, description: the configuration differs from the last commit of its repository; also after changes outside the views }
+        metrics:
+          oneOf:
+            - $ref: '#/components/schemas/Metrics'
+            - type: 'null'
+    Finding:
+      type: object
+      required: [code, severity, message, type]
+      properties:
+        code: { type: string }
+        severity: { type: string, enum: [ERROR, WARNING, INFO] }
+        message: { type: string }
+        type:
+          oneOf:
+            - $ref: '#/components/schemas/ElementRef'
+            - type: 'null'
+    FileLink:
+      type: object
+      required: [label, path, plantUml]
+      properties:
+        label: { type: string }
+        path: { type: [string, 'null'], description: page or image from nomnoml below the folder of the workspace for /api/files; null for an image from PlantUML only }
+        plantUml: { type: [string, 'null'], description: image from PlantUML below the folder of the workspace; null for a page }
+    StatusView:
+      type: object
+      required: [open, name, file, applications, outputs]
+      properties:
+        open: { type: boolean }
+        name: { type: [string, 'null'] }
+        file: { type: [string, 'null'] }
+        applications: { type: array, items: { $ref: '#/components/schemas/ApplicationCard' } }
+        outputs:
+          description: absolute folders a run writes to; their files are served by /api/files, also outside the folder of the workspace
+          type: array
+          items: { type: string }
+    ExternalRow:
+      type: object
+      required: [ref, description, planned]
+      properties:
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        description: { type: [string, 'null'] }
+        planned: { type: boolean }
+    RelationRow:
+      type: object
+      required: [from, to, via, source]
+      properties:
+        from: { $ref: '#/components/schemas/ElementRef' }
+        to: { $ref: '#/components/schemas/ElementRef' }
+        via: { type: [string, 'null'] }
+        source: { type: [string, 'null'] }
+    SystemView:
+      type: object
+      required: [name, callers, applications, externals, relations, nodes, edges, files]
+      properties:
+        name: { type: string }
+        callers: { type: array, items: { $ref: '#/components/schemas/ExternalRow' } }
+        applications: { type: array, items: { $ref: '#/components/schemas/ApplicationCard' } }
+        externals: { type: array, items: { $ref: '#/components/schemas/ExternalRow' } }
+        relations: { type: array, items: { $ref: '#/components/schemas/RelationRow' } }
+        nodes: { type: array, items: { $ref: '#/components/schemas/Node' } }
+        edges: { type: array, items: { $ref: '#/components/schemas/Edge' } }
+        files: { type: array, items: { $ref: '#/components/schemas/FileLink' } }
+    PartRow:
+      type: object
+      required: [ref, kind, classification, types, useCases]
+      properties:
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        kind: { type: string }
+        classification: { type: [string, 'null'] }
+        types: { type: integer }
+        useCases: { type: integer }
+    ModuleRow:
+      type: object
+      required: [name, layer, analysed]
+      properties:
+        name: { type: string }
+        layer: { type: [string, 'null'] }
+        analysed: { type: boolean }
+    UseCaseRow:
+      type: object
+      required: [ref, part, kind, callers, openEnds]
+      properties:
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        part:
+          oneOf:
+            - $ref: '#/components/schemas/ElementRef'
+            - type: 'null'
+        kind: { type: string, enum: [READ, WRITE, UNKNOWN] }
+        callers: { type: array, items: { type: string } }
+        openEnds: { type: integer }
+    InterfaceRow:
+      type: object
+      required: [ref, offered, other, endpoints]
+      properties:
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        offered: { type: boolean }
+        other:
+          oneOf:
+            - $ref: '#/components/schemas/ElementRef'
+            - type: 'null'
+        endpoints: { type: integer }
+    TableRow:
+      type: object
+      required: [ref, useCases]
+      properties:
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        useCases: { type: integer }
+    AggregateMember:
+      type: object
+      required: [ref, role, relation, of]
+      properties:
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        role: { type: [string, 'null'] }
+        relation: { type: string, enum: [CONTAINS, IDENTIFIED_BY] }
+        of: { $ref: '#/components/schemas/ElementRef' }
+    AggregateRow:
+      type: object
+      required: [ref, part, repository, writing, reading, members]
+      properties:
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        part:
+          oneOf:
+            - $ref: '#/components/schemas/ElementRef'
+            - type: 'null'
+        repository:
+          oneOf:
+            - $ref: '#/components/schemas/ElementRef'
+            - type: 'null'
+        writing: { type: integer }
+        reading: { type: integer }
+        members: { type: array, items: { $ref: '#/components/schemas/AggregateMember' } }
+    ApplicationView:
+      type: object
+      required: [card, aggregates, aggregateNodes, aggregateEdges, parts, modules, useCases, interfaces, tables,
+        findings, files]
+      properties:
+        card: { $ref: '#/components/schemas/ApplicationCard' }
+        aggregates: { type: array, items: { $ref: '#/components/schemas/AggregateRow' } }
+        aggregateNodes: { type: array, items: { $ref: '#/components/schemas/Node' } }
+        aggregateEdges: { type: array, items: { $ref: '#/components/schemas/Edge' } }
+        parts: { type: array, items: { $ref: '#/components/schemas/PartRow' } }
+        modules: { type: array, items: { $ref: '#/components/schemas/ModuleRow' } }
+        useCases: { type: array, items: { $ref: '#/components/schemas/UseCaseRow' } }
+        interfaces: { type: array, items: { $ref: '#/components/schemas/InterfaceRow' } }
+        tables: { type: array, items: { $ref: '#/components/schemas/TableRow' } }
+        findings: { type: array, items: { $ref: '#/components/schemas/Finding' } }
+        files: { type: array, items: { $ref: '#/components/schemas/FileLink' } }
+    TypeRow:
+      type: object
+      required: [ref, roles, source, layer, module, part]
+      properties:
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        roles: { type: array, items: { type: string } }
+        source: { type: [string, 'null'] }
+        layer: { type: [string, 'null'] }
+        module: { type: [string, 'null'] }
+        part: { type: [string, 'null'] }
+    TypesView:
+      type: object
+      required: [application, total, rows, roles, sources, layers, parts]
+      properties:
+        application: { $ref: '#/components/schemas/ElementRef' }
+        total: { type: integer }
+        rows: { type: array, items: { $ref: '#/components/schemas/TypeRow' } }
+        roles: { type: array, items: { type: string } }
+        sources: { type: array, items: { type: string } }
+        layers: { type: array, items: { type: string } }
+        parts: { type: array, items: { type: string } }
+    Node:
+      type: object
+      required: [id, ref, title, note, group, style]
+      properties:
+        id: { type: string }
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        title: { type: string }
+        note: { type: [string, 'null'] }
+        group: { type: [string, 'null'] }
+        style:
+          type: string
+          enum: [AGGREGATE, ROOT, TYPE, USE_CASE, PORT, ADAPTER, NEIGHBOUR, CALLER, APPLICATION, EXTERNAL, PLANNED]
+    Edge:
+      type: object
+      required: [from, to, label, dashed]
+      properties:
+        from: { type: string }
+        to: { type: string }
+        label: { type: [string, 'null'] }
+        dashed: { type: boolean }
+    PartUse:
+      type: object
+      required: [ref, kind, evidence]
+      properties:
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        kind: { type: [string, 'null'] }
+        evidence: { type: integer }
+    PartView:
+      type: object
+      required: [ref, kind, classification, description, nodes, edges, uses, usedBy, useCases, files]
+      properties:
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        kind: { type: string }
+        classification: { type: [string, 'null'] }
+        description: { type: [string, 'null'] }
+        nodes: { type: array, items: { $ref: '#/components/schemas/Node' } }
+        edges: { type: array, items: { $ref: '#/components/schemas/Edge' } }
+        uses: { type: array, items: { $ref: '#/components/schemas/PartUse' } }
+        usedBy: { type: array, items: { $ref: '#/components/schemas/PartUse' } }
+        useCases: { type: array, items: { $ref: '#/components/schemas/UseCaseRow' } }
+        files: { type: array, items: { $ref: '#/components/schemas/FileLink' } }
+    Box:
+      type: object
+      required: [ref, label, note, open, configured]
+      properties:
+        ref:
+          oneOf:
+            - $ref: '#/components/schemas/ElementRef'
+            - type: 'null'
+        label: { type: string }
+        note: { type: [string, 'null'] }
+        open: { type: boolean }
+        configured: { type: boolean, description: the access of the table is set in the configuration }
+    Column:
+      type: object
+      required: [key, boxes]
+      properties:
+        key: { type: string, enum: [CALLERS, ENTRY, APPLICATION, DOMAIN, EXIT, TARGETS] }
+        boxes: { type: array, items: { $ref: '#/components/schemas/Box' } }
+    OpenEnd:
+      type: object
+      required: [type, reason]
+      properties:
+        type: { $ref: '#/components/schemas/ElementRef' }
+        reason: { type: string }
+    Continuation:
+      type: object
+      required: [application, via, certainty, useCases]
+      properties:
+        application: { $ref: '#/components/schemas/ElementRef' }
+        via: { type: [string, 'null'] }
+        certainty: { type: [string, 'null'] }
+        useCases: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
+    UseCaseView:
+      type: object
+      required: [ref, part, kind, input, columns, openEnds, continuations, startedBy, files]
+      properties:
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        part:
+          oneOf:
+            - $ref: '#/components/schemas/ElementRef'
+            - type: 'null'
+        kind: { type: string, enum: [READ, WRITE, UNKNOWN] }
+        input:
+          oneOf:
+            - $ref: '#/components/schemas/ElementRef'
+            - type: 'null'
+        columns: { type: array, items: { $ref: '#/components/schemas/Column' } }
+        openEnds: { type: array, items: { $ref: '#/components/schemas/OpenEnd' } }
+        continuations: { type: array, items: { $ref: '#/components/schemas/Continuation' } }
+        startedBy: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
+        files: { type: array, items: { $ref: '#/components/schemas/FileLink' } }
+    RoleRow:
+      type: object
+      required: [family, role, sourceKind, sourceRef, details, overruled]
+      properties:
+        family: { type: string }
+        role: { type: string }
+        sourceKind: { type: string }
+        sourceRef: { type: [string, 'null'] }
+        details: { type: object, additionalProperties: { type: string } }
+        overruled: { type: array, items: { type: string } }
+    Occurrence:
+      type: object
+      required: [useCase, layer]
+      properties:
+        useCase: { $ref: '#/components/schemas/ElementRef' }
+        layer: { type: string }
+    RelationOfType:
+      type: object
+      required: [kind, label, other, outgoing]
+      properties:
+        kind: { type: string }
+        label: { type: [string, 'null'] }
+        other: { $ref: '#/components/schemas/ElementRef' }
+        outgoing: { type: boolean }
+    SourceInfo:
+      type: object
+      required: [available, path, reason]
+      properties:
+        available: { type: boolean }
+        path: { type: [string, 'null'] }
+        reason: { type: [string, 'null'], enum: [NO_PROJECT, NOT_FOUND, null] }
+    TypeView:
+      type: object
+      required: [ref, kind, roles, editable, layer, module, part, useCases, relations, findings, source, files]
+      properties:
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        kind: { type: string }
+        roles: { type: array, items: { $ref: '#/components/schemas/RoleRow' } }
+        editable: { type: boolean }
+        layer: { type: [string, 'null'] }
+        module: { type: [string, 'null'] }
+        part:
+          oneOf:
+            - $ref: '#/components/schemas/ElementRef'
+            - type: 'null'
+        useCases: { type: array, items: { $ref: '#/components/schemas/Occurrence' } }
+        relations: { type: array, items: { $ref: '#/components/schemas/RelationOfType' } }
+        findings: { type: array, items: { $ref: '#/components/schemas/Finding' } }
+        source: { $ref: '#/components/schemas/SourceInfo' }
+        files: { type: array, items: { $ref: '#/components/schemas/FileLink' } }
+    Source:
+      type: object
+      required: [path, text]
+      properties:
+        path: { type: string }
+        text: { type: string }
+    ReachRow:
+      type: object
+      required: [application, useCase, access, via]
+      properties:
+        application: { $ref: '#/components/schemas/ElementRef' }
+        useCase: { $ref: '#/components/schemas/ElementRef' }
+        access: { type: [string, 'null'] }
+        via:
+          oneOf:
+            - $ref: '#/components/schemas/ElementRef'
+            - type: 'null'
+    ReachView:
+      type: object
+      required: [ref, rows]
+      properties:
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        rows: { type: array, items: { $ref: '#/components/schemas/ReachRow' } }
+    Operation:
+      type: object
+      required: [name, method, path, useCase]
+      properties:
+        name: { type: string }
+        method: { type: [string, 'null'] }
+        path: { type: [string, 'null'] }
+        useCase:
+          oneOf:
+            - $ref: '#/components/schemas/ElementRef'
+            - type: 'null'
+    InterfaceView:
+      type: object
+      required: [ref, offered, operations, callers, target, files]
+      properties:
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        offered: { type: boolean }
+        operations: { type: array, items: { $ref: '#/components/schemas/Operation' } }
+        callers: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
+        target:
+          oneOf:
+            - $ref: '#/components/schemas/ElementRef'
+            - type: 'null'
+        files:
+          description: for an offered interface the images of the diagrams of the inbound adapters implementing it
+          type: array
+          items: { $ref: '#/components/schemas/FileLink' }
+    SearchView:
+      type: object
+      required: [query, groups]
+      properties:
+        query: { type: [string, 'null'] }
+        groups: { type: array, items: { $ref: '#/components/schemas/SearchGroup' } }
+    SearchGroup:
+      type: object
+      required: [kind, hits, more, moreIn]
+      properties:
+        kind: { $ref: '#/components/schemas/ElementKind' }
+        hits: { type: array, items: { $ref: '#/components/schemas/SearchHit' } }
+        more: { type: integer }
+        moreIn: { type: array, items: { $ref: '#/components/schemas/SearchCount' } }
+    SearchHit:
+      type: object
+      required: [ref, role, useCases]
+      properties:
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        role: { type: [string, "null"], description: "role of a type, of the entry of a use case or of the adapter or client of an interface; classification of a part" }
+        useCases: { type: [integer, "null"], description: "use cases of an application, or those reaching a table, channel or external system" }
+    SearchCount:
+      type: object
+      required: [application, count]
+      properties:
+        application: { type: string }
+        count: { type: integer }
+    CorrectionKind:
+      type: string
+      enum: [ASSIGN_ROLE, EXCLUDE, ASSIGN_PART, REMOVE_ENTRY]
+    CorrectionRequest:
+      type: object
+      required: [kind, type]
+      properties:
+        kind: { $ref: '#/components/schemas/CorrectionKind' }
+        type: { type: string, description: qualified name of the type }
+        roles: { type: array, items: { type: string } }
+        details: { type: object, additionalProperties: { type: string } }
+        part: { type: [string, 'null'] }
+        fingerprint: { type: [string, 'null'], description: fingerprint of the configuration the user saw }
+        adopted: { type: boolean, description: adopts a proposal of the analysis }
+    ExcerptLine:
+      type: object
+      required: [number, text, kind]
+      properties:
+        number: { type: integer }
+        text: { type: string }
+        kind: { type: string, enum: [CONTEXT, ADDED, REMOVED, GAP] }
+    CorrectionResult:
+      type: object
+      required: [file, fingerprint, rejection, field, excerpt, saved]
+      properties:
+        file: { type: string }
+        fingerprint: { type: string }
+        rejection: { type: [string, 'null'], description: e.g. CODE_ROLE, MISSING_IDENTITY }
+        field: { type: [string, 'null'] }
+        excerpt: { type: array, items: { $ref: '#/components/schemas/ExcerptLine' } }
+        saved: { type: boolean }
+    FieldRow:
+      type: object
+      required: [name, type]
+      properties:
+        name: { type: string }
+        type: { type: string }
+    Proposal:
+      type: object
+      required: [roles, details, confidence, evidence, rule]
+      properties:
+        roles: { type: array, items: { type: string } }
+        details: { type: object, additionalProperties: { type: string } }
+        confidence: { type: [string, 'null'] }
+        evidence: { type: array, items: { type: string } }
+        rule: { type: [string, 'null'] }
+    FixOptions:
+      type: object
+      required: [ref, roles, choices, codeRoles, fields, aggregates, parts, entry, proposal, file, fingerprint]
+      properties:
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        roles: { type: array, items: { $ref: '#/components/schemas/RoleRow' } }
+        choices: { type: array, items: { type: string } }
+        codeRoles: { type: array, items: { $ref: '#/components/schemas/RoleRow' } }
+        fields: { type: array, items: { $ref: '#/components/schemas/FieldRow' } }
+        aggregates: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
+        parts: { type: array, items: { type: string } }
+        entry: { type: boolean }
+        proposal:
+          oneOf:
+            - $ref: '#/components/schemas/Proposal'
+            - type: 'null'
+        file: { type: string }
+        fingerprint: { type: string }
+    Deviation:
+      type: object
+      required: [type, existing, source, proposal, entry]
+      properties:
+        type: { $ref: '#/components/schemas/ElementRef' }
+        existing: { type: array, items: { type: string } }
+        source: { type: [string, 'null'] }
+        proposal: { $ref: '#/components/schemas/Proposal' }
+        entry: { type: boolean }
+    AccessOptions:
+      type: object
+      required: [useCase, table, methods, file, fingerprint]
+      properties:
+        useCase: { $ref: '#/components/schemas/ElementRef' }
+        table: { type: string }
+        methods: { type: array, items: { $ref: '#/components/schemas/AccessMethod' } }
+        file: { type: string }
+        fingerprint: { type: string }
+    AccessMethod:
+      type: object
+      required: [method, port, name, adapters, derived, configured, scope, target, tables]
+      properties:
+        method: { type: string, description: 'Type.method with the qualified name of the port' }
+        port: { $ref: '#/components/schemas/ElementRef' }
+        name: { type: string }
+        adapters: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
+        derived: { type: string, enum: [READ, WRITE], description: access derived from the names }
+        configured: { type: [string, 'null'], enum: [read, write, none, null], description: access set in the configuration }
+        scope: { type: [string, 'null'], enum: [METHOD, TABLE, null], description: where the setting is }
+        target: { type: string, enum: [METHOD, TABLE], description: where setting an access writes it }
+        tables: { type: array, items: { type: string } }
+    AccessRequest:
+      type: object
+      required: [useCase, method, table]
+      properties:
+        useCase: { type: string, description: qualified name of the entry of the use case }
+        method: { type: string, description: 'Type.method with the qualified name of the port' }
+        table: { type: string }
+        access: { type: [string, 'null'], enum: [read, write, none, null], description: 'null removes the setting' }
+        fingerprint: { type: [string, 'null'], description: fingerprint of the configuration the user saw }
+    ProposedRule:
+      type: object
+      required: [id, pattern, roles, matches, confidence, kind, nameSuffix, supertype, priority, query]
+      properties:
+        id: { type: string }
+        pattern: { type: [string, 'null'] }
+        roles: { type: array, items: { type: string } }
+        matches: { type: integer }
+        confidence: { type: string }
+        kind: { type: [string, 'null'] }
+        nameSuffix: { type: [string, 'null'] }
+        supertype: { type: [string, 'null'] }
+        priority: { type: integer }
+        query: { type: boolean }
+    AnalysisView:
+      type: object
+      required: [application, run, profile, status, agreement, deviations, rules, finished]
+      properties:
+        application: { $ref: '#/components/schemas/ElementRef' }
+        run: { type: boolean }
+        profile: { type: [string, 'null'] }
+        status: { type: [string, 'null'] }
+        agreement: { type: [number, 'null'] }
+        deviations: { type: array, items: { $ref: '#/components/schemas/Deviation' } }
+        rules: { type: array, items: { $ref: '#/components/schemas/ProposedRule' } }
+        finished: { type: [string, 'null'], format: date-time }
+    RuleInput:
+      type: object
+      properties:
+        id: { type: [string, 'null'] }
+        pattern: { type: [string, 'null'], description: package pattern relative to the base package }
+        kind: { type: [string, 'null'], description: 'class, abstract, interface, record, enum or annotation' }
+        nameSuffix: { type: [string, 'null'] }
+        supertype: { type: [string, 'null'] }
+        roles: { type: array, items: { type: string } }
+        priority: { type: integer }
+        query: { type: boolean }
+        ignore: { type: boolean }
+    PartInput:
+      type: object
+      properties:
+        name: { type: [string, 'null'] }
+        packages: { type: array, items: { type: string } }
+        description: { type: [string, 'null'] }
+        modules: { type: array, items: { type: string }, description: Maven modules whose types belong to the part }
+        common: { type: boolean, description: a common part (shared kernel) }
+    RuleChangeKind:
+      type: string
+      enum: [ADD_RULE, CHANGE_RULE, REMOVE_RULE, ADD_PART, CHANGE_PART, REMOVE_PART]
+    RuleRequest:
+      type: object
+      required: [kind]
+      properties:
+        kind: { $ref: '#/components/schemas/RuleChangeKind' }
+        index: { type: integer, description: position of the rule to change or remove }
+        rule:
+          oneOf:
+            - $ref: '#/components/schemas/RuleInput'
+            - type: 'null'
+        part: { type: [string, 'null'], description: name of the part to change or remove }
+        newPart:
+          oneOf:
+            - $ref: '#/components/schemas/PartInput'
+            - type: 'null'
+        fingerprint: { type: [string, 'null'] }
+        adopted: { type: boolean }
+    TypeChange:
+      type: object
+      required: [type, before, after, partBefore, partAfter]
+      properties:
+        type: { $ref: '#/components/schemas/ElementRef' }
+        before: { type: array, items: { type: string } }
+        after: { type: array, items: { type: string } }
+        partBefore: { type: [string, 'null'] }
+        partAfter: { type: [string, 'null'] }
+    NotApplied:
+      type: object
+      required: [type, reason, by]
+      properties:
+        type: { $ref: '#/components/schemas/ElementRef' }
+        reason: { type: string, enum: [CODE, SINGLE_ENTRY, SHADOWED] }
+        by: { type: string }
+    RuleChangeResult:
+      type: object
+      required: [file, fingerprint, rejection, field, hits, changed, notApplied, excerpt, saved]
+      properties:
+        file: { type: string }
+        fingerprint: { type: string }
+        rejection: { type: [string, 'null'] }
+        field: { type: [string, 'null'] }
+        hits: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
+        changed: { type: array, items: { $ref: '#/components/schemas/TypeChange' } }
+        notApplied: { type: array, items: { $ref: '#/components/schemas/NotApplied' } }
+        excerpt: { type: array, items: { $ref: '#/components/schemas/ExcerptLine' } }
+        saved: { type: boolean }
+    RuleRow:
+      type: object
+      required: [index, id, pattern, kind, nameSuffix, supertype, roles, priority, query, ignore, hits, effective, marks]
+      properties:
+        index: { type: integer }
+        id: { type: [string, 'null'] }
+        pattern: { type: string }
+        kind: { type: [string, 'null'] }
+        nameSuffix: { type: [string, 'null'] }
+        supertype: { type: [string, 'null'] }
+        roles: { type: array, items: { type: string } }
+        priority: { type: integer }
+        query: { type: boolean }
+        ignore: { type: boolean }
+        hits: { type: integer }
+        effective: { type: integer }
+        marks: { type: array, items: { type: string, enum: [NO_HITS, SHADOWED] } }
+    EntryRow:
+      type: object
+      required: [type, roles, ignore]
+      properties:
+        type: { $ref: '#/components/schemas/ElementRef' }
+        roles: { type: array, items: { type: string } }
+        ignore: { type: boolean }
+    PartConfig:
+      type: object
+      required: [name, description, packages, aggregates, classes, modules, types, related]
+      properties:
+        name: { type: string }
+        description: { type: [string, 'null'] }
+        packages: { type: array, items: { type: string } }
+        aggregates: { type: array, items: { type: string } }
+        classes: { type: array, items: { type: string } }
+        modules: { type: array, items: { type: string } }
+        types: { type: integer }
+        related: { type: boolean }
+    ModuleProposal:
+      type: object
+      required: [name, modules, common, types, reason]
+      properties:
+        name: { type: string }
+        modules: { type: array, items: { type: string } }
+        common: { type: boolean, description: a common part (shared kernel) }
+        types: { type: integer, description: types of the modules that need a part }
+        reason: { type: string }
+    ConfigurationView:
+      type: object
+      required: [application, file, fingerprint, partitionKind, rules, entries, parts, moduleProposals]
+      properties:
+        application: { $ref: '#/components/schemas/ElementRef' }
+        file: { type: string }
+        fingerprint: { type: string }
+        partitionKind: { type: [string, 'null'] }
+        rules: { type: array, items: { $ref: '#/components/schemas/RuleRow' } }
+        entries: { type: array, items: { $ref: '#/components/schemas/EntryRow' } }
+        parts: { type: array, items: { $ref: '#/components/schemas/PartConfig' } }
+        moduleProposals:
+          type: array
+          items: { $ref: '#/components/schemas/ModuleProposal' }
+          description: parts the Maven modules propose when they are cut by subject, without those declared already
+    CodeChanges:
+      type: object
+      required: [from, to, projects]
+      properties:
+        from: { type: string }
+        to: { type: string }
+        projects: { type: array, items: { $ref: '#/components/schemas/ProjectChanges' } }
+    ProjectChanges:
+      type: object
+      required: [ref, repository, fromCommit, toCommit, reason, commits, more, files]
+      properties:
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        repository: { type: [string, 'null'] }
+        fromCommit: { type: [string, 'null'] }
+        toCommit: { type: [string, 'null'] }
+        reason: { type: [string, 'null'], description: NO_REVISION or NO_REPOSITORY or UNKNOWN_COMMIT; null with changes }
+        commits: { type: array, items: { $ref: '#/components/schemas/CodeCommit' } }
+        more: { type: boolean }
+        files: { type: array, items: { $ref: '#/components/schemas/CodeFile' } }
+    CodeCommit:
+      type: object
+      required: [id, time, author, subject]
+      properties:
+        id: { type: string }
+        time: { type: string, format: date-time }
+        author: { type: string }
+        subject: { type: string }
+    CodeFile:
+      type: object
+      required: [path, added, removed]
+      properties:
+        path: { type: string }
+        added: { type: [integer, 'null'] }
+        removed: { type: [integer, 'null'] }
+    CodeDiff:
+      type: object
+      required: [ref, path, excerpt]
+      properties:
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        path: { type: string }
+        excerpt: { type: array, items: { $ref: '#/components/schemas/ExcerptLine' } }
+    CompareRequest:
+      type: object
+      required: [application, from]
+      properties:
+        application: { type: string }
+        from: { type: string, description: older state, a branch, tag or commit }
+        to: { type: [string, 'null'], description: newer state; null for what the project directory has checked out }
+        build: { type: [boolean, 'null'], description: false to take the classes as they are; default true }
+        source: { type: [string, 'null'], enum: [classes, sources, null], description: "without build: classes or sources" }
+    CodeComparison:
+      type: object
+      required: [id, application, from, to, running, step, line, result, problem, fromState, toState, same, startedAt,
+        finishedAt, comparing, states, lines]
+      properties:
+        id: { type: string }
+        application: { type: string }
+        from: { type: string }
+        to: { type: [string, 'null'] }
+        running: { type: boolean }
+        step: { type: [string, 'null'], description: application and commit being documented }
+        line: { type: [string, 'null'], description: last line of a build }
+        result: { type: [string, 'null'], description: success or failed; null while running }
+        problem: { type: [string, 'null'] }
+        fromState: { type: [string, 'null'], description: "state for the comparison mode, code:<application>:<commit>" }
+        toState: { type: [string, 'null'], description: "state for the comparison mode, code:<application>:<commit>" }
+        same: { type: boolean, description: both states name the same commit }
+        startedAt: { type: string, format: date-time }
+        finishedAt: { type: [string, 'null'], format: date-time }
+        comparing: { type: boolean, description: both exports are being compared, the last step }
+        states: { type: array, items: { $ref: '#/components/schemas/StateProgress' } }
+        lines: { type: array, items: { type: string }, description: last lines of the running build }
+    StateProgress:
+      type: object
+      required: [label, step, built, reused]
+      properties:
+        label: { type: string, description: application and commit }
+        step: { type: string, enum: [copy, build, resolution, analysis, done] }
+        built: { type: boolean }
+        reused: { type: boolean, description: the outputs of an earlier comparison were taken }
+    CodeStates:
+      type: object
+      required: [branch, head, commits, branches, tags]
+      properties:
+        branch: { type: [string, 'null'], description: the checked out branch; null at a commit without branch }
+        head: { $ref: '#/components/schemas/CodeState' }
+        commits: { type: array, items: { $ref: '#/components/schemas/CodeState' }, description: last commits on the checked out branch along its first parents, newest first }
+        branches: { type: array, items: { $ref: '#/components/schemas/CodeState' }, description: local branches and those of the remote, the last changed first }
+        tags: { type: array, items: { $ref: '#/components/schemas/CodeState' }, description: tags, the newest first }
+    CodeState:
+      type: object
+      required: [name, commit, time, subject, remote]
+      properties:
+        name: { type: string, description: what to give as state, branch, tag or short commit }
+        commit: { type: string }
+        time: { type: [string, 'null'], format: date-time }
+        subject: { type: string, description: first line of the message; for a merge the first line of its description }
+        remote: { type: boolean, description: a branch only on the remote }
+    CodeStateCheck:
+      type: object
+      required: [state, found, problem]
+      properties:
+        state: { type: [string, 'null'] }
+        found: { oneOf: [{ $ref: '#/components/schemas/CodeState' }, { type: 'null' }] }
+        problem: { type: [string, 'null'] }
+    ApplicationFilesView:
+      type: object
+      required: [application, files]
+      properties:
+        application: { type: string }
+        files: { type: array, items: { $ref: '#/components/schemas/ApplicationFileView' } }
+    ApplicationFileView:
+      type: object
+      required: [name, kind, path, bytes, modified]
+      properties:
+        name: { type: string, description: name to ask for the content by }
+        kind: { type: string, enum: [configuration, workspace, output] }
+        path: { type: string }
+        bytes: { type: integer, format: int64, description: size; -1 if the file is missing }
+        modified: { type: [string, 'null'], format: date-time }
+    ApplicationFileContent:
+      allOf:
+        - $ref: '#/components/schemas/ApplicationFileView'
+        - type: object
+          required: [content]
+          properties:
+            content: { type: string }
+    PathDialogAvailability:
+      type: object
+      required: [available]
+      properties:
+        available: { type: boolean, description: false without screen or program for the dialog }
+    PathDialogRequest:
+      type: object
+      required: [kind]
+      properties:
+        kind: { type: string, enum: [directory, yaml, program] }
+        title: { type: [string, 'null'] }
+        start: { type: [string, 'null'], description: folder or file the dialog starts at }
+    PathDialogResult:
+      type: object
+      required: [path]
+      properties:
+        path: { type: [string, 'null'] }
+    CopiesView:
+      type: object
+      required: [copies, removed]
+      properties:
+        copies: { type: array, items: { $ref: '#/components/schemas/CopyView' } }
+        removed: { type: integer }
+    CopyView:
+      type: object
+      required: [project, commit, bytes, lastUsed, fixed]
+      properties:
+        project: { type: string }
+        commit: { type: [string, 'null'] }
+        bytes: { type: integer, format: int64 }
+        lastUsed: { type: string, format: date-time }
+        fixed: { type: boolean, description: a fixed state of the workspace file points to it; it stays }
+    RunRequest:
+      type: object
+      properties:
+        applications: { type: array, items: { type: string }, description: empty for all }
+        record: { type: boolean }
+        message: { type: [string, 'null'] }
+        build: { type: [boolean, 'null'], description: false to take the classes as they are; default true }
+        source: { type: [string, "null"], enum: [classes, sources, null], description: "without build: classes reads only the compiled classes, sources compiles the sources; with build the workspace file decides" }
+        current: { type: [boolean, 'null'], description: "true to analyse what the project directories have checked out, also where the workspace file fixes a commit or tag" }
+        images: { type: [boolean, 'null'], description: "false to render no images and leave those of earlier runs as they are; default true" }
+    CommitRequest:
+      type: object
+      required: [fingerprint]
+      properties:
+        fingerprint: { type: string }
+        message: { type: [string, 'null'] }
+    RunStep:
+      type: object
+      required: [run, application, step, line, result, failureStage, failure, errors, warnings, buildLog, built, context,
+        basis, started, finished, phases, done, total, item]
+      properties:
+        run: { type: string }
+        application: { type: string }
+        step: { type: string, enum: [WAITING, START, BUILD, RESOLUTION, ANALYSIS, OUTPUT, CONTEXT, DONE] }
+        line: { type: [string, 'null'] }
+        result: { type: [string, 'null'] }
+        failureStage: { type: [string, 'null'] }
+        failure: { type: [string, 'null'] }
+        errors: { type: integer }
+        warnings: { type: integer }
+        buildLog: { type: [string, 'null'], description: build log below the folder of the workspace; null without }
+        built: { type: boolean, description: the application was built in this run }
+        context: { type: boolean, description: "not selected for the run: only read without build, so that use cases continue into it" }
+        basis: { type: [string, "null"], enum: [classes, sources, null], description: "what was analysed: compiled classes or the sources; null until done or after a failure" }
+        started: { type: [string, 'null'], format: date-time, description: when the application started; null while waiting }
+        finished: { type: [string, 'null'], format: date-time, description: when the application was done; null before }
+        phases: { type: array, items: { $ref: '#/components/schemas/PhaseTime' }, description: the steps begun so far with their times, in their order }
+        done: { type: [integer, 'null'], description: "items of the current step done, where the step counts them" }
+        total: { type: [integer, 'null'], description: "all items of the current step, where the step counts them" }
+        item: { type: [string, 'null'], description: the item the current step is working on }
+    IdeRequest:
+      type: object
+      required: [ide]
+      properties:
+        ide: { type: string, enum: [idea, vscode] }
+    IdeOpened:
+      type: object
+      required: [opened, ide, program, file, line]
+      properties:
+        opened: { type: boolean, description: the program was started }
+        ide: { type: string, description: name of the development environment }
+        program: { type: [string, 'null'], description: the program; null if none was found }
+        file: { type: string }
+        line: { type: integer, description: line of the declaration, from 1 }
+    ServerLogView:
+      type: object
+      required: [file, lines, limit]
+      properties:
+        file: { type: [string, 'null'], description: the file of the log; null if the server keeps none }
+        lines: { type: array, items: { type: string }, description: the last lines, oldest first }
+        limit: { type: integer, description: most lines shown }
+    PhaseTime:
+      type: object
+      required: [step, started, finished]
+      properties:
+        step: { type: string, enum: [BUILD, RESOLUTION, ANALYSIS, OUTPUT] }
+        started: { type: string, format: date-time }
+        finished: { type: [string, 'null'], format: date-time, description: null while the step runs }
+    RecordResult:
+      type: object
+      required: [committed, commit, message, files, reason, detail]
+      properties:
+        committed: { type: boolean }
+        commit: { type: [string, 'null'] }
+        message: { type: [string, 'null'] }
+        files: { type: array, items: { type: string } }
+        reason: { type: [string, 'null'] }
+        detail: { type: [string, 'null'] }
+    FullRun:
+      type: object
+      required: [id, running, result, record, build, started, finished, applications, recorded, problem, recording,
+        source, current, images]
+      properties:
+        id: { type: string }
+        running: { type: boolean }
+        result: { type: [string, 'null'] }
+        record: { type: boolean }
+        build: { type: boolean, description: false if the run takes the classes as they are }
+        source: { type: [string, "null"], enum: [classes, sources, null], description: "what a run without build analyses; null with build" }
+        current: { type: boolean, description: the run passes over fixed states of the workspace file }
+        images: { type: boolean, description: false if the run renders no images and keeps those of earlier runs }
+        started: { type: string, format: date-time }
+        finished: { type: [string, 'null'], format: date-time }
+        applications: { type: array, items: { $ref: '#/components/schemas/RunStep' } }
+        recorded:
+          oneOf:
+            - $ref: '#/components/schemas/RecordResult'
+            - type: 'null'
+        problem: { type: [string, 'null'] }
+        recording: { type: boolean, description: "the outputs are being recorded as a commit, after the applications are done" }
+    SettingsRequest:
+      type: object
+      properties:
+        recording: { type: boolean }
+        quickRun: { type: boolean }
+        commitMessage: { type: [string, 'null'] }
+        fingerprint: { type: [string, 'null'] }
+        checkouts: { type: [string, 'null'], description: folder for copies; empty for the default; null leaves it as it is }
+        graphvizDot: { type: [string, 'null'], description: path of the Graphviz program for this computer; empty to look for it; null leaves it }
+        intellij: { type: [string, 'null'], description: path of the program of IntelliJ IDEA for this computer; empty to look for it; null leaves it }
+        vscode: { type: [string, 'null'], description: path of the program of VS Code for this computer; empty to look for it; null leaves it }
+    SettingsView:
+      type: object
+      required: [recording, quickRun, commitMessage, repository, branch, blocked, file, fingerprint, checkouts, checkoutsSet,
+        graphvizDot, graphvizUsed, machineFile, intellij, intellijUsed, vscode, vscodeUsed]
+      properties:
+        recording: { type: boolean }
+        quickRun: { type: boolean }
+        commitMessage: { type: [string, 'null'] }
+        repository: { type: [string, 'null'] }
+        branch: { type: [string, 'null'] }
+        blocked: { type: [string, 'null'] }
+        file: { type: string }
+        fingerprint: { type: string }
+        checkouts: { type: string, description: absolute folder for copies of states and fetched repositories }
+        checkoutsSet: { type: boolean, description: the workspace file names the folder; false for the default }
+        graphvizDot: { type: [string, 'null'], description: path of the Graphviz program set for this computer }
+        graphvizUsed: { type: [string, 'null'], description: the Graphviz program large diagrams are laid out with now }
+        machineFile: { type: string, description: the file with the settings for this computer, for all workspaces }
+        intellij: { type: [string, 'null'], description: path of the program of IntelliJ IDEA set for this computer }
+        intellijUsed: { type: [string, 'null'], description: the program that opens files in IntelliJ IDEA now }
+        vscode: { type: [string, 'null'], description: path of the program of VS Code set for this computer }
+        vscodeUsed: { type: [string, 'null'], description: the program that opens files in VS Code now }
+    WizardSources:
+      type: object
+      required: [documentation, locations]
+      properties:
+        documentation: { type: string }
+        locations: { type: array, items: { type: string } }
+    WizardInspection:
+      type: object
+      required: [documentation, exists, writable, repository, workspaceFile, existing, taken, projects]
+      properties:
+        documentation: { type: string }
+        exists: { type: boolean }
+        writable: { type: boolean }
+        repository: { type: [string, 'null'] }
+        workspaceFile: { type: string }
+        existing: { type: boolean }
+        taken: { type: array, items: { type: string } }
+        projects: { type: array, items: { $ref: '#/components/schemas/WizardFound' } }
+    WizardFound:
+      type: object
+      required: [location, remote, reachable, problem, maven, modules, configFile, kinds, proposal]
+      properties:
+        location: { type: string }
+        remote: { type: boolean }
+        reachable: { type: boolean }
+        problem: { type: [string, 'null'], enum: [NOT_FOUND, NOT_READABLE, INVALID_PATH, UNREACHABLE, null] }
+        maven: { type: boolean }
+        modules: { type: array, items: { $ref: '#/components/schemas/WizardModule' } }
+        configFile: { type: [string, 'null'] }
+        kinds: { type: array, items: { $ref: '#/components/schemas/WizardKind' } }
+        proposal:
+          oneOf:
+            - { $ref: '#/components/schemas/WizardProject' }
+            - { type: 'null' }
+    WizardModule:
+      type: object
+      required: [coordinate, sources, packaging]
+      properties:
+        coordinate: { type: string }
+        sources: { type: boolean }
+        packaging: { type: string }
+    WizardKind:
+      type: object
+      required: [kind, reliability, builds]
+      properties:
+        kind: { type: string, enum: [MAVEN_BUILD, SOURCES, ARTIFACTS, CUSTOM_BUILD, FETCH_SOURCES, FETCH_BUILD] }
+        reliability: { type: string, enum: [HIGH, MEDIUM] }
+        builds: { type: boolean }
+    WizardProject:
+      type: object
+      required: [location, kind, name, version, buildCommand, analysed, classpath, configPlace, configFile]
+      properties:
+        location: { type: string }
+        kind: { type: string, enum: [MAVEN_BUILD, SOURCES, ARTIFACTS, CUSTOM_BUILD, FETCH_SOURCES, FETCH_BUILD] }
+        name: { type: string }
+        version: { type: [string, 'null'] }
+        buildCommand: { type: [string, 'null'] }
+        analysed: { type: array, items: { type: string } }
+        classpath: { type: array, items: { type: string } }
+        configPlace: { type: string, enum: [DOCUMENTATION, PROJECT] }
+        configFile: { type: [string, 'null'] }
+    WizardSave:
+      type: object
+      required: [documentation, projects, createRepository]
+      properties:
+        documentation: { type: string }
+        projects: { type: array, items: { $ref: '#/components/schemas/WizardProject' } }
+        createRepository: { type: boolean }
+        replace: { type: array, items: { type: string }, description: names of applications this wizard added before and the projects now correct }
+    WizardSaved:
+      type: object
+      required: [workspaceFile, applications, problems, repository]
+      properties:
+        workspaceFile: { type: [string, 'null'] }
+        applications: { type: array, items: { type: string } }
+        problems: { type: array, items: { $ref: '#/components/schemas/WizardProblem' } }
+        repository: { type: boolean }
+    WizardProblem:
+      type: object
+      required: [location, field, code]
+      properties:
+        location: { type: string }
+        field: { type: string }
+        code: { type: string }
+    BuildTestRequest:
+      type: object
+      required: [directory, command]
+      properties:
+        directory: { type: string }
+        command: { type: string }
+    BuildTest:
+      type: object
+      required: [success, exitCode, timedOut, seconds, tail]
+      properties:
+        success: { type: boolean }
+        exitCode: { type: integer }
+        timedOut: { type: boolean }
+        seconds: { type: integer }
+        tail: { type: array, items: { type: string } }
+    ProfileRequest:
+      type: object
+      properties:
+        profile: { type: [string, 'null'] }
+    WizardAnalysis:
+      type: object
+      required: [application, success, stage, failure, tail, profile, forced, assessments, scopeTypes, openTypes, configFile, report]
+      properties:
+        application: { type: string }
+        success: { type: boolean }
+        stage: { type: [string, 'null'] }
+        failure: { type: [string, 'null'] }
+        tail: { type: array, items: { type: string } }
+        profile: { type: [string, 'null'] }
+        forced: { type: boolean }
+        assessments:
+          type: array
+          items:
+            type: object
+            required: [profile, coverage]
+            properties:
+              profile: { type: string }
+              coverage: { type: number }
+        scopeTypes: { type: integer }
+        openTypes: { type: integer }
+        configFile: { type: string }
+        report: { type: [string, 'null'] }
+    History:
+      type: object
+      required: [subject, repository, reason, entries, more]
+      properties:
+        subject: { $ref: '#/components/schemas/ElementRef' }
+        repository: { type: [string, 'null'] }
+        reason: { type: [string, 'null'], enum: [NO_REPOSITORY, IGNORED, EMPTY, null] }
+        entries: { type: array, items: { $ref: '#/components/schemas/HistoryEntry' } }
+        more: { type: boolean }
+    HistoryEntry:
+      type: object
+      required: [id, time, author, subject, project, figures, problem]
+      properties:
+        id: { type: string, description: commit id or WORKING }
+        time: { type: [string, 'null'], format: date-time }
+        author: { type: [string, 'null'] }
+        subject: { type: [string, 'null'] }
+        project: { type: [string, 'null'], description: commit or version of the documented project }
+        figures:
+          oneOf:
+            - { $ref: '#/components/schemas/Figures' }
+            - { type: 'null' }
+        problem: { type: [string, 'null'], description: why the model export cannot be read }
+    Figures:
+      type: object
+      required: [applications, types, withoutRole, findings, aggregates, largestAggregate, aggregateTypes, ports, adapters, useCases, interfaces]
+      properties:
+        applications: { type: integer }
+        types: { type: integer }
+        withoutRole: { type: integer }
+        findings: { type: object, additionalProperties: { type: integer } }
+        aggregates: { type: integer }
+        largestAggregate: { type: integer }
+        aggregateTypes: { type: integer }
+        ports: { type: integer }
+        adapters: { type: integer }
+        useCases: { type: integer }
+        interfaces: { type: integer }
+    Comparison:
+      type: object
+      required: [from, to, differences]
+      properties:
+        from: { type: string }
+        to: { type: string }
+        differences: { type: array, items: { $ref: '#/components/schemas/Difference' } }
+    Difference:
+      type: object
+      required: [ref, change, kinds, added, removed, details]
+      properties:
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        change: { type: string, enum: [ADDED, REMOVED, CHANGED] }
+        kinds: { type: array, items: { type: string } }
+        added: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
+        removed: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
+        details: { type: array, items: { type: string } }
+    PendingChanges:
+      type: object
+      required: [application, file, repository, changed, excerpt, fingerprint]
+      properties:
+        application: { $ref: '#/components/schemas/ElementRef' }
+        file: { type: string }
+        repository: { type: [string, 'null'] }
+        changed: { type: boolean }
+        excerpt: { type: array, items: { $ref: '#/components/schemas/ExcerptLine' } }
+        fingerprint: { type: string }

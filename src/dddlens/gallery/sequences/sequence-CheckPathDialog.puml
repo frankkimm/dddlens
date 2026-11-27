@@ -1,0 +1,31 @@
+@startuml
+title dddlens – Sequence CheckPathDialog
+hide footbox
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam participant {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<EntityManager>> #C0C0C0
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<Repository>> #C0C0C0
+}
+participant "⟦app:app⟧ CheckPathDialogHandler" as P1 <<ApplicationService>>
+participant "⟦a.out:aop⟧ NativePathDialogAdapter" as P2 <<Adapter>>
+[-> P1 : execute()
+activate P1
+P1 -> P2 : available() [PathDialogPort]
+deactivate P1
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#EEE8D5> ApplicationService | app — Application | aop — dddlens-adapter-out-process |
+|<#F8CECC> Adapter | a.out — Outbound adapter | app — dddlens-application |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

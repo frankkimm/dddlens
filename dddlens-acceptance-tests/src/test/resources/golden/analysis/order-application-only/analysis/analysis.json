@@ -1,0 +1,301 @@
+{
+  "formatVersion": 1,
+  "generator": {
+    "name": "dddlens",
+    "version": "${dddlens.version}"
+  },
+  "application": {
+    "name": "order-application-only",
+    "version": "1.0.0"
+  },
+  "status": "complete",
+  "basePackage": "com.example.orderimport",
+  "profile": {
+    "selected": "hexagonal-application",
+    "forced": false
+  },
+  "profiles": [
+    {
+      "name": "hexagonal-application",
+      "score": 1,
+      "coverage": 1,
+      "characteristics": [
+        {
+          "name": "ports in both directions",
+          "mandatory": true,
+          "fulfilled": true,
+          "explanation": "1 inbound and 2 outbound ports"
+        },
+        {
+          "name": "adapters",
+          "mandatory": true,
+          "fulfilled": true,
+          "explanation": "3 types in the adapter packages"
+        },
+        {
+          "name": "no aggregate",
+          "mandatory": true,
+          "fulfilled": true,
+          "explanation": "0 domain types with an identity held by no other"
+        }
+      ]
+    },
+    {
+      "name": "hexagonal",
+      "score": 0,
+      "coverage": 1,
+      "characteristics": [
+        {
+          "name": "framework-free domain",
+          "mandatory": true,
+          "fulfilled": false,
+          "explanation": "no domain package"
+        },
+        {
+          "name": "aggregate",
+          "mandatory": true,
+          "fulfilled": false,
+          "explanation": "0 domain types with an identity held by no other"
+        },
+        {
+          "name": "ports",
+          "mandatory": true,
+          "fulfilled": true,
+          "explanation": "3 port interfaces outside the adapters"
+        }
+      ]
+    },
+    {
+      "name": "layered",
+      "score": 0,
+      "coverage": 0,
+      "characteristics": [
+        {
+          "name": "persistence entities",
+          "mandatory": true,
+          "fulfilled": false,
+          "explanation": "0 types with a persistence annotation"
+        },
+        {
+          "name": "no own domain layer",
+          "mandatory": true,
+          "fulfilled": true,
+          "explanation": "the entities serve as domain model"
+        },
+        {
+          "name": "repositories",
+          "mandatory": true,
+          "fulfilled": false,
+          "explanation": "0 repositories"
+        }
+      ]
+    }
+  ],
+  "structure": {
+    "scopePackages": [
+      "adapter..",
+      "application.."
+    ],
+    "ignorePackages": [],
+    "inheritRoleToSubtypes": false,
+    "adapters": {
+      "apiModelPackage": null,
+      "inPackage": "adapter.in..",
+      "outPackage": "adapter.out..",
+      "portPackage": "application.port.out..",
+      "liquibaseChangelogs": null
+    }
+  },
+  "rules": [
+    {
+      "id": "application-models",
+      "package": "application.model..",
+      "kind": "record",
+      "nameSuffix": null,
+      "supertype": null,
+      "roles": [
+        "APPLICATION_MODEL"
+      ],
+      "query": false,
+      "priority": 0,
+      "confidence": "medium",
+      "matches": [
+        "com.example.orderimport.application.model.ImportResult",
+        "com.example.orderimport.application.model.OrderOverview"
+      ],
+      "evidence": [
+        {
+          "kind": "TYPE_KIND",
+          "value": "record"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "application.model.."
+        }
+      ]
+    },
+    {
+      "id": "outbound-ports",
+      "package": "application.port.out..",
+      "kind": "interface",
+      "nameSuffix": null,
+      "supertype": null,
+      "roles": [
+        "SECONDARY_PORT"
+      ],
+      "query": false,
+      "priority": 0,
+      "confidence": "high",
+      "matches": [
+        "com.example.orderimport.application.port.out.CatalogPort",
+        "com.example.orderimport.application.port.out.OrderSourcePort"
+      ],
+      "evidence": [
+        {
+          "kind": "SUPERTYPE",
+          "value": "implemented by an adapter"
+        },
+        {
+          "kind": "NAME_SUFFIX",
+          "value": "Port"
+        },
+        {
+          "kind": "TYPE_KIND",
+          "value": "interface"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "application.port.out.."
+        }
+      ]
+    },
+    {
+      "id": "secondary-adapters",
+      "package": "adapter.out..",
+      "kind": "class",
+      "nameSuffix": null,
+      "supertype": null,
+      "roles": [
+        "SECONDARY_ADAPTER"
+      ],
+      "query": false,
+      "priority": 0,
+      "confidence": "high",
+      "matches": [
+        "com.example.orderimport.adapter.out.CatalogClient",
+        "com.example.orderimport.adapter.out.OrderSourceClient"
+      ],
+      "evidence": [
+        {
+          "kind": "SUPERTYPE",
+          "value": "implements an outbound port"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "adapter.out.."
+        }
+      ]
+    }
+  ],
+  "classes": [
+    {
+      "class": "com.example.orderimport.adapter.in.OrderImportResource",
+      "roles": [
+        "PRIMARY_ADAPTER"
+      ],
+      "details": {},
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "DEPENDENCY",
+          "value": "calls a use case or serves an inbound interface"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "adapter.in.."
+        }
+      ]
+    },
+    {
+      "class": "com.example.orderimport.application.port.in.ImportOrdersCommand",
+      "roles": [
+        "DOMAIN_COMMAND"
+      ],
+      "details": {},
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "SIGNATURE",
+          "value": "parameter of a use case"
+        },
+        {
+          "kind": "NAME_SUFFIX",
+          "value": "Command"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "application.port.in.."
+        }
+      ]
+    },
+    {
+      "class": "com.example.orderimport.application.port.in.ImportOrdersUseCase",
+      "roles": [
+        "APPLICATION_SERVICE",
+        "PRIMARY_PORT"
+      ],
+      "details": {},
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "SIGNATURE",
+          "value": "single method"
+        },
+        {
+          "kind": "NAME_SUFFIX",
+          "value": "UseCase"
+        },
+        {
+          "kind": "TYPE_KIND",
+          "value": "interface"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "application.port.in.."
+        }
+      ]
+    },
+    {
+      "class": "com.example.orderimport.application.usecase.ImportOrdersHandler",
+      "roles": [
+        "APPLICATION_SERVICE"
+      ],
+      "details": {},
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "SUPERTYPE",
+          "value": "implements a use case"
+        },
+        {
+          "kind": "NAME_SUFFIX",
+          "value": "Handler"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "application.usecase.."
+        }
+      ]
+    }
+  ],
+  "open": [],
+  "typesInScope": 10,
+  "codeRoles": 0,
+  "findings": [],
+  "files": {
+    "configuration": "../dddlens.yaml",
+    "proposal": null
+  },
+  "existingProblem": null,
+  "comparison": null
+}

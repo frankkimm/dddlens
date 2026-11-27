@@ -1,0 +1,143 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title dddlens – Area RuleGeneralizer.Generalization
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "Generalization" as F_Generalization <<Model>> {
+  class "⟦d:dom⟧ Generalization" as C_Generalization__Generalization <<ValueObject>> {
+    {field} rules: List<RuleProposal>
+    {field} classes: List<ClassProposal>
+  }
+}
+class "⟦in:app⟧ AnalyzeApplicationCommand" as C_AnalyzeApplicationCommand <<DomainCommand>> {
+  {field} input: AnalysisInput
+  {field} configFile: Path
+  {field} analysisDirectory: Path
+  {field} options: AnalysisOptions
+}
+class "⟦in:app⟧ AnalyzeWorkspaceCommand" as C_AnalyzeWorkspaceCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} applications: Set<String>
+  {field} runOptions: RunOptions
+  {field} options: AnalysisOptions
+  {field} progress: AnalysisProgress
+}
+class "⟦in:app⟧ AnalyzeApplicationUseCase" as C_AnalyzeApplicationUseCase <<ApplicationService>> {
+  {field} + AnalysisResult execute(AnalyzeApplicationCommand)
+}
+class "⟦in:app⟧ AnalyzeWorkspaceUseCase" as C_AnalyzeWorkspaceUseCase <<ApplicationService>> {
+  {field} + WorkspaceAnalysisResult execute(AnalyzeWorkspaceCommand)
+}
+class "⟦in:app⟧ CorrectAssignmentUseCase" as C_CorrectAssignmentUseCase <<ApplicationService>> {
+  {field} + CorrectionResult execute(CorrectionCommand)
+}
+class "⟦in:app⟧ GenerateConfigurationUseCase" as C_GenerateConfigurationUseCase <<ApplicationService>> {
+  {field} + Wizard.Analysis execute(String, String)
+}
+class "⟦in:app⟧ InspectSourcesUseCase" as C_InspectSourcesUseCase <<ApplicationService>> {
+  {field} + Wizard.Inspection execute(Wizard.Sources)
+}
+class "⟦in:app⟧ LoadAnalysisViewUseCase" as C_LoadAnalysisViewUseCase <<ApplicationService>> {
+  {field} + View.Analysis execute(String)
+}
+class "⟦in:app⟧ LoadFixOptionsUseCase" as C_LoadFixOptionsUseCase <<ApplicationService>> {
+  {field} + View.FixOptions execute(String, String)
+}
+class "⟦in:app⟧ PreviewCorrectionUseCase" as C_PreviewCorrectionUseCase <<ApplicationService>> {
+  {field} + CorrectionResult execute(CorrectionCommand)
+}
+class "⟦in:app⟧ SaveWorkspaceUseCase" as C_SaveWorkspaceUseCase <<ApplicationService>> {
+  {field} + Wizard.Saved execute(Wizard.Save)
+}
+class "⟦in:app⟧ StartAnalysisUseCase" as C_StartAnalysisUseCase <<ApplicationService>> {
+  {field} + View.Analysis execute(String)
+}
+class "⟦in:app⟧ TestBuildCommandUseCase" as C_TestBuildCommandUseCase <<ApplicationService>> {
+  {field} + Wizard.BuildTest execute(String, String)
+}
+class "⟦app:app⟧ AnalysisService" as C_AnalysisService <<ApplicationService>> {
+  {field} + AnalysisService.Analysis analyze(AnalysisInput, Path, Path, AnalysisOptions)
+  {field} + List<String> profileNames()
+}
+class "⟦app:app⟧ AnalysisViewService" as C_AnalysisViewService <<ApplicationService>> {
+  {field} + Optional<View.Proposal> proposal(String, String)
+  {field} + View.Analysis run(String)
+  {field} + View.Analysis view(String)
+}
+class "⟦app:app⟧ CorrectionService" as C_CorrectionService <<ApplicationService>> {
+  {field} + View.FixOptions options(String, String)
+  {field} + CorrectionResult preview(CorrectionCommand)
+  {field} + CorrectionResult save(CorrectionCommand)
+}
+class "⟦app:app⟧ WizardService" as C_WizardService <<ApplicationService>> {
+  {field} + Wizard.Analysis generate(String, String)
+  {field} + Wizard.Inspection inspect(Wizard.Sources)
+  {field} + Wizard.Saved save(Wizard.Save)
+  {field} + Wizard.BuildTest testBuild(String, String)
+}
+class "⟦d:dom⟧ RuleGeneralizer" as C_RuleGeneralizer <<DomainService>> {
+  {field} + RuleGeneralizer.Generalization generalize(TypeFacts, Collection, Collection)
+}
+C_AnalysisService --> C_RuleGeneralizer
+C_AnalysisViewService --> C_AnalysisService
+C_CorrectionService --> C_AnalysisViewService
+C_WizardService --> C_AnalysisService
+C_AnalyzeApplicationUseCase --> C_AnalysisService
+C_AnalyzeApplicationCommand ..> C_AnalyzeApplicationUseCase : «is processed by» AnalyzeApplicationHandler.execute
+C_AnalyzeWorkspaceUseCase --> C_AnalysisService
+C_AnalyzeWorkspaceCommand ..> C_AnalyzeWorkspaceUseCase : «is processed by» AnalyzeWorkspaceHandler.execute
+C_CorrectAssignmentUseCase --> C_CorrectionService
+C_GenerateConfigurationUseCase --> C_WizardService
+C_InspectSourcesUseCase --> C_WizardService
+C_LoadAnalysisViewUseCase --> C_AnalysisViewService
+C_LoadFixOptionsUseCase --> C_CorrectionService
+C_PreviewCorrectionUseCase --> C_CorrectionService
+C_SaveWorkspaceUseCase --> C_WizardService
+C_StartAnalysisUseCase --> C_AnalysisViewService
+C_TestBuildCommandUseCase --> C_WizardService
+C_RuleGeneralizer ..> C_Generalization__Generalization : «provides» RuleGeneralizer.generalize
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#FFFFCC> ValueObject | d — Domain | app — dddlens-application |
+|<#FFB266> DomainCommand | app — Application | dom — dddlens-domain |
+|<#EEE8D5> ApplicationService | in — Inbound port |  |
+|<#E0E0E0> DomainService |  |  |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

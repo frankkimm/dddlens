@@ -1,0 +1,107 @@
+@startuml
+title dddlens – Sequence OpenInIde
+hide footbox
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam participant {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<EntityManager>> #C0C0C0
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<Repository>> #C0C0C0
+}
+participant "⟦app:app⟧ OpenInIdeHandler" as P1 <<ApplicationService>>
+participant "⟦app:app⟧ WorkspaceSnapshotService" as P2 <<ApplicationService>>
+participant "⟦a.out:aor⟧ TextFileAdapter" as P3 <<Adapter>>
+participant "⟦a.out:aoy⟧ YamlWorkspaceAdapter" as P4 <<Adapter>>
+participant "⟦a.out:aoy⟧ YamlLocations" as P5 <<Adapter>>
+participant "⟦a.out:aoy⟧ OutputSettingsReader" as P6 <<Adapter>>
+participant "⟦a.out:aoy⟧ DocumentationSettingsReader" as P7 <<Adapter>>
+participant "⟦a.out:aoj⟧ RunRecordAdapter" as P8 <<Adapter>>
+participant "⟦a.out:aoj⟧ ModelExportReaderAdapter" as P9 <<Adapter>>
+participant "⟦a.out:aoj⟧ JsonTree" as P10 <<Adapter>>
+participant "⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter" as P11 <<Adapter>>
+participant "⟦a.out:aog⟧ GitCommands" as P12 <<Adapter>>
+participant "⟦a.out:aoj⟧ SystemExportReaderAdapter" as P13 <<Adapter>>
+participant "⟦a.out:aos⟧ SourceFileAdapter" as P14 <<Adapter>>
+participant "⟦a.out:aop⟧ UserSettingsAdapter" as P15 <<Adapter>>
+participant "⟦a.out:aop⟧ ProcessIdeLauncherAdapter" as P16 <<Adapter>>
+[-> P1 : execute(Command)
+activate P1
+P1 -> P2 : current()
+activate P2
+P2 -> P3 : modified(Path) [TextFilePort]
+P2 -> P4 : load(Path) [WorkspacePort]
+activate P4
+P4 -> P5 : entries()
+P4 -> P6 : formats()
+P4 -> P6 : images()
+P4 -> P6 : page()
+P4 -> P7 : read()
+deactivate P4
+P2 -> P3 : modified(Path) [TextFilePort]
+P2 -> P8 : read(Path) [RunRecordPort]
+P2 -> P3 : modified(Path) [TextFilePort]
+P2 -> P3 : read(Path) [TextFilePort]
+P2 -> P9 : read(String, String) [ModelExportReaderPort]
+activate P9
+P9 -> P10 : parse()
+P9 -> P10 : text()
+P9 -> P10 : texts()
+P9 -> P10 : list()
+deactivate P9
+P2 -> P3 : modified(Path) [TextFilePort]
+P2 -> P3 : read(Path) [TextFilePort]
+P2 -> P9 : read(String, String) [ModelExportReaderPort]
+P2 -> P3 : modified(Path) [TextFilePort]
+P2 -> P11 : locate(Path) [WorkspaceRepositoryPort]
+activate P11
+P11 -> P12 : run()
+deactivate P11
+P2 -> P11 : stateFile(Path) [WorkspaceRepositoryPort]
+activate P11
+P11 -> P12 : run()
+deactivate P11
+P2 -> P3 : read(Path) [TextFilePort]
+P2 -> P11 : resolve(Path, String) [WorkspaceRepositoryPort]
+activate P11
+P11 -> P12 : run()
+deactivate P11
+P2 -> P11 : fileAt(Path, String, String) [WorkspaceRepositoryPort]
+activate P11
+P11 -> P12 : run()
+deactivate P11
+P2 -> P3 : read(Path) [TextFilePort]
+P2 -> P13 : read(String, String) [SystemExportReaderPort]
+activate P13
+P13 -> P10 : parse()
+P13 -> P10 : text()
+P13 -> P10 : list()
+P13 -> P10 : texts()
+deactivate P13
+deactivate P2
+note right of P1 : internal: unknown
+P1 -> P14 : locate(Path, String) [SourceFilePort]
+P1 -> P3 : read(Path) [TextFilePort]
+note right of P1 : internal: declarationLine
+P1 -> P15 : program(Ide) [MachineSettingsPort]
+P1 -> P16 : open(Path, Ide, Path, int) [IdeLauncherPort]
+deactivate P1
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#EEE8D5> ApplicationService | app — Application | aog — dddlens-adapter-out-git |
+|<#F8CECC> Adapter | a.out — Outbound adapter | aoj — dddlens-adapter-out-json |
+|  |  | aop — dddlens-adapter-out-process |
+|  |  | aor — dddlens-adapter-out-render |
+|  |  | aos — dddlens-adapter-out-sources |
+|  |  | aoy — dddlens-adapter-out-yaml |
+|  |  | app — dddlens-application |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

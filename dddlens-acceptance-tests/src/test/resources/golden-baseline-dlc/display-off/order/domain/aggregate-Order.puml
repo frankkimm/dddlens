@@ -1,0 +1,98 @@
+@startuml
+title Aggregate Order
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "Order" as F_Order <<Aggregate>> {
+  class "Order" as C_Order__Order <<AggregateRoot>> {
+    {field} \# -- orderId:<ID> OrderId
+    {field} o -- version:long
+    --
+    {method} +void addLine(OrderLine)
+    {method} +OrderPlaced place()
+    {method} +Money total()
+  }
+  class "OrderLine" as C_Order__OrderLine <<Entity>> {
+    {field} \# -- lineId:<ID> OrderLineId
+    {field} o -- product:String
+    {field} o -- quantity:int
+    --
+    {method} +Money subtotal()
+  }
+  class "Money" as C_Order__Money <<ValueObject>> {
+    {field} amount:BigDecimal
+    {field} currency:String
+    --
+    {method} +Money plus(Money)
+  }
+  class "Address" as C_Order__Address <<ValueObject>> {
+    {field} city:String
+    {field} street:String
+    --
+  }
+  C_Order__Order *-- C_Order__OrderLine : lines 0..*
+  C_Order__Order *-- C_Order__Address : shippingAddress 0..1
+  C_Order__OrderLine *-- C_Order__Money : price 0..1
+}
+class "PlaceOrderCommand" as C_PlaceOrderCommand <<DomainCommand>>
+class "OrderService" as C_OrderService <<ApplicationService>> {
+  {field} + List<OrderSummary> findOrders(FindOrdersQuery)
+  {field} + OrderId placeOrder(PlaceOrderCommand)
+}
+class "PricingPolicy" as C_PricingPolicy <<DomainService>> {
+  {field} + Money priceOf(Order)
+}
+class "OrderRepository" as C_OrderRepository <<Repository>> {
+  {field} + List<Order> findByCustomer(String)
+  {field} + void save(Order)
+}
+C_OrderService --> C_PricingPolicy
+C_OrderService --> C_OrderRepository
+C_PlaceOrderCommand ..> C_OrderService : «is processed by» OrderService.placeOrder
+C_PricingPolicy ..> C_Order__Order : «calls» Order.total
+C_OrderRepository ..> C_Order__Order
+legend top left
+|= Legend |
+|<#88FF88> AggregateRoot |
+|<#88AAFF> Entity |
+|<#FFFFCC> ValueObject |
+|<#FFB266> DomainCommand |
+|<#EEE8D5> ApplicationService |
+|<#E0E0E0> DomainService |
+|<#C0C0C0> Repository |
+endlegend
+@enduml

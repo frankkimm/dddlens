@@ -1,0 +1,38 @@
+# Order example with adapters: roles from this file, adapter and sequence diagrams from the code.
+version: 1
+basePackage: com.example.shop
+scope:
+  packages: [domain.., application..]
+
+heuristics:
+  inheritRoleToSubtypes: true
+
+rules:
+  - { id: identities, package: domain, kind: record, nameSuffix: Id, role: IDENTITY, priority: 10 }
+  - { id: values, package: domain, kind: record, role: VALUE_OBJECT }
+  - { id: use-cases, package: application.port.in, nameSuffix: UseCase, role: APPLICATION_SERVICE }
+  - { id: commands, package: application.port.in, nameSuffix: Command, role: DOMAIN_COMMAND }
+  - { id: queries, package: application.port.in, nameSuffix: Query, role: DOMAIN_COMMAND, query: true }
+  - { id: ports, package: application.port.out, kind: interface, role: OUTBOUND_SERVICE }
+
+classes:
+  - { class: domain.Order, role: AGGREGATE_ROOT }
+  - { class: application.port.out.OrderRepository, role: REPOSITORY, aggregate: domain.Order }
+  - { class: application.port.out.OrderQueryPort, role: OUTBOUND_SERVICE, readsFrom: [domain.Order] }
+  - { class: application.model.OrderSummary, role: READ_MODEL, projectionOf: [domain.Order] }
+
+adapters:
+  apiModelPackage: api.rest.model
+  in:
+    package: adapter.in..
+  out:
+    package: adapter.out..
+    portPackage: application.port.out..
+    schema:
+      liquibaseChangelogs: db/changelog
+    groups:
+      Orders: [adapter.out.persistence.OrderPersistenceAdapter]
+
+diagrams:
+  adapters: true
+  sequences: true

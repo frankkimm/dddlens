@@ -1,0 +1,75 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title dddlens – Use case CheckPathDialogUseCase
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<PrimaryPort>> #D5E8D4
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<SecondaryPort>> #FFE6CC
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "Use case" as F_Use_case <<Layer>> {
+  package "Wizard" as F_Wizard <<Part>> {
+    class "⟦in:app⟧ CheckPathDialogUseCase" as C_Wizard__CheckPathDialogUseCase <<PrimaryPort>>
+  }
+}
+package "Application" as F_Application <<Layer>> {
+  package "Wizard" as F_Wizard <<Part>> {
+    class "⟦app:app⟧ CheckPathDialogHandler" as C_Wizard__CheckPathDialogHandler <<ApplicationService>>
+  }
+}
+package "Outbound ports" as F_Outbound_ports <<Layer>> {
+  package "Wizard" as F_Wizard <<Part>> {
+    class "⟦out:app⟧ PathDialogPort" as C_Wizard__PathDialogPort <<SecondaryPort>>
+  }
+}
+package "Outbound adapters" as F_Outbound_adapters <<Layer>> {
+  class "⟦a.out:aop⟧ NativePathDialogAdapter" as C_Outbound_adapters__NativePathDialogAdapter <<Adapter>>
+}
+C_Wizard__CheckPathDialogUseCase ..> C_open__CheckPathDialogUseCase___no_inbound_adapter
+C_Wizard__CheckPathDialogUseCase --> C_Wizard__CheckPathDialogHandler
+C_Wizard__PathDialogPort --> C_Outbound_adapters__NativePathDialogAdapter
+C_Wizard__CheckPathDialogHandler --> C_Wizard__PathDialogPort
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#EEE8D5> ApplicationService | app — Application | aop — dddlens-adapter-out-process |
+|<#D5E8D4> PrimaryPort | in — Inbound port | app — dddlens-application |
+|<#FFE6CC> SecondaryPort | out — Outbound port |  |
+|<#F8CECC> Adapter | a.out — Outbound adapter |  |
+|<#FFFFFF> open |  |  |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

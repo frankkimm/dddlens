@@ -1,0 +1,118 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title Inbound adapter OrdersController
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+class "⟦a.in:oa⟧ OrdersController" as C_OrdersController <<Controller>> {
+  --
+  {method} +OrderResponse placeOrder(PlaceOrderRequest)
+  {method} +OrderResponse getOrder(id: String)
+}
+class "⟦api:oa⟧ OrdersApi" as C_OrdersApi <<Api>> {
+  --
+  {method} +OrderResponse placeOrder(PlaceOrderRequest)
+  {method} +OrderResponse getOrder(id: String)
+}
+class "⟦in:oa⟧ PlaceOrderUseCase" as C_PlaceOrderUseCase <<ApplicationService>> {
+  --
+  {method} +OrderId execute(PlaceOrderCommand)
+}
+class "⟦in:oa⟧ PlaceOrderCommand" as C_PlaceOrderCommand <<DomainCommand>> {
+  {field} customer: String
+  {field} lines: List<OrderLine>
+}
+class "⟦d:oa⟧ OrderId" as C_OrderId <<Identity>> {
+  {field} value: UUID
+}
+class "⟦in:oa⟧ FindOrderUseCase" as C_FindOrderUseCase <<ApplicationService>> {
+  --
+  {method} +OrderSummary execute(FindOrderQuery)
+}
+class "⟦in:oa⟧ FindOrderQuery" as C_FindOrderQuery <<Query>> {
+  {field} id: OrderId
+}
+class "⟦app:oa⟧ OrderSummary" as C_OrderSummary <<ReadModel>> {
+  {field} id: UUID
+  {field} customer: String
+  {field} totalQuantity: int
+}
+class "⟦api:oa⟧ PlaceOrderRequest" as C_PlaceOrderRequest <<ApiModel>> {
+  {field} customer: String
+  {field} lines: List<LineModel>
+}
+class "⟦api:oa⟧ LineModel" as C_LineModel <<ApiModel>> {
+  {field} product: String
+  {field} quantity: Integer
+  {field} kind: LineKind
+}
+class "⟦api:oa⟧ OrderResponse" as C_OrderResponse <<ApiModel>> {
+  {field} id: String
+  {field} customer: String
+  {field} totalQuantity: Integer
+}
+class "⟦api:oa⟧ LineKind" as C_LineKind <<ApiEnum>> {
+  {field} PRODUCT
+  {field} GIFT_WRAP
+}
+C_OrdersApi <|.. C_OrdersController
+C_OrdersController --> C_PlaceOrderUseCase
+C_PlaceOrderCommand ..> C_PlaceOrderUseCase : «is processed by»
+C_PlaceOrderUseCase ..> C_OrderId : provides
+C_OrdersController --> C_FindOrderUseCase
+C_FindOrderQuery ..> C_FindOrderUseCase : «is processed by»
+C_FindOrderUseCase ..> C_OrderSummary : provides
+C_OrdersController --> C_PlaceOrderRequest : Request
+C_PlaceOrderRequest *-- C_LineModel : lines
+C_PlaceOrderRequest ..> C_PlaceOrderCommand : mapped by OrderRestMapper
+C_OrderSummary ..> C_OrderResponse : mapped by OrderRestMapper
+C_LineModel *-- C_LineKind : kind
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#FFFFCC> Identity | d — Domain | oa — order-adapters |
+|<#FFB266> DomainCommand | app — Application |  |
+|<#FFB266> Query | in — Inbound port |  |
+|<#EEE8D5> ApplicationService | a.in — Inbound adapter |  |
+|<#FFCCE5> ReadModel | api — api |  |
+|<#D5E8D4> Controller |  |  |
+|<#EEE8D5> Api |  |  |
+|<#DAE8FC> ApiModel |  |  |
+|<#DAE8FC> ApiEnum |  |  |
+endlegend
+right footer dddlens ${dddlens.version}
+@enduml

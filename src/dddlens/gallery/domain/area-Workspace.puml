@@ -1,0 +1,756 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title dddlens – Area Workspace
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<SecondaryPort>> #FFE6CC
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "Workspace" as F_Workspace <<Model>> {
+  class "⟦d:dom⟧ Workspace" as C_Workspace__Workspace <<ValueObject>> {
+    {field} file: Path
+    {field} applications: List<Application>
+    {field} system: SystemSettings
+    {field} externalSystems: List<ExternalSystem>
+    {field} relations: List<DeclaredRelation>
+    {field} checkouts: Path
+    {field} documentation: DocumentationSettings
+    {field} ui: UiSettings
+  }
+  class "⟦d:dom⟧ Application" as C_Workspace__Application <<ValueObject>> {
+    {field} name: String
+    {field} version: String
+    {field} analysis: List<ArtifactCoordinate>
+    {field} classpath: List<ArtifactCoordinate>
+    {field} configFile: Path
+    {field} output: OutputLocation
+    {field} build: Build
+    {field} strict: boolean
+    {field} pathPrefix: String
+    {field} classification: Classification
+    {field} project: ProjectSource
+    {field} basePackage: String
+  }
+  class "⟦d:dom⟧ SystemSettings" as C_Workspace__SystemSettings <<ValueObject>> {
+    {field} output: Path
+    {field} explicitOutput: boolean
+    {field} language: String
+    {field} strict: boolean
+    {field} formats: List<String>
+    {field} svg: ImageSettings
+    {field} page: PageSettings
+    {field} useCaseDepth: int
+  }
+  class "⟦d:dom⟧ DeclaredRelation" as C_Workspace__DeclaredRelation <<ValueObject>> {
+    {field} from: String
+    {field} to: String
+    {field} client: String
+    {field} interfaceName: String
+    {field} kind: RelationKind
+    {field} prefix: String
+    {field} location: SourceLocation
+  }
+  class "⟦d:dom⟧ DocumentationSettings" as C_Workspace__DocumentationSettings <<ValueObject>> {
+    {field} enabled: boolean
+    {field} format: DocumentationFormat
+    {field} directory: Path
+    {field} language: String
+    {field} headingLevel: int
+    {field} sections: Set<SectionId>
+    {field} indexName: String
+    {field} embed: EmbedMode
+  }
+  class "⟦d:dom⟧ UiSettings" as C_Workspace__UiSettings <<ValueObject>> {
+    {field} recording: boolean
+    {field} quickRun: boolean
+    {field} commitMessage: String
+  }
+  class "⟦d:dom⟧ ArtifactCoordinate" as C_Workspace__ArtifactCoordinate <<ValueObject>> {
+    {field} groupId: String
+    {field} artifactId: String
+    {field} version: String
+  }
+  class "⟦d:dom⟧ OutputLocation" as C_Workspace__OutputLocation <<ValueObject>> {
+    {field} directory: Path
+    {field} explicit: boolean
+  }
+  class "⟦d:dom⟧ Build" as C_Workspace__Build <<ValueObject>> {
+    {field} directory: Path
+    {field} command: String
+    {field} timeout: Duration
+  }
+  class "⟦d:dom⟧ Classification" as C_Workspace__Classification <<Enum>> {
+    {field} CORE
+    {field} SUPPORTING
+    {field} GENERIC
+  }
+  class "⟦d:dom⟧ ProjectSource" as C_Workspace__ProjectSource <<ValueObject>> {
+    {field} directory: Path
+    {field} repository: RepositorySource
+    {field} subdirectory: Path
+    {field} selection: SourceSelection
+    {field} excluded: List<String>
+    {field} fixed: FixedState
+  }
+  class "⟦d:dom⟧ ImageSettings" as C_Workspace__ImageSettings <<ValueObject>> {
+    {field} sources: Set<ImageSource>
+    {field} layout: ImageLayout
+    {field} background: ImageBackground
+    {field} versions: SortedMap<String, String>
+    {field} timeout: Duration
+    {field} isolation: ImageIsolation
+  }
+  class "⟦d:dom⟧ PageSettings" as C_Workspace__PageSettings <<ValueObject>> {
+    {field} enabled: boolean
+    {field} source: ImageSource
+    {field} name: String
+  }
+  class "⟦d:dom⟧ RelationKind" as C_Workspace__RelationKind <<Enum>> {
+    {field} PARTNERSHIP
+    {field} SHARED_KERNEL
+    {field} CUSTOMER_SUPPLIER
+    {field} CONFORMIST
+    {field} ANTICORRUPTION_LAYER
+    {field} OPEN_HOST_SERVICE
+    {field} PUBLISHED_LANGUAGE
+  }
+  class "⟦d:dom⟧ DocumentationFormat" as C_Workspace__DocumentationFormat <<Enum>> {
+    {field} MARKDOWN
+    {field} ASCIIDOC
+    {field} HTML
+  }
+  class "⟦d:dom⟧ SectionId" as C_Workspace__SectionId <<Enum>> {
+    {field} OVERVIEW
+    {field} PARTS
+    {field} MODULES
+    {field} DOMAIN
+    {field} USE_CASES
+    {field} PORTS_AND_ADAPTERS
+    {field} INTERFACES
+    {field} PERSISTENCE
+    {field} FINDINGS
+    {field} CONTEXT
+    {field} SYSTEMS
+    {field} RELATIONS
+    {field} APPLICATIONS
+    {field} UNUSED_INTERFACES
+    {field} SYSTEM_FINDINGS
+  }
+  class "⟦d:dom⟧ EmbedMode" as C_Workspace__EmbedMode <<Enum>> {
+    {field} AUTO
+    {field} SVG
+    {field} LINK
+  }
+  class "⟦d:dom⟧ RepositorySource" as C_Workspace__RepositorySource <<ValueObject>> {
+    {field} url: String
+    {field} commit: String
+    {field} tag: String
+    {field} perState: boolean
+  }
+  class "⟦d:dom⟧ SourceSelection" as C_Workspace__SourceSelection <<Enum>> {
+    {field} AUTO
+    {field} CLASSES
+    {field} SOURCES
+  }
+  class "⟦d:dom⟧ FixedState" as C_Workspace__FixedState <<ValueObject>> {
+    {field} commit: String
+    {field} tag: String
+  }
+  class "⟦d:dom⟧ ImageSource" as C_Workspace__ImageSource <<Enum>> {
+    {field} PLANTUML
+    {field} NOMNOML
+  }
+  class "⟦d:dom⟧ ImageLayout" as C_Workspace__ImageLayout <<Enum>> {
+    {field} GRAPHVIZ
+    {field} SMETANA
+    {field} GRAPHVIZ_LOCAL
+  }
+  class "⟦d:dom⟧ ImageBackground" as C_Workspace__ImageBackground <<Enum>> {
+    {field} WHITE
+    {field} TRANSPARENT
+  }
+  class "⟦d:dom⟧ ImageIsolation" as C_Workspace__ImageIsolation <<Enum>> {
+    {field} PROCESS
+    {field} IN_PROCESS
+  }
+  C_Workspace__Workspace *-- C_Workspace__Application : applications 0..*
+  C_Workspace__Workspace *-- C_Workspace__SystemSettings : system
+  C_Workspace__Workspace *-- C_Workspace__DeclaredRelation : relations 0..*
+  C_Workspace__Workspace *-- C_Workspace__DocumentationSettings : documentation
+  C_Workspace__Workspace *-- C_Workspace__UiSettings : ui
+  C_Workspace__Application *-- C_Workspace__ArtifactCoordinate : analysis 0..*
+  C_Workspace__Application *-- C_Workspace__ArtifactCoordinate : classpath 0..*
+  C_Workspace__Application *-- C_Workspace__OutputLocation : output
+  C_Workspace__Application *-- C_Workspace__Build : build
+  C_Workspace__Application *-- C_Workspace__Classification : classification
+  C_Workspace__Application *-- C_Workspace__ProjectSource : project
+  C_Workspace__SystemSettings *-- C_Workspace__ImageSettings : svg
+  C_Workspace__SystemSettings *-- C_Workspace__PageSettings : page
+  C_Workspace__DeclaredRelation *-- C_Workspace__RelationKind : kind
+  C_Workspace__DocumentationSettings *-- C_Workspace__DocumentationFormat : format
+  C_Workspace__DocumentationSettings *-- C_Workspace__SectionId : sections 0..*
+  C_Workspace__DocumentationSettings *-- C_Workspace__EmbedMode : embed
+  C_Workspace__ProjectSource *-- C_Workspace__RepositorySource : repository
+  C_Workspace__ProjectSource *-- C_Workspace__SourceSelection : selection
+  C_Workspace__ProjectSource *-- C_Workspace__FixedState : fixed
+  C_Workspace__ImageSettings *-- C_Workspace__ImageSource : sources 0..*
+  C_Workspace__ImageSettings *-- C_Workspace__ImageLayout : layout
+  C_Workspace__ImageSettings *-- C_Workspace__ImageBackground : background
+  C_Workspace__ImageSettings *-- C_Workspace__ImageIsolation : isolation
+  C_Workspace__PageSettings *-- C_Workspace__ImageSource : source
+}
+class "⟦in:app⟧ AnalyzeApplicationCommand" as C_AnalyzeApplicationCommand <<DomainCommand>> {
+  {field} input: AnalysisInput
+  {field} configFile: Path
+  {field} analysisDirectory: Path
+  {field} options: AnalysisOptions
+}
+class "⟦in:app⟧ AnalyzeWorkspaceCommand" as C_AnalyzeWorkspaceCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} applications: Set<String>
+  {field} runOptions: RunOptions
+  {field} options: AnalysisOptions
+  {field} progress: AnalysisProgress
+}
+class "⟦in:app⟧ BuildModelCommand" as C_BuildModelCommand <<DomainCommand>> {
+  {field} configFile: Path
+  {field} input: AnalysisInput
+  {field} strict: boolean
+}
+class "⟦in:app⟧ ClearCopiesCommand" as C_ClearCopiesCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} olderThan: Duration
+  {field} dryRun: boolean
+  {field} all: boolean
+}
+class "⟦in:app⟧ CompareCodeStatesCommand" as C_CompareCodeStatesCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} application: String
+  {field} from: String
+  {field} to: String
+  {field} options: RunOptions
+  {field} conditions: Set<DiffCondition>
+  {field} output: DiffOutput
+  {field} progress: WorkspaceProgress
+}
+class "⟦in:app⟧ CompareWorkspaceCommand" as C_CompareWorkspaceCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} fromRef: String
+  {field} toRef: String
+  {field} applications: Set<String>
+  {field} conditions: Set<DiffCondition>
+  {field} output: DiffOutput
+}
+class "⟦in:app⟧ GenerateDiagramsCommand" as C_GenerateDiagramsCommand <<DomainCommand>> {
+  {field} model: BuildModelResult
+  {field} input: AnalysisInput
+  {field} outputDirectory: Path
+}
+class "⟦in:app⟧ Command" as C_Command <<DomainCommand>> {
+  {field} application: String
+  {field} type: String
+  {field} ide: Ide
+}
+class "⟦in:app⟧ Command" as C_Command <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} application: String
+}
+class "⟦in:app⟧ RunWorkspaceCommand" as C_RunWorkspaceCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} applications: Set<String>
+  {field} options: RunOptions
+  {field} progress: WorkspaceProgress
+}
+class "⟦in:app⟧ AnalyzeApplicationUseCase" as C_AnalyzeApplicationUseCase <<ApplicationService>> {
+  {field} + AnalysisResult execute(AnalyzeApplicationCommand)
+}
+class "⟦in:app⟧ AnalyzeWorkspaceUseCase" as C_AnalyzeWorkspaceUseCase <<ApplicationService>> {
+  {field} + WorkspaceAnalysisResult execute(AnalyzeWorkspaceCommand)
+}
+class "⟦in:app⟧ BuildArchitectureModelUseCase" as C_BuildArchitectureModelUseCase <<ApplicationService>> {
+  {field} + BuildModelResult execute(BuildModelCommand)
+}
+class "⟦in:app⟧ ChangeRulesUseCase" as C_ChangeRulesUseCase <<ApplicationService>> {
+  {field} + RuleChangeResult execute(RuleCommand)
+}
+class "⟦in:app⟧ ChangeSettingsUseCase" as C_ChangeSettingsUseCase <<ApplicationService>> {
+  {field} + View.Settings execute(SettingsCommand)
+}
+class "⟦in:app⟧ CheckCodeStateUseCase" as C_CheckCodeStateUseCase <<ApplicationService>> {
+  {field} + CodeStates.Check execute(CheckCodeStateUseCase.CheckStateQuery)
+}
+class "⟦in:app⟧ ClearCopiesUseCase" as C_ClearCopiesUseCase <<ApplicationService>> {
+  {field} + ClearedCopies execute(ClearCopiesUseCase.ClearCopiesCommand)
+}
+class "⟦in:app⟧ CommitChangesUseCase" as C_CommitChangesUseCase <<ApplicationService>> {
+  {field} + RecordResult execute(String, String, String)
+}
+class "⟦in:app⟧ CompareCodeStatesUseCase" as C_CompareCodeStatesUseCase <<ApplicationService>> {
+  {field} + CodeStatesDiff execute(CompareCodeStatesCommand)
+}
+class "⟦in:app⟧ CompareWorkspaceUseCase" as C_CompareWorkspaceUseCase <<ApplicationService>> {
+  {field} + WorkspaceDiff execute(CompareWorkspaceCommand)
+}
+class "⟦in:app⟧ CorrectAssignmentUseCase" as C_CorrectAssignmentUseCase <<ApplicationService>> {
+  {field} + CorrectionResult execute(CorrectionCommand)
+}
+class "⟦in:app⟧ DiscardChangesUseCase" as C_DiscardChangesUseCase <<ApplicationService>> {
+  {field} + View.PendingChanges execute(String, String)
+}
+class "⟦in:app⟧ GenerateConfigurationUseCase" as C_GenerateConfigurationUseCase <<ApplicationService>> {
+  {field} + Wizard.Analysis execute(String, String)
+}
+class "⟦in:app⟧ GenerateDiagramsUseCase" as C_GenerateDiagramsUseCase <<ApplicationService>> {
+  {field} + GenerationResult execute(GenerateDiagramsCommand)
+}
+class "⟦in:app⟧ InspectSourcesUseCase" as C_InspectSourcesUseCase <<ApplicationService>> {
+  {field} + Wizard.Inspection execute(Wizard.Sources)
+}
+class "⟦in:app⟧ LoadAccessOptionsUseCase" as C_LoadAccessOptionsUseCase <<ApplicationService>> {
+  {field} + View.AccessOptions execute(String, String, String)
+}
+class "⟦in:app⟧ LoadAnalysisViewUseCase" as C_LoadAnalysisViewUseCase <<ApplicationService>> {
+  {field} + View.Analysis execute(String)
+}
+class "⟦in:app⟧ LoadApplicationFilesUseCase" as C_LoadApplicationFilesUseCase <<ApplicationService>> {
+  {field} + ApplicationFiles execute(Path, String)
+}
+class "⟦in:app⟧ LoadCodeChangesUseCase" as C_LoadCodeChangesUseCase <<ApplicationService>> {
+  {field} + View.CodeChanges execute(String, String, String)
+}
+class "⟦in:app⟧ LoadCodeDiffUseCase" as C_LoadCodeDiffUseCase <<ApplicationService>> {
+  {field} + View.CodeDiff execute(String, String, String, String)
+}
+class "⟦in:app⟧ LoadCodeStatesUseCase" as C_LoadCodeStatesUseCase <<ApplicationService>> {
+  {field} + CodeStates execute(LoadCodeStatesUseCase.CodeStatesQuery)
+}
+class "⟦in:app⟧ LoadComparisonUseCase" as C_LoadComparisonUseCase <<ApplicationService>> {
+  {field} + View.Comparison execute(String, String)
+}
+class "⟦in:app⟧ LoadConfigurationViewUseCase" as C_LoadConfigurationViewUseCase <<ApplicationService>> {
+  {field} + View.Configuration execute(String)
+}
+class "⟦in:app⟧ LoadFixOptionsUseCase" as C_LoadFixOptionsUseCase <<ApplicationService>> {
+  {field} + View.FixOptions execute(String, String)
+}
+class "⟦in:app⟧ LoadHistoryUseCase" as C_LoadHistoryUseCase <<ApplicationService>> {
+  {field} + View.History execute(String, int, int)
+}
+class "⟦in:app⟧ LoadPendingChangesUseCase" as C_LoadPendingChangesUseCase <<ApplicationService>> {
+  {field} + View.PendingChanges execute(String)
+}
+class "⟦in:app⟧ LoadSettingsUseCase" as C_LoadSettingsUseCase <<ApplicationService>> {
+  {field} + View.Settings execute()
+}
+class "⟦in:app⟧ LoadViewUseCase" as C_LoadViewUseCase <<ApplicationService>> {
+  {field} + View execute(ViewQuery)
+}
+class "⟦in:app⟧ OpenInIdeUseCase" as C_OpenInIdeUseCase <<ApplicationService>> {
+  {field} + OpenInIdeUseCase.Result execute(OpenInIdeUseCase.Command)
+}
+class "⟦in:app⟧ OpenWorkspaceUseCase" as C_OpenWorkspaceUseCase <<ApplicationService>> {
+  {field} + View.Status execute(Path)
+}
+class "⟦in:app⟧ PreviewAccessUseCase" as C_PreviewAccessUseCase <<ApplicationService>> {
+  {field} + CorrectionResult execute(AccessCommand)
+}
+class "⟦in:app⟧ PreviewCorrectionUseCase" as C_PreviewCorrectionUseCase <<ApplicationService>> {
+  {field} + CorrectionResult execute(CorrectionCommand)
+}
+class "⟦in:app⟧ PreviewRuleChangeUseCase" as C_PreviewRuleChangeUseCase <<ApplicationService>> {
+  {field} + RuleChangeResult execute(RuleCommand)
+}
+class "⟦in:app⟧ QuickRunUseCase" as C_QuickRunUseCase <<ApplicationService>> {
+  {field} + QuickRunUseCase.Result execute(QuickRunUseCase.Command)
+}
+class "⟦in:app⟧ ReadApplicationFileUseCase" as C_ReadApplicationFileUseCase <<ApplicationService>> {
+  {field} + ApplicationFiles.Content execute(ReadApplicationFileUseCase.ReadFileQuery)
+}
+class "⟦in:app⟧ ReadSourceFileUseCase" as C_ReadSourceFileUseCase <<ApplicationService>> {
+  {field} + ReadSourceFileUseCase.Source execute(String, String)
+}
+class "⟦in:app⟧ RecordStateUseCase" as C_RecordStateUseCase <<ApplicationService>> {
+  {field} + RecordResult execute(Set, boolean, String)
+}
+class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationService>> {
+  {field} + WorkspaceResult execute(RunWorkspaceCommand)
+}
+class "⟦in:app⟧ SaveWorkspaceUseCase" as C_SaveWorkspaceUseCase <<ApplicationService>> {
+  {field} + Wizard.Saved execute(Wizard.Save)
+}
+class "⟦in:app⟧ SetAccessUseCase" as C_SetAccessUseCase <<ApplicationService>> {
+  {field} + CorrectionResult execute(AccessCommand)
+}
+class "⟦in:app⟧ StartAnalysisUseCase" as C_StartAnalysisUseCase <<ApplicationService>> {
+  {field} + View.Analysis execute(String)
+}
+class "⟦in:app⟧ TestBuildCommandUseCase" as C_TestBuildCommandUseCase <<ApplicationService>> {
+  {field} + Wizard.BuildTest execute(String, String)
+}
+class "⟦out:app⟧ BuildPort" as C_BuildPort <<SecondaryPort>> {
+  {field} + BuildRun run(Build, Duration, Path, Consumer)
+}
+class "⟦out:app⟧ DocumentationPagePort" as C_DocumentationPagePort <<SecondaryPort>> {
+  {field} + DocumentationFormat format()
+  {field} + Document render(Page, PageContext)
+}
+class "⟦out:app⟧ ImageRenderPort" as C_ImageRenderPort <<SecondaryPort>> {
+  {field} + String name()
+  {field} + List<RenderedImage> render(List, ImageSettings)
+  {field} + ImageSource source()
+}
+class "⟦out:app⟧ RendererProvisionPort" as C_RendererProvisionPort <<SecondaryPort>> {
+  {field} + ImageRenderPort provide(RendererCoordinates, ImageSettings)
+}
+class "⟦out:app⟧ RepositoryCheckoutPort" as C_RepositoryCheckoutPort <<SecondaryPort>> {
+  {field} + CheckedOutRepository checkout(RepositorySource, Path, boolean, Duration)
+}
+class "⟦out:app⟧ SystemDiagramPort" as C_SystemDiagramPort <<SecondaryPort>> {
+  {field} + List<DiagramText> texts(SystemModel, SystemSettings)
+  {field} + List<Path> write(SystemModel, SystemSettings)
+  {field} + List<Path> writeImages(List, Set, SystemSettings)
+}
+class "⟦out:app⟧ SystemExportPort" as C_SystemExportPort <<SecondaryPort>> {
+  {field} + Path write(SystemModel, SystemSettings)
+}
+class "⟦out:app⟧ SystemReportPort" as C_SystemReportPort <<SecondaryPort>> {
+  {field} + Path write(SystemModel, SystemSettings)
+}
+class "⟦out:app⟧ WorkspaceEditPort" as C_WorkspaceEditPort <<SecondaryPort>> {
+  {field} + EditableText create(Path, String)
+  {field} + String newWorkspace(Path, List)
+  {field} + EditableText read(Path)
+  {field} + String withApplications(EditableText, List, List)
+  {field} + String withCheckouts(EditableText, String)
+  {field} + String withCommits(EditableText, Map)
+  {field} + String withUi(EditableText, UiSettings)
+  {field} + EditableText write(Path, String, String)
+}
+class "⟦out:app⟧ WorkspaceIndexPort" as C_WorkspaceIndexPort <<SecondaryPort>> {
+  {field} + Path write(Path, Workspace, WorkspaceResult)
+}
+class "⟦out:app⟧ WorkspacePort" as C_WorkspacePort <<SecondaryPort>> {
+  {field} + Workspace load(Path)
+}
+class "⟦out:app⟧ WorkspaceTextPort" as C_WorkspaceTextPort <<SecondaryPort>> {
+  {field} + Workspace parse(Path, String)
+}
+class "⟦app:app⟧ AccessCorrectionService" as C_AccessCorrectionService <<ApplicationService>> {
+  {field} + View.AccessOptions options(String, String, String)
+  {field} + CorrectionResult preview(AccessCommand)
+  {field} + CorrectionResult save(AccessCommand)
+}
+class "⟦app:app⟧ AnalysisService" as C_AnalysisService <<ApplicationService>> {
+  {field} + AnalysisService.Analysis analyze(AnalysisInput, Path, Path, AnalysisOptions)
+  {field} + List<String> profileNames()
+}
+class "⟦app:app⟧ AnalysisViewService" as C_AnalysisViewService <<ApplicationService>> {
+  {field} + Optional<View.Proposal> proposal(String, String)
+  {field} + View.Analysis run(String)
+  {field} + View.Analysis view(String)
+}
+class "⟦app:app⟧ ApplicationFilesService" as C_ApplicationFilesService <<ApplicationService>> {
+  {field} + ApplicationFiles list(Path, String)
+  {field} + ApplicationFiles.Content read(Path, String, String)
+}
+class "⟦app:app⟧ CodeChangesService" as C_CodeChangesService <<ApplicationService>> {
+  {field} + View.CodeChanges changes(String, String, String)
+  {field} + View.CodeDiff diff(String, String, String, String)
+}
+class "⟦app:app⟧ CodeStatesService" as C_CodeStatesService <<ApplicationService>> {
+  {field} + AnalysedState analyse(Application, Path, String, RunOptions, WorkspacePreparationService.PreparationProgress, Runnable)
+  {field} + Application application(Path, String)
+  {field} + Path repository(Application)
+  {field} + String resolve(Application, String)
+}
+class "⟦app:app⟧ ComparisonService" as C_ComparisonService <<ApplicationService>> {
+  {field} + View.Comparison compare(String, String)
+}
+class "⟦app:app⟧ CorrectionService" as C_CorrectionService <<ApplicationService>> {
+  {field} + View.FixOptions options(String, String)
+  {field} + CorrectionResult preview(CorrectionCommand)
+  {field} + CorrectionResult save(CorrectionCommand)
+}
+class "⟦app:app⟧ DiagramPageService" as C_DiagramPageService <<ApplicationService>> {
+  {field} + Optional<Document> indexPage(List, List, PageSettings, Set, String, String, Map, Labels)
+  {field} + Optional<Document> page(List, List, PageSettings, Set, String, String, Labels)
+}
+class "⟦app:app⟧ DocumentationPagesService" as C_DocumentationPagesService <<ApplicationService>> {
+  {field} + Page applicationPage(BuiltModel, GeneratedOutput, Provenance, List, DocumentationSettings)
+  {field} + Document architecturePage(BuiltModel, GeneratedOutput, Provenance, Path)
+  {field} + Document render(Page, DocumentationSettings, String, Path, Path, GeneratedOutput, DiagramNaming, Map)
+  {field} + Document render(Page, DocumentationSettings, String, Map, Map)
+  {field} + List<Finding> write(Path, List, Set)
+  {field} + List<Finding> writeApplication(BuiltModel, GeneratedOutput, Provenance, Path)
+  {field} + PageWriteResult writePages(Path, List, Set)
+}
+class "⟦app:app⟧ DocumentationService" as C_DocumentationService <<ApplicationService>> {
+  {field} + BuiltModel buildModel(Path, AnalysisInput, boolean)
+  {field} + BuiltModel buildModel(DddlensConfiguration, AnalysisInput, boolean)
+  {field} + BuiltModel buildModel(DddlensConfiguration, TypeInventory, AnalysisInput, boolean)
+  {field} + BuiltModel buildModelTolerant(Path, AnalysisInput, boolean)
+  {field} + GeneratedOutput generate(BuiltModel, AnalysisInput, Path)
+  {field} + GeneratedOutput generate(BuiltModel, AnalysisInput, Path, boolean)
+  {field} + Map<TypeRef, String> moduleOfType(TypeInventory)
+  {field} + ModuleFacts readModules(TypeInventory)
+  {field} + TypeInventory readTypes(AnalysisInput)
+  {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List)
+  {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput)
+  {field} + UseCaseKinds useCaseKinds(BuiltModel, AnalysisInput, Path)
+  {field} + List<UseCaseView> useCaseViews(BuiltModel, AnalysisInput, Path)
+}
+class "⟦app:app⟧ HistoryService" as C_HistoryService <<ApplicationService>> {
+  {field} + View.History history(String, int, int)
+}
+class "⟦app:app⟧ ImageRenderingService" as C_ImageRenderingService <<ApplicationService>> {
+  {field} + ImageRenderingService.ImageOutcome render(List, List, ImageSettings, Function)
+  {field} + ImageRenderingService.ImageOutcome renderTexts(List, List, ImageSettings)
+  {field} + String version()
+  {field} + T withoutImages(Supplier)
+}
+class "⟦app:app⟧ PendingChangesService" as C_PendingChangesService <<ApplicationService>> {
+  {field} + View.PendingChanges changes(String)
+  {field} + RecordResult commit(String, String, String)
+  {field} + View.PendingChanges discard(String, String)
+}
+class "⟦app:app⟧ ProjectInputService" as C_ProjectInputService <<ApplicationService>> {
+  {field} + ProjectInputService.ProjectInput prepare(Application, Path, SourceSelection, RepositorySettings)
+}
+class "⟦app:app⟧ RecordingService" as C_RecordingService <<ApplicationService>> {
+  {field} + RecordResult record(Set, boolean, String)
+  {field} + Optional<RecordingService.Repository> repository()
+}
+class "⟦app:app⟧ RulesService" as C_RulesService <<ApplicationService>> {
+  {field} + RulesService.Analysed analysed(String, DddlensConfiguration)
+  {field} + View.Configuration configuration(String)
+  {field} + Thread prepareInBackground()
+  {field} + RuleChangeResult preview(RuleCommand)
+  {field} + RuleChangeResult save(RuleCommand)
+}
+class "⟦app:app⟧ SettingsService" as C_SettingsService <<ApplicationService>> {
+  {field} + View.Settings change(SettingsCommand)
+  {field} + boolean quickRun()
+  {field} + View.Settings settings()
+}
+class "⟦app:app⟧ StateSnapshotService" as C_StateSnapshotService <<ApplicationService>> {
+  {field} + WorkspaceSnapshot current()
+  {field} + List<String> exportPaths(Path, Application)
+  {field} + Optional<StateSnapshotService.Committed> model(Path, String, Application)
+  {field} + Optional<StateSnapshotService.Committed> read(Path, String, Application)
+  {field} + Optional<Path> repository()
+  {field} + String resolve(Path, String)
+  {field} + StateSnapshotService.State state(String)
+  {field} + String systemPath(Path)
+}
+class "⟦app:app⟧ SystemOverviewService" as C_SystemOverviewService <<ApplicationService>> {
+  {field} + SystemResult create(Workspace, Collection)
+  {field} + Optional<SystemModel> model(Workspace, Collection)
+}
+class "⟦app:app⟧ WizardService" as C_WizardService <<ApplicationService>> {
+  {field} + Wizard.Analysis generate(String, String)
+  {field} + Wizard.Inspection inspect(Wizard.Sources)
+  {field} + Wizard.Saved save(Wizard.Save)
+  {field} + Wizard.BuildTest testBuild(String, String)
+}
+class "⟦app:app⟧ WorkspacePagesService" as C_WorkspacePagesService <<ApplicationService>> {
+  {field} + Map<String, List<Finding>> write(Workspace, List, Map, Map, Optional, String)
+}
+class "⟦app:app⟧ WorkspacePreparationService" as C_WorkspacePreparationService <<ApplicationService>> {
+  {field} + CheckedOutRepository checkout(RepositorySource, Path, boolean, Duration)
+  {field} + ApplicationFailure failure(FailureStage, RuntimeException)
+  {field} + String inOutput(Path, Path)
+  {field} + Workspace load(Path)
+  {field} + WorkspacePreparationService.Preparation prepare(Application, RunOptions, WorkspacePreparationService.PreparationProgress)
+  {field} + WorkspacePreparationService.Preparation prepare(Application, Path, RunOptions, WorkspacePreparationService.PreparationProgress)
+  {field} + Workspace select(Workspace, Set)
+}
+class "⟦app:app⟧ WorkspaceSnapshotService" as C_WorkspaceSnapshotService <<ApplicationService>> {
+  {field} + Optional<WorkspaceSnapshot> current()
+  {field} + Optional<WorkspaceIndex> index()
+  {field} + WorkspaceSnapshot open(Path)
+}
+class "⟦d:dom⟧ SystemAssembler" as C_SystemAssembler <<DomainService>> {
+  {field} + SystemModel assemble(Workspace, Collection)
+}
+C_BuildPort ..> C_Workspace__Workspace : «uses» Build
+C_DocumentationPagePort ..> C_Workspace__Workspace : «provides» DocumentationPagePort.format DocumentationFormat
+C_ImageRenderPort ..> C_Workspace__Workspace : «provides» ImageRenderPort.source ImageSource
+C_ImageRenderPort ..> C_Workspace__Workspace : «uses» ImageSettings
+C_RendererProvisionPort ..> C_Workspace__Workspace : «uses» ImageSettings
+C_RepositoryCheckoutPort ..> C_Workspace__Workspace : «uses» RepositorySource
+C_SystemDiagramPort ..> C_Workspace__Workspace : «uses» SystemSettings
+C_SystemExportPort ..> C_Workspace__Workspace : «uses» SystemSettings
+C_SystemReportPort ..> C_Workspace__Workspace : «uses» SystemSettings
+C_WorkspaceEditPort ..> C_Workspace__Workspace : «uses» UiSettings
+C_WorkspaceIndexPort ..> C_Workspace__Workspace : «uses»
+C_WorkspacePort ..> C_Workspace__Workspace : «provides» WorkspacePort.load
+C_WorkspaceTextPort ..> C_Workspace__Workspace : «provides» WorkspaceTextPort.parse
+C_AccessCorrectionService --> C_WorkspaceSnapshotService
+C_AccessCorrectionService --> C_RulesService
+C_AnalysisService --> C_DocumentationService
+C_AnalysisViewService --> C_WorkspaceSnapshotService
+C_AnalysisViewService --> C_WorkspacePreparationService
+C_AnalysisViewService --> C_AnalysisService
+C_ApplicationFilesService --> C_WorkspacePreparationService
+C_CodeChangesService --> C_StateSnapshotService
+C_CodeStatesService --> C_WorkspacePreparationService
+C_CodeStatesService --> C_DocumentationService
+C_CodeStatesService ..> C_Workspace__Workspace : «uses» Application
+C_CodeStatesService ..> C_Workspace__Workspace : «provides» CodeStatesService.application Application
+C_ComparisonService --> C_StateSnapshotService
+C_CorrectionService --> C_WorkspaceSnapshotService
+C_CorrectionService --> C_AnalysisViewService
+C_DiagramPageService ..> C_Workspace__Workspace : «uses» PageSettings
+C_DocumentationPagesService --> C_DocumentationPagePort
+C_DocumentationPagesService ..> C_Workspace__Workspace : «uses» DocumentationSettings
+C_DocumentationService --> C_ImageRenderingService
+C_DocumentationService --> C_DiagramPageService
+C_DocumentationService --> C_DocumentationPagesService
+C_HistoryService --> C_StateSnapshotService
+C_ImageRenderingService --> C_RendererProvisionPort
+C_ImageRenderingService --> C_ImageRenderPort
+C_ImageRenderingService ..> C_Workspace__Workspace : «uses» ImageSettings
+C_PendingChangesService --> C_WorkspaceSnapshotService
+C_ProjectInputService ..> C_Workspace__Workspace : «uses» Application
+C_ProjectInputService ..> C_Workspace__Workspace : «uses» SourceSelection
+C_RecordingService --> C_WorkspaceSnapshotService
+C_RecordingService --> C_WorkspaceEditPort
+C_RulesService --> C_WorkspaceSnapshotService
+C_RulesService --> C_WorkspacePreparationService
+C_RulesService --> C_DocumentationService
+C_SettingsService --> C_WorkspaceSnapshotService
+C_SettingsService --> C_WorkspaceEditPort
+C_SettingsService --> C_RecordingService
+C_StateSnapshotService --> C_WorkspaceSnapshotService
+C_StateSnapshotService ..> C_Workspace__Workspace : «uses» Application
+C_SystemOverviewService --> C_SystemAssembler
+C_SystemOverviewService --> C_SystemDiagramPort
+C_SystemOverviewService --> C_SystemReportPort
+C_SystemOverviewService --> C_SystemExportPort
+C_SystemOverviewService --> C_ImageRenderingService
+C_SystemOverviewService --> C_DiagramPageService
+C_SystemOverviewService ..> C_Workspace__Workspace : «uses»
+C_WizardService --> C_BuildPort
+C_WizardService --> C_WorkspacePort
+C_WizardService --> C_WorkspaceEditPort
+C_WizardService --> C_WorkspaceSnapshotService
+C_WizardService --> C_WorkspacePreparationService
+C_WizardService --> C_AnalysisService
+C_WorkspacePagesService --> C_DocumentationPagesService
+C_WorkspacePagesService ..> C_Workspace__Workspace : «uses»
+C_WorkspacePreparationService --> C_WorkspacePort
+C_WorkspacePreparationService --> C_BuildPort
+C_WorkspacePreparationService --> C_ProjectInputService
+C_WorkspacePreparationService --> C_RepositoryCheckoutPort
+C_WorkspacePreparationService ..> C_Workspace__Workspace : «provides» WorkspacePreparationService.load
+C_WorkspacePreparationService ..> C_Workspace__Workspace : «uses»
+C_WorkspacePreparationService ..> C_Workspace__Workspace : «provides» WorkspacePreparationService.select
+C_WorkspacePreparationService ..> C_Workspace__Workspace : «uses» Application
+C_WorkspacePreparationService ..> C_Workspace__Workspace : «uses» RepositorySource
+C_WorkspaceSnapshotService --> C_WorkspacePort
+C_AnalyzeApplicationUseCase --> C_AnalysisService
+C_AnalyzeApplicationCommand ..> C_AnalyzeApplicationUseCase : «is processed by» AnalyzeApplicationHandler.execute
+C_AnalyzeWorkspaceUseCase --> C_WorkspacePreparationService
+C_AnalyzeWorkspaceUseCase --> C_AnalysisService
+C_AnalyzeWorkspaceCommand ..> C_AnalyzeWorkspaceUseCase : «is processed by» AnalyzeWorkspaceHandler.execute
+C_BuildArchitectureModelUseCase --> C_DocumentationService
+C_BuildModelCommand ..> C_BuildArchitectureModelUseCase : «is processed by» BuildArchitectureModelHandler.execute
+C_ChangeRulesUseCase --> C_RulesService
+C_ChangeSettingsUseCase --> C_SettingsService
+C_CheckCodeStateUseCase --> C_CodeStatesService
+C_ClearCopiesUseCase --> C_WorkspacePreparationService
+C_ClearCopiesCommand ..> C_ClearCopiesUseCase : «is processed by» ClearCopiesHandler.execute
+C_CommitChangesUseCase --> C_PendingChangesService
+C_CompareCodeStatesUseCase --> C_WorkspacePreparationService
+C_CompareCodeStatesUseCase --> C_CodeStatesService
+C_CompareCodeStatesCommand ..> C_CompareCodeStatesUseCase : «is processed by» CompareCodeStatesHandler.execute
+C_CompareWorkspaceUseCase --> C_WorkspaceTextPort
+C_CompareWorkspaceCommand ..> C_CompareWorkspaceUseCase : «is processed by» CompareWorkspaceHandler.execute
+C_CorrectAssignmentUseCase --> C_CorrectionService
+C_DiscardChangesUseCase --> C_PendingChangesService
+C_GenerateConfigurationUseCase --> C_WizardService
+C_GenerateDiagramsUseCase --> C_DocumentationService
+C_GenerateDiagramsCommand ..> C_GenerateDiagramsUseCase : «is processed by» GenerateDiagramsHandler.execute
+C_InspectSourcesUseCase --> C_WizardService
+C_LoadAccessOptionsUseCase --> C_AccessCorrectionService
+C_LoadAnalysisViewUseCase --> C_AnalysisViewService
+C_LoadApplicationFilesUseCase --> C_ApplicationFilesService
+C_LoadCodeChangesUseCase --> C_CodeChangesService
+C_LoadCodeDiffUseCase --> C_CodeChangesService
+C_LoadCodeStatesUseCase --> C_CodeStatesService
+C_LoadComparisonUseCase --> C_ComparisonService
+C_LoadConfigurationViewUseCase --> C_RulesService
+C_LoadFixOptionsUseCase --> C_CorrectionService
+C_LoadHistoryUseCase --> C_HistoryService
+C_LoadPendingChangesUseCase --> C_PendingChangesService
+C_LoadSettingsUseCase --> C_SettingsService
+C_LoadViewUseCase --> C_WorkspaceSnapshotService
+C_LoadViewUseCase --> C_StateSnapshotService
+C_OpenInIdeUseCase --> C_WorkspaceSnapshotService
+C_Command ..> C_OpenInIdeUseCase : «is processed by» OpenInIdeHandler.execute
+C_OpenWorkspaceUseCase --> C_WorkspaceSnapshotService
+C_PreviewAccessUseCase --> C_AccessCorrectionService
+C_PreviewCorrectionUseCase --> C_CorrectionService
+C_PreviewRuleChangeUseCase --> C_RulesService
+C_QuickRunUseCase --> C_WorkspacePreparationService
+C_QuickRunUseCase --> C_DocumentationService
+C_Command ..> C_QuickRunUseCase : «is processed by» QuickRunHandler.execute
+C_ReadApplicationFileUseCase --> C_ApplicationFilesService
+C_ReadSourceFileUseCase --> C_WorkspaceSnapshotService
+C_RecordStateUseCase --> C_RecordingService
+C_RunWorkspaceUseCase --> C_WorkspacePreparationService
+C_RunWorkspaceUseCase --> C_DocumentationService
+C_RunWorkspaceUseCase --> C_WorkspaceIndexPort
+C_RunWorkspaceUseCase --> C_SystemOverviewService
+C_RunWorkspaceUseCase --> C_WorkspacePagesService
+C_RunWorkspaceCommand ..> C_RunWorkspaceUseCase : «is processed by» RunWorkspaceHandler.execute
+C_SaveWorkspaceUseCase --> C_WizardService
+C_SetAccessUseCase --> C_AccessCorrectionService
+C_StartAnalysisUseCase --> C_AnalysisViewService
+C_TestBuildCommandUseCase --> C_WizardService
+C_SystemAssembler ..> C_Workspace__Workspace : «uses»
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#FFFFCC> ValueObject | d — Domain | app — dddlens-application |
+|<#FFFFCC> Enum | app — Application | dom — dddlens-domain |
+|<#FFB266> DomainCommand | in — Inbound port |  |
+|<#EEE8D5> ApplicationService | out — Outbound port |  |
+|<#E0E0E0> DomainService |  |  |
+|<#FFE6CC> SecondaryPort |  |  |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

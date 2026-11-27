@@ -1,0 +1,24 @@
+# Order example: aggregate, entity and identities carry marker interfaces; all other roles come from this file.
+version: 1
+basePackage: com.example.order
+scope:
+  packages: [domain.., application..]
+
+rules:
+  # Agrees with the markers of the identities; without it the value rule would contradict them.
+  - { id: identities, package: domain.., kind: record, nameSuffix: Id, role: IDENTITY, priority: 10 }
+  - { id: values, package: domain.., kind: record, role: VALUE_OBJECT }
+
+classes:
+  - { class: domain.OrderPlaced, role: DOMAIN_EVENT }
+  - { class: domain.OrderRepository, role: REPOSITORY, aggregate: domain.Order }
+  - { class: domain.PricingPolicy, role: DOMAIN_SERVICE }
+  - { class: application.OrderService, role: APPLICATION_SERVICE }
+  - { class: application.PlaceOrderCommand, role: DOMAIN_COMMAND }
+  - { class: application.FindOrdersQuery, role: DOMAIN_COMMAND }
+  - { class: application.OrderSummary, role: READ_MODEL }
+  - { class: application.OrderQueryPort, role: SECONDARY_PORT }
+
+# The three order variants render the same diagrams; the module would tell them apart, so only the layer is shown.
+display:
+  origin: layer

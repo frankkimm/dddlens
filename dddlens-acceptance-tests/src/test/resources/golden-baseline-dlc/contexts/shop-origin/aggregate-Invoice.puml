@@ -1,0 +1,73 @@
+@startuml
+title Aggregate Invoice
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "Invoice" as F_Invoice <<Aggregate>> {
+  class "⟦d:sc:bil⟧ Invoice" as C_Invoice__Invoice <<AggregateRoot>> {
+    {field} \# -- invoiceId:<ID> InvoiceId
+    {field} o -- order:<IDREF> OrderId
+    --
+  }
+  class "⟦d:sc:sha⟧ Money" as C_Invoice__Money <<ValueObject>> {
+    {field} amount:BigDecimal
+    {field} currency:String
+    --
+  }
+  C_Invoice__Invoice *-- C_Invoice__Money : amount 0..1
+}
+class "⟦app:sc:bil⟧ CreateInvoiceCommand" as C_CreateInvoiceCommand <<DomainCommand>>
+class "⟦app:sc:bil⟧ InvoiceService" as C_InvoiceService <<ApplicationService>> {
+  {field} + InvoiceId create(CreateInvoiceCommand)
+}
+class "⟦out:sc:bil⟧ InvoiceRepository" as C_InvoiceRepository <<Repository>> {
+  {field} + void save(Invoice)
+}
+C_InvoiceService --> C_InvoiceRepository
+C_CreateInvoiceCommand ..> C_InvoiceService : «is processed by» InvoiceService.create
+C_InvoiceRepository ..> C_Invoice__Invoice
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |= Bounded contexts |
+|<#88FF88> AggregateRoot | d — Domain | sc — shop-contexts | bil — Billing |
+|<#FFFFCC> ValueObject | app — Application |  | sha — Shared |
+|<#FFB266> DomainCommand | out — Outbound port |  |  |
+|<#EEE8D5> ApplicationService |  |  |  |
+|<#C0C0C0> Repository |  |  |  |
+endlegend
+right footer dddlens ${dddlens.version}
+@enduml

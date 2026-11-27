@@ -1,0 +1,434 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title dddlens – Area Diagram
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<SecondaryPort>> #FFE6CC
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "Diagram" as F_Diagram <<Model>> {
+  class "⟦d:dom⟧ Diagram" as C_Diagram__Diagram <<ValueObject>> {
+    {field} spec: DiagramSpec
+    {field} nomnoml: String
+    {field} plantUml: String
+    {field} legendRoles: SortedSet<Role>
+    {field} sequence: Sequence
+  }
+  class "⟦d:dom⟧ DiagramSpec" as C_Diagram__DiagramSpec <<ValueObject>> {
+    {field} id: String
+    {field} kind: DiagramKind
+    {field} title: String
+    {field} focus: List<TypeRef>
+    {field} flowsFrom: List<TypeRef>
+    {field} display: DisplayProfile
+  }
+  class "⟦d:dom⟧ Role" as C_Diagram__Role <<Enum>> {
+    {field} AGGREGATE_ROOT
+    {field} ENTITY
+    {field} VALUE_OBJECT
+    {field} IDENTITY
+    {field} DOMAIN_EVENT
+    {field} REPOSITORY
+    {field} DOMAIN_SERVICE
+    {field} APPLICATION_SERVICE
+    {field} DOMAIN_COMMAND
+    {field} READ_MODEL
+    {field} QUERY_HANDLER
+    {field} OUTBOUND_SERVICE
+    {field} APPLICATION_MODEL
+    {field} PORT
+    {field} PRIMARY_PORT
+    {field} SECONDARY_PORT
+    {field} PRIMARY_ADAPTER
+    {field} SECONDARY_ADAPTER
+  }
+  class "⟦d:dom⟧ Sequence" as C_Diagram__Sequence <<ValueObject>> {
+    {field} participants: Map<String, Sequence.Participant>
+    {field} steps: List<Sequence.Step>
+    {field} lastCall: Sequence.Step
+  }
+  class "⟦d:dom⟧ DiagramKind" as C_Diagram__DiagramKind <<Enum>> {
+    {field} DOMAIN_OVERVIEW
+    {field} DOMAIN_AGGREGATE
+    {field} DOMAIN_TOPIC
+    {field} DOMAIN_PARTITION
+    {field} DOMAIN_MODEL
+    {field} DOMAIN_AREA
+    {field} ADAPTER_IN_OVERVIEW
+    {field} ADAPTER_IN_DETAIL
+    {field} ADAPTER_OUT_OVERVIEW
+    {field} ADAPTER_OUT_DETAIL
+    {field} SEQUENCE
+    {field} USE_CASE
+    {field} MODULES
+  }
+  class "⟦d:dom⟧ DisplayProfile" as C_Diagram__DisplayProfile <<ValueObject>> {
+    {field} legend: boolean
+    {field} legendLayout: LegendLayout
+    {field} fields: boolean
+    {field} methods: boolean
+    {field} layout: String
+    {field} origin: OriginDisplay
+    {field} versions: VersionDisplay
+  }
+  class "⟦d:dom⟧ Participant" as C_Diagram__Participant <<ValueObject>> {
+    {field} alias: String
+    {field} name: String
+    {field} stereotype: String
+    {field} key: String
+  }
+  class "Step" as C_Diagram__Step <<ValueObject>> {
+    {field} kind: Sequence.StepKind
+    {field} from: String
+    {field} to: String
+    {field} text: String
+  }
+  class "⟦d:dom⟧ LegendLayout" as C_Diagram__LegendLayout <<Enum>> {
+    {field} HORIZONTAL
+    {field} VERTICAL
+  }
+  class "⟦d:dom⟧ OriginDisplay" as C_Diagram__OriginDisplay <<Enum>> {
+    {field} NONE
+    {field} LAYER
+    {field} MODULE
+    {field} BOTH
+    {field} CONTEXT
+    {field} ALL
+  }
+  class "⟦d:dom⟧ VersionDisplay" as C_Diagram__VersionDisplay <<Enum>> {
+    {field} NONE
+    {field} PROJECT
+    {field} DDDLENS
+    {field} BOTH
+  }
+  class "⟦d:dom⟧ StepKind" as C_Diagram__StepKind <<Enum>> {
+    {field} START
+    {field} CALL
+    {field} ACTIVATE
+    {field} DEACTIVATE
+    {field} NOTE
+  }
+  C_Diagram__Diagram *-- C_Diagram__DiagramSpec : spec
+  C_Diagram__Diagram *-- C_Diagram__Role : legendRoles 0..*
+  C_Diagram__Diagram *-- C_Diagram__Sequence : sequence
+  C_Diagram__DiagramSpec *-- C_Diagram__DiagramKind : kind
+  C_Diagram__DiagramSpec *-- C_Diagram__DisplayProfile : display
+  C_Diagram__Sequence *-- C_Diagram__Participant : participants 0..*
+  C_Diagram__Sequence *-- C_Diagram__Step : steps 0..*
+  C_Diagram__Sequence *-- C_Diagram__Step : lastCall
+  C_Diagram__DisplayProfile *-- C_Diagram__LegendLayout : legendLayout
+  C_Diagram__DisplayProfile *-- C_Diagram__OriginDisplay : origin
+  C_Diagram__DisplayProfile *-- C_Diagram__VersionDisplay : versions
+  C_Diagram__Step *-- C_Diagram__StepKind : kind
+}
+class "⟦in:app⟧ AnalyzeApplicationCommand" as C_AnalyzeApplicationCommand <<DomainCommand>> {
+  {field} input: AnalysisInput
+  {field} configFile: Path
+  {field} analysisDirectory: Path
+  {field} options: AnalysisOptions
+}
+class "⟦in:app⟧ AnalyzeWorkspaceCommand" as C_AnalyzeWorkspaceCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} applications: Set<String>
+  {field} runOptions: RunOptions
+  {field} options: AnalysisOptions
+  {field} progress: AnalysisProgress
+}
+class "⟦in:app⟧ BuildModelCommand" as C_BuildModelCommand <<DomainCommand>> {
+  {field} configFile: Path
+  {field} input: AnalysisInput
+  {field} strict: boolean
+}
+class "⟦in:app⟧ CompareCodeStatesCommand" as C_CompareCodeStatesCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} application: String
+  {field} from: String
+  {field} to: String
+  {field} options: RunOptions
+  {field} conditions: Set<DiffCondition>
+  {field} output: DiffOutput
+  {field} progress: WorkspaceProgress
+}
+class "⟦in:app⟧ GenerateDiagramsCommand" as C_GenerateDiagramsCommand <<DomainCommand>> {
+  {field} model: BuildModelResult
+  {field} input: AnalysisInput
+  {field} outputDirectory: Path
+}
+class "⟦in:app⟧ Command" as C_Command <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} application: String
+}
+class "⟦in:app⟧ RunWorkspaceCommand" as C_RunWorkspaceCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} applications: Set<String>
+  {field} options: RunOptions
+  {field} progress: WorkspaceProgress
+}
+class "⟦in:app⟧ AnalyzeApplicationUseCase" as C_AnalyzeApplicationUseCase <<ApplicationService>> {
+  {field} + AnalysisResult execute(AnalyzeApplicationCommand)
+}
+class "⟦in:app⟧ AnalyzeWorkspaceUseCase" as C_AnalyzeWorkspaceUseCase <<ApplicationService>> {
+  {field} + WorkspaceAnalysisResult execute(AnalyzeWorkspaceCommand)
+}
+class "⟦in:app⟧ BuildArchitectureModelUseCase" as C_BuildArchitectureModelUseCase <<ApplicationService>> {
+  {field} + BuildModelResult execute(BuildModelCommand)
+}
+class "⟦in:app⟧ ChangeRulesUseCase" as C_ChangeRulesUseCase <<ApplicationService>> {
+  {field} + RuleChangeResult execute(RuleCommand)
+}
+class "⟦in:app⟧ CheckCodeStateUseCase" as C_CheckCodeStateUseCase <<ApplicationService>> {
+  {field} + CodeStates.Check execute(CheckCodeStateUseCase.CheckStateQuery)
+}
+class "⟦in:app⟧ CompareCodeStatesUseCase" as C_CompareCodeStatesUseCase <<ApplicationService>> {
+  {field} + CodeStatesDiff execute(CompareCodeStatesCommand)
+}
+class "⟦in:app⟧ CorrectAssignmentUseCase" as C_CorrectAssignmentUseCase <<ApplicationService>> {
+  {field} + CorrectionResult execute(CorrectionCommand)
+}
+class "⟦in:app⟧ GenerateConfigurationUseCase" as C_GenerateConfigurationUseCase <<ApplicationService>> {
+  {field} + Wizard.Analysis execute(String, String)
+}
+class "⟦in:app⟧ GenerateDiagramsUseCase" as C_GenerateDiagramsUseCase <<ApplicationService>> {
+  {field} + GenerationResult execute(GenerateDiagramsCommand)
+}
+class "⟦in:app⟧ InspectSourcesUseCase" as C_InspectSourcesUseCase <<ApplicationService>> {
+  {field} + Wizard.Inspection execute(Wizard.Sources)
+}
+class "⟦in:app⟧ LoadAccessOptionsUseCase" as C_LoadAccessOptionsUseCase <<ApplicationService>> {
+  {field} + View.AccessOptions execute(String, String, String)
+}
+class "⟦in:app⟧ LoadAnalysisViewUseCase" as C_LoadAnalysisViewUseCase <<ApplicationService>> {
+  {field} + View.Analysis execute(String)
+}
+class "⟦in:app⟧ LoadCodeStatesUseCase" as C_LoadCodeStatesUseCase <<ApplicationService>> {
+  {field} + CodeStates execute(LoadCodeStatesUseCase.CodeStatesQuery)
+}
+class "⟦in:app⟧ LoadConfigurationViewUseCase" as C_LoadConfigurationViewUseCase <<ApplicationService>> {
+  {field} + View.Configuration execute(String)
+}
+class "⟦in:app⟧ LoadFixOptionsUseCase" as C_LoadFixOptionsUseCase <<ApplicationService>> {
+  {field} + View.FixOptions execute(String, String)
+}
+class "⟦in:app⟧ PreviewAccessUseCase" as C_PreviewAccessUseCase <<ApplicationService>> {
+  {field} + CorrectionResult execute(AccessCommand)
+}
+class "⟦in:app⟧ PreviewCorrectionUseCase" as C_PreviewCorrectionUseCase <<ApplicationService>> {
+  {field} + CorrectionResult execute(CorrectionCommand)
+}
+class "⟦in:app⟧ PreviewRuleChangeUseCase" as C_PreviewRuleChangeUseCase <<ApplicationService>> {
+  {field} + RuleChangeResult execute(RuleCommand)
+}
+class "⟦in:app⟧ QuickRunUseCase" as C_QuickRunUseCase <<ApplicationService>> {
+  {field} + QuickRunUseCase.Result execute(QuickRunUseCase.Command)
+}
+class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationService>> {
+  {field} + WorkspaceResult execute(RunWorkspaceCommand)
+}
+class "⟦in:app⟧ SaveWorkspaceUseCase" as C_SaveWorkspaceUseCase <<ApplicationService>> {
+  {field} + Wizard.Saved execute(Wizard.Save)
+}
+class "⟦in:app⟧ SetAccessUseCase" as C_SetAccessUseCase <<ApplicationService>> {
+  {field} + CorrectionResult execute(AccessCommand)
+}
+class "⟦in:app⟧ StartAnalysisUseCase" as C_StartAnalysisUseCase <<ApplicationService>> {
+  {field} + View.Analysis execute(String)
+}
+class "⟦in:app⟧ TestBuildCommandUseCase" as C_TestBuildCommandUseCase <<ApplicationService>> {
+  {field} + Wizard.BuildTest execute(String, String)
+}
+class "⟦out:app⟧ AdapterDiagramPort" as C_AdapterDiagramPort <<SecondaryPort>> {
+  {field} + List<Diagram> render(ArchitectureModel, RenderingEnvironment)
+}
+class "⟦out:app⟧ DiagramRenderPort" as C_DiagramRenderPort <<SecondaryPort>> {
+  {field} + Diagram complete(Diagram, RenderingEnvironment)
+  {field} + List<Diagram> render(ArchitectureModel, List, RenderingEnvironment)
+}
+class "⟦out:app⟧ ModelSequenceDiagramPort" as C_ModelSequenceDiagramPort <<SecondaryPort>> {
+  {field} + List<Diagram> render(ArchitectureModel, RenderingEnvironment)
+}
+class "⟦out:app⟧ ModuleDiagramPort" as C_ModuleDiagramPort <<SecondaryPort>> {
+  {field} + Optional<Diagram> render(ArchitectureModel, RenderingEnvironment)
+}
+class "⟦out:app⟧ UseCaseDiagramPort" as C_UseCaseDiagramPort <<SecondaryPort>> {
+  {field} + List<Diagram> render(List, ArchitectureModel, RenderingEnvironment)
+}
+class "⟦out:app⟧ WovenSequenceDiagramPort" as C_WovenSequenceDiagramPort <<SecondaryPort>> {
+  {field} + List<Diagram> render(ArchitectureModel, RenderingEnvironment)
+}
+class "⟦app:app⟧ AccessCorrectionService" as C_AccessCorrectionService <<ApplicationService>> {
+  {field} + View.AccessOptions options(String, String, String)
+  {field} + CorrectionResult preview(AccessCommand)
+  {field} + CorrectionResult save(AccessCommand)
+}
+class "⟦app:app⟧ AnalysisService" as C_AnalysisService <<ApplicationService>> {
+  {field} + AnalysisService.Analysis analyze(AnalysisInput, Path, Path, AnalysisOptions)
+  {field} + List<String> profileNames()
+}
+class "⟦app:app⟧ AnalysisViewService" as C_AnalysisViewService <<ApplicationService>> {
+  {field} + Optional<View.Proposal> proposal(String, String)
+  {field} + View.Analysis run(String)
+  {field} + View.Analysis view(String)
+}
+class "⟦app:app⟧ CodeStatesService" as C_CodeStatesService <<ApplicationService>> {
+  {field} + AnalysedState analyse(Application, Path, String, RunOptions, WorkspacePreparationService.PreparationProgress, Runnable)
+  {field} + Application application(Path, String)
+  {field} + Path repository(Application)
+  {field} + String resolve(Application, String)
+}
+class "⟦app:app⟧ CorrectionService" as C_CorrectionService <<ApplicationService>> {
+  {field} + View.FixOptions options(String, String)
+  {field} + CorrectionResult preview(CorrectionCommand)
+  {field} + CorrectionResult save(CorrectionCommand)
+}
+class "⟦app:app⟧ DiagramRenderingService" as C_DiagramRenderingService <<ApplicationService>> {
+  {field} + DiagramRenderingService.RenderingOutcome render(ArchitectureModel, RenderingEnvironment)
+  {field} + List<Diagram> renderUseCases(ArchitectureModel, RenderingEnvironment, List)
+  {field} + UseCaseKinds useCaseKinds(ArchitectureModel, RenderingEnvironment)
+  {field} + List<UseCaseView> useCaseViews(ArchitectureModel, RenderingEnvironment)
+}
+class "⟦app:app⟧ DiagramSelectionService" as C_DiagramSelectionService <<ApplicationService>> {
+  {field} + List<DiagramSpec> select(ArchitectureModel, DddlensConfiguration)
+}
+class "⟦app:app⟧ DocumentationService" as C_DocumentationService <<ApplicationService>> {
+  {field} + BuiltModel buildModel(Path, AnalysisInput, boolean)
+  {field} + BuiltModel buildModel(DddlensConfiguration, AnalysisInput, boolean)
+  {field} + BuiltModel buildModel(DddlensConfiguration, TypeInventory, AnalysisInput, boolean)
+  {field} + BuiltModel buildModelTolerant(Path, AnalysisInput, boolean)
+  {field} + GeneratedOutput generate(BuiltModel, AnalysisInput, Path)
+  {field} + GeneratedOutput generate(BuiltModel, AnalysisInput, Path, boolean)
+  {field} + Map<TypeRef, String> moduleOfType(TypeInventory)
+  {field} + ModuleFacts readModules(TypeInventory)
+  {field} + TypeInventory readTypes(AnalysisInput)
+  {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List)
+  {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput)
+  {field} + UseCaseKinds useCaseKinds(BuiltModel, AnalysisInput, Path)
+  {field} + List<UseCaseView> useCaseViews(BuiltModel, AnalysisInput, Path)
+}
+class "⟦app:app⟧ RulesService" as C_RulesService <<ApplicationService>> {
+  {field} + RulesService.Analysed analysed(String, DddlensConfiguration)
+  {field} + View.Configuration configuration(String)
+  {field} + Thread prepareInBackground()
+  {field} + RuleChangeResult preview(RuleCommand)
+  {field} + RuleChangeResult save(RuleCommand)
+}
+class "⟦app:app⟧ WizardService" as C_WizardService <<ApplicationService>> {
+  {field} + Wizard.Analysis generate(String, String)
+  {field} + Wizard.Inspection inspect(Wizard.Sources)
+  {field} + Wizard.Saved save(Wizard.Save)
+  {field} + Wizard.BuildTest testBuild(String, String)
+}
+class "⟦d:dom⟧ DisplaySettings" as C_DisplaySettings <<DomainService>> {
+  {field} + DisplayValues all()
+  {field} + SortedMap<String, DisplayValues> diagrams()
+  {field} + boolean equals(Object)
+  {field} + Map<DiagramFamily, DisplayValues> families()
+  {field} + int hashCode()
+  {field} + DisplayProfile profileFor(DiagramSpec)
+  {field} + String toString()
+  {field} + Set<String> unknownDiagrams(Collection)
+  {field} + List<String> violations(Collection)
+  {field} + DisplaySettings withDefaultLayout(String)
+}
+C_AdapterDiagramPort ..> C_Diagram__Diagram : «provides» AdapterDiagramPort.render
+C_DiagramRenderPort ..> C_Diagram__Diagram : «provides» DiagramRenderPort.render
+C_DiagramRenderPort ..> C_Diagram__Diagram : «uses»
+C_DiagramRenderPort ..> C_Diagram__Diagram : «provides» DiagramRenderPort.complete
+C_ModelSequenceDiagramPort ..> C_Diagram__Diagram : «provides» ModelSequenceDiagramPort.render
+C_ModuleDiagramPort ..> C_Diagram__Diagram : «provides» ModuleDiagramPort.render
+C_UseCaseDiagramPort ..> C_Diagram__Diagram : «provides» UseCaseDiagramPort.render
+C_WovenSequenceDiagramPort ..> C_Diagram__Diagram : «provides» WovenSequenceDiagramPort.render
+C_AccessCorrectionService --> C_RulesService
+C_AnalysisService --> C_DocumentationService
+C_AnalysisViewService --> C_AnalysisService
+C_CodeStatesService --> C_DocumentationService
+C_CorrectionService --> C_AnalysisViewService
+C_DiagramRenderingService --> C_DiagramSelectionService
+C_DiagramRenderingService --> C_WovenSequenceDiagramPort
+C_DiagramRenderingService --> C_ModelSequenceDiagramPort
+C_DiagramRenderingService --> C_AdapterDiagramPort
+C_DiagramRenderingService --> C_DiagramRenderPort
+C_DiagramRenderingService --> C_UseCaseDiagramPort
+C_DiagramRenderingService --> C_ModuleDiagramPort
+C_DiagramRenderingService ..> C_Diagram__Diagram : «provides» DiagramRenderingService.renderUseCases
+C_DiagramSelectionService ..> C_Diagram__Diagram : «provides» DiagramSelectionService.select DiagramSpec
+C_DocumentationService --> C_DiagramRenderingService
+C_RulesService --> C_DocumentationService
+C_WizardService --> C_AnalysisService
+C_AnalyzeApplicationUseCase --> C_AnalysisService
+C_AnalyzeApplicationCommand ..> C_AnalyzeApplicationUseCase : «is processed by» AnalyzeApplicationHandler.execute
+C_AnalyzeWorkspaceUseCase --> C_AnalysisService
+C_AnalyzeWorkspaceCommand ..> C_AnalyzeWorkspaceUseCase : «is processed by» AnalyzeWorkspaceHandler.execute
+C_BuildArchitectureModelUseCase --> C_DocumentationService
+C_BuildModelCommand ..> C_BuildArchitectureModelUseCase : «is processed by» BuildArchitectureModelHandler.execute
+C_ChangeRulesUseCase --> C_RulesService
+C_CheckCodeStateUseCase --> C_CodeStatesService
+C_CompareCodeStatesUseCase --> C_CodeStatesService
+C_CompareCodeStatesCommand ..> C_CompareCodeStatesUseCase : «is processed by» CompareCodeStatesHandler.execute
+C_CorrectAssignmentUseCase --> C_CorrectionService
+C_GenerateConfigurationUseCase --> C_WizardService
+C_GenerateDiagramsUseCase --> C_DocumentationService
+C_GenerateDiagramsCommand ..> C_GenerateDiagramsUseCase : «is processed by» GenerateDiagramsHandler.execute
+C_InspectSourcesUseCase --> C_WizardService
+C_LoadAccessOptionsUseCase --> C_AccessCorrectionService
+C_LoadAnalysisViewUseCase --> C_AnalysisViewService
+C_LoadCodeStatesUseCase --> C_CodeStatesService
+C_LoadConfigurationViewUseCase --> C_RulesService
+C_LoadFixOptionsUseCase --> C_CorrectionService
+C_PreviewAccessUseCase --> C_AccessCorrectionService
+C_PreviewCorrectionUseCase --> C_CorrectionService
+C_PreviewRuleChangeUseCase --> C_RulesService
+C_QuickRunUseCase --> C_DocumentationService
+C_Command ..> C_QuickRunUseCase : «is processed by» QuickRunHandler.execute
+C_RunWorkspaceUseCase --> C_DocumentationService
+C_RunWorkspaceCommand ..> C_RunWorkspaceUseCase : «is processed by» RunWorkspaceHandler.execute
+C_SaveWorkspaceUseCase --> C_WizardService
+C_SetAccessUseCase --> C_AccessCorrectionService
+C_StartAnalysisUseCase --> C_AnalysisViewService
+C_TestBuildCommandUseCase --> C_WizardService
+C_DisplaySettings ..> C_Diagram__Diagram : «uses» DiagramSpec
+C_DisplaySettings ..> C_Diagram__Diagram : «provides» DisplaySettings.profileFor DisplayProfile
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#FFFFCC> ValueObject | d — Domain | app — dddlens-application |
+|<#FFFFCC> Enum | app — Application | dom — dddlens-domain |
+|<#FFB266> DomainCommand | in — Inbound port |  |
+|<#EEE8D5> ApplicationService | out — Outbound port |  |
+|<#E0E0E0> DomainService |  |  |
+|<#FFE6CC> SecondaryPort |  |  |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

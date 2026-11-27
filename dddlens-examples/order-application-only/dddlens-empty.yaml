@@ -1,0 +1,5 @@
+# No roles at all: dddlens reports a hint and renders no diagram.
+version: 1
+basePackage: com.example.orderimport
+scope:
+  packages: []

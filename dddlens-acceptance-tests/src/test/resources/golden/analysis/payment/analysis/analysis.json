@@ -1,0 +1,244 @@
+{
+  "formatVersion": 1,
+  "generator": {
+    "name": "dddlens",
+    "version": "${dddlens.version}"
+  },
+  "application": {
+    "name": "payment",
+    "version": "1.0.0"
+  },
+  "status": "complete",
+  "basePackage": "com.example.payment",
+  "profile": {
+    "selected": "hexagonal",
+    "forced": false
+  },
+  "profiles": [
+    {
+      "name": "hexagonal",
+      "score": 1,
+      "coverage": 1,
+      "characteristics": [
+        {
+          "name": "framework-free domain",
+          "mandatory": true,
+          "fulfilled": true,
+          "explanation": "2 types in domain.. without framework references"
+        },
+        {
+          "name": "aggregate",
+          "mandatory": true,
+          "fulfilled": true,
+          "explanation": "1 domain types with an identity held by no other"
+        },
+        {
+          "name": "ports",
+          "mandatory": true,
+          "fulfilled": true,
+          "explanation": "2 port interfaces outside the adapters"
+        }
+      ]
+    },
+    {
+      "name": "hexagonal-application",
+      "score": 0,
+      "coverage": 1,
+      "characteristics": [
+        {
+          "name": "ports in both directions",
+          "mandatory": true,
+          "fulfilled": true,
+          "explanation": "1 inbound and 1 outbound ports"
+        },
+        {
+          "name": "adapters",
+          "mandatory": true,
+          "fulfilled": true,
+          "explanation": "3 types in the adapter packages"
+        },
+        {
+          "name": "no aggregate",
+          "mandatory": true,
+          "fulfilled": false,
+          "explanation": "1 domain types with an identity held by no other"
+        }
+      ]
+    },
+    {
+      "name": "layered",
+      "score": 0,
+      "coverage": 0,
+      "characteristics": [
+        {
+          "name": "persistence entities",
+          "mandatory": true,
+          "fulfilled": false,
+          "explanation": "0 types with a persistence annotation"
+        },
+        {
+          "name": "no own domain layer",
+          "mandatory": true,
+          "fulfilled": false,
+          "explanation": "a framework-free domain package exists"
+        },
+        {
+          "name": "repositories",
+          "mandatory": true,
+          "fulfilled": false,
+          "explanation": "0 repositories"
+        }
+      ]
+    }
+  ],
+  "structure": {
+    "scopePackages": [
+      "application..",
+      "domain.."
+    ],
+    "ignorePackages": [],
+    "inheritRoleToSubtypes": true,
+    "adapters": {
+      "apiModelPackage": "api.rest.model",
+      "inPackage": "adapter.in..",
+      "outPackage": "adapter.out..",
+      "portPackage": "application.port.out..",
+      "liquibaseChangelogs": null
+    }
+  },
+  "rules": [],
+  "classes": [
+    {
+      "class": "com.example.payment.application.port.in.PayCommand",
+      "roles": [
+        "DOMAIN_COMMAND"
+      ],
+      "details": {},
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "SIGNATURE",
+          "value": "parameter of a use case"
+        },
+        {
+          "kind": "NAME_SUFFIX",
+          "value": "Command"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "application.port.in.."
+        }
+      ]
+    },
+    {
+      "class": "com.example.payment.application.port.in.PayUseCase",
+      "roles": [
+        "APPLICATION_SERVICE"
+      ],
+      "details": {},
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "SIGNATURE",
+          "value": "single method"
+        },
+        {
+          "kind": "NAME_SUFFIX",
+          "value": "UseCase"
+        },
+        {
+          "kind": "TYPE_KIND",
+          "value": "interface"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "application.port.in.."
+        }
+      ]
+    },
+    {
+      "class": "com.example.payment.application.port.out.BankPort",
+      "roles": [
+        "OUTBOUND_SERVICE"
+      ],
+      "details": {},
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "SUPERTYPE",
+          "value": "implemented by an adapter"
+        },
+        {
+          "kind": "NAME_SUFFIX",
+          "value": "Port"
+        },
+        {
+          "kind": "TYPE_KIND",
+          "value": "interface"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "application.port.out.."
+        }
+      ]
+    },
+    {
+      "class": "com.example.payment.domain.Payment",
+      "roles": [
+        "AGGREGATE_ROOT"
+      ],
+      "details": {
+        "identity": "id"
+      },
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "DEPENDENCY",
+          "value": "identity field",
+          "detail": "id"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "domain.."
+        }
+      ]
+    },
+    {
+      "class": "com.example.payment.domain.PaymentId",
+      "roles": [
+        "IDENTITY"
+      ],
+      "details": {},
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "SIGNATURE",
+          "value": "identity field",
+          "detail": "Payment"
+        },
+        {
+          "kind": "NAME_SUFFIX",
+          "value": "Id"
+        },
+        {
+          "kind": "TYPE_KIND",
+          "value": "record"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "domain.."
+        }
+      ]
+    }
+  ],
+  "open": [],
+  "typesInScope": 6,
+  "codeRoles": 0,
+  "findings": [],
+  "files": {
+    "configuration": "../dddlens.yaml",
+    "proposal": null
+  },
+  "existingProblem": null,
+  "comparison": null
+}

@@ -1,0 +1,18 @@
+# Colours of the dark overview images (ground as on a dark GitHub page): element, light colour, dark colour,
+# separated by tabs. An element such as rect restricts a rule to the lines with that element, * means every line.
+# scripts/Overview.java applies the rules in this order, so the restricted ones come first.
+*	<rect x="0" y="0" width="1280" height="860" rx="18" fill="#f8fafc"/>	<rect x="0" y="0" width="1280" height="860" rx="18" fill="#0d1117"/>
+rect	fill="#ffffff"	fill="#161b22"
+rect	fill="#1e293b"	fill="#2d333b"
+rect	fill="#e2e8f0"	fill="#21262d"
+*	stroke="#1e293b"	stroke="#8b949e"
+*	stroke="#cbd5e1"	stroke="#30363d"
+circle	fill="#0f766e"	fill="#2dd4bf"
+text	fill="#ffffff"	fill="#0d1117"
+*	stop-color="#ccfbf1"	stop-color="#10302d"
+*	stop-color="#99f6e4"	stop-color="#134e4a"
+*	#0f766e	#2dd4bf
+*	fill="#0f172a"	fill="#e6edf3"
+*	#475569	#9da7b3
+*	#64748b	#8b949e
+*	#334155	#c9d1d9

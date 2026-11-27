@@ -1,0 +1,81 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title dddlens – Outbound adapter workspace
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<SecondaryPort>> #FFE6CC
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+class "⟦a.out:aoy⟧ YamlWorkspaceAdapter" as C_YamlWorkspaceAdapter <<Adapter>>
+class "⟦out:app⟧ WorkspacePort" as C_WorkspacePort <<SecondaryPort>> {
+  --
+  {method} +Workspace load(Path)
+}
+class "⟦out:app⟧ WorkspaceTextPort" as C_WorkspaceTextPort <<SecondaryPort>> {
+  --
+  {method} +Workspace parse(Path, text: String)
+}
+class "⟦a.out:aom⟧ MimaArtifactResolutionAdapter" as C_MimaArtifactResolutionAdapter <<Adapter>>
+class "⟦out:app⟧ ArtifactResolutionPort" as C_ArtifactResolutionPort <<SecondaryPort>> {
+  --
+  {method} +AnalysisInput resolve(List<ArtifactCoordinate>, List<ArtifactCoordinate>, RepositorySettings)
+}
+class "⟦a.out:aop⟧ ProcessBuildAdapter" as C_ProcessBuildAdapter <<Adapter>>
+class "⟦out:app⟧ BuildPort" as C_BuildPort <<SecondaryPort>> {
+  --
+  {method} +BuildRun run(Build, timeout: Duration, Path, Consumer<String>)
+}
+class "⟦a.out:aor⟧ WorkspaceIndexAdapter" as C_WorkspaceIndexAdapter <<Adapter>>
+class "⟦out:app⟧ WorkspaceIndexPort" as C_WorkspaceIndexPort <<SecondaryPort>> {
+  --
+  {method} +Path write(Path, Workspace, WorkspaceResult)
+}
+C_WorkspacePort <|.. C_YamlWorkspaceAdapter
+C_WorkspaceTextPort <|.. C_YamlWorkspaceAdapter
+C_ArtifactResolutionPort <|.. C_MimaArtifactResolutionAdapter
+C_BuildPort <|.. C_ProcessBuildAdapter
+C_WorkspaceIndexPort <|.. C_WorkspaceIndexAdapter
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#FFE6CC> SecondaryPort | out — Outbound port | aom — dddlens-adapter-out-maven |
+|<#F8CECC> Adapter | a.out — Outbound adapter | aop — dddlens-adapter-out-process |
+|  |  | aor — dddlens-adapter-out-render |
+|  |  | aoy — dddlens-adapter-out-yaml |
+|  |  | app — dddlens-application |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

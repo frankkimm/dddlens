@@ -1,0 +1,11 @@
+#!/bin/sh
+# Starts the dddlens command line. Needs Java 25 or newer: JAVA_HOME or java on the PATH.
+# Further JVM options can be passed in DDDLENS_OPTS, e.g. DDDLENS_OPTS=-Xmx2g.
+DDDLENS_HOME=$(cd "$(dirname "$0")/.." && pwd)
+if [ -n "$JAVA_HOME" ]; then
+    JAVA="$JAVA_HOME/bin/java"
+else
+    JAVA=java
+fi
+# shellcheck disable=SC2086
+exec "$JAVA" $DDDLENS_OPTS -jar "$DDDLENS_HOME/dddlens-cli.jar" "$@"

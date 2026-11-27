@@ -1,0 +1,143 @@
+// versions: dddlens ${dddlens.version}
+#.AF:visual=frame align=left
+#.AF_R:visual=frame align=left;stroke=#FF0000
+#.AF_N:visual=frame align=left;stroke=#108738
+#.AR:fill=#8f8f bold
+#.AR_R:fill=#8f8f bold;stroke=#FF0000
+#.AR_N:fill=#8f8f bold;stroke=#108738
+#.E:fill=#88AAFF bold
+#.E_R:fill=#88AAFF bold;stroke=#FF0000
+#.E_N:fill=#88AAFF bold;stroke=#108738
+#.VO:fill=#FFFFCC bold
+#.VO_R:fill=#FFFFCC bold;stroke=#FF0000
+#.VO_N:fill=#FFFFCC bold;stroke=#108738
+#.V:fill=#FFFFCC bold
+#.V_R:fill=#FFFFCC bold;stroke=#FF0000
+#.V_N:fill=#FFFFCC bold;stroke=#108738
+#.I:fill=#FFFFCC bold
+#.I_R:fill=#FFFFCC bold;stroke=#FF0000
+#.I_N:fill=#FFFFCC bold;stroke=#108738
+#.DC:fill=#FFB266 bold
+#.DC_R:fill=#FFB266 bold;stroke=#FF0000
+#.DC_N:fill=#FFB266 bold;stroke=#108738
+#.DE:fill=#CCFFFF bold
+#.DE_R:fill=#CCFFFF bold;stroke=#FF0000
+#.DE_N:fill=#CCFFFF bold;stroke=#108738
+#.AS:bold
+#.AS_R:bold;stroke=#FF0000
+#.AS_N:bold;stroke=#108738
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.R_R:fill=#C0C0C0 bold;stroke=#FF0000
+#.R_N:fill=#C0C0C0 bold;stroke=#108738
+#.OS:fill=#C0C0C0 bold
+#.OS_R:fill=#C0C0C0 bold;stroke=#FF0000
+#.OS_N:fill=#C0C0C0 bold;stroke=#108738
+#.F:fill=#E0F0E0 bold
+#.F_R:fill=#E0F0E0 bold;stroke=#FF0000
+#.F_N:fill=#E0F0E0 bold;stroke=#108738
+#.SK:fill=#C0C0C0 bold
+#.SK_R:fill=#C0C0C0 bold;stroke=#FF0000
+#.SK_N:fill=#C0C0C0 bold;stroke=#108738
+#.ND:fill=#EAEAEA
+#.ND_R:fill=#EAEAEA;stroke=#FF0000
+#.ND_N:fill=#EAEAEA;stroke=#108738
+#.QH:fill=#C0C0C0 bold
+#.QH_R:fill=#C0C0C0 bold;stroke=#FF0000
+#.QH_N:fill=#C0C0C0 bold;stroke=#108738
+#.RM:fill=#FFCCE5 bold
+#.RM_R:fill=#FFCCE5 bold;stroke=#FF0000
+#.RM_N:fill=#FFCCE5 bold;stroke=#108738
+#font:Helvetica
+#direction:down
+#acycler: greedy
+#ranker: network-simplex
+#background: transparent
+#.note: fill=#ffffff italic
+#.LG:fill=#FFFFFF italic
+#.LGS:fill=#FFFFFF
+[<LG> Legend |
+[<LGS> Roles |
+[<AR> AggregateRoot]
+[<E> Entity]
+[<VO> ValueObject]
+[<DE> DomainEvent]
+[<DC> DomainCommand]
+[<AS> ApplicationService]
+[<DS> DomainService]
+[<R> Repository]
+[<RM> ReadModel]
+]
+[<LGS> Layers |
+d — Domain
+app — Application
+]
+]
+
+// !!! com.example.order.application.FindOrdersQuery !!!
+[<DC> ⟦app⟧ FindOrdersQuery <<DomainCommand>> ]
+// !!! com.example.order.application.PlaceOrderCommand !!!
+[<DC> ⟦app⟧ PlaceOrderCommand <<DomainCommand>> ]
+// !!! com.example.order.application.OrderService !!!
+[<AS> ⟦app⟧ OrderService <<ApplicationService>> |
++ List<OrderSummary> findOrders(FindOrdersQuery)
++ OrderId placeOrder(PlaceOrderCommand)
+]
+// !!! com.example.order.domain.PricingPolicy !!!
+[<DS> ⟦d⟧ PricingPolicy <<DomainService>> |
++ Money priceOf(Order)
+]
+// !!! com.example.order.domain.OrderPlaced !!!
+[<DE> ⟦d⟧ OrderPlaced <<DomainEvent>> ]
+// !!! {Frame} com.example.order.domain.Order !!!
+[<AF> Order <<Aggregate>>|
+// !!! com.example.order.domain.Order !!!
+[<AR> ⟦d⟧ Order <<AggregateRoot>> |
+\# -- orderId:<ID> OrderId
+o -- version:long
+|
++ void addLine(OrderLine)
++ OrderPlaced place()
++ Money total()
+]
+// !!! com.example.order.domain.OrderLine !!!
+[<E> ⟦d⟧ OrderLine <<Entity>> |
+\# -- lineId:<ID> OrderLineId
+o -- product:String
+o -- quantity:int
+|
++ Money subtotal()
+]
+// !!! com.example.order.domain.Money !!!
+[<VO> ⟦d⟧ Money <<ValueObject>> |
+o +- amount:BigDecimal
+o +- currency:String
+|
++ Money plus(Money)
+]
+// !!! com.example.order.domain.Address !!!
+[<VO> ⟦d⟧ Address <<ValueObject>> |
+o +- city:String
+o +- street:String
+|
+]
+[<AR>⟦d⟧ Order <<AggregateRoot>>]  +-[<label> lines 0..*] - [<E>⟦d⟧ OrderLine <<Entity>>]
+[<AR>⟦d⟧ Order <<AggregateRoot>>]  +-[<label> shippingAddress 0..1] - [<VO>⟦d⟧ Address <<ValueObject>>]
+[<E>⟦d⟧ OrderLine <<Entity>>]  +-[<label> price 0..1] - [<VO>⟦d⟧ Money <<ValueObject>>]
+]
+// !!! com.example.order.domain.OrderRepository !!!
+[<R> ⟦d⟧ OrderRepository <<Repository>> |
++ List<Order> findByCustomer(String)
++ void save(Order)
+]
+// !!! com.example.order.application.OrderSummary !!!
+[<RM> ⟦app⟧ OrderSummary <<ReadModel>> |
+o +- orderId:<IDREF> OrderId
+o +- total:<VO> Money
+]
+[<AS>⟦app⟧ OrderService <<ApplicationService>>]  --[<label> <<provides>> OrderService.findOrders] --> [<RM>⟦app⟧ OrderSummary <<ReadModel>>]
+[<AS>⟦app⟧ OrderService <<ApplicationService>>]  -> [<DS>⟦d⟧ PricingPolicy <<DomainService>>]
+[<AS>⟦app⟧ OrderService <<ApplicationService>>]  -> [<R>⟦d⟧ OrderRepository <<Repository>>]
+[<DC>⟦app⟧ FindOrdersQuery <<DomainCommand>>]  --[<label> <<is processed by>> OrderService.findOrders] --> [<AS>⟦app⟧ OrderService <<ApplicationService>>]
+[<DC>⟦app⟧ PlaceOrderCommand <<DomainCommand>>]  --[<label> <<is processed by>> OrderService.placeOrder] --> [<AS>⟦app⟧ OrderService <<ApplicationService>>]
+[<R>⟦d⟧ OrderRepository <<Repository>>]  --> [<AF> Order <<Aggregate>>]

@@ -1,0 +1,80 @@
+// versions: dddlens ${dddlens.version} · dddlens ${dddlens.version}
+#.AF:visual=frame align=left
+#.CT:fill=#D5E8D4 bold
+#.API:fill=#EEE8D5 bold
+#.AM:fill=#DAE8FC bold
+#.AD:fill=#F8CECC bold
+#.JR:fill=#C0C0C0 bold
+#.JE:fill=#FFE6CC bold
+#.JK:fill=#FFF2CC bold
+#.TB:fill=#FFF2CC bold
+#.AR:fill=#88FF88 bold
+#.E:fill=#88AAFF bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.RM:fill=#FFCCE5 bold
+#.ND:fill=#EAEAEA
+#.PP:fill=#D5E8D4 bold
+#.SP:fill=#FFE6CC bold
+#.LG:fill=#FFFFFF italic
+#.LGS:fill=#FFFFFF
+#font: Helvetica
+#direction: right
+#background: transparent
+[<LG> Legend |
+[<LGS> Roles |
+[<AS> ApplicationService]
+[<PP> PrimaryPort]
+[<SP> SecondaryPort]
+[<AD> Adapter]
+[<ND> open]
+]
+[<LGS> Layers |
+app — Application
+in — Inbound port
+out — Outbound port
+a.out — Outbound adapter
+]
+[<LGS> Modules |
+aog — dddlens-adapter-out-git
+aoy — dddlens-adapter-out-yaml
+app — dddlens-application
+]
+]
+[<AF> Use case <<Layer>>|
+[<AF> Workspace and system <<Part>>|
+[<PP> ⟦in:app⟧ ClearCopiesUseCase <<PrimaryPort>> ]
+]
+]
+[<AF> Application <<Layer>>|
+[<AF> Workspace and system <<Part>>|
+[<AS> ⟦app:app⟧ ClearCopiesHandler <<ApplicationService>> ]
+[<AS> ⟦app:app⟧ WorkspacePreparationService <<ApplicationService>> ]
+]
+]
+[<AF> Outbound ports <<Layer>>|
+[<AF> Workspace and system <<Part>>|
+[<SP> ⟦out:app⟧ StateCopiesPort <<SecondaryPort>> ]
+[<SP> ⟦out:app⟧ WorkspacePort <<SecondaryPort>> ]
+]
+]
+[<AF> Outbound adapters <<Layer>>|
+[<AD> ⟦a.out:aog⟧ GitStateCopiesAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aoy⟧ YamlWorkspaceAdapter <<Adapter>> ]
+]
+[<ND> open: ClearCopiesUseCase – no inbound adapter <<open>> ]
+[<PP>⟦in:app⟧ ClearCopiesUseCase <<PrimaryPort>>]  --> [<ND>open: ClearCopiesUseCase – no inbound adapter <<open>>]
+[<PP>⟦in:app⟧ ClearCopiesUseCase <<PrimaryPort>>]  -> [<AS>⟦app:app⟧ ClearCopiesHandler <<ApplicationService>>]
+[<SP>⟦out:app⟧ StateCopiesPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aog⟧ GitStateCopiesAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ WorkspacePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aoy⟧ YamlWorkspaceAdapter <<Adapter>>]
+[<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspacePort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ ClearCopiesHandler <<ApplicationService>>]  -> [<SP>⟦out:app⟧ StateCopiesPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ ClearCopiesHandler <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]

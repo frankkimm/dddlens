@@ -1,0 +1,30 @@
+# Order example cut into Maven modules by layer. The packages name no layer; the modules and the roles of their types
+# tell the layer of a module. order-boot wires the modules and is set as configuration.
+version: 1
+basePackage: com.example.order
+scope:
+  packages: [..]
+
+classes:
+  - { class: Order, role: AGGREGATE_ROOT }
+  - { class: OrderId, role: IDENTITY }
+  - { class: OrderLine, role: VALUE_OBJECT }
+  - { class: PlaceOrder, role: PRIMARY_PORT }
+  - { class: PlaceOrderService, role: APPLICATION_SERVICE }
+  - { class: CheckOrder, role: PRIMARY_PORT }
+  - { class: CheckOrderService, role: APPLICATION_SERVICE }
+  - { class: Orders, role: REPOSITORY, aggregate: Order }
+  - { class: OrderController, role: IGNORE }
+  - { class: OrderEntity, role: IGNORE }
+  - { class: OrderJpaRepository, role: IGNORE }
+  - { class: OrderRepositoryAdapter, role: IGNORE }
+  - { class: OrderConfiguration, role: IGNORE }
+
+adapters:
+  out:
+    package: ..
+    portPackage: ..
+
+mavenModules:
+  layers:
+    order-boot: configuration

@@ -1,0 +1,1144 @@
+// versions: dddlens ${dddlens.version} · dddlens ${dddlens.version}
+#.AF:visual=frame align=left
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.PP:fill=#D5E8D4 bold
+#.SP:fill=#FFE6CC bold
+#.PT:fill=#FFF2CC bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.E:fill=#88AAFF bold
+#.RM:fill=#FFCCE5 bold
+#.APM:fill=#E1D5E7 bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.LG:fill=#FFFFFF italic
+#.LGS:fill=#FFFFFF
+#font:Helvetica
+#direction:down
+#acycler: greedy
+#ranker: network-simplex
+#background: transparent
+[<LG> Legend |
+[<LGS> Roles |
+[<VO> ValueObject]
+[<V> Enum]
+[<DC> DomainCommand]
+[<AS> ApplicationService]
+[<DS> DomainService]
+[<SP> SecondaryPort]
+]
+[<LGS> Layers |
+d — Domain
+app — Application
+in — Inbound port
+out — Outbound port
+]
+[<LGS> Modules |
+app — dddlens-application
+dom — dddlens-domain
+]
+]
+// !!! de.kimmlingen.dddlens.application.port.in.AnalyzeApplicationCommand !!!
+[<DC> ⟦in:app⟧ AnalyzeApplicationCommand <<DomainCommand>> |
+input: AnalysisInput
+configFile: Path
+analysisDirectory: Path
+options: AnalysisOptions
+]
+// !!! de.kimmlingen.dddlens.application.port.in.AnalyzeWorkspaceCommand !!!
+[<DC> ⟦in:app⟧ AnalyzeWorkspaceCommand <<DomainCommand>> |
+workspaceFile: Path
+applications: Set<String>
+runOptions: RunOptions
+options: AnalysisOptions
+progress: AnalysisProgress
+]
+// !!! de.kimmlingen.dddlens.application.port.in.BuildModelCommand !!!
+[<DC> ⟦in:app⟧ BuildModelCommand <<DomainCommand>> |
+configFile: Path
+input: AnalysisInput
+strict: boolean
+]
+// !!! de.kimmlingen.dddlens.application.port.in.CompareCodeStatesCommand !!!
+[<DC> ⟦in:app⟧ CompareCodeStatesCommand <<DomainCommand>> |
+workspaceFile: Path
+application: String
+from: String
+to: String
+options: RunOptions
+conditions: Set<DiffCondition>
+output: DiffOutput
+progress: WorkspaceProgress
+]
+// !!! de.kimmlingen.dddlens.application.port.in.GenerateDiagramsCommand !!!
+[<DC> ⟦in:app⟧ GenerateDiagramsCommand <<DomainCommand>> |
+model: BuildModelResult
+input: AnalysisInput
+outputDirectory: Path
+]
+// !!! de.kimmlingen.dddlens.application.port.in.QuickRunUseCase$Command !!!
+[<DC> ⟦in:app⟧ Command <<DomainCommand>> |
+workspaceFile: Path
+application: String
+]
+// !!! de.kimmlingen.dddlens.application.port.in.RunWorkspaceCommand !!!
+[<DC> ⟦in:app⟧ RunWorkspaceCommand <<DomainCommand>> |
+workspaceFile: Path
+applications: Set<String>
+options: RunOptions
+progress: WorkspaceProgress
+]
+// !!! de.kimmlingen.dddlens.application.port.in.AnalyzeApplicationUseCase !!!
+[<AS> ⟦in:app⟧ AnalyzeApplicationUseCase <<ApplicationService>> |
++ AnalysisResult execute(AnalyzeApplicationCommand)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.AnalyzeWorkspaceUseCase !!!
+[<AS> ⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>> |
++ WorkspaceAnalysisResult execute(AnalyzeWorkspaceCommand)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.BuildArchitectureModelUseCase !!!
+[<AS> ⟦in:app⟧ BuildArchitectureModelUseCase <<ApplicationService>> |
++ BuildModelResult execute(BuildModelCommand)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.ChangeRulesUseCase !!!
+[<AS> ⟦in:app⟧ ChangeRulesUseCase <<ApplicationService>> |
++ RuleChangeResult execute(RuleCommand)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.CheckCodeStateUseCase !!!
+[<AS> ⟦in:app⟧ CheckCodeStateUseCase <<ApplicationService>> |
++ CodeStates.Check execute(CheckCodeStateUseCase.CheckStateQuery)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.CompareCodeStatesUseCase !!!
+[<AS> ⟦in:app⟧ CompareCodeStatesUseCase <<ApplicationService>> |
++ CodeStatesDiff execute(CompareCodeStatesCommand)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.CorrectAssignmentUseCase !!!
+[<AS> ⟦in:app⟧ CorrectAssignmentUseCase <<ApplicationService>> |
++ CorrectionResult execute(CorrectionCommand)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.GenerateConfigurationUseCase !!!
+[<AS> ⟦in:app⟧ GenerateConfigurationUseCase <<ApplicationService>> |
++ Wizard.Analysis execute(String, String)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.GenerateDiagramsUseCase !!!
+[<AS> ⟦in:app⟧ GenerateDiagramsUseCase <<ApplicationService>> |
++ GenerationResult execute(GenerateDiagramsCommand)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.InspectSourcesUseCase !!!
+[<AS> ⟦in:app⟧ InspectSourcesUseCase <<ApplicationService>> |
++ Wizard.Inspection execute(Wizard.Sources)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.LoadAccessOptionsUseCase !!!
+[<AS> ⟦in:app⟧ LoadAccessOptionsUseCase <<ApplicationService>> |
++ View.AccessOptions execute(String, String, String)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.LoadAnalysisViewUseCase !!!
+[<AS> ⟦in:app⟧ LoadAnalysisViewUseCase <<ApplicationService>> |
++ View.Analysis execute(String)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.LoadCodeStatesUseCase !!!
+[<AS> ⟦in:app⟧ LoadCodeStatesUseCase <<ApplicationService>> |
++ CodeStates execute(LoadCodeStatesUseCase.CodeStatesQuery)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.LoadConfigurationViewUseCase !!!
+[<AS> ⟦in:app⟧ LoadConfigurationViewUseCase <<ApplicationService>> |
++ View.Configuration execute(String)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.LoadFixOptionsUseCase !!!
+[<AS> ⟦in:app⟧ LoadFixOptionsUseCase <<ApplicationService>> |
++ View.FixOptions execute(String, String)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.PreviewAccessUseCase !!!
+[<AS> ⟦in:app⟧ PreviewAccessUseCase <<ApplicationService>> |
++ CorrectionResult execute(AccessCommand)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.PreviewCorrectionUseCase !!!
+[<AS> ⟦in:app⟧ PreviewCorrectionUseCase <<ApplicationService>> |
++ CorrectionResult execute(CorrectionCommand)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.PreviewRuleChangeUseCase !!!
+[<AS> ⟦in:app⟧ PreviewRuleChangeUseCase <<ApplicationService>> |
++ RuleChangeResult execute(RuleCommand)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.QuickRunUseCase !!!
+[<AS> ⟦in:app⟧ QuickRunUseCase <<ApplicationService>> |
++ QuickRunUseCase.Result execute(QuickRunUseCase.Command)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.RunWorkspaceUseCase !!!
+[<AS> ⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>> |
++ WorkspaceResult execute(RunWorkspaceCommand)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.SaveWorkspaceUseCase !!!
+[<AS> ⟦in:app⟧ SaveWorkspaceUseCase <<ApplicationService>> |
++ Wizard.Saved execute(Wizard.Save)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.SetAccessUseCase !!!
+[<AS> ⟦in:app⟧ SetAccessUseCase <<ApplicationService>> |
++ CorrectionResult execute(AccessCommand)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.StartAnalysisUseCase !!!
+[<AS> ⟦in:app⟧ StartAnalysisUseCase <<ApplicationService>> |
++ View.Analysis execute(String)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.TestBuildCommandUseCase !!!
+[<AS> ⟦in:app⟧ TestBuildCommandUseCase <<ApplicationService>> |
++ Wizard.BuildTest execute(String, String)
+]
+// !!! de.kimmlingen.dddlens.application.port.out.AdapterDiagramPort !!!
+[<SP> ⟦out:app⟧ AdapterDiagramPort <<SecondaryPort>> |
++ List<Diagram> render(ArchitectureModel, RenderingEnvironment)
+]
+// !!! de.kimmlingen.dddlens.application.port.out.AdapterSourcePort !!!
+[<SP> ⟦out:app⟧ AdapterSourcePort <<SecondaryPort>> |
++ AdapterModel read(ArchitectureModel, DddlensConfiguration, AnalysisInput)
+]
+// !!! de.kimmlingen.dddlens.application.port.out.DiagramRenderPort !!!
+[<SP> ⟦out:app⟧ DiagramRenderPort <<SecondaryPort>> |
++ Diagram complete(Diagram, RenderingEnvironment)
++ List<Diagram> render(ArchitectureModel, List, RenderingEnvironment)
+]
+// !!! de.kimmlingen.dddlens.application.port.out.EnhancementPort !!!
+[<SP> ⟦out:app⟧ EnhancementPort <<SecondaryPort>> |
++ void enhance(EnhancementPlan, ArchitectureModel, RenderingEnvironment)
+]
+// !!! de.kimmlingen.dddlens.application.port.out.ModelExportPort !!!
+[<SP> ⟦out:app⟧ ModelExportPort <<SecondaryPort>> |
++ Document export(ArchitectureModel, RenderingEnvironment)
++ Document export(ArchitectureModel, RenderingEnvironment, List)
+]
+// !!! de.kimmlingen.dddlens.application.port.out.ModelSequenceDiagramPort !!!
+[<SP> ⟦out:app⟧ ModelSequenceDiagramPort <<SecondaryPort>> |
++ List<Diagram> render(ArchitectureModel, RenderingEnvironment)
+]
+// !!! de.kimmlingen.dddlens.application.port.out.ModuleDiagramPort !!!
+[<SP> ⟦out:app⟧ ModuleDiagramPort <<SecondaryPort>> |
++ Optional<Diagram> render(ArchitectureModel, RenderingEnvironment)
+]
+// !!! de.kimmlingen.dddlens.application.port.out.RelationSourcePort !!!
+[<SP> ⟦out:app⟧ RelationSourcePort <<SecondaryPort>> |
++ List<Relation> contribute(SourceContext)
+]
+// !!! de.kimmlingen.dddlens.application.port.out.ReportPort !!!
+[<SP> ⟦out:app⟧ ReportPort <<SecondaryPort>> |
++ Document report(ArchitectureModel, RenderingEnvironment)
+]
+// !!! de.kimmlingen.dddlens.application.port.out.RoleSourcePort !!!
+[<SP> ⟦out:app⟧ RoleSourcePort <<SecondaryPort>> |
++ RoleSourceResult contribute(SourceContext)
++ RoleSourceKind kind()
+]
+// !!! de.kimmlingen.dddlens.application.port.out.SchemaPort !!!
+[<SP> ⟦out:app⟧ SchemaPort <<SecondaryPort>> |
++ List<ForeignKey> foreignKeys(AnalysisInput, String)
+]
+// !!! de.kimmlingen.dddlens.application.port.out.UseCaseDiagramPort !!!
+[<SP> ⟦out:app⟧ UseCaseDiagramPort <<SecondaryPort>> |
++ List<Diagram> render(List, ArchitectureModel, RenderingEnvironment)
+]
+// !!! de.kimmlingen.dddlens.application.port.out.WovenSequenceDiagramPort !!!
+[<SP> ⟦out:app⟧ WovenSequenceDiagramPort <<SecondaryPort>> |
++ List<Diagram> render(ArchitectureModel, RenderingEnvironment)
+]
+// !!! de.kimmlingen.dddlens.application.service.AccessCorrectionService !!!
+[<AS> ⟦app:app⟧ AccessCorrectionService <<ApplicationService>> |
++ View.AccessOptions options(String, String, String)
++ CorrectionResult preview(AccessCommand)
++ CorrectionResult save(AccessCommand)
+]
+// !!! de.kimmlingen.dddlens.application.service.AdapterModelService !!!
+[<AS> ⟦app:app⟧ AdapterModelService <<ApplicationService>> |
++ ArchitectureModel enrich(ArchitectureModel, DddlensConfiguration, AnalysisInput)
+]
+// !!! de.kimmlingen.dddlens.application.service.AnalysisService !!!
+[<AS> ⟦app:app⟧ AnalysisService <<ApplicationService>> |
++ AnalysisService.Analysis analyze(AnalysisInput, Path, Path, AnalysisOptions)
++ List<String> profileNames()
+]
+// !!! de.kimmlingen.dddlens.application.service.AnalysisViewService !!!
+[<AS> ⟦app:app⟧ AnalysisViewService <<ApplicationService>> |
++ Optional<View.Proposal> proposal(String, String)
++ View.Analysis run(String)
++ View.Analysis view(String)
+]
+// !!! de.kimmlingen.dddlens.application.service.CodeStatesService !!!
+[<AS> ⟦app:app⟧ CodeStatesService <<ApplicationService>> |
++ AnalysedState analyse(Application, Path, String, RunOptions, WorkspacePreparationService.PreparationProgress, Runnable)
++ Application application(Path, String)
++ Path repository(Application)
++ String resolve(Application, String)
+]
+// !!! de.kimmlingen.dddlens.application.service.CorrectionService !!!
+[<AS> ⟦app:app⟧ CorrectionService <<ApplicationService>> |
++ View.FixOptions options(String, String)
++ CorrectionResult preview(CorrectionCommand)
++ CorrectionResult save(CorrectionCommand)
+]
+// !!! de.kimmlingen.dddlens.application.service.DiagramRenderingService !!!
+[<AS> ⟦app:app⟧ DiagramRenderingService <<ApplicationService>> |
++ DiagramRenderingService.RenderingOutcome render(ArchitectureModel, RenderingEnvironment)
++ List<Diagram> renderUseCases(ArchitectureModel, RenderingEnvironment, List)
++ UseCaseKinds useCaseKinds(ArchitectureModel, RenderingEnvironment)
++ List<UseCaseView> useCaseViews(ArchitectureModel, RenderingEnvironment)
+]
+// !!! de.kimmlingen.dddlens.application.service.DiagramSelectionService !!!
+[<AS> ⟦app:app⟧ DiagramSelectionService <<ApplicationService>> |
++ List<DiagramSpec> select(ArchitectureModel, DddlensConfiguration)
+]
+// !!! de.kimmlingen.dddlens.application.service.DocumentationService !!!
+[<AS> ⟦app:app⟧ DocumentationService <<ApplicationService>> |
++ BuiltModel buildModel(Path, AnalysisInput, boolean)
++ BuiltModel buildModel(DddlensConfiguration, AnalysisInput, boolean)
++ BuiltModel buildModel(DddlensConfiguration, TypeInventory, AnalysisInput, boolean)
++ BuiltModel buildModelTolerant(Path, AnalysisInput, boolean)
++ GeneratedOutput generate(BuiltModel, AnalysisInput, Path)
++ GeneratedOutput generate(BuiltModel, AnalysisInput, Path, boolean)
++ Map<TypeRef, String> moduleOfType(TypeInventory)
++ ModuleFacts readModules(TypeInventory)
++ TypeInventory readTypes(AnalysisInput)
++ List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List)
++ List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput)
++ UseCaseKinds useCaseKinds(BuiltModel, AnalysisInput, Path)
++ List<UseCaseView> useCaseViews(BuiltModel, AnalysisInput, Path)
+]
+// !!! de.kimmlingen.dddlens.application.service.ModelAssemblyService !!!
+[<AS> ⟦app:app⟧ ModelAssemblyService <<ApplicationService>> |
++ ArchitectureModel assemble(SourceContext, boolean)
++ Map<TypeRef, String> moduleOfType(TypeInventory)
++ ArchitectureModel modules(ArchitectureModel, DddlensConfiguration, boolean)
++ ArchitectureModel modules(ArchitectureModel, DddlensConfiguration, boolean, List)
++ ArchitectureModel partition(ArchitectureModel, DddlensConfiguration, boolean)
++ ArchitectureModel partition(ArchitectureModel, DddlensConfiguration, boolean, boolean)
++ ArchitectureModel place(ArchitectureModel, DddlensConfiguration)
++ ModuleFacts readModules(TypeInventory)
+]
+// !!! de.kimmlingen.dddlens.application.service.ModuleFactsService !!!
+[<AS> ⟦app:app⟧ ModuleFactsService <<ApplicationService>> |
++ ArchitectureModel attach(ArchitectureModel, DddlensConfiguration, boolean)
++ ArchitectureModel attach(ArchitectureModel, DddlensConfiguration, boolean, Collection)
++ Map<String, String> moduleNames(Collection)
++ Map<TypeRef, String> moduleOfType(Collection)
++ ModuleFacts read(Collection, ModuleSettings)
++ ModuleFacts read(Collection, ModuleSettings, Collection)
+]
+// !!! de.kimmlingen.dddlens.application.service.RulesService !!!
+[<AS> ⟦app:app⟧ RulesService <<ApplicationService>> |
++ RulesService.Analysed analysed(String, DddlensConfiguration)
++ View.Configuration configuration(String)
++ Thread prepareInBackground()
++ RuleChangeResult preview(RuleCommand)
++ RuleChangeResult save(RuleCommand)
+]
+// !!! de.kimmlingen.dddlens.application.service.SystemOverviewService !!!
+[<AS> ⟦app:app⟧ SystemOverviewService <<ApplicationService>> |
++ SystemResult create(Workspace, Collection)
++ Optional<SystemModel> model(Workspace, Collection)
+]
+// !!! de.kimmlingen.dddlens.application.service.UseCaseViewsService !!!
+[<AS> ⟦app:app⟧ UseCaseViewsService <<ApplicationService>> |
++ UseCaseViewsService.PortMethods portMethods(ArchitectureModel, RenderingEnvironment, TypeRef)
++ List<UseCaseView> views(ArchitectureModel, RenderingEnvironment)
++ UseCaseViewsService.Views viewsWithFindings(ArchitectureModel, RenderingEnvironment)
+]
+// !!! de.kimmlingen.dddlens.application.service.WizardService !!!
+[<AS> ⟦app:app⟧ WizardService <<ApplicationService>> |
++ Wizard.Analysis generate(String, String)
++ Wizard.Inspection inspect(Wizard.Sources)
++ Wizard.Saved save(Wizard.Save)
++ Wizard.BuildTest testBuild(String, String)
+]
+// !!! de.kimmlingen.dddlens.domain.analysis.ModuleEvidence !!!
+[<DS> ⟦d:dom⟧ ModuleEvidence <<DomainService>> |
++ List<RoleCandidate> apply(List, Map, ModuleFacts)
++ Map<TypeRef, ModuleLayer> hints(Map, ModuleFacts)
+]
+// !!! de.kimmlingen.dddlens.domain.analysis.ModulePartitionRule !!!
+[<DS> ⟦d:dom⟧ ModulePartitionRule <<DomainService>> |
++ List<PartitionProposal> propose(ModuleCut)
+]
+// !!! de.kimmlingen.dddlens.domain.analysis.ProposalComparison !!!
+[<DS> ⟦d:dom⟧ ProposalComparison <<DomainService>> |
++ ComparisonResult compare(ArchitectureModel, ArchitectureModel)
+]
+// !!! de.kimmlingen.dddlens.domain.context.ConceptualDependencyDerivation !!!
+[<DS> ⟦d:dom⟧ ConceptualDependencyDerivation <<DomainService>> |
++ ConceptualDependencyDerivation.Result derive(ArchitectureModel, PartitionAssignments, List)
++ Optional<String> ownerOf(List, TypeRef)
+]
+// !!! de.kimmlingen.dddlens.domain.context.PartitionAssignmentService !!!
+[<DS> ⟦d:dom⟧ PartitionAssignmentService <<DomainService>> |
++ PartitionAssignmentService.Result assign(ArchitectureModel, String, PartitionKind, List)
++ Set<TypeRef> considered(ArchitectureModel)
+]
+// !!! de.kimmlingen.dddlens.domain.context.PartitionRelationDerivation !!!
+[<DS> ⟦d:dom⟧ PartitionRelationDerivation <<DomainService>> |
++ PartitionRelationDerivation.Result derive(ArchitectureModel, PartitionAssignments, List)
++ int pairs(InternalPartitionRelation)
+]
+// !!! de.kimmlingen.dddlens.domain.diagram.DiagramContent !!!
+[<DS> ⟦d:dom⟧ DiagramContent <<DomainService>> |
++ DiagramScope forAggregate(ArchitectureModel, TypeRef, Collection, Collection)
++ DiagramScope forArea(ArchitectureModel, TypeRef)
++ DiagramScope forFocus(ArchitectureModel, Collection, Collection)
++ DiagramScope forOverview(ArchitectureModel)
++ DiagramScope forPart(ArchitectureModel, Collection)
++ DiagramScope forTopic(ArchitectureModel, Collection, Collection)
++ boolean hasUseCase(ArchitectureModel, DiagramScope)
++ SortedMap<TypeRef, List<TypeRef>> pictureFrames(ArchitectureModel)
+]
+// !!! de.kimmlingen.dddlens.domain.model.RelationDerivation !!!
+[<DS> ⟦d:dom⟧ RelationDerivation <<DomainService>> |
++ SortedSet<Relation> derive(ArchitectureModel, ClassLinks)
+]
+// !!! de.kimmlingen.dddlens.domain.module.LibraryGroups !!!
+[<DS> ⟦d:dom⟧ LibraryGroups <<DomainService>> |
++ LibraryGroup group(String, String)
+]
+// !!! de.kimmlingen.dddlens.domain.module.ModuleCutService !!!
+[<DS> ⟦d:dom⟧ ModuleCutService <<DomainService>> |
++ ModuleCut cut(ModuleFacts)
++ boolean namesLayer(String)
+]
+// !!! de.kimmlingen.dddlens.domain.module.ModuleLayerService !!!
+[<DS> ⟦d:dom⟧ ModuleLayerService <<DomainService>> |
++ ModuleFacts assign(ModuleFacts, Map, ModuleSettings)
++ Optional<ModuleLayer> layerOf(Role)
+]
+// !!! de.kimmlingen.dddlens.domain.module.ModuleRuleService !!!
+[<DS> ⟦d:dom⟧ ModuleRuleService <<DomainService>> |
++ ModuleFacts check(ModuleFacts, ModuleSettings)
++ Optional<ModuleLayer> suggested(String)
+]
+// !!! de.kimmlingen.dddlens.domain.service.ModelValidator !!!
+[<DS> ⟦d:dom⟧ ModelValidator <<DomainService>> |
++ boolean needsRole(TypeRef, Map)
++ ModelValidator.Validation validate(Map, Map, Scope)
+]
+// !!! de.kimmlingen.dddlens.domain.service.PlacementService !!!
+[<DS> ⟦d:dom⟧ PlacementService <<DomainService>> |
++ Layer layer(TypeRef)
++ String moduleName(String)
++ SortedMap<TypeRef, TypePlacement> placements(Map)
++ SortedMap<TypeRef, TypePlacement> placements(Map, Map)
+]
+// !!! de.kimmlingen.dddlens.domain.system.AnticorruptionLayerRule !!!
+[<DS> ⟦d:dom⟧ AnticorruptionLayerRule <<DomainService>> |
++ Optional<KindSuggestion> suggest(UsedInterface, ArchitectureModel)
+]
+// !!! de.kimmlingen.dddlens.domain.system.ConformistRule !!!
+[<DS> ⟦d:dom⟧ ConformistRule <<DomainService>> |
++ Optional<KindSuggestion> suggest(UsedInterface, ArchitectureModel)
+]
+// !!! de.kimmlingen.dddlens.domain.system.RelationKindRule !!!
+[<DS> ⟦d:dom⟧ RelationKindRule <<DomainService>> |
++ Optional<KindSuggestion> suggest(UsedInterface, ArchitectureModel)
+]
+// !!! de.kimmlingen.dddlens.domain.system.SystemAssembler !!!
+[<DS> ⟦d:dom⟧ SystemAssembler <<DomainService>> |
++ SystemModel assemble(Workspace, Collection)
+]
+// !!! de.kimmlingen.dddlens.domain.usecase.UseCaseViewService !!!
+[<DS> ⟦d:dom⟧ UseCaseViewService <<DomainService>> |
++ AccessKind access(String, String)
++ List<RimFacts.PortStep> reachedSteps(ArchitectureModel, RimFacts, TypeRef)
++ List<UseCaseView> views(ArchitectureModel, RimFacts, List, UseCaseViewSettings)
++ UseCaseViewService.Result viewsAndKinds(ArchitectureModel, RimFacts, List, UseCaseViewSettings)
++ boolean writing(String)
+]
+[<AF> ArchitectureModel <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.model.ArchitectureModel !!!
+[<VO> ⟦d:dom⟧ ArchitectureModel <<ValueObject>> |
+types: SortedMap<TypeRef, TypeInfo>
+roles: SortedMap<TypeRef, ResolvedRoles>
+relations: SortedSet<Relation>
+findings: SortedSet<Finding>
+scope: Scope
+adapters: AdapterModel
+placements: SortedMap<TypeRef, TypePlacement>
+partitioning: Partitioning
+modules: ModuleFacts
+]
+// !!! de.kimmlingen.dddlens.domain.model.TypeInfo !!!
+[<VO> ⟦d:dom⟧ TypeInfo <<ValueObject>> |
+type: TypeRef
+kind: TypeKind
+supertypes: SortedSet<TypeRef>
+supertypeArguments: SortedMap<TypeRef, List<TypeRef>>
+fields: List<FieldInfo>
+methods: List<MethodInfo>
+annotations: SortedSet<TypeRef>
+origin: String
+enumConstants: List<String>
+]
+// !!! de.kimmlingen.dddlens.domain.role.ResolvedRoles !!!
+[<VO> ⟦d:dom⟧ ResolvedRoles <<ValueObject>> |
+ddd: ResolvedRole
+hexagonal: ResolvedRole
+]
+// !!! de.kimmlingen.dddlens.domain.model.Relation !!!
+[<VO> ⟦d:dom⟧ Relation <<ValueObject>> |
+from: TypeRef
+to: TypeRef
+kind: RelationKind
+label: String
+cardinality: Cardinality
+]
+// !!! de.kimmlingen.dddlens.domain.model.Scope !!!
+[<VO> ⟦d:dom⟧ Scope <<ValueObject>> |
+packages: List<PackagePattern>
+ignorePackages: List<PackagePattern>
+ignoreTypes: Set<TypeRef>
+]
+// !!! de.kimmlingen.dddlens.domain.adapter.AdapterModel !!!
+[<VO> ⟦d:dom⟧ AdapterModel <<ValueObject>> |
+analysedTypes: SortedSet<TypeRef>
+types: List<AdapterType>
+inbound: List<InboundAdapterInfo>
+outbound: List<OutboundAdapterInfo>
+entities: List<PersistenceEntity>
+foreignKeys: List<ForeignKey>
+mappers: List<MapperInfo>
+clients: List<OutboundAdapterInfo.ClientUse>
+sent: List<MessageChannel>
+database: DatabaseUse
+unresolved: List<UnresolvedInterface>
+]
+// !!! de.kimmlingen.dddlens.domain.model.TypePlacement !!!
+[<VO> ⟦d:dom⟧ TypePlacement <<ValueObject>> |
+layer: Layer
+module: ModuleRef
+part: PartRef
+]
+// !!! de.kimmlingen.dddlens.domain.context.Partitioning !!!
+[<VO> ⟦d:dom⟧ Partitioning <<ValueObject>> |
+assignments: PartitionAssignments
+relations: List<InternalPartitionRelation>
+concepts: List<ForeignConcept>
+dependencies: List<ConceptualDependency>
+]
+// !!! de.kimmlingen.dddlens.domain.module.ModuleFacts !!!
+[<VO> ⟦d:dom⟧ ModuleFacts <<ValueObject>> |
+modules: List<ModuleInfo>
+dependencies: List<ModuleDependency>
+violations: List<ModuleViolation>
+possibleParts: List<String>
+cut: ModuleCut
+]
+// !!! de.kimmlingen.dddlens.domain.model.TypeKind !!!
+[<V> ⟦d:dom⟧ TypeKind <<Enum>> |
+CLASS
+ABSTRACT_CLASS
+INTERFACE
+RECORD
+ENUM
+ANNOTATION
+]
+// !!! de.kimmlingen.dddlens.domain.model.FieldInfo !!!
+[<VO> ⟦d:dom⟧ FieldInfo <<ValueObject>> |
+name: String
+type: TypeRef
+cardinality: Cardinality
+declaredType: String
+annotations: SortedMap<TypeRef, SortedMap<String, String>>
+]
+// !!! de.kimmlingen.dddlens.domain.model.MethodInfo !!!
+[<VO> ⟦d:dom⟧ MethodInfo <<ValueObject>> |
+name: String
+parameterTypes: List<TypeRef>
+returnType: TypeRef
+calls: List<CallSite>
+declaredReturnType: String
+publicMethod: boolean
+]
+// !!! de.kimmlingen.dddlens.domain.role.ResolvedRole !!!
+[<VO> ⟦d:dom⟧ ResolvedRole <<ValueObject>> |
+effective: RoleAssignment
+overruled: List<RoleAssignment>
+]
+// !!! de.kimmlingen.dddlens.domain.model.RelationKind !!!
+[<V> ⟦d:dom⟧ RelationKind <<Enum>> |
+CONTAINS
+IDENTIFIED_BY
+REFERENCES_BY_ID
+MANAGES
+PROCESSES
+USES
+PROVIDES
+READS_FROM
+WRITES_TO
+PROJECTED_FROM
+IMPLEMENTS
+MAPPED_BY
+FOREIGN_KEY
+CALLS
+]
+// !!! de.kimmlingen.dddlens.domain.model.Cardinality !!!
+[<V> ⟦d:dom⟧ Cardinality <<Enum>> |
+ONE
+OPTIONAL
+MANY
+]
+// !!! de.kimmlingen.dddlens.domain.model.PackagePattern !!!
+[<VO> ⟦d:dom⟧ PackagePattern <<ValueObject>> |
+expression: String
+]
+// !!! de.kimmlingen.dddlens.domain.adapter.AdapterType !!!
+[<VO> ⟦d:dom⟧ AdapterType <<ValueObject>> |
+type: TypeRef
+simpleName: String
+analysed: boolean
+enumType: boolean
+client: boolean
+apiModel: boolean
+fields: List<AdapterType.TypeField>
+enumValues: List<String>
+operations: List<Operation>
+]
+// !!! de.kimmlingen.dddlens.domain.adapter.InboundAdapterInfo !!!
+[<VO> ⟦d:dom⟧ InboundAdapterInfo <<ValueObject>> |
+type: TypeRef
+apis: List<TypeRef>
+services: List<InboundAdapterInfo.ServiceCall>
+requestModels: List<TypeRef>
+mappers: List<TypeRef>
+typePath: String
+endpoints: List<Operation>
+kind: InterfaceKind
+received: List<MessageChannel>
+]
+// !!! de.kimmlingen.dddlens.domain.adapter.OutboundAdapterInfo !!!
+[<VO> ⟦d:dom⟧ OutboundAdapterInfo <<ValueObject>> |
+type: TypeRef
+genericPort: boolean
+ports: List<TypeRef>
+collaborators: List<OutboundAdapterInfo.Collaborator>
+entities: List<TypeRef>
+]
+// !!! de.kimmlingen.dddlens.domain.adapter.PersistenceEntity !!!
+[<VO> ⟦d:dom⟧ PersistenceEntity <<ValueObject>> |
+type: TypeRef
+simpleName: String
+table: String
+tableOwner: boolean
+members: List<PersistenceEntity.EntityMember>
+parts: List<PersistenceEntity.EntityPart>
+]
+// !!! de.kimmlingen.dddlens.domain.adapter.ForeignKey !!!
+[<VO> ⟦d:dom⟧ ForeignKey <<ValueObject>> |
+name: String
+baseTable: String
+baseColumns: String
+referencedTable: String
+referencedColumns: String
+]
+// !!! de.kimmlingen.dddlens.domain.adapter.MapperInfo !!!
+[<VO> ⟦d:dom⟧ MapperInfo <<ValueObject>> |
+mapper: TypeRef
+simpleName: String
+uses: List<TypeRef>
+mappings: List<MapperInfo.TypeMapping>
+]
+// !!! de.kimmlingen.dddlens.domain.adapter.OutboundAdapterInfo$ClientUse !!!
+[<VO> ⟦d:dom⟧ ClientUse <<ValueObject>> |
+client: TypeRef
+operations: List<Operation>
+models: List<OutboundAdapterInfo.ModelUse>
+target: String
+name: String
+style: OutboundAdapterInfo.ClientStyle
+]
+// !!! de.kimmlingen.dddlens.domain.adapter.UnresolvedInterface !!!
+[<VO> ⟦d:dom⟧ UnresolvedInterface <<ValueObject>> |
+type: TypeRef
+missingType: String
+]
+// !!! de.kimmlingen.dddlens.domain.model.Layer !!!
+[<VO> ⟦d:dom⟧ Layer <<ValueObject>> |
+name: String
+abbreviation: String
+]
+// !!! de.kimmlingen.dddlens.domain.model.ModuleRef !!!
+[<VO> ⟦d:dom⟧ ModuleRef <<ValueObject>> |
+name: String
+abbreviation: String
+]
+// !!! de.kimmlingen.dddlens.domain.model.PartRef !!!
+[<VO> ⟦d:dom⟧ PartRef <<ValueObject>> |
+name: String
+abbreviation: String
+]
+// !!! de.kimmlingen.dddlens.domain.context.PartitionAssignments !!!
+[<VO> ⟦d:dom⟧ PartitionAssignments <<ValueObject>> |
+kind: PartitionKind
+partitions: List<Partition>
+byType: SortedMap<TypeRef, PartitionAssignment>
+declared: boolean
+]
+// !!! de.kimmlingen.dddlens.domain.context.ForeignConcept !!!
+[<VO> ⟦d:dom⟧ ForeignConcept <<ValueObject>> |
+owner: String
+types: SortedSet<TypeRef>
+description: String
+location: String
+]
+// !!! de.kimmlingen.dddlens.domain.context.ConceptualDependency !!!
+[<VO> ⟦d:dom⟧ ConceptualDependency <<ValueObject>> |
+partition: String
+owner: String
+concepts: SortedSet<TypeRef>
+usedBy: SortedSet<TypeRef>
+]
+// !!! de.kimmlingen.dddlens.domain.module.ModuleInfo !!!
+[<VO> ⟦d:dom⟧ ModuleInfo <<ValueObject>> |
+name: String
+coordinate: String
+analysed: boolean
+external: List<ExternalDependency>
+layer: ModuleLayer
+configured: boolean
+shares: List<LayerShare>
+group: String
+]
+// !!! de.kimmlingen.dddlens.domain.module.ModuleDependency !!!
+[<VO> ⟦d:dom⟧ ModuleDependency <<ValueObject>> |
+from: String
+to: String
+scope: String
+assessment: ModuleDependency.Assessment
+]
+// !!! de.kimmlingen.dddlens.domain.module.ModuleViolation !!!
+[<VO> ⟦d:dom⟧ ModuleViolation <<ValueObject>> |
+kind: ModuleViolation.Kind
+module: String
+other: String
+]
+// !!! de.kimmlingen.dddlens.domain.module.ModuleCut !!!
+[<VO> ⟦d:dom⟧ ModuleCut <<ValueObject>> |
+sliced: boolean
+subjects: List<ModuleCut.Unit>
+shared: List<ModuleCut.Unit>
+]
+// !!! de.kimmlingen.dddlens.domain.model.CallSite !!!
+[<VO> ⟦d:dom⟧ CallSite <<ValueObject>> |
+owner: TypeRef
+method: String
+parameterTypes: List<TypeRef>
+]
+// !!! de.kimmlingen.dddlens.domain.role.RoleAssignment !!!
+[<VO> ⟦d:dom⟧ RoleAssignment <<ValueObject>> |
+type: TypeRef
+role: Role
+details: RoleDetails
+source: RoleSource
+]
+// !!! de.kimmlingen.dddlens.domain.adapter.AdapterType$TypeField !!!
+[<VO> ⟦d:dom⟧ TypeField <<ValueObject>> |
+name: String
+type: String
+synthetic: boolean
+ownTypes: List<TypeRef>
+]
+// !!! de.kimmlingen.dddlens.domain.adapter.InboundAdapterInfo$ServiceCall !!!
+[<VO> ⟦d:dom⟧ ServiceCall <<ValueObject>> |
+service: TypeRef
+signature: List<InboundAdapterInfo.SignatureType>
+]
+// !!! de.kimmlingen.dddlens.domain.adapter.InterfaceKind !!!
+[<V> ⟦d:dom⟧ InterfaceKind <<Enum>> |
+JAVA_API
+REST
+WEB
+CHANNEL
+DATABASE
+]
+// !!! de.kimmlingen.dddlens.domain.adapter.OutboundAdapterInfo$Collaborator !!!
+[<VO> ⟦d:dom⟧ Collaborator <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.adapter.PersistenceEntity$EntityMember !!!
+[<VO> ⟦d:dom⟧ EntityMember <<ValueObject>> |
+name: String
+type: String
+kind: PersistenceEntity.MemberKind
+column: String
+]
+// !!! de.kimmlingen.dddlens.domain.adapter.PersistenceEntity$EntityPart !!!
+[<VO> ⟦d:dom⟧ EntityPart <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.adapter.MapperInfo$TypeMapping !!!
+[<VO> ⟦d:dom⟧ TypeMapping <<ValueObject>> |
+source: TypeRef
+target: TypeRef
+]
+// !!! de.kimmlingen.dddlens.domain.adapter.OutboundAdapterInfo$ModelUse !!!
+[<VO> ⟦d:dom⟧ ModelUse <<ValueObject>> |
+model: TypeRef
+direction: Direction
+]
+// !!! de.kimmlingen.dddlens.domain.adapter.OutboundAdapterInfo$ClientStyle !!!
+[<V> ⟦d:dom⟧ ClientStyle <<Enum>> |
+DECLARATIVE
+PROGRAMMATIC
+]
+// !!! de.kimmlingen.dddlens.domain.context.PartitionKind !!!
+[<V> ⟦d:dom⟧ PartitionKind <<Enum>> |
+AREA
+SUBDOMAIN
+BOUNDED_CONTEXT
+]
+// !!! de.kimmlingen.dddlens.domain.context.Partition !!!
+[<VO> ⟦d:dom⟧ Partition <<ValueObject>> |
+name: String
+description: String
+common: boolean
+classification: Classification
+abbreviation: String
+implicit: boolean
+]
+// !!! de.kimmlingen.dddlens.domain.context.PartitionAssignment !!!
+[<VO> ⟦d:dom⟧ PartitionAssignment <<ValueObject>> |
+type: TypeRef
+partition: String
+basis: PartitionAssignment.Basis
+via: String
+]
+// !!! de.kimmlingen.dddlens.domain.module.ExternalDependency !!!
+[<VO> ⟦d:dom⟧ ExternalDependency <<ValueObject>> |
+groupId: String
+artifactId: String
+scope: String
+group: LibraryGroup
+]
+// !!! de.kimmlingen.dddlens.domain.module.ModuleLayer !!!
+[<V> ⟦d:dom⟧ ModuleLayer <<Enum>> |
+DOMAIN
+APPLICATION
+INBOUND_ADAPTER
+OUTBOUND_ADAPTER
+CONFIGURATION
+MIXED
+UNDETERMINED
+]
+// !!! de.kimmlingen.dddlens.domain.module.LayerShare !!!
+[<VO> ⟦d:dom⟧ LayerShare <<ValueObject>> |
+layer: ModuleLayer
+count: int
+percent: int
+]
+// !!! de.kimmlingen.dddlens.domain.module.ModuleDependency$Assessment !!!
+[<V> Assessment <<Enum>> |
+OK
+OUTWARD
+ADAPTERS_COUPLED
+NOT_ASSESSED
+]
+// !!! de.kimmlingen.dddlens.domain.module.ModuleViolation$Kind !!!
+[<V> Kind <<Enum>> |
+OUTWARD
+ADAPTERS_COUPLED
+FRAMEWORK_IN_DOMAIN
+NAME_MISMATCH
+UNDETERMINED
+]
+// !!! de.kimmlingen.dddlens.domain.module.ModuleCut$Unit !!!
+[<VO> ⟦d:dom⟧ Unit <<ValueObject>> |
+name: String
+modules: List<String>
+layers: List<ModuleLayer>
+aggregating: boolean
+named: boolean
+]
+// !!! de.kimmlingen.dddlens.domain.role.Role !!!
+[<V> ⟦d:dom⟧ Role <<Enum>> |
+AGGREGATE_ROOT
+ENTITY
+VALUE_OBJECT
+IDENTITY
+DOMAIN_EVENT
+REPOSITORY
+DOMAIN_SERVICE
+APPLICATION_SERVICE
+DOMAIN_COMMAND
+READ_MODEL
+QUERY_HANDLER
+OUTBOUND_SERVICE
+APPLICATION_MODEL
+PORT
+PRIMARY_PORT
+SECONDARY_PORT
+PRIMARY_ADAPTER
+SECONDARY_ADAPTER
+]
+// !!! de.kimmlingen.dddlens.domain.role.RoleDetails !!!
+[<VO> ⟦d:dom⟧ RoleDetails <<ValueObject>> |
+identityField: String
+identityOf: TypeRef
+valueType: TypeRef
+aggregate: TypeRef
+readModel: TypeRef
+query: boolean
+projectionOf: SortedSet<TypeRef>
+readsFrom: SortedSet<TypeRef>
+writesTo: SortedSet<TypeRef>
+diagramGroup: String
+]
+// !!! de.kimmlingen.dddlens.domain.role.RoleSource !!!
+[<VO> ⟦d:dom⟧ RoleSource <<ValueObject>> |
+kind: RoleSourceKind
+ref: String
+priority: int
+]
+// !!! de.kimmlingen.dddlens.domain.adapter.InboundAdapterInfo$SignatureType !!!
+[<VO> ⟦d:dom⟧ SignatureType <<ValueObject>> |
+direction: Direction
+type: TypeRef
+]
+// !!! de.kimmlingen.dddlens.domain.adapter.PersistenceEntity$MemberKind !!!
+[<V> ⟦d:dom⟧ MemberKind <<Enum>> |
+COLUMN
+PRIMARY_KEY
+EMBEDDED_KEY
+COLLECTION
+]
+// !!! de.kimmlingen.dddlens.domain.adapter.Direction !!!
+[<V> ⟦d:dom⟧ Direction <<Enum>> |
+INPUT
+OUTPUT
+]
+// !!! de.kimmlingen.dddlens.domain.context.Classification !!!
+[<V> ⟦d:dom⟧ Classification <<Enum>> |
+CORE
+SUPPORTING
+GENERIC
+]
+// !!! de.kimmlingen.dddlens.domain.context.PartitionAssignment$Basis !!!
+[<V> ⟦d:dom⟧ Basis <<Enum>> |
+CLASS
+AGGREGATE
+MODULE
+PACKAGE
+IMPLICIT
+]
+// !!! de.kimmlingen.dddlens.domain.module.LibraryGroup !!!
+[<V> ⟦d:dom⟧ LibraryGroup <<Enum>> |
+WEB
+PERSISTENCE
+MESSAGING
+HTTP_CLIENT
+FRAMEWORK
+SERIALIZATION
+MAPPING
+OTHER
+]
+// !!! de.kimmlingen.dddlens.domain.role.RoleSourceKind !!!
+[<V> ⟦d:dom⟧ RoleSourceKind <<Enum>> |
+CODE_MARKER_DLC
+JMOLECULES
+YAML_CLASS
+YAML_RULE
+HEURISTIC
+]
+[<VO>⟦d:dom⟧ ArchitectureModel <<ValueObject>>]  +-[<label> types 0..*] - [<VO>⟦d:dom⟧ TypeInfo <<ValueObject>>]
+[<VO>⟦d:dom⟧ ArchitectureModel <<ValueObject>>]  +-[<label> roles 0..*] - [<VO>⟦d:dom⟧ ResolvedRoles <<ValueObject>>]
+[<VO>⟦d:dom⟧ ArchitectureModel <<ValueObject>>]  +-[<label> relations 0..*] - [<VO>⟦d:dom⟧ Relation <<ValueObject>>]
+[<VO>⟦d:dom⟧ ArchitectureModel <<ValueObject>>]  +-[<label> scope] - [<VO>⟦d:dom⟧ Scope <<ValueObject>>]
+[<VO>⟦d:dom⟧ ArchitectureModel <<ValueObject>>]  +-[<label> adapters] - [<VO>⟦d:dom⟧ AdapterModel <<ValueObject>>]
+[<VO>⟦d:dom⟧ ArchitectureModel <<ValueObject>>]  +-[<label> placements 0..*] - [<VO>⟦d:dom⟧ TypePlacement <<ValueObject>>]
+[<VO>⟦d:dom⟧ ArchitectureModel <<ValueObject>>]  +-[<label> partitioning] - [<VO>⟦d:dom⟧ Partitioning <<ValueObject>>]
+[<VO>⟦d:dom⟧ ArchitectureModel <<ValueObject>>]  +-[<label> modules] - [<VO>⟦d:dom⟧ ModuleFacts <<ValueObject>>]
+[<VO>⟦d:dom⟧ TypeInfo <<ValueObject>>]  +-[<label> kind] - [<V>⟦d:dom⟧ TypeKind <<Enum>>]
+[<VO>⟦d:dom⟧ TypeInfo <<ValueObject>>]  +-[<label> fields 0..*] - [<VO>⟦d:dom⟧ FieldInfo <<ValueObject>>]
+[<VO>⟦d:dom⟧ TypeInfo <<ValueObject>>]  +-[<label> methods 0..*] - [<VO>⟦d:dom⟧ MethodInfo <<ValueObject>>]
+[<VO>⟦d:dom⟧ ResolvedRoles <<ValueObject>>]  +-[<label> ddd] - [<VO>⟦d:dom⟧ ResolvedRole <<ValueObject>>]
+[<VO>⟦d:dom⟧ ResolvedRoles <<ValueObject>>]  +-[<label> hexagonal] - [<VO>⟦d:dom⟧ ResolvedRole <<ValueObject>>]
+[<VO>⟦d:dom⟧ Relation <<ValueObject>>]  +-[<label> kind] - [<V>⟦d:dom⟧ RelationKind <<Enum>>]
+[<VO>⟦d:dom⟧ Relation <<ValueObject>>]  +-[<label> cardinality] - [<V>⟦d:dom⟧ Cardinality <<Enum>>]
+[<VO>⟦d:dom⟧ Scope <<ValueObject>>]  +-[<label> packages 0..*] - [<VO>⟦d:dom⟧ PackagePattern <<ValueObject>>]
+[<VO>⟦d:dom⟧ Scope <<ValueObject>>]  +-[<label> ignorePackages 0..*] - [<VO>⟦d:dom⟧ PackagePattern <<ValueObject>>]
+[<VO>⟦d:dom⟧ AdapterModel <<ValueObject>>]  +-[<label> types 0..*] - [<VO>⟦d:dom⟧ AdapterType <<ValueObject>>]
+[<VO>⟦d:dom⟧ AdapterModel <<ValueObject>>]  +-[<label> inbound 0..*] - [<VO>⟦d:dom⟧ InboundAdapterInfo <<ValueObject>>]
+[<VO>⟦d:dom⟧ AdapterModel <<ValueObject>>]  +-[<label> outbound 0..*] - [<VO>⟦d:dom⟧ OutboundAdapterInfo <<ValueObject>>]
+[<VO>⟦d:dom⟧ AdapterModel <<ValueObject>>]  +-[<label> entities 0..*] - [<VO>⟦d:dom⟧ PersistenceEntity <<ValueObject>>]
+[<VO>⟦d:dom⟧ AdapterModel <<ValueObject>>]  +-[<label> foreignKeys 0..*] - [<VO>⟦d:dom⟧ ForeignKey <<ValueObject>>]
+[<VO>⟦d:dom⟧ AdapterModel <<ValueObject>>]  +-[<label> mappers 0..*] - [<VO>⟦d:dom⟧ MapperInfo <<ValueObject>>]
+[<VO>⟦d:dom⟧ AdapterModel <<ValueObject>>]  +-[<label> clients 0..*] - [<VO>⟦d:dom⟧ ClientUse <<ValueObject>>]
+[<VO>⟦d:dom⟧ AdapterModel <<ValueObject>>]  +-[<label> unresolved 0..*] - [<VO>⟦d:dom⟧ UnresolvedInterface <<ValueObject>>]
+[<VO>⟦d:dom⟧ TypePlacement <<ValueObject>>]  +-[<label> layer] - [<VO>⟦d:dom⟧ Layer <<ValueObject>>]
+[<VO>⟦d:dom⟧ TypePlacement <<ValueObject>>]  +-[<label> module] - [<VO>⟦d:dom⟧ ModuleRef <<ValueObject>>]
+[<VO>⟦d:dom⟧ TypePlacement <<ValueObject>>]  +-[<label> part] - [<VO>⟦d:dom⟧ PartRef <<ValueObject>>]
+[<VO>⟦d:dom⟧ Partitioning <<ValueObject>>]  +-[<label> assignments] - [<VO>⟦d:dom⟧ PartitionAssignments <<ValueObject>>]
+[<VO>⟦d:dom⟧ Partitioning <<ValueObject>>]  +-[<label> concepts 0..*] - [<VO>⟦d:dom⟧ ForeignConcept <<ValueObject>>]
+[<VO>⟦d:dom⟧ Partitioning <<ValueObject>>]  +-[<label> dependencies 0..*] - [<VO>⟦d:dom⟧ ConceptualDependency <<ValueObject>>]
+[<VO>⟦d:dom⟧ ModuleFacts <<ValueObject>>]  +-[<label> modules 0..*] - [<VO>⟦d:dom⟧ ModuleInfo <<ValueObject>>]
+[<VO>⟦d:dom⟧ ModuleFacts <<ValueObject>>]  +-[<label> dependencies 0..*] - [<VO>⟦d:dom⟧ ModuleDependency <<ValueObject>>]
+[<VO>⟦d:dom⟧ ModuleFacts <<ValueObject>>]  +-[<label> violations 0..*] - [<VO>⟦d:dom⟧ ModuleViolation <<ValueObject>>]
+[<VO>⟦d:dom⟧ ModuleFacts <<ValueObject>>]  +-[<label> cut] - [<VO>⟦d:dom⟧ ModuleCut <<ValueObject>>]
+[<VO>⟦d:dom⟧ FieldInfo <<ValueObject>>]  +-[<label> cardinality] - [<V>⟦d:dom⟧ Cardinality <<Enum>>]
+[<VO>⟦d:dom⟧ MethodInfo <<ValueObject>>]  +-[<label> calls 0..*] - [<VO>⟦d:dom⟧ CallSite <<ValueObject>>]
+[<VO>⟦d:dom⟧ ResolvedRole <<ValueObject>>]  +-[<label> effective] - [<VO>⟦d:dom⟧ RoleAssignment <<ValueObject>>]
+[<VO>⟦d:dom⟧ ResolvedRole <<ValueObject>>]  +-[<label> overruled 0..*] - [<VO>⟦d:dom⟧ RoleAssignment <<ValueObject>>]
+[<VO>⟦d:dom⟧ AdapterType <<ValueObject>>]  +-[<label> fields 0..*] - [<VO>⟦d:dom⟧ TypeField <<ValueObject>>]
+[<VO>⟦d:dom⟧ InboundAdapterInfo <<ValueObject>>]  +-[<label> services 0..*] - [<VO>⟦d:dom⟧ ServiceCall <<ValueObject>>]
+[<VO>⟦d:dom⟧ InboundAdapterInfo <<ValueObject>>]  +-[<label> kind] - [<V>⟦d:dom⟧ InterfaceKind <<Enum>>]
+[<VO>⟦d:dom⟧ OutboundAdapterInfo <<ValueObject>>]  +-[<label> collaborators 0..*] - [<VO>⟦d:dom⟧ Collaborator <<ValueObject>>]
+[<VO>⟦d:dom⟧ PersistenceEntity <<ValueObject>>]  +-[<label> members 0..*] - [<VO>⟦d:dom⟧ EntityMember <<ValueObject>>]
+[<VO>⟦d:dom⟧ PersistenceEntity <<ValueObject>>]  +-[<label> parts 0..*] - [<VO>⟦d:dom⟧ EntityPart <<ValueObject>>]
+[<VO>⟦d:dom⟧ MapperInfo <<ValueObject>>]  +-[<label> mappings 0..*] - [<VO>⟦d:dom⟧ TypeMapping <<ValueObject>>]
+[<VO>⟦d:dom⟧ ClientUse <<ValueObject>>]  +-[<label> models 0..*] - [<VO>⟦d:dom⟧ ModelUse <<ValueObject>>]
+[<VO>⟦d:dom⟧ ClientUse <<ValueObject>>]  +-[<label> style] - [<V>⟦d:dom⟧ ClientStyle <<Enum>>]
+[<VO>⟦d:dom⟧ PartitionAssignments <<ValueObject>>]  +-[<label> kind] - [<V>⟦d:dom⟧ PartitionKind <<Enum>>]
+[<VO>⟦d:dom⟧ PartitionAssignments <<ValueObject>>]  +-[<label> partitions 0..*] - [<VO>⟦d:dom⟧ Partition <<ValueObject>>]
+[<VO>⟦d:dom⟧ PartitionAssignments <<ValueObject>>]  +-[<label> byType 0..*] - [<VO>⟦d:dom⟧ PartitionAssignment <<ValueObject>>]
+[<VO>⟦d:dom⟧ ModuleInfo <<ValueObject>>]  +-[<label> external 0..*] - [<VO>⟦d:dom⟧ ExternalDependency <<ValueObject>>]
+[<VO>⟦d:dom⟧ ModuleInfo <<ValueObject>>]  +-[<label> layer] - [<V>⟦d:dom⟧ ModuleLayer <<Enum>>]
+[<VO>⟦d:dom⟧ ModuleInfo <<ValueObject>>]  +-[<label> shares 0..*] - [<VO>⟦d:dom⟧ LayerShare <<ValueObject>>]
+[<VO>⟦d:dom⟧ ModuleDependency <<ValueObject>>]  +-[<label> assessment] - [<V>Assessment <<Enum>>]
+[<VO>⟦d:dom⟧ ModuleViolation <<ValueObject>>]  +-[<label> kind] - [<V>Kind <<Enum>>]
+[<VO>⟦d:dom⟧ ModuleCut <<ValueObject>>]  +-[<label> subjects 0..*] - [<VO>⟦d:dom⟧ Unit <<ValueObject>>]
+[<VO>⟦d:dom⟧ ModuleCut <<ValueObject>>]  +-[<label> shared 0..*] - [<VO>⟦d:dom⟧ Unit <<ValueObject>>]
+[<VO>⟦d:dom⟧ RoleAssignment <<ValueObject>>]  +-[<label> role] - [<V>⟦d:dom⟧ Role <<Enum>>]
+[<VO>⟦d:dom⟧ RoleAssignment <<ValueObject>>]  +-[<label> details] - [<VO>⟦d:dom⟧ RoleDetails <<ValueObject>>]
+[<VO>⟦d:dom⟧ RoleAssignment <<ValueObject>>]  +-[<label> source] - [<VO>⟦d:dom⟧ RoleSource <<ValueObject>>]
+[<VO>⟦d:dom⟧ ServiceCall <<ValueObject>>]  +-[<label> signature 0..*] - [<VO>⟦d:dom⟧ SignatureType <<ValueObject>>]
+[<VO>⟦d:dom⟧ EntityMember <<ValueObject>>]  +-[<label> kind] - [<V>⟦d:dom⟧ MemberKind <<Enum>>]
+[<VO>⟦d:dom⟧ ModelUse <<ValueObject>>]  +-[<label> direction] - [<V>⟦d:dom⟧ Direction <<Enum>>]
+[<VO>⟦d:dom⟧ Partition <<ValueObject>>]  +-[<label> classification] - [<V>⟦d:dom⟧ Classification <<Enum>>]
+[<VO>⟦d:dom⟧ PartitionAssignment <<ValueObject>>]  +-[<label> basis] - [<V>⟦d:dom⟧ Basis <<Enum>>]
+[<VO>⟦d:dom⟧ ExternalDependency <<ValueObject>>]  +-[<label> group] - [<V>⟦d:dom⟧ LibraryGroup <<Enum>>]
+[<VO>⟦d:dom⟧ LayerShare <<ValueObject>>]  +-[<label> layer] - [<V>⟦d:dom⟧ ModuleLayer <<Enum>>]
+[<VO>⟦d:dom⟧ Unit <<ValueObject>>]  +-[<label> layers 0..*] - [<V>⟦d:dom⟧ ModuleLayer <<Enum>>]
+[<VO>⟦d:dom⟧ RoleSource <<ValueObject>>]  +-[<label> kind] - [<V>⟦d:dom⟧ RoleSourceKind <<Enum>>]
+[<VO>⟦d:dom⟧ SignatureType <<ValueObject>>]  +-[<label> direction] - [<V>⟦d:dom⟧ Direction <<Enum>>]
+]
+[<SP>⟦out:app⟧ AdapterDiagramPort <<SecondaryPort>>]  --[<label> <<uses>>] --> [<AF> ArchitectureModel <<Model>>]
+[<SP>⟦out:app⟧ AdapterSourcePort <<SecondaryPort>>]  --[<label> <<uses>>] --> [<AF> ArchitectureModel <<Model>>]
+[<SP>⟦out:app⟧ AdapterSourcePort <<SecondaryPort>>]  --[<label> <<provides>> AdapterSourcePort.read AdapterModel] --> [<AF> ArchitectureModel <<Model>>]
+[<SP>⟦out:app⟧ DiagramRenderPort <<SecondaryPort>>]  --[<label> <<uses>>] --> [<AF> ArchitectureModel <<Model>>]
+[<SP>⟦out:app⟧ EnhancementPort <<SecondaryPort>>]  --[<label> <<uses>>] --> [<AF> ArchitectureModel <<Model>>]
+[<SP>⟦out:app⟧ ModelExportPort <<SecondaryPort>>]  --[<label> <<uses>>] --> [<AF> ArchitectureModel <<Model>>]
+[<SP>⟦out:app⟧ ModelSequenceDiagramPort <<SecondaryPort>>]  --[<label> <<uses>>] --> [<AF> ArchitectureModel <<Model>>]
+[<SP>⟦out:app⟧ ModuleDiagramPort <<SecondaryPort>>]  --[<label> <<uses>>] --> [<AF> ArchitectureModel <<Model>>]
+[<SP>⟦out:app⟧ RelationSourcePort <<SecondaryPort>>]  --[<label> <<provides>> RelationSourcePort.contribute Relation] --> [<AF> ArchitectureModel <<Model>>]
+[<SP>⟦out:app⟧ ReportPort <<SecondaryPort>>]  --[<label> <<uses>>] --> [<AF> ArchitectureModel <<Model>>]
+[<SP>⟦out:app⟧ RoleSourcePort <<SecondaryPort>>]  --[<label> <<provides>> RoleSourcePort.kind RoleSourceKind] --> [<AF> ArchitectureModel <<Model>>]
+[<SP>⟦out:app⟧ SchemaPort <<SecondaryPort>>]  --[<label> <<provides>> SchemaPort.foreignKeys ForeignKey] --> [<AF> ArchitectureModel <<Model>>]
+[<SP>⟦out:app⟧ UseCaseDiagramPort <<SecondaryPort>>]  --[<label> <<uses>>] --> [<AF> ArchitectureModel <<Model>>]
+[<SP>⟦out:app⟧ WovenSequenceDiagramPort <<SecondaryPort>>]  --[<label> <<uses>>] --> [<AF> ArchitectureModel <<Model>>]
+[<AS>⟦app:app⟧ AccessCorrectionService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ RulesService <<ApplicationService>>]
+[<AS>⟦app:app⟧ AccessCorrectionService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ UseCaseViewsService <<ApplicationService>>]
+[<AS>⟦app:app⟧ AdapterModelService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ AdapterSourcePort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ AdapterModelService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ SchemaPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ AdapterModelService <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> ArchitectureModel <<Model>>]
+[<AS>⟦app:app⟧ AdapterModelService <<ApplicationService>>]  --[<label> <<provides>> AdapterModelService.enrich] --> [<AF> ArchitectureModel <<Model>>]
+[<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]
+[<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ RoleSourcePort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ SchemaPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ ProposalComparison <<DomainService>>]
+[<AS>⟦app:app⟧ AnalysisViewService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]
+[<AS>⟦app:app⟧ CodeStatesService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]
+[<AS>⟦app:app⟧ CorrectionService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisViewService <<ApplicationService>>]
+[<AS>⟦app:app⟧ DiagramRenderingService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DiagramSelectionService <<ApplicationService>>]
+[<AS>⟦app:app⟧ DiagramRenderingService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ EnhancementPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ DiagramRenderingService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WovenSequenceDiagramPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ DiagramRenderingService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ModelSequenceDiagramPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ DiagramRenderingService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ AdapterDiagramPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ DiagramRenderingService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ DiagramRenderPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ DiagramRenderingService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ UseCaseViewsService <<ApplicationService>>]
+[<AS>⟦app:app⟧ DiagramRenderingService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ UseCaseDiagramPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ DiagramRenderingService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ModuleDiagramPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ DiagramRenderingService <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> ArchitectureModel <<Model>>]
+[<AS>⟦app:app⟧ DiagramSelectionService <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> ArchitectureModel <<Model>>]
+[<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ModelAssemblyService <<ApplicationService>>]
+[<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AdapterModelService <<ApplicationService>>]
+[<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DiagramRenderingService <<ApplicationService>>]
+[<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ReportPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ModelExportPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  --[<label> <<provides>> DocumentationService.readModules ModuleFacts] --> [<AF> ArchitectureModel <<Model>>]
+[<AS>⟦app:app⟧ ModelAssemblyService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ RoleSourcePort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ ModelAssemblyService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ RelationSourcePort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ ModelAssemblyService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ ModelValidator <<DomainService>>]
+[<AS>⟦app:app⟧ ModelAssemblyService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ PartitionAssignmentService <<DomainService>>]
+[<AS>⟦app:app⟧ ModelAssemblyService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ PartitionRelationDerivation <<DomainService>>]
+[<AS>⟦app:app⟧ ModelAssemblyService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ ConceptualDependencyDerivation <<DomainService>>]
+[<AS>⟦app:app⟧ ModelAssemblyService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ RelationDerivation <<DomainService>>]
+[<AS>⟦app:app⟧ ModelAssemblyService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ModuleFactsService <<ApplicationService>>]
+[<AS>⟦app:app⟧ ModelAssemblyService <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> ArchitectureModel <<Model>>]
+[<AS>⟦app:app⟧ ModelAssemblyService <<ApplicationService>>]  --[<label> <<provides>> ModelAssemblyService.modules] --> [<AF> ArchitectureModel <<Model>>]
+[<AS>⟦app:app⟧ ModelAssemblyService <<ApplicationService>>]  --[<label> <<provides>> ModelAssemblyService.readModules ModuleFacts] --> [<AF> ArchitectureModel <<Model>>]
+[<AS>⟦app:app⟧ ModelAssemblyService <<ApplicationService>>]  --[<label> <<provides>> ModelAssemblyService.assemble] --> [<AF> ArchitectureModel <<Model>>]
+[<AS>⟦app:app⟧ ModelAssemblyService <<ApplicationService>>]  --[<label> <<provides>> ModelAssemblyService.place] --> [<AF> ArchitectureModel <<Model>>]
+[<AS>⟦app:app⟧ ModelAssemblyService <<ApplicationService>>]  --[<label> <<provides>> ModelAssemblyService.partition] --> [<AF> ArchitectureModel <<Model>>]
+[<AS>⟦app:app⟧ ModuleFactsService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ ModuleLayerService <<DomainService>>]
+[<AS>⟦app:app⟧ ModuleFactsService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ ModuleRuleService <<DomainService>>]
+[<AS>⟦app:app⟧ ModuleFactsService <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> ArchitectureModel <<Model>>]
+[<AS>⟦app:app⟧ ModuleFactsService <<ApplicationService>>]  --[<label> <<provides>> ModuleFactsService.attach] --> [<AF> ArchitectureModel <<Model>>]
+[<AS>⟦app:app⟧ ModuleFactsService <<ApplicationService>>]  --[<label> <<provides>> ModuleFactsService.read ModuleFacts] --> [<AF> ArchitectureModel <<Model>>]
+[<AS>⟦app:app⟧ RulesService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]
+[<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ SystemAssembler <<DomainService>>]
+[<AS>⟦app:app⟧ UseCaseViewsService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ UseCaseViewService <<DomainService>>]
+[<AS>⟦app:app⟧ UseCaseViewsService <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> ArchitectureModel <<Model>>]
+[<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]
+[<AS>⟦in:app⟧ AnalyzeApplicationUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]
+[<DC>⟦in:app⟧ AnalyzeApplicationCommand <<DomainCommand>>]  --[<label> <<is processed by>> AnalyzeApplicationHandler.execute] --> [<AS>⟦in:app⟧ AnalyzeApplicationUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]
+[<DC>⟦in:app⟧ AnalyzeWorkspaceCommand <<DomainCommand>>]  --[<label> <<is processed by>> AnalyzeWorkspaceHandler.execute] --> [<AS>⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ BuildArchitectureModelUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]
+[<DC>⟦in:app⟧ BuildModelCommand <<DomainCommand>>]  --[<label> <<is processed by>> BuildArchitectureModelHandler.execute] --> [<AS>⟦in:app⟧ BuildArchitectureModelUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ ChangeRulesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ RulesService <<ApplicationService>>]
+[<AS>⟦in:app⟧ CheckCodeStateUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CodeStatesService <<ApplicationService>>]
+[<AS>⟦in:app⟧ CompareCodeStatesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CodeStatesService <<ApplicationService>>]
+[<DC>⟦in:app⟧ CompareCodeStatesCommand <<DomainCommand>>]  --[<label> <<is processed by>> CompareCodeStatesHandler.execute] --> [<AS>⟦in:app⟧ CompareCodeStatesUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ CorrectAssignmentUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CorrectionService <<ApplicationService>>]
+[<AS>⟦in:app⟧ GenerateConfigurationUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]
+[<AS>⟦in:app⟧ GenerateDiagramsUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]
+[<DC>⟦in:app⟧ GenerateDiagramsCommand <<DomainCommand>>]  --[<label> <<is processed by>> GenerateDiagramsHandler.execute] --> [<AS>⟦in:app⟧ GenerateDiagramsUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ InspectSourcesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadAccessOptionsUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AccessCorrectionService <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadAnalysisViewUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisViewService <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadCodeStatesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CodeStatesService <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadConfigurationViewUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ RulesService <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadFixOptionsUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CorrectionService <<ApplicationService>>]
+[<AS>⟦in:app⟧ PreviewAccessUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AccessCorrectionService <<ApplicationService>>]
+[<AS>⟦in:app⟧ PreviewCorrectionUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CorrectionService <<ApplicationService>>]
+[<AS>⟦in:app⟧ PreviewRuleChangeUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ RulesService <<ApplicationService>>]
+[<AS>⟦in:app⟧ QuickRunUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]
+[<DC>⟦in:app⟧ Command <<DomainCommand>>]  --[<label> <<is processed by>> QuickRunHandler.execute] --> [<AS>⟦in:app⟧ QuickRunUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]
+[<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]
+[<DC>⟦in:app⟧ RunWorkspaceCommand <<DomainCommand>>]  --[<label> <<is processed by>> RunWorkspaceHandler.execute] --> [<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ SaveWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]
+[<AS>⟦in:app⟧ SetAccessUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AccessCorrectionService <<ApplicationService>>]
+[<AS>⟦in:app⟧ StartAnalysisUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisViewService <<ApplicationService>>]
+[<AS>⟦in:app⟧ TestBuildCommandUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]
+[<DS>⟦d:dom⟧ ModuleEvidence <<DomainService>>]  --[<label> <<uses>> ModuleFacts] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ ModuleEvidence <<DomainService>>]  --[<label> <<provides>> ModuleEvidence.hints ModuleLayer] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ ModulePartitionRule <<DomainService>>]  --[<label> <<uses>> ModuleCut] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ ProposalComparison <<DomainService>>]  --[<label> <<uses>>] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ ConceptualDependencyDerivation <<DomainService>>]  --[<label> <<uses>>] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ ConceptualDependencyDerivation <<DomainService>>]  --[<label> <<uses>> PartitionAssignments] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ PartitionAssignmentService <<DomainService>>]  --[<label> <<uses>>] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ PartitionAssignmentService <<DomainService>>]  --[<label> <<uses>> PartitionKind] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ PartitionRelationDerivation <<DomainService>>]  --[<label> <<uses>>] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ PartitionRelationDerivation <<DomainService>>]  --[<label> <<uses>> PartitionAssignments] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ DiagramContent <<DomainService>>]  --[<label> <<uses>>] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ RelationDerivation <<DomainService>>]  --[<label> <<uses>>] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ RelationDerivation <<DomainService>>]  --[<label> <<provides>> RelationDerivation.derive Relation] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ LibraryGroups <<DomainService>>]  --[<label> <<provides>> LibraryGroups.group LibraryGroup] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ ModuleCutService <<DomainService>>]  --[<label> <<uses>> ModuleFacts] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ ModuleCutService <<DomainService>>]  --[<label> <<provides>> ModuleCutService.cut ModuleCut] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ ModuleLayerService <<DomainService>>]  --[<label> <<uses>> Role] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ ModuleLayerService <<DomainService>>]  --[<label> <<provides>> ModuleLayerService.layerOf ModuleLayer] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ ModuleLayerService <<DomainService>>]  --[<label> <<uses>> ModuleFacts] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ ModuleLayerService <<DomainService>>]  --[<label> <<provides>> ModuleLayerService.assign ModuleFacts] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ ModuleRuleService <<DomainService>>]  --[<label> <<uses>> ModuleFacts] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ ModuleRuleService <<DomainService>>]  --[<label> <<provides>> ModuleRuleService.check ModuleFacts] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ ModuleRuleService <<DomainService>>]  --[<label> <<provides>> ModuleRuleService.suggested ModuleLayer] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ ModelValidator <<DomainService>>]  --[<label> <<uses>> Scope] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ PlacementService <<DomainService>>]  --[<label> <<provides>> PlacementService.placements TypePlacement] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ PlacementService <<DomainService>>]  --[<label> <<provides>> PlacementService.layer Layer] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ AnticorruptionLayerRule <<DomainService>>]  --:> [<DS>⟦d:dom⟧ RelationKindRule <<DomainService>>]
+[<DS>⟦d:dom⟧ ConformistRule <<DomainService>>]  --:> [<DS>⟦d:dom⟧ RelationKindRule <<DomainService>>]
+[<DS>⟦d:dom⟧ RelationKindRule <<DomainService>>]  --[<label> <<uses>>] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ SystemAssembler <<DomainService>>]  -> [<DS>⟦d:dom⟧ RelationKindRule <<DomainService>>]
+[<DS>⟦d:dom⟧ UseCaseViewService <<DomainService>>]  --[<label> <<uses>>] --> [<AF> ArchitectureModel <<Model>>]

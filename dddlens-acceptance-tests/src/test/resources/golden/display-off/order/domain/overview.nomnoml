@@ -1,0 +1,71 @@
+#.AF:visual=frame align=left
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.PP:fill=#D5E8D4 bold
+#.SP:fill=#FFE6CC bold
+#.PT:fill=#FFF2CC bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.E:fill=#88AAFF bold
+#.RM:fill=#FFCCE5 bold
+#.APM:fill=#E1D5E7 bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.LG:fill=#FFFFFF italic
+#font:Helvetica
+#direction:down
+#acycler: greedy
+#ranker: network-simplex
+#background: transparent
+[<LG> Legend |
+[<AR> AggregateRoot]
+[<E> Entity]
+[<VO> ValueObject]
+[<DE> DomainEvent]
+[<DC> DomainCommand]
+[<AS> ApplicationService]
+[<DS> DomainService]
+[<R> Repository]
+[<RM> ReadModel]
+]
+// !!! com.example.order.application.FindOrdersQuery !!!
+[<DC> FindOrdersQuery <<DomainCommand>> ]
+// !!! com.example.order.application.PlaceOrderCommand !!!
+[<DC> PlaceOrderCommand <<DomainCommand>> ]
+// !!! com.example.order.domain.OrderRepository !!!
+[<R> OrderRepository <<Repository>> ]
+// !!! com.example.order.application.OrderService !!!
+[<AS> OrderService <<ApplicationService>> ]
+// !!! com.example.order.domain.PricingPolicy !!!
+[<DS> PricingPolicy <<DomainService>> ]
+// !!! com.example.order.domain.OrderPlaced !!!
+[<DE> OrderPlaced <<DomainEvent>> ]
+// !!! com.example.order.application.OrderSummary !!!
+[<RM> OrderSummary <<ReadModel>> ]
+[<AF> Order <<Aggregate>>|
+// !!! com.example.order.domain.Order !!!
+[<AR> Order <<AggregateRoot>> ]
+// !!! com.example.order.domain.Address !!!
+[<VO> Address <<ValueObject>> ]
+// !!! com.example.order.domain.Money !!!
+[<VO> Money <<ValueObject>> ]
+// !!! com.example.order.domain.OrderLine !!!
+[<E> OrderLine <<Entity>> ]
+[<AR>Order <<AggregateRoot>>]  +-[<label> lines 0..*] - [<E>OrderLine <<Entity>>]
+[<AR>Order <<AggregateRoot>>]  +-[<label> shippingAddress] - [<VO>Address <<ValueObject>>]
+[<E>OrderLine <<Entity>>]  +-[<label> price] - [<VO>Money <<ValueObject>>]
+]
+[<AS>OrderService <<ApplicationService>>]  -> [<R>OrderRepository <<Repository>>]
+[<AS>OrderService <<ApplicationService>>]  -> [<DS>PricingPolicy <<DomainService>>]
+[<DC>FindOrdersQuery <<DomainCommand>>]  --[<label> <<is processed by>> OrderService.findOrders] --> [<AS>OrderService <<ApplicationService>>]
+[<DC>PlaceOrderCommand <<DomainCommand>>]  --[<label> <<is processed by>> OrderService.placeOrder] --> [<AS>OrderService <<ApplicationService>>]
+[<AS>OrderService <<ApplicationService>>]  --[<label> <<provides>> OrderService.findOrders] --> [<RM>OrderSummary <<ReadModel>>]
+[<AS>OrderService <<ApplicationService>>]  --[<label> <<calls>> Order.id, Order.place] --> [<AF> Order <<Aggregate>>]
+[<DS>PricingPolicy <<DomainService>>]  --[<label> <<calls>> Order.total] --> [<AF> Order <<Aggregate>>]
+[<R>OrderRepository <<Repository>>]  --> [<AF> Order <<Aggregate>>]
+[<RM>OrderSummary <<ReadModel>>]  --[<label> <<id-ref>> OrderSummary.orderId] --> [<AF> Order <<Aggregate>>]
+[<DE>OrderPlaced <<DomainEvent>>]  --[<label> <<id-ref>> OrderPlaced.orderId] --> [<AF> Order <<Aggregate>>]

@@ -1,0 +1,254 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title dddlens – Area ModelDiff
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<SecondaryPort>> #FFE6CC
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "ModelDiff" as F_ModelDiff <<Model>> {
+  class "⟦d:dom⟧ ModelDiff" as C_ModelDiff__ModelDiff <<ValueObject>> {
+    {field} from: StateInfo
+    {field} to: StateInfo
+    {field} fromBasePackage: String
+    {field} toBasePackage: String
+    {field} types: List<TypeChange>
+    {field} relations: List<RelationChange>
+    {field} edges: List<EdgeChange>
+    {field} edgesState: GroupState
+    {field} placementState: GroupState
+    {field} findings: List<FindingChange>
+  }
+  class "⟦d:dom⟧ StateInfo" as C_ModelDiff__StateInfo <<ValueObject>> {
+    {field} label: String
+    {field} generatorVersion: String
+    {field} applicationVersion: String
+    {field} revision: String
+  }
+  class "⟦d:dom⟧ TypeChange" as C_ModelDiff__TypeChange <<ValueObject>> {
+    {field} type: String
+    {field} previousName: String
+    {field} kinds: SortedSet<ChangeKind>
+    {field} before: TypeSnapshot
+    {field} after: TypeSnapshot
+  }
+  class "⟦d:dom⟧ RelationChange" as C_ModelDiff__RelationChange <<ValueObject>> {
+    {field} added: boolean
+    {field} relation: ExportedRelation
+  }
+  class "⟦d:dom⟧ EdgeChange" as C_ModelDiff__EdgeChange <<ValueObject>> {
+    {field} category: EdgeCategory
+    {field} added: boolean
+    {field} subject: String
+    {field} owner: String
+  }
+  class "⟦d:dom⟧ GroupState" as C_ModelDiff__GroupState <<ValueObject>> {
+    {field} comparable: boolean
+    {field} missingIn: List<String>
+  }
+  class "⟦d:dom⟧ FindingChange" as C_ModelDiff__FindingChange <<ValueObject>> {
+    {field} added: boolean
+    {field} finding: ExportedFinding
+  }
+  class "⟦d:dom⟧ ChangeKind" as C_ModelDiff__ChangeKind <<Enum>> {
+    {field} ADDED
+    {field} REMOVED
+    {field} MOVED
+    {field} ROLE_CHANGED
+    {field} DETAILS_CHANGED
+    {field} ASSIGNMENT_CHANGED
+    {field} PLACEMENT_CHANGED
+  }
+  class "⟦d:dom⟧ TypeSnapshot" as C_ModelDiff__TypeSnapshot <<ValueObject>> {
+    {field} roles: List<String>
+    {field} details: SortedMap<String, String>
+    {field} sources: List<String>
+    {field} layer: String
+    {field} module: String
+  }
+  class "⟦d:dom⟧ EdgeCategory" as C_ModelDiff__EdgeCategory <<Enum>> {
+    {field} INBOUND_PORT
+    {field} OUTBOUND_PORT
+    {field} INBOUND_ADAPTER
+    {field} OUTBOUND_ADAPTER
+    {field} OFFERED_INTERFACE
+    {field} USED_INTERFACE
+    {field} OPERATION
+    {field} PERSISTENCE_TYPE
+    {field} TABLE
+    {field} FOREIGN_KEY
+  }
+  C_ModelDiff__ModelDiff *-- C_ModelDiff__StateInfo : from
+  C_ModelDiff__ModelDiff *-- C_ModelDiff__StateInfo : to
+  C_ModelDiff__ModelDiff *-- C_ModelDiff__TypeChange : types 0..*
+  C_ModelDiff__ModelDiff *-- C_ModelDiff__RelationChange : relations 0..*
+  C_ModelDiff__ModelDiff *-- C_ModelDiff__EdgeChange : edges 0..*
+  C_ModelDiff__ModelDiff *-- C_ModelDiff__GroupState : edgesState
+  C_ModelDiff__ModelDiff *-- C_ModelDiff__GroupState : placementState
+  C_ModelDiff__ModelDiff *-- C_ModelDiff__FindingChange : findings 0..*
+  C_ModelDiff__TypeChange *-- C_ModelDiff__ChangeKind : kinds 0..*
+  C_ModelDiff__TypeChange *-- C_ModelDiff__TypeSnapshot : before
+  C_ModelDiff__TypeChange *-- C_ModelDiff__TypeSnapshot : after
+  C_ModelDiff__EdgeChange *-- C_ModelDiff__EdgeCategory : category
+}
+class "⟦in:app⟧ CompareCodeStatesCommand" as C_CompareCodeStatesCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} application: String
+  {field} from: String
+  {field} to: String
+  {field} options: RunOptions
+  {field} conditions: Set<DiffCondition>
+  {field} output: DiffOutput
+  {field} progress: WorkspaceProgress
+}
+class "⟦in:app⟧ CompareModelsCommand" as C_CompareModelsCommand <<DomainCommand>> {
+  {field} from: ModelSource
+  {field} to: ModelSource
+  {field} conditions: Set<DiffCondition>
+  {field} output: DiffOutput
+}
+class "⟦in:app⟧ CompareWorkspaceCommand" as C_CompareWorkspaceCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} fromRef: String
+  {field} toRef: String
+  {field} applications: Set<String>
+  {field} conditions: Set<DiffCondition>
+  {field} output: DiffOutput
+}
+class "⟦in:app⟧ CompareCodeStatesUseCase" as C_CompareCodeStatesUseCase <<ApplicationService>> {
+  {field} + CodeStatesDiff execute(CompareCodeStatesCommand)
+}
+class "⟦in:app⟧ CompareModelsUseCase" as C_CompareModelsUseCase <<ApplicationService>> {
+  {field} + ModelDiffResult execute(CompareModelsCommand)
+}
+class "⟦in:app⟧ CompareWorkspaceUseCase" as C_CompareWorkspaceUseCase <<ApplicationService>> {
+  {field} + WorkspaceDiff execute(CompareWorkspaceCommand)
+}
+class "⟦in:app⟧ LoadCodeChangesUseCase" as C_LoadCodeChangesUseCase <<ApplicationService>> {
+  {field} + View.CodeChanges execute(String, String, String)
+}
+class "⟦in:app⟧ LoadCodeDiffUseCase" as C_LoadCodeDiffUseCase <<ApplicationService>> {
+  {field} + View.CodeDiff execute(String, String, String, String)
+}
+class "⟦in:app⟧ LoadComparisonUseCase" as C_LoadComparisonUseCase <<ApplicationService>> {
+  {field} + View.Comparison execute(String, String)
+}
+class "⟦in:app⟧ LoadHistoryUseCase" as C_LoadHistoryUseCase <<ApplicationService>> {
+  {field} + View.History execute(String, int, int)
+}
+class "⟦in:app⟧ LoadViewUseCase" as C_LoadViewUseCase <<ApplicationService>> {
+  {field} + View execute(ViewQuery)
+}
+class "⟦out:app⟧ DiffExportPort" as C_DiffExportPort <<SecondaryPort>> {
+  {field} + Document export(ModelDiff, Map)
+  {field} + Document export(WorkspaceDiff, Map)
+}
+class "⟦out:app⟧ DiffReportPort" as C_DiffReportPort <<SecondaryPort>> {
+  {field} + Document render(ModelDiff, DiffOutput, Map)
+  {field} + Document render(WorkspaceDiff, DiffOutput, Map)
+}
+class "⟦app:app⟧ CodeChangesService" as C_CodeChangesService <<ApplicationService>> {
+  {field} + View.CodeChanges changes(String, String, String)
+  {field} + View.CodeDiff diff(String, String, String, String)
+}
+class "⟦app:app⟧ ComparisonService" as C_ComparisonService <<ApplicationService>> {
+  {field} + View.Comparison compare(String, String)
+}
+class "⟦app:app⟧ DiffService" as C_DiffService <<ApplicationService>> {
+  {field} + ModelDiff compare(ExportedModel, ExportedModel)
+  {field} + SystemDiff compare(ExportedSystem, ExportedSystem)
+  {field} + ModelDiffResult finish(ModelDiff, Set, DiffOutput)
+  {field} + WorkspaceDiff finish(WorkspaceDiff, Set, DiffOutput)
+  {field} + DddlensException invalid(String)
+  {field} + Map<DiffCondition, Integer> metConditions(Set, Collection, SystemDiff, int)
+  {field} + ExportedModel read(ModelSource)
+  {field} + Optional<String> readExport(Path)
+  {field} + Optional<String> readFile(Path)
+  {field} + ExportedModel readModel(String, String)
+  {field} + ExportedSystem readSystem(String, String)
+}
+class "⟦app:app⟧ HistoryService" as C_HistoryService <<ApplicationService>> {
+  {field} + View.History history(String, int, int)
+}
+class "⟦app:app⟧ StateSnapshotService" as C_StateSnapshotService <<ApplicationService>> {
+  {field} + WorkspaceSnapshot current()
+  {field} + List<String> exportPaths(Path, Application)
+  {field} + Optional<StateSnapshotService.Committed> model(Path, String, Application)
+  {field} + Optional<StateSnapshotService.Committed> read(Path, String, Application)
+  {field} + Optional<Path> repository()
+  {field} + String resolve(Path, String)
+  {field} + StateSnapshotService.State state(String)
+  {field} + String systemPath(Path)
+}
+class "⟦d:dom⟧ ModelDiffService" as C_ModelDiffService <<DomainService>> {
+  {field} + ModelDiff compare(ExportedModel, ExportedModel)
+}
+C_DiffExportPort ..> C_ModelDiff__ModelDiff : «uses»
+C_DiffReportPort ..> C_ModelDiff__ModelDiff : «uses»
+C_CodeChangesService --> C_StateSnapshotService
+C_ComparisonService --> C_StateSnapshotService
+C_ComparisonService --> C_DiffService
+C_DiffService --> C_DiffReportPort
+C_DiffService --> C_DiffExportPort
+C_DiffService --> C_ModelDiffService
+C_DiffService ..> C_ModelDiff__ModelDiff : «provides» DiffService.compare
+C_DiffService ..> C_ModelDiff__ModelDiff : «uses»
+C_HistoryService --> C_StateSnapshotService
+C_StateSnapshotService --> C_DiffService
+C_CompareCodeStatesUseCase --> C_DiffService
+C_CompareCodeStatesCommand ..> C_CompareCodeStatesUseCase : «is processed by» CompareCodeStatesHandler.execute
+C_CompareModelsUseCase --> C_DiffService
+C_CompareModelsCommand ..> C_CompareModelsUseCase : «is processed by» CompareModelsHandler.execute
+C_CompareWorkspaceUseCase --> C_DiffService
+C_CompareWorkspaceCommand ..> C_CompareWorkspaceUseCase : «is processed by» CompareWorkspaceHandler.execute
+C_LoadCodeChangesUseCase --> C_CodeChangesService
+C_LoadCodeDiffUseCase --> C_CodeChangesService
+C_LoadComparisonUseCase --> C_ComparisonService
+C_LoadHistoryUseCase --> C_HistoryService
+C_LoadViewUseCase --> C_StateSnapshotService
+C_ModelDiffService ..> C_ModelDiff__ModelDiff : «provides» ModelDiffService.compare
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#FFFFCC> ValueObject | d — Domain | app — dddlens-application |
+|<#FFFFCC> Enum | app — Application | dom — dddlens-domain |
+|<#FFB266> DomainCommand | in — Inbound port |  |
+|<#EEE8D5> ApplicationService | out — Outbound port |  |
+|<#E0E0E0> DomainService |  |  |
+|<#FFE6CC> SecondaryPort |  |  |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

@@ -1,0 +1,360 @@
+package de.kimmlingen.dddlens.application.service;
+
+import de.kimmlingen.dddlens.application.error.DddlensException;
+import de.kimmlingen.dddlens.application.model.view.ApplicationCard;
+import de.kimmlingen.dddlens.application.model.view.ElementRef;
+import de.kimmlingen.dddlens.application.model.view.View;
+import de.kimmlingen.dddlens.application.model.view.ViewSamples;
+import de.kimmlingen.dddlens.application.model.view.WorkspaceIndex;
+import de.kimmlingen.dddlens.application.model.view.WorkspaceSnapshot;
+import de.kimmlingen.dddlens.application.model.view.ViewQuery;
+import de.kimmlingen.dddlens.application.port.out.TextFilePort;
+import de.kimmlingen.dddlens.domain.output.Document;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+import static de.kimmlingen.dddlens.application.model.view.ViewSamples.MAPPER;
+import static de.kimmlingen.dddlens.application.model.view.ViewSamples.MARKED;
+import static de.kimmlingen.dddlens.application.model.view.ViewSamples.ORDER;
+import static de.kimmlingen.dddlens.application.model.view.ViewSamples.ORDERS_API;
+import static de.kimmlingen.dddlens.application.model.view.ViewSamples.PAY;
+import static de.kimmlingen.dddlens.application.model.view.ViewSamples.PAYMENT_CLIENT;
+import static de.kimmlingen.dddlens.application.model.view.ViewSamples.PLACE;
+import static de.kimmlingen.dddlens.application.model.view.ViewSamples.ROOT;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
+
+@DisplayName("ViewAssemblyService")
+class ViewAssemblyServiceTest {
+
+    /** Files of the last full run that exist. */
+    private static final Set<Path> EXISTING = Set.of(ROOT.resolve("out/order/index.html"),
+        ROOT.resolve("out/order/use-cases/use-case-PlaceOrderUseCase.svg"), ROOT.resolve("out/system/index.html"));
+
+    private final TextFilePort files = new TextFilePort() {
+        @Override
+        public Optional<String> read(final Path file) {
+            return Optional.empty();
+        }
+
+        @Override
+        public Optional<Instant> modified(final Path file) {
+            return EXISTING.contains(file.toAbsolutePath().normalize()) ? Optional.of(Instant.EPOCH) : Optional.empty();
+        }
+
+        @Override
+        public List<Path> write(final Path directory, final List<Document> documents) {
+            return List.of();
+        }
+    };
+
+    private final ViewAssemblyService service = new ViewAssemblyService(files,
+        (project, type) -> type.equals(ORDER) ? Optional.of(project.resolve("src/main/java/Order.java"))
+            : Optional.empty());
+
+    private final WorkspaceSnapshot snapshot = ViewSamples.snapshot();
+
+    private final WorkspaceIndex index = WorkspaceIndex.of(snapshot);
+
+    private View view(final ViewQuery query) {
+        return service.assemble(snapshot, index, query);
+    }
+
+    @Nested
+    @DisplayName("status and system")
+    class StatusAndSystem {
+
+        @Test
+        @DisplayName("tells the outcome of the last run of each application")
+        void shouldTellTheStates() {
+            final View.Status status = (View.Status) view(new ViewQuery.Status());
+
+            assertThat(status.open()).isTrue();
+            assertThat(status.name()).isEqualTo("ws");
+            assertThat(status.applications()).extracting(card -> card.ref().id(), ApplicationCard::state,
+                ApplicationCard::hasModel).containsExactly(tuple("order", ApplicationCard.State.OK, true),
+                    tuple("billing", ApplicationCard.State.OK, true),
+                    tuple("stock", ApplicationCard.State.NEVER_RUN, false),
+                    tuple("legacy", ApplicationCard.State.RUN_FAILED, false));
+            final ApplicationCard order = status.applications().getFirst();
+            assertThat(order.version()).isEqualTo("1.2.3");
+            assertThat(order.revision()).isEqualTo("5f3e9a1");
+            assertThat(order.metrics()).isEqualTo(new ApplicationCard.Metrics(8, 1, 2, 1, 1, 2));
+            assertThat(status.applications().get(1).version()).isEqualTo("1.0");
+            assertThat(status.applications().get(3)).extracting(ApplicationCard::failureStage,
+                ApplicationCard::failureMessage).containsExactly("BUILD", "exit code 1");
+            assertThat(service.closed().open()).isFalse();
+        }
+
+        @Test
+        @DisplayName("sorts external participants into callers and called systems and lists the relations")
+        void shouldShowTheSystem() {
+            final View.System system = (View.System) view(new ViewQuery.System());
+
+            assertThat(system.callers()).extracting(row -> row.ref().id()).containsExactly("frontend");
+            assertThat(system.externals()).extracting(row -> row.ref().id(), View.ExternalRow::planned)
+                .containsExactly(tuple("bank", false), tuple("tax", true));
+            assertThat(system.relations()).extracting(row -> row.from().id(), row -> row.to().kind(),
+                View.RelationRow::via).contains(tuple("frontend", ElementRef.Kind.APPLICATION, "OrdersApi"),
+                    tuple("billing", ElementRef.Kind.EXTERNAL, null));
+            assertThat(system.files()).extracting(ApplicationCard.FileLink::path).isEmpty();
+        }
+
+        @Test
+        @DisplayName("draws the system with arrows from user to used, labelled with the kind of relation")
+        void shouldDrawTheSystem() {
+            final View.System system = (View.System) view(new ViewQuery.System());
+
+            assertThat(system.nodes()).extracting(View.Node::id, View.Node::style).containsExactly(
+                tuple("frontend", "CALLER"), tuple("order", "APPLICATION"), tuple("billing", "APPLICATION"),
+                tuple("stock", "APPLICATION"), tuple("legacy", "APPLICATION"), tuple("bank", "EXTERNAL"),
+                tuple("tax", "PLANNED"));
+            assertThat(system.edges()).extracting(View.Edge::from, View.Edge::to, View.Edge::label,
+                View.Edge::dashed).containsExactlyInAnyOrder(tuple("frontend", "order", "OHS", false),
+                    tuple("order", "billing", "ACL?", false), tuple("billing", "bank", null, false));
+        }
+    }
+
+    @Nested
+    @DisplayName("application and types")
+    class ApplicationAndTypes {
+
+        @Test
+        @DisplayName("shows parts, modules, use cases with callers, interfaces, tables, findings and files")
+        void shouldShowTheApplication() {
+            final View.Application application = (View.Application) view(new ViewQuery.Application("order"));
+
+            assertThat(application.parts()).extracting(row -> row.ref().id(), View.PartRow::types,
+                View.PartRow::useCases).containsExactly(tuple("Ordering", 6, 1), tuple("Shared", 1, 0));
+            assertThat(application.modules()).extracting(View.ModuleRow::name, View.ModuleRow::layer)
+                .containsExactly(tuple("order-domain", "DOMAIN"), tuple("order-web", null));
+            assertThat(application.useCases()).extracting(row -> row.ref().label(), View.UseCaseRow::callers,
+                View.UseCaseRow::openEnds).containsExactly(tuple("FindOrder", List.of("GET /orders/{id}"), 0),
+                    tuple("PlaceOrder", List.of("place"), 1));
+            assertThat(application.tables()).extracting(row -> row.ref().id(), View.TableRow::useCases)
+                .containsExactly(tuple("orders", 2));
+            assertThat(application.findings()).extracting(ApplicationCard.Finding::code)
+                .containsExactlyInAnyOrder("DDDLENS-103", "DDDLENS-001");
+            assertThat(application.files()).extracting(ApplicationCard.FileLink::path, ApplicationCard.FileLink::plantUml)
+                .containsExactly(tuple("out/order/modules/modules.svg", "out/order/modules/modules.plantuml.svg"),
+                    tuple("out/order/index.html", null));
+            final View.Application billing = (View.Application) view(new ViewQuery.Application("billing"));
+            assertThat(billing.useCases().getFirst().callers()).containsExactly("pay", "order");
+        }
+
+        @Test
+        @DisplayName("lists and draws the aggregates with members, repository, part and the use cases on them")
+        void shouldShowTheAggregates() {
+            final View.Application application = (View.Application) view(new ViewQuery.Application("order"));
+
+            assertThat(application.aggregates()).singleElement().satisfies(row -> {
+                assertThat(row.ref().id()).isEqualTo(ORDER);
+                assertThat(row.part().id()).isEqualTo("Ordering");
+                assertThat(row.repository().id()).isEqualTo(ViewSamples.PORT);
+                assertThat(row.writing()).isEqualTo(1);
+                assertThat(row.reading()).isZero();
+                assertThat(row.members()).extracting(member -> member.ref().id(), View.AggregateMember::role,
+                    View.AggregateMember::relation).containsExactlyInAnyOrder(
+                        tuple(ViewSamples.ORDER_ID, "IDENTITY", "IDENTIFIED_BY"),
+                        tuple(ViewSamples.LINE, "VALUE_OBJECT", "CONTAINS"));
+            });
+            assertThat(application.aggregateNodes()).extracting(View.Node::style)
+                .containsExactly("AGGREGATE", "ROOT", "TYPE", "TYPE");
+            assertThat(application.aggregateNodes()).filteredOn(node -> !"AGGREGATE".equals(node.style()))
+                .extracting(View.Node::group).containsOnly("aggregate:" + ORDER);
+            assertThat(application.aggregateEdges()).extracting(View.Edge::label, View.Edge::dashed)
+                .containsExactlyInAnyOrder(tuple("id", false), tuple("lines", false));
+            final View.Application billing = (View.Application) view(new ViewQuery.Application("billing"));
+            assertThat(billing.aggregates()).isEmpty();
+            assertThat(billing.aggregateNodes()).isEmpty();
+        }
+
+        @Test
+        @DisplayName("shows an application without model export without its parts")
+        void shouldShowAnApplicationWithoutModel() {
+            final View.Application stock = (View.Application) view(new ViewQuery.Application("stock"));
+
+            assertThat(stock.card().state()).isEqualTo(ApplicationCard.State.NEVER_RUN);
+            assertThat(stock.useCases()).isEmpty();
+            assertThatThrownBy(() -> view(new ViewQuery.Types("stock", null, null, null, null, null, false)))
+                .isInstanceOf(DddlensException.class).hasMessageContaining("model export of stock");
+            assertThatThrownBy(() -> view(new ViewQuery.Application("nope")))
+                .isInstanceOf(DddlensException.class).extracting("code").isEqualTo(DddlensException.UNKNOWN_REFERENCE);
+        }
+
+        @Test
+        @DisplayName("filters the types by name, role, source, layer, part and missing role")
+        void shouldFilterTheTypes() {
+            final View.Types all = (View.Types) view(new ViewQuery.Types("order", null, null, null, null, null,
+                false));
+            assertThat(all.total()).isEqualTo(8);
+            assertThat(all.rows()).hasSize(8);
+            assertThat(all.roles()).contains("AGGREGATE_ROOT", "IDENTITY");
+            assertThat(all.sources()).containsExactly("JMOLECULES", "YAML_CLASS", "YAML_RULE");
+            assertThat(all.parts()).containsExactly("Ordering", "Shared");
+
+            assertThat(rows("order", "orderm", null, null, null, null, false)).containsExactly("OrderMapper");
+            assertThat(rows("order", "ORD", null, null, null, null, false)).containsExactly("Order", "OrderId",
+                "OrderMapper", "OrderPort", "PlaceOrderService", "PlaceOrderUseCase");
+            assertThat(rows("order", null, "IDENTITY", null, null, null, false)).containsExactly("OrderId");
+            assertThat(rows("order", null, null, "JMOLECULES", null, null, false)).containsExactly("Marked");
+            assertThat(rows("order", null, null, null, "APPLICATION", "Ordering", false))
+                .containsExactly("OrderMapper", "OrderPort", "PlaceOrderService");
+            assertThat(rows("order", " ", null, null, null, null, true)).containsExactly("OrderMapper");
+        }
+
+        private List<String> rows(final String app, final String text, final String role, final String source,
+                final String layer, final String part, final boolean withoutRole) {
+            return ((View.Types) view(new ViewQuery.Types(app, text, role, source, layer, part, withoutRole))).rows()
+                .stream().map(row -> row.ref().label()).toList();
+        }
+    }
+
+    @Nested
+    @DisplayName("part, use case and type")
+    class Details {
+
+        @Test
+        @DisplayName("draws a part with its aggregate, members, use cases and lines, and its neighbours")
+        void shouldShowAPart() {
+            final View.Part part = (View.Part) view(new ViewQuery.Part("order", "Ordering"));
+
+            assertThat(part.classification()).isEqualTo("core");
+            assertThat(part.nodes()).extracting(View.Node::id, View.Node::style, View.Node::group).contains(
+                tuple("aggregate:" + ORDER, "AGGREGATE", null), tuple(ORDER, "ROOT", "aggregate:" + ORDER),
+                tuple(ViewSamples.ORDER_ID, "TYPE", "aggregate:" + ORDER), tuple(ViewSamples.PORT, "PORT", null),
+                tuple(MAPPER, "TYPE", null), tuple("use-case:" + PLACE, "USE_CASE", null));
+            assertThat(part.edges()).extracting(View.Edge::from, View.Edge::to, View.Edge::label, View.Edge::dashed)
+                .contains(tuple(ORDER, ViewSamples.ORDER_ID, "id", false), tuple("use-case:" + PLACE, ORDER, "WRITE",
+                    false), tuple("use-case:" + PLACE, ViewSamples.SERVICE, null, false),
+                    tuple(ViewSamples.SERVICE, ViewSamples.PORT, null, true));
+            assertThat(part.uses()).extracting(use -> use.ref().id(), View.PartUse::evidence)
+                .containsExactly(tuple("Shared", 3));
+            assertThat(part.useCases()).extracting(row -> row.ref().id()).containsExactly(PLACE);
+            assertThat(part.files()).extracting(ApplicationCard.FileLink::label, ApplicationCard.FileLink::path)
+                .containsExactly(tuple("Context Ordering", "out/order/domain/context-Ordering.svg"));
+            final View.Part shared = (View.Part) view(new ViewQuery.Part("order", "Shared"));
+            assertThat(shared.usedBy()).extracting(use -> use.ref().id()).containsExactly("Ordering");
+            assertThatThrownBy(() -> view(new ViewQuery.Part("order", "Nope"))).isInstanceOf(DddlensException.class);
+        }
+
+        @Test
+        @DisplayName("lays out a use case in columns with callers, open ends, targets and continuations")
+        void shouldShowAUseCase() {
+            final View.UseCase useCase = (View.UseCase) view(new ViewQuery.UseCase("order", PLACE));
+
+            assertThat(useCase.part().id()).isEqualTo("Ordering");
+            assertThat(useCase.input().label()).isEqualTo("PlaceOrderCommand");
+            assertThat(useCase.columns()).extracting(View.Column::key, column -> column.boxes().stream()
+                .map(View.Box::label).toList()).containsExactly(
+                    tuple("CALLERS", List.of("place")), tuple("ENTRY", List.of("OrderController", "PlaceOrderUseCase")),
+                    tuple("APPLICATION", List.of("PlaceOrderService", "OrderMapper")),
+                    tuple("DOMAIN", List.of("Order")), tuple("EXIT", List.of("OrderPort", "PaymentAdapter")),
+                    tuple("TARGETS", List.of("orders", "orders.placed", "bank")));
+            assertThat(useCase.columns().get(2).boxes().get(1).open()).isTrue();
+            assertThat(useCase.continuations()).extracting(continuation -> continuation.application().id(),
+                continuation -> continuation.useCases().getFirst().id()).containsExactly(tuple("billing", PAY));
+            assertThat(useCase.files()).extracting(ApplicationCard.FileLink::label, ApplicationCard.FileLink::path,
+                ApplicationCard.FileLink::plantUml).containsExactly(
+                    tuple("Use case PlaceOrder", "out/order/use-cases/use-case-PlaceOrderUseCase.svg",
+                        "out/order/use-cases/use-case-PlaceOrderUseCase.plantuml.svg"),
+                    tuple("Sequence PlaceOrder", null, "out/order/sequences/sequence-PlaceOrder.plantuml.svg"));
+            final View.UseCase pay = (View.UseCase) view(new ViewQuery.UseCase("billing", PAY));
+            assertThat(pay.startedBy()).containsExactly(ElementRef.useCase("order", PLACE));
+            assertThat(pay.columns().getFirst().boxes()).extracting(View.Box::label)
+                .containsExactly("order · PlaceOrder", "pay");
+            assertThatThrownBy(() -> view(new ViewQuery.UseCase("order", "x"))).isInstanceOf(DddlensException.class);
+        }
+
+        @Test
+        @DisplayName("shows a type with roles, editability, part, use cases, relations, findings and source")
+        void shouldShowAType() {
+            final View.Type order = (View.Type) view(new ViewQuery.Type("order", ORDER));
+
+            assertThat(order.roles()).extracting(View.RoleRow::role, View.RoleRow::sourceRef)
+                .containsExactly(tuple("AGGREGATE_ROOT", "rules[0]"));
+            assertThat(order.editable()).isTrue();
+            assertThat(order.part().id()).isEqualTo("Ordering");
+            assertThat(order.useCases()).hasSize(2);
+            assertThat(order.relations()).extracting(View.RelationOfType::kind, View.RelationOfType::outgoing)
+                .containsExactlyInAnyOrder(tuple("IDENTIFIED_BY", true), tuple("CONTAINS", true),
+                    tuple("MANAGES", false));
+            assertThat(order.source()).isEqualTo(new View.SourceInfo(true,
+                ROOT.resolve("order").resolve("src/main/java/Order.java").toString(), null));
+
+            assertThat(((View.Type) view(new ViewQuery.Type("order", MARKED))).editable()).isFalse();
+            assertThat(((View.Type) view(new ViewQuery.Type("order", MAPPER))).findings()).hasSize(1);
+            assertThat(((View.Type) view(new ViewQuery.Type("order", MAPPER))).source().reason())
+                .isEqualTo("NOT_FOUND");
+            assertThat(((View.Type) view(new ViewQuery.Type("billing", PAY))).source().reason())
+                .isEqualTo("NO_PROJECT");
+            assertThatThrownBy(() -> view(new ViewQuery.Type("order", "x"))).isInstanceOf(DddlensException.class);
+        }
+
+        @Test
+        @DisplayName("shows the diagram of the adapters at the port they implement and of a caller without interface "
+            + "at its use case")
+        void shouldShowAdapterDiagramsAtPortAndUseCase() {
+            final View.Type port = (View.Type) view(new ViewQuery.Type("order", ViewSamples.PORT));
+            final View.UseCase place = (View.UseCase) view(new ViewQuery.UseCase("order", PLACE));
+            final View.UseCase find = (View.UseCase) view(new ViewQuery.UseCase("order", ViewSamples.FIND));
+
+            assertThat(port.files()).extracting(ApplicationCard.FileLink::label).containsExactly("Adapters Other");
+            assertThat(place.files()).extracting(ApplicationCard.FileLink::label)
+                .doesNotContain("Adapter OrderController");
+            assertThat(find.files()).extracting(ApplicationCard.FileLink::label).containsExactly("Adapter OrderJob");
+        }
+    }
+
+    @Nested
+    @DisplayName("reach, interface and search")
+    class Across {
+
+        @Test
+        @DisplayName("lists what reaches a target, also an unknown one")
+        void shouldShowTheReach() {
+            final View.Reach payments = (View.Reach) view(new ViewQuery.Reach(ElementRef.Kind.TABLE, "payments"));
+            assertThat(payments.rows()).hasSize(2);
+            final View.Reach unknown = (View.Reach) view(new ViewQuery.Reach(ElementRef.Kind.CHANNEL, "x"));
+            assertThat(unknown.ref().id()).isEqualTo("x");
+            assertThat(unknown.rows()).isEmpty();
+        }
+
+        @Test
+        @DisplayName("shows the operations of an interface with the use cases they start and the other side")
+        void shouldShowTheInterfaces() {
+            final View.Interface offered = (View.Interface) view(new ViewQuery.Interface("order", ORDERS_API));
+            assertThat(offered.offered()).isTrue();
+            assertThat(offered.operations()).extracting(View.Operation::name, operation -> operation.useCase() == null
+                ? null : operation.useCase().id()).containsExactly(tuple("place", PLACE),
+                    tuple("find", ViewSamples.FIND));
+            assertThat(offered.callers()).extracting(ElementRef::id).containsExactly("frontend");
+            assertThat(offered.files()).extracting(ApplicationCard.FileLink::label)
+                .containsExactly("Adapter OrderController");
+
+            final View.Interface used = (View.Interface) view(new ViewQuery.Interface("order", PAYMENT_CLIENT));
+            assertThat(used.target().id()).isEqualTo("billing");
+            assertThat(used.operations().getFirst().useCase()).isEqualTo(ElementRef.useCase("billing", PAY));
+            assertThat(used.files()).isEmpty();
+            assertThatThrownBy(() -> view(new ViewQuery.Interface("order", "x"))).isInstanceOf(DddlensException.class);
+        }
+
+        @Test
+        @DisplayName("searches across the applications")
+        void shouldSearch() {
+            final View.Search search = (View.Search) view(new ViewQuery.Search("PlaceOrder"));
+            assertThat(search.groups()).extracting(View.SearchGroup::kind).containsSubsequence(
+                ElementRef.Kind.USE_CASE, ElementRef.Kind.TYPE);
+            assertThat(search.groups()).filteredOn(group -> group.kind() == ElementRef.Kind.TYPE).singleElement()
+                .satisfies(group -> assertThat(group.hits()).extracting(View.SearchHit::role)
+                    .contains("PRIMARY_PORT"));
+        }
+    }
+}

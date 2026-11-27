@@ -1,0 +1,227 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title dddlens – Area SystemModel
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<SecondaryPort>> #FFE6CC
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "SystemModel" as F_SystemModel <<Model>> {
+  class "⟦d:dom⟧ SystemModel" as C_SystemModel__SystemModel <<ValueObject>> {
+    {field} participants: List<SystemParticipant>
+    {field} interfaceRelations: List<InterfaceRelation>
+    {field} contextRelations: List<ContextRelation>
+    {field} findings: List<SystemFinding>
+    {field} conceptualRelations: List<ConceptualRelation>
+    {field} channelRelations: List<ChannelRelation>
+  }
+  class "⟦d:dom⟧ SystemParticipant" as C_SystemModel__SystemParticipant <<ValueObject>>
+  class "⟦d:dom⟧ InterfaceRelation" as C_SystemModel__InterfaceRelation <<ValueObject>> {
+    {field} from: InterfaceRelation.End
+    {field} to: InterfaceRelation.End
+    {field} source: InterfaceRelation.Source
+  }
+  class "⟦d:dom⟧ ContextRelation" as C_SystemModel__ContextRelation <<ValueObject>> {
+    {field} downstream: String
+    {field} upstream: String
+    {field} kind: RelationKind
+    {field} origin: ContextRelation.Origin
+    {field} evidence: List<String>
+    {field} overridden: List<KindSuggestion>
+  }
+  class "⟦d:dom⟧ SystemFinding" as C_SystemModel__SystemFinding <<ValueObject>> {
+    {field} severity: Severity
+    {field} category: SystemFinding.Category
+    {field} participant: String
+    {field} subject: String
+    {field} message: String
+  }
+  class "⟦d:dom⟧ ConceptualRelation" as C_SystemModel__ConceptualRelation <<ValueObject>> {
+    {field} from: String
+    {field} fromPartition: String
+    {field} to: String
+    {field} concepts: SortedSet<TypeRef>
+    {field} usedBy: SortedSet<TypeRef>
+  }
+  class "⟦d:dom⟧ ChannelRelation" as C_SystemModel__ChannelRelation <<ValueObject>> {
+    {field} from: String
+    {field} to: String
+    {field} channel: String
+    {field} technology: MessageChannel.Technology
+  }
+  class "End" as C_SystemModel__End <<ValueObject>> {
+    {field} participant: String
+    {field} type: TypeRef
+    {field} context: String
+  }
+  class "Source" as C_SystemModel__Source <<ValueObject>>
+  class "⟦d:dom⟧ RelationKind" as C_SystemModel__RelationKind <<Enum>> {
+    {field} PARTNERSHIP
+    {field} SHARED_KERNEL
+    {field} CUSTOMER_SUPPLIER
+    {field} CONFORMIST
+    {field} ANTICORRUPTION_LAYER
+    {field} OPEN_HOST_SERVICE
+    {field} PUBLISHED_LANGUAGE
+  }
+  class "⟦d:dom⟧ Origin" as C_SystemModel__Origin <<Enum>> {
+    {field} DECLARED
+    {field} SUGGESTED
+    {field} NONE
+  }
+  class "⟦d:dom⟧ KindSuggestion" as C_SystemModel__KindSuggestion <<ValueObject>> {
+    {field} kind: RelationKind
+    {field} rule: String
+    {field} evidence: List<String>
+  }
+  class "⟦d:dom⟧ Severity" as C_SystemModel__Severity <<Enum>> {
+    {field} ERROR
+    {field} WARNING
+    {field} INFO
+  }
+  class "⟦d:dom⟧ Category" as C_SystemModel__Category <<Enum>> {
+    {field} UNMATCHED_CLIENT
+    {field} IMAGE_NOT_RENDERED
+    {field} AMBIGUOUS_CLIENT
+    {field} UNMATCHED_OPERATION
+    {field} NO_HTTP_ENDPOINTS
+    {field} CONFLICTING_SUGGESTIONS
+    {field} TARGET_NOT_ANALYSED
+    {field} UNKNOWN_REFERENCE
+    {field} SELF_CALL
+    {field} OVERRIDDEN_DERIVATION
+    {field} INTERFACE_WITHOUT_CONSUMER
+    {field} RELATION_WITHOUT_KIND
+    {field} FOREIGN_CONCEPT_OWNER_UNKNOWN
+    {field} PLANNED_SYSTEM_CONNECTED
+    {field} TARGET_UNKNOWN
+    {field} CHANNEL_UNNAMED
+    {field} INTERFACE_UNRESOLVED
+  }
+  class "⟦d:dom⟧ Technology" as C_SystemModel__Technology <<Enum>> {
+    {field} JMS
+    {field} KAFKA
+    {field} RABBIT
+  }
+  C_SystemModel__SystemModel *-- C_SystemModel__SystemParticipant : participants 0..*
+  C_SystemModel__SystemModel *-- C_SystemModel__InterfaceRelation : interfaceRelations 0..*
+  C_SystemModel__SystemModel *-- C_SystemModel__ContextRelation : contextRelations 0..*
+  C_SystemModel__SystemModel *-- C_SystemModel__SystemFinding : findings 0..*
+  C_SystemModel__SystemModel *-- C_SystemModel__ConceptualRelation : conceptualRelations 0..*
+  C_SystemModel__SystemModel *-- C_SystemModel__ChannelRelation : channelRelations 0..*
+  C_SystemModel__InterfaceRelation *-- C_SystemModel__End : from
+  C_SystemModel__InterfaceRelation *-- C_SystemModel__End : to
+  C_SystemModel__InterfaceRelation *-- C_SystemModel__Source : source
+  C_SystemModel__ContextRelation *-- C_SystemModel__RelationKind : kind
+  C_SystemModel__ContextRelation *-- C_SystemModel__Origin : origin
+  C_SystemModel__ContextRelation *-- C_SystemModel__KindSuggestion : overridden 0..*
+  C_SystemModel__SystemFinding *-- C_SystemModel__Severity : severity
+  C_SystemModel__SystemFinding *-- C_SystemModel__Category : category
+  C_SystemModel__ChannelRelation *-- C_SystemModel__Technology : technology
+  C_SystemModel__KindSuggestion *-- C_SystemModel__RelationKind : kind
+}
+class "⟦in:app⟧ RunWorkspaceCommand" as C_RunWorkspaceCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} applications: Set<String>
+  {field} options: RunOptions
+  {field} progress: WorkspaceProgress
+}
+class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationService>> {
+  {field} + WorkspaceResult execute(RunWorkspaceCommand)
+}
+class "⟦out:app⟧ SystemDiagramPort" as C_SystemDiagramPort <<SecondaryPort>> {
+  {field} + List<DiagramText> texts(SystemModel, SystemSettings)
+  {field} + List<Path> write(SystemModel, SystemSettings)
+  {field} + List<Path> writeImages(List, Set, SystemSettings)
+}
+class "⟦out:app⟧ SystemExportPort" as C_SystemExportPort <<SecondaryPort>> {
+  {field} + Path write(SystemModel, SystemSettings)
+}
+class "⟦out:app⟧ SystemReportPort" as C_SystemReportPort <<SecondaryPort>> {
+  {field} + Path write(SystemModel, SystemSettings)
+}
+class "⟦app:app⟧ SystemOverviewService" as C_SystemOverviewService <<ApplicationService>> {
+  {field} + SystemResult create(Workspace, Collection)
+  {field} + Optional<SystemModel> model(Workspace, Collection)
+}
+class "⟦d:dom⟧ AnticorruptionLayerRule" as C_AnticorruptionLayerRule <<DomainService>> {
+  {field} + Optional<KindSuggestion> suggest(UsedInterface, ArchitectureModel)
+}
+class "⟦d:dom⟧ ConformistRule" as C_ConformistRule <<DomainService>> {
+  {field} + Optional<KindSuggestion> suggest(UsedInterface, ArchitectureModel)
+}
+class "⟦d:dom⟧ RelationKindRule" as C_RelationKindRule <<DomainService>> {
+  {field} + Optional<KindSuggestion> suggest(UsedInterface, ArchitectureModel)
+}
+class "⟦d:dom⟧ SystemAssembler" as C_SystemAssembler <<DomainService>> {
+  {field} + SystemModel assemble(Workspace, Collection)
+}
+class "⟦d:dom⟧ UnusedInterfaces" as C_UnusedInterfaces <<DomainService>> {
+  {field} + List<UnusedInterface> find(SystemModel)
+  {field} + List<UnusedInterface> of(SystemModel, String)
+}
+class "⟦d:dom⟧ CrossApplicationViewService" as C_CrossApplicationViewService <<DomainService>> {
+  {field} + Map<String, List<UseCaseView>> extend(Map, SystemModel, int)
+}
+C_SystemDiagramPort ..> C_SystemModel__SystemModel : «uses»
+C_SystemExportPort ..> C_SystemModel__SystemModel : «uses»
+C_SystemReportPort ..> C_SystemModel__SystemModel : «uses»
+C_SystemOverviewService --> C_SystemAssembler
+C_SystemOverviewService --> C_SystemDiagramPort
+C_SystemOverviewService --> C_SystemReportPort
+C_SystemOverviewService --> C_SystemExportPort
+C_SystemOverviewService ..> C_SystemModel__SystemModel : «provides» SystemOverviewService.model
+C_RunWorkspaceUseCase --> C_SystemOverviewService
+C_RunWorkspaceCommand ..> C_RunWorkspaceUseCase : «is processed by» RunWorkspaceHandler.execute
+C_AnticorruptionLayerRule ..|> C_RelationKindRule
+C_ConformistRule ..|> C_RelationKindRule
+C_RelationKindRule ..> C_SystemModel__SystemModel : «provides» RelationKindRule.suggest KindSuggestion
+C_SystemAssembler --> C_RelationKindRule
+C_SystemAssembler ..> C_SystemModel__SystemModel : «provides» SystemAssembler.assemble
+C_UnusedInterfaces ..> C_SystemModel__SystemModel : «uses»
+C_CrossApplicationViewService ..> C_SystemModel__SystemModel : «uses»
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#FFFFCC> ValueObject | d — Domain | app — dddlens-application |
+|<#FFFFCC> Enum | app — Application | dom — dddlens-domain |
+|<#FFB266> DomainCommand | in — Inbound port |  |
+|<#EEE8D5> ApplicationService | out — Outbound port |  |
+|<#E0E0E0> DomainService |  |  |
+|<#FFE6CC> SecondaryPort |  |  |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

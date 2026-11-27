@@ -1,0 +1,37 @@
+@startuml
+skinparam componentStyle rectangle
+left to right direction
+title System – components
+component "AuditClient" <<partner>> as p1 #EAEAEA
+component "billing" <<partner>> as p2 #EAEAEA
+component "http://routing.example.com:8080" <<partner>> as p3 #EAEAEA
+component "order-spring" as p4 #D5E8D4
+interface "OrdersApi" as i1
+p4 -- i1
+interface "LegacyPageController (web)" as i2
+p4 -- i2
+interface "OrderPageController" as i3
+p4 -- i3
+interface "OrderRestController" as i4
+p4 -- i4
+interface "StatusResource" as i5
+p4 -- i5
+database "order-spring database" as p5 #FFF2CC
+p4 --> p1 : AuditClient
+p4 --> p2 : PaymentClient
+p4 --> p3 : RoutingClient
+p4 --> p5 : JPA, Spring Data
+queue "orders.placed" as q1
+p4 --> q1
+queue "payments.completed" as q2
+q2 --> p4
+legend top left
+|= Legend |
+|<#D5E8D4> analysed application |
+|<#EAEAEA> partner system |
+|<#FFF2CC> database (found in the code: kind of access on the connection) |
+| -> derived from the code |
+| (web) — web user interface, delivers HTML pages |
+| message channel: sender -> channel -> receiver |
+endlegend
+@enduml

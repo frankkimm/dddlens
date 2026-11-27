@@ -1,0 +1,1010 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title dddlens – Area ArchitectureModel
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<SecondaryPort>> #FFE6CC
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "ArchitectureModel" as F_ArchitectureModel <<Model>> {
+  class "⟦d:dom⟧ ArchitectureModel" as C_ArchitectureModel__ArchitectureModel <<ValueObject>> {
+    {field} types: SortedMap<TypeRef, TypeInfo>
+    {field} roles: SortedMap<TypeRef, ResolvedRoles>
+    {field} relations: SortedSet<Relation>
+    {field} findings: SortedSet<Finding>
+    {field} scope: Scope
+    {field} adapters: AdapterModel
+    {field} placements: SortedMap<TypeRef, TypePlacement>
+    {field} partitioning: Partitioning
+    {field} modules: ModuleFacts
+  }
+  class "⟦d:dom⟧ TypeInfo" as C_ArchitectureModel__TypeInfo <<ValueObject>> {
+    {field} type: TypeRef
+    {field} kind: TypeKind
+    {field} supertypes: SortedSet<TypeRef>
+    {field} supertypeArguments: SortedMap<TypeRef, List<TypeRef>>
+    {field} fields: List<FieldInfo>
+    {field} methods: List<MethodInfo>
+    {field} annotations: SortedSet<TypeRef>
+    {field} origin: String
+    {field} enumConstants: List<String>
+  }
+  class "⟦d:dom⟧ ResolvedRoles" as C_ArchitectureModel__ResolvedRoles <<ValueObject>> {
+    {field} ddd: ResolvedRole
+    {field} hexagonal: ResolvedRole
+  }
+  class "⟦d:dom⟧ Relation" as C_ArchitectureModel__Relation <<ValueObject>> {
+    {field} from: TypeRef
+    {field} to: TypeRef
+    {field} kind: RelationKind
+    {field} label: String
+    {field} cardinality: Cardinality
+  }
+  class "⟦d:dom⟧ Scope" as C_ArchitectureModel__Scope <<ValueObject>> {
+    {field} packages: List<PackagePattern>
+    {field} ignorePackages: List<PackagePattern>
+    {field} ignoreTypes: Set<TypeRef>
+  }
+  class "⟦d:dom⟧ AdapterModel" as C_ArchitectureModel__AdapterModel <<ValueObject>> {
+    {field} analysedTypes: SortedSet<TypeRef>
+    {field} types: List<AdapterType>
+    {field} inbound: List<InboundAdapterInfo>
+    {field} outbound: List<OutboundAdapterInfo>
+    {field} entities: List<PersistenceEntity>
+    {field} foreignKeys: List<ForeignKey>
+    {field} mappers: List<MapperInfo>
+    {field} clients: List<OutboundAdapterInfo.ClientUse>
+    {field} sent: List<MessageChannel>
+    {field} database: DatabaseUse
+    {field} unresolved: List<UnresolvedInterface>
+  }
+  class "⟦d:dom⟧ TypePlacement" as C_ArchitectureModel__TypePlacement <<ValueObject>> {
+    {field} layer: Layer
+    {field} module: ModuleRef
+    {field} part: PartRef
+  }
+  class "⟦d:dom⟧ Partitioning" as C_ArchitectureModel__Partitioning <<ValueObject>> {
+    {field} assignments: PartitionAssignments
+    {field} relations: List<InternalPartitionRelation>
+    {field} concepts: List<ForeignConcept>
+    {field} dependencies: List<ConceptualDependency>
+  }
+  class "⟦d:dom⟧ ModuleFacts" as C_ArchitectureModel__ModuleFacts <<ValueObject>> {
+    {field} modules: List<ModuleInfo>
+    {field} dependencies: List<ModuleDependency>
+    {field} violations: List<ModuleViolation>
+    {field} possibleParts: List<String>
+    {field} cut: ModuleCut
+  }
+  class "⟦d:dom⟧ TypeKind" as C_ArchitectureModel__TypeKind <<Enum>> {
+    {field} CLASS
+    {field} ABSTRACT_CLASS
+    {field} INTERFACE
+    {field} RECORD
+    {field} ENUM
+    {field} ANNOTATION
+  }
+  class "⟦d:dom⟧ FieldInfo" as C_ArchitectureModel__FieldInfo <<ValueObject>> {
+    {field} name: String
+    {field} type: TypeRef
+    {field} cardinality: Cardinality
+    {field} declaredType: String
+    {field} annotations: SortedMap<TypeRef, SortedMap<String, String>>
+  }
+  class "⟦d:dom⟧ MethodInfo" as C_ArchitectureModel__MethodInfo <<ValueObject>> {
+    {field} name: String
+    {field} parameterTypes: List<TypeRef>
+    {field} returnType: TypeRef
+    {field} calls: List<CallSite>
+    {field} declaredReturnType: String
+    {field} publicMethod: boolean
+  }
+  class "⟦d:dom⟧ ResolvedRole" as C_ArchitectureModel__ResolvedRole <<ValueObject>> {
+    {field} effective: RoleAssignment
+    {field} overruled: List<RoleAssignment>
+  }
+  class "⟦d:dom⟧ RelationKind" as C_ArchitectureModel__RelationKind <<Enum>> {
+    {field} CONTAINS
+    {field} IDENTIFIED_BY
+    {field} REFERENCES_BY_ID
+    {field} MANAGES
+    {field} PROCESSES
+    {field} USES
+    {field} PROVIDES
+    {field} READS_FROM
+    {field} WRITES_TO
+    {field} PROJECTED_FROM
+    {field} IMPLEMENTS
+    {field} MAPPED_BY
+    {field} FOREIGN_KEY
+    {field} CALLS
+  }
+  class "⟦d:dom⟧ Cardinality" as C_ArchitectureModel__Cardinality <<Enum>> {
+    {field} ONE
+    {field} OPTIONAL
+    {field} MANY
+  }
+  class "⟦d:dom⟧ PackagePattern" as C_ArchitectureModel__PackagePattern <<ValueObject>> {
+    {field} expression: String
+  }
+  class "⟦d:dom⟧ AdapterType" as C_ArchitectureModel__AdapterType <<ValueObject>> {
+    {field} type: TypeRef
+    {field} simpleName: String
+    {field} analysed: boolean
+    {field} enumType: boolean
+    {field} client: boolean
+    {field} apiModel: boolean
+    {field} fields: List<AdapterType.TypeField>
+    {field} enumValues: List<String>
+    {field} operations: List<Operation>
+  }
+  class "⟦d:dom⟧ InboundAdapterInfo" as C_ArchitectureModel__InboundAdapterInfo <<ValueObject>> {
+    {field} type: TypeRef
+    {field} apis: List<TypeRef>
+    {field} services: List<InboundAdapterInfo.ServiceCall>
+    {field} requestModels: List<TypeRef>
+    {field} mappers: List<TypeRef>
+    {field} typePath: String
+    {field} endpoints: List<Operation>
+    {field} kind: InterfaceKind
+    {field} received: List<MessageChannel>
+  }
+  class "⟦d:dom⟧ OutboundAdapterInfo" as C_ArchitectureModel__OutboundAdapterInfo <<ValueObject>> {
+    {field} type: TypeRef
+    {field} genericPort: boolean
+    {field} ports: List<TypeRef>
+    {field} collaborators: List<OutboundAdapterInfo.Collaborator>
+    {field} entities: List<TypeRef>
+  }
+  class "⟦d:dom⟧ PersistenceEntity" as C_ArchitectureModel__PersistenceEntity <<ValueObject>> {
+    {field} type: TypeRef
+    {field} simpleName: String
+    {field} table: String
+    {field} tableOwner: boolean
+    {field} members: List<PersistenceEntity.EntityMember>
+    {field} parts: List<PersistenceEntity.EntityPart>
+  }
+  class "⟦d:dom⟧ ForeignKey" as C_ArchitectureModel__ForeignKey <<ValueObject>> {
+    {field} name: String
+    {field} baseTable: String
+    {field} baseColumns: String
+    {field} referencedTable: String
+    {field} referencedColumns: String
+  }
+  class "⟦d:dom⟧ MapperInfo" as C_ArchitectureModel__MapperInfo <<ValueObject>> {
+    {field} mapper: TypeRef
+    {field} simpleName: String
+    {field} uses: List<TypeRef>
+    {field} mappings: List<MapperInfo.TypeMapping>
+  }
+  class "⟦d:dom⟧ ClientUse" as C_ArchitectureModel__ClientUse <<ValueObject>> {
+    {field} client: TypeRef
+    {field} operations: List<Operation>
+    {field} models: List<OutboundAdapterInfo.ModelUse>
+    {field} target: String
+    {field} name: String
+    {field} style: OutboundAdapterInfo.ClientStyle
+  }
+  class "⟦d:dom⟧ UnresolvedInterface" as C_ArchitectureModel__UnresolvedInterface <<ValueObject>> {
+    {field} type: TypeRef
+    {field} missingType: String
+  }
+  class "⟦d:dom⟧ Layer" as C_ArchitectureModel__Layer <<ValueObject>> {
+    {field} name: String
+    {field} abbreviation: String
+  }
+  class "⟦d:dom⟧ ModuleRef" as C_ArchitectureModel__ModuleRef <<ValueObject>> {
+    {field} name: String
+    {field} abbreviation: String
+  }
+  class "⟦d:dom⟧ PartRef" as C_ArchitectureModel__PartRef <<ValueObject>> {
+    {field} name: String
+    {field} abbreviation: String
+  }
+  class "⟦d:dom⟧ PartitionAssignments" as C_ArchitectureModel__PartitionAssignments <<ValueObject>> {
+    {field} kind: PartitionKind
+    {field} partitions: List<Partition>
+    {field} byType: SortedMap<TypeRef, PartitionAssignment>
+    {field} declared: boolean
+  }
+  class "⟦d:dom⟧ ForeignConcept" as C_ArchitectureModel__ForeignConcept <<ValueObject>> {
+    {field} owner: String
+    {field} types: SortedSet<TypeRef>
+    {field} description: String
+    {field} location: String
+  }
+  class "⟦d:dom⟧ ConceptualDependency" as C_ArchitectureModel__ConceptualDependency <<ValueObject>> {
+    {field} partition: String
+    {field} owner: String
+    {field} concepts: SortedSet<TypeRef>
+    {field} usedBy: SortedSet<TypeRef>
+  }
+  class "⟦d:dom⟧ ModuleInfo" as C_ArchitectureModel__ModuleInfo <<ValueObject>> {
+    {field} name: String
+    {field} coordinate: String
+    {field} analysed: boolean
+    {field} external: List<ExternalDependency>
+    {field} layer: ModuleLayer
+    {field} configured: boolean
+    {field} shares: List<LayerShare>
+    {field} group: String
+  }
+  class "⟦d:dom⟧ ModuleDependency" as C_ArchitectureModel__ModuleDependency <<ValueObject>> {
+    {field} from: String
+    {field} to: String
+    {field} scope: String
+    {field} assessment: ModuleDependency.Assessment
+  }
+  class "⟦d:dom⟧ ModuleViolation" as C_ArchitectureModel__ModuleViolation <<ValueObject>> {
+    {field} kind: ModuleViolation.Kind
+    {field} module: String
+    {field} other: String
+  }
+  class "⟦d:dom⟧ ModuleCut" as C_ArchitectureModel__ModuleCut <<ValueObject>> {
+    {field} sliced: boolean
+    {field} subjects: List<ModuleCut.Unit>
+    {field} shared: List<ModuleCut.Unit>
+  }
+  class "⟦d:dom⟧ CallSite" as C_ArchitectureModel__CallSite <<ValueObject>> {
+    {field} owner: TypeRef
+    {field} method: String
+    {field} parameterTypes: List<TypeRef>
+  }
+  class "⟦d:dom⟧ RoleAssignment" as C_ArchitectureModel__RoleAssignment <<ValueObject>> {
+    {field} type: TypeRef
+    {field} role: Role
+    {field} details: RoleDetails
+    {field} source: RoleSource
+  }
+  class "⟦d:dom⟧ TypeField" as C_ArchitectureModel__TypeField <<ValueObject>> {
+    {field} name: String
+    {field} type: String
+    {field} synthetic: boolean
+    {field} ownTypes: List<TypeRef>
+  }
+  class "⟦d:dom⟧ ServiceCall" as C_ArchitectureModel__ServiceCall <<ValueObject>> {
+    {field} service: TypeRef
+    {field} signature: List<InboundAdapterInfo.SignatureType>
+  }
+  class "⟦d:dom⟧ InterfaceKind" as C_ArchitectureModel__InterfaceKind <<Enum>> {
+    {field} JAVA_API
+    {field} REST
+    {field} WEB
+    {field} CHANNEL
+    {field} DATABASE
+  }
+  class "⟦d:dom⟧ Collaborator" as C_ArchitectureModel__Collaborator <<ValueObject>>
+  class "⟦d:dom⟧ EntityMember" as C_ArchitectureModel__EntityMember <<ValueObject>> {
+    {field} name: String
+    {field} type: String
+    {field} kind: PersistenceEntity.MemberKind
+    {field} column: String
+  }
+  class "⟦d:dom⟧ EntityPart" as C_ArchitectureModel__EntityPart <<ValueObject>>
+  class "⟦d:dom⟧ TypeMapping" as C_ArchitectureModel__TypeMapping <<ValueObject>> {
+    {field} source: TypeRef
+    {field} target: TypeRef
+  }
+  class "⟦d:dom⟧ ModelUse" as C_ArchitectureModel__ModelUse <<ValueObject>> {
+    {field} model: TypeRef
+    {field} direction: Direction
+  }
+  class "⟦d:dom⟧ ClientStyle" as C_ArchitectureModel__ClientStyle <<Enum>> {
+    {field} DECLARATIVE
+    {field} PROGRAMMATIC
+  }
+  class "⟦d:dom⟧ PartitionKind" as C_ArchitectureModel__PartitionKind <<Enum>> {
+    {field} AREA
+    {field} SUBDOMAIN
+    {field} BOUNDED_CONTEXT
+  }
+  class "⟦d:dom⟧ Partition" as C_ArchitectureModel__Partition <<ValueObject>> {
+    {field} name: String
+    {field} description: String
+    {field} common: boolean
+    {field} classification: Classification
+    {field} abbreviation: String
+    {field} implicit: boolean
+  }
+  class "⟦d:dom⟧ PartitionAssignment" as C_ArchitectureModel__PartitionAssignment <<ValueObject>> {
+    {field} type: TypeRef
+    {field} partition: String
+    {field} basis: PartitionAssignment.Basis
+    {field} via: String
+  }
+  class "⟦d:dom⟧ ExternalDependency" as C_ArchitectureModel__ExternalDependency <<ValueObject>> {
+    {field} groupId: String
+    {field} artifactId: String
+    {field} scope: String
+    {field} group: LibraryGroup
+  }
+  class "⟦d:dom⟧ ModuleLayer" as C_ArchitectureModel__ModuleLayer <<Enum>> {
+    {field} DOMAIN
+    {field} APPLICATION
+    {field} INBOUND_ADAPTER
+    {field} OUTBOUND_ADAPTER
+    {field} CONFIGURATION
+    {field} MIXED
+    {field} UNDETERMINED
+  }
+  class "⟦d:dom⟧ LayerShare" as C_ArchitectureModel__LayerShare <<ValueObject>> {
+    {field} layer: ModuleLayer
+    {field} count: int
+    {field} percent: int
+  }
+  class "Assessment" as C_ArchitectureModel__Assessment <<Enum>> {
+    {field} OK
+    {field} OUTWARD
+    {field} ADAPTERS_COUPLED
+    {field} NOT_ASSESSED
+  }
+  class "Kind" as C_ArchitectureModel__Kind <<Enum>> {
+    {field} OUTWARD
+    {field} ADAPTERS_COUPLED
+    {field} FRAMEWORK_IN_DOMAIN
+    {field} NAME_MISMATCH
+    {field} UNDETERMINED
+  }
+  class "⟦d:dom⟧ Unit" as C_ArchitectureModel__Unit <<ValueObject>> {
+    {field} name: String
+    {field} modules: List<String>
+    {field} layers: List<ModuleLayer>
+    {field} aggregating: boolean
+    {field} named: boolean
+  }
+  class "⟦d:dom⟧ Role" as C_ArchitectureModel__Role <<Enum>> {
+    {field} AGGREGATE_ROOT
+    {field} ENTITY
+    {field} VALUE_OBJECT
+    {field} IDENTITY
+    {field} DOMAIN_EVENT
+    {field} REPOSITORY
+    {field} DOMAIN_SERVICE
+    {field} APPLICATION_SERVICE
+    {field} DOMAIN_COMMAND
+    {field} READ_MODEL
+    {field} QUERY_HANDLER
+    {field} OUTBOUND_SERVICE
+    {field} APPLICATION_MODEL
+    {field} PORT
+    {field} PRIMARY_PORT
+    {field} SECONDARY_PORT
+    {field} PRIMARY_ADAPTER
+    {field} SECONDARY_ADAPTER
+  }
+  class "⟦d:dom⟧ RoleDetails" as C_ArchitectureModel__RoleDetails <<ValueObject>> {
+    {field} identityField: String
+    {field} identityOf: TypeRef
+    {field} valueType: TypeRef
+    {field} aggregate: TypeRef
+    {field} readModel: TypeRef
+    {field} query: boolean
+    {field} projectionOf: SortedSet<TypeRef>
+    {field} readsFrom: SortedSet<TypeRef>
+    {field} writesTo: SortedSet<TypeRef>
+    {field} diagramGroup: String
+  }
+  class "⟦d:dom⟧ RoleSource" as C_ArchitectureModel__RoleSource <<ValueObject>> {
+    {field} kind: RoleSourceKind
+    {field} ref: String
+    {field} priority: int
+  }
+  class "⟦d:dom⟧ SignatureType" as C_ArchitectureModel__SignatureType <<ValueObject>> {
+    {field} direction: Direction
+    {field} type: TypeRef
+  }
+  class "⟦d:dom⟧ MemberKind" as C_ArchitectureModel__MemberKind <<Enum>> {
+    {field} COLUMN
+    {field} PRIMARY_KEY
+    {field} EMBEDDED_KEY
+    {field} COLLECTION
+  }
+  class "⟦d:dom⟧ Direction" as C_ArchitectureModel__Direction <<Enum>> {
+    {field} INPUT
+    {field} OUTPUT
+  }
+  class "⟦d:dom⟧ Classification" as C_ArchitectureModel__Classification <<Enum>> {
+    {field} CORE
+    {field} SUPPORTING
+    {field} GENERIC
+  }
+  class "⟦d:dom⟧ Basis" as C_ArchitectureModel__Basis <<Enum>> {
+    {field} CLASS
+    {field} AGGREGATE
+    {field} MODULE
+    {field} PACKAGE
+    {field} IMPLICIT
+  }
+  class "⟦d:dom⟧ LibraryGroup" as C_ArchitectureModel__LibraryGroup <<Enum>> {
+    {field} WEB
+    {field} PERSISTENCE
+    {field} MESSAGING
+    {field} HTTP_CLIENT
+    {field} FRAMEWORK
+    {field} SERIALIZATION
+    {field} MAPPING
+    {field} OTHER
+  }
+  class "⟦d:dom⟧ RoleSourceKind" as C_ArchitectureModel__RoleSourceKind <<Enum>> {
+    {field} CODE_MARKER_DLC
+    {field} JMOLECULES
+    {field} YAML_CLASS
+    {field} YAML_RULE
+    {field} HEURISTIC
+  }
+  C_ArchitectureModel__ArchitectureModel *-- C_ArchitectureModel__TypeInfo : types 0..*
+  C_ArchitectureModel__ArchitectureModel *-- C_ArchitectureModel__ResolvedRoles : roles 0..*
+  C_ArchitectureModel__ArchitectureModel *-- C_ArchitectureModel__Relation : relations 0..*
+  C_ArchitectureModel__ArchitectureModel *-- C_ArchitectureModel__Scope : scope
+  C_ArchitectureModel__ArchitectureModel *-- C_ArchitectureModel__AdapterModel : adapters
+  C_ArchitectureModel__ArchitectureModel *-- C_ArchitectureModel__TypePlacement : placements 0..*
+  C_ArchitectureModel__ArchitectureModel *-- C_ArchitectureModel__Partitioning : partitioning
+  C_ArchitectureModel__ArchitectureModel *-- C_ArchitectureModel__ModuleFacts : modules
+  C_ArchitectureModel__TypeInfo *-- C_ArchitectureModel__TypeKind : kind
+  C_ArchitectureModel__TypeInfo *-- C_ArchitectureModel__FieldInfo : fields 0..*
+  C_ArchitectureModel__TypeInfo *-- C_ArchitectureModel__MethodInfo : methods 0..*
+  C_ArchitectureModel__ResolvedRoles *-- C_ArchitectureModel__ResolvedRole : ddd
+  C_ArchitectureModel__ResolvedRoles *-- C_ArchitectureModel__ResolvedRole : hexagonal
+  C_ArchitectureModel__Relation *-- C_ArchitectureModel__RelationKind : kind
+  C_ArchitectureModel__Relation *-- C_ArchitectureModel__Cardinality : cardinality
+  C_ArchitectureModel__Scope *-- C_ArchitectureModel__PackagePattern : packages 0..*
+  C_ArchitectureModel__Scope *-- C_ArchitectureModel__PackagePattern : ignorePackages 0..*
+  C_ArchitectureModel__AdapterModel *-- C_ArchitectureModel__AdapterType : types 0..*
+  C_ArchitectureModel__AdapterModel *-- C_ArchitectureModel__InboundAdapterInfo : inbound 0..*
+  C_ArchitectureModel__AdapterModel *-- C_ArchitectureModel__OutboundAdapterInfo : outbound 0..*
+  C_ArchitectureModel__AdapterModel *-- C_ArchitectureModel__PersistenceEntity : entities 0..*
+  C_ArchitectureModel__AdapterModel *-- C_ArchitectureModel__ForeignKey : foreignKeys 0..*
+  C_ArchitectureModel__AdapterModel *-- C_ArchitectureModel__MapperInfo : mappers 0..*
+  C_ArchitectureModel__AdapterModel *-- C_ArchitectureModel__ClientUse : clients 0..*
+  C_ArchitectureModel__AdapterModel *-- C_ArchitectureModel__UnresolvedInterface : unresolved 0..*
+  C_ArchitectureModel__TypePlacement *-- C_ArchitectureModel__Layer : layer
+  C_ArchitectureModel__TypePlacement *-- C_ArchitectureModel__ModuleRef : module
+  C_ArchitectureModel__TypePlacement *-- C_ArchitectureModel__PartRef : part
+  C_ArchitectureModel__Partitioning *-- C_ArchitectureModel__PartitionAssignments : assignments
+  C_ArchitectureModel__Partitioning *-- C_ArchitectureModel__ForeignConcept : concepts 0..*
+  C_ArchitectureModel__Partitioning *-- C_ArchitectureModel__ConceptualDependency : dependencies 0..*
+  C_ArchitectureModel__ModuleFacts *-- C_ArchitectureModel__ModuleInfo : modules 0..*
+  C_ArchitectureModel__ModuleFacts *-- C_ArchitectureModel__ModuleDependency : dependencies 0..*
+  C_ArchitectureModel__ModuleFacts *-- C_ArchitectureModel__ModuleViolation : violations 0..*
+  C_ArchitectureModel__ModuleFacts *-- C_ArchitectureModel__ModuleCut : cut
+  C_ArchitectureModel__FieldInfo *-- C_ArchitectureModel__Cardinality : cardinality
+  C_ArchitectureModel__MethodInfo *-- C_ArchitectureModel__CallSite : calls 0..*
+  C_ArchitectureModel__ResolvedRole *-- C_ArchitectureModel__RoleAssignment : effective
+  C_ArchitectureModel__ResolvedRole *-- C_ArchitectureModel__RoleAssignment : overruled 0..*
+  C_ArchitectureModel__AdapterType *-- C_ArchitectureModel__TypeField : fields 0..*
+  C_ArchitectureModel__InboundAdapterInfo *-- C_ArchitectureModel__ServiceCall : services 0..*
+  C_ArchitectureModel__InboundAdapterInfo *-- C_ArchitectureModel__InterfaceKind : kind
+  C_ArchitectureModel__OutboundAdapterInfo *-- C_ArchitectureModel__Collaborator : collaborators 0..*
+  C_ArchitectureModel__PersistenceEntity *-- C_ArchitectureModel__EntityMember : members 0..*
+  C_ArchitectureModel__PersistenceEntity *-- C_ArchitectureModel__EntityPart : parts 0..*
+  C_ArchitectureModel__MapperInfo *-- C_ArchitectureModel__TypeMapping : mappings 0..*
+  C_ArchitectureModel__ClientUse *-- C_ArchitectureModel__ModelUse : models 0..*
+  C_ArchitectureModel__ClientUse *-- C_ArchitectureModel__ClientStyle : style
+  C_ArchitectureModel__PartitionAssignments *-- C_ArchitectureModel__PartitionKind : kind
+  C_ArchitectureModel__PartitionAssignments *-- C_ArchitectureModel__Partition : partitions 0..*
+  C_ArchitectureModel__PartitionAssignments *-- C_ArchitectureModel__PartitionAssignment : byType 0..*
+  C_ArchitectureModel__ModuleInfo *-- C_ArchitectureModel__ExternalDependency : external 0..*
+  C_ArchitectureModel__ModuleInfo *-- C_ArchitectureModel__ModuleLayer : layer
+  C_ArchitectureModel__ModuleInfo *-- C_ArchitectureModel__LayerShare : shares 0..*
+  C_ArchitectureModel__ModuleDependency *-- C_ArchitectureModel__Assessment : assessment
+  C_ArchitectureModel__ModuleViolation *-- C_ArchitectureModel__Kind : kind
+  C_ArchitectureModel__ModuleCut *-- C_ArchitectureModel__Unit : subjects 0..*
+  C_ArchitectureModel__ModuleCut *-- C_ArchitectureModel__Unit : shared 0..*
+  C_ArchitectureModel__RoleAssignment *-- C_ArchitectureModel__Role : role
+  C_ArchitectureModel__RoleAssignment *-- C_ArchitectureModel__RoleDetails : details
+  C_ArchitectureModel__RoleAssignment *-- C_ArchitectureModel__RoleSource : source
+  C_ArchitectureModel__ServiceCall *-- C_ArchitectureModel__SignatureType : signature 0..*
+  C_ArchitectureModel__EntityMember *-- C_ArchitectureModel__MemberKind : kind
+  C_ArchitectureModel__ModelUse *-- C_ArchitectureModel__Direction : direction
+  C_ArchitectureModel__Partition *-- C_ArchitectureModel__Classification : classification
+  C_ArchitectureModel__PartitionAssignment *-- C_ArchitectureModel__Basis : basis
+  C_ArchitectureModel__ExternalDependency *-- C_ArchitectureModel__LibraryGroup : group
+  C_ArchitectureModel__LayerShare *-- C_ArchitectureModel__ModuleLayer : layer
+  C_ArchitectureModel__Unit *-- C_ArchitectureModel__ModuleLayer : layers 0..*
+  C_ArchitectureModel__RoleSource *-- C_ArchitectureModel__RoleSourceKind : kind
+  C_ArchitectureModel__SignatureType *-- C_ArchitectureModel__Direction : direction
+}
+class "⟦in:app⟧ AnalyzeApplicationCommand" as C_AnalyzeApplicationCommand <<DomainCommand>> {
+  {field} input: AnalysisInput
+  {field} configFile: Path
+  {field} analysisDirectory: Path
+  {field} options: AnalysisOptions
+}
+class "⟦in:app⟧ AnalyzeWorkspaceCommand" as C_AnalyzeWorkspaceCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} applications: Set<String>
+  {field} runOptions: RunOptions
+  {field} options: AnalysisOptions
+  {field} progress: AnalysisProgress
+}
+class "⟦in:app⟧ BuildModelCommand" as C_BuildModelCommand <<DomainCommand>> {
+  {field} configFile: Path
+  {field} input: AnalysisInput
+  {field} strict: boolean
+}
+class "⟦in:app⟧ CompareCodeStatesCommand" as C_CompareCodeStatesCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} application: String
+  {field} from: String
+  {field} to: String
+  {field} options: RunOptions
+  {field} conditions: Set<DiffCondition>
+  {field} output: DiffOutput
+  {field} progress: WorkspaceProgress
+}
+class "⟦in:app⟧ GenerateDiagramsCommand" as C_GenerateDiagramsCommand <<DomainCommand>> {
+  {field} model: BuildModelResult
+  {field} input: AnalysisInput
+  {field} outputDirectory: Path
+}
+class "⟦in:app⟧ Command" as C_Command <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} application: String
+}
+class "⟦in:app⟧ RunWorkspaceCommand" as C_RunWorkspaceCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} applications: Set<String>
+  {field} options: RunOptions
+  {field} progress: WorkspaceProgress
+}
+class "⟦in:app⟧ AnalyzeApplicationUseCase" as C_AnalyzeApplicationUseCase <<ApplicationService>> {
+  {field} + AnalysisResult execute(AnalyzeApplicationCommand)
+}
+class "⟦in:app⟧ AnalyzeWorkspaceUseCase" as C_AnalyzeWorkspaceUseCase <<ApplicationService>> {
+  {field} + WorkspaceAnalysisResult execute(AnalyzeWorkspaceCommand)
+}
+class "⟦in:app⟧ BuildArchitectureModelUseCase" as C_BuildArchitectureModelUseCase <<ApplicationService>> {
+  {field} + BuildModelResult execute(BuildModelCommand)
+}
+class "⟦in:app⟧ ChangeRulesUseCase" as C_ChangeRulesUseCase <<ApplicationService>> {
+  {field} + RuleChangeResult execute(RuleCommand)
+}
+class "⟦in:app⟧ CheckCodeStateUseCase" as C_CheckCodeStateUseCase <<ApplicationService>> {
+  {field} + CodeStates.Check execute(CheckCodeStateUseCase.CheckStateQuery)
+}
+class "⟦in:app⟧ CompareCodeStatesUseCase" as C_CompareCodeStatesUseCase <<ApplicationService>> {
+  {field} + CodeStatesDiff execute(CompareCodeStatesCommand)
+}
+class "⟦in:app⟧ CorrectAssignmentUseCase" as C_CorrectAssignmentUseCase <<ApplicationService>> {
+  {field} + CorrectionResult execute(CorrectionCommand)
+}
+class "⟦in:app⟧ GenerateConfigurationUseCase" as C_GenerateConfigurationUseCase <<ApplicationService>> {
+  {field} + Wizard.Analysis execute(String, String)
+}
+class "⟦in:app⟧ GenerateDiagramsUseCase" as C_GenerateDiagramsUseCase <<ApplicationService>> {
+  {field} + GenerationResult execute(GenerateDiagramsCommand)
+}
+class "⟦in:app⟧ InspectSourcesUseCase" as C_InspectSourcesUseCase <<ApplicationService>> {
+  {field} + Wizard.Inspection execute(Wizard.Sources)
+}
+class "⟦in:app⟧ LoadAccessOptionsUseCase" as C_LoadAccessOptionsUseCase <<ApplicationService>> {
+  {field} + View.AccessOptions execute(String, String, String)
+}
+class "⟦in:app⟧ LoadAnalysisViewUseCase" as C_LoadAnalysisViewUseCase <<ApplicationService>> {
+  {field} + View.Analysis execute(String)
+}
+class "⟦in:app⟧ LoadCodeStatesUseCase" as C_LoadCodeStatesUseCase <<ApplicationService>> {
+  {field} + CodeStates execute(LoadCodeStatesUseCase.CodeStatesQuery)
+}
+class "⟦in:app⟧ LoadConfigurationViewUseCase" as C_LoadConfigurationViewUseCase <<ApplicationService>> {
+  {field} + View.Configuration execute(String)
+}
+class "⟦in:app⟧ LoadFixOptionsUseCase" as C_LoadFixOptionsUseCase <<ApplicationService>> {
+  {field} + View.FixOptions execute(String, String)
+}
+class "⟦in:app⟧ PreviewAccessUseCase" as C_PreviewAccessUseCase <<ApplicationService>> {
+  {field} + CorrectionResult execute(AccessCommand)
+}
+class "⟦in:app⟧ PreviewCorrectionUseCase" as C_PreviewCorrectionUseCase <<ApplicationService>> {
+  {field} + CorrectionResult execute(CorrectionCommand)
+}
+class "⟦in:app⟧ PreviewRuleChangeUseCase" as C_PreviewRuleChangeUseCase <<ApplicationService>> {
+  {field} + RuleChangeResult execute(RuleCommand)
+}
+class "⟦in:app⟧ QuickRunUseCase" as C_QuickRunUseCase <<ApplicationService>> {
+  {field} + QuickRunUseCase.Result execute(QuickRunUseCase.Command)
+}
+class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationService>> {
+  {field} + WorkspaceResult execute(RunWorkspaceCommand)
+}
+class "⟦in:app⟧ SaveWorkspaceUseCase" as C_SaveWorkspaceUseCase <<ApplicationService>> {
+  {field} + Wizard.Saved execute(Wizard.Save)
+}
+class "⟦in:app⟧ SetAccessUseCase" as C_SetAccessUseCase <<ApplicationService>> {
+  {field} + CorrectionResult execute(AccessCommand)
+}
+class "⟦in:app⟧ StartAnalysisUseCase" as C_StartAnalysisUseCase <<ApplicationService>> {
+  {field} + View.Analysis execute(String)
+}
+class "⟦in:app⟧ TestBuildCommandUseCase" as C_TestBuildCommandUseCase <<ApplicationService>> {
+  {field} + Wizard.BuildTest execute(String, String)
+}
+class "⟦out:app⟧ AdapterDiagramPort" as C_AdapterDiagramPort <<SecondaryPort>> {
+  {field} + List<Diagram> render(ArchitectureModel, RenderingEnvironment)
+}
+class "⟦out:app⟧ AdapterSourcePort" as C_AdapterSourcePort <<SecondaryPort>> {
+  {field} + AdapterModel read(ArchitectureModel, DddlensConfiguration, AnalysisInput)
+}
+class "⟦out:app⟧ DiagramRenderPort" as C_DiagramRenderPort <<SecondaryPort>> {
+  {field} + Diagram complete(Diagram, RenderingEnvironment)
+  {field} + List<Diagram> render(ArchitectureModel, List, RenderingEnvironment)
+}
+class "⟦out:app⟧ EnhancementPort" as C_EnhancementPort <<SecondaryPort>> {
+  {field} + void enhance(EnhancementPlan, ArchitectureModel, RenderingEnvironment)
+}
+class "⟦out:app⟧ ModelExportPort" as C_ModelExportPort <<SecondaryPort>> {
+  {field} + Document export(ArchitectureModel, RenderingEnvironment)
+  {field} + Document export(ArchitectureModel, RenderingEnvironment, List)
+}
+class "⟦out:app⟧ ModelSequenceDiagramPort" as C_ModelSequenceDiagramPort <<SecondaryPort>> {
+  {field} + List<Diagram> render(ArchitectureModel, RenderingEnvironment)
+}
+class "⟦out:app⟧ ModuleDiagramPort" as C_ModuleDiagramPort <<SecondaryPort>> {
+  {field} + Optional<Diagram> render(ArchitectureModel, RenderingEnvironment)
+}
+class "⟦out:app⟧ RelationSourcePort" as C_RelationSourcePort <<SecondaryPort>> {
+  {field} + List<Relation> contribute(SourceContext)
+}
+class "⟦out:app⟧ ReportPort" as C_ReportPort <<SecondaryPort>> {
+  {field} + Document report(ArchitectureModel, RenderingEnvironment)
+}
+class "⟦out:app⟧ RoleSourcePort" as C_RoleSourcePort <<SecondaryPort>> {
+  {field} + RoleSourceResult contribute(SourceContext)
+  {field} + RoleSourceKind kind()
+}
+class "⟦out:app⟧ SchemaPort" as C_SchemaPort <<SecondaryPort>> {
+  {field} + List<ForeignKey> foreignKeys(AnalysisInput, String)
+}
+class "⟦out:app⟧ UseCaseDiagramPort" as C_UseCaseDiagramPort <<SecondaryPort>> {
+  {field} + List<Diagram> render(List, ArchitectureModel, RenderingEnvironment)
+}
+class "⟦out:app⟧ WovenSequenceDiagramPort" as C_WovenSequenceDiagramPort <<SecondaryPort>> {
+  {field} + List<Diagram> render(ArchitectureModel, RenderingEnvironment)
+}
+class "⟦app:app⟧ AccessCorrectionService" as C_AccessCorrectionService <<ApplicationService>> {
+  {field} + View.AccessOptions options(String, String, String)
+  {field} + CorrectionResult preview(AccessCommand)
+  {field} + CorrectionResult save(AccessCommand)
+}
+class "⟦app:app⟧ AdapterModelService" as C_AdapterModelService <<ApplicationService>> {
+  {field} + ArchitectureModel enrich(ArchitectureModel, DddlensConfiguration, AnalysisInput)
+}
+class "⟦app:app⟧ AnalysisService" as C_AnalysisService <<ApplicationService>> {
+  {field} + AnalysisService.Analysis analyze(AnalysisInput, Path, Path, AnalysisOptions)
+  {field} + List<String> profileNames()
+}
+class "⟦app:app⟧ AnalysisViewService" as C_AnalysisViewService <<ApplicationService>> {
+  {field} + Optional<View.Proposal> proposal(String, String)
+  {field} + View.Analysis run(String)
+  {field} + View.Analysis view(String)
+}
+class "⟦app:app⟧ CodeStatesService" as C_CodeStatesService <<ApplicationService>> {
+  {field} + AnalysedState analyse(Application, Path, String, RunOptions, WorkspacePreparationService.PreparationProgress, Runnable)
+  {field} + Application application(Path, String)
+  {field} + Path repository(Application)
+  {field} + String resolve(Application, String)
+}
+class "⟦app:app⟧ CorrectionService" as C_CorrectionService <<ApplicationService>> {
+  {field} + View.FixOptions options(String, String)
+  {field} + CorrectionResult preview(CorrectionCommand)
+  {field} + CorrectionResult save(CorrectionCommand)
+}
+class "⟦app:app⟧ DiagramRenderingService" as C_DiagramRenderingService <<ApplicationService>> {
+  {field} + DiagramRenderingService.RenderingOutcome render(ArchitectureModel, RenderingEnvironment)
+  {field} + List<Diagram> renderUseCases(ArchitectureModel, RenderingEnvironment, List)
+  {field} + UseCaseKinds useCaseKinds(ArchitectureModel, RenderingEnvironment)
+  {field} + List<UseCaseView> useCaseViews(ArchitectureModel, RenderingEnvironment)
+}
+class "⟦app:app⟧ DiagramSelectionService" as C_DiagramSelectionService <<ApplicationService>> {
+  {field} + List<DiagramSpec> select(ArchitectureModel, DddlensConfiguration)
+}
+class "⟦app:app⟧ DocumentationService" as C_DocumentationService <<ApplicationService>> {
+  {field} + BuiltModel buildModel(Path, AnalysisInput, boolean)
+  {field} + BuiltModel buildModel(DddlensConfiguration, AnalysisInput, boolean)
+  {field} + BuiltModel buildModel(DddlensConfiguration, TypeInventory, AnalysisInput, boolean)
+  {field} + BuiltModel buildModelTolerant(Path, AnalysisInput, boolean)
+  {field} + GeneratedOutput generate(BuiltModel, AnalysisInput, Path)
+  {field} + GeneratedOutput generate(BuiltModel, AnalysisInput, Path, boolean)
+  {field} + Map<TypeRef, String> moduleOfType(TypeInventory)
+  {field} + ModuleFacts readModules(TypeInventory)
+  {field} + TypeInventory readTypes(AnalysisInput)
+  {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List)
+  {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput)
+  {field} + UseCaseKinds useCaseKinds(BuiltModel, AnalysisInput, Path)
+  {field} + List<UseCaseView> useCaseViews(BuiltModel, AnalysisInput, Path)
+}
+class "⟦app:app⟧ ModelAssemblyService" as C_ModelAssemblyService <<ApplicationService>> {
+  {field} + ArchitectureModel assemble(SourceContext, boolean)
+  {field} + Map<TypeRef, String> moduleOfType(TypeInventory)
+  {field} + ArchitectureModel modules(ArchitectureModel, DddlensConfiguration, boolean)
+  {field} + ArchitectureModel modules(ArchitectureModel, DddlensConfiguration, boolean, List)
+  {field} + ArchitectureModel partition(ArchitectureModel, DddlensConfiguration, boolean)
+  {field} + ArchitectureModel partition(ArchitectureModel, DddlensConfiguration, boolean, boolean)
+  {field} + ArchitectureModel place(ArchitectureModel, DddlensConfiguration)
+  {field} + ModuleFacts readModules(TypeInventory)
+}
+class "⟦app:app⟧ ModuleFactsService" as C_ModuleFactsService <<ApplicationService>> {
+  {field} + ArchitectureModel attach(ArchitectureModel, DddlensConfiguration, boolean)
+  {field} + ArchitectureModel attach(ArchitectureModel, DddlensConfiguration, boolean, Collection)
+  {field} + Map<String, String> moduleNames(Collection)
+  {field} + Map<TypeRef, String> moduleOfType(Collection)
+  {field} + ModuleFacts read(Collection, ModuleSettings)
+  {field} + ModuleFacts read(Collection, ModuleSettings, Collection)
+}
+class "⟦app:app⟧ RulesService" as C_RulesService <<ApplicationService>> {
+  {field} + RulesService.Analysed analysed(String, DddlensConfiguration)
+  {field} + View.Configuration configuration(String)
+  {field} + Thread prepareInBackground()
+  {field} + RuleChangeResult preview(RuleCommand)
+  {field} + RuleChangeResult save(RuleCommand)
+}
+class "⟦app:app⟧ SystemOverviewService" as C_SystemOverviewService <<ApplicationService>> {
+  {field} + SystemResult create(Workspace, Collection)
+  {field} + Optional<SystemModel> model(Workspace, Collection)
+}
+class "⟦app:app⟧ UseCaseViewsService" as C_UseCaseViewsService <<ApplicationService>> {
+  {field} + UseCaseViewsService.PortMethods portMethods(ArchitectureModel, RenderingEnvironment, TypeRef)
+  {field} + List<UseCaseView> views(ArchitectureModel, RenderingEnvironment)
+  {field} + UseCaseViewsService.Views viewsWithFindings(ArchitectureModel, RenderingEnvironment)
+}
+class "⟦app:app⟧ WizardService" as C_WizardService <<ApplicationService>> {
+  {field} + Wizard.Analysis generate(String, String)
+  {field} + Wizard.Inspection inspect(Wizard.Sources)
+  {field} + Wizard.Saved save(Wizard.Save)
+  {field} + Wizard.BuildTest testBuild(String, String)
+}
+class "⟦d:dom⟧ ModuleEvidence" as C_ModuleEvidence <<DomainService>> {
+  {field} + List<RoleCandidate> apply(List, Map, ModuleFacts)
+  {field} + Map<TypeRef, ModuleLayer> hints(Map, ModuleFacts)
+}
+class "⟦d:dom⟧ ModulePartitionRule" as C_ModulePartitionRule <<DomainService>> {
+  {field} + List<PartitionProposal> propose(ModuleCut)
+}
+class "⟦d:dom⟧ ProposalComparison" as C_ProposalComparison <<DomainService>> {
+  {field} + ComparisonResult compare(ArchitectureModel, ArchitectureModel)
+}
+class "⟦d:dom⟧ ConceptualDependencyDerivation" as C_ConceptualDependencyDerivation <<DomainService>> {
+  {field} + ConceptualDependencyDerivation.Result derive(ArchitectureModel, PartitionAssignments, List)
+  {field} + Optional<String> ownerOf(List, TypeRef)
+}
+class "⟦d:dom⟧ PartitionAssignmentService" as C_PartitionAssignmentService <<DomainService>> {
+  {field} + PartitionAssignmentService.Result assign(ArchitectureModel, String, PartitionKind, List)
+  {field} + Set<TypeRef> considered(ArchitectureModel)
+}
+class "⟦d:dom⟧ PartitionRelationDerivation" as C_PartitionRelationDerivation <<DomainService>> {
+  {field} + PartitionRelationDerivation.Result derive(ArchitectureModel, PartitionAssignments, List)
+  {field} + int pairs(InternalPartitionRelation)
+}
+class "⟦d:dom⟧ DiagramContent" as C_DiagramContent <<DomainService>> {
+  {field} + DiagramScope forAggregate(ArchitectureModel, TypeRef, Collection, Collection)
+  {field} + DiagramScope forArea(ArchitectureModel, TypeRef)
+  {field} + DiagramScope forFocus(ArchitectureModel, Collection, Collection)
+  {field} + DiagramScope forOverview(ArchitectureModel)
+  {field} + DiagramScope forPart(ArchitectureModel, Collection)
+  {field} + DiagramScope forTopic(ArchitectureModel, Collection, Collection)
+  {field} + boolean hasUseCase(ArchitectureModel, DiagramScope)
+  {field} + SortedMap<TypeRef, List<TypeRef>> pictureFrames(ArchitectureModel)
+}
+class "⟦d:dom⟧ RelationDerivation" as C_RelationDerivation <<DomainService>> {
+  {field} + SortedSet<Relation> derive(ArchitectureModel, ClassLinks)
+}
+class "⟦d:dom⟧ LibraryGroups" as C_LibraryGroups <<DomainService>> {
+  {field} + LibraryGroup group(String, String)
+}
+class "⟦d:dom⟧ ModuleCutService" as C_ModuleCutService <<DomainService>> {
+  {field} + ModuleCut cut(ModuleFacts)
+  {field} + boolean namesLayer(String)
+}
+class "⟦d:dom⟧ ModuleLayerService" as C_ModuleLayerService <<DomainService>> {
+  {field} + ModuleFacts assign(ModuleFacts, Map, ModuleSettings)
+  {field} + Optional<ModuleLayer> layerOf(Role)
+}
+class "⟦d:dom⟧ ModuleRuleService" as C_ModuleRuleService <<DomainService>> {
+  {field} + ModuleFacts check(ModuleFacts, ModuleSettings)
+  {field} + Optional<ModuleLayer> suggested(String)
+}
+class "⟦d:dom⟧ ModelValidator" as C_ModelValidator <<DomainService>> {
+  {field} + boolean needsRole(TypeRef, Map)
+  {field} + ModelValidator.Validation validate(Map, Map, Scope)
+}
+class "⟦d:dom⟧ PlacementService" as C_PlacementService <<DomainService>> {
+  {field} + Layer layer(TypeRef)
+  {field} + String moduleName(String)
+  {field} + SortedMap<TypeRef, TypePlacement> placements(Map)
+  {field} + SortedMap<TypeRef, TypePlacement> placements(Map, Map)
+}
+class "⟦d:dom⟧ AnticorruptionLayerRule" as C_AnticorruptionLayerRule <<DomainService>> {
+  {field} + Optional<KindSuggestion> suggest(UsedInterface, ArchitectureModel)
+}
+class "⟦d:dom⟧ ConformistRule" as C_ConformistRule <<DomainService>> {
+  {field} + Optional<KindSuggestion> suggest(UsedInterface, ArchitectureModel)
+}
+class "⟦d:dom⟧ RelationKindRule" as C_RelationKindRule <<DomainService>> {
+  {field} + Optional<KindSuggestion> suggest(UsedInterface, ArchitectureModel)
+}
+class "⟦d:dom⟧ SystemAssembler" as C_SystemAssembler <<DomainService>> {
+  {field} + SystemModel assemble(Workspace, Collection)
+}
+class "⟦d:dom⟧ UseCaseViewService" as C_UseCaseViewService <<DomainService>> {
+  {field} + AccessKind access(String, String)
+  {field} + List<RimFacts.PortStep> reachedSteps(ArchitectureModel, RimFacts, TypeRef)
+  {field} + List<UseCaseView> views(ArchitectureModel, RimFacts, List, UseCaseViewSettings)
+  {field} + UseCaseViewService.Result viewsAndKinds(ArchitectureModel, RimFacts, List, UseCaseViewSettings)
+  {field} + boolean writing(String)
+}
+C_AdapterDiagramPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_AdapterSourcePort ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_AdapterSourcePort ..> C_ArchitectureModel__ArchitectureModel : «provides» AdapterSourcePort.read AdapterModel
+C_DiagramRenderPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_EnhancementPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_ModelExportPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_ModelSequenceDiagramPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_ModuleDiagramPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_RelationSourcePort ..> C_ArchitectureModel__ArchitectureModel : «provides» RelationSourcePort.contribute Relation
+C_ReportPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_RoleSourcePort ..> C_ArchitectureModel__ArchitectureModel : «provides» RoleSourcePort.kind RoleSourceKind
+C_SchemaPort ..> C_ArchitectureModel__ArchitectureModel : «provides» SchemaPort.foreignKeys ForeignKey
+C_UseCaseDiagramPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_WovenSequenceDiagramPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_AccessCorrectionService --> C_RulesService
+C_AccessCorrectionService --> C_UseCaseViewsService
+C_AdapterModelService --> C_AdapterSourcePort
+C_AdapterModelService --> C_SchemaPort
+C_AdapterModelService ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_AdapterModelService ..> C_ArchitectureModel__ArchitectureModel : «provides» AdapterModelService.enrich
+C_AnalysisService --> C_DocumentationService
+C_AnalysisService --> C_RoleSourcePort
+C_AnalysisService --> C_SchemaPort
+C_AnalysisService --> C_ProposalComparison
+C_AnalysisViewService --> C_AnalysisService
+C_CodeStatesService --> C_DocumentationService
+C_CorrectionService --> C_AnalysisViewService
+C_DiagramRenderingService --> C_DiagramSelectionService
+C_DiagramRenderingService --> C_EnhancementPort
+C_DiagramRenderingService --> C_WovenSequenceDiagramPort
+C_DiagramRenderingService --> C_ModelSequenceDiagramPort
+C_DiagramRenderingService --> C_AdapterDiagramPort
+C_DiagramRenderingService --> C_DiagramRenderPort
+C_DiagramRenderingService --> C_UseCaseViewsService
+C_DiagramRenderingService --> C_UseCaseDiagramPort
+C_DiagramRenderingService --> C_ModuleDiagramPort
+C_DiagramRenderingService ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_DiagramSelectionService ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_DocumentationService --> C_ModelAssemblyService
+C_DocumentationService --> C_AdapterModelService
+C_DocumentationService --> C_DiagramRenderingService
+C_DocumentationService --> C_ReportPort
+C_DocumentationService --> C_ModelExportPort
+C_DocumentationService ..> C_ArchitectureModel__ArchitectureModel : «provides» DocumentationService.readModules ModuleFacts
+C_ModelAssemblyService --> C_RoleSourcePort
+C_ModelAssemblyService --> C_RelationSourcePort
+C_ModelAssemblyService --> C_ModelValidator
+C_ModelAssemblyService --> C_PartitionAssignmentService
+C_ModelAssemblyService --> C_PartitionRelationDerivation
+C_ModelAssemblyService --> C_ConceptualDependencyDerivation
+C_ModelAssemblyService --> C_RelationDerivation
+C_ModelAssemblyService --> C_ModuleFactsService
+C_ModelAssemblyService ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_ModelAssemblyService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModelAssemblyService.modules
+C_ModelAssemblyService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModelAssemblyService.readModules ModuleFacts
+C_ModelAssemblyService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModelAssemblyService.assemble
+C_ModelAssemblyService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModelAssemblyService.place
+C_ModelAssemblyService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModelAssemblyService.partition
+C_ModuleFactsService --> C_ModuleLayerService
+C_ModuleFactsService --> C_ModuleRuleService
+C_ModuleFactsService ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_ModuleFactsService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModuleFactsService.attach
+C_ModuleFactsService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModuleFactsService.read ModuleFacts
+C_RulesService --> C_DocumentationService
+C_SystemOverviewService --> C_SystemAssembler
+C_UseCaseViewsService --> C_UseCaseViewService
+C_UseCaseViewsService ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_WizardService --> C_AnalysisService
+C_AnalyzeApplicationUseCase --> C_AnalysisService
+C_AnalyzeApplicationCommand ..> C_AnalyzeApplicationUseCase : «is processed by» AnalyzeApplicationHandler.execute
+C_AnalyzeWorkspaceUseCase --> C_AnalysisService
+C_AnalyzeWorkspaceCommand ..> C_AnalyzeWorkspaceUseCase : «is processed by» AnalyzeWorkspaceHandler.execute
+C_BuildArchitectureModelUseCase --> C_DocumentationService
+C_BuildModelCommand ..> C_BuildArchitectureModelUseCase : «is processed by» BuildArchitectureModelHandler.execute
+C_ChangeRulesUseCase --> C_RulesService
+C_CheckCodeStateUseCase --> C_CodeStatesService
+C_CompareCodeStatesUseCase --> C_CodeStatesService
+C_CompareCodeStatesCommand ..> C_CompareCodeStatesUseCase : «is processed by» CompareCodeStatesHandler.execute
+C_CorrectAssignmentUseCase --> C_CorrectionService
+C_GenerateConfigurationUseCase --> C_WizardService
+C_GenerateDiagramsUseCase --> C_DocumentationService
+C_GenerateDiagramsCommand ..> C_GenerateDiagramsUseCase : «is processed by» GenerateDiagramsHandler.execute
+C_InspectSourcesUseCase --> C_WizardService
+C_LoadAccessOptionsUseCase --> C_AccessCorrectionService
+C_LoadAnalysisViewUseCase --> C_AnalysisViewService
+C_LoadCodeStatesUseCase --> C_CodeStatesService
+C_LoadConfigurationViewUseCase --> C_RulesService
+C_LoadFixOptionsUseCase --> C_CorrectionService
+C_PreviewAccessUseCase --> C_AccessCorrectionService
+C_PreviewCorrectionUseCase --> C_CorrectionService
+C_PreviewRuleChangeUseCase --> C_RulesService
+C_QuickRunUseCase --> C_DocumentationService
+C_Command ..> C_QuickRunUseCase : «is processed by» QuickRunHandler.execute
+C_RunWorkspaceUseCase --> C_DocumentationService
+C_RunWorkspaceUseCase --> C_SystemOverviewService
+C_RunWorkspaceCommand ..> C_RunWorkspaceUseCase : «is processed by» RunWorkspaceHandler.execute
+C_SaveWorkspaceUseCase --> C_WizardService
+C_SetAccessUseCase --> C_AccessCorrectionService
+C_StartAnalysisUseCase --> C_AnalysisViewService
+C_TestBuildCommandUseCase --> C_WizardService
+C_ModuleEvidence ..> C_ArchitectureModel__ArchitectureModel : «uses» ModuleFacts
+C_ModuleEvidence ..> C_ArchitectureModel__ArchitectureModel : «provides» ModuleEvidence.hints ModuleLayer
+C_ModulePartitionRule ..> C_ArchitectureModel__ArchitectureModel : «uses» ModuleCut
+C_ProposalComparison ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_ConceptualDependencyDerivation ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_ConceptualDependencyDerivation ..> C_ArchitectureModel__ArchitectureModel : «uses» PartitionAssignments
+C_PartitionAssignmentService ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_PartitionAssignmentService ..> C_ArchitectureModel__ArchitectureModel : «uses» PartitionKind
+C_PartitionRelationDerivation ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_PartitionRelationDerivation ..> C_ArchitectureModel__ArchitectureModel : «uses» PartitionAssignments
+C_DiagramContent ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_RelationDerivation ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_RelationDerivation ..> C_ArchitectureModel__ArchitectureModel : «provides» RelationDerivation.derive Relation
+C_LibraryGroups ..> C_ArchitectureModel__ArchitectureModel : «provides» LibraryGroups.group LibraryGroup
+C_ModuleCutService ..> C_ArchitectureModel__ArchitectureModel : «uses» ModuleFacts
+C_ModuleCutService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModuleCutService.cut ModuleCut
+C_ModuleLayerService ..> C_ArchitectureModel__ArchitectureModel : «uses» Role
+C_ModuleLayerService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModuleLayerService.layerOf ModuleLayer
+C_ModuleLayerService ..> C_ArchitectureModel__ArchitectureModel : «uses» ModuleFacts
+C_ModuleLayerService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModuleLayerService.assign ModuleFacts
+C_ModuleRuleService ..> C_ArchitectureModel__ArchitectureModel : «uses» ModuleFacts
+C_ModuleRuleService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModuleRuleService.check ModuleFacts
+C_ModuleRuleService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModuleRuleService.suggested ModuleLayer
+C_ModelValidator ..> C_ArchitectureModel__ArchitectureModel : «uses» Scope
+C_PlacementService ..> C_ArchitectureModel__ArchitectureModel : «provides» PlacementService.placements TypePlacement
+C_PlacementService ..> C_ArchitectureModel__ArchitectureModel : «provides» PlacementService.layer Layer
+C_AnticorruptionLayerRule ..|> C_RelationKindRule
+C_ConformistRule ..|> C_RelationKindRule
+C_RelationKindRule ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_SystemAssembler --> C_RelationKindRule
+C_UseCaseViewService ..> C_ArchitectureModel__ArchitectureModel : «uses»
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#FFFFCC> ValueObject | d — Domain | app — dddlens-application |
+|<#FFFFCC> Enum | app — Application | dom — dddlens-domain |
+|<#FFB266> DomainCommand | in — Inbound port |  |
+|<#EEE8D5> ApplicationService | out — Outbound port |  |
+|<#E0E0E0> DomainService |  |  |
+|<#FFE6CC> SecondaryPort |  |  |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

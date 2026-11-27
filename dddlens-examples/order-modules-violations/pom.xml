@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>de.kimmlingen.dddlens</groupId>
+        <artifactId>dddlens-examples</artifactId>
+        <version>0.1.0</version>
+    </parent>
+
+    <artifactId>example-order-modules-violations</artifactId>
+    <packaging>pom</packaging>
+    <name>example-order-modules-violations</name>
+    <description>The order modules with three violations of the dependency direction: the domain depends on an
+        adapter and uses Spring, and two adapters depend on each other. Nothing runs.</description>
+
+    <modules>
+        <module>order-domain</module>
+        <module>order-application</module>
+        <module>order-adapter-web</module>
+        <module>order-adapter-persistence</module>
+        <module>order-adapter-mail</module>
+    </modules>
+</project>

@@ -1,0 +1,28 @@
+#direction: right
+#spacing: 120
+#padding: 16
+#.application: fill=#D5E8D4 bold
+#.notanalysed: fill=#F8CECC bold dashed
+#.frontend: fill=#DAE8FC bold
+#.partner: fill=#EAEAEA bold
+#.LG:fill=#FFFFFF italic
+[<LG> Legend |
+[<application> analysed application]
+[<frontend> front end]
+[<partner> partner system]
+[<database> database (found in the code: kind of access on the connection)]
+|
+-> derived from the code
+- - -> declared in the workspace file
+]
+[<partner> bank]
+[<application> order-adapters]
+[order-adapters] - [<lollipop> OrdersApi]
+[<database> order-adapters database]
+[<application> payment]
+[payment] - [<lollipop> PaymentApi]
+[<frontend> shop-frontend]
+[order-adapters] PaymentRestClient -> [<lollipop> PaymentApi]
+[payment] BankRestClient --> [bank]
+[shop-frontend] --> [<lollipop> OrdersApi]
+[order-adapters] JPA -> [order-adapters database]

@@ -1,0 +1,6 @@
+# Modules published to Maven Central; the release builds them with -am, so the modules they depend on go along.
+dddlens-maven-plugin
+dddlens-cli
+dddlens-ui
+dddlens-renderer-plantuml
+dddlens-renderer-nomnoml

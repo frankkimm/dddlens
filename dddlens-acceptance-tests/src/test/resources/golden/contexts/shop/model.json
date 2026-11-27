@@ -1,0 +1,870 @@
+{
+  "formatVersion": 1,
+  "generator": {
+    "dddlens": "${dddlens.version}"
+  },
+  "language": "en",
+  "application": {
+    "basePackage": "com.example.shop",
+    "scope": [
+      "domain..",
+      "application.."
+    ],
+    "ignoredPackages": []
+  },
+  "types": [
+    {
+      "name": "com.example.shop.application.CreateInvoiceCommand",
+      "kind": "RECORD",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "DOMAIN_COMMAND",
+          "source": {
+            "kind": "YAML_RULE",
+            "ref": "commands",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Application",
+          "abbreviation": "app"
+        },
+        "module": "shop-contexts"
+      },
+      "partition": {
+        "name": "Billing",
+        "basis": "AGGREGATE"
+      },
+      "fields": {
+        "order": "com.example.shop.domain.OrderId",
+        "amount": "com.example.shop.domain.common.Money"
+      }
+    },
+    {
+      "name": "com.example.shop.application.InvoiceService",
+      "kind": "CLASS",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "APPLICATION_SERVICE",
+          "source": {
+            "kind": "YAML_RULE",
+            "ref": "services",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Application",
+          "abbreviation": "app"
+        },
+        "module": "shop-contexts"
+      },
+      "partition": {
+        "name": "Billing",
+        "basis": "AGGREGATE"
+      },
+      "fields": {
+        "invoices": "com.example.shop.application.port.out.InvoiceRepository",
+        "payments": "com.example.shop.application.port.out.PaymentPort"
+      }
+    },
+    {
+      "name": "com.example.shop.application.OrderService",
+      "kind": "CLASS",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "APPLICATION_SERVICE",
+          "source": {
+            "kind": "YAML_RULE",
+            "ref": "services",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Application",
+          "abbreviation": "app"
+        },
+        "module": "shop-contexts"
+      },
+      "partition": {
+        "name": "Ordering",
+        "basis": "AGGREGATE"
+      },
+      "fields": {
+        "orders": "com.example.shop.application.port.out.OrderRepository"
+      }
+    },
+    {
+      "name": "com.example.shop.application.PlaceOrderCommand",
+      "kind": "RECORD",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "DOMAIN_COMMAND",
+          "source": {
+            "kind": "YAML_RULE",
+            "ref": "commands",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Application",
+          "abbreviation": "app"
+        },
+        "module": "shop-contexts"
+      },
+      "partition": {
+        "name": "Ordering",
+        "basis": "AGGREGATE"
+      },
+      "fields": {
+        "product": "java.lang.String",
+        "price": "com.example.shop.domain.common.Money"
+      }
+    },
+    {
+      "name": "com.example.shop.application.port.out.InvoiceRepository",
+      "kind": "INTERFACE",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "REPOSITORY",
+          "source": {
+            "kind": "YAML_CLASS",
+            "ref": "classes[application.port.out.InvoiceRepository]",
+            "priority": 0
+          },
+          "details": {
+            "aggregate": "com.example.shop.domain.Invoice"
+          },
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Outbound port",
+          "abbreviation": "out"
+        },
+        "module": "shop-contexts"
+      },
+      "partition": {
+        "name": "Billing",
+        "basis": "AGGREGATE"
+      }
+    },
+    {
+      "name": "com.example.shop.application.port.out.OrderRepository",
+      "kind": "INTERFACE",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "REPOSITORY",
+          "source": {
+            "kind": "YAML_CLASS",
+            "ref": "classes[application.port.out.OrderRepository]",
+            "priority": 0
+          },
+          "details": {
+            "aggregate": "com.example.shop.domain.Order"
+          },
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Outbound port",
+          "abbreviation": "out"
+        },
+        "module": "shop-contexts"
+      },
+      "partition": {
+        "name": "Ordering",
+        "basis": "AGGREGATE"
+      }
+    },
+    {
+      "name": "com.example.shop.application.port.out.PaymentPort",
+      "kind": "INTERFACE",
+      "roles": [
+        {
+          "family": "HEXAGONAL",
+          "role": "SECONDARY_PORT",
+          "source": {
+            "kind": "YAML_CLASS",
+            "ref": "classes[application.port.out.PaymentPort]",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Outbound port",
+          "abbreviation": "out"
+        },
+        "module": "shop-contexts"
+      },
+      "partition": {
+        "name": "Billing",
+        "basis": "CLASS"
+      }
+    },
+    {
+      "name": "com.example.shop.domain.Invoice",
+      "kind": "CLASS",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "AGGREGATE_ROOT",
+          "source": {
+            "kind": "YAML_CLASS",
+            "ref": "classes[domain.Invoice]",
+            "priority": 0
+          },
+          "details": {
+            "identityField": "invoiceId"
+          },
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Domain",
+          "abbreviation": "d"
+        },
+        "module": "shop-contexts"
+      },
+      "partition": {
+        "name": "Billing",
+        "basis": "AGGREGATE"
+      },
+      "fields": {
+        "invoiceId": "com.example.shop.domain.InvoiceId",
+        "order": "com.example.shop.domain.OrderId",
+        "amount": "com.example.shop.domain.common.Money"
+      }
+    },
+    {
+      "name": "com.example.shop.domain.InvoiceId",
+      "kind": "RECORD",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "IDENTITY",
+          "source": {
+            "kind": "YAML_RULE",
+            "ref": "identities",
+            "priority": 10
+          },
+          "details": {},
+          "overruled": [
+            {
+              "role": "VALUE_OBJECT",
+              "source": {
+                "kind": "YAML_RULE",
+                "ref": "values",
+                "priority": 0
+              }
+            }
+          ]
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Domain",
+          "abbreviation": "d"
+        },
+        "module": "shop-contexts"
+      },
+      "partition": {
+        "name": "Billing",
+        "basis": "AGGREGATE"
+      },
+      "fields": {
+        "value": "java.lang.String"
+      }
+    },
+    {
+      "name": "com.example.shop.domain.Order",
+      "kind": "CLASS",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "AGGREGATE_ROOT",
+          "source": {
+            "kind": "YAML_CLASS",
+            "ref": "classes[domain.Order]",
+            "priority": 0
+          },
+          "details": {
+            "identityField": "orderId"
+          },
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Domain",
+          "abbreviation": "d"
+        },
+        "module": "shop-contexts"
+      },
+      "partition": {
+        "name": "Ordering",
+        "basis": "AGGREGATE"
+      },
+      "fields": {
+        "orderId": "com.example.shop.domain.OrderId",
+        "lines": "com.example.shop.domain.OrderLine",
+        "total": "com.example.shop.domain.common.Money"
+      }
+    },
+    {
+      "name": "com.example.shop.domain.OrderId",
+      "kind": "RECORD",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "IDENTITY",
+          "source": {
+            "kind": "YAML_RULE",
+            "ref": "identities",
+            "priority": 10
+          },
+          "details": {},
+          "overruled": [
+            {
+              "role": "VALUE_OBJECT",
+              "source": {
+                "kind": "YAML_RULE",
+                "ref": "values",
+                "priority": 0
+              }
+            }
+          ]
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Domain",
+          "abbreviation": "d"
+        },
+        "module": "shop-contexts"
+      },
+      "partition": {
+        "name": "Ordering",
+        "basis": "AGGREGATE"
+      },
+      "fields": {
+        "value": "java.lang.String"
+      }
+    },
+    {
+      "name": "com.example.shop.domain.OrderLine",
+      "kind": "CLASS",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "ENTITY",
+          "source": {
+            "kind": "YAML_CLASS",
+            "ref": "classes[domain.OrderLine]",
+            "priority": 0
+          },
+          "details": {
+            "identityField": "lineId"
+          },
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Domain",
+          "abbreviation": "d"
+        },
+        "module": "shop-contexts"
+      },
+      "partition": {
+        "name": "Ordering",
+        "basis": "AGGREGATE"
+      },
+      "fields": {
+        "lineId": "com.example.shop.domain.OrderLineId",
+        "product": "java.lang.String",
+        "price": "com.example.shop.domain.common.Money"
+      }
+    },
+    {
+      "name": "com.example.shop.domain.OrderLineId",
+      "kind": "RECORD",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "IDENTITY",
+          "source": {
+            "kind": "YAML_RULE",
+            "ref": "identities",
+            "priority": 10
+          },
+          "details": {},
+          "overruled": [
+            {
+              "role": "VALUE_OBJECT",
+              "source": {
+                "kind": "YAML_RULE",
+                "ref": "values",
+                "priority": 0
+              }
+            }
+          ]
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Domain",
+          "abbreviation": "d"
+        },
+        "module": "shop-contexts"
+      },
+      "partition": {
+        "name": "Ordering",
+        "basis": "AGGREGATE"
+      },
+      "fields": {
+        "value": "java.lang.String"
+      }
+    },
+    {
+      "name": "com.example.shop.domain.common.Money",
+      "kind": "RECORD",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "VALUE_OBJECT",
+          "source": {
+            "kind": "YAML_RULE",
+            "ref": "values",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Domain",
+          "abbreviation": "d"
+        },
+        "module": "shop-contexts"
+      },
+      "partition": {
+        "name": "Shared",
+        "basis": "PACKAGE"
+      },
+      "fields": {
+        "amount": "java.math.BigDecimal",
+        "currency": "java.lang.String"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "com.example.shop.application.CreateInvoiceCommand",
+      "to": "com.example.shop.application.InvoiceService",
+      "kind": "PROCESSES",
+      "label": "create",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.shop.application.CreateInvoiceCommand",
+      "to": "com.example.shop.domain.Order",
+      "kind": "REFERENCES_BY_ID",
+      "label": "order",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.shop.application.InvoiceService",
+      "to": "com.example.shop.application.port.out.InvoiceRepository",
+      "kind": "USES",
+      "label": "invoices",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.shop.application.InvoiceService",
+      "to": "com.example.shop.application.port.out.PaymentPort",
+      "kind": "USES",
+      "label": "payments",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.shop.application.InvoiceService",
+      "to": "com.example.shop.domain.InvoiceId",
+      "kind": "PROVIDES",
+      "label": "create",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.shop.application.OrderService",
+      "to": "com.example.shop.application.port.out.OrderRepository",
+      "kind": "USES",
+      "label": "orders",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.shop.application.OrderService",
+      "to": "com.example.shop.domain.OrderId",
+      "kind": "PROVIDES",
+      "label": "place",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.shop.application.PlaceOrderCommand",
+      "to": "com.example.shop.application.OrderService",
+      "kind": "PROCESSES",
+      "label": "place",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.shop.application.port.out.InvoiceRepository",
+      "to": "com.example.shop.domain.Invoice",
+      "kind": "MANAGES",
+      "label": null,
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.shop.application.port.out.OrderRepository",
+      "to": "com.example.shop.domain.Order",
+      "kind": "MANAGES",
+      "label": null,
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.shop.application.port.out.OrderRepository",
+      "to": "com.example.shop.domain.OrderId",
+      "kind": "USES",
+      "label": "find",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.shop.application.port.out.PaymentPort",
+      "to": "com.example.shop.domain.InvoiceId",
+      "kind": "USES",
+      "label": "charge",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.shop.application.port.out.PaymentPort",
+      "to": "com.example.shop.domain.common.Money",
+      "kind": "USES",
+      "label": "charge",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.shop.domain.Invoice",
+      "to": "com.example.shop.domain.InvoiceId",
+      "kind": "IDENTIFIED_BY",
+      "label": "invoiceId",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.shop.domain.Invoice",
+      "to": "com.example.shop.domain.Order",
+      "kind": "REFERENCES_BY_ID",
+      "label": "order",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.shop.domain.Invoice",
+      "to": "com.example.shop.domain.common.Money",
+      "kind": "CONTAINS",
+      "label": "amount",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.shop.domain.Order",
+      "to": "com.example.shop.domain.OrderId",
+      "kind": "IDENTIFIED_BY",
+      "label": "orderId",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.shop.domain.Order",
+      "to": "com.example.shop.domain.OrderLine",
+      "kind": "CONTAINS",
+      "label": "lines",
+      "cardinality": "MANY"
+    },
+    {
+      "from": "com.example.shop.domain.Order",
+      "to": "com.example.shop.domain.common.Money",
+      "kind": "CONTAINS",
+      "label": "total",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.shop.domain.OrderLine",
+      "to": "com.example.shop.domain.OrderLineId",
+      "kind": "IDENTIFIED_BY",
+      "label": "lineId",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.shop.domain.OrderLine",
+      "to": "com.example.shop.domain.common.Money",
+      "kind": "CONTAINS",
+      "label": "price",
+      "cardinality": "ONE"
+    }
+  ],
+  "findings": [
+    {
+      "category": "USE_CASE_CHAIN_OPEN",
+      "code": "DDDLENS-117",
+      "severity": "INFO",
+      "type": "com.example.shop.application.InvoiceService",
+      "message": "Use case InvoiceService: the chain ends at InvoiceRepository (port without adapter)."
+    },
+    {
+      "category": "USE_CASE_CHAIN_OPEN",
+      "code": "DDDLENS-117",
+      "severity": "INFO",
+      "type": "com.example.shop.application.InvoiceService",
+      "message": "Use case InvoiceService: the chain ends at InvoiceService (no inbound adapter)."
+    },
+    {
+      "category": "USE_CASE_CHAIN_OPEN",
+      "code": "DDDLENS-117",
+      "severity": "INFO",
+      "type": "com.example.shop.application.OrderService",
+      "message": "Use case OrderService: the chain ends at OrderRepository (port without adapter)."
+    },
+    {
+      "category": "USE_CASE_CHAIN_OPEN",
+      "code": "DDDLENS-117",
+      "severity": "INFO",
+      "type": "com.example.shop.application.OrderService",
+      "message": "Use case OrderService: the chain ends at OrderService (no inbound adapter)."
+    }
+  ],
+  "adapters": {
+    "inbound": [],
+    "outbound": [
+      {
+        "type": "com.example.shop.adapter.out.payment.PaymentClientAdapter",
+        "ports": [
+          "com.example.shop.application.port.out.PaymentPort"
+        ],
+        "clients": [
+          {
+            "type": "com.example.shop.adapter.out.payment.PaymentRestClient",
+            "operations": [
+              {
+                "name": "pay",
+                "returnType": "void",
+                "parameters": [
+                  {
+                    "name": "invoice",
+                    "type": "String"
+                  }
+                ],
+                "http": {
+                  "method": "POST",
+                  "path": "/payments"
+                }
+              }
+            ],
+            "requestModels": [],
+            "responseModels": []
+          }
+        ],
+        "repositories": [],
+        "mappers": [],
+        "entities": []
+      }
+    ],
+    "persistence": {
+      "entities": [],
+      "foreignKeys": []
+    },
+    "mappings": []
+  },
+  "partitionKind": "bounded-context",
+  "partitions": [
+    {
+      "name": "Ordering",
+      "kind": "REGULAR",
+      "abbreviation": "ord",
+      "description": "Orders and their lines",
+      "types": 7,
+      "relations": [
+        {
+          "upstream": "Shared",
+          "kind": "SHARED_KERNEL",
+          "declared": false,
+          "declaredOnly": false,
+          "evidence": 3
+        }
+      ]
+    },
+    {
+      "name": "Billing",
+      "kind": "REGULAR",
+      "abbreviation": "bil",
+      "description": "Invoices and their payment",
+      "types": 6,
+      "relations": [
+        {
+          "upstream": "Ordering",
+          "kind": "CUSTOMER_SUPPLIER",
+          "declared": true,
+          "declaredOnly": false,
+          "evidence": 2
+        },
+        {
+          "upstream": "Shared",
+          "kind": "SHARED_KERNEL",
+          "declared": false,
+          "declaredOnly": false,
+          "evidence": 3
+        }
+      ]
+    },
+    {
+      "name": "Shared",
+      "kind": "COMMON",
+      "abbreviation": "sha",
+      "types": 1,
+      "relations": []
+    }
+  ],
+  "useCases": [
+    {
+      "entry": "com.example.shop.application.InvoiceService",
+      "entryKind": "SERVICE",
+      "input": "com.example.shop.application.CreateInvoiceCommand",
+      "kind": "WRITE",
+      "participants": [
+        {
+          "type": "com.example.shop.application.InvoiceService",
+          "layer": "APPLICATION",
+          "part": "Billing",
+          "reach": "DIRECT"
+        },
+        {
+          "type": "com.example.shop.domain.Invoice",
+          "layer": "DOMAIN",
+          "part": "Billing",
+          "reach": "DIRECT"
+        },
+        {
+          "type": "com.example.shop.application.port.out.InvoiceRepository",
+          "layer": "OUTBOUND_PORT",
+          "part": "Billing",
+          "reach": "DIRECT"
+        },
+        {
+          "type": "com.example.shop.application.port.out.PaymentPort",
+          "layer": "OUTBOUND_PORT",
+          "part": "Billing",
+          "reach": "DIRECT"
+        },
+        {
+          "type": "com.example.shop.adapter.out.payment.PaymentClientAdapter",
+          "layer": "OUTBOUND_ADAPTER",
+          "reach": "DIRECT"
+        }
+      ],
+      "aggregates": [
+        {
+          "aggregate": "com.example.shop.domain.Invoice",
+          "access": "WRITE"
+        }
+      ],
+      "endpoints": [
+        {
+          "kind": "EXTERNAL_SYSTEM",
+          "name": "PaymentRestClient",
+          "access": "UNKNOWN"
+        }
+      ],
+      "openEnds": [
+        {
+          "at": "com.example.shop.application.InvoiceService",
+          "reason": "NO_INBOUND_ADAPTER"
+        },
+        {
+          "at": "com.example.shop.application.port.out.InvoiceRepository",
+          "reason": "PORT_WITHOUT_ADAPTER"
+        }
+      ]
+    },
+    {
+      "entry": "com.example.shop.application.OrderService",
+      "entryKind": "SERVICE",
+      "input": "com.example.shop.application.PlaceOrderCommand",
+      "kind": "WRITE",
+      "participants": [
+        {
+          "type": "com.example.shop.application.OrderService",
+          "layer": "APPLICATION",
+          "part": "Ordering",
+          "reach": "DIRECT"
+        },
+        {
+          "type": "com.example.shop.domain.Order",
+          "layer": "DOMAIN",
+          "part": "Ordering",
+          "reach": "DIRECT"
+        },
+        {
+          "type": "com.example.shop.domain.OrderLine",
+          "layer": "DOMAIN",
+          "part": "Ordering",
+          "reach": "DIRECT"
+        },
+        {
+          "type": "com.example.shop.application.port.out.OrderRepository",
+          "layer": "OUTBOUND_PORT",
+          "part": "Ordering",
+          "reach": "DIRECT"
+        }
+      ],
+      "aggregates": [
+        {
+          "aggregate": "com.example.shop.domain.Order",
+          "access": "WRITE"
+        }
+      ],
+      "endpoints": [],
+      "openEnds": [
+        {
+          "at": "com.example.shop.application.OrderService",
+          "reason": "NO_INBOUND_ADAPTER"
+        },
+        {
+          "at": "com.example.shop.application.port.out.OrderRepository",
+          "reason": "PORT_WITHOUT_ADAPTER"
+        }
+      ]
+    }
+  ]
+}

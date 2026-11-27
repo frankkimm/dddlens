@@ -1,0 +1,549 @@
+{
+  "formatVersion": 1,
+  "generator": {
+    "name": "dddlens",
+    "version": "${dddlens.version}"
+  },
+  "application": {
+    "name": "shop-modules",
+    "version": "1.0.0"
+  },
+  "status": "complete",
+  "basePackage": "com.example.shop",
+  "profile": {
+    "selected": "hexagonal",
+    "forced": false
+  },
+  "profiles": [
+    {
+      "name": "hexagonal",
+      "score": 0.813,
+      "coverage": 0.813,
+      "characteristics": [
+        {
+          "name": "framework-free domain",
+          "mandatory": true,
+          "fulfilled": true,
+          "explanation": "7 types in billing.domain.., catalog.domain.., shared.domain.., shipping.domain.. without framework references"
+        },
+        {
+          "name": "aggregate",
+          "mandatory": true,
+          "fulfilled": true,
+          "explanation": "3 domain types with an identity held by no other"
+        },
+        {
+          "name": "ports",
+          "mandatory": true,
+          "fulfilled": true,
+          "explanation": "3 port interfaces outside the adapters"
+        }
+      ]
+    },
+    {
+      "name": "hexagonal-application",
+      "score": 0,
+      "coverage": 0.727,
+      "characteristics": [
+        {
+          "name": "ports in both directions",
+          "mandatory": true,
+          "fulfilled": false,
+          "explanation": "0 inbound and 3 outbound ports"
+        },
+        {
+          "name": "adapters",
+          "mandatory": true,
+          "fulfilled": true,
+          "explanation": "6 types in the adapter packages"
+        },
+        {
+          "name": "no aggregate",
+          "mandatory": true,
+          "fulfilled": false,
+          "explanation": "3 domain types with an identity held by no other"
+        }
+      ]
+    },
+    {
+      "name": "layered",
+      "score": 0,
+      "coverage": 0,
+      "characteristics": [
+        {
+          "name": "persistence entities",
+          "mandatory": true,
+          "fulfilled": false,
+          "explanation": "0 types with a persistence annotation"
+        },
+        {
+          "name": "no own domain layer",
+          "mandatory": true,
+          "fulfilled": false,
+          "explanation": "a framework-free domain package exists"
+        },
+        {
+          "name": "repositories",
+          "mandatory": true,
+          "fulfilled": false,
+          "explanation": "0 repositories"
+        }
+      ]
+    }
+  ],
+  "structure": {
+    "scopePackages": [
+      "billing.application..",
+      "billing.domain..",
+      "catalog.application..",
+      "catalog.domain..",
+      "shared.domain..",
+      "shipping.application..",
+      "shipping.domain.."
+    ],
+    "ignorePackages": [],
+    "inheritRoleToSubtypes": false,
+    "adapters": null
+  },
+  "partitions": [
+    {
+      "name": "billing",
+      "modules": [
+        "shop-billing"
+      ],
+      "reason": "module with domain, application, adapters, name without layer"
+    },
+    {
+      "name": "catalog",
+      "modules": [
+        "shop-catalog"
+      ],
+      "reason": "module with domain, application, adapters, name without layer"
+    },
+    {
+      "name": "shared",
+      "modules": [
+        "shop-shared"
+      ],
+      "common": true,
+      "reason": "module without a subject of its own, used by at least two subjects"
+    },
+    {
+      "name": "shipping",
+      "modules": [
+        "shipping-adapter",
+        "shipping-application",
+        "shipping-domain"
+      ],
+      "reason": "aggregating module shop-shipping with 3 modules with domain, application, adapters, name without layer"
+    }
+  ],
+  "rules": [],
+  "classes": [
+    {
+      "class": "com.example.shop.billing.application.CreateInvoiceService",
+      "roles": [
+        "APPLICATION_SERVICE"
+      ],
+      "details": {},
+      "confidence": "medium",
+      "evidence": [
+        {
+          "kind": "DEPENDENCY",
+          "value": "uses outbound ports"
+        },
+        {
+          "kind": "NAME_SUFFIX",
+          "value": "Service"
+        },
+        {
+          "kind": "TYPE_KIND",
+          "value": "class"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "billing.application.."
+        },
+        {
+          "kind": "MODULE_LIBRARY",
+          "value": "org.springframework:spring-web",
+          "detail": "suggests INBOUND_ADAPTER"
+        }
+      ]
+    },
+    {
+      "class": "com.example.shop.billing.application.Invoices",
+      "roles": [
+        "SECONDARY_PORT"
+      ],
+      "details": {},
+      "confidence": "medium",
+      "evidence": [
+        {
+          "kind": "SUPERTYPE",
+          "value": "implemented by an adapter"
+        },
+        {
+          "kind": "TYPE_KIND",
+          "value": "interface"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "billing.application.."
+        },
+        {
+          "kind": "MODULE_LIBRARY",
+          "value": "org.springframework:spring-web",
+          "detail": "suggests INBOUND_ADAPTER"
+        }
+      ]
+    },
+    {
+      "class": "com.example.shop.billing.domain.Invoice",
+      "roles": [
+        "AGGREGATE_ROOT"
+      ],
+      "details": {
+        "identity": "id"
+      },
+      "confidence": "medium",
+      "evidence": [
+        {
+          "kind": "DEPENDENCY",
+          "value": "identity field",
+          "detail": "id"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "billing.domain.."
+        },
+        {
+          "kind": "MODULE_LIBRARY",
+          "value": "org.springframework:spring-web",
+          "detail": "suggests INBOUND_ADAPTER"
+        }
+      ]
+    },
+    {
+      "class": "com.example.shop.billing.domain.InvoiceId",
+      "roles": [
+        "IDENTITY"
+      ],
+      "details": {},
+      "confidence": "medium",
+      "evidence": [
+        {
+          "kind": "SIGNATURE",
+          "value": "identity field",
+          "detail": "Invoice"
+        },
+        {
+          "kind": "NAME_SUFFIX",
+          "value": "Id"
+        },
+        {
+          "kind": "TYPE_KIND",
+          "value": "record"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "billing.domain.."
+        },
+        {
+          "kind": "MODULE_LIBRARY",
+          "value": "org.springframework:spring-web",
+          "detail": "suggests INBOUND_ADAPTER"
+        }
+      ]
+    },
+    {
+      "class": "com.example.shop.catalog.application.FindProductService",
+      "roles": [
+        "APPLICATION_SERVICE"
+      ],
+      "details": {},
+      "confidence": "medium",
+      "evidence": [
+        {
+          "kind": "DEPENDENCY",
+          "value": "uses outbound ports"
+        },
+        {
+          "kind": "NAME_SUFFIX",
+          "value": "Service"
+        },
+        {
+          "kind": "TYPE_KIND",
+          "value": "class"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "catalog.application.."
+        },
+        {
+          "kind": "MODULE_LIBRARY",
+          "value": "org.springframework:spring-web",
+          "detail": "suggests INBOUND_ADAPTER"
+        }
+      ]
+    },
+    {
+      "class": "com.example.shop.catalog.application.Products",
+      "roles": [
+        "SECONDARY_PORT"
+      ],
+      "details": {},
+      "confidence": "medium",
+      "evidence": [
+        {
+          "kind": "SUPERTYPE",
+          "value": "implemented by an adapter"
+        },
+        {
+          "kind": "TYPE_KIND",
+          "value": "interface"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "catalog.application.."
+        },
+        {
+          "kind": "MODULE_LIBRARY",
+          "value": "org.springframework:spring-web",
+          "detail": "suggests INBOUND_ADAPTER"
+        }
+      ]
+    },
+    {
+      "class": "com.example.shop.catalog.domain.Product",
+      "roles": [
+        "AGGREGATE_ROOT"
+      ],
+      "details": {
+        "identity": "id"
+      },
+      "confidence": "medium",
+      "evidence": [
+        {
+          "kind": "DEPENDENCY",
+          "value": "identity field",
+          "detail": "id"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "catalog.domain.."
+        },
+        {
+          "kind": "MODULE_LIBRARY",
+          "value": "org.springframework:spring-web",
+          "detail": "suggests INBOUND_ADAPTER"
+        }
+      ]
+    },
+    {
+      "class": "com.example.shop.catalog.domain.ProductId",
+      "roles": [
+        "IDENTITY"
+      ],
+      "details": {},
+      "confidence": "medium",
+      "evidence": [
+        {
+          "kind": "SIGNATURE",
+          "value": "identity field",
+          "detail": "Product"
+        },
+        {
+          "kind": "NAME_SUFFIX",
+          "value": "Id"
+        },
+        {
+          "kind": "TYPE_KIND",
+          "value": "record"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "catalog.domain.."
+        },
+        {
+          "kind": "MODULE_LIBRARY",
+          "value": "org.springframework:spring-web",
+          "detail": "suggests INBOUND_ADAPTER"
+        }
+      ]
+    },
+    {
+      "class": "com.example.shop.shared.domain.Money",
+      "roles": [
+        "VALUE_OBJECT"
+      ],
+      "details": {},
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "TYPE_KIND",
+          "value": "record"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "shared.domain.."
+        },
+        {
+          "kind": "MODULE_LIBRARY",
+          "value": "no framework, used by all modules"
+        }
+      ]
+    },
+    {
+      "class": "com.example.shop.shipping.application.ShipOrderService",
+      "roles": [
+        "APPLICATION_SERVICE"
+      ],
+      "details": {},
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "DEPENDENCY",
+          "value": "uses outbound ports"
+        },
+        {
+          "kind": "NAME_SUFFIX",
+          "value": "Service"
+        },
+        {
+          "kind": "TYPE_KIND",
+          "value": "class"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "shipping.application.."
+        },
+        {
+          "kind": "MODULE_NAME",
+          "value": "shipping-application"
+        }
+      ]
+    },
+    {
+      "class": "com.example.shop.shipping.application.Shipments",
+      "roles": [
+        "SECONDARY_PORT"
+      ],
+      "details": {},
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "SUPERTYPE",
+          "value": "implemented by an adapter"
+        },
+        {
+          "kind": "TYPE_KIND",
+          "value": "interface"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "shipping.application.."
+        },
+        {
+          "kind": "MODULE_NAME",
+          "value": "shipping-application"
+        }
+      ]
+    },
+    {
+      "class": "com.example.shop.shipping.domain.Shipment",
+      "roles": [
+        "AGGREGATE_ROOT"
+      ],
+      "details": {
+        "identity": "id"
+      },
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "DEPENDENCY",
+          "value": "identity field",
+          "detail": "id"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "shipping.domain.."
+        },
+        {
+          "kind": "MODULE_NAME",
+          "value": "shipping-domain"
+        }
+      ]
+    },
+    {
+      "class": "com.example.shop.shipping.domain.ShipmentId",
+      "roles": [
+        "IDENTITY"
+      ],
+      "details": {},
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "SIGNATURE",
+          "value": "identity field",
+          "detail": "Shipment"
+        },
+        {
+          "kind": "NAME_SUFFIX",
+          "value": "Id"
+        },
+        {
+          "kind": "TYPE_KIND",
+          "value": "record"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "shipping.domain.."
+        },
+        {
+          "kind": "MODULE_NAME",
+          "value": "shipping-domain"
+        }
+      ]
+    }
+  ],
+  "open": [
+    "com.example.shop.billing.application.CreateInvoice",
+    "com.example.shop.catalog.application.FindProduct",
+    "com.example.shop.shipping.application.ShipOrder"
+  ],
+  "typesInScope": 16,
+  "codeRoles": 0,
+  "findings": [
+    {
+      "code": "DDDLENS-103",
+      "severity": "WARNING",
+      "type": "com.example.shop.billing.application.CreateInvoice",
+      "arguments": [
+        "com.example.shop.billing.application.CreateInvoice"
+      ]
+    },
+    {
+      "code": "DDDLENS-103",
+      "severity": "WARNING",
+      "type": "com.example.shop.catalog.application.FindProduct",
+      "arguments": [
+        "com.example.shop.catalog.application.FindProduct"
+      ]
+    },
+    {
+      "code": "DDDLENS-103",
+      "severity": "WARNING",
+      "type": "com.example.shop.shipping.application.ShipOrder",
+      "arguments": [
+        "com.example.shop.shipping.application.ShipOrder"
+      ]
+    }
+  ],
+  "files": {
+    "configuration": "../dddlens.yaml",
+    "proposal": null
+  },
+  "existingProblem": null,
+  "comparison": null
+}

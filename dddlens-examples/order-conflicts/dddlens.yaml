@@ -1,0 +1,11 @@
+# Order example with deliberate problems: a conflict between code and configuration, an orphan entry and types
+# without role.
+version: 1
+basePackage: com.example.order
+scope:
+  packages: [domain.., application..]
+
+classes:
+  - { class: domain.OrderLine, role: VALUE_OBJECT }
+  - { class: application.PlaceOrderUseCase, role: [APPLICATION_SERVICE, PRIMARY_PORT] }
+  - { class: domain.Missing, role: ENTITY }

@@ -1,0 +1,66 @@
+// versions: dddlens ${dddlens.version}
+#.CT:fill=#D5E8D4 bold
+#.API:fill=#EEE8D5 bold
+#.AM:fill=#DAE8FC bold
+#.AD:fill=#F8CECC bold
+#.JR:fill=#C0C0C0 bold
+#.JE:fill=#FFE6CC bold
+#.JK:fill=#FFF2CC bold
+#.TB:fill=#FFF2CC bold
+#.AR:fill=#88FF88 bold
+#.E:fill=#88AAFF bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.RM:fill=#FFCCE5 bold
+#.ND:fill=#EAEAEA
+#.LG:fill=#FFFFFF italic
+#.LGS:fill=#FFFFFF
+#font: Helvetica
+#direction: down
+#background: transparent
+[<LG> Legend |
+[<LGS> Roles |
+[<AS> ApplicationService]
+[<CT> Controller]
+[<API> Api]
+]
+[<LGS> Layers |
+in — Inbound port
+a.in — Inbound adapter
+api — api
+]
+[<LGS> Modules |
+oa — order-adapters
+]
+]
+
+[<CT> ⟦a.in:oa⟧ OrdersController <<Controller>> |
+|
++ OrderResponse placeOrder(PlaceOrderRequest)
++ OrderResponse getOrder(id: String)
+]
+[<API> ⟦api:oa⟧ OrdersApi <<Api>> |
+|
++ OrderResponse placeOrder(PlaceOrderRequest)
++ OrderResponse getOrder(id: String)
+]
+[<AS> ⟦in:oa⟧ PlaceOrderUseCase <<ApplicationService>> |
+|
++ OrderId execute(PlaceOrderCommand)
+]
+[<AS> ⟦in:oa⟧ FindOrderUseCase <<ApplicationService>> |
+|
++ OrderSummary execute(FindOrderQuery)
+]
+
+[<API>⟦api:oa⟧ OrdersApi <<Api>>]  <:-- [<CT>⟦a.in:oa⟧ OrdersController <<Controller>>]
+[<CT>⟦a.in:oa⟧ OrdersController <<Controller>>]  -> [<AS>⟦in:oa⟧ PlaceOrderUseCase <<ApplicationService>>]
+[<CT>⟦a.in:oa⟧ OrdersController <<Controller>>]  -> [<AS>⟦in:oa⟧ FindOrderUseCase <<ApplicationService>>]

@@ -1,0 +1,13 @@
+#direction: right
+#spacing: 60
+#.context: fill=#D5E8D4 bold
+#.notanalysed: fill=#F8CECC bold dashed
+#.frontend: fill=#DAE8FC bold
+#.partner: fill=#EAEAEA bold
+[<partner> bank]
+[<context> order-adapters]
+[<context> payment]
+[<frontend> shop-frontend]
+[order-adapters] D --> U Anticorruption Layer (suggested) [payment]
+[payment] D -> U Conformist [bank]
+[shop-frontend] D -> U [order-adapters]

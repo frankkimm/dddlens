@@ -1,0 +1,263 @@
+# Web UI
+
+The web UI shows a workspace in the browser. It starts at the system and goes down to an application, a part, a use
+case, a type and its code, and sideways to tables, external systems, channels and interfaces that other applications
+use. It reads the outputs of the last runs of the workspace (`model.json` of each application, `system.json` and
+`dddlens-run.json`) and never changes them; what it shows is what the files show.
+
+## Start
+
+Build dddlens with the profile `ui`; it downloads Node itself and puts the user interface into the jar:
+
+```bash
+mvn -Pui clean install -DskipTests
+```
+
+Start the jar in the folder with the workspace file:
+
+```bash
+java -jar <dddlens>/dddlens-ui/target/dddlens-ui-0.1.0.jar dddlens-workspace.yaml
+```
+
+| Option | Meaning |
+|---|---|
+| `<workspace file>` | workspace to open; without it the start page asks for one |
+| `--port <n>` | port, default `8686` |
+| `--host <address>` | address to listen on, default `127.0.0.1`; any other address prints a warning |
+| `--no-browser` | do not open the browser |
+| `--run[=<application>,…]` | run the workspace (without builds) before opening it, all or the named applications |
+| `--run-only[=<application>,…]` | only run, without starting the server |
+
+An application without outputs is shown as *never run*, one whose last run failed as *run failed* with the stage and
+the message of the failure; both can be opened, their parts stay empty.
+
+The blue button *Change workspace …* beside the name of the open workspace in the header leads to the start page again: recently opened
+workspaces, the path of a workspace file and the wizard. The open workspace stays open until another one is opened.
+
+*Browse …* beside a path, on the start page and in the wizard, opens the dialog of the operating system on the
+computer of the server and takes over the chosen folder or YAML file; a browser itself cannot tell paths. On Windows
+the dialog comes from PowerShell, on macOS from `osascript`, on Linux from `zenity` or `kdialog`. Without a screen
+at the server, e.g. in WSL, a container or on another computer, the button is missing and the path is typed.
+
+Without a project of your own, try the example workspace
+[dddlens-examples/ui-workspace](../dddlens-examples/ui-workspace/dddlens-workspace.yaml) with `--run`: five
+applications that call each other, one of them from sources, one that fails.
+
+## Views
+
+| View | Address | Shows |
+|---|---|---|
+| Start | `#/` | open a workspace, recently opened; `#/?change=1` with an open workspace to change it |
+| System | `#/system` | the system drawn: callers, applications and external systems with arrows from the user to the used one, labelled with the kind of relation between the contexts (`?` suggested by dddlens, dashed for using concepts only); the component diagram and the context map of the last run in tabs; applications with version, revision, last run and figures; external callers and called systems; relations |
+| Application | `#/app/<name>` | first the aggregates, drawn (one frame per aggregate with its root and members, dashed arrows to other aggregates it refers to) and listed with the use cases writing and reading them, repository, part and members; then parts, modules, use cases with their callers, interfaces, tables, findings, files |
+| Types | `#/app/<name>/types` | all types; filters by name, role, source of the role, layer, part and *without role* stay in the address |
+| Part | `#/app/<name>/part/<part>` | aggregates with their members, use cases and lines between them; parts it uses and that use it |
+| Use case | `#/app/<name>/usecase/<entry>` | the way through the layers from the callers to the targets; open ends; continuations in other applications |
+| Type | `#/app/<name>/type/<class>` | roles with their source, part, use cases, relations, findings and the code, read only; for a port the diagram of the adapter or group implementing it |
+| Interface | `#/app/<name>/interface/<class>` | operations and the use cases they start, callers or the called application; for an offered interface the diagrams of the controllers implementing it |
+| Target | `#/reach/<table\|channel\|external>/<name>` | every use case that reaches it, also through a use case of another application |
+| Files | `#/app/<name>/files` | configuration (`dddlens.yaml`), workspace file and the JSON outputs of the last run, e.g. the model export, read only; `?file=<name>` (`export` for the model export) and `&find=<text>` lead to a place |
+
+Every address can be kept as a bookmark; Back and Forward of the browser go through the views. After a step sideways
+(e.g. from a use case to the application it calls) the way shows *← back to* the view you came from.
+
+`Ctrl K` (`⌘ K`) searches applications, use cases, types, interfaces, parts and targets of all applications. The hits
+are grouped by kind, at most five each. Every hit has a second line: a type, use case or interface its role, a part its
+classification, an application the number of its use cases, a table, channel or external system the number of use
+cases reaching it, and the application it belongs to. Where more types match, *show N types in …* opens the list of
+types of that application filtered by the query; for the other kinds *and N more · show all* opens the page of all hits
+(`#/search?q=…`) at that kind. The type view of an adapter shows its adapter diagram, for a group of outbound adapters
+the diagram of the group.
+
+*Files* shows the YAML files with highlighted keys and comments, folding every key or list item with indented lines
+below it, and a JSON file as a tree that opens node by node, with a search over keys and values whose hits open the tree
+up to them; *Expand all* and *Collapse all* work on both. Only the listed files can be read. *Show in the
+model export* on a type, use case, interface or part opens the model export at its entry, *Model export* on the page
+of an application the export itself. *In the file* opens the configuration at a rule, single assignment or part: on
+*Rules and parts* for each of them, on a type for the rule or single assignment its role comes from, on a part for its
+declaration (address `?file=configuration&at=rule:<id>`, `class:<class>` or `part:<name>`). The YAML has a search
+like the JSON whose hits open the blocks around them. The reports of the last run (`report.md` and the other Markdown
+outputs) are listed too, shown formatted, with a search over their blocks and the rows of their tables; *Open report*
+beside a failed run leads to its errors.
+
+*Settings* has a section *This computer* for what applies to all workspaces on it, kept in `~/.dddlens/settings.yaml`
+and named there: the Graphviz program `dot` that lays out large diagrams ([rendering.md](rendering.md)), with
+*Browse …*; empty, dddlens looks for it on the path and at the usual places and shows the one it found. Likewise the
+program of the development environment chosen for *Open in IDE*: IntelliJ IDEA (`idea64.exe`, `idea.cmd`, `idea`,
+also in the scripts of the JetBrains Toolbox) or VS Code (`code.cmd`, `code`). The section also names the log of the
+server and links to it. A dialog of the system ends by itself when the server is gone or after 15 minutes.
+
+The server writes its log to `~/.dddlens/logs/server.log`: its start with version and address, the workspace opened,
+start and end of each full run with its options and times, the outcome of each application, and failed requests with
+their stack trace; warnings and errors also go to the terminal. From 5 MB on the log becomes `server.log.1` and the
+older ones move on; three of them stay. The page *Server log* (`/log`) shows its last 2,000 lines with a search that
+keeps the matching lines and the stack traces below them; it is linked in the settings and beside every failed
+application of a full run.
+
+Where the page does something the command line does too (comparing states of the code, a full run, clearing copies,
+comparing two recorded states, the analysis) it shows the same command under *As command* to copy, e.g. for a CI or a
+script; the page does not run it.
+
+*Also as a file* lists the pages and images of the last full run that belong to the view. *Open in IDE* asks the
+server to open the source of a type in IntelliJ IDEA or VS Code at the line of its declaration
+(`idea64 --line 12 <file>`, `code --goto <file>:12`); without a program found the view says so and leads to *This
+computer*. Which of the two is chosen under *Settings*, where language (German, English) and appearance (light, dark,
+as the system) are chosen too. These choices stay in the browser.
+
+## Fixing findings
+
+*Fix …* on a type (and on an open end at a type without role) opens a panel with the ways to correct its assignment:
+adopt the proposal of the analysis, assign a role (with identity field or aggregate where the role needs one, chosen
+from the valid values), only put it into a part, exclude it or remove its single assignment. Every way shows the change
+of the `dddlens.yaml` of the application before it is saved, with three lines around it; everything else in the file
+stays byte for byte, comments and line endings included.
+
+- Roles from the code (DomainLifeCycles markers, jMolecules) cannot be changed; the panel names them.
+- An input the run would reject is rejected before saving, e.g. an aggregate without identity field or a repository
+  without an existing aggregate; nothing is written.
+- A file changed outside since the panel read it is not overwritten; *Reload* shows the change on the current state.
+- After saving, the application runs again quickly: without build, images, sequence diagrams and documentation pages,
+  into a folder for temporary files. The views show this state at once, marked *quick run*; the outputs of the full
+  run in the workspace stay as they are until the next full run. A failed quick run keeps the correction saved and can
+  be started again from the status line.
+
+*Fix …* at a table of a use case sets whether the use case reads it, writes it or does not use it
+([use-case-views.md](use-case-views.md)). The panel lists the methods of ports through which the use case reaches the
+table, each with the access derived from the names and the one set in the configuration; it follows the use case on
+the types read once per application, so the first opening may take a few seconds. The choice is written for the whole
+method if it reaches only this table, otherwise as an exception for this table; an existing setting is changed, not
+doubled. *Remove the setting* goes back to the derived access. Preview, saving and the quick run work as for types; the
+view then marks the table as *set*.
+
+*Proposals of the analysis* runs the analysis ([analysis.md](analysis.md)) without build and lists the types where it
+deviates from the configuration, with signs and confidence. *Adopt …* opens the panel with the proposal chosen; the
+new entry gets the comment `# adopted from analysis`. *ignore* hides a proposal in this browser window. *Adopt rule …*
+opens a proposed rule in the panel for rules.
+
+## Rules and parts
+
+*Rules and parts* lists the pattern rules with the number of types that get their role from each rule and the number
+it matches; a rule without hits and a rule that code, class entries or rules with higher priority hide everywhere are
+marked. Adding, changing or removing a rule, and adding, renaming or changing a part, goes through a panel whose
+preview is built with the role resolution of a run: the types it matches, the types whose role or part changes and
+the types where it does not take effect, with the reason (role from the code, class entry, other rule). A new rule
+stands before the first rule with lower priority. Renaming a part renames it in the relations between parts too; a
+part a relation names cannot be removed. Saving follows the same rules as a correction: only the entry changes, a file
+changed outside is not overwritten, and the application runs again quickly.
+
+The rules need the types of the application read as in a run. After a workspace is opened, the UI reads them for all
+applications one after the other in the background; until then the first opening waits and says so.
+
+When the Maven modules are cut by subject ([modules.md](modules.md)), *Proposal from the modules* lists one part per
+module or aggregating module that holds a subject and a shared kernel per module the subjects share, each with its
+modules, the number of its types and the reason; parts already declared with these modules are left out. *Adopt …*
+opens the panel for a new part with the name and the modules of the proposal; the name can be changed there, and
+the preview shows the new entry with `modules: […]`.
+
+## Full runs and recording
+
+*Full run …* in the navigation runs the chosen applications, as `dddlens run` does, and shows each application step by
+step (build, resolution, analysis, output) with the last line of the build. It shows how long the run, each
+application and each step take, counting on while they run. Where a step goes through a known number of items it
+shows the count and the item: the source files compiled in the resolution of a run from the sources, the classes read
+in the analysis and the images rendered in the output (`Images 40/185 · Order`), the last two with a bar. Applications not chosen whose outputs a
+run of only some of them reads for the calls between applications are listed as well, while they are read. One full
+run at a time; a second is rejected while one is going on. *Cancel* stops it, also during the build; nothing is
+recorded then. While the commit after the run is made (with the hooks of the repository, which may take a while),
+the panel says so instead of offering *Cancel*.
+
+The way of the run is chosen in the panel ([sources.md](sources.md)):
+
+| Way | Like | Reads |
+|---|---|---|
+| *with build* (default) | `dddlens run` | the classes after the build command; `source` of the workspace file applies |
+| *without build (take the classes as they are)* | `dddlens run --no-build --source classes` | only compiled classes; an application without them fails, the sources are not read |
+| *from the sources (without build)* | `dddlens run --source sources` | the sources of the project folders, compiled by dddlens; generated types are missing |
+
+*Render images* (on by default) can be switched off for a quicker run: diagram texts, report, export and pages are
+written anew, no image is rendered, and the images of the last run with images stay as they are and are shown where
+they exist; the run says so.
+
+*Current state of the project folders* passes over fixed states of the workspace file ([workspace.md](workspace.md)),
+like `dddlens run --current`. After the run each application shows *from classes* or *from the sources*, so that a fallback to the sources, e.g.
+with `source: auto` and missing classes, is seen at once; the command line names it in the line of the application
+(`... files -> out/ from sources`).
+
+With *Record the state as a commit afterwards* a successful run that changed files becomes exactly one commit in the
+repository of the workspace. It holds only the files of the workspace: the workspace file, the output folders of the
+applications, the system overview of a run of all applications, the entry page and `dddlens-run.json`, and the
+configurations that lie in that repository. Other changed or staged files stay as they are; hooks and signature of
+the user apply; nothing is pushed. No commit is made after a failed run, without changes, without a repository or
+author, or while a merge or rebase is in progress; the panel says why. The message is `dddlens: <application> @
+<state>` (several applications comma separated; for all of them the name of the workspace with one line per
+application), after an optional text of the user. *Record state* records later, e.g. after a run without recording.
+
+The settings of the workspace (record runs, quick run after a correction, template of the commit message) are under
+*Settings* and are written into the section `ui` of the workspace file ([workspace.md](workspace.md)); runs from the
+command line ignore it.
+
+*Open changes* of an application shows the difference of its `dddlens.yaml` to the last commit of the repository it
+lies in, e.g. after corrections, with a full run to take them over or *Discard* to restore the committed file.
+
+## History and comparison
+
+*History* (for the whole workspace in the navigation, for an application on its page) lists every commit of the
+repository of the workspace that changed a model export, whoever made it, newest first and page by page: time, author,
+message, state of the documented project (its commit, or its version) and key figures: types, types without role,
+findings by severity, aggregates and the size of the largest, ports (also repositories and outbound services),
+adapters, use cases and interfaces. Uncommitted outputs appear on top as *not recorded*. A chart shows the development
+of one key figure; the table holds every value. A state whose model export cannot be read, e.g. in a format of
+another version, appears without key figures and cannot be compared. Without a repository, when Git ignores the output
+folders or before the first commit a note says why there is no history; everything else works as before.
+
+Ticking two states and *Compare* opens the comparison in the usual views: the address carries
+`?compare=<older>..<newer>` and keeps it while navigating until *End comparison*. The views show the newer state and
+mark what is new, removed or changed: applications and their interface relations, types with their roles and
+relations, parts, use cases with the types they use and the tables and systems they reach, interfaces with their
+operations, tables. The differences follow the logic of `dddlens diff`, extended by parts, use cases and interfaces. The
+list of differences beside the view leads to every marked element; an element that only exists in the older state
+opens in that state and is marked as removed.
+
+*Compare states …* on the page of an application compares two states of its **code** instead of two recorded states:
+a branch, tag or commit of its project directory each, e.g. a feature branch against `main`, and the way (from the
+sources by default; with build or the classes as they are under *More options*). A click into a field lists the last
+commits on the checked out branch, the branches (those only on the remote marked) and the tags with date and message,
+for a merge the first line of its description; typing filters them by name, commit and message. Any expression of git
+can be typed, e.g. `HEAD~3`; below the field stands the commit it names or why it names none. The newer state left
+empty is what the project directory has checked out, named in the field. While it runs, the page lists the steps of
+each state as a full run does (fetch copy, build or compile, resolution, analysis; a state documented before is taken
+over), then the comparison of both, with the time since the start and the last lines of a build. Leaving the page does
+not stop it: coming back shows the comparison going on, or the last one, and *Open comparison*; a second comparison is
+refused until the first ends. Both are documented in copies of their own, as `dddlens diff --code` does
+([diff.md](diff.md)); the page shows the progress and then opens the application in the comparison mode with the
+states `code:<application>:<commit>`. The changes of the code beside the comparison list the commits and files between
+both commits, as for recorded states. A state from before the configuration existed is documented with today's one
+([diff.md](diff.md)). *Settings* shows the folder of the copies (`checkouts` of the workspace file, else `.dddlens/repositories`), lets
+it be changed, also with *Browse …*, which writes `checkouts` into the workspace file, and lists the copies with size
+and last use and removes those no fixed state points to, or after a question all of them; a fixed state is then
+fetched and built again by the next run. Copies already made stay in the old folder when it changes.
+
+## Interface
+
+The browser talks to the server through a REST interface described in
+[dddlens-ui/src/main/openapi/dddlens-ui-api.yaml](../dddlens-ui/src/main/openapi/dddlens-ui-api.yaml): queries under
+`/api/query/…`, commands under `/api/command/…`, files of the workspace under `/api/files/…` and events under
+`/api/events`. Errors are `application/problem+json` with a dddlens error code. Commands need the key of the start
+(`/api/session`, header `X-Dddlens-Key`) and a request from the own origin; files are served only from inside the
+folder of the workspace and only as pages, images, diagram sources and JSON.
+
+## Development
+
+The user interface lives in `dddlens-ui/src/main/web-app` (Angular, Angular CDK, ELK.js for the layout of parts).
+With Node on the path (`dddlens-ui/target/node` after a build with `-Pui`):
+
+```bash
+npm start         # dev server at http://localhost:4200/ with live reload; /api goes to a jar running at port 8686
+npm run build     # into dddlens-ui/target/classes/web
+npm run test:ci   # component tests
+npm run lint
+npm run e2e       # probes with Playwright against the example workspace; needs the jar built before
+```
+
+`mvn -Pui,ui-e2e verify -pl dddlens-ui` runs the probes in the build, including the accessibility check (WCAG 2.1 AA,
+light and dark) of every view.

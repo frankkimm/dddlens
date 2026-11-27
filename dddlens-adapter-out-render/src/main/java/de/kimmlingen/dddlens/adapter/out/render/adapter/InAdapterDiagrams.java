@@ -1,0 +1,153 @@
+package de.kimmlingen.dddlens.adapter.out.render.adapter;
+
+import de.kimmlingen.dddlens.adapter.out.render.adapter.AdapterGraph.EdgeKind;
+import de.kimmlingen.dddlens.adapter.out.render.adapter.AdapterGraph.Node;
+import de.kimmlingen.dddlens.domain.adapter.AdapterType;
+import de.kimmlingen.dddlens.domain.adapter.AdapterType.TypeField;
+import de.kimmlingen.dddlens.domain.adapter.Direction;
+import de.kimmlingen.dddlens.domain.adapter.InboundAdapterInfo;
+import de.kimmlingen.dddlens.domain.adapter.InboundAdapterInfo.ServiceCall;
+import de.kimmlingen.dddlens.domain.adapter.InboundAdapterInfo.SignatureType;
+import de.kimmlingen.dddlens.domain.model.TypeRef;
+import de.kimmlingen.dddlens.domain.role.Role;
+import java.util.List;
+
+/**
+ * Builds the diagrams of the inbound adapters: adapter, offered interface, the application services it calls, the
+ * API models of its methods and the mappings of its mappers.
+ */
+final class InAdapterDiagrams {
+
+    private final AdapterNodes nodes;
+
+    private final String providesLabel;
+
+    /**
+     * Creates the builder.
+     *
+     * @param nodes         boxes of the types
+     * @param providesLabel label of the edge from a service to its result type
+     */
+    InAdapterDiagrams(final AdapterNodes nodes, final String providesLabel) {
+        this.nodes = nodes;
+        this.providesLabel = providesLabel;
+    }
+
+    /**
+     * Builds the overview: adapters, their interfaces and the services they call.
+     *
+     * @param adapters the adapters
+     * @return the diagram
+     */
+    AdapterGraph overview(final List<InboundAdapterInfo> adapters) {
+        final AdapterGraph graph = new AdapterGraph();
+        for (final InboundAdapterInfo adapter : adapters) {
+            addAdapterWithApis(graph, adapter);
+            for (final ServiceCall call : adapter.services()) {
+                addService(graph, adapter, call);
+            }
+        }
+        return graph;
+    }
+
+    /**
+     * Builds the detail diagram of one adapter.
+     *
+     * @param adapter the adapter
+     * @return the diagram
+     */
+    AdapterGraph detail(final InboundAdapterInfo adapter) {
+        final AdapterGraph graph = new AdapterGraph();
+        final String id = adapter.type().qualifiedName();
+        addAdapterWithApis(graph, adapter);
+        for (final ServiceCall call : adapter.services()) {
+            addService(graph, adapter, call);
+            addServiceSignature(graph, call);
+        }
+        for (final TypeRef model : adapter.requestModels()) {
+            graph.add(nodes.modelNode(model));
+            graph.connect(id, model.qualifiedName(), EdgeKind.ASSOCIATION, "Request");
+        }
+        final List<AdapterNodes.Mapping> mappings = nodes.mappings(adapter.mappers());
+        boolean changed = true;
+        while (changed) {
+            changed = addModelFields(graph) | addMappings(graph, mappings);
+        }
+        return graph;
+    }
+
+    private void addAdapterWithApis(final AdapterGraph graph, final InboundAdapterInfo adapter) {
+        // Adapters marked as primary adapter keep that stereotype; others are shown as controllers.
+        final boolean marked = nodes.roles(adapter.type()).has(Role.PRIMARY_ADAPTER);
+        final String id = adapter.type().qualifiedName();
+        graph.add(new Node(id, nodes.name(adapter.type()), marked ? "PA" : "CT",
+            marked ? "PrimaryAdapter" : "Controller", List.of(), nodes.operationLines(adapter.type())));
+        for (final TypeRef api : adapter.apis()) {
+            // An interface missing on the class path is shown without methods.
+            graph.add(new Node(api.qualifiedName(), AdapterNodes.lastSegment(api), "API", "Api", List.of(),
+                nodes.operationLines(api)));
+            graph.connect(id, api.qualifiedName(), EdgeKind.IMPLEMENTS, null);
+        }
+    }
+
+    private void addService(final AdapterGraph graph, final InboundAdapterInfo adapter, final ServiceCall call) {
+        graph.add(nodes.roleNode(call.service()));
+        graph.connect(adapter.type().qualifiedName(), call.service().qualifiedName(), EdgeKind.ASSOCIATION, null);
+    }
+
+    private void addServiceSignature(final AdapterGraph graph, final ServiceCall call) {
+        final String service = call.service().qualifiedName();
+        for (final SignatureType type : call.signature()) {
+            graph.add(nodes.roleNode(type.type()));
+            if (type.direction() == Direction.INPUT) {
+                graph.connect(type.type().qualifiedName(), service, EdgeKind.DEPENDENCY, "<<is processed by>>");
+            } else {
+                graph.connect(service, type.type().qualifiedName(), EdgeKind.DEPENDENCY, providesLabel);
+            }
+        }
+    }
+
+    private boolean addModelFields(final AdapterGraph graph) {
+        boolean changed = false;
+        for (final Node node : graph.nodes()) {
+            if (!"AM".equals(node.classifier())) {
+                continue;
+            }
+            final TypeRef model = TypeRef.of(node.id());
+            final AdapterType known = nodes.type(model).orElse(null);
+            if (known == null || !known.analysed() || known.enumType()) {
+                continue;
+            }
+            for (final TypeField field : known.fields()) {
+                for (final TypeRef fieldType : field.ownTypes()) {
+                    if (nodes.apiModel(fieldType) && !fieldType.equals(model)) {
+                        changed |= graph.add(nodes.modelNode(fieldType));
+                        graph.connect(node.id(), fieldType.qualifiedName(), EdgeKind.COMPOSITION, field.name());
+                    }
+                }
+            }
+        }
+        return changed;
+    }
+
+    private boolean addMappings(final AdapterGraph graph, final List<AdapterNodes.Mapping> mappings) {
+        boolean changed = false;
+        for (final AdapterNodes.Mapping mapping : mappings) {
+            final String source = mapping.source().qualifiedName();
+            final String target = mapping.target().qualifiedName();
+            boolean hasSource = graph.has(source);
+            boolean hasTarget = graph.has(target);
+            if (hasSource && !hasTarget && nodes.apiModel(mapping.target())) {
+                changed |= graph.add(nodes.modelNode(mapping.target()));
+                hasTarget = true;
+            } else if (hasTarget && !hasSource && nodes.apiModel(mapping.source())) {
+                changed |= graph.add(nodes.modelNode(mapping.source()));
+                hasSource = true;
+            }
+            if (hasSource && hasTarget) {
+                graph.connect(source, target, EdgeKind.DEPENDENCY, "mapped by " + mapping.mapper());
+            }
+        }
+        return changed;
+    }
+}

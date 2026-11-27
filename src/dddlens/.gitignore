@@ -1,0 +1,5 @@
+# Entry page, record and outputs of a workspace run
+index.html
+dddlens-run.json
+/target/
+/.dddlens/

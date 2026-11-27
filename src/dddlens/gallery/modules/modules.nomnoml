@@ -1,0 +1,107 @@
+// versions: dddlens ${dddlens.version} · dddlens ${dddlens.version}
+#.AF:visual=frame align=left
+#.CT:fill=#D5E8D4 bold
+#.API:fill=#EEE8D5 bold
+#.AM:fill=#DAE8FC bold
+#.AD:fill=#F8CECC bold
+#.JR:fill=#C0C0C0 bold
+#.JE:fill=#FFE6CC bold
+#.JK:fill=#FFF2CC bold
+#.TB:fill=#FFF2CC bold
+#.AR:fill=#88FF88 bold
+#.E:fill=#88AAFF bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.RM:fill=#FFCCE5 bold
+#.ND:fill=#EAEAEA
+#.PA:fill=#DAE8FC bold
+#.SA:fill=#F8CECC bold
+#.LG:fill=#FFFFFF italic
+#font: Helvetica
+#direction: right
+#background: transparent
+[<LG> Legend |
+[<PA> Module]
+]
+[<AF> Inbound adapters <<Layer>>|
+[<PA> dddlens-cli <<Module>> ]
+[<PA> dddlens-maven-plugin <<Module>> ]
+[<PA> dddlens-ui <<Module>> |
+|
+SERIALIZATION
+]
+]
+[<AF> Application <<Layer>>|
+[<AS> dddlens-application <<Module>> ]
+]
+[<AF> Domain <<Layer>>|
+[<AR> dddlens-domain <<Module>> ]
+]
+[<AF> Outbound adapters <<Layer>>|
+[<SA> dddlens-adapter-out-bytecode <<Module>> ]
+[<SA> dddlens-adapter-out-dlc <<Module>> ]
+[<SA> dddlens-adapter-out-git <<Module>> ]
+[<SA> dddlens-adapter-out-json <<Module>> |
+|
+SERIALIZATION
+]
+[<SA> dddlens-adapter-out-liquibase <<Module>> |
+|
+SERIALIZATION
+]
+[<SA> dddlens-adapter-out-maven <<Module>> ]
+[<SA> dddlens-adapter-out-process <<Module>> ]
+[<SA> dddlens-adapter-out-profiles <<Module>> ]
+[<SA> dddlens-adapter-out-render <<Module>> ]
+[<SA> dddlens-adapter-out-sources <<Module>> ]
+[<SA> dddlens-adapter-out-yaml <<Module>> |
+|
+SERIALIZATION
+]
+[<SA> dddlens-renderer-nomnoml <<Module>> ]
+[<SA> dddlens-renderer-plantuml <<Module>> ]
+]
+[<AF> Configuration <<Layer>>|
+[<ND> dddlens-bootstrap <<Module>> ]
+]
+[<AF> Not analysed <<Layer>>|
+[<ND> dddlens-test-support <<Module>> ]
+]
+[<SA>dddlens-adapter-out-bytecode <<Module>>]  -> [<AS>dddlens-application <<Module>>]
+[<SA>dddlens-adapter-out-dlc <<Module>>]  -> [<AS>dddlens-application <<Module>>]
+[<SA>dddlens-adapter-out-git <<Module>>]  -> [<AS>dddlens-application <<Module>>]
+[<SA>dddlens-adapter-out-json <<Module>>]  -> [<AS>dddlens-application <<Module>>]
+[<SA>dddlens-adapter-out-liquibase <<Module>>]  -> [<AS>dddlens-application <<Module>>]
+[<SA>dddlens-adapter-out-maven <<Module>>]  -> [<AS>dddlens-application <<Module>>]
+[<SA>dddlens-adapter-out-process <<Module>>]  -> [<AS>dddlens-application <<Module>>]
+[<SA>dddlens-adapter-out-profiles <<Module>>]  -> [<AS>dddlens-application <<Module>>]
+[<SA>dddlens-adapter-out-render <<Module>>]  -> [<AS>dddlens-application <<Module>>]
+[<SA>dddlens-adapter-out-sources <<Module>>]  -> [<AS>dddlens-application <<Module>>]
+[<SA>dddlens-adapter-out-yaml <<Module>>]  -> [<AS>dddlens-application <<Module>>]
+[<AS>dddlens-application <<Module>>]  -> [<AR>dddlens-domain <<Module>>]
+[<ND>dddlens-bootstrap <<Module>>]  -> [<SA>dddlens-adapter-out-bytecode <<Module>>]
+[<ND>dddlens-bootstrap <<Module>>]  -> [<SA>dddlens-adapter-out-dlc <<Module>>]
+[<ND>dddlens-bootstrap <<Module>>]  -> [<SA>dddlens-adapter-out-git <<Module>>]
+[<ND>dddlens-bootstrap <<Module>>]  -> [<SA>dddlens-adapter-out-json <<Module>>]
+[<ND>dddlens-bootstrap <<Module>>]  -> [<SA>dddlens-adapter-out-liquibase <<Module>>]
+[<ND>dddlens-bootstrap <<Module>>]  -> [<SA>dddlens-adapter-out-maven <<Module>>]
+[<ND>dddlens-bootstrap <<Module>>]  -> [<SA>dddlens-adapter-out-process <<Module>>]
+[<ND>dddlens-bootstrap <<Module>>]  -> [<SA>dddlens-adapter-out-profiles <<Module>>]
+[<ND>dddlens-bootstrap <<Module>>]  -> [<SA>dddlens-adapter-out-render <<Module>>]
+[<ND>dddlens-bootstrap <<Module>>]  -> [<SA>dddlens-adapter-out-sources <<Module>>]
+[<ND>dddlens-bootstrap <<Module>>]  -> [<SA>dddlens-adapter-out-yaml <<Module>>]
+[<ND>dddlens-bootstrap <<Module>>]  -> [<AS>dddlens-application <<Module>>]
+[<PA>dddlens-cli <<Module>>]  -> [<ND>dddlens-bootstrap <<Module>>]
+[<PA>dddlens-maven-plugin <<Module>>]  -> [<ND>dddlens-bootstrap <<Module>>]
+[<SA>dddlens-renderer-nomnoml <<Module>>]  -> [<AS>dddlens-application <<Module>>]
+[<SA>dddlens-renderer-plantuml <<Module>>]  -> [<AS>dddlens-application <<Module>>]
+[<PA>dddlens-ui <<Module>>]  -> [<ND>dddlens-bootstrap <<Module>>]
+[<PA>dddlens-ui <<Module>>]  -> [<ND>dddlens-test-support <<Module>>]

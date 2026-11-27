@@ -1,0 +1,35 @@
+#direction: right
+#spacing: 120
+#padding: 16
+#.context: fill=#D5E8D4 bold
+#.notanalysed: fill=#F8CECC bold dashed
+#.frontend: fill=#DAE8FC bold
+#.partner: fill=#EAEAEA bold
+#.core: fill=#A9D18E bold
+#.planned: fill=#F5F5F5 stroke=#9E9E9E dashed
+#.shared: fill=#FFF2CC bold
+#.LG:fill=#FFFFFF italic
+[<LG> Legend |
+[<context> Bounded context (application)]
+[<planned> planned system, not connected yet]
+|
+U — upstream (is used)
+D — downstream (uses)
+«core» — core domain (stronger colour)
+frame — application with several bounded contexts
+shared kernel (yellow) — common part of the bounded contexts
+uses concepts --> conceptual dependency without call
+]
+[<context> payment]
+[<planned> registry | (planned)]
+[<frame> shop |
+[<core> Ordering | «core»]
+[<core> Billing | «core»]
+[<shared> Shared | «core»]
+[Billing] C/S -> [Ordering]
+[Billing] SK -> [Shared]
+[Ordering] SK -> [Shared]
+]
+[registry] D -> U [shop]
+[shop] D -> U [payment]
+[shop] uses concepts --> [registry]

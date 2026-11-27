@@ -1,0 +1,40 @@
+# Workspace of the probes of the web UI (dddlens-ui/src/main/web-app/e2e): the applications are read from
+# the sources of the other examples, without builds or installed artifacts. The order service calls the billing
+# service and both exchange messages (system, sideways steps), shop has parts, markers has roles in the code, and
+# legacy points to a folder that does not exist, so that its run fails.
+#   java -jar ../../dddlens-ui/target/dddlens-ui-<version>.jar dddlens-workspace.yaml --run
+version: 1
+system:
+  output: target/system
+  formats: [nomnoml, plantuml, html, svg]
+  svg: { sources: [plantuml, nomnoml] }   # images of the components and the context map for the system view
+applications:
+  - name: order
+    version: 1.0.0
+    directory: ../order-spring
+    source: sources
+    config: ../order-spring/dddlens.yaml
+    output: target/order
+  - name: billing
+    version: 1.0.0
+    directory: ../billing-spring
+    source: sources
+    config: ../billing-spring/dddlens.yaml
+    output: target/billing
+  - name: shop
+    version: 1.0.0
+    directory: ../shop-contexts
+    source: sources
+    config: ../shop-contexts/dddlens.yaml
+    output: target/shop
+  - name: markers
+    version: 1.0.0
+    directory: ../order-markers
+    source: sources
+    config: ../order-markers/dddlens.yaml
+    output: target/markers
+  - name: legacy
+    version: 0.9.0
+    directory: ../legacy-missing
+    source: sources
+    output: target/legacy

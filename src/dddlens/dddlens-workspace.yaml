@@ -1,0 +1,31 @@
+# dddlens describes itself: the repository as project, its modules read from the sources, the configuration
+# dddlens.yaml next to this file. No build is needed; every module with sources belongs to it except those excluded.
+# This is the only description of it: the Pages workflow runs this file, and the acceptance test of
+# the self description derives its modules from it. The outputs stay below this folder (target/, not checked in), so
+# that the web UI may show them.
+#   dddlens run src/dddlens/dddlens-workspace.yaml
+version: 1
+system:
+  output: target/system
+applications:
+  - name: dddlens
+    version: 0.1.0
+    directory: ../..
+    source: sources
+    # helpers of the tests, the examples and the tests themselves are no part of dddlens
+    excludeModules: [dddlens-test-support, dddlens-examples, dddlens-maven-plugin-it, dddlens-acceptance-tests]
+    config: dddlens.yaml
+    output: target/self
+    strict: true
+documentation:
+  enabled: true
+  directory: target/self/architecture
+# The browser application of the web UI (Angular): dddlens reads no TypeScript, so it is named here. It calls the
+# interface of the web UI server, which is part of dddlens.
+externalSystems:
+  - name: dddlens-web
+    kind: frontend
+    description: Web UI in the browser (Angular), not analysed
+relations:
+  - from: dddlens-web
+    to: dddlens

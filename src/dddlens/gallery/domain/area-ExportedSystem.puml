@@ -1,0 +1,362 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title dddlens – Area ExportedSystem
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<SecondaryPort>> #FFE6CC
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "ExportedSystem" as F_ExportedSystem <<Model>> {
+  class "⟦d:dom⟧ ExportedSystem" as C_ExportedSystem__ExportedSystem <<ValueObject>> {
+    {field} label: String
+    {field} formatVersion: int
+    {field} participants: List<ExportedSystem.Participant>
+    {field} interfaceRelations: List<ExportedSystem.InterfaceLink>
+    {field} contextRelations: List<ExportedSystem.ContextLink>
+    {field} conceptLinks: List<ExportedSystem.ConceptLink>
+  }
+  class "⟦d:dom⟧ Participant" as C_ExportedSystem__Participant <<ValueObject>> {
+    {field} name: String
+    {field} type: String
+    {field} state: String
+  }
+  class "⟦d:dom⟧ InterfaceLink" as C_ExportedSystem__InterfaceLink <<ValueObject>> {
+    {field} from: String
+    {field} to: String
+    {field} interfaceType: String
+    {field} client: String
+    {field} source: String
+  }
+  class "⟦d:dom⟧ ContextLink" as C_ExportedSystem__ContextLink <<ValueObject>> {
+    {field} downstream: String
+    {field} upstream: String
+    {field} kind: String
+    {field} kindOrigin: String
+  }
+  class "⟦d:dom⟧ ConceptLink" as C_ExportedSystem__ConceptLink <<ValueObject>> {
+    {field} from: String
+    {field} fromPartition: String
+    {field} to: String
+    {field} concepts: String
+  }
+  C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__Participant : participants 0..*
+  C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__InterfaceLink : interfaceRelations 0..*
+  C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__ContextLink : contextRelations 0..*
+  C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__ConceptLink : conceptLinks 0..*
+}
+class "⟦in:app⟧ CompareCodeStatesCommand" as C_CompareCodeStatesCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} application: String
+  {field} from: String
+  {field} to: String
+  {field} options: RunOptions
+  {field} conditions: Set<DiffCondition>
+  {field} output: DiffOutput
+  {field} progress: WorkspaceProgress
+}
+class "⟦in:app⟧ CompareModelsCommand" as C_CompareModelsCommand <<DomainCommand>> {
+  {field} from: ModelSource
+  {field} to: ModelSource
+  {field} conditions: Set<DiffCondition>
+  {field} output: DiffOutput
+}
+class "⟦in:app⟧ CompareWorkspaceCommand" as C_CompareWorkspaceCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} fromRef: String
+  {field} toRef: String
+  {field} applications: Set<String>
+  {field} conditions: Set<DiffCondition>
+  {field} output: DiffOutput
+}
+class "⟦in:app⟧ Command" as C_Command <<DomainCommand>> {
+  {field} application: String
+  {field} type: String
+  {field} ide: Ide
+}
+class "⟦in:app⟧ ChangeRulesUseCase" as C_ChangeRulesUseCase <<ApplicationService>> {
+  {field} + RuleChangeResult execute(RuleCommand)
+}
+class "⟦in:app⟧ ChangeSettingsUseCase" as C_ChangeSettingsUseCase <<ApplicationService>> {
+  {field} + View.Settings execute(SettingsCommand)
+}
+class "⟦in:app⟧ CommitChangesUseCase" as C_CommitChangesUseCase <<ApplicationService>> {
+  {field} + RecordResult execute(String, String, String)
+}
+class "⟦in:app⟧ CompareCodeStatesUseCase" as C_CompareCodeStatesUseCase <<ApplicationService>> {
+  {field} + CodeStatesDiff execute(CompareCodeStatesCommand)
+}
+class "⟦in:app⟧ CompareModelsUseCase" as C_CompareModelsUseCase <<ApplicationService>> {
+  {field} + ModelDiffResult execute(CompareModelsCommand)
+}
+class "⟦in:app⟧ CompareWorkspaceUseCase" as C_CompareWorkspaceUseCase <<ApplicationService>> {
+  {field} + WorkspaceDiff execute(CompareWorkspaceCommand)
+}
+class "⟦in:app⟧ CorrectAssignmentUseCase" as C_CorrectAssignmentUseCase <<ApplicationService>> {
+  {field} + CorrectionResult execute(CorrectionCommand)
+}
+class "⟦in:app⟧ DiscardChangesUseCase" as C_DiscardChangesUseCase <<ApplicationService>> {
+  {field} + View.PendingChanges execute(String, String)
+}
+class "⟦in:app⟧ GenerateConfigurationUseCase" as C_GenerateConfigurationUseCase <<ApplicationService>> {
+  {field} + Wizard.Analysis execute(String, String)
+}
+class "⟦in:app⟧ InspectSourcesUseCase" as C_InspectSourcesUseCase <<ApplicationService>> {
+  {field} + Wizard.Inspection execute(Wizard.Sources)
+}
+class "⟦in:app⟧ LoadAccessOptionsUseCase" as C_LoadAccessOptionsUseCase <<ApplicationService>> {
+  {field} + View.AccessOptions execute(String, String, String)
+}
+class "⟦in:app⟧ LoadAnalysisViewUseCase" as C_LoadAnalysisViewUseCase <<ApplicationService>> {
+  {field} + View.Analysis execute(String)
+}
+class "⟦in:app⟧ LoadCodeChangesUseCase" as C_LoadCodeChangesUseCase <<ApplicationService>> {
+  {field} + View.CodeChanges execute(String, String, String)
+}
+class "⟦in:app⟧ LoadCodeDiffUseCase" as C_LoadCodeDiffUseCase <<ApplicationService>> {
+  {field} + View.CodeDiff execute(String, String, String, String)
+}
+class "⟦in:app⟧ LoadComparisonUseCase" as C_LoadComparisonUseCase <<ApplicationService>> {
+  {field} + View.Comparison execute(String, String)
+}
+class "⟦in:app⟧ LoadConfigurationViewUseCase" as C_LoadConfigurationViewUseCase <<ApplicationService>> {
+  {field} + View.Configuration execute(String)
+}
+class "⟦in:app⟧ LoadFixOptionsUseCase" as C_LoadFixOptionsUseCase <<ApplicationService>> {
+  {field} + View.FixOptions execute(String, String)
+}
+class "⟦in:app⟧ LoadHistoryUseCase" as C_LoadHistoryUseCase <<ApplicationService>> {
+  {field} + View.History execute(String, int, int)
+}
+class "⟦in:app⟧ LoadPendingChangesUseCase" as C_LoadPendingChangesUseCase <<ApplicationService>> {
+  {field} + View.PendingChanges execute(String)
+}
+class "⟦in:app⟧ LoadSettingsUseCase" as C_LoadSettingsUseCase <<ApplicationService>> {
+  {field} + View.Settings execute()
+}
+class "⟦in:app⟧ LoadViewUseCase" as C_LoadViewUseCase <<ApplicationService>> {
+  {field} + View execute(ViewQuery)
+}
+class "⟦in:app⟧ OpenInIdeUseCase" as C_OpenInIdeUseCase <<ApplicationService>> {
+  {field} + OpenInIdeUseCase.Result execute(OpenInIdeUseCase.Command)
+}
+class "⟦in:app⟧ OpenWorkspaceUseCase" as C_OpenWorkspaceUseCase <<ApplicationService>> {
+  {field} + View.Status execute(Path)
+}
+class "⟦in:app⟧ PreviewAccessUseCase" as C_PreviewAccessUseCase <<ApplicationService>> {
+  {field} + CorrectionResult execute(AccessCommand)
+}
+class "⟦in:app⟧ PreviewCorrectionUseCase" as C_PreviewCorrectionUseCase <<ApplicationService>> {
+  {field} + CorrectionResult execute(CorrectionCommand)
+}
+class "⟦in:app⟧ PreviewRuleChangeUseCase" as C_PreviewRuleChangeUseCase <<ApplicationService>> {
+  {field} + RuleChangeResult execute(RuleCommand)
+}
+class "⟦in:app⟧ ReadSourceFileUseCase" as C_ReadSourceFileUseCase <<ApplicationService>> {
+  {field} + ReadSourceFileUseCase.Source execute(String, String)
+}
+class "⟦in:app⟧ RecordStateUseCase" as C_RecordStateUseCase <<ApplicationService>> {
+  {field} + RecordResult execute(Set, boolean, String)
+}
+class "⟦in:app⟧ SaveWorkspaceUseCase" as C_SaveWorkspaceUseCase <<ApplicationService>> {
+  {field} + Wizard.Saved execute(Wizard.Save)
+}
+class "⟦in:app⟧ SetAccessUseCase" as C_SetAccessUseCase <<ApplicationService>> {
+  {field} + CorrectionResult execute(AccessCommand)
+}
+class "⟦in:app⟧ StartAnalysisUseCase" as C_StartAnalysisUseCase <<ApplicationService>> {
+  {field} + View.Analysis execute(String)
+}
+class "⟦in:app⟧ TestBuildCommandUseCase" as C_TestBuildCommandUseCase <<ApplicationService>> {
+  {field} + Wizard.BuildTest execute(String, String)
+}
+class "⟦out:app⟧ SystemExportReaderPort" as C_SystemExportReaderPort <<SecondaryPort>> {
+  {field} + ExportedSystem read(String, String)
+}
+class "⟦app:app⟧ AccessCorrectionService" as C_AccessCorrectionService <<ApplicationService>> {
+  {field} + View.AccessOptions options(String, String, String)
+  {field} + CorrectionResult preview(AccessCommand)
+  {field} + CorrectionResult save(AccessCommand)
+}
+class "⟦app:app⟧ AnalysisViewService" as C_AnalysisViewService <<ApplicationService>> {
+  {field} + Optional<View.Proposal> proposal(String, String)
+  {field} + View.Analysis run(String)
+  {field} + View.Analysis view(String)
+}
+class "⟦app:app⟧ CodeChangesService" as C_CodeChangesService <<ApplicationService>> {
+  {field} + View.CodeChanges changes(String, String, String)
+  {field} + View.CodeDiff diff(String, String, String, String)
+}
+class "⟦app:app⟧ ComparisonService" as C_ComparisonService <<ApplicationService>> {
+  {field} + View.Comparison compare(String, String)
+}
+class "⟦app:app⟧ CorrectionService" as C_CorrectionService <<ApplicationService>> {
+  {field} + View.FixOptions options(String, String)
+  {field} + CorrectionResult preview(CorrectionCommand)
+  {field} + CorrectionResult save(CorrectionCommand)
+}
+class "⟦app:app⟧ DiffService" as C_DiffService <<ApplicationService>> {
+  {field} + ModelDiff compare(ExportedModel, ExportedModel)
+  {field} + SystemDiff compare(ExportedSystem, ExportedSystem)
+  {field} + ModelDiffResult finish(ModelDiff, Set, DiffOutput)
+  {field} + WorkspaceDiff finish(WorkspaceDiff, Set, DiffOutput)
+  {field} + DddlensException invalid(String)
+  {field} + Map<DiffCondition, Integer> metConditions(Set, Collection, SystemDiff, int)
+  {field} + ExportedModel read(ModelSource)
+  {field} + Optional<String> readExport(Path)
+  {field} + Optional<String> readFile(Path)
+  {field} + ExportedModel readModel(String, String)
+  {field} + ExportedSystem readSystem(String, String)
+}
+class "⟦app:app⟧ HistoryService" as C_HistoryService <<ApplicationService>> {
+  {field} + View.History history(String, int, int)
+}
+class "⟦app:app⟧ PendingChangesService" as C_PendingChangesService <<ApplicationService>> {
+  {field} + View.PendingChanges changes(String)
+  {field} + RecordResult commit(String, String, String)
+  {field} + View.PendingChanges discard(String, String)
+}
+class "⟦app:app⟧ RecordingService" as C_RecordingService <<ApplicationService>> {
+  {field} + RecordResult record(Set, boolean, String)
+  {field} + Optional<RecordingService.Repository> repository()
+}
+class "⟦app:app⟧ RulesService" as C_RulesService <<ApplicationService>> {
+  {field} + RulesService.Analysed analysed(String, DddlensConfiguration)
+  {field} + View.Configuration configuration(String)
+  {field} + Thread prepareInBackground()
+  {field} + RuleChangeResult preview(RuleCommand)
+  {field} + RuleChangeResult save(RuleCommand)
+}
+class "⟦app:app⟧ SettingsService" as C_SettingsService <<ApplicationService>> {
+  {field} + View.Settings change(SettingsCommand)
+  {field} + boolean quickRun()
+  {field} + View.Settings settings()
+}
+class "⟦app:app⟧ StateSnapshotService" as C_StateSnapshotService <<ApplicationService>> {
+  {field} + WorkspaceSnapshot current()
+  {field} + List<String> exportPaths(Path, Application)
+  {field} + Optional<StateSnapshotService.Committed> model(Path, String, Application)
+  {field} + Optional<StateSnapshotService.Committed> read(Path, String, Application)
+  {field} + Optional<Path> repository()
+  {field} + String resolve(Path, String)
+  {field} + StateSnapshotService.State state(String)
+  {field} + String systemPath(Path)
+}
+class "⟦app:app⟧ WizardService" as C_WizardService <<ApplicationService>> {
+  {field} + Wizard.Analysis generate(String, String)
+  {field} + Wizard.Inspection inspect(Wizard.Sources)
+  {field} + Wizard.Saved save(Wizard.Save)
+  {field} + Wizard.BuildTest testBuild(String, String)
+}
+class "⟦app:app⟧ WorkspaceSnapshotService" as C_WorkspaceSnapshotService <<ApplicationService>> {
+  {field} + Optional<WorkspaceSnapshot> current()
+  {field} + Optional<WorkspaceIndex> index()
+  {field} + WorkspaceSnapshot open(Path)
+}
+class "⟦d:dom⟧ SystemDiffService" as C_SystemDiffService <<DomainService>> {
+  {field} + SystemDiff compare(ExportedSystem, ExportedSystem)
+}
+C_SystemExportReaderPort ..> C_ExportedSystem__ExportedSystem : «provides» SystemExportReaderPort.read
+C_AccessCorrectionService --> C_WorkspaceSnapshotService
+C_AccessCorrectionService --> C_RulesService
+C_AnalysisViewService --> C_WorkspaceSnapshotService
+C_CodeChangesService --> C_StateSnapshotService
+C_ComparisonService --> C_StateSnapshotService
+C_ComparisonService --> C_DiffService
+C_CorrectionService --> C_WorkspaceSnapshotService
+C_CorrectionService --> C_AnalysisViewService
+C_DiffService --> C_SystemExportReaderPort
+C_DiffService --> C_SystemDiffService
+C_DiffService ..> C_ExportedSystem__ExportedSystem : «provides» DiffService.readSystem
+C_DiffService ..> C_ExportedSystem__ExportedSystem : «uses»
+C_HistoryService --> C_StateSnapshotService
+C_PendingChangesService --> C_WorkspaceSnapshotService
+C_RecordingService --> C_WorkspaceSnapshotService
+C_RulesService --> C_WorkspaceSnapshotService
+C_SettingsService --> C_WorkspaceSnapshotService
+C_SettingsService --> C_RecordingService
+C_StateSnapshotService --> C_WorkspaceSnapshotService
+C_StateSnapshotService --> C_DiffService
+C_WizardService --> C_WorkspaceSnapshotService
+C_WorkspaceSnapshotService --> C_SystemExportReaderPort
+C_ChangeRulesUseCase --> C_RulesService
+C_ChangeSettingsUseCase --> C_SettingsService
+C_CommitChangesUseCase --> C_PendingChangesService
+C_CompareCodeStatesUseCase --> C_DiffService
+C_CompareCodeStatesCommand ..> C_CompareCodeStatesUseCase : «is processed by» CompareCodeStatesHandler.execute
+C_CompareModelsUseCase --> C_DiffService
+C_CompareModelsCommand ..> C_CompareModelsUseCase : «is processed by» CompareModelsHandler.execute
+C_CompareWorkspaceUseCase --> C_DiffService
+C_CompareWorkspaceCommand ..> C_CompareWorkspaceUseCase : «is processed by» CompareWorkspaceHandler.execute
+C_CorrectAssignmentUseCase --> C_CorrectionService
+C_DiscardChangesUseCase --> C_PendingChangesService
+C_GenerateConfigurationUseCase --> C_WizardService
+C_InspectSourcesUseCase --> C_WizardService
+C_LoadAccessOptionsUseCase --> C_AccessCorrectionService
+C_LoadAnalysisViewUseCase --> C_AnalysisViewService
+C_LoadCodeChangesUseCase --> C_CodeChangesService
+C_LoadCodeDiffUseCase --> C_CodeChangesService
+C_LoadComparisonUseCase --> C_ComparisonService
+C_LoadConfigurationViewUseCase --> C_RulesService
+C_LoadFixOptionsUseCase --> C_CorrectionService
+C_LoadHistoryUseCase --> C_HistoryService
+C_LoadPendingChangesUseCase --> C_PendingChangesService
+C_LoadSettingsUseCase --> C_SettingsService
+C_LoadViewUseCase --> C_WorkspaceSnapshotService
+C_LoadViewUseCase --> C_StateSnapshotService
+C_OpenInIdeUseCase --> C_WorkspaceSnapshotService
+C_Command ..> C_OpenInIdeUseCase : «is processed by» OpenInIdeHandler.execute
+C_OpenWorkspaceUseCase --> C_WorkspaceSnapshotService
+C_PreviewAccessUseCase --> C_AccessCorrectionService
+C_PreviewCorrectionUseCase --> C_CorrectionService
+C_PreviewRuleChangeUseCase --> C_RulesService
+C_ReadSourceFileUseCase --> C_WorkspaceSnapshotService
+C_RecordStateUseCase --> C_RecordingService
+C_SaveWorkspaceUseCase --> C_WizardService
+C_SetAccessUseCase --> C_AccessCorrectionService
+C_StartAnalysisUseCase --> C_AnalysisViewService
+C_TestBuildCommandUseCase --> C_WizardService
+C_SystemDiffService ..> C_ExportedSystem__ExportedSystem : «uses»
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#FFFFCC> ValueObject | d — Domain | app — dddlens-application |
+|<#FFB266> DomainCommand | app — Application | dom — dddlens-domain |
+|<#EEE8D5> ApplicationService | in — Inbound port |  |
+|<#E0E0E0> DomainService | out — Outbound port |  |
+|<#FFE6CC> SecondaryPort |  |  |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

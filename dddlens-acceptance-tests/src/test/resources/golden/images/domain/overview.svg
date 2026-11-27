@@ -1,0 +1,539 @@
+<svg version="1.1" baseProfile="full" width="2584.0" height="1000.0" viewBox="0 0 2584 1000" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:ev="http://www.w3.org/2001/xml-events">
+	<desc >#.AF:visual=frame align=left
+	#.AS:bold
+	#.DS:fill=#E0E0E0 bold
+	#.R:fill=#C0C0C0 bold
+	#.OS:fill=#C0C0C0 bold
+	#.QH:fill=#C0C0C0 bold
+	#.PP:fill=#D5E8D4 bold
+	#.SP:fill=#FFE6CC bold
+	#.PT:fill=#FFF2CC bold
+	#.VO:fill=#FFFFCC bold
+	#.V:fill=#FFFFCC bold
+	#.I:fill=#FFFFCC bold
+	#.E:fill=#88AAFF bold
+	#.RM:fill=#FFCCE5 bold
+	#.APM:fill=#E1D5E7 bold
+	#.DC:fill=#FFB266 bold
+	#.DE:fill=#CCFFFF bold
+	#.LG:fill=#FFFFFF italic
+	#.LGS:fill=#FFFFFF
+	#font:Helvetica
+	#direction:down
+	#acycler: greedy
+	#ranker: network-simplex
+	#background: transparent
+	[&lt;LG&gt; Legend |
+	[&lt;LGS&gt; Roles |
+	[&lt;AR&gt; AggregateRoot]
+	[&lt;VO&gt; ValueObject]
+	[&lt;DC&gt; DomainCommand]
+	[&lt;DC&gt; Query]
+	[&lt;AS&gt; ApplicationService]
+	[&lt;R&gt; Repository]
+	[&lt;OS&gt; OutboundService]
+	[&lt;RM&gt; ReadModel]
+	]
+	[&lt;LGS&gt; Layers |
+	d — Domain
+	app — Application
+	in — Inbound port
+	out — Outbound port
+	]
+	[&lt;LGS&gt; Modules |
+	oa — order-adapters
+	]
+	]
+	// !!! com.example.shop.application.port.in.FindOrderQuery !!!
+	[&lt;DC&gt; ⟦in:oa⟧ FindOrderQuery &lt;&lt;Query&gt;&gt; ]
+	// !!! com.example.shop.application.port.in.PlaceOrderCommand !!!
+	[&lt;DC&gt; ⟦in:oa⟧ PlaceOrderCommand &lt;&lt;DomainCommand&gt;&gt; ]
+	// !!! com.example.shop.application.usecase.FindOrderHandler !!!
+	[&lt;AS&gt; ⟦in:oa⟧ FindOrderUseCase &lt;&lt;ApplicationService&gt;&gt; ]
+	// !!! com.example.shop.application.port.out.OrderQueryPort !!!
+	[&lt;OS&gt; ⟦out:oa⟧ OrderQueryPort &lt;&lt;OutboundService&gt;&gt; ]
+	// !!! com.example.shop.application.port.out.OrderRepository !!!
+	[&lt;R&gt; ⟦out:oa⟧ OrderRepository &lt;&lt;Repository&gt;&gt; ]
+	// !!! com.example.shop.application.port.out.PaymentPort !!!
+	[&lt;OS&gt; ⟦out:oa⟧ PaymentPort &lt;&lt;OutboundService&gt;&gt; ]
+	// !!! com.example.shop.application.usecase.PlaceOrderHandler !!!
+	[&lt;AS&gt; ⟦in:oa⟧ PlaceOrderUseCase &lt;&lt;ApplicationService&gt;&gt; ]
+	// !!! com.example.shop.application.model.OrderSummary !!!
+	[&lt;RM&gt; ⟦app:oa⟧ OrderSummary &lt;&lt;ReadModel&gt;&gt; ]
+	[&lt;AF&gt; Order &lt;&lt;Aggregate&gt;&gt;|
+	// !!! com.example.shop.domain.Order !!!
+	[&lt;AR&gt; ⟦d:oa⟧ Order &lt;&lt;AggregateRoot&gt;&gt; ]
+	// !!! com.example.shop.domain.OrderLine !!!
+	[&lt;VO&gt; ⟦d:oa⟧ OrderLine &lt;&lt;ValueObject&gt;&gt; ]
+	[&lt;AR&gt;⟦d:oa⟧ Order &lt;&lt;AggregateRoot&gt;&gt;]  +-[&lt;label&gt; lines 0..*] - [&lt;VO&gt;⟦d:oa⟧ OrderLine &lt;&lt;ValueObject&gt;&gt;]
+	]
+	[&lt;AS&gt;⟦in:oa⟧ FindOrderUseCase &lt;&lt;ApplicationService&gt;&gt;]  -&gt; [&lt;OS&gt;⟦out:oa⟧ OrderQueryPort &lt;&lt;OutboundService&gt;&gt;]
+	[&lt;AS&gt;⟦in:oa⟧ PlaceOrderUseCase &lt;&lt;ApplicationService&gt;&gt;]  -&gt; [&lt;R&gt;⟦out:oa⟧ OrderRepository &lt;&lt;Repository&gt;&gt;]
+	[&lt;AS&gt;⟦in:oa⟧ PlaceOrderUseCase &lt;&lt;ApplicationService&gt;&gt;]  -&gt; [&lt;OS&gt;⟦out:oa⟧ PaymentPort &lt;&lt;OutboundService&gt;&gt;]
+	[&lt;DC&gt;⟦in:oa⟧ FindOrderQuery &lt;&lt;Query&gt;&gt;]  --[&lt;label&gt; &lt;&lt;is processed by&gt;&gt; FindOrderHandler.execute] --&gt; [&lt;AS&gt;⟦in:oa⟧ FindOrderUseCase &lt;&lt;ApplicationService&gt;&gt;]
+	[&lt;DC&gt;⟦in:oa⟧ PlaceOrderCommand &lt;&lt;DomainCommand&gt;&gt;]  --[&lt;label&gt; &lt;&lt;is processed by&gt;&gt; PlaceOrderHandler.execute] --&gt; [&lt;AS&gt;⟦in:oa⟧ PlaceOrderUseCase &lt;&lt;ApplicationService&gt;&gt;]
+	[&lt;AS&gt;⟦in:oa⟧ FindOrderUseCase &lt;&lt;ApplicationService&gt;&gt;]  --[&lt;label&gt; &lt;&lt;provides&gt;&gt; FindOrderHandler.execute] --&gt; [&lt;RM&gt;⟦app:oa⟧ OrderSummary &lt;&lt;ReadModel&gt;&gt;]
+	[&lt;OS&gt;⟦out:oa⟧ OrderQueryPort &lt;&lt;OutboundService&gt;&gt;]  --[&lt;label&gt; &lt;&lt;provides&gt;&gt; OrderQueryPort.find] --&gt; [&lt;RM&gt;⟦app:oa⟧ OrderSummary &lt;&lt;ReadModel&gt;&gt;]
+	[&lt;AS&gt;⟦in:oa⟧ PlaceOrderUseCase &lt;&lt;ApplicationService&gt;&gt;]  --[&lt;label&gt; &lt;&lt;calls&gt;&gt; Order.id, Order.place, Order.totalQuantity] --&gt; [&lt;AF&gt; Order &lt;&lt;Aggregate&gt;&gt;]
+	[&lt;R&gt;⟦out:oa⟧ OrderRepository &lt;&lt;Repository&gt;&gt;]  --&gt; [&lt;AF&gt; Order &lt;&lt;Aggregate&gt;&gt;]
+	[&lt;DC&gt;⟦in:oa⟧ FindOrderQuery &lt;&lt;Query&gt;&gt;]  --[&lt;label&gt; &lt;&lt;id-ref&gt;&gt; FindOrderQuery.id] --&gt; [&lt;AF&gt; Order &lt;&lt;Aggregate&gt;&gt;]
+	[&lt;RM&gt;⟦app:oa⟧ OrderSummary &lt;&lt;ReadModel&gt;&gt;]  --[&lt;label&gt; &lt;&lt;projected from&gt;&gt;] --&gt; [&lt;AF&gt; Order &lt;&lt;Aggregate&gt;&gt;]
+	[&lt;OS&gt;⟦out:oa⟧ OrderQueryPort &lt;&lt;OutboundService&gt;&gt;]  --[&lt;label&gt; &lt;&lt;reads from&gt;&gt;] --&gt; [&lt;AF&gt; Order &lt;&lt;Aggregate&gt;&gt;]
+	
+	#background: #ffffff
+	</desc>
+	<g stroke-width="1.0" text-align="left" font="12pt Helvetica, Arial, sans-serif" font-size="12pt" font-family="Helvetica" font-weight="bold" font-style="normal">
+		<g font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round" stroke="#33322E">
+			<g stroke="transparent" fill="#ffffff">
+				<rect x="0.0" y="0.0" height="1000.0" width="2584.0" stroke="none"></rect>
+			</g>
+			<g transform="translate(8, 8)" fill="#33322E">
+				<g transform="translate(20, 20)" fill="#33322E" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal">
+					<path d="M2224.9 352.0 L2323 372 L2323 385.3333333333333 L2323.0 385.3 " fill="none"></path>
+					<path d="M2317.7 378.7 L2323.0 385.3 L2328.3 378.7 L2323.0 392.0 Z"></path>
+					<path d="M1050.7 568.0 L1281 588 L1281 601.3333333333334 L1281.0 601.3 " fill="none"></path>
+					<path d="M1275.7 594.7 L1281.0 601.3 L1286.3 594.7 L1281.0 608.0 Z"></path>
+					<path d="M866.5 568.0 L866.5 588 L866.5 601.3333333333334 L866.5 601.3 " fill="none"></path>
+					<path d="M861.2 594.7 L866.5 601.3 L871.8 594.7 L866.5 608.0 Z"></path>
+					<g stroke-dasharray="6 6">
+						<path d="M2034.6 120.0 L2146.5 228 L2146.5 248 L2146.5 248.0 " fill="none"></path>
+					</g>
+					<g stroke-dasharray="6 6">
+						<path d="M2146.5 280.0 L2146.5 300 L2146.5 313.3333333333333 L2146.5 313.3 " fill="none"></path>
+					</g>
+					<path d="M2141.2 306.7 L2146.5 313.3 L2151.8 306.7 L2146.5 320.0 Z"></path>
+					<g stroke-dasharray="6 6">
+						<path d="M866.5 424.0 L866.5 444 L866.5 464 L866.5 464.0 " fill="none"></path>
+					</g>
+					<g stroke-dasharray="6 6">
+						<path d="M866.5 496.0 L866.5 516 L866.5 529.3333333333334 L866.5 529.3 " fill="none"></path>
+					</g>
+					<path d="M861.2 522.7 L866.5 529.3 L871.8 522.7 L866.5 536.0 Z"></path>
+					<g stroke-dasharray="6 6">
+						<path d="M2018.9 352.0 L1859.5 372 L1859.5 408 L1859.5 408 L1859.5 444 L1859.5 444 L1859.5 464 L1859.5 464.0 " fill="none"></path>
+					</g>
+					<g stroke-dasharray="6 6">
+						<path d="M1859.5 496.0 L1859.5 516 L1951.023380558496 534.6676583575402 L1951.0 534.7 " fill="none"></path>
+					</g>
+					<path d="M1943.4 538.6 L1951.0 534.7 L1945.6 528.1 L1957.6 536.0 Z"></path>
+					<g stroke-dasharray="6 6">
+						<path d="M2273.9 424.0 L2212.5 444 L2212.5 464 L2212.5 464.0 " fill="none"></path>
+					</g>
+					<g stroke-dasharray="6 6">
+						<path d="M2212.5 496.0 L2212.5 516 L2120.976619441504 534.6676583575402 L2121.0 534.7 " fill="none"></path>
+					</g>
+					<path d="M2126.4 528.1 L2121.0 534.7 L2128.6 538.6 L2114.4 536.0 Z"></path>
+					<g stroke-dasharray="6 6">
+						<path d="M668.7 568.0 L421.5 588 L421.5 608 L421.5 608.0 " fill="none"></path>
+					</g>
+					<g stroke-dasharray="6 6">
+						<path d="M421.5 640.0 L421.5 660 L1437.8857472380416 788.2079946723505 L1437.9 788.2 " fill="none"></path>
+					</g>
+					<path d="M1430.6 792.7 L1437.9 788.2 L1431.9 782.1 L1444.5 789.0 Z"></path>
+					<g stroke-dasharray="6 6">
+						<path d="M1281.0 640.0 L1281 660 L1438.397769575006 729.2459073094093 L1438.4 729.2 " fill="none"></path>
+					</g>
+					<path d="M1430.1 731.4 L1438.4 729.2 L1434.4 721.7 L1444.5 731.9 Z"></path>
+					<g stroke-dasharray="6 6">
+						<path d="M1967.5 120.0 L1626.5 228 L1626.5 264 L1626.5 264 L1626.5 300 L1626.5 300 L1626.5 336 L1626.5 336 L1626.5 372 L1626.5 372 L1626.5 408 L1626.5 408 L1626.5 444 L1626.5 444 L1626.5 480 L1626.5 480 L1626.5 516 L1626.5 516 L1626.5 552 L1626.5 552 L1626.5 588 L1626.5 588 L1626.5 608 L1626.5 608.0 " fill="none"></path>
+					</g>
+					<g stroke-dasharray="6 6">
+						<path d="M1626.5 640.0 L1626.5 660 L1626.5 673.3333333333334 L1626.5 673.3 " fill="none"></path>
+					</g>
+					<path d="M1621.2 666.7 L1626.5 673.3 L1631.8 666.7 L1626.5 680.0 Z"></path>
+					<g stroke-dasharray="6 6">
+						<path d="M2036.0 568.0 L2036 588 L2036 608 L2036.0 608.0 " fill="none"></path>
+					</g>
+					<g stroke-dasharray="6 6">
+						<path d="M2036.0 640.0 L2036 660 L1814.749999836211 742.1245421853381 L1814.7 742.1 " fill="none"></path>
+					</g>
+					<path d="M1819.1 734.8 L1814.7 742.1 L1822.9 744.8 L1808.5 744.4 Z"></path>
+					<g stroke-dasharray="6 6">
+						<path d="M2363.9 424.0 L2415 444 L2415 480 L2415 480 L2415 516 L2415 516 L2415 552 L2415 552 L2415 588 L2415 588 L2415 608 L2415.0 608.0 " fill="none"></path>
+					</g>
+					<g stroke-dasharray="6 6">
+						<path d="M2415.0 640.0 L2415 660 L1815.0461464449634 775.6537549021757 L1815.0 775.7 " fill="none"></path>
+					</g>
+					<path d="M1820.6 769.2 L1815.0 775.7 L1822.6 779.6 L1808.5 776.9 Z"></path>
+					<g data-name="Legend">
+						<g fill="#FFFFFF" stroke="#33322E" data-name="Legend">
+							<rect x="0.0" y="0.0" height="208.0" width="1822.0" data-name="Legend"></rect>
+							<path d="M0.0 32.0 L1822.0 32.0" fill="none" data-name="Legend"></path>
+						</g>
+						<g transform="translate(0, 0)" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="italic" data-name="Legend" data-compartment="0">
+							<g transform="translate(8, 8)" fill="#33322E" text-align="center" data-name="Legend" data-compartment="0">
+								<text x="903.0" y="14.1" stroke="none" text-anchor="middle" data-name="Legend" data-compartment="0">Legend</text>
+								
+							</g>
+						</g>
+						<g transform="translate(0, 32)" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal" data-name="Legend" data-compartment="1">
+							<g transform="translate(8, 8)" fill="#33322E" data-name="Legend" data-compartment="1">
+								<g transform="translate(20, 20)" data-name="Legend" data-compartment="1">
+									<g data-name="Roles">
+										<g fill="#FFFFFF" stroke="#33322E" data-name="Roles">
+											<rect x="0.0" y="0.0" height="120.0" width="1325.0" data-name="Roles"></rect>
+											<path d="M0.0 32.0 L1325.0 32.0" fill="none" data-name="Roles"></path>
+										</g>
+										<g transform="translate(0, 0)" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal" data-name="Roles" data-compartment="0">
+											<g transform="translate(8, 8)" fill="#33322E" text-align="center" data-name="Roles" data-compartment="0">
+												<text x="654.5" y="14.1" stroke="none" text-anchor="middle" data-name="Roles" data-compartment="0">Roles</text>
+												
+											</g>
+										</g>
+										<g transform="translate(0, 32)" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal" data-name="Roles" data-compartment="1">
+											<g transform="translate(8, 8)" fill="#33322E" data-name="Roles" data-compartment="1">
+												<g transform="translate(20, 20)" data-name="Roles" data-compartment="1">
+													<g data-name="AggregateRoot">
+														<g fill="#eee8d5" stroke="#33322E" data-name="AggregateRoot">
+															<rect x="0.0" y="0.0" height="32.0" width="135.0" data-name="AggregateRoot"></rect>
+														</g>
+														<g transform="translate(0, 0)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="AggregateRoot" data-compartment="0">
+															<g transform="translate(8, 8)" fill="#33322E" text-align="center" data-name="AggregateRoot" data-compartment="0">
+																<text x="59.5" y="14.1" stroke="none" text-anchor="middle" data-name="AggregateRoot" data-compartment="0">AggregateRoot</text>
+																
+															</g>
+														</g>
+													</g>
+													<g data-name="ValueObject">
+														<g fill="#FFFFCC" stroke="#33322E" data-name="ValueObject">
+															<rect x="175.0" y="0.0" height="32.0" width="112.0" data-name="ValueObject"></rect>
+														</g>
+														<g transform="translate(175, 0)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="ValueObject" data-compartment="0">
+															<g transform="translate(8, 8)" fill="#33322E" text-align="center" data-name="ValueObject" data-compartment="0">
+																<text x="48.0" y="14.1" stroke="none" text-anchor="middle" data-name="ValueObject" data-compartment="0">ValueObject</text>
+																
+															</g>
+														</g>
+													</g>
+													<g data-name="DomainCommand">
+														<g fill="#FFB266" stroke="#33322E" data-name="DomainCommand">
+															<rect x="327.0" y="0.0" height="32.0" width="156.0" data-name="DomainCommand"></rect>
+														</g>
+														<g transform="translate(327, 0)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="DomainCommand" data-compartment="0">
+															<g transform="translate(8, 8)" fill="#33322E" text-align="center" data-name="DomainCommand" data-compartment="0">
+																<text x="70.0" y="14.1" stroke="none" text-anchor="middle" data-name="DomainCommand" data-compartment="0">DomainCommand</text>
+																
+															</g>
+														</g>
+													</g>
+													<g data-name="Query">
+														<g fill="#FFB266" stroke="#33322E" data-name="Query">
+															<rect x="523.0" y="0.0" height="32.0" width="64.0" data-name="Query"></rect>
+														</g>
+														<g transform="translate(523, 0)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="Query" data-compartment="0">
+															<g transform="translate(8, 8)" fill="#33322E" text-align="center" data-name="Query" data-compartment="0">
+																<text x="24.0" y="14.1" stroke="none" text-anchor="middle" data-name="Query" data-compartment="0">Query</text>
+																
+															</g>
+														</g>
+													</g>
+													<g data-name="ApplicationService">
+														<g fill="#eee8d5" stroke="#33322E" data-name="ApplicationService">
+															<rect x="627.0" y="0.0" height="32.0" width="162.0" data-name="ApplicationService"></rect>
+														</g>
+														<g transform="translate(627, 0)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="ApplicationService" data-compartment="0">
+															<g transform="translate(8, 8)" fill="#33322E" text-align="center" data-name="ApplicationService" data-compartment="0">
+																<text x="73.0" y="14.1" stroke="none" text-anchor="middle" data-name="ApplicationService" data-compartment="0">ApplicationService</text>
+																
+															</g>
+														</g>
+													</g>
+													<g data-name="Repository">
+														<g fill="#C0C0C0" stroke="#33322E" data-name="Repository">
+															<rect x="829.0" y="0.0" height="32.0" width="101.0" data-name="Repository"></rect>
+														</g>
+														<g transform="translate(829, 0)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="Repository" data-compartment="0">
+															<g transform="translate(8, 8)" fill="#33322E" text-align="center" data-name="Repository" data-compartment="0">
+																<text x="42.5" y="14.1" stroke="none" text-anchor="middle" data-name="Repository" data-compartment="0">Repository</text>
+																
+															</g>
+														</g>
+													</g>
+													<g data-name="OutboundService">
+														<g fill="#C0C0C0" stroke="#33322E" data-name="OutboundService">
+															<rect x="970.0" y="0.0" height="32.0" width="153.0" data-name="OutboundService"></rect>
+														</g>
+														<g transform="translate(970, 0)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="OutboundService" data-compartment="0">
+															<g transform="translate(8, 8)" fill="#33322E" text-align="center" data-name="OutboundService" data-compartment="0">
+																<text x="68.5" y="14.1" stroke="none" text-anchor="middle" data-name="OutboundService" data-compartment="0">OutboundService</text>
+																
+															</g>
+														</g>
+													</g>
+													<g data-name="ReadModel">
+														<g fill="#FFCCE5" stroke="#33322E" data-name="ReadModel">
+															<rect x="1163.0" y="0.0" height="32.0" width="106.0" data-name="ReadModel"></rect>
+														</g>
+														<g transform="translate(1163, 0)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="ReadModel" data-compartment="0">
+															<g transform="translate(8, 8)" fill="#33322E" text-align="center" data-name="ReadModel" data-compartment="0">
+																<text x="45.0" y="14.1" stroke="none" text-anchor="middle" data-name="ReadModel" data-compartment="0">ReadModel</text>
+																
+															</g>
+														</g>
+													</g>
+												</g>
+											</g>
+										</g>
+									</g>
+									<g data-name="Layers">
+										<g fill="#FFFFFF" stroke="#33322E" data-name="Layers">
+											<rect x="1365.0" y="3.5" height="113.0" width="181.0" data-name="Layers"></rect>
+											<path d="M1365.0 35.5 L1546.0 35.5" fill="none" data-name="Layers"></path>
+										</g>
+										<g transform="translate(1365, 3.5)" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal" data-name="Layers" data-compartment="0">
+											<g transform="translate(8, 8)" fill="#33322E" text-align="center" data-name="Layers" data-compartment="0">
+												<text x="82.5" y="14.1" stroke="none" text-anchor="middle" data-name="Layers" data-compartment="0">Layers</text>
+												
+											</g>
+										</g>
+										<g transform="translate(1365, 35.5)" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal" data-name="Layers" data-compartment="1">
+											<g transform="translate(8, 8)" fill="#33322E" text-align="left" data-name="Layers" data-compartment="1">
+												<text x="0.0" y="14.1" stroke="none" data-name="Layers" data-compartment="1">d — Domain</text>
+												<text x="0.0" y="30.3" stroke="none" data-name="Layers" data-compartment="1">app — Application</text>
+												<text x="0.0" y="46.5" stroke="none" data-name="Layers" data-compartment="1">in — Inbound port</text>
+												<text x="0.0" y="62.7" stroke="none" data-name="Layers" data-compartment="1">out — Outbound port</text>
+												
+											</g>
+										</g>
+									</g>
+									<g data-name="Modules">
+										<g fill="#FFFFFF" stroke="#33322E" data-name="Modules">
+											<rect x="1586.0" y="28.0" height="64.0" width="180.0" data-name="Modules"></rect>
+											<path d="M1586.0 60.0 L1766.0 60.0" fill="none" data-name="Modules"></path>
+										</g>
+										<g transform="translate(1586, 28)" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal" data-name="Modules" data-compartment="0">
+											<g transform="translate(8, 8)" fill="#33322E" text-align="center" data-name="Modules" data-compartment="0">
+												<text x="82.0" y="14.1" stroke="none" text-anchor="middle" data-name="Modules" data-compartment="0">Modules</text>
+												
+											</g>
+										</g>
+										<g transform="translate(1586, 60)" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal" data-name="Modules" data-compartment="1">
+											<g transform="translate(8, 8)" fill="#33322E" text-align="left" data-name="Modules" data-compartment="1">
+												<text x="0.0" y="14.1" stroke="none" data-name="Modules" data-compartment="1">oa — order-adapters</text>
+												
+											</g>
+										</g>
+									</g>
+								</g>
+							</g>
+						</g>
+					</g>
+					<g data-name="⟦in:oa⟧ FindOrderQuery &lt;&lt;Query&gt;&gt;">
+						<g fill="#FFB266" stroke="#33322E" data-name="⟦in:oa⟧ FindOrderQuery &lt;&lt;Query&gt;&gt;">
+							<rect x="1862.0" y="88.0" height="32.0" width="312.0" data-name="⟦in:oa⟧ FindOrderQuery &lt;&lt;Query&gt;&gt;"></rect>
+						</g>
+						<g transform="translate(1862, 88)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="⟦in:oa⟧ FindOrderQuery &lt;&lt;Query&gt;&gt;" data-compartment="0">
+							<g transform="translate(8, 8)" fill="#33322E" text-align="center" data-name="⟦in:oa⟧ FindOrderQuery &lt;&lt;Query&gt;&gt;" data-compartment="0">
+								<text x="148.0" y="14.1" stroke="none" text-anchor="middle" data-name="⟦in:oa⟧ FindOrderQuery &lt;&lt;Query&gt;&gt;" data-compartment="0">⟦in:oa⟧ FindOrderQuery &lt;&lt;Query&gt;&gt;</text>
+								
+							</g>
+						</g>
+					</g>
+					<g data-name="⟦in:oa⟧ PlaceOrderCommand &lt;&lt;DomainCommand&gt;&gt;">
+						<g fill="#FFB266" stroke="#33322E" data-name="⟦in:oa⟧ PlaceOrderCommand &lt;&lt;DomainCommand&gt;&gt;">
+							<rect x="643.5" y="392.0" height="32.0" width="446.0" data-name="⟦in:oa⟧ PlaceOrderCommand &lt;&lt;DomainCommand&gt;&gt;"></rect>
+						</g>
+						<g transform="translate(643.5, 392)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="⟦in:oa⟧ PlaceOrderCommand &lt;&lt;DomainCommand&gt;&gt;" data-compartment="0">
+							<g transform="translate(8, 8)" fill="#33322E" text-align="center" data-name="⟦in:oa⟧ PlaceOrderCommand &lt;&lt;DomainCommand&gt;&gt;" data-compartment="0">
+								<text x="215.0" y="14.1" stroke="none" text-anchor="middle" data-name="⟦in:oa⟧ PlaceOrderCommand &lt;&lt;DomainCommand&gt;&gt;" data-compartment="0">⟦in:oa⟧ PlaceOrderCommand &lt;&lt;DomainCommand&gt;&gt;</text>
+								
+							</g>
+						</g>
+					</g>
+					<g data-name="⟦in:oa⟧ FindOrderUseCase &lt;&lt;ApplicationService&gt;&gt;">
+						<g fill="#eee8d5" stroke="#33322E" data-name="⟦in:oa⟧ FindOrderUseCase &lt;&lt;ApplicationService&gt;&gt;">
+							<rect x="1929.5" y="320.0" height="32.0" width="434.0" data-name="⟦in:oa⟧ FindOrderUseCase &lt;&lt;ApplicationService&gt;&gt;"></rect>
+						</g>
+						<g transform="translate(1929.5, 320)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="⟦in:oa⟧ FindOrderUseCase &lt;&lt;ApplicationService&gt;&gt;" data-compartment="0">
+							<g transform="translate(8, 8)" fill="#33322E" text-align="center" data-name="⟦in:oa⟧ FindOrderUseCase &lt;&lt;ApplicationService&gt;&gt;" data-compartment="0">
+								<text x="209.0" y="14.1" stroke="none" text-anchor="middle" data-name="⟦in:oa⟧ FindOrderUseCase &lt;&lt;ApplicationService&gt;&gt;" data-compartment="0">⟦in:oa⟧ FindOrderUseCase &lt;&lt;ApplicationService&gt;&gt;</text>
+								
+							</g>
+						</g>
+					</g>
+					<g data-name="⟦out:oa⟧ OrderQueryPort &lt;&lt;OutboundService&gt;&gt;">
+						<g fill="#C0C0C0" stroke="#33322E" data-name="⟦out:oa⟧ OrderQueryPort &lt;&lt;OutboundService&gt;&gt;">
+							<rect x="2118.0" y="392.0" height="32.0" width="410.0" data-name="⟦out:oa⟧ OrderQueryPort &lt;&lt;OutboundService&gt;&gt;"></rect>
+						</g>
+						<g transform="translate(2118, 392)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="⟦out:oa⟧ OrderQueryPort &lt;&lt;OutboundService&gt;&gt;" data-compartment="0">
+							<g transform="translate(8, 8)" fill="#33322E" text-align="center" data-name="⟦out:oa⟧ OrderQueryPort &lt;&lt;OutboundService&gt;&gt;" data-compartment="0">
+								<text x="197.0" y="14.1" stroke="none" text-anchor="middle" data-name="⟦out:oa⟧ OrderQueryPort &lt;&lt;OutboundService&gt;&gt;" data-compartment="0">⟦out:oa⟧ OrderQueryPort &lt;&lt;OutboundService&gt;&gt;</text>
+								
+							</g>
+						</g>
+					</g>
+					<g data-name="⟦out:oa⟧ OrderRepository &lt;&lt;Repository&gt;&gt;">
+						<g fill="#C0C0C0" stroke="#33322E" data-name="⟦out:oa⟧ OrderRepository &lt;&lt;Repository&gt;&gt;">
+							<rect x="1099.5" y="608.0" height="32.0" width="363.0" data-name="⟦out:oa⟧ OrderRepository &lt;&lt;Repository&gt;&gt;"></rect>
+						</g>
+						<g transform="translate(1099.5, 608)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="⟦out:oa⟧ OrderRepository &lt;&lt;Repository&gt;&gt;" data-compartment="0">
+							<g transform="translate(8, 8)" fill="#33322E" text-align="center" data-name="⟦out:oa⟧ OrderRepository &lt;&lt;Repository&gt;&gt;" data-compartment="0">
+								<text x="173.5" y="14.1" stroke="none" text-anchor="middle" data-name="⟦out:oa⟧ OrderRepository &lt;&lt;Repository&gt;&gt;" data-compartment="0">⟦out:oa⟧ OrderRepository &lt;&lt;Repository&gt;&gt;</text>
+								
+							</g>
+						</g>
+					</g>
+					<g data-name="⟦out:oa⟧ PaymentPort &lt;&lt;OutboundService&gt;&gt;">
+						<g fill="#C0C0C0" stroke="#33322E" data-name="⟦out:oa⟧ PaymentPort &lt;&lt;OutboundService&gt;&gt;">
+							<rect x="673.5" y="608.0" height="32.0" width="386.0" data-name="⟦out:oa⟧ PaymentPort &lt;&lt;OutboundService&gt;&gt;"></rect>
+						</g>
+						<g transform="translate(673.5, 608)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="⟦out:oa⟧ PaymentPort &lt;&lt;OutboundService&gt;&gt;" data-compartment="0">
+							<g transform="translate(8, 8)" fill="#33322E" text-align="center" data-name="⟦out:oa⟧ PaymentPort &lt;&lt;OutboundService&gt;&gt;" data-compartment="0">
+								<text x="185.0" y="14.1" stroke="none" text-anchor="middle" data-name="⟦out:oa⟧ PaymentPort &lt;&lt;OutboundService&gt;&gt;" data-compartment="0">⟦out:oa⟧ PaymentPort &lt;&lt;OutboundService&gt;&gt;</text>
+								
+							</g>
+						</g>
+					</g>
+					<g data-name="⟦in:oa⟧ PlaceOrderUseCase &lt;&lt;ApplicationService&gt;&gt;">
+						<g fill="#eee8d5" stroke="#33322E" data-name="⟦in:oa⟧ PlaceOrderUseCase &lt;&lt;ApplicationService&gt;&gt;">
+							<rect x="644.5" y="536.0" height="32.0" width="444.0" data-name="⟦in:oa⟧ PlaceOrderUseCase &lt;&lt;ApplicationService&gt;&gt;"></rect>
+						</g>
+						<g transform="translate(644.5, 536)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="⟦in:oa⟧ PlaceOrderUseCase &lt;&lt;ApplicationService&gt;&gt;" data-compartment="0">
+							<g transform="translate(8, 8)" fill="#33322E" text-align="center" data-name="⟦in:oa⟧ PlaceOrderUseCase &lt;&lt;ApplicationService&gt;&gt;" data-compartment="0">
+								<text x="214.0" y="14.1" stroke="none" text-anchor="middle" data-name="⟦in:oa⟧ PlaceOrderUseCase &lt;&lt;ApplicationService&gt;&gt;" data-compartment="0">⟦in:oa⟧ PlaceOrderUseCase &lt;&lt;ApplicationService&gt;&gt;</text>
+								
+							</g>
+						</g>
+					</g>
+					<g data-name="⟦app:oa⟧ OrderSummary &lt;&lt;ReadModel&gt;&gt;">
+						<g fill="#FFCCE5" stroke="#33322E" data-name="⟦app:oa⟧ OrderSummary &lt;&lt;ReadModel&gt;&gt;">
+							<rect x="1855.0" y="536.0" height="32.0" width="362.0" data-name="⟦app:oa⟧ OrderSummary &lt;&lt;ReadModel&gt;&gt;"></rect>
+						</g>
+						<g transform="translate(1855, 536)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="⟦app:oa⟧ OrderSummary &lt;&lt;ReadModel&gt;&gt;" data-compartment="0">
+							<g transform="translate(8, 8)" fill="#33322E" text-align="center" data-name="⟦app:oa⟧ OrderSummary &lt;&lt;ReadModel&gt;&gt;" data-compartment="0">
+								<text x="173.0" y="14.1" stroke="none" text-anchor="middle" data-name="⟦app:oa⟧ OrderSummary &lt;&lt;ReadModel&gt;&gt;" data-compartment="0">⟦app:oa⟧ OrderSummary &lt;&lt;ReadModel&gt;&gt;</text>
+								
+							</g>
+						</g>
+					</g>
+					<g data-name="Order &lt;&lt;Aggregate&gt;&gt;">
+						<g fill="#eee8d5" stroke="#33322E" data-name="Order &lt;&lt;Aggregate&gt;&gt;">
+							<rect x="1444.5" y="680.0" height="264.0" width="364.0" data-name="Order &lt;&lt;Aggregate&gt;&gt;"></rect>
+							<path d="M1444.5 712.0 L1624.5 712.0 L1640.5 696.0 L1640.5 680.0" fill="none" data-name="Order &lt;&lt;Aggregate&gt;&gt;"></path>
+						</g>
+						<g transform="translate(1444.5, 680)" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal" data-name="Order &lt;&lt;Aggregate&gt;&gt;" data-compartment="0">
+							<g transform="translate(8, 8)" fill="#33322E" text-align="left" data-name="Order &lt;&lt;Aggregate&gt;&gt;" data-compartment="0">
+								<text x="0.0" y="14.1" stroke="none" data-name="Order &lt;&lt;Aggregate&gt;&gt;" data-compartment="0">Order &lt;&lt;Aggregate&gt;&gt;</text>
+								
+							</g>
+						</g>
+						<g transform="translate(1444.5, 712)" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal" data-name="Order &lt;&lt;Aggregate&gt;&gt;" data-compartment="1">
+							<g transform="translate(8, 8)" fill="#33322E" data-name="Order &lt;&lt;Aggregate&gt;&gt;" data-compartment="1">
+								<g transform="translate(20, 20)" fill="#33322E" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal" data-name="Order &lt;&lt;Aggregate&gt;&gt;" data-compartment="1">
+									<path d="M154.0 50.7 L154 52 L154 72 L154.0 72.0 " fill="none" data-name="Order &lt;&lt;Aggregate&gt;&gt;" data-compartment="1"></path>
+									<g fill="#33322E" data-name="Order &lt;&lt;Aggregate&gt;&gt;" data-compartment="1">
+										<path d="M159.3 41.3 L154.0 50.7 L148.7 41.3 L154.0 32.0 Z" data-name="Order &lt;&lt;Aggregate&gt;&gt;" data-compartment="1"></path>
+									</g>
+									<path d="M154.0 104.0 L154 124 L154 144 L154.0 144.0 " fill="none" data-name="Order &lt;&lt;Aggregate&gt;&gt;" data-compartment="1"></path>
+									<g data-name="⟦d:oa⟧ Order &lt;&lt;AggregateRoot&gt;&gt;">
+										<g fill="#fdf6e3" stroke="#33322E" data-name="⟦d:oa⟧ Order &lt;&lt;AggregateRoot&gt;&gt;">
+											<rect x="5.5" y="0.0" height="32.0" width="297.0" data-name="⟦d:oa⟧ Order &lt;&lt;AggregateRoot&gt;&gt;"></rect>
+										</g>
+										<g transform="translate(5.5, 0)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="⟦d:oa⟧ Order &lt;&lt;AggregateRoot&gt;&gt;" data-compartment="0">
+											<g transform="translate(8, 8)" fill="#33322E" text-align="center" data-name="⟦d:oa⟧ Order &lt;&lt;AggregateRoot&gt;&gt;" data-compartment="0">
+												<text x="140.5" y="14.1" stroke="none" text-anchor="middle" data-name="⟦d:oa⟧ Order &lt;&lt;AggregateRoot&gt;&gt;" data-compartment="0">⟦d:oa⟧ Order &lt;&lt;AggregateRoot&gt;&gt;</text>
+												
+											</g>
+										</g>
+									</g>
+									<g data-name="⟦d:oa⟧ OrderLine &lt;&lt;ValueObject&gt;&gt;">
+										<g fill="#FFFFCC" stroke="#33322E" data-name="⟦d:oa⟧ OrderLine &lt;&lt;ValueObject&gt;&gt;">
+											<rect x="0.0" y="144.0" height="32.0" width="308.0" data-name="⟦d:oa⟧ OrderLine &lt;&lt;ValueObject&gt;&gt;"></rect>
+										</g>
+										<g transform="translate(0, 144)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="⟦d:oa⟧ OrderLine &lt;&lt;ValueObject&gt;&gt;" data-compartment="0">
+											<g transform="translate(8, 8)" fill="#33322E" text-align="center" data-name="⟦d:oa⟧ OrderLine &lt;&lt;ValueObject&gt;&gt;" data-compartment="0">
+												<text x="146.0" y="14.1" stroke="none" text-anchor="middle" data-name="⟦d:oa⟧ OrderLine &lt;&lt;ValueObject&gt;&gt;" data-compartment="0">⟦d:oa⟧ OrderLine &lt;&lt;ValueObject&gt;&gt;</text>
+												
+											</g>
+										</g>
+									</g>
+									<g data-name="lines 0..*">
+										
+										<g transform="translate(111.5, 72)" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal" data-name="lines 0..*" data-compartment="0">
+											<g transform="translate(8, 8)" fill="#33322E" text-align="center" data-name="lines 0..*" data-compartment="0">
+												<text x="34.5" y="14.1" stroke="none" text-anchor="middle" data-name="lines 0..*" data-compartment="0">lines 0..*</text>
+												
+											</g>
+										</g>
+									</g>
+								</g>
+							</g>
+						</g>
+					</g>
+					<g data-name="&lt;&lt;is processed by&gt;&gt; FindOrderHandler.execute">
+						
+						<g transform="translate(1949, 248)" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal" data-name="&lt;&lt;is processed by&gt;&gt; FindOrderHandler.execute" data-compartment="0">
+							<g transform="translate(8, 8)" fill="#33322E" text-align="center" data-name="&lt;&lt;is processed by&gt;&gt; FindOrderHandler.execute" data-compartment="0">
+								<text x="189.5" y="14.1" stroke="none" text-anchor="middle" data-name="&lt;&lt;is processed by&gt;&gt; FindOrderHandler.execute" data-compartment="0">&lt;&lt;is processed by&gt;&gt; FindOrderHandler.execute</text>
+								
+							</g>
+						</g>
+					</g>
+					<g data-name="&lt;&lt;is processed by&gt;&gt; PlaceOrderHandler.execute">
+						
+						<g transform="translate(664, 464)" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal" data-name="&lt;&lt;is processed by&gt;&gt; PlaceOrderHandler.execute" data-compartment="0">
+							<g transform="translate(8, 8)" fill="#33322E" text-align="center" data-name="&lt;&lt;is processed by&gt;&gt; PlaceOrderHandler.execute" data-compartment="0">
+								<text x="194.5" y="14.1" stroke="none" text-anchor="middle" data-name="&lt;&lt;is processed by&gt;&gt; PlaceOrderHandler.execute" data-compartment="0">&lt;&lt;is processed by&gt;&gt; PlaceOrderHandler.execute</text>
+								
+							</g>
+						</g>
+					</g>
+					<g data-name="&lt;&lt;provides&gt;&gt; FindOrderHandler.execute">
+						
+						<g transform="translate(1690.5, 464)" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal" data-name="&lt;&lt;provides&gt;&gt; FindOrderHandler.execute" data-compartment="0">
+							<g transform="translate(8, 8)" fill="#33322E" text-align="center" data-name="&lt;&lt;provides&gt;&gt; FindOrderHandler.execute" data-compartment="0">
+								<text x="161.0" y="14.1" stroke="none" text-anchor="middle" data-name="&lt;&lt;provides&gt;&gt; FindOrderHandler.execute" data-compartment="0">&lt;&lt;provides&gt;&gt; FindOrderHandler.execute</text>
+								
+							</g>
+						</g>
+					</g>
+					<g data-name="&lt;&lt;provides&gt;&gt; OrderQueryPort.find">
+						
+						<g transform="translate(2068.5, 464)" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal" data-name="&lt;&lt;provides&gt;&gt; OrderQueryPort.find" data-compartment="0">
+							<g transform="translate(8, 8)" fill="#33322E" text-align="center" data-name="&lt;&lt;provides&gt;&gt; OrderQueryPort.find" data-compartment="0">
+								<text x="136.0" y="14.1" stroke="none" text-anchor="middle" data-name="&lt;&lt;provides&gt;&gt; OrderQueryPort.find" data-compartment="0">&lt;&lt;provides&gt;&gt; OrderQueryPort.find</text>
+								
+							</g>
+						</g>
+					</g>
+					<g data-name="&lt;&lt;calls&gt;&gt; Order.id, Order.place, Order.totalQuantity">
+						
+						<g transform="translate(209.5, 608)" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal" data-name="&lt;&lt;calls&gt;&gt; Order.id, Order.place, Order.totalQuantity" data-compartment="0">
+							<g transform="translate(8, 8)" fill="#33322E" text-align="center" data-name="&lt;&lt;calls&gt;&gt; Order.id, Order.place, Order.totalQuantity" data-compartment="0">
+								<text x="204.0" y="14.1" stroke="none" text-anchor="middle" data-name="&lt;&lt;calls&gt;&gt; Order.id, Order.place, Order.totalQuantity" data-compartment="0">&lt;&lt;calls&gt;&gt; Order.id, Order.place, Order.totalQuantity</text>
+								
+							</g>
+						</g>
+					</g>
+					<g data-name="&lt;&lt;id-ref&gt;&gt; FindOrderQuery.id">
+						
+						<g transform="translate(1502.5, 608)" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal" data-name="&lt;&lt;id-ref&gt;&gt; FindOrderQuery.id" data-compartment="0">
+							<g transform="translate(8, 8)" fill="#33322E" text-align="center" data-name="&lt;&lt;id-ref&gt;&gt; FindOrderQuery.id" data-compartment="0">
+								<text x="116.0" y="14.1" stroke="none" text-anchor="middle" data-name="&lt;&lt;id-ref&gt;&gt; FindOrderQuery.id" data-compartment="0">&lt;&lt;id-ref&gt;&gt; FindOrderQuery.id</text>
+								
+							</g>
+						</g>
+					</g>
+					<g data-name="&lt;&lt;projected from&gt;&gt;">
+						
+						<g transform="translate(1951, 608)" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal" data-name="&lt;&lt;projected from&gt;&gt;" data-compartment="0">
+							<g transform="translate(8, 8)" fill="#33322E" text-align="center" data-name="&lt;&lt;projected from&gt;&gt;" data-compartment="0">
+								<text x="77.0" y="14.1" stroke="none" text-anchor="middle" data-name="&lt;&lt;projected from&gt;&gt;" data-compartment="0">&lt;&lt;projected from&gt;&gt;</text>
+								
+							</g>
+						</g>
+					</g>
+					<g data-name="&lt;&lt;reads from&gt;&gt;">
+						
+						<g transform="translate(2344.5, 608)" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal" data-name="&lt;&lt;reads from&gt;&gt;" data-compartment="0">
+							<g transform="translate(8, 8)" fill="#33322E" text-align="center" data-name="&lt;&lt;reads from&gt;&gt;" data-compartment="0">
+								<text x="62.5" y="14.1" stroke="none" text-anchor="middle" data-name="&lt;&lt;reads from&gt;&gt;" data-compartment="0">&lt;&lt;reads from&gt;&gt;</text>
+								
+							</g>
+						</g>
+					</g>
+				</g>
+			</g>
+		</g>
+	</g>
+</svg>

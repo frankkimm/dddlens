@@ -1,0 +1,96 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title Use case PlaceOrderUseCase
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<PrimaryPort>> #D5E8D4
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<SecondaryPort>> #FFE6CC
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "Callers" as F_Callers <<Layer>> {
+  class "⟦a.in:oa⟧ OrdersController" as C_Callers__OrdersController <<Controller>>
+}
+package "Use case" as F_Use_case <<Layer>> {
+  class "⟦in:oa⟧ PlaceOrderUseCase" as C_Use_case__PlaceOrderUseCase <<PrimaryPort>>
+}
+package "Application" as F_Application <<Layer>> {
+  class "⟦app:oa⟧ PlaceOrderHandler" as C_Application__PlaceOrderHandler <<ApplicationService>>
+}
+package "Domain" as F_Domain <<Layer>> {
+  class "⟦d:oa⟧ Order" as C_Domain__Order <<AggregateRoot>>
+}
+package "Outbound ports" as F_Outbound_ports <<Layer>> {
+  class "⟦out:oa⟧ OrderRepository" as C_Outbound_ports__OrderRepository <<Repository>>
+  class "⟦out:oa⟧ PaymentPort" as C_Outbound_ports__PaymentPort <<SecondaryPort>>
+}
+package "Outbound adapters" as F_Outbound_adapters <<Layer>> {
+  class "⟦a.out:oa⟧ OrderPersistenceAdapter" as C_Outbound_adapters__OrderPersistenceAdapter <<Adapter>>
+  class "⟦a.out:oa⟧ PaymentClientAdapter" as C_Outbound_adapters__PaymentClientAdapter <<Adapter>>
+}
+package "Persistence" as F_Persistence <<Layer>> {
+  class "⟦a.out:oa⟧ OrderJpaRepository" as C_Persistence__OrderJpaRepository <<JpaRepository>>
+}
+package "Endpoints" as F_Endpoints <<Layer>> {
+  class "⟦a.out:oa⟧ PaymentRestClient" as C_Endpoints__PaymentRestClient <<ExternalSystem>>
+}
+C_Callers__OrdersController --> C_Use_case__PlaceOrderUseCase
+C_Outbound_adapters__PaymentClientAdapter --> C_Endpoints__PaymentRestClient
+C_Persistence__OrderJpaRepository --> C_order_line__W_
+C_Persistence__OrderJpaRepository --> C_order_tags__W_
+C_Persistence__OrderJpaRepository --> C_orders__W_
+C_Outbound_adapters__OrderPersistenceAdapter --> C_Persistence__OrderJpaRepository
+C_Use_case__PlaceOrderUseCase --> C_Application__PlaceOrderHandler
+C_Outbound_ports__OrderRepository --> C_Outbound_adapters__OrderPersistenceAdapter
+C_Outbound_ports__PaymentPort --> C_Outbound_adapters__PaymentClientAdapter
+C_Application__PlaceOrderHandler --> C_Outbound_ports__OrderRepository
+C_Application__PlaceOrderHandler --> C_Outbound_ports__PaymentPort
+C_Application__PlaceOrderHandler --> C_Domain__Order
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#88FF88> AggregateRoot | d — Domain | oa — order-adapters |
+|<#EEE8D5> ApplicationService | app — Application |  |
+|<#C0C0C0> Repository | in — Inbound port |  |
+|<#D5E8D4> PrimaryPort | out — Outbound port |  |
+|<#FFE6CC> SecondaryPort | a.in — Inbound adapter |  |
+|<#D5E8D4> Controller | a.out — Outbound adapter |  |
+|<#F8CECC> Adapter |  |  |
+|<#C0C0C0> JpaRepository |  |  |
+|<#FFF2CC> Table |  |  |
+|<#FFFFFF> ExternalSystem |  |  |
+endlegend
+right footer dddlens ${dddlens.version}
+@enduml

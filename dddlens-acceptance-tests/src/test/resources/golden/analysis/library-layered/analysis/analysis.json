@@ -1,0 +1,337 @@
+{
+  "formatVersion": 1,
+  "generator": {
+    "name": "dddlens",
+    "version": "${dddlens.version}"
+  },
+  "application": {
+    "name": "library-layered",
+    "version": "1.0.0"
+  },
+  "status": "complete",
+  "basePackage": "com.example.library",
+  "profile": {
+    "selected": "layered",
+    "forced": false
+  },
+  "profiles": [
+    {
+      "name": "layered",
+      "score": 1,
+      "coverage": 1,
+      "characteristics": [
+        {
+          "name": "persistence entities",
+          "mandatory": true,
+          "fulfilled": true,
+          "explanation": "3 types with a persistence annotation"
+        },
+        {
+          "name": "no own domain layer",
+          "mandatory": true,
+          "fulfilled": true,
+          "explanation": "the entities serve as domain model"
+        },
+        {
+          "name": "repositories",
+          "mandatory": true,
+          "fulfilled": true,
+          "explanation": "2 repositories"
+        }
+      ]
+    },
+    {
+      "name": "hexagonal-application",
+      "score": 0.067,
+      "coverage": 0.2,
+      "characteristics": [
+        {
+          "name": "ports in both directions",
+          "mandatory": true,
+          "fulfilled": false,
+          "explanation": "0 inbound and 0 outbound ports"
+        },
+        {
+          "name": "adapters",
+          "mandatory": true,
+          "fulfilled": false,
+          "explanation": "0 types in the adapter packages"
+        },
+        {
+          "name": "no aggregate",
+          "mandatory": true,
+          "fulfilled": true,
+          "explanation": "0 domain types with an identity held by no other"
+        }
+      ]
+    },
+    {
+      "name": "hexagonal",
+      "score": 0,
+      "coverage": 0.2,
+      "characteristics": [
+        {
+          "name": "framework-free domain",
+          "mandatory": true,
+          "fulfilled": false,
+          "explanation": "5 types in model.. with framework references"
+        },
+        {
+          "name": "aggregate",
+          "mandatory": true,
+          "fulfilled": false,
+          "explanation": "0 domain types with an identity held by no other"
+        },
+        {
+          "name": "ports",
+          "mandatory": true,
+          "fulfilled": false,
+          "explanation": "0 port interfaces outside the adapters"
+        }
+      ]
+    }
+  ],
+  "structure": {
+    "scopePackages": [
+      "model..",
+      "repository..",
+      "service.."
+    ],
+    "ignorePackages": [],
+    "inheritRoleToSubtypes": false,
+    "adapters": {
+      "apiModelPackage": null,
+      "inPackage": "web..",
+      "outPackage": null,
+      "portPackage": null,
+      "liquibaseChangelogs": null
+    }
+  },
+  "rules": [
+    {
+      "id": "application-services",
+      "package": "service..",
+      "kind": "class",
+      "nameSuffix": null,
+      "supertype": null,
+      "roles": [
+        "APPLICATION_SERVICE"
+      ],
+      "query": false,
+      "priority": 0,
+      "confidence": "high",
+      "matches": [
+        "com.example.library.service.CatalogService",
+        "com.example.library.service.LendingService"
+      ],
+      "evidence": [
+        {
+          "kind": "DEPENDENCY",
+          "value": "uses repositories"
+        },
+        {
+          "kind": "TYPE_KIND",
+          "value": "class"
+        }
+      ]
+    },
+    {
+      "id": "ignored",
+      "package": "web..",
+      "kind": "record",
+      "nameSuffix": null,
+      "supertype": null,
+      "roles": [],
+      "query": false,
+      "priority": 0,
+      "confidence": "medium",
+      "matches": [
+        "com.example.library.web.BookDto",
+        "com.example.library.web.LoanRequest"
+      ],
+      "evidence": [
+        {
+          "kind": "TYPE_KIND",
+          "value": "record"
+        }
+      ]
+    }
+  ],
+  "classes": [
+    {
+      "class": "com.example.library.model.Book",
+      "roles": [
+        "AGGREGATE_ROOT"
+      ],
+      "details": {
+        "identity": "isbn"
+      },
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "ANNOTATION",
+          "value": "Entity"
+        },
+        {
+          "kind": "SIGNATURE",
+          "value": "stored by",
+          "detail": "BookRepository"
+        }
+      ]
+    },
+    {
+      "class": "com.example.library.model.Copy",
+      "roles": [
+        "ENTITY"
+      ],
+      "details": {
+        "identity": "id"
+      },
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "ANNOTATION",
+          "value": "Entity"
+        },
+        {
+          "kind": "DEPENDENCY",
+          "value": "owned",
+          "detail": "Book"
+        }
+      ]
+    },
+    {
+      "class": "com.example.library.model.Loan",
+      "roles": [
+        "AGGREGATE_ROOT"
+      ],
+      "details": {
+        "identity": "id"
+      },
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "ANNOTATION",
+          "value": "Entity"
+        },
+        {
+          "kind": "SIGNATURE",
+          "value": "stored by",
+          "detail": "LoanRepository"
+        }
+      ]
+    },
+    {
+      "class": "com.example.library.model.LoanId",
+      "roles": [
+        "IDENTITY"
+      ],
+      "details": {},
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "ANNOTATION",
+          "value": "Embeddable"
+        },
+        {
+          "kind": "SIGNATURE",
+          "value": "embedded id"
+        },
+        {
+          "kind": "SIGNATURE",
+          "value": "embedded in",
+          "detail": "Loan"
+        }
+      ]
+    },
+    {
+      "class": "com.example.library.model.Period",
+      "roles": [
+        "VALUE_OBJECT"
+      ],
+      "details": {},
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "ANNOTATION",
+          "value": "Embeddable"
+        },
+        {
+          "kind": "SIGNATURE",
+          "value": "embedded in",
+          "detail": "Loan"
+        }
+      ]
+    },
+    {
+      "class": "com.example.library.repository.BookRepository",
+      "roles": [
+        "REPOSITORY"
+      ],
+      "details": {
+        "aggregate": "com.example.library.model.Book"
+      },
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "SIGNATURE",
+          "value": "stores",
+          "detail": "Book"
+        },
+        {
+          "kind": "NAME_SUFFIX",
+          "value": "Repository"
+        }
+      ]
+    },
+    {
+      "class": "com.example.library.repository.LoanRepository",
+      "roles": [
+        "REPOSITORY"
+      ],
+      "details": {
+        "aggregate": "com.example.library.model.Loan"
+      },
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "SIGNATURE",
+          "value": "stores",
+          "detail": "Loan"
+        },
+        {
+          "kind": "NAME_SUFFIX",
+          "value": "Repository"
+        }
+      ]
+    },
+    {
+      "class": "com.example.library.web.BookController",
+      "roles": [
+        "PRIMARY_ADAPTER"
+      ],
+      "details": {},
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "ANNOTATION",
+          "value": "inbound interface"
+        },
+        {
+          "kind": "TYPE_KIND",
+          "value": "class"
+        }
+      ]
+    }
+  ],
+  "open": [],
+  "typesInScope": 9,
+  "codeRoles": 0,
+  "findings": [],
+  "files": {
+    "configuration": "../dddlens.yaml",
+    "proposal": null
+  },
+  "existingProblem": null,
+  "comparison": null
+}

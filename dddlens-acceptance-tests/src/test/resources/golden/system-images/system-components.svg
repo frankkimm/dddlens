@@ -1,0 +1,216 @@
+<svg version="1.1" baseProfile="full" width="1833.0" height="1169.5" viewBox="0 0 1833 1169.5" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:ev="http://www.w3.org/2001/xml-events">
+	<desc >#direction: right
+	#spacing: 120
+	#padding: 16
+	#.application: fill=#D5E8D4 bold
+	#.notanalysed: fill=#F8CECC bold dashed
+	#.frontend: fill=#DAE8FC bold
+	#.partner: fill=#EAEAEA bold
+	#.LG:fill=#FFFFFF italic
+	[&lt;LG&gt; Legend |
+	[&lt;application&gt; analysed application]
+	[&lt;frontend&gt; front end]
+	[&lt;partner&gt; partner system]
+	[&lt;database&gt; database (found in the code: kind of access on the connection)]
+	|
+	-&gt; derived from the code
+	- - -&gt; declared in the workspace file
+	]
+	[&lt;partner&gt; bank]
+	[&lt;application&gt; order-adapters]
+	[order-adapters] - [&lt;lollipop&gt; OrdersApi]
+	[&lt;database&gt; order-adapters database]
+	[&lt;application&gt; payment]
+	[payment] - [&lt;lollipop&gt; PaymentApi]
+	[&lt;frontend&gt; shop-frontend]
+	[order-adapters] PaymentRestClient -&gt; [&lt;lollipop&gt; PaymentApi]
+	[payment] BankRestClient --&gt; [bank]
+	[shop-frontend] --&gt; [&lt;lollipop&gt; OrdersApi]
+	[order-adapters] JPA -&gt; [order-adapters database]
+	
+	#background: #ffffff
+	</desc>
+	<g stroke-width="1.0" text-align="left" font="12pt Helvetica, Arial, sans-serif" font-size="12pt" font-family="Helvetica" font-weight="bold" font-style="normal">
+		<g font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round" stroke="#33322E">
+			<g stroke="transparent" fill="#ffffff">
+				<rect x="0.0" y="0.0" height="1169.5" width="1833.0" stroke="none"></rect>
+			</g>
+			<g transform="translate(16, 16)" fill="#33322E">
+				<g transform="translate(20, 20)" fill="#33322E" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal">
+					<path d="M781.0 658.4 L1472 528 L1637.5 471.0945558739255 L1637.5 471.1 " fill="none"></path>
+					<path d="M756.0 1030.9 L1472 937 L1637.5 902.8567335243553 L1637.5 902.9 " fill="none"></path>
+					<text x="615.0" y="714.6" stroke="none">PaymentRestClient</text>
+					<path d="M781.0 686.6 L1472 817 L1619.4792191648176 887.9928619475339 L1619.5 888.0 " fill="none"></path>
+					<path d="M1594.5 893.7 L1619.5 888.0 L1608.4 864.9 L1637.5 896.7 Z"></path>
+					<text x="619.0" y="1067.8" stroke="none">BankRestClient</text>
+					<g stroke-dasharray="6 6">
+						<path d="M756.0 1039.8 L1472 1073.5 L1591 1073.5 L1591.0 1073.5 " fill="none"></path>
+					</g>
+					<path d="M1571.0 1089.5 L1591.0 1073.5 L1571.0 1057.5 L1611.0 1073.5 Z"></path>
+					<g stroke-dasharray="6 6">
+						<path d="M777.5 408.0 L1472 408 L1618.5867887019733 458.4023342241742 L1618.6 458.4 " fill="none"></path>
+					</g>
+					<path d="M1594.5 467.0 L1618.6 458.4 L1604.9 436.8 L1637.5 464.9 Z"></path>
+					<text x="734.0" y="701.3" stroke="none">JPA</text>
+					<path d="M781.0 673.3 L1472 680.5 L1512 680.5 L1512.0 680.5 " fill="none"></path>
+					<path d="M1492.0 696.5 L1512.0 680.5 L1492.0 664.5 L1532.0 680.5 Z"></path>
+					<g data-name="Legend">
+						<g fill="#FFFFFF" stroke="#33322E" data-name="Legend">
+							<rect x="0.0" y="0.0" height="264.0" width="1412.0" data-name="Legend"></rect>
+							<path d="M0.0 48.0 L1412.0 48.0" fill="none" data-name="Legend"></path>
+							<path d="M0.0 200.0 L1412.0 200.0" fill="none" data-name="Legend"></path>
+						</g>
+						<g transform="translate(0, 0)" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="italic" data-name="Legend" data-compartment="0">
+							<g transform="translate(16, 16)" fill="#33322E" text-align="center" data-name="Legend" data-compartment="0">
+								<text x="690.0" y="14.1" stroke="none" text-anchor="middle" data-name="Legend" data-compartment="0">Legend</text>
+								
+							</g>
+						</g>
+						<g transform="translate(0, 48)" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal" data-name="Legend" data-compartment="1">
+							<g transform="translate(16, 16)" fill="#33322E" data-name="Legend" data-compartment="1">
+								<g transform="translate(20, 20)" data-name="Legend" data-compartment="1">
+									<g data-name="analysed application">
+										<g fill="#D5E8D4" stroke="#33322E" data-name="analysed application">
+											<rect x="0.0" y="16.0" height="48.0" width="195.0" data-name="analysed application"></rect>
+										</g>
+										<g transform="translate(0, 16)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="analysed application" data-compartment="0">
+											<g transform="translate(16, 16)" fill="#33322E" text-align="center" data-name="analysed application" data-compartment="0">
+												<text x="81.5" y="14.1" stroke="none" text-anchor="middle" data-name="analysed application" data-compartment="0">analysed application</text>
+												
+											</g>
+										</g>
+									</g>
+									<g data-name="front end">
+										<g fill="#DAE8FC" stroke="#33322E" data-name="front end">
+											<rect x="315.0" y="16.0" height="48.0" width="103.0" data-name="front end"></rect>
+										</g>
+										<g transform="translate(315, 16)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="front end" data-compartment="0">
+											<g transform="translate(16, 16)" fill="#33322E" text-align="center" data-name="front end" data-compartment="0">
+												<text x="35.5" y="14.1" stroke="none" text-anchor="middle" data-name="front end" data-compartment="0">front end</text>
+												
+											</g>
+										</g>
+									</g>
+									<g data-name="partner system">
+										<g fill="#EAEAEA" stroke="#33322E" data-name="partner system">
+											<rect x="538.0" y="16.0" height="48.0" width="150.0" data-name="partner system"></rect>
+										</g>
+										<g transform="translate(538, 16)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="partner system" data-compartment="0">
+											<g transform="translate(16, 16)" fill="#33322E" text-align="center" data-name="partner system" data-compartment="0">
+												<text x="59.0" y="14.1" stroke="none" text-anchor="middle" data-name="partner system" data-compartment="0">partner system</text>
+												
+											</g>
+										</g>
+									</g>
+									<g data-name="database (found in the code: kind of access on the connection)">
+										<g fill="#fdf6e3" stroke="#33322E" data-name="database (found in the code: kind of access on the connection)">
+											<rect x="808.0" y="16.0" height="48.0" width="532.0" stroke="none" data-name="database (found in the code: kind of access on the connection)"></rect>
+											<path d="M808.0 16.0 L808.0 64.0" fill="none" data-name="database (found in the code: kind of access on the connection)"></path>
+											<path d="M1340.0 16.0 L1340.0 64.0" fill="none" data-name="database (found in the code: kind of access on the connection)"></path>
+											<ellipse cx="1074.0" cy="16.0" rx="266.0" ry="12.0" data-name="database (found in the code: kind of access on the connection)"></ellipse>
+											<path d="M1340.0 64.0 L1339.7 64.6 L1338.7 65.2 L1337.0 65.8 L1334.7 66.4 L1331.8 67.0 L1328.2 67.5 L1324.0 68.1 L1319.1 68.7 L1313.7 69.2 L1307.6 69.7 L1301.0 70.3 L1293.8 70.8 L1286.0 71.2 L1277.8 71.7 L1269.0 72.2 L1259.7 72.6 L1250.0 73.0 L1239.8 73.4 L1229.3 73.7 L1218.3 74.1 L1207.0 74.4 L1195.4 74.7 L1183.4 74.9 L1171.2 75.2 L1158.7 75.4 L1146.0 75.6 L1133.2 75.7 L1120.2 75.8 L1107.1 75.9 L1093.9 76.0 L1080.6 76.0 L1067.4 76.0 L1054.1 76.0 L1040.9 75.9 L1027.8 75.8 L1014.8 75.7 L1002.0 75.6 L989.3 75.4 L976.8 75.2 L964.6 74.9 L952.6 74.7 L941.0 74.4 L929.7 74.1 L918.7 73.7 L908.2 73.4 L898.0 73.0 L888.3 72.6 L879.0 72.2 L870.2 71.7 L862.0 71.2 L854.2 70.8 L847.0 70.3 L840.4 69.7 L834.3 69.2 L828.9 68.7 L824.0 68.1 L819.8 67.5 L816.2 67.0 L813.3 66.4 L811.0 65.8 L809.3 65.2 L808.3 64.6 L808.0 64.0" data-name="database (found in the code: kind of access on the connection)"></path>
+										</g>
+										<g transform="translate(808, 24)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="database (found in the code: kind of access on the connection)" data-compartment="0">
+											<g transform="translate(16, 16)" fill="#33322E" text-align="center" data-name="database (found in the code: kind of access on the connection)" data-compartment="0">
+												<text x="250.0" y="14.1" stroke="none" text-anchor="middle" data-name="database (found in the code: kind of access on the connection)" data-compartment="0">database (found in the code: kind of access on the connection)</text>
+												
+											</g>
+										</g>
+									</g>
+								</g>
+							</g>
+						</g>
+						<g transform="translate(0, 200)" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal" data-name="Legend" data-compartment="2">
+							<g transform="translate(16, 16)" fill="#33322E" text-align="left" data-name="Legend" data-compartment="2">
+								<text x="0.0" y="14.1" stroke="none" data-name="Legend" data-compartment="2">-&gt; derived from the code</text>
+								<text x="0.0" y="30.3" stroke="none" data-name="Legend" data-compartment="2">- - -&gt; declared in the workspace file</text>
+								
+							</g>
+						</g>
+					</g>
+					<g data-name="bank">
+						<g fill="#EAEAEA" stroke="#33322E" data-name="bank">
+							<rect x="1611.0" y="1049.5" height="48.0" width="71.0" data-name="bank"></rect>
+						</g>
+						<g transform="translate(1611, 1049.5)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="bank" data-compartment="0">
+							<g transform="translate(16, 16)" fill="#33322E" text-align="center" data-name="bank" data-compartment="0">
+								<text x="19.5" y="14.1" stroke="none" text-anchor="middle" data-name="bank" data-compartment="0">bank</text>
+								
+							</g>
+						</g>
+					</g>
+					<g data-name="order-adapters">
+						<g fill="#D5E8D4" stroke="#33322E" data-name="order-adapters">
+							<rect x="631.0" y="648.5" height="48.0" width="150.0" data-name="order-adapters"></rect>
+						</g>
+						<g transform="translate(631, 648.5)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="order-adapters" data-compartment="0">
+							<g transform="translate(16, 16)" fill="#33322E" text-align="center" data-name="order-adapters" data-compartment="0">
+								<text x="59.0" y="14.1" stroke="none" text-anchor="middle" data-name="order-adapters" data-compartment="0">order-adapters</text>
+								
+							</g>
+						</g>
+					</g>
+					<g data-name="OrdersApi">
+						<g fill="#eee8d5" stroke="#33322E" data-name="OrdersApi">
+							<circle r="7.2" cx="1646.5" cy="468.0" data-name="OrdersApi"></circle>
+						</g>
+						<g transform="translate(1591, 461)" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal" data-name="OrdersApi" data-compartment="0">
+							<g transform="translate(16, 16)" fill="#33322E" text-align="center" data-name="OrdersApi" data-compartment="0">
+								<text x="39.5" y="14.1" stroke="none" text-anchor="middle" data-name="OrdersApi" data-compartment="0">OrdersApi</text>
+								
+							</g>
+						</g>
+					</g>
+					<g data-name="order-adapters database">
+						<g fill="#eee8d5" stroke="#33322E" data-name="order-adapters database">
+							<rect x="1532.0" y="656.5" height="48.0" width="229.0" stroke="none" data-name="order-adapters database"></rect>
+							<path d="M1532.0 656.5 L1532.0 704.5" fill="none" data-name="order-adapters database"></path>
+							<path d="M1761.0 656.5 L1761.0 704.5" fill="none" data-name="order-adapters database"></path>
+							<ellipse cx="1646.5" cy="656.5" rx="114.5" ry="12.0" data-name="order-adapters database"></ellipse>
+							<path d="M1761.0 704.5 L1760.9 705.1 L1760.4 705.7 L1759.7 706.3 L1758.7 706.9 L1757.5 707.5 L1755.9 708.0 L1754.1 708.6 L1752.0 709.2 L1749.7 709.7 L1747.1 710.2 L1744.2 710.8 L1741.1 711.3 L1737.8 711.7 L1734.2 712.2 L1730.4 712.7 L1726.4 713.1 L1722.3 713.5 L1717.9 713.9 L1713.3 714.2 L1708.6 714.6 L1703.7 714.9 L1698.7 715.2 L1693.6 715.4 L1688.3 715.7 L1683.0 715.9 L1677.5 716.1 L1672.0 716.2 L1666.4 716.3 L1660.7 716.4 L1655.1 716.5 L1649.4 716.5 L1643.6 716.5 L1637.9 716.5 L1632.3 716.4 L1626.6 716.3 L1621.0 716.2 L1615.5 716.1 L1610.0 715.9 L1604.7 715.7 L1599.4 715.4 L1594.3 715.2 L1589.2 714.9 L1584.4 714.6 L1579.7 714.2 L1575.1 713.9 L1570.7 713.5 L1566.6 713.1 L1562.6 712.7 L1558.8 712.2 L1555.2 711.7 L1551.9 711.3 L1548.8 710.8 L1545.9 710.2 L1543.3 709.7 L1541.0 709.2 L1538.9 708.6 L1537.1 708.0 L1535.5 707.5 L1534.3 706.9 L1533.3 706.3 L1532.6 705.7 L1532.1 705.1 L1532.0 704.5" data-name="order-adapters database"></path>
+						</g>
+						<g transform="translate(1532, 664.5)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="order-adapters database" data-compartment="0">
+							<g transform="translate(16, 16)" fill="#33322E" text-align="center" data-name="order-adapters database" data-compartment="0">
+								<text x="98.5" y="14.1" stroke="none" text-anchor="middle" data-name="order-adapters database" data-compartment="0">order-adapters database</text>
+								
+							</g>
+						</g>
+					</g>
+					<g data-name="payment">
+						<g fill="#D5E8D4" stroke="#33322E" data-name="payment">
+							<rect x="656.0" y="1013.5" height="48.0" width="100.0" data-name="payment"></rect>
+						</g>
+						<g transform="translate(656, 1013.5)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="payment" data-compartment="0">
+							<g transform="translate(16, 16)" fill="#33322E" text-align="center" data-name="payment" data-compartment="0">
+								<text x="34.0" y="14.1" stroke="none" text-anchor="middle" data-name="payment" data-compartment="0">payment</text>
+								
+							</g>
+						</g>
+					</g>
+					<g data-name="PaymentApi">
+						<g fill="#eee8d5" stroke="#33322E" data-name="PaymentApi">
+							<circle r="7.2" cx="1646.5" cy="901.0" data-name="PaymentApi"></circle>
+						</g>
+						<g transform="translate(1583.5, 894)" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal" data-name="PaymentApi" data-compartment="0">
+							<g transform="translate(16, 16)" fill="#33322E" text-align="center" data-name="PaymentApi" data-compartment="0">
+								<text x="47.0" y="14.1" stroke="none" text-anchor="middle" data-name="PaymentApi" data-compartment="0">PaymentApi</text>
+								
+							</g>
+						</g>
+					</g>
+					<g data-name="shop-frontend">
+						<g fill="#DAE8FC" stroke="#33322E" data-name="shop-frontend">
+							<rect x="634.5" y="384.0" height="48.0" width="143.0" data-name="shop-frontend"></rect>
+						</g>
+						<g transform="translate(634.5, 384)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="shop-frontend" data-compartment="0">
+							<g transform="translate(16, 16)" fill="#33322E" text-align="center" data-name="shop-frontend" data-compartment="0">
+								<text x="55.5" y="14.1" stroke="none" text-anchor="middle" data-name="shop-frontend" data-compartment="0">shop-frontend</text>
+								
+							</g>
+						</g>
+					</g>
+				</g>
+			</g>
+		</g>
+	</g>
+</svg>

@@ -1,0 +1,267 @@
+{
+  "formatVersion": 1,
+  "generator": {
+    "name": "dddlens",
+    "version": "${dddlens.version}"
+  },
+  "application": {
+    "name": "library-contexts",
+    "version": "1.0.0"
+  },
+  "status": "complete",
+  "basePackage": "com.example.library",
+  "profile": {
+    "selected": "hexagonal",
+    "forced": false
+  },
+  "profiles": [
+    {
+      "name": "hexagonal",
+      "score": 0.714,
+      "coverage": 0.714,
+      "characteristics": [
+        {
+          "name": "framework-free domain",
+          "mandatory": true,
+          "fulfilled": true,
+          "explanation": "6 types in catalogue.domain.., lending.domain.. without framework references"
+        },
+        {
+          "name": "aggregate",
+          "mandatory": true,
+          "fulfilled": true,
+          "explanation": "1 domain types with an identity held by no other"
+        },
+        {
+          "name": "ports",
+          "mandatory": true,
+          "fulfilled": true,
+          "explanation": "1 port interfaces outside the adapters"
+        }
+      ]
+    },
+    {
+      "name": "hexagonal-application",
+      "score": 0,
+      "coverage": 0.625,
+      "characteristics": [
+        {
+          "name": "ports in both directions",
+          "mandatory": true,
+          "fulfilled": false,
+          "explanation": "0 inbound and 1 outbound ports"
+        },
+        {
+          "name": "adapters",
+          "mandatory": true,
+          "fulfilled": true,
+          "explanation": "1 types in the adapter packages"
+        },
+        {
+          "name": "no aggregate",
+          "mandatory": true,
+          "fulfilled": false,
+          "explanation": "1 domain types with an identity held by no other"
+        }
+      ]
+    },
+    {
+      "name": "layered",
+      "score": 0,
+      "coverage": 0,
+      "characteristics": [
+        {
+          "name": "persistence entities",
+          "mandatory": true,
+          "fulfilled": false,
+          "explanation": "0 types with a persistence annotation"
+        },
+        {
+          "name": "no own domain layer",
+          "mandatory": true,
+          "fulfilled": false,
+          "explanation": "a framework-free domain package exists"
+        },
+        {
+          "name": "repositories",
+          "mandatory": true,
+          "fulfilled": false,
+          "explanation": "0 repositories"
+        }
+      ]
+    }
+  ],
+  "structure": {
+    "scopePackages": [
+      "catalogue.domain..",
+      "lending.application..",
+      "lending.domain.."
+    ],
+    "ignorePackages": [],
+    "inheritRoleToSubtypes": false,
+    "adapters": null
+  },
+  "partitions": [
+    {
+      "name": "catalogue",
+      "pattern": "catalogue..",
+      "reason": "own layer packages: domain, infrastructure"
+    },
+    {
+      "name": "lending",
+      "pattern": "lending..",
+      "reason": "own layer packages: application, domain"
+    }
+  ],
+  "rules": [],
+  "classes": [
+    {
+      "class": "com.example.library.catalogue.domain.Isbn",
+      "roles": [
+        "VALUE_OBJECT"
+      ],
+      "details": {},
+      "confidence": "medium",
+      "evidence": [
+        {
+          "kind": "TYPE_KIND",
+          "value": "record"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "catalogue.domain.."
+        }
+      ]
+    },
+    {
+      "class": "com.example.library.lending.application.PlacingOnHold",
+      "roles": [
+        "APPLICATION_SERVICE"
+      ],
+      "details": {},
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "DEPENDENCY",
+          "value": "uses outbound ports"
+        },
+        {
+          "kind": "TYPE_KIND",
+          "value": "class"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "lending.application.."
+        }
+      ]
+    },
+    {
+      "class": "com.example.library.lending.domain.Patron",
+      "roles": [
+        "AGGREGATE_ROOT"
+      ],
+      "details": {
+        "identity": "id"
+      },
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "SIGNATURE",
+          "value": "loaded and saved",
+          "detail": "Patrons"
+        },
+        {
+          "kind": "DEPENDENCY",
+          "value": "identity field",
+          "detail": "id"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "lending.domain.."
+        }
+      ]
+    },
+    {
+      "class": "com.example.library.lending.domain.PatronId",
+      "roles": [
+        "IDENTITY"
+      ],
+      "details": {},
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "SIGNATURE",
+          "value": "identity field",
+          "detail": "Patron"
+        },
+        {
+          "kind": "NAME_SUFFIX",
+          "value": "Id"
+        },
+        {
+          "kind": "TYPE_KIND",
+          "value": "record"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "lending.domain.."
+        }
+      ]
+    },
+    {
+      "class": "com.example.library.lending.domain.Patrons",
+      "roles": [
+        "REPOSITORY"
+      ],
+      "details": {
+        "aggregate": "com.example.library.lending.domain.Patron"
+      },
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "SIGNATURE",
+          "value": "loads and saves",
+          "detail": "Patron"
+        },
+        {
+          "kind": "TYPE_KIND",
+          "value": "interface"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "lending.domain.."
+        }
+      ]
+    }
+  ],
+  "open": [
+    "com.example.library.catalogue.domain.Book",
+    "com.example.library.catalogue.domain.Books"
+  ],
+  "typesInScope": 7,
+  "codeRoles": 0,
+  "findings": [
+    {
+      "code": "DDDLENS-103",
+      "severity": "WARNING",
+      "type": "com.example.library.catalogue.domain.Book",
+      "arguments": [
+        "com.example.library.catalogue.domain.Book"
+      ]
+    },
+    {
+      "code": "DDDLENS-103",
+      "severity": "WARNING",
+      "type": "com.example.library.catalogue.domain.Books",
+      "arguments": [
+        "com.example.library.catalogue.domain.Books"
+      ]
+    }
+  ],
+  "files": {
+    "configuration": "../dddlens.yaml",
+    "proposal": null
+  },
+  "existingProblem": null,
+  "comparison": null
+}

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>de.kimmlingen.dddlens</groupId>
+        <artifactId>dddlens-examples</artifactId>
+        <version>0.1.0</version>
+    </parent>
+
+    <artifactId>example-order-modules</artifactId>
+    <packaging>pom</packaging>
+    <name>example-order-modules</name>
+    <description>Order example cut into Maven modules by layer, with packages that name no layer: the modules tell
+        where a type belongs. Nothing runs.</description>
+
+    <modules>
+        <module>order-domain</module>
+        <module>order-application</module>
+        <module>order-adapter-web</module>
+        <module>order-adapter-persistence</module>
+        <module>order-boot</module>
+    </modules>
+</project>

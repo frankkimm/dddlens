@@ -1,0 +1,68 @@
+name: Pages
+
+# The GitHub Pages of this repository: a start page with the overview and the features (docs/site), and below
+# architecture/ dddlens describing itself: the architecture page, all diagrams as images and the report. Built for
+# every release and on request; the images of the self description are not committed.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      # Graphviz lays out the large diagrams in seconds; without it they would take minutes each
+      - name: Install Graphviz
+        run: sudo apt-get update && sudo apt-get install -y graphviz
+
+      # -DskipTests does not reach the Invoker runs of the plugin; the release has run all tests already
+      - name: Build dddlens
+        run: mvn -B -ntp install -DskipTests -Dinvoker.skip=true
+
+      - name: Describe dddlens
+        run: |
+          mkdir -p target/cli
+          unzip -q dddlens-cli/target/dddlens-cli-*-bin.zip -d target/cli
+          java -jar target/cli/dddlens-cli-*/dddlens-cli.jar run src/dddlens/dddlens-workspace.yaml
+
+      # start page with the overview and the features (docs/site) at the root; the self description below
+      # architecture/, where the diagram page of the run, index.html, links the architecture page and the report
+      - name: Assemble the site
+        run: |
+          mkdir -p target/site/images
+          cp docs/site/index.html docs/site/overview.tsv target/site/
+          cp docs/images/dddlens-overview*.svg target/site/images/
+          cp -R src/dddlens/target/self target/site/architecture
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: target/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

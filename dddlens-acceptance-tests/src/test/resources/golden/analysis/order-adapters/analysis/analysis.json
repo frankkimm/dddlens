@@ -1,0 +1,362 @@
+{
+  "formatVersion": 1,
+  "generator": {
+    "name": "dddlens",
+    "version": "${dddlens.version}"
+  },
+  "application": {
+    "name": "order-adapters",
+    "version": "1.0.0"
+  },
+  "status": "complete",
+  "basePackage": "com.example.shop",
+  "profile": {
+    "selected": "hexagonal",
+    "forced": false
+  },
+  "profiles": [
+    {
+      "name": "hexagonal",
+      "score": 1,
+      "coverage": 1,
+      "characteristics": [
+        {
+          "name": "framework-free domain",
+          "mandatory": true,
+          "fulfilled": true,
+          "explanation": "3 types in domain.. without framework references"
+        },
+        {
+          "name": "aggregate",
+          "mandatory": true,
+          "fulfilled": true,
+          "explanation": "1 domain types with an identity held by no other"
+        },
+        {
+          "name": "ports",
+          "mandatory": true,
+          "fulfilled": true,
+          "explanation": "5 port interfaces outside the adapters"
+        }
+      ]
+    },
+    {
+      "name": "hexagonal-application",
+      "score": 0,
+      "coverage": 0.957,
+      "characteristics": [
+        {
+          "name": "ports in both directions",
+          "mandatory": true,
+          "fulfilled": true,
+          "explanation": "2 inbound and 3 outbound ports"
+        },
+        {
+          "name": "adapters",
+          "mandatory": true,
+          "fulfilled": true,
+          "explanation": "10 types in the adapter packages"
+        },
+        {
+          "name": "no aggregate",
+          "mandatory": true,
+          "fulfilled": false,
+          "explanation": "1 domain types with an identity held by no other"
+        }
+      ]
+    },
+    {
+      "name": "layered",
+      "score": 0,
+      "coverage": 0.4,
+      "characteristics": [
+        {
+          "name": "persistence entities",
+          "mandatory": true,
+          "fulfilled": true,
+          "explanation": "2 types with a persistence annotation"
+        },
+        {
+          "name": "no own domain layer",
+          "mandatory": true,
+          "fulfilled": false,
+          "explanation": "a framework-free domain package exists"
+        },
+        {
+          "name": "repositories",
+          "mandatory": true,
+          "fulfilled": true,
+          "explanation": "1 repositories"
+        }
+      ]
+    }
+  ],
+  "structure": {
+    "scopePackages": [
+      "application..",
+      "domain.."
+    ],
+    "ignorePackages": [],
+    "inheritRoleToSubtypes": true,
+    "adapters": {
+      "apiModelPackage": "api.rest.model",
+      "inPackage": "adapter.in..",
+      "outPackage": "adapter.out..",
+      "portPackage": "application.port.out..",
+      "liquibaseChangelogs": "db/changelog"
+    }
+  },
+  "rules": [
+    {
+      "id": "use-cases",
+      "package": "application.port.in..",
+      "kind": "interface",
+      "nameSuffix": null,
+      "supertype": null,
+      "roles": [
+        "APPLICATION_SERVICE"
+      ],
+      "query": false,
+      "priority": 0,
+      "confidence": "high",
+      "matches": [
+        "com.example.shop.application.port.in.FindOrderUseCase",
+        "com.example.shop.application.port.in.PlaceOrderUseCase"
+      ],
+      "evidence": [
+        {
+          "kind": "SIGNATURE",
+          "value": "single method"
+        },
+        {
+          "kind": "NAME_SUFFIX",
+          "value": "UseCase"
+        },
+        {
+          "kind": "TYPE_KIND",
+          "value": "interface"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "application.port.in.."
+        }
+      ]
+    },
+    {
+      "id": "outbound-ports",
+      "package": "application.port.out..",
+      "kind": "interface",
+      "nameSuffix": "Port",
+      "supertype": null,
+      "roles": [
+        "OUTBOUND_SERVICE"
+      ],
+      "query": false,
+      "priority": 0,
+      "confidence": "high",
+      "matches": [
+        "com.example.shop.application.port.out.OrderQueryPort",
+        "com.example.shop.application.port.out.PaymentPort"
+      ],
+      "evidence": [
+        {
+          "kind": "SUPERTYPE",
+          "value": "implemented by an adapter"
+        },
+        {
+          "kind": "NAME_SUFFIX",
+          "value": "Port"
+        },
+        {
+          "kind": "TYPE_KIND",
+          "value": "interface"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "application.port.out.."
+        }
+      ]
+    }
+  ],
+  "classes": [
+    {
+      "class": "com.example.shop.application.model.OrderSummary",
+      "roles": [
+        "READ_MODEL"
+      ],
+      "details": {},
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "SIGNATURE",
+          "value": "returned by a reading port",
+          "detail": "OrderQueryPort"
+        },
+        {
+          "kind": "TYPE_KIND",
+          "value": "record"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "application.model.."
+        }
+      ]
+    },
+    {
+      "class": "com.example.shop.application.port.in.FindOrderQuery",
+      "roles": [
+        "DOMAIN_COMMAND"
+      ],
+      "details": {
+        "query": true
+      },
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "SIGNATURE",
+          "value": "parameter of a use case"
+        },
+        {
+          "kind": "NAME_SUFFIX",
+          "value": "Query"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "application.port.in.."
+        }
+      ]
+    },
+    {
+      "class": "com.example.shop.application.port.in.PlaceOrderCommand",
+      "roles": [
+        "DOMAIN_COMMAND"
+      ],
+      "details": {},
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "SIGNATURE",
+          "value": "parameter of a use case"
+        },
+        {
+          "kind": "NAME_SUFFIX",
+          "value": "Command"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "application.port.in.."
+        }
+      ]
+    },
+    {
+      "class": "com.example.shop.application.port.out.OrderRepository",
+      "roles": [
+        "REPOSITORY"
+      ],
+      "details": {
+        "aggregate": "com.example.shop.domain.Order"
+      },
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "SIGNATURE",
+          "value": "takes or returns",
+          "detail": "Order"
+        },
+        {
+          "kind": "NAME_SUFFIX",
+          "value": "Repository"
+        },
+        {
+          "kind": "TYPE_KIND",
+          "value": "interface"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "application.port.out.."
+        }
+      ]
+    },
+    {
+      "class": "com.example.shop.domain.Order",
+      "roles": [
+        "AGGREGATE_ROOT"
+      ],
+      "details": {
+        "identity": "id"
+      },
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "SIGNATURE",
+          "value": "loaded and saved",
+          "detail": "OrderRepository"
+        },
+        {
+          "kind": "DEPENDENCY",
+          "value": "identity field",
+          "detail": "id"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "domain.."
+        }
+      ]
+    },
+    {
+      "class": "com.example.shop.domain.OrderId",
+      "roles": [
+        "IDENTITY"
+      ],
+      "details": {},
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "SIGNATURE",
+          "value": "identity field",
+          "detail": "Order"
+        },
+        {
+          "kind": "NAME_SUFFIX",
+          "value": "Id"
+        },
+        {
+          "kind": "TYPE_KIND",
+          "value": "record"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "domain.."
+        }
+      ]
+    },
+    {
+      "class": "com.example.shop.domain.OrderLine",
+      "roles": [
+        "VALUE_OBJECT"
+      ],
+      "details": {},
+      "confidence": "medium",
+      "evidence": [
+        {
+          "kind": "TYPE_KIND",
+          "value": "record"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "domain.."
+        }
+      ]
+    }
+  ],
+  "open": [],
+  "typesInScope": 13,
+  "codeRoles": 0,
+  "findings": [],
+  "files": {
+    "configuration": "../dddlens.yaml",
+    "proposal": null
+  },
+  "existingProblem": null,
+  "comparison": null
+}

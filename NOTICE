@@ -1,0 +1,11 @@
+dddlens
+Copyright 2026 Frank Kimmlingen
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It uses third-party libraries under their own licenses. The command line (zip) lists the libraries it bundles with
+their licenses in THIRD-PARTY.txt; the web UI (executable jar) and the renderer artifacts, which load PlantUML,
+GraalJS and Viz.js on demand, list theirs in META-INF/<artifact>-THIRD-PARTY.txt.
+
+SootUp (https://github.com/soot-oss/SootUp) is bundled unmodified under the GNU Lesser General Public License,
+Version 2.1; its source is available there. It can be replaced by another version of the same libraries.

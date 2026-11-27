@@ -1,0 +1,188 @@
+<a class="skip" href="#main">{{ i18n.t('skip') }}</a>
+<header class="top">
+  <a class="brand" routerLink="/system">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M16 16l5 5"></path><path d="M8 11h6M11 8v6"></path></svg>
+    dddlens
+  </a>
+  @if (status.value()?.open) {
+    <span class="ws">{{ i18n.t('workspace') }}: {{ status.value()?.name }}</span>
+    <a class="btn small primary" routerLink="/" [queryParams]="{ change: 1 }">{{ i18n.t('changeWorkspace') }}</a>
+  }
+  <div class="search" role="search">
+    <label for="search" class="visually-hidden">{{ i18n.t('search') }}</label>
+    <input #searchField id="search" type="search" class="field" autocomplete="off"
+      role="combobox" aria-autocomplete="list" aria-controls="search-hits" [attr.aria-expanded]="searchOpen()"
+      [attr.aria-activedescendant]="active() >= 0 ? 'hit-' + active() : null"
+      [placeholder]="i18n.t('searchPlaceholder')" [value]="query()"
+      (input)="onSearch($any($event.target).value)" (keydown)="onSearchKey($event)">
+    <kbd class="kbd" aria-hidden="true">{{ i18n.t('searchHint') }}</kbd>
+    @if (searchOpen()) {
+      <ul id="search-hits" class="hits" role="listbox" [attr.aria-label]="i18n.t('search')">
+        @for (group of groups(); track group.kind) {
+          <li role="presentation">
+            <ul role="group" class="hit-group" [attr.aria-labelledby]="'hits-' + group.kind">
+              <li role="presentation" class="hit-head" [id]="'hits-' + group.kind">{{ groupName(group.kind) }}</li>
+              @for (hit of group.hits; track hit.ref.kind + hit.ref.application + hit.ref.id) {
+                @let i = indexOf(hit);
+                <li [id]="'hit-' + i" role="option" [attr.aria-selected]="i === active()" [class.active]="i === active()"
+                  (mousedown)="$event.preventDefault(); choose(i)">
+                  <span class="hit-label">{{ hit.ref.label }}</span>
+                  <span class="sub">{{ hitNote(hit) }}</span>
+                </li>
+              }
+              @for (count of group.moreIn; track count.application) {
+                @let i = indexOf(count);
+                <li [id]="'hit-' + i" role="option" class="more" [attr.aria-selected]="i === active()" [class.active]="i === active()"
+                  (mousedown)="$event.preventDefault(); choose(i)">{{ moreTypes(count) }}</li>
+              }
+              @for (entry of allHits(group); track entry.all) {
+                @let i = indexOf(entry);
+                <li [id]="'hit-' + i" role="option" class="more" [attr.aria-selected]="i === active()" [class.active]="i === active()"
+                  (mousedown)="$event.preventDefault(); choose(i)">{{ moreText(group.more) }} · {{ allText(entry) }}</li>
+              }
+            </ul>
+          </li>
+        } @empty {
+          <li class="sub empty" role="option" aria-selected="false" aria-disabled="true">{{ i18n.t('noHits') }}</li>
+        }
+      </ul>
+    }
+  </div>
+  @if (status.value()?.open) {
+    <div class="top-actions">
+      <!-- a running comparison ends in its bar below, where it shows -->
+      @if (!comparison.active()) {
+        <button class="btn" type="button" (click)="compare()">{{ i18n.t('compareStates') }}</button>
+      }
+      <button class="btn primary" type="button" (click)="runPanel.show()">{{ i18n.t('fullRun') }} …
+        @if (runs.full()?.running) { <span class="running">· {{ i18n.t('runRunning') }}</span> }</button>
+    </div>
+  }
+</header>
+
+<nav class="crumbs" [attr.aria-label]="i18n.t('path')">
+  <ol>
+    @for (crumb of page.crumbs(); track $index; let last = $last) {
+      <li>
+        @if (last) {
+          <span aria-current="page">{{ crumb.label }}</span>
+        } @else {
+          <a [routerLink]="crumb.link" [queryParams]="crumb.query">{{ crumb.label }}</a>
+        }
+      </li>
+    }
+  </ol>
+  @if (page.via(); as via) {
+    <a class="back" [routerLink]="['/app', via.id]">← {{ i18n.t('backTo') }} {{ via.label }}</a>
+  }
+</nav>
+
+@if (comparison.active()) {
+  <section class="compare-bar" [attr.aria-label]="i18n.t('comparing')">
+    <span><b>{{ i18n.t('comparing') }}</b> <code>{{ short(comparison.from()) }}</code> → <code>{{ short(comparison.to()) }}</code>
+      @if (comparison.result(); as r) { · {{ r.differences.length }} {{ i18n.t('differences') }} }</span>
+    @if (comparison.subject(); as subject) { <dl-mark [ref]="subject" /> }
+    <button class="btn small" type="button" (click)="comparison.end()">{{ i18n.t('endComparison') }}</button>
+  </section>
+  @if (comparison.removedView()) { <p class="note warn compare-note" role="status">{{ i18n.t('removedView') }}</p> }
+  @if (comparison.problem(); as p) { <p class="note error compare-note" role="alert">{{ p }}</p> }
+}
+
+<div class="statusline" role="status" aria-live="polite">
+  @if (runs.message(); as message) {
+    <p class="note" [class.ok]="message.kind === 'ok'" [class.error]="message.kind === 'error'" [class.info]="message.kind === 'info'">
+      <span>{{ message.text }}</span>
+      @if (message.retry; as app) {
+        <button class="btn small" type="button" (click)="runs.retry(app)">{{ i18n.t('retry') }}</button>
+      }
+      <button class="btn small" type="button" (click)="runs.dismiss()">{{ i18n.t('dismiss') }}</button>
+    </p>
+  }
+</div>
+
+<div class="layout">
+  <nav class="side" [attr.aria-label]="i18n.t('applications')">
+    <a class="nav" routerLink="/system" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ i18n.t('system') }}</a>
+    <h2>{{ i18n.t('applications') }}</h2>
+    @for (card of apps(); track card.ref.id) {
+      <a class="nav" [routerLink]="['/app', card.ref.id]" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        <span>{{ card.ref.label }}</span><span class="count">{{ navNote(card) }}</span>
+      </a>
+    }
+    <h2>{{ i18n.t('tools') }}</h2>
+    @if (status.value()?.open) {
+      <button class="nav navbutton" type="button" (click)="runPanel.show()">{{ i18n.t('fullRun') }} …
+        @if (runs.full()?.running) { <span class="count">{{ i18n.t('runRunning') }}</span> }</button>
+    }
+    <a class="nav" routerLink="/history" routerLinkActive="active">{{ i18n.t('history') }}</a>
+    @if (status.value()?.open) {
+      <a class="nav" routerLink="/wizard" [queryParams]="{ add: 1 }" routerLinkActive="active">{{ i18n.t('addApplication') }} …</a>
+    }
+    <a class="nav" routerLink="/settings" routerLinkActive="active">{{ i18n.t('settings') }}</a>
+  </nav>
+
+  <main id="main" class="main" tabindex="-1">
+    <router-outlet />
+  </main>
+
+  <aside class="detail" [attr.aria-label]="i18n.t('here')">
+    @if (comparison.active()) {
+      <section class="card differences" aria-labelledby="differences-title">
+        <h3 id="differences-title">{{ i18n.t('differences') }}</h3>
+        @if (comparison.result(); as r) {
+          <ul>
+            @for (d of differences(); track $index) {
+              <li><dl-ref [ref]="d.ref" />@if (d.ref.application && d.ref.kind !== 'APPLICATION') { <small class="sub"> · {{ d.ref.application }}</small> }
+                @if (d.details.length > 0) { <small class="sub detail-line">{{ d.details.slice(0, 3).join(', ') }}@if (d.details.length > 3) { … } </small> }</li>
+            } @empty {
+              <li class="sub">{{ i18n.t('noDifferences') }}</li>
+            }
+          </ul>
+        } @else if (comparison.loading()) {
+          <p class="sub" aria-busy="true">{{ i18n.t('loading') }}</p>
+        }
+      </section>
+      @if (comparison.from(); as from) { @if (comparison.to(); as to) {
+        <section class="card" aria-labelledby="code-title">
+          <h3 id="code-title">{{ i18n.t('codeBetween') }}</h3>
+          <dl-code-changes [app]="comparedApp()" [from]="from" [to]="to" />
+        </section>
+      } }
+    }
+    @if (page.help(); as help) {
+      <section class="card">
+        <h3>{{ i18n.t('here') }}</h3>
+        <p class="sub">{{ i18n.t(help) }}</p>
+      </section>
+    }
+    @if (pictures().length > 0) {
+      <section class="card files" aria-labelledby="images-title">
+        <div class="images-head">
+          <h3 id="images-title">{{ i18n.t('images') }}</h3>
+          <div class="toggle" role="group" [attr.aria-label]="i18n.t('imageForm')">
+            <button type="button" class="btn small" [attr.aria-pressed]="imageForm() === 'plantuml'" (click)="setImageForm('plantuml')">PlantUML</button>
+            <button type="button" class="btn small" [attr.aria-pressed]="imageForm() === 'nomnoml'" (click)="setImageForm('nomnoml')">nomnoml</button>
+          </div>
+        </div>
+        @for (file of pictures(); track $index) {
+          <a [href]="fileUrl(imagePath(file))" target="_blank" rel="noopener">{{ file.label }}
+            @if (imagePath(file) !== chosenPath(file)) { <small class="sub">({{ otherForm() }})</small> }</a>
+        }
+      </section>
+    }
+    @if (documents().length > 0) {
+      <section class="card files">
+        <h3>{{ i18n.t('files') }}</h3>
+        @for (file of documents(); track $index) {
+          <a [href]="fileUrl(file.path ?? '')" target="_blank" rel="noopener">{{ file.label }}</a>
+        }
+        <p class="sub">{{ i18n.t('filesNote') }}</p>
+      </section>
+    }
+  </aside>
+</div>
+
+<dl-fix-panel />
+<dl-access-panel />
+<dl-rule-panel />
+<dl-run-panel />

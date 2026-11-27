@@ -1,0 +1,107 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title Use case OrderService
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<PrimaryPort>> #D5E8D4
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<SecondaryPort>> #FFE6CC
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "Callers" as F_Callers <<Layer>> {
+  class "⟦web:os⟧ OrderPageController" as C_Callers__OrderPageController <<Controller>>
+  class "⟦web:os⟧ OrderRestController" as C_Callers__OrderRestController <<Controller>>
+  class "⟦web:os⟧ OrdersApiResource" as C_Callers__OrdersApiResource <<Controller>>
+}
+package "Use case" as F_Use_case <<Layer>> {
+  class "⟦app:os⟧ OrderService" as C_Use_case__OrderService <<PrimaryPort>>
+}
+package "Application" as F_Application <<Layer>> {
+  class "⟦app:os⟧ OrderServiceImpl" as C_Application__OrderServiceImpl <<ApplicationService>>
+  class "⟦app:os⟧ OrderServiceImpl.Charge" as C_Application__OrderServiceImpl_Charge <<ApplicationService>>
+}
+package "Domain" as F_Domain <<Layer>> {
+  class "⟦d:os⟧ Order" as C_Domain__Order <<AggregateRoot>>
+}
+package "Outbound ports" as F_Outbound_ports <<Layer>> {
+  class "⟦app:os⟧ OrderEvents" as C_Outbound_ports__OrderEvents <<SecondaryPort>>
+  class "⟦app:os⟧ Payments" as C_Outbound_ports__Payments <<SecondaryPort>>
+}
+package "Outbound adapters" as F_Outbound_adapters <<Layer>> {
+  class "⟦outbound:os⟧ OrderEventsAdapter" as C_Outbound_adapters__OrderEventsAdapter <<Adapter>>
+  class "⟦outbound:os⟧ PaymentAdapter" as C_Outbound_adapters__PaymentAdapter <<Adapter>>
+}
+package "Endpoints" as F_Endpoints <<Layer>> {
+  class "orders.placed" as C_Endpoints__orders_placed <<Channel>>
+}
+package "billing (certain)" as F_billing__certain_ <<Application>> {
+  class "PaymentService" as C_billing__certain___PaymentService <<UseCase>> {
+    {field} Payment (W)
+    --
+    {method} payments (W)
+  }
+}
+package "billing (asynchronous)" as F_billing__asynchronous_ <<Application>> {
+  class "OrderPlacedListener" as C_billing__asynchronous___OrderPlacedListener <<UseCase>>
+}
+C_Outbound_ports__OrderEvents --> C_Outbound_adapters__OrderEventsAdapter
+C_Use_case__OrderService --> C_Application__OrderServiceImpl
+C_Application__OrderServiceImpl --> C_Outbound_ports__OrderEvents
+C_Application__OrderServiceImpl --> C_Application__OrderServiceImpl_Charge
+C_Application__OrderServiceImpl --> C_Domain__Order
+C_Application__OrderServiceImpl_Charge --> C_Outbound_ports__Payments
+C_Outbound_ports__Payments --> C_Outbound_adapters__PaymentAdapter
+C_Outbound_adapters__OrderEventsAdapter --> C_Endpoints__orders_placed
+C_Outbound_adapters__PaymentAdapter --> C_PaymentClient___billing
+C_Callers__OrderPageController --> C_Use_case__OrderService
+C_Callers__OrderRestController --> C_Use_case__OrderService
+C_Callers__OrdersApiResource --> C_Use_case__OrderService
+C_PaymentClient___billing --> C_billing__certain___PaymentService
+C_Endpoints__orders_placed ..> C_billing__asynchronous___OrderPlacedListener : orders.placed
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#88FF88> AggregateRoot | d — Domain | os — order-spring |
+|<#EEE8D5> ApplicationService | app — Application |  |
+|<#D5E8D4> PrimaryPort | outbound — outbound |  |
+|<#FFE6CC> SecondaryPort | web — web |  |
+|<#D5E8D4> Controller |  |  |
+|<#F8CECC> Adapter |  |  |
+|<#FFFFFF> Channel |  |  |
+|<#FFFFFF> ExternalSystem |  |  |
+|<#FFFFFF> UseCase |  |  |
+endlegend
+right footer order-spring 1.0 · dddlens ${dddlens.version}
+@enduml

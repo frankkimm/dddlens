@@ -1,0 +1,16 @@
+@startuml
+skinparam componentStyle rectangle
+left to right direction
+title System – components
+component "bank" <<partner>> as p1 #EAEAEA
+component "order-adapters" as p2 #D5E8D4
+interface "OrdersApi" as i1
+p2 -- i1
+component "payment" as p3 #D5E8D4
+interface "PaymentApi" as i2
+p3 -- i2
+component "shop-frontend" <<frontend>> as p4 #DAE8FC
+p2 --> i2 : PaymentRestClient
+p3 ..> p1 : BankRestClient
+p4 ..> i1
+@enduml

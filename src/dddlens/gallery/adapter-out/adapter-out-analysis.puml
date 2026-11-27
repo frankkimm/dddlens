@@ -1,0 +1,109 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title dddlens – Outbound adapter analysis
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<SecondaryPort>> #FFE6CC
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+class "⟦a.out:aop2⟧ HexagonalProfileAdapter" as C_HexagonalProfileAdapter <<Adapter>>
+class "⟦out:app⟧ ArchitectureProfilePort" as C_ArchitectureProfilePort <<SecondaryPort>> {
+  --
+  {method} +String name()
+  {method} +ProfileAssessment assess(TypeFacts)
+  {method} +ProfileProposal propose(TypeFacts)
+}
+class "⟦a.out:aop2⟧ HexagonalApplicationProfileAdapter" as C_HexagonalApplicationProfileAdapter <<Adapter>>
+class "⟦a.out:aoy⟧ YamlConfigurationWriterAdapter" as C_YamlConfigurationWriterAdapter <<Adapter>>
+class "⟦out:app⟧ ConfigurationWriterPort" as C_ConfigurationWriterPort <<SecondaryPort>> {
+  --
+  {method} +void write(ConfigurationDraft, Path)
+  {method} +void removeProposal(Path)
+}
+class "⟦a.out:aor⟧ AnalysisReportAdapter" as C_AnalysisReportAdapter <<Adapter>>
+class "⟦out:app⟧ AnalysisReportPort" as C_AnalysisReportPort <<SecondaryPort>> {
+  --
+  {method} +Document report(AnalysisOutcome)
+  {method} +Document page(Document, language: String)
+}
+class "⟦a.out:aoj⟧ AnalysisExportAdapter" as C_AnalysisExportAdapter <<Adapter>>
+class "⟦out:app⟧ AnalysisExportPort" as C_AnalysisExportPort <<SecondaryPort>> {
+  --
+  {method} +Document export(AnalysisOutcome)
+}
+class "⟦a.out:aor⟧ DiffReportAdapter" as C_DiffReportAdapter <<Adapter>>
+class "⟦out:app⟧ DiffReportPort" as C_DiffReportPort <<SecondaryPort>> {
+  --
+  {method} +Document render(ModelDiff, DiffOutput, Map<DiffCondition, Integer>)
+  {method} +Document render(WorkspaceDiff, DiffOutput, Map<DiffCondition, Integer>)
+}
+class "⟦a.out:aor⟧ TextFileAdapter" as C_TextFileAdapter <<Adapter>>
+class "⟦out:app⟧ TextFilePort" as C_TextFilePort <<SecondaryPort>> {
+  --
+  {method} +Optional<String> read(Path)
+  {method} +Optional<Instant> modified(Path)
+  {method} +long size(Path)
+  {method} +List<Path> files(Path, ending: String)
+  {method} +List<Path> write(Path, List<Document>)
+}
+class "⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter" as C_GitWorkspaceRepositoryAdapter <<Adapter>>
+class "⟦out:app⟧ WorkspaceRepositoryPort" as C_WorkspaceRepositoryPort <<SecondaryPort>> {
+  --
+  {method} +Optional<Path> locate(Path)
+  {method} +String resolve(Path, ref: String)
+  {method} +Optional<Path> stateFile(Path)
+  {method} +Optional<String> fileAt(Path, commit: String, path: String)
+}
+C_ArchitectureProfilePort <|.. C_HexagonalProfileAdapter
+C_ArchitectureProfilePort <|.. C_HexagonalApplicationProfileAdapter
+C_ConfigurationWriterPort <|.. C_YamlConfigurationWriterAdapter
+C_AnalysisReportPort <|.. C_AnalysisReportAdapter
+C_AnalysisExportPort <|.. C_AnalysisExportAdapter
+C_DiffReportPort <|.. C_DiffReportAdapter
+C_TextFilePort <|.. C_TextFileAdapter
+C_WorkspaceRepositoryPort <|.. C_GitWorkspaceRepositoryAdapter
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#FFE6CC> SecondaryPort | out — Outbound port | aog — dddlens-adapter-out-git |
+|<#F8CECC> Adapter | a.out — Outbound adapter | aoj — dddlens-adapter-out-json |
+|  |  | aop2 — dddlens-adapter-out-profiles |
+|  |  | aor — dddlens-adapter-out-render |
+|  |  | aoy — dddlens-adapter-out-yaml |
+|  |  | app — dddlens-application |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

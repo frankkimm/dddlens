@@ -1,0 +1,116 @@
+// versions: dddlens ${dddlens.version}
+#.CT:fill=#D5E8D4 bold
+#.API:fill=#EEE8D5 bold
+#.AM:fill=#DAE8FC bold
+#.AD:fill=#F8CECC bold
+#.JR:fill=#C0C0C0 bold
+#.JE:fill=#FFE6CC bold
+#.JK:fill=#FFF2CC bold
+#.TB:fill=#FFF2CC bold
+#.AR:fill=#88FF88 bold
+#.E:fill=#88AAFF bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.RM:fill=#FFCCE5 bold
+#.ND:fill=#EAEAEA
+#.LG:fill=#FFFFFF italic
+#.LGS:fill=#FFFFFF
+#font: Helvetica
+#direction: down
+#background: transparent
+[<LG> Legend |
+[<LGS> Roles |
+[<I> Identity]
+[<DC> DomainCommand]
+[<DC> Query]
+[<AS> ApplicationService]
+[<RM> ReadModel]
+[<CT> Controller]
+[<API> Api]
+[<AM> ApiModel]
+[<AM> ApiEnum]
+]
+[<LGS> Layers |
+d — Domain
+app — Application
+in — Inbound port
+a.in — Inbound adapter
+api — api
+]
+[<LGS> Modules |
+oa — order-adapters
+]
+]
+
+[<CT> ⟦a.in:oa⟧ OrdersController <<Controller>> |
+|
++ OrderResponse placeOrder(PlaceOrderRequest)
++ OrderResponse getOrder(id: String)
+]
+[<API> ⟦api:oa⟧ OrdersApi <<Api>> |
+|
++ OrderResponse placeOrder(PlaceOrderRequest)
++ OrderResponse getOrder(id: String)
+]
+[<AS> ⟦in:oa⟧ PlaceOrderUseCase <<ApplicationService>> |
+|
++ OrderId execute(PlaceOrderCommand)
+]
+[<DC> ⟦in:oa⟧ PlaceOrderCommand <<DomainCommand>> |
+customer: String
+lines: List<OrderLine>
+]
+[<I> ⟦d:oa⟧ OrderId <<Identity>> |
+value: UUID
+]
+[<AS> ⟦in:oa⟧ FindOrderUseCase <<ApplicationService>> |
+|
++ OrderSummary execute(FindOrderQuery)
+]
+[<DC> ⟦in:oa⟧ FindOrderQuery <<Query>> |
+id: OrderId
+]
+[<RM> ⟦app:oa⟧ OrderSummary <<ReadModel>> |
+id: UUID
+customer: String
+totalQuantity: int
+]
+[<AM> ⟦api:oa⟧ PlaceOrderRequest <<ApiModel>> |
+customer: String
+lines: List<LineModel>
+]
+[<AM> ⟦api:oa⟧ LineModel <<ApiModel>> |
+product: String
+quantity: Integer
+kind: LineKind
+]
+[<AM> ⟦api:oa⟧ OrderResponse <<ApiModel>> |
+id: String
+customer: String
+totalQuantity: Integer
+]
+[<AM> ⟦api:oa⟧ LineKind <<ApiEnum>> |
+PRODUCT
+GIFT_WRAP
+]
+
+[<API>⟦api:oa⟧ OrdersApi <<Api>>]  <:-- [<CT>⟦a.in:oa⟧ OrdersController <<Controller>>]
+[<CT>⟦a.in:oa⟧ OrdersController <<Controller>>]  -> [<AS>⟦in:oa⟧ PlaceOrderUseCase <<ApplicationService>>]
+[<DC>⟦in:oa⟧ PlaceOrderCommand <<DomainCommand>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:oa⟧ PlaceOrderUseCase <<ApplicationService>>]
+[<AS>⟦in:oa⟧ PlaceOrderUseCase <<ApplicationService>>]  --[<label> provides] --> [<I>⟦d:oa⟧ OrderId <<Identity>>]
+[<CT>⟦a.in:oa⟧ OrdersController <<Controller>>]  -> [<AS>⟦in:oa⟧ FindOrderUseCase <<ApplicationService>>]
+[<DC>⟦in:oa⟧ FindOrderQuery <<Query>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:oa⟧ FindOrderUseCase <<ApplicationService>>]
+[<AS>⟦in:oa⟧ FindOrderUseCase <<ApplicationService>>]  --[<label> provides] --> [<RM>⟦app:oa⟧ OrderSummary <<ReadModel>>]
+[<CT>⟦a.in:oa⟧ OrdersController <<Controller>>]  -[<label> Request] -> [<AM>⟦api:oa⟧ PlaceOrderRequest <<ApiModel>>]
+[<AM>⟦api:oa⟧ PlaceOrderRequest <<ApiModel>>]  +-[<label> lines] - [<AM>⟦api:oa⟧ LineModel <<ApiModel>>]
+[<AM>⟦api:oa⟧ PlaceOrderRequest <<ApiModel>>]  --[<label> mapped by OrderRestMapper] --> [<DC>⟦in:oa⟧ PlaceOrderCommand <<DomainCommand>>]
+[<RM>⟦app:oa⟧ OrderSummary <<ReadModel>>]  --[<label> mapped by OrderRestMapper] --> [<AM>⟦api:oa⟧ OrderResponse <<ApiModel>>]
+[<AM>⟦api:oa⟧ LineModel <<ApiModel>>]  +-[<label> kind] - [<AM>⟦api:oa⟧ LineKind <<ApiEnum>>]

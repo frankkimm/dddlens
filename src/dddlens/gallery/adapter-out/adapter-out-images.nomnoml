@@ -1,0 +1,78 @@
+// versions: dddlens ${dddlens.version} · dddlens ${dddlens.version}
+#.CT:fill=#D5E8D4 bold
+#.API:fill=#EEE8D5 bold
+#.AM:fill=#DAE8FC bold
+#.AD:fill=#F8CECC bold
+#.JR:fill=#C0C0C0 bold
+#.JE:fill=#FFE6CC bold
+#.JK:fill=#FFF2CC bold
+#.TB:fill=#FFF2CC bold
+#.AR:fill=#88FF88 bold
+#.E:fill=#88AAFF bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.RM:fill=#FFCCE5 bold
+#.ND:fill=#EAEAEA
+#.SP:fill=#FFE6CC bold
+#.LG:fill=#FFFFFF italic
+#.LGS:fill=#FFFFFF
+#font: Helvetica
+#direction: down
+#background: transparent
+[<LG> Legend |
+[<LGS> Roles |
+[<SP> SecondaryPort]
+[<AD> Adapter]
+]
+[<LGS> Layers |
+out — Outbound port
+a.out — Outbound adapter
+]
+[<LGS> Modules |
+aom — dddlens-adapter-out-maven
+aor — dddlens-adapter-out-render
+app — dddlens-application
+rn — dddlens-renderer-nomnoml
+rp — dddlens-renderer-plantuml
+]
+]
+
+[<AD> ⟦a.out:aom⟧ MimaRendererProvisionAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ RendererProvisionPort <<SecondaryPort>> |
+|
++ ImageRenderPort provide(RendererCoordinates, ImageSettings)
+]
+[<AD> ⟦a.out:aom⟧ RendererProcess <<Adapter>> ]
+[<SP> ⟦out:app⟧ ImageRenderPort <<SecondaryPort>> |
+|
++ String name()
++ ImageSource source()
++ List<RenderedImage> render(List<ImageRequest>, ImageSettings)
+]
+[<AD> ⟦a.out:rp⟧ PlantUmlImageRenderAdapter <<Adapter>> ]
+[<AD> ⟦a.out:rn⟧ NomnomlImageRenderAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aor⟧ MarkdownDiagramPageAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ DiagramPagePort <<SecondaryPort>> |
+|
++ Document page(fileName: String, title: String, subtitle: String, missing: String, List<PageEntry>)
+]
+[<AD> ⟦a.out:aor⟧ HtmlImagesPageAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ ImagesPagePort <<SecondaryPort>> |
+|
++ Document page(fileName: String, title: String, subtitle: String, PageTexts, List<PageEntry>)
+]
+
+[<SP>⟦out:app⟧ RendererProvisionPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aom⟧ MimaRendererProvisionAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ ImageRenderPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aom⟧ RendererProcess <<Adapter>>]
+[<SP>⟦out:app⟧ ImageRenderPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:rp⟧ PlantUmlImageRenderAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ ImageRenderPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:rn⟧ NomnomlImageRenderAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ DiagramPagePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ MarkdownDiagramPageAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ ImagesPagePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ HtmlImagesPageAdapter <<Adapter>>]

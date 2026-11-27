@@ -1,0 +1,44 @@
+# Shop example with two bounded contexts whose aggregates lie in one domain package. Only the aggregates are named;
+# their parts, repositories and use cases follow. Money lies in a shared kernel used by both.
+version: 1
+basePackage: com.example.shop
+scope:
+  packages: [domain.., application..]
+
+rules:
+  - { id: identities, package: domain, kind: record, nameSuffix: Id, role: IDENTITY, priority: 10 }
+  - { id: values, package: domain.., kind: record, role: VALUE_OBJECT }
+  - { id: commands, package: application, nameSuffix: Command, role: DOMAIN_COMMAND }
+  - { id: services, package: application, nameSuffix: Service, role: APPLICATION_SERVICE }
+
+classes:
+  - { class: domain.Order, role: AGGREGATE_ROOT }
+  - { class: domain.OrderLine, role: ENTITY }
+  - { class: domain.Invoice, role: AGGREGATE_ROOT, identity: invoiceId }
+  - { class: application.port.out.OrderRepository, role: REPOSITORY, aggregate: domain.Order }
+  - { class: application.port.out.InvoiceRepository, role: REPOSITORY, aggregate: domain.Invoice }
+  - { class: application.port.out.PaymentPort, role: SECONDARY_PORT }
+
+partitionKind: bounded-context
+partitions:
+  - name: Ordering
+    description: Orders and their lines
+    aggregates: [domain.Order]
+  - name: Billing
+    description: Invoices and their payment
+    aggregates: [domain.Invoice]
+    classes: [application.port.out.PaymentPort]
+  - name: Shared
+    kind: shared-kernel
+    packages: [domain.common..]
+
+contextRelations:
+  - { from: Billing, to: Ordering, kind: customer-supplier }
+
+adapters:
+  out:
+    package: adapter.out..
+    portPackage: application.port.out..
+
+display:
+  origin: layer

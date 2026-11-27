@@ -1,0 +1,70 @@
+// versions: dddlens ${dddlens.version}
+#.AF:visual=frame align=left
+#.CT:fill=#D5E8D4 bold
+#.API:fill=#EEE8D5 bold
+#.AM:fill=#DAE8FC bold
+#.AD:fill=#F8CECC bold
+#.JR:fill=#C0C0C0 bold
+#.JE:fill=#FFE6CC bold
+#.JK:fill=#FFF2CC bold
+#.TB:fill=#FFF2CC bold
+#.AR:fill=#88FF88 bold
+#.E:fill=#88AAFF bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.RM:fill=#FFCCE5 bold
+#.ND:fill=#EAEAEA
+#.PP:fill=#D5E8D4 bold
+#.SP:fill=#FFE6CC bold
+#.LG:fill=#FFFFFF italic
+#.LGS:fill=#FFFFFF
+#font: Helvetica
+#direction: right
+#background: transparent
+[<LG> Legend |
+[<LGS> Roles |
+[<AS> ApplicationService]
+[<PP> PrimaryPort]
+[<SP> SecondaryPort]
+[<AD> Adapter]
+[<ND> open]
+]
+[<LGS> Layers |
+app — Application
+in — Inbound port
+out — Outbound port
+a.out — Outbound adapter
+]
+[<LGS> Modules |
+oao — order-application-only
+]
+]
+[<AF> Use case <<Layer>>|
+[<PP> ⟦in:oao⟧ ImportOrdersUseCase <<PrimaryPort>> ]
+]
+[<AF> Application <<Layer>>|
+[<AS> ⟦app:oao⟧ ImportOrdersHandler <<ApplicationService>> ]
+]
+[<AF> Outbound ports <<Layer>>|
+[<SP> ⟦out:oao⟧ CatalogPort <<SecondaryPort>> ]
+[<SP> ⟦out:oao⟧ OrderSourcePort <<SecondaryPort>> ]
+]
+[<AF> Outbound adapters <<Layer>>|
+[<AD> ⟦a.out:oao⟧ CatalogClient <<Adapter>> ]
+[<AD> ⟦a.out:oao⟧ OrderSourceClient <<Adapter>> ]
+]
+[<ND> open: ImportOrdersUseCase – no inbound adapter <<open>> ]
+[<PP>⟦in:oao⟧ ImportOrdersUseCase <<PrimaryPort>>]  --> [<ND>open: ImportOrdersUseCase – no inbound adapter <<open>>]
+[<PP>⟦in:oao⟧ ImportOrdersUseCase <<PrimaryPort>>]  -> [<AS>⟦app:oao⟧ ImportOrdersHandler <<ApplicationService>>]
+[<SP>⟦out:oao⟧ CatalogPort <<SecondaryPort>>]  -> [<AD>⟦a.out:oao⟧ CatalogClient <<Adapter>>]
+[<SP>⟦out:oao⟧ OrderSourcePort <<SecondaryPort>>]  -> [<AD>⟦a.out:oao⟧ OrderSourceClient <<Adapter>>]
+[<AS>⟦app:oao⟧ ImportOrdersHandler <<ApplicationService>>]  -> [<SP>⟦out:oao⟧ CatalogPort <<SecondaryPort>>]
+[<AS>⟦app:oao⟧ ImportOrdersHandler <<ApplicationService>>]  -> [<SP>⟦out:oao⟧ OrderSourcePort <<SecondaryPort>>]

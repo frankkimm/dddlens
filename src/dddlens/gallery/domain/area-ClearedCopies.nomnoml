@@ -1,0 +1,80 @@
+// versions: dddlens ${dddlens.version} · dddlens ${dddlens.version}
+#.AF:visual=frame align=left
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.PP:fill=#D5E8D4 bold
+#.SP:fill=#FFE6CC bold
+#.PT:fill=#FFF2CC bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.E:fill=#88AAFF bold
+#.RM:fill=#FFCCE5 bold
+#.APM:fill=#E1D5E7 bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.LG:fill=#FFFFFF italic
+#.LGS:fill=#FFFFFF
+#font:Helvetica
+#direction:down
+#acycler: greedy
+#ranker: network-simplex
+#background: transparent
+[<LG> Legend |
+[<LGS> Roles |
+[<DC> DomainCommand]
+[<AS> ApplicationService]
+[<APM> ApplicationModel]
+[<SP> SecondaryPort]
+]
+[<LGS> Layers |
+app — Application
+in — Inbound port
+out — Outbound port
+]
+[<LGS> Modules |
+app — dddlens-application
+]
+]
+// !!! de.kimmlingen.dddlens.application.port.in.ClearCopiesUseCase$ClearCopiesCommand !!!
+[<DC> ⟦in:app⟧ ClearCopiesCommand <<DomainCommand>> |
+workspaceFile: Path
+olderThan: Duration
+dryRun: boolean
+all: boolean
+]
+// !!! de.kimmlingen.dddlens.application.port.in.ClearCopiesUseCase !!!
+[<AS> ⟦in:app⟧ ClearCopiesUseCase <<ApplicationService>> |
++ ClearedCopies execute(ClearCopiesUseCase.ClearCopiesCommand)
+]
+// !!! de.kimmlingen.dddlens.application.port.out.StateCopiesPort !!!
+[<SP> ⟦out:app⟧ StateCopiesPort <<SecondaryPort>> |
++ void delete(Path)
++ List<StateCopy> list(Path)
+]
+[<AF> ClearedCopies <<Model>>|
+// !!! de.kimmlingen.dddlens.application.model.ClearedCopies !!!
+[<APM> ⟦app:app⟧ ClearedCopies <<ApplicationModel>> |
+copies: List<StateCopy>
+removed: List<StateCopy>
+kept: List<StateCopy>
+]
+// !!! de.kimmlingen.dddlens.application.model.StateCopy !!!
+[<APM> ⟦app:app⟧ StateCopy <<ApplicationModel>> |
+folder: Path
+project: String
+commit: String
+bytes: long
+lastUsed: Instant
+]
+[<APM>⟦app:app⟧ ClearedCopies <<ApplicationModel>>]  +-[<label> copies 0..*] - [<APM>⟦app:app⟧ StateCopy <<ApplicationModel>>]
+[<APM>⟦app:app⟧ ClearedCopies <<ApplicationModel>>]  +-[<label> removed 0..*] - [<APM>⟦app:app⟧ StateCopy <<ApplicationModel>>]
+[<APM>⟦app:app⟧ ClearedCopies <<ApplicationModel>>]  +-[<label> kept 0..*] - [<APM>⟦app:app⟧ StateCopy <<ApplicationModel>>]
+]
+[<SP>⟦out:app⟧ StateCopiesPort <<SecondaryPort>>]  --[<label> <<provides>> StateCopiesPort.list StateCopy] --> [<AF> ClearedCopies <<Model>>]
+[<AS>⟦in:app⟧ ClearCopiesUseCase <<ApplicationService>>]  -> [<SP>⟦out:app⟧ StateCopiesPort <<SecondaryPort>>]
+[<DC>⟦in:app⟧ ClearCopiesCommand <<DomainCommand>>]  --[<label> <<is processed by>> ClearCopiesHandler.execute] --> [<AS>⟦in:app⟧ ClearCopiesUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ ClearCopiesUseCase <<ApplicationService>>]  --[<label> <<provides>> ClearCopiesHandler.execute] --> [<AF> ClearedCopies <<Model>>]

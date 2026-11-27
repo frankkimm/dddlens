@@ -1,0 +1,40 @@
+#direction: right
+#spacing: 120
+#padding: 16
+#.application: fill=#D5E8D4 bold
+#.notanalysed: fill=#F8CECC bold dashed
+#.frontend: fill=#DAE8FC bold
+#.partner: fill=#EAEAEA bold
+#.LG:fill=#FFFFFF italic
+[<LG> Legend |
+[<application> analysed application]
+[<partner> partner system]
+[<database> database (found in the code: kind of access on the connection)]
+|
+-> derived from the code
+(web) — web user interface, delivers HTML pages
+message channel: sender -> channel -> receiver
+]
+[<partner> AuditClient]
+[<application> billing]
+[billing] - [<lollipop> PaymentController]
+[<database> billing database]
+[<partner> http://routing.example.com:8080]
+[<application> order-spring]
+[order-spring] - [<lollipop> OrdersApi]
+[order-spring] - [<lollipop> LegacyPageController (web)]
+[order-spring] - [<lollipop> OrderPageController]
+[order-spring] - [<lollipop> OrderRestController]
+[order-spring] - [<lollipop> StatusResource]
+[<database> order-spring database]
+[order-spring] AuditClient -> [AuditClient]
+[order-spring] PaymentClient -> [<lollipop> PaymentController]
+[order-spring] RoutingClient -> [http://routing.example.com:8080]
+[billing] JPA, Spring Data -> [billing database]
+[order-spring] JPA, Spring Data -> [order-spring database]
+[<pipe> orders.placed]
+[order-spring] -> [<pipe> orders.placed]
+[<pipe> orders.placed] -> [billing]
+[<pipe> payments.completed]
+[billing] -> [<pipe> payments.completed]
+[<pipe> payments.completed] -> [order-spring]

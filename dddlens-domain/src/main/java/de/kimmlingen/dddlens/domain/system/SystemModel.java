@@ -1,0 +1,105 @@
+package de.kimmlingen.dddlens.domain.system;
+
+import de.kimmlingen.dddlens.domain.finding.Severity;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * Result of the system overview: participants, connections of the component diagram, relationships of the context
+ * map and findings, each sorted.
+ *
+ * @param participants       applications and external systems, sorted by name
+ * @param interfaceRelations connections between clients, interfaces and external systems
+ * @param contextRelations   relationships between bounded contexts and external systems
+ * @param findings            findings
+ * @param conceptualRelations conceptual dependencies between systems, sorted
+ * @param channelRelations    connections of applications over named message channels, sorted
+ */
+public record SystemModel(List<SystemParticipant> participants, List<InterfaceRelation> interfaceRelations,
+        List<ContextRelation> contextRelations, List<SystemFinding> findings,
+        List<ConceptualRelation> conceptualRelations, List<ChannelRelation> channelRelations) {
+
+    /**
+     * Copies and sorts the lists.
+     *
+     * @param participants       participants; {@code null} becomes empty
+     * @param interfaceRelations connections; {@code null} becomes empty
+     * @param contextRelations   relationships; {@code null} becomes empty
+     * @param findings           findings; {@code null} becomes empty
+     * @param conceptualRelations conceptual dependencies; {@code null} becomes empty
+     * @param channelRelations    connections over channels; {@code null} becomes empty
+     */
+    public SystemModel {
+        participants = participants == null ? List.of()
+            : participants.stream().sorted(Comparator.comparing(SystemParticipant::name)).toList();
+        interfaceRelations = interfaceRelations == null ? List.of() : interfaceRelations.stream().sorted().toList();
+        contextRelations = contextRelations == null ? List.of() : contextRelations.stream().sorted().toList();
+        findings = findings == null ? List.of() : findings.stream().sorted().toList();
+        conceptualRelations = conceptualRelations == null ? List.of()
+            : conceptualRelations.stream().sorted().toList();
+        channelRelations = channelRelations == null ? List.of() : channelRelations.stream().sorted().toList();
+    }
+
+    /**
+     * Creates a system without connections over channels.
+     *
+     * @param participants        participants
+     * @param interfaceRelations  connections
+     * @param contextRelations    relationships
+     * @param findings            findings
+     * @param conceptualRelations conceptual dependencies
+     */
+    public SystemModel(final List<SystemParticipant> participants, final List<InterfaceRelation> interfaceRelations,
+            final List<ContextRelation> contextRelations, final List<SystemFinding> findings,
+            final List<ConceptualRelation> conceptualRelations) {
+        this(participants, interfaceRelations, contextRelations, findings, conceptualRelations, null);
+    }
+
+    /**
+     * Creates a system without conceptual dependencies.
+     *
+     * @param participants       participants
+     * @param interfaceRelations connections
+     * @param contextRelations   relationships
+     * @param findings           findings
+     */
+    public SystemModel(final List<SystemParticipant> participants, final List<InterfaceRelation> interfaceRelations,
+            final List<ContextRelation> contextRelations, final List<SystemFinding> findings) {
+        this(participants, interfaceRelations, contextRelations, findings, null);
+    }
+
+    /**
+     * Number of findings with a severity.
+     *
+     * @param severity the severity
+     * @return the number
+     */
+    public long count(final Severity severity) {
+        Objects.requireNonNull(severity, "severity");
+        return findings.stream().filter(finding -> finding.severity() == severity).count();
+    }
+
+    /**
+     * Findings that name clients or interfaces that do not exist.
+     *
+     * @return the findings
+     */
+    public List<SystemFinding> unknownReferences() {
+        return findings.stream().filter(finding -> finding.category() == SystemFinding.Category.UNKNOWN_REFERENCE)
+            .toList();
+    }
+
+    /**
+     * Returns this system with further findings, e.g. those raised while rendering its images.
+     *
+     * @param additional further findings
+     * @return the system with all findings
+     */
+    public SystemModel withFindings(final List<SystemFinding> additional) {
+        final List<SystemFinding> all = new java.util.ArrayList<>(findings);
+        all.addAll(additional);
+        return new SystemModel(participants, interfaceRelations, contextRelations, all, conceptualRelations,
+            channelRelations);
+    }
+}

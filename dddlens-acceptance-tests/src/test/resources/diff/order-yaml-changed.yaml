@@ -1,0 +1,24 @@
+# Variant of the configuration of the order example for the architecture diff: OrderLine becomes a value object,
+# PricingPolicy loses its assignment and the rule for identities is gone, so OrderId and OrderLineId fall under the
+# rule for values.
+version: 1
+basePackage: com.example.order
+scope:
+  packages: [domain.., application..]
+
+rules:
+  - { id: values, package: domain.., kind: record, role: VALUE_OBJECT }
+
+classes:
+  - { class: domain.Order, role: AGGREGATE_ROOT }
+  - { class: domain.OrderLine, role: VALUE_OBJECT }
+  - { class: domain.OrderPlaced, role: DOMAIN_EVENT }
+  - { class: domain.OrderRepository, role: REPOSITORY, aggregate: domain.Order }
+  - { class: application.OrderService, role: APPLICATION_SERVICE }
+  - { class: application.PlaceOrderCommand, role: DOMAIN_COMMAND }
+  - { class: application.FindOrdersQuery, role: DOMAIN_COMMAND }
+  - { class: application.OrderSummary, role: READ_MODEL }
+  - { class: application.OrderQueryPort, role: SECONDARY_PORT }
+
+display:
+  origin: layer

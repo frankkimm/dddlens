@@ -1,0 +1,7 @@
+def config = new File(basedir, 'dddlens.yaml')
+assert config.isFile()
+assert config.text.contains('profile: hexagonal')
+assert config.text.contains('class: domain.Order, role: AGGREGATE_ROOT')
+def analysis = new File(basedir, 'target/dddlens/analysis')
+assert new File(analysis, 'analysis-report.md').isFile()
+assert new File(analysis, 'analysis.json').isFile()

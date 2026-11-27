@@ -1,0 +1,161 @@
+{
+  "formatVersion": 1,
+  "participants": [
+    {
+      "name": "bank",
+      "type": "external",
+      "kind": "partner"
+    },
+    {
+      "name": "order-adapters",
+      "type": "application",
+      "status": "analysed",
+      "offered": [
+        {
+          "interface": "com.example.shop.api.rest.OrdersApi",
+          "adapter": "com.example.shop.adapter.in.rest.OrdersController",
+          "operations": [
+            {
+              "name": "placeOrder",
+              "http": {
+                "method": "POST",
+                "path": "/orders"
+              }
+            },
+            {
+              "name": "getOrder",
+              "http": {
+                "method": "GET",
+                "path": "/orders/{id}"
+              }
+            }
+          ]
+        }
+      ],
+      "clients": [
+        {
+          "client": "com.example.shop.adapter.out.payment.PaymentRestClient",
+          "adapter": "com.example.shop.adapter.out.payment.PaymentClientAdapter",
+          "operations": [
+            {
+              "name": "pay",
+              "http": {
+                "method": "POST",
+                "path": "/payments"
+              }
+            }
+          ],
+          "models": [
+            "com.example.shop.client.payment.model.PaymentRequest",
+            "com.example.shop.client.payment.model.PaymentResponse"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "payment",
+      "type": "application",
+      "status": "analysed",
+      "offered": [
+        {
+          "interface": "com.example.payment.api.rest.PaymentApi",
+          "adapter": "com.example.payment.adapter.in.rest.PaymentsController",
+          "operations": [
+            {
+              "name": "pay",
+              "http": {
+                "method": "POST",
+                "path": "/payments"
+              }
+            }
+          ]
+        }
+      ],
+      "clients": [
+        {
+          "client": "com.example.payment.adapter.out.bank.BankRestClient",
+          "adapter": "com.example.payment.adapter.out.bank.BankAdapter",
+          "operations": [
+            {
+              "name": "transfer",
+              "http": {
+                "method": "POST",
+                "path": "/transfers"
+              }
+            }
+          ],
+          "models": [
+            "com.example.payment.client.bank.model.Transfer"
+          ]
+        }
+      ]
+    }
+  ],
+  "interfaceRelations": [
+    {
+      "from": {
+        "participant": "order-adapters",
+        "client": "com.example.shop.adapter.out.payment.PaymentRestClient"
+      },
+      "to": {
+        "participant": "payment",
+        "interface": "com.example.payment.api.rest.PaymentApi"
+      },
+      "source": {
+        "type": "derived",
+        "matches": [
+          {
+            "method": "POST",
+            "path": "/payments",
+            "clientOperation": "pay",
+            "offeredOperation": "pay"
+          }
+        ]
+      }
+    },
+    {
+      "from": {
+        "participant": "payment",
+        "client": "com.example.payment.adapter.out.bank.BankRestClient"
+      },
+      "to": {
+        "participant": "bank"
+      },
+      "source": {
+        "type": "declared",
+        "line": 19,
+        "column": 5
+      }
+    }
+  ],
+  "contextRelations": [
+    {
+      "downstream": "order-adapters",
+      "upstream": "payment",
+      "kind": "anticorruption-layer",
+      "kindOrigin": "suggested",
+      "evidence": [
+        "PaymentClientAdapter translates with PaymentMapper",
+        "models of PaymentRestClient do not appear in PaymentPort"
+      ],
+      "overridden": []
+    },
+    {
+      "downstream": "payment",
+      "upstream": "bank",
+      "kind": "anticorruption-layer",
+      "kindOrigin": "suggested",
+      "evidence": [],
+      "overridden": []
+    }
+  ],
+  "findings": [
+    {
+      "severity": "info",
+      "category": "relation-without-kind",
+      "participant": "shop-frontend",
+      "subject": "shop-frontend -> order-adapters",
+      "message": "neither declared nor suggested"
+    }
+  ]
+}

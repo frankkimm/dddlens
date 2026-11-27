@@ -1,0 +1,68 @@
+#.AF:visual=frame align=left
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.PP:fill=#D5E8D4 bold
+#.SP:fill=#FFE6CC bold
+#.PT:fill=#FFF2CC bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.E:fill=#88AAFF bold
+#.RM:fill=#FFCCE5 bold
+#.APM:fill=#E1D5E7 bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.LG:fill=#FFFFFF italic
+#font:Helvetica
+#direction:down
+#acycler: greedy
+#ranker: network-simplex
+#background: transparent
+[<LG> Legend |
+[<AR> AggregateRoot]
+[<VO> ValueObject]
+[<DC> DomainCommand]
+[<DC> Query]
+[<AS> ApplicationService]
+[<R> Repository]
+[<OS> OutboundService]
+[<RM> ReadModel]
+]
+// !!! com.example.shop.application.port.in.FindOrderQuery !!!
+[<DC> FindOrderQuery <<Query>> ]
+// !!! com.example.shop.application.port.in.PlaceOrderCommand !!!
+[<DC> PlaceOrderCommand <<DomainCommand>> ]
+// !!! com.example.shop.application.usecase.FindOrderHandler !!!
+[<AS> FindOrderUseCase <<ApplicationService>> ]
+// !!! com.example.shop.application.port.out.OrderQueryPort !!!
+[<OS> OrderQueryPort <<OutboundService>> ]
+// !!! com.example.shop.application.port.out.OrderRepository !!!
+[<R> OrderRepository <<Repository>> ]
+// !!! com.example.shop.application.port.out.PaymentPort !!!
+[<OS> PaymentPort <<OutboundService>> ]
+// !!! com.example.shop.application.usecase.PlaceOrderHandler !!!
+[<AS> PlaceOrderUseCase <<ApplicationService>> ]
+// !!! com.example.shop.application.model.OrderSummary !!!
+[<RM> OrderSummary <<ReadModel>> ]
+[<AF> Order <<Aggregate>>|
+// !!! com.example.shop.domain.Order !!!
+[<AR> Order <<AggregateRoot>> ]
+// !!! com.example.shop.domain.OrderLine !!!
+[<VO> OrderLine <<ValueObject>> ]
+[<AR>Order <<AggregateRoot>>]  +-[<label> lines 0..*] - [<VO>OrderLine <<ValueObject>>]
+]
+[<AS>FindOrderUseCase <<ApplicationService>>]  -> [<OS>OrderQueryPort <<OutboundService>>]
+[<AS>PlaceOrderUseCase <<ApplicationService>>]  -> [<R>OrderRepository <<Repository>>]
+[<AS>PlaceOrderUseCase <<ApplicationService>>]  -> [<OS>PaymentPort <<OutboundService>>]
+[<DC>FindOrderQuery <<Query>>]  --[<label> <<is processed by>> FindOrderHandler.execute] --> [<AS>FindOrderUseCase <<ApplicationService>>]
+[<DC>PlaceOrderCommand <<DomainCommand>>]  --[<label> <<is processed by>> PlaceOrderHandler.execute] --> [<AS>PlaceOrderUseCase <<ApplicationService>>]
+[<AS>FindOrderUseCase <<ApplicationService>>]  --[<label> <<provides>> FindOrderHandler.execute] --> [<RM>OrderSummary <<ReadModel>>]
+[<OS>OrderQueryPort <<OutboundService>>]  --[<label> <<provides>> OrderQueryPort.find] --> [<RM>OrderSummary <<ReadModel>>]
+[<AS>PlaceOrderUseCase <<ApplicationService>>]  --[<label> <<calls>> Order.id, Order.place, Order.totalQuantity] --> [<AF> Order <<Aggregate>>]
+[<R>OrderRepository <<Repository>>]  --> [<AF> Order <<Aggregate>>]
+[<DC>FindOrderQuery <<Query>>]  --[<label> <<id-ref>> FindOrderQuery.id] --> [<AF> Order <<Aggregate>>]
+[<RM>OrderSummary <<ReadModel>>]  --[<label> <<projected from>>] --> [<AF> Order <<Aggregate>>]
+[<OS>OrderQueryPort <<OutboundService>>]  --[<label> <<reads from>>] --> [<AF> Order <<Aggregate>>]

@@ -1,0 +1,38 @@
+@startuml
+title Sequence PlaceOrder
+hide footbox
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam participant {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<EntityManager>> #C0C0C0
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<RestClient>> #EEE8D5
+}
+participant "PlaceOrderHandler" as P1 <<ApplicationService>>
+participant "Order" as P2 <<AggregateRoot>>
+participant "OrderPersistenceAdapter" as P3 <<Adapter>>
+participant "OrderJpaRepository" as P4 <<JpaRepository>>
+participant "PaymentClientAdapter" as P5 <<Adapter>>
+participant "PaymentRestClient" as P6 <<RestClient>>
+[-> P1 : execute(PlaceOrderCommand)
+activate P1
+P1 -> P2 : place(OrderId, String, OrderLine)
+P1 -> P3 : save(Order) [OrderRepository]
+activate P3
+P3 -> P4 : persist()
+deactivate P3
+P1 -> P2 : totalQuantity()
+P1 -> P5 : charge(OrderId, int) [PaymentPort]
+activate P5
+P5 -> P6 : pay()
+deactivate P5
+deactivate P1
+@enduml

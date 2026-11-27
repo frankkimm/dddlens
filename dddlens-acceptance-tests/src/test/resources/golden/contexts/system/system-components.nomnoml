@@ -1,0 +1,24 @@
+#direction: right
+#spacing: 120
+#padding: 16
+#.application: fill=#D5E8D4 bold
+#.notanalysed: fill=#F8CECC bold dashed
+#.frontend: fill=#DAE8FC bold
+#.partner: fill=#EAEAEA bold
+#.planned: fill=#F5F5F5 stroke=#9E9E9E dashed
+#.LG:fill=#FFFFFF italic
+[<LG> Legend |
+[<application> analysed application]
+[<planned> planned system, not connected yet]
+|
+-> derived from the code
+- - -> declared in the workspace file
+X? — client without matching interface
+]
+[<application> payment]
+[payment] - [<lollipop> PaymentApi]
+[<planned> registry | (planned)]
+[<application> shop]
+[registry] --> [shop]
+[shop] PaymentRestClient -> [<lollipop> PaymentApi]
+[payment] BankRestClient -> [<socket> BankRestClient?]

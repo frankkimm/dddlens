@@ -1,0 +1,91 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title dddlens – Area MachineSettings
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<SecondaryPort>> #FFE6CC
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "MachineSettings" as F_MachineSettings <<Model>> {
+  class "⟦app:app⟧ MachineSettings" as C_MachineSettings__MachineSettings <<ApplicationModel>> {
+    {field} graphvizDot: String
+    {field} intellij: String
+    {field} vscode: String
+  }
+}
+class "⟦in:app⟧ Command" as C_Command <<DomainCommand>> {
+  {field} application: String
+  {field} type: String
+  {field} ide: Ide
+}
+class "⟦in:app⟧ ChangeSettingsUseCase" as C_ChangeSettingsUseCase <<ApplicationService>> {
+  {field} + View.Settings execute(SettingsCommand)
+}
+class "⟦in:app⟧ LoadSettingsUseCase" as C_LoadSettingsUseCase <<ApplicationService>> {
+  {field} + View.Settings execute()
+}
+class "⟦in:app⟧ OpenInIdeUseCase" as C_OpenInIdeUseCase <<ApplicationService>> {
+  {field} + OpenInIdeUseCase.Result execute(OpenInIdeUseCase.Command)
+}
+class "⟦out:app⟧ MachineSettingsPort" as C_MachineSettingsPort <<SecondaryPort>> {
+  {field} + Optional<Path> graphvizDot()
+  {field} + Path location()
+  {field} + Optional<Path> program(Ide)
+  {field} + MachineSettings read()
+  {field} + void write(MachineSettings)
+}
+class "⟦app:app⟧ SettingsService" as C_SettingsService <<ApplicationService>> {
+  {field} + View.Settings change(SettingsCommand)
+  {field} + boolean quickRun()
+  {field} + View.Settings settings()
+}
+C_MachineSettingsPort ..> C_MachineSettings__MachineSettings : «provides» MachineSettingsPort.read
+C_MachineSettingsPort ..> C_MachineSettings__MachineSettings : «uses»
+C_SettingsService --> C_MachineSettingsPort
+C_ChangeSettingsUseCase --> C_SettingsService
+C_LoadSettingsUseCase --> C_SettingsService
+C_OpenInIdeUseCase --> C_MachineSettingsPort
+C_Command ..> C_OpenInIdeUseCase : «is processed by» OpenInIdeHandler.execute
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#FFB266> DomainCommand | app — Application | app — dddlens-application |
+|<#EEE8D5> ApplicationService | in — Inbound port |  |
+|<#FFFFFF> ApplicationModel | out — Outbound port |  |
+|<#FFE6CC> SecondaryPort |  |  |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

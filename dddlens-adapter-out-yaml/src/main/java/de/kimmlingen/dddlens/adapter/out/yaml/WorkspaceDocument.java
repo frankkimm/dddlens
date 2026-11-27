@@ -1,0 +1,155 @@
+package de.kimmlingen.dddlens.adapter.out.yaml;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+import java.util.List;
+
+/**
+ * Structure of a workspace file as read by Jackson. Unknown keys are rejected; mandatory keys are marked
+ * {@code required}.
+ *
+ * @param version         format version
+ * @param system          settings of the system overview
+ * @param applications    documented applications
+ * @param externalSystems external systems of the system
+ * @param relations       declared relationships
+ * @param checkouts       folder for fetched repositories
+ * @param documentation   documentation pages next to handwritten documentation
+ */
+record WorkspaceDocument(
+        @JsonProperty(required = true) Integer version,
+        SystemDocument system,
+        @JsonProperty(required = true) List<ApplicationDocument> applications,
+        List<ExternalSystemDocument> externalSystems,
+        List<RelationDocument> relations,
+        String checkouts,
+        DocumentationDocument documentation,
+        UiDocument ui) {
+
+    /**
+     * Settings of the web UI; runs ignore them.
+     *
+     * @param recording     record full runs from the web UI as a commit
+     * @param quickRun      run quickly after a correction
+     * @param commitMessage template of the commit message
+     */
+    record UiDocument(Boolean recording, Boolean quickRun, String commitMessage) {
+    }
+
+    /**
+     * Repository that dddlens fetches for an application.
+     *
+     * @param url    address of the repository
+     * @param commit full hash of the commit
+     * @param tag    tag instead of a commit
+     */
+    record RepositoryDocument(@JsonProperty(required = true) String url, String commit, String tag) {
+    }
+
+    /**
+     * Settings of the system overview.
+     *
+     * @param output   output directory
+     * @param language language of the labels
+     * @param strict   findings of the system count as errors
+     * @param formats  formats of the system diagrams
+     * @param svg      rendering of the images
+     * @param page     diagram page
+     * @param useCaseDepth how far the views of the use cases continue into other applications
+     */
+    record SystemDocument(String output, String language, Boolean strict, List<String> formats,
+            ConfigurationDocument.SvgDocument svg, ConfigurationDocument.PageDocument page, Integer useCaseDepth) {
+    }
+
+    /**
+     * One application.
+     *
+     * @param name       unique name
+     * @param version    version of artifacts without an own one
+     * @param analysis   analysed artifacts
+     * @param classpath  further artifacts for the class path
+     * @param config     configuration file
+     * @param output     output directory
+     * @param build      build before the analysis
+     * @param strict     strict mode
+     * @param pathPrefix path prefix under which other applications reach this one
+     * @param classification core, supporting or generic; optional
+     * @param directory  project directory; with a repository relative to its copy
+     * @param source     auto, classes or sources
+     * @param repository repository that dddlens fetches
+     * @param basePackage base package the analysis takes instead of determining it; optional
+     * @param excludeModules modules of the project left out of class path and module view, by artifact; optional
+     * @param commit     with a project directory: fixed state as full hash; optional
+     * @param tag        with a project directory: fixed state as tag; optional
+     */
+    record ApplicationDocument(
+            @JsonProperty(required = true) String name,
+            String version,
+            List<String> analysis,
+            List<String> classpath,
+            String config,
+            String output,
+            BuildDocument build,
+            Boolean strict,
+            String pathPrefix,
+            String classification,
+            String directory,
+            String source,
+            RepositoryDocument repository,
+            String basePackage,
+            List<String> excludeModules,
+            String commit,
+            String tag) {
+    }
+
+    /**
+     * Build section.
+     *
+     * @param directory project directory
+     * @param command   command
+     * @param timeout   time limit such as {@code 90s}, {@code 20m} or {@code 1h}
+     */
+    record BuildDocument(
+            @JsonProperty(required = true) String directory,
+            @JsonProperty(required = true) String command,
+            String timeout) {
+    }
+
+    /**
+     * External system.
+     *
+     * @param name        unique name
+     * @param kind        {@code frontend}, {@code partner} or {@code database}
+     * @param description description
+     * @param classification core, supporting or generic; optional
+     * @param directory  project directory; with a repository relative to its copy
+     * @param source     auto, classes or sources
+     * @param repository repository that dddlens fetches
+     * @param status         active or planned; optional
+     */
+    record ExternalSystemDocument(
+            @JsonProperty(required = true) String name,
+            @JsonProperty(required = true) String kind,
+            String description,
+            String classification,
+            String status) {
+    }
+
+    /**
+     * Declared relationship.
+     *
+     * @param from      using application or external system
+     * @param to        offering application or external system
+     * @param client    client of the using application
+     * @param apiType   offered interface of the target application (key {@code interface})
+     * @param kind      kind of the relationship
+     * @param prefix    path prefix
+     */
+    record RelationDocument(
+            @JsonProperty(required = true) String from,
+            @JsonProperty(required = true) String to,
+            String client,
+            @JsonProperty("interface") String apiType,
+            String kind,
+            String prefix) {
+    }
+}

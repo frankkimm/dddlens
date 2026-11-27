@@ -1,0 +1,82 @@
+@startuml
+title Bounded context Ordering
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "Order" as F_Order <<Aggregate>> {
+  class "⟦d:sc:ord⟧ Order" as C_Order__Order <<AggregateRoot>> {
+    {field} \# -- orderId:<ID> OrderId
+    --
+    {method} +void add(OrderLine)
+  }
+  class "⟦d:sc:ord⟧ OrderLine" as C_Order__OrderLine <<Entity>> {
+    {field} \# -- lineId:<ID> OrderLineId
+    {field} o -- product:String
+    --
+  }
+  class "⟦d:sc:sha⟧ Money" as C_Order__Money <<ValueObject>> {
+    {field} amount:BigDecimal
+    {field} currency:String
+    --
+  }
+  C_Order__Order *-- C_Order__OrderLine : lines 0..*
+  C_Order__Order *-- C_Order__Money : total 0..1
+  C_Order__OrderLine *-- C_Order__Money : price 0..1
+}
+class "⟦app:sc:ord⟧ PlaceOrderCommand" as C_PlaceOrderCommand <<DomainCommand>>
+class "⟦app:sc:ord⟧ OrderService" as C_OrderService <<ApplicationService>> {
+  {field} + OrderId place(PlaceOrderCommand)
+}
+class "⟦out:sc:ord⟧ OrderRepository" as C_OrderRepository <<Repository>> {
+  {field} + Order find(OrderId)
+  {field} + void save(Order)
+}
+C_OrderService --> C_OrderRepository
+C_PlaceOrderCommand ..> C_OrderService : «is processed by» OrderService.place
+C_OrderRepository ..> C_Order__Order
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |= Bounded contexts |
+|<#88FF88> AggregateRoot | d — Domain | sc — shop-contexts | ord — Ordering |
+|<#88AAFF> Entity | app — Application |  | sha — Shared |
+|<#FFFFCC> ValueObject | out — Outbound port |  |  |
+|<#FFB266> DomainCommand |  |  |  |
+|<#EEE8D5> ApplicationService |  |  |  |
+|<#C0C0C0> Repository |  |  |  |
+endlegend
+right footer dddlens ${dddlens.version}
+@enduml

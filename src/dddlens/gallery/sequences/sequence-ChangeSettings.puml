@@ -1,0 +1,158 @@
+@startuml
+title dddlens – Sequence ChangeSettings
+hide footbox
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam participant {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<EntityManager>> #C0C0C0
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<Repository>> #C0C0C0
+}
+participant "⟦app:app⟧ ChangeSettingsHandler" as P1 <<ApplicationService>>
+participant "⟦app:app⟧ SettingsService" as P2 <<ApplicationService>>
+participant "⟦a.out:aop⟧ UserSettingsAdapter" as P3 <<Adapter>>
+participant "⟦app:app⟧ WorkspaceSnapshotService" as P4 <<ApplicationService>>
+participant "⟦a.out:aor⟧ TextFileAdapter" as P5 <<Adapter>>
+participant "⟦a.out:aoy⟧ YamlWorkspaceAdapter" as P6 <<Adapter>>
+participant "⟦a.out:aoy⟧ YamlLocations" as P7 <<Adapter>>
+participant "⟦a.out:aoy⟧ OutputSettingsReader" as P8 <<Adapter>>
+participant "⟦a.out:aoy⟧ DocumentationSettingsReader" as P9 <<Adapter>>
+participant "⟦a.out:aoj⟧ RunRecordAdapter" as P10 <<Adapter>>
+participant "⟦a.out:aoj⟧ ModelExportReaderAdapter" as P11 <<Adapter>>
+participant "⟦a.out:aoj⟧ JsonTree" as P12 <<Adapter>>
+participant "⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter" as P13 <<Adapter>>
+participant "⟦a.out:aog⟧ GitCommands" as P14 <<Adapter>>
+participant "⟦a.out:aoj⟧ SystemExportReaderAdapter" as P15 <<Adapter>>
+participant "⟦a.out:aoy⟧ YamlWorkspaceEditAdapter" as P16 <<Adapter>>
+participant "⟦a.out:aoy⟧ YamlConfigurationEditAdapter" as P17 <<Adapter>>
+participant "⟦a.out:aoy⟧ YamlConfigurationWriterAdapter" as P18 <<Adapter>>
+participant "⟦a.out:aoy⟧ YamlTextEditor" as P19 <<Adapter>>
+participant "⟦app:app⟧ RecordingService" as P20 <<ApplicationService>>
+participant "⟦a.out:aog⟧ GitRecordingAdapter" as P21 <<Adapter>>
+participant "⟦d:dom⟧ RecordingPolicy" as P22 <<DomainService>>
+[-> P1 : execute(SettingsCommand)
+activate P1
+P1 -> P2 : change(SettingsCommand)
+activate P2
+P2 -> P3 : read() [MachineSettingsPort]
+note right of P2 : internal: program
+P2 -> P3 : write(MachineSettings) [MachineSettingsPort]
+P2 -> P4 : current()
+activate P4
+P4 -> P5 : modified(Path) [TextFilePort]
+P4 -> P6 : load(Path) [WorkspacePort]
+activate P6
+P6 -> P7 : entries()
+P6 -> P8 : formats()
+P6 -> P8 : images()
+P6 -> P8 : page()
+P6 -> P9 : read()
+deactivate P6
+P4 -> P5 : modified(Path) [TextFilePort]
+P4 -> P10 : read(Path) [RunRecordPort]
+note right of P4 : internal: stamp
+P4 -> P5 : read(Path) [TextFilePort]
+P4 -> P11 : read(String, String) [ModelExportReaderPort]
+activate P11
+P11 -> P12 : parse()
+P11 -> P12 : text()
+P11 -> P12 : texts()
+P11 -> P12 : list()
+deactivate P11
+P4 -> P5 : modified(Path) [TextFilePort]
+note right of P4 : internal: stamp
+P4 -> P5 : read(Path) [TextFilePort]
+P4 -> P11 : read(String, String) [ModelExportReaderPort]
+P4 -> P5 : modified(Path) [TextFilePort]
+P4 -> P13 : locate(Path) [WorkspaceRepositoryPort]
+activate P13
+P13 -> P14 : run()
+deactivate P13
+P4 -> P13 : stateFile(Path) [WorkspaceRepositoryPort]
+activate P13
+P13 -> P14 : run()
+deactivate P13
+P4 -> P5 : read(Path) [TextFilePort]
+P4 -> P13 : resolve(Path, String) [WorkspaceRepositoryPort]
+activate P13
+P13 -> P14 : run()
+deactivate P13
+P4 -> P13 : fileAt(Path, String, String) [WorkspaceRepositoryPort]
+activate P13
+P13 -> P14 : run()
+deactivate P13
+P4 -> P5 : read(Path) [TextFilePort]
+P4 -> P15 : read(String, String) [SystemExportReaderPort]
+activate P15
+P15 -> P12 : parse()
+P15 -> P12 : text()
+P15 -> P12 : list()
+P15 -> P12 : texts()
+deactivate P15
+deactivate P4
+P2 -> P16 : read(Path) [WorkspaceEditPort]
+activate P16
+P16 -> P17 : read()
+deactivate P16
+P2 -> P16 : withUi(EditableText, UiSettings) [WorkspaceEditPort]
+activate P16
+P16 -> P18 : scalar()
+P16 -> P19 : setSection()
+P16 -> P6 : load()
+deactivate P16
+note right of P2 : internal: checkouts
+P2 -> P16 : withCheckouts(EditableText, String) [WorkspaceEditPort]
+activate P16
+P16 -> P18 : scalar()
+P16 -> P19 : setScalar()
+P16 -> P6 : load()
+deactivate P16
+P2 -> P16 : write(Path, String, String) [WorkspaceEditPort]
+activate P16
+P16 -> P17 : write()
+deactivate P16
+P2 -> P20 : repository()
+activate P20
+P20 -> P4 : current()
+activate P4
+P4 -> P5 : modified(Path) [TextFilePort]
+P4 -> P6 : load(Path) [WorkspacePort]
+note right of P4 : internal: stamp
+P4 -> P10 : read(Path) [RunRecordPort]
+note right of P4 : internal: loadApplication,\nquicker,\npending
+P4 -> P5 : read(Path) [TextFilePort]
+P4 -> P15 : read(String, String) [SystemExportReaderPort]
+deactivate P4
+P20 -> P13 : locate(Path) [WorkspaceRepositoryPort]
+P20 -> P21 : state(Path) [RecordingPort]
+activate P21
+P21 -> P14 : run()
+deactivate P21
+deactivate P20
+P2 -> P22 : decide(RepositoryState, boolean, List)
+P2 -> P3 : read() [MachineSettingsPort]
+P2 -> P3 : graphvizDot() [MachineSettingsPort]
+P2 -> P3 : location() [MachineSettingsPort]
+P2 -> P3 : program(Ide) [MachineSettingsPort]
+deactivate P2
+deactivate P1
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#EEE8D5> ApplicationService | d — Domain | aog — dddlens-adapter-out-git |
+|<#E0E0E0> DomainService | app — Application | aoj — dddlens-adapter-out-json |
+|<#F8CECC> Adapter | a.out — Outbound adapter | aop — dddlens-adapter-out-process |
+|  |  | aor — dddlens-adapter-out-render |
+|  |  | aoy — dddlens-adapter-out-yaml |
+|  |  | app — dddlens-application |
+|  |  | dom — dddlens-domain |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

@@ -1,0 +1,83 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title Use case FindOrderUseCase
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<PrimaryPort>> #D5E8D4
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<SecondaryPort>> #FFE6CC
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "Callers" as F_Callers <<Layer>> {
+  class "⟦a.in:oa⟧ OrdersController" as C_Callers__OrdersController <<Controller>>
+}
+package "Use case" as F_Use_case <<Layer>> {
+  class "⟦in:oa⟧ FindOrderUseCase" as C_Use_case__FindOrderUseCase <<PrimaryPort>>
+}
+package "Application" as F_Application <<Layer>> {
+  class "⟦app:oa⟧ FindOrderHandler" as C_Application__FindOrderHandler <<ApplicationService>>
+}
+package "Outbound ports" as F_Outbound_ports <<Layer>> {
+  class "⟦out:oa⟧ OrderQueryPort" as C_Outbound_ports__OrderQueryPort <<SecondaryPort>>
+}
+package "Outbound adapters" as F_Outbound_adapters <<Layer>> {
+  class "⟦a.out:oa⟧ OrderPersistenceAdapter" as C_Outbound_adapters__OrderPersistenceAdapter <<Adapter>>
+}
+package "Persistence" as F_Persistence <<Layer>> {
+  class "⟦a.out:oa⟧ OrderJpaRepository" as C_Persistence__OrderJpaRepository <<JpaRepository>>
+}
+package "Endpoints" as F_Endpoints <<Layer>> {
+}
+C_Callers__OrdersController --> C_Use_case__FindOrderUseCase
+C_Persistence__OrderJpaRepository --> C_order_line__R_
+C_Persistence__OrderJpaRepository --> C_order_tags__R_
+C_Persistence__OrderJpaRepository --> C_orders__R_
+C_Outbound_adapters__OrderPersistenceAdapter --> C_Persistence__OrderJpaRepository
+C_Use_case__FindOrderUseCase --> C_Application__FindOrderHandler
+C_Outbound_ports__OrderQueryPort --> C_Outbound_adapters__OrderPersistenceAdapter
+C_Application__FindOrderHandler --> C_Outbound_ports__OrderQueryPort
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#EEE8D5> ApplicationService | app — Application | oa — order-adapters |
+|<#D5E8D4> PrimaryPort | in — Inbound port |  |
+|<#FFE6CC> SecondaryPort | out — Outbound port |  |
+|<#D5E8D4> Controller | a.in — Inbound adapter |  |
+|<#F8CECC> Adapter | a.out — Outbound adapter |  |
+|<#C0C0C0> JpaRepository |  |  |
+|<#FFF2CC> Table |  |  |
+endlegend
+right footer dddlens ${dddlens.version}
+@enduml

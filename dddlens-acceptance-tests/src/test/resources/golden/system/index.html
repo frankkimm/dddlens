@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System – report</title>
+<style>
+  body { margin: 0; padding: 16px; font-family: Helvetica, Arial, sans-serif; color: #222222; }
+  h1 { font-size: 20px; }
+  h2 { font-size: 16px; margin-top: 24px; }
+  table { border-collapse: collapse; }
+  th, td { text-align: left; vertical-align: top; padding: 4px 12px 4px 0; border-bottom: 1px solid #dddddd; }
+  td.error { color: #b00020; }
+  code { font-size: 13px; }
+  .figure { overflow: auto; }
+  .figure img { max-width: none; border: 1px solid #dddddd; }
+  .switch label { margin-right: 12px; }
+  ul { margin: 0; padding-left: 18px; }
+  a { color: #0b5cad; }
+</style>
+</head>
+<body>
+<h1>System – report</h1>
+<h2>Summary</h2>
+<p>2 application(s), 3 external system(s), 3 connection(s), 3 relationship(s), 0 error(s), 0 warning(s), 1 note(s)</p>
+<h2>Diagrams</h2>
+<ul>
+<li><a href="system-components.html">System – components</a></li>
+<li><a href="system-context-map.html">System – context map</a></li>
+</ul>
+<h2>Participants</h2>
+<table>
+<tr><th>Name</th><th>Kind</th><th>Classification</th><th>Status</th><th>Bounded contexts</th><th>offers</th><th>uses</th></tr>
+<tr><td>bank</td><td>partner</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>order-adapters</td><td>application</td><td>core</td><td>analysed</td><td>order-adapters</td><td><ul><li>com.example.shop.api.rest.OrdersApi</li></ul></td><td><ul><li>com.example.shop.adapter.out.payment.PaymentRestClient</li></ul></td></tr>
+<tr><td>order-adapters database</td><td>database</td><td></td><td>found in the code: JPA</td><td></td><td></td><td></td></tr>
+<tr><td>payment</td><td>application</td><td>supporting</td><td>analysed</td><td>payment</td><td><ul><li>com.example.payment.api.rest.PaymentApi</li></ul></td><td><ul><li>com.example.payment.adapter.out.bank.BankRestClient</li></ul></td></tr>
+<tr><td>shop-frontend</td><td>frontend</td><td></td><td>Web shop of the customers</td><td></td><td></td><td></td></tr>
+</table>
+<h2>Databases</h2>
+<table>
+<tr><th>application</th><th>Name</th><th>Access</th><th>Evidence</th></tr>
+<tr><td>order-adapters</td><td>order-adapters database</td><td>JPA</td><td>OrderEntity, OrderLineEntity</td></tr>
+</table>
+<h2>Connections</h2>
+<table>
+<tr><th>from</th><th>to</th><th>Source</th></tr>
+<tr><td>order-adapters · PaymentRestClient</td><td>payment · PaymentApi</td><td>derived: <ul><li>POST /payments (pay → pay)</li></ul></td></tr>
+<tr><td>payment · BankRestClient</td><td>bank</td><td>declared, line 21, column 5</td></tr>
+<tr><td>shop-frontend</td><td>order-adapters · OrdersApi</td><td>declared, line 18, column 5</td></tr>
+</table>
+<h2>Relationships of the context map</h2>
+<table>
+<tr><th>from</th><th>to</th><th>Kind</th><th>Origin</th><th>Evidence</th><th>overridden</th></tr>
+<tr><td>order-adapters (D)</td><td>payment (U)</td><td>Anticorruption Layer</td><td>suggested</td><td><ul><li>PaymentClientAdapter translates with PaymentMapper</li><li>models of PaymentRestClient do not appear in PaymentPort</li></ul></td><td></td></tr>
+<tr><td>payment (D)</td><td>bank (U)</td><td>Conformist</td><td>declared</td><td></td><td></td></tr>
+<tr><td>shop-frontend (D)</td><td>order-adapters (U)</td><td></td><td>none</td><td></td><td></td></tr>
+</table>
+<h2>Findings</h2>
+<table>
+<tr><th>Severity</th><th>Category</th><th>application</th><th>Subject</th><th>Message</th></tr>
+<tr><td>info</td><td>relation-without-kind</td><td>shop-frontend</td><td>shop-frontend -&gt; order-adapters</td><td>neither declared nor suggested</td></tr>
+</table>
+
+</body>
+</html>

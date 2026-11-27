@@ -1,0 +1,59 @@
+#.AF:visual=frame align=left
+#.CT:fill=#D5E8D4 bold
+#.API:fill=#EEE8D5 bold
+#.AM:fill=#DAE8FC bold
+#.AD:fill=#F8CECC bold
+#.JR:fill=#C0C0C0 bold
+#.JE:fill=#FFE6CC bold
+#.JK:fill=#FFF2CC bold
+#.TB:fill=#FFF2CC bold
+#.AR:fill=#88FF88 bold
+#.E:fill=#88AAFF bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.RM:fill=#FFCCE5 bold
+#.ND:fill=#EAEAEA
+#.PP:fill=#D5E8D4 bold
+#.SP:fill=#FFE6CC bold
+#font: Helvetica
+#direction: right
+#background: transparent
+[<AF> Callers <<Layer>>|
+[<CT> OrdersController <<Controller>> ]
+]
+[<AF> Use case <<Layer>>|
+[<PP> FindOrderUseCase <<PrimaryPort>> ]
+]
+[<AF> Application <<Layer>>|
+[<AS> FindOrderHandler <<ApplicationService>> ]
+]
+[<AF> Outbound ports <<Layer>>|
+[<SP> OrderQueryPort <<SecondaryPort>> ]
+]
+[<AF> Outbound adapters <<Layer>>|
+[<AD> OrderPersistenceAdapter <<Adapter>> ]
+]
+[<AF> Persistence <<Layer>>|
+[<JR> OrderJpaRepository <<JpaRepository>> ]
+]
+[<AF> Endpoints <<Layer>>|
+[<TB> order_line (R) <<Table>> ]
+[<TB> order_tags (R) <<Table>> ]
+[<TB> orders (R) <<Table>> ]
+]
+[<CT>OrdersController <<Controller>>]  -> [<PP>FindOrderUseCase <<PrimaryPort>>]
+[<JR>OrderJpaRepository <<JpaRepository>>]  -> [<TB>order_line (R) <<Table>>]
+[<JR>OrderJpaRepository <<JpaRepository>>]  -> [<TB>order_tags (R) <<Table>>]
+[<JR>OrderJpaRepository <<JpaRepository>>]  -> [<TB>orders (R) <<Table>>]
+[<AD>OrderPersistenceAdapter <<Adapter>>]  -> [<JR>OrderJpaRepository <<JpaRepository>>]
+[<PP>FindOrderUseCase <<PrimaryPort>>]  -> [<AS>FindOrderHandler <<ApplicationService>>]
+[<SP>OrderQueryPort <<SecondaryPort>>]  -> [<AD>OrderPersistenceAdapter <<Adapter>>]
+[<AS>FindOrderHandler <<ApplicationService>>]  -> [<SP>OrderQueryPort <<SecondaryPort>>]

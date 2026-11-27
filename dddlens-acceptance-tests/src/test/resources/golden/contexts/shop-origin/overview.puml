@@ -1,0 +1,81 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title Overview
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "Order" as F_Order <<Aggregate>> {
+  class "⟦d:sc:ord⟧ Order" as C_Order__Order <<AggregateRoot>>
+  class "⟦d:sc:sha⟧ Money" as C_Order__Money <<ValueObject>>
+  class "⟦d:sc:ord⟧ OrderLine" as C_Order__OrderLine <<Entity>>
+  C_Order__Order *-- C_Order__OrderLine : lines 0..*
+  C_Order__Order *-- C_Order__Money : total
+  C_Order__OrderLine *-- C_Order__Money : price
+}
+package "Invoice" as F_Invoice <<Aggregate>> {
+  class "⟦d:sc:bil⟧ Invoice" as C_Invoice__Invoice <<AggregateRoot>>
+  class "⟦d:sc:sha⟧ Money" as C_Invoice__Money <<ValueObject>>
+  C_Invoice__Invoice *-- C_Invoice__Money : amount
+}
+class "⟦app:sc:bil⟧ CreateInvoiceCommand" as C_CreateInvoiceCommand <<DomainCommand>>
+class "⟦app:sc:ord⟧ PlaceOrderCommand" as C_PlaceOrderCommand <<DomainCommand>>
+class "⟦out:sc:bil⟧ InvoiceRepository" as C_InvoiceRepository <<Repository>>
+class "⟦app:sc:bil⟧ InvoiceService" as C_InvoiceService <<ApplicationService>>
+class "⟦out:sc:ord⟧ OrderRepository" as C_OrderRepository <<Repository>>
+class "⟦app:sc:ord⟧ OrderService" as C_OrderService <<ApplicationService>>
+C_InvoiceService --> C_InvoiceRepository
+C_OrderService --> C_OrderRepository
+C_CreateInvoiceCommand ..> C_InvoiceService : «is processed by» InvoiceService.create
+C_PlaceOrderCommand ..> C_OrderService : «is processed by» OrderService.place
+C_InvoiceService ..> C_Invoice__Invoice : «calls» Invoice.amount, Invoice.id
+C_OrderService ..> C_Order__Order : «calls» Order.add, Order.id
+C_InvoiceRepository ..> C_Invoice__Invoice
+C_OrderRepository ..> C_Order__Order
+C_CreateInvoiceCommand ..> C_Order__Order : «id-ref» CreateInvoiceCommand.order
+C_Invoice__Invoice ..> C_Order__Order : «id-ref» Invoice.order
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |= Bounded contexts |
+|<#88FF88> AggregateRoot | d — Domain | sc — shop-contexts | bil — Billing |
+|<#88AAFF> Entity | app — Application |  | ord — Ordering |
+|<#FFFFCC> ValueObject | out — Outbound port |  | sha — Shared |
+|<#FFB266> DomainCommand |  |  |  |
+|<#EEE8D5> ApplicationService |  |  |  |
+|<#C0C0C0> Repository |  |  |  |
+endlegend
+right footer dddlens ${dddlens.version}
+@enduml

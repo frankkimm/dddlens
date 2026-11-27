@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      # install, not verify: the acceptance tests build the example projects and load the renderers, which take the
+      # parent POMs and modules of this build from the local repository; on a fresh runner it holds nothing of them
+      - name: Build and test
+        run: mvn -B -ntp install
+
+      - name: Coverage (at least 80 % lines per module, unit and acceptance tests together)
+        run: bash scripts/check-coverage.sh 80

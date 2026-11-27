@@ -1,0 +1,78 @@
+// versions: dddlens ${dddlens.version} · dddlens ${dddlens.version}
+#.CT:fill=#D5E8D4 bold
+#.API:fill=#EEE8D5 bold
+#.AM:fill=#DAE8FC bold
+#.AD:fill=#F8CECC bold
+#.JR:fill=#C0C0C0 bold
+#.JE:fill=#FFE6CC bold
+#.JK:fill=#FFF2CC bold
+#.TB:fill=#FFF2CC bold
+#.AR:fill=#88FF88 bold
+#.E:fill=#88AAFF bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.RM:fill=#FFCCE5 bold
+#.ND:fill=#EAEAEA
+#.SP:fill=#FFE6CC bold
+#.LG:fill=#FFFFFF italic
+#.LGS:fill=#FFFFFF
+#font: Helvetica
+#direction: down
+#background: transparent
+[<LG> Legend |
+[<LGS> Roles |
+[<SP> SecondaryPort]
+[<AD> Adapter]
+]
+[<LGS> Layers |
+out — Outbound port
+a.out — Outbound adapter
+]
+[<LGS> Modules |
+aob — dddlens-adapter-out-bytecode
+app — dddlens-application
+]
+]
+
+[<AD> ⟦a.out:aob⟧ ClassFileInventoryAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ TypeInventoryPort <<SecondaryPort>> |
+|
++ TypeInventory read(AnalysisInput)
+]
+[<AD> ⟦a.out:aob⟧ DlcMarkerRoleSourceAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ RoleSourcePort <<SecondaryPort>> |
+|
++ RoleSourceKind kind()
++ RoleSourceResult contribute(SourceContext)
+]
+[<AD> ⟦a.out:aob⟧ JMoleculesRoleSourceAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aob⟧ EnhancementAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ EnhancementPort <<SecondaryPort>> |
+|
++ void enhance(EnhancementPlan, ArchitectureModel, RenderingEnvironment)
+]
+[<AD> ⟦a.out:aob⟧ AdapterModelAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ AdapterSourcePort <<SecondaryPort>> |
+|
++ AdapterModel read(ArchitectureModel, DddlensConfiguration, AnalysisInput)
+]
+[<AD> ⟦a.out:aob⟧ AdapterCodeAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ AdapterCodePort <<SecondaryPort>> |
+|
++ AdapterCode open(RenderingEnvironment)
+]
+
+[<SP>⟦out:app⟧ TypeInventoryPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aob⟧ ClassFileInventoryAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ RoleSourcePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aob⟧ DlcMarkerRoleSourceAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ RoleSourcePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aob⟧ JMoleculesRoleSourceAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ EnhancementPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aob⟧ EnhancementAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ AdapterSourcePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aob⟧ AdapterModelAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ AdapterCodePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aob⟧ AdapterCodeAdapter <<Adapter>>]

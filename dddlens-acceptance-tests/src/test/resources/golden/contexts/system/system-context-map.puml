@@ -1,0 +1,28 @@
+@startuml
+left to right direction
+title System – context map
+rectangle "payment" <<bounded context>> as p1 #D5E8D4
+rectangle "registry\n(planned)" <<partner>> <<planned>> as p2 #F5F5F5;line.dashed;line:9E9E9E;text:757575
+rectangle "shop" <<application>> as p3 {
+  rectangle "Ordering" <<bounded context>> <<core>> as p3_Ordering #A9D18E;line.bold
+  rectangle "Billing" <<bounded context>> <<core>> as p3_Billing #A9D18E;line.bold
+  rectangle "Shared" <<shared kernel>> <<core>> as p3_Shared #FFF2CC
+  p3_Billing --> p3_Ordering : C/S
+  p3_Billing --> p3_Shared : SK
+  p3_Ordering --> p3_Shared : SK
+}
+p2 "D" -[#9E9E9E,dashed]-> "U" p3
+p3_Billing "D" --> "U" p1
+p3_Billing .[#9E9E9E,dashed].> p2 : uses concepts
+legend top left
+|= Legend |
+|<#D5E8D4> Bounded context (application) |
+|<#F5F5F5> planned system, not connected yet |
+| U — upstream (is used) |
+| D — downstream (uses) |
+| «core» — core domain (stronger colour) |
+| frame — application with several bounded contexts |
+| shared kernel (yellow) — common part of the bounded contexts |
+| uses concepts --> conceptual dependency without call |
+endlegend
+@enduml

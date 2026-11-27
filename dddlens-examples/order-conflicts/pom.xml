@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>de.kimmlingen.dddlens</groupId>
+        <artifactId>dddlens-examples</artifactId>
+        <version>0.1.0</version>
+    </parent>
+
+    <artifactId>example-order-conflicts</artifactId>
+    <name>example-order-conflicts</name>
+    <description>Order example with conflicts, orphans and unassigned types; roles from DomainLifeCycles markers,
+        jMolecules and YAML.</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.domainlifecycles</groupId>
+            <artifactId>types</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.jmolecules</groupId>
+            <artifactId>jmolecules-ddd</artifactId>
+        </dependency>
+    </dependencies>
+</project>

@@ -1,0 +1,36 @@
+# Example system: the order service with adapters calls the payment service, which calls a bank. A web shop calls
+# the order service. Install the examples first, then run from this folder:
+#   mvn -f ../pom.xml install
+#   dddlens run            (command line)
+# The outputs of the applications land in target/<application>/, the system overview in target/system/.
+version: 1
+system:
+  output: target/system
+applications:
+  - name: order-adapters
+    version: 0.1.0
+    analysis: de.kimmlingen.dddlens:example-order-adapters
+    config: ../order-adapters/dddlens.yaml
+    output: target/order-adapters
+    classification: core
+  - name: payment
+    version: 0.1.0
+    analysis: de.kimmlingen.dddlens:example-payment
+    config: ../payment/dddlens.yaml
+    output: target/payment
+    classification: supporting
+externalSystems:
+  - name: shop-frontend
+    kind: frontend
+    description: Web shop of the customers
+  - name: bank
+    kind: partner
+    description: Bank that carries out the transfers
+relations:
+  - from: shop-frontend
+    to: order-adapters
+    interface: OrdersApi
+  - from: payment
+    client: BankRestClient
+    to: bank
+    kind: conformist

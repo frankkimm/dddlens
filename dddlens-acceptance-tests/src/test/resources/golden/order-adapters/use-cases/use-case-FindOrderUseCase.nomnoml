@@ -1,0 +1,83 @@
+// versions: dddlens ${dddlens.version}
+#.AF:visual=frame align=left
+#.CT:fill=#D5E8D4 bold
+#.API:fill=#EEE8D5 bold
+#.AM:fill=#DAE8FC bold
+#.AD:fill=#F8CECC bold
+#.JR:fill=#C0C0C0 bold
+#.JE:fill=#FFE6CC bold
+#.JK:fill=#FFF2CC bold
+#.TB:fill=#FFF2CC bold
+#.AR:fill=#88FF88 bold
+#.E:fill=#88AAFF bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.RM:fill=#FFCCE5 bold
+#.ND:fill=#EAEAEA
+#.PP:fill=#D5E8D4 bold
+#.SP:fill=#FFE6CC bold
+#.LG:fill=#FFFFFF italic
+#.LGS:fill=#FFFFFF
+#font: Helvetica
+#direction: right
+#background: transparent
+[<LG> Legend |
+[<LGS> Roles |
+[<AS> ApplicationService]
+[<PP> PrimaryPort]
+[<SP> SecondaryPort]
+[<CT> Controller]
+[<AD> Adapter]
+[<JR> JpaRepository]
+[<TB> Table]
+]
+[<LGS> Layers |
+app — Application
+in — Inbound port
+out — Outbound port
+a.in — Inbound adapter
+a.out — Outbound adapter
+]
+[<LGS> Modules |
+oa — order-adapters
+]
+]
+[<AF> Callers <<Layer>>|
+[<CT> ⟦a.in:oa⟧ OrdersController <<Controller>> ]
+]
+[<AF> Use case <<Layer>>|
+[<PP> ⟦in:oa⟧ FindOrderUseCase <<PrimaryPort>> ]
+]
+[<AF> Application <<Layer>>|
+[<AS> ⟦app:oa⟧ FindOrderHandler <<ApplicationService>> ]
+]
+[<AF> Outbound ports <<Layer>>|
+[<SP> ⟦out:oa⟧ OrderQueryPort <<SecondaryPort>> ]
+]
+[<AF> Outbound adapters <<Layer>>|
+[<AD> ⟦a.out:oa⟧ OrderPersistenceAdapter <<Adapter>> ]
+]
+[<AF> Persistence <<Layer>>|
+[<JR> ⟦a.out:oa⟧ OrderJpaRepository <<JpaRepository>> ]
+]
+[<AF> Endpoints <<Layer>>|
+[<TB> order_line (R) <<Table>> ]
+[<TB> order_tags (R) <<Table>> ]
+[<TB> orders (R) <<Table>> ]
+]
+[<CT>⟦a.in:oa⟧ OrdersController <<Controller>>]  -> [<PP>⟦in:oa⟧ FindOrderUseCase <<PrimaryPort>>]
+[<JR>⟦a.out:oa⟧ OrderJpaRepository <<JpaRepository>>]  -> [<TB>order_line (R) <<Table>>]
+[<JR>⟦a.out:oa⟧ OrderJpaRepository <<JpaRepository>>]  -> [<TB>order_tags (R) <<Table>>]
+[<JR>⟦a.out:oa⟧ OrderJpaRepository <<JpaRepository>>]  -> [<TB>orders (R) <<Table>>]
+[<AD>⟦a.out:oa⟧ OrderPersistenceAdapter <<Adapter>>]  -> [<JR>⟦a.out:oa⟧ OrderJpaRepository <<JpaRepository>>]
+[<PP>⟦in:oa⟧ FindOrderUseCase <<PrimaryPort>>]  -> [<AS>⟦app:oa⟧ FindOrderHandler <<ApplicationService>>]
+[<SP>⟦out:oa⟧ OrderQueryPort <<SecondaryPort>>]  -> [<AD>⟦a.out:oa⟧ OrderPersistenceAdapter <<Adapter>>]
+[<AS>⟦app:oa⟧ FindOrderHandler <<ApplicationService>>]  -> [<SP>⟦out:oa⟧ OrderQueryPort <<SecondaryPort>>]

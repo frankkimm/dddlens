@@ -1,0 +1,47 @@
+# What dddlens offers, in English and German: the start page of the GitHub Pages (docs/site/index.html) shows it as
+# tiles, scripts/Overview.java writes it into README.md and README.de.md. Columns, separated by tabs:
+# language (en, de), kind (feature, use, scope), tag (features only), title, text. `code` is shown as code.
+en	feature	Model	Roles from several sources	DomainLifeCycles marker interfaces, jMolecules annotations, single assignments and pattern rules in YAML, optional heuristics. A fixed precedence, code wins. Every role knows its source; contradictions are reported, `strict` turns them into errors.
+en	feature	Diagrams	Domain diagrams	Overview, one diagram per aggregate and per topic, areas with the way from the command through use case, service and port to the root.
+en	feature	Diagrams	Adapter diagrams	Inbound with API, services, API models and mappers; outbound with ports, repositories, entities, tables and foreign keys, also from Liquibase changelogs.
+en	feature	Diagrams	Sequence diagrams	Calls of a use case down to the adapters, from the call order in the bytecode: the writing use cases by default, the reading ones as well with `diagrams.allUseCases: true`.
+en	feature	System	System overview	Component diagram and context map with the kind of each relationship, across applications. Interfaces are found in the code: Spring MVC, Jakarta REST, Feign, `RestTemplate`, `WebClient`, JMS, Kafka, RabbitMQ, JPA, Spring Data, Panache, MyBatis.
+en	feature	Structure	Parts and bounded contexts	Every type assigned to a part, the relationships between parts derived from the code, shared kernels and foreign concepts marked, a domain diagram per part.
+en	feature	Check	Report and findings	`report.md` / `report.html` with role and source of every type; types without a role and contradictions as findings; the build can fail on errors.
+en	feature	Check	Architecture diff	Compares two states (model exports or git states): types, roles, relations, ports, interfaces, tables, findings. Markdown for the pull request and JSON; `--fail-on` for CI.
+en	feature	Start	Proposed configuration	`analyze` proposes a first `dddlens.yaml` from the classes or the sources; an existing one stays unchanged.
+en	feature	Start	Without a build, from outside	Reads Java sources and compiles them itself, also from a git repository at a fixed commit. A workspace documents several applications in one run without touching them.
+en	feature	Interface	Web UI	From the system through part, use case and type down to the code. Fix findings, maintain rules with a preview, record full runs as a commit, history of the key figures, compare two states, wizard for new workspaces.
+en	feature	Output	Formats and export	PlantUML, nomnoml, HTML and SVG, rendered by dddlens itself without Graphviz or Node.js, deterministic and fit for version control. Labels in English or German. `model.json` for your own tools.
+en	use		Getting to know a code base	Aggregates, use cases, ports and adapters at a glance, down to the code instead of searching through packages.
+en	use		Living architecture documentation	Diagrams come from the code on every build and do not go stale. Deterministic images can be checked in and sit next to handwritten documentation.
+en	use		Reviewing pull requests	The architecture diff shows what changes in roles, ports and interfaces; CI can, for example, reject new types without a role.
+en	use		Introducing or sharpening domain-driven design	The report shows which types have no role yet and where code and configuration contradict each other.
+en	use		A landscape of several services	Who calls whom over which interface, which channels and databases they share, how the bounded contexts relate.
+en	use		Taking stock of a foreign project	Document a public or inherited repository without a build of your own, starting from a proposed configuration.
+en	scope		Language and build	Java with Maven. dddlens runs on JDK 25; the analysed classes may target older Java versions.
+en	scope		Static analysis	Classes, sources and configuration, no runtime behaviour. From sources without a build dddlens sees less than from built classes.
+en	scope		Non-invasive	Roles from the configuration are woven only into copies of the classes; the application and its artifacts stay untouched.
+en	scope		Maturity	Version 0.x, configuration format and API may still change. Apache License 2.0.
+de	feature	Modell	Rollen aus mehreren Quellen	DomainLifeCycles-Marker-Interfaces, jMolecules-Annotationen, Einzelzuordnungen und Musterregeln in YAML, optional Heuristiken. Feste Rangfolge, Code gewinnt. Jede Rolle kennt ihre Quelle; Widersprüche werden gemeldet, `strict` macht sie zu Fehlern.
+de	feature	Diagramme	Domänendiagramme	Übersicht, ein Diagramm je Aggregat und je Thema, Bereiche mit dem Weg vom Kommando über Use Case, Service und Port bis zur Wurzel.
+de	feature	Diagramme	Adapterdiagramme	Eingehend mit API, Services, API-Modellen und Mappern; ausgehend mit Ports, Repositories, Entities, Tabellen und Fremdschlüsseln, auch aus Liquibase-Changelogs.
+de	feature	Diagramme	Sequenzdiagramme	Aufrufe eines Use Case bis zu den Adaptern, aus der Aufrufreihenfolge im Bytecode: die schreibenden Use Cases von Haus aus, mit `diagrams.allUseCases: true` auch die lesenden.
+de	feature	System	Systemübersicht	Komponentendiagramm und Kontextlandkarte mit der Art jeder Beziehung, über Anwendungen hinweg. Schnittstellen erkennt dddlens im Code: Spring MVC, Jakarta REST, Feign, `RestTemplate`, `WebClient`, JMS, Kafka, RabbitMQ, JPA, Spring Data, Panache, MyBatis.
+de	feature	Struktur	Teile und Bounded Contexts	Jeder Typ wird einem Teil zugeordnet, die Beziehungen zwischen den Teilen kommen aus dem Code, Shared Kernels und fremde Konzepte werden markiert, jeder Teil bekommt ein Domänendiagramm.
+de	feature	Prüfen	Bericht und Befunde	`report.md` / `report.html` mit Rolle und Quelle jedes Typs; Typen ohne Rolle und Widersprüche als Befunde; der Build kann bei Fehlern scheitern.
+de	feature	Prüfen	Architektur-Diff	Vergleicht zwei Stände (Modell-Exporte oder Git-Stände): Typen, Rollen, Beziehungen, Ports, Schnittstellen, Tabellen, Befunde. Markdown für den Pull Request und JSON; `--fail-on` für die CI.
+de	feature	Start	Konfigurationsvorschlag	`analyze` schlägt eine erste `dddlens.yaml` aus den Klassen oder Quellen vor; eine vorhandene bleibt unverändert.
+de	feature	Start	Ohne Build, von außen	Liest Java-Quellen und kompiliert sie selbst, auch aus einem Git-Repository an einem festen Commit. Ein Workspace dokumentiert mehrere Anwendungen in einem Lauf, ohne sie anzufassen.
+de	feature	Oberfläche	Web-UI	Vom System über Teil, Use Case und Typ bis zum Code. Befunde korrigieren, Regeln mit Vorschau pflegen, volle Läufe als Commit festhalten, Kennzahlen-Historie, zwei Stände vergleichen, Assistent für neue Workspaces.
+de	feature	Ausgabe	Formate und Export	PlantUML, nomnoml, HTML und SVG, von dddlens selbst gerendert ohne Graphviz oder Node.js, deterministisch und gut versionierbar. Beschriftung Deutsch oder Englisch. `model.json` für eigene Werkzeuge.
+de	use		Einarbeitung in eine Codebasis	Aggregate, Use Cases, Ports und Adapter auf einen Blick, bis in den Code statt Suche durch Pakete.
+de	use		Lebende Architekturdokumentation	Diagramme entstehen bei jedem Build aus dem Code und veralten nicht. Deterministische Bilder lassen sich einchecken und neben handgeschriebener Doku einbinden.
+de	use		Review von Pull Requests	Der Architektur-Diff zeigt, was sich an Rollen, Ports und Schnittstellen ändert; die CI kann zum Beispiel neue Typen ohne Rolle ablehnen.
+de	use		Domain-Driven Design einführen oder nachschärfen	Der Bericht zeigt, welche Typen noch keine Rolle haben und wo sich Code und Konfiguration widersprechen.
+de	use		Landschaft mehrerer Services	Wer ruft wen über welche Schnittstelle, welche Kanäle und Datenbanken teilen sie, wie stehen die Bounded Contexts zueinander.
+de	use		Bestandsaufnahme fremder Projekte	Ein öffentliches oder übernommenes Repository ohne eigenen Build dokumentieren, mit vorgeschlagener Konfiguration als Startpunkt.
+de	scope		Sprache und Build	Java mit Maven. dddlens läuft auf JDK 25, die untersuchten Klassen dürfen für ältere Java-Versionen gebaut sein.
+de	scope		Statische Analyse	Klassen, Quellen und Konfiguration, kein Laufzeitverhalten. Aus Quellen ohne Build sieht dddlens weniger als aus gebauten Klassen.
+de	scope		Nichtinvasiv	Rollen aus der Konfiguration werden nur in Kopien der Klassen eingewebt, Anwendung und Artefakte bleiben unverändert.
+de	scope		Reifegrad	Version 0.x, Konfigurationsformat und API können sich noch ändern. Lizenz Apache 2.0.

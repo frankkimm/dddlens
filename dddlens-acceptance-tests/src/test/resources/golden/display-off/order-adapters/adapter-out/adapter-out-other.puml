@@ -1,0 +1,85 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title Outbound adapter other
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+class "PaymentClientAdapter" as C_PaymentClientAdapter <<Adapter>>
+class "PaymentPort" as C_PaymentPort <<OutboundService>> {
+  --
+  {method} +void charge(OrderId, quantity: int)
+}
+class "PaymentRestClient" as C_PaymentRestClient <<RestClient>> {
+  --
+  {method} +PaymentResponse pay(PaymentRequest)
+}
+class "PaymentRequest" as C_PaymentRequest <<ApiModel>> {
+  {field} reference: String
+  {field} amount: Amount
+}
+class "Amount" as C_Amount <<ApiModel>> {
+  {field} value: long
+  {field} currency: String
+}
+class "PaymentResponse" as C_PaymentResponse <<ApiModel>> {
+  {field} transaction: String
+  {field} status: PaymentStatus
+}
+class "PaymentStatus" as C_PaymentStatus <<ApiEnum>> {
+  {field} ACCEPTED
+  {field} DECLINED
+}
+class "OrderId" as C_OrderId <<Identity>> {
+  {field} value: UUID
+}
+C_PaymentPort <|.. C_PaymentClientAdapter
+C_PaymentClientAdapter --> C_PaymentRestClient
+C_PaymentRestClient --> C_PaymentRequest : Request
+C_PaymentRequest *-- C_Amount : amount
+C_PaymentRestClient --> C_PaymentResponse : Response
+C_PaymentResponse *-- C_PaymentStatus : status
+C_OrderId ..> C_PaymentRequest : mapped by PaymentMapper
+legend top left
+|= Legend |
+|<#FFFFCC> Identity |
+|<#C0C0C0> OutboundService |
+|<#DAE8FC> ApiModel |
+|<#DAE8FC> ApiEnum |
+|<#F8CECC> Adapter |
+|<#FFFFFF> RestClient |
+endlegend
+@enduml

@@ -1,0 +1,9 @@
+version: 1
+applications:
+  - name: order
+    analysis: com.example.ws:order-app:1.0
+    config: ../setup-apps/order-app/dddlens.yaml
+  - name: billing
+    analysis: com.example.ws:billing-app:1.0
+    config: ../setup-apps/billing-app/dddlens.yaml
+    output: generated/billing

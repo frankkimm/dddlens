@@ -1,0 +1,437 @@
+// versions: dddlens ${dddlens.version} · dddlens ${dddlens.version}
+#.AF:visual=frame align=left
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.PP:fill=#D5E8D4 bold
+#.SP:fill=#FFE6CC bold
+#.PT:fill=#FFF2CC bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.E:fill=#88AAFF bold
+#.RM:fill=#FFCCE5 bold
+#.APM:fill=#E1D5E7 bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.LG:fill=#FFFFFF italic
+#.LGS:fill=#FFFFFF
+#font:Helvetica
+#direction:down
+#acycler: greedy
+#ranker: network-simplex
+#background: transparent
+[<LG> Legend |
+[<LGS> Roles |
+[<VO> ValueObject]
+[<V> Enum]
+[<DC> DomainCommand]
+[<AS> ApplicationService]
+[<SP> SecondaryPort]
+]
+[<LGS> Layers |
+d — Domain
+app — Application
+in — Inbound port
+out — Outbound port
+]
+[<LGS> Modules |
+app — dddlens-application
+dom — dddlens-domain
+]
+]
+// !!! de.kimmlingen.dddlens.application.port.in.AnalyzeWorkspaceCommand !!!
+[<DC> ⟦in:app⟧ AnalyzeWorkspaceCommand <<DomainCommand>> |
+workspaceFile: Path
+applications: Set<String>
+runOptions: RunOptions
+options: AnalysisOptions
+progress: AnalysisProgress
+]
+// !!! de.kimmlingen.dddlens.application.port.in.ClearCopiesUseCase$ClearCopiesCommand !!!
+[<DC> ⟦in:app⟧ ClearCopiesCommand <<DomainCommand>> |
+workspaceFile: Path
+olderThan: Duration
+dryRun: boolean
+all: boolean
+]
+// !!! de.kimmlingen.dddlens.application.port.in.CompareCodeStatesCommand !!!
+[<DC> ⟦in:app⟧ CompareCodeStatesCommand <<DomainCommand>> |
+workspaceFile: Path
+application: String
+from: String
+to: String
+options: RunOptions
+conditions: Set<DiffCondition>
+output: DiffOutput
+progress: WorkspaceProgress
+]
+// !!! de.kimmlingen.dddlens.application.port.in.OpenInIdeUseCase$Command !!!
+[<DC> ⟦in:app⟧ Command <<DomainCommand>> |
+application: String
+type: String
+ide: Ide
+]
+// !!! de.kimmlingen.dddlens.application.port.in.QuickRunUseCase$Command !!!
+[<DC> ⟦in:app⟧ Command <<DomainCommand>> |
+workspaceFile: Path
+application: String
+]
+// !!! de.kimmlingen.dddlens.application.port.in.RunWorkspaceCommand !!!
+[<DC> ⟦in:app⟧ RunWorkspaceCommand <<DomainCommand>> |
+workspaceFile: Path
+applications: Set<String>
+options: RunOptions
+progress: WorkspaceProgress
+]
+// !!! de.kimmlingen.dddlens.application.port.in.AnalyzeWorkspaceUseCase !!!
+[<AS> ⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>> |
++ WorkspaceAnalysisResult execute(AnalyzeWorkspaceCommand)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.ChangeRulesUseCase !!!
+[<AS> ⟦in:app⟧ ChangeRulesUseCase <<ApplicationService>> |
++ RuleChangeResult execute(RuleCommand)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.ChangeSettingsUseCase !!!
+[<AS> ⟦in:app⟧ ChangeSettingsUseCase <<ApplicationService>> |
++ View.Settings execute(SettingsCommand)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.CheckCodeStateUseCase !!!
+[<AS> ⟦in:app⟧ CheckCodeStateUseCase <<ApplicationService>> |
++ CodeStates.Check execute(CheckCodeStateUseCase.CheckStateQuery)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.ClearCopiesUseCase !!!
+[<AS> ⟦in:app⟧ ClearCopiesUseCase <<ApplicationService>> |
++ ClearedCopies execute(ClearCopiesUseCase.ClearCopiesCommand)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.CommitChangesUseCase !!!
+[<AS> ⟦in:app⟧ CommitChangesUseCase <<ApplicationService>> |
++ RecordResult execute(String, String, String)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.CompareCodeStatesUseCase !!!
+[<AS> ⟦in:app⟧ CompareCodeStatesUseCase <<ApplicationService>> |
++ CodeStatesDiff execute(CompareCodeStatesCommand)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.CorrectAssignmentUseCase !!!
+[<AS> ⟦in:app⟧ CorrectAssignmentUseCase <<ApplicationService>> |
++ CorrectionResult execute(CorrectionCommand)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.DiscardChangesUseCase !!!
+[<AS> ⟦in:app⟧ DiscardChangesUseCase <<ApplicationService>> |
++ View.PendingChanges execute(String, String)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.GenerateConfigurationUseCase !!!
+[<AS> ⟦in:app⟧ GenerateConfigurationUseCase <<ApplicationService>> |
++ Wizard.Analysis execute(String, String)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.InspectSourcesUseCase !!!
+[<AS> ⟦in:app⟧ InspectSourcesUseCase <<ApplicationService>> |
++ Wizard.Inspection execute(Wizard.Sources)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.LoadAccessOptionsUseCase !!!
+[<AS> ⟦in:app⟧ LoadAccessOptionsUseCase <<ApplicationService>> |
++ View.AccessOptions execute(String, String, String)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.LoadAnalysisViewUseCase !!!
+[<AS> ⟦in:app⟧ LoadAnalysisViewUseCase <<ApplicationService>> |
++ View.Analysis execute(String)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.LoadApplicationFilesUseCase !!!
+[<AS> ⟦in:app⟧ LoadApplicationFilesUseCase <<ApplicationService>> |
++ ApplicationFiles execute(Path, String)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.LoadCodeChangesUseCase !!!
+[<AS> ⟦in:app⟧ LoadCodeChangesUseCase <<ApplicationService>> |
++ View.CodeChanges execute(String, String, String)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.LoadCodeDiffUseCase !!!
+[<AS> ⟦in:app⟧ LoadCodeDiffUseCase <<ApplicationService>> |
++ View.CodeDiff execute(String, String, String, String)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.LoadCodeStatesUseCase !!!
+[<AS> ⟦in:app⟧ LoadCodeStatesUseCase <<ApplicationService>> |
++ CodeStates execute(LoadCodeStatesUseCase.CodeStatesQuery)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.LoadComparisonUseCase !!!
+[<AS> ⟦in:app⟧ LoadComparisonUseCase <<ApplicationService>> |
++ View.Comparison execute(String, String)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.LoadConfigurationViewUseCase !!!
+[<AS> ⟦in:app⟧ LoadConfigurationViewUseCase <<ApplicationService>> |
++ View.Configuration execute(String)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.LoadFixOptionsUseCase !!!
+[<AS> ⟦in:app⟧ LoadFixOptionsUseCase <<ApplicationService>> |
++ View.FixOptions execute(String, String)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.LoadHistoryUseCase !!!
+[<AS> ⟦in:app⟧ LoadHistoryUseCase <<ApplicationService>> |
++ View.History execute(String, int, int)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.LoadPendingChangesUseCase !!!
+[<AS> ⟦in:app⟧ LoadPendingChangesUseCase <<ApplicationService>> |
++ View.PendingChanges execute(String)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.LoadSettingsUseCase !!!
+[<AS> ⟦in:app⟧ LoadSettingsUseCase <<ApplicationService>> |
++ View.Settings execute()
+]
+// !!! de.kimmlingen.dddlens.application.port.in.LoadViewUseCase !!!
+[<AS> ⟦in:app⟧ LoadViewUseCase <<ApplicationService>> |
++ View execute(ViewQuery)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.OpenInIdeUseCase !!!
+[<AS> ⟦in:app⟧ OpenInIdeUseCase <<ApplicationService>> |
++ OpenInIdeUseCase.Result execute(OpenInIdeUseCase.Command)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.OpenWorkspaceUseCase !!!
+[<AS> ⟦in:app⟧ OpenWorkspaceUseCase <<ApplicationService>> |
++ View.Status execute(Path)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.PreviewAccessUseCase !!!
+[<AS> ⟦in:app⟧ PreviewAccessUseCase <<ApplicationService>> |
++ CorrectionResult execute(AccessCommand)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.PreviewCorrectionUseCase !!!
+[<AS> ⟦in:app⟧ PreviewCorrectionUseCase <<ApplicationService>> |
++ CorrectionResult execute(CorrectionCommand)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.PreviewRuleChangeUseCase !!!
+[<AS> ⟦in:app⟧ PreviewRuleChangeUseCase <<ApplicationService>> |
++ RuleChangeResult execute(RuleCommand)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.QuickRunUseCase !!!
+[<AS> ⟦in:app⟧ QuickRunUseCase <<ApplicationService>> |
++ QuickRunUseCase.Result execute(QuickRunUseCase.Command)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.ReadApplicationFileUseCase !!!
+[<AS> ⟦in:app⟧ ReadApplicationFileUseCase <<ApplicationService>> |
++ ApplicationFiles.Content execute(ReadApplicationFileUseCase.ReadFileQuery)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.ReadSourceFileUseCase !!!
+[<AS> ⟦in:app⟧ ReadSourceFileUseCase <<ApplicationService>> |
++ ReadSourceFileUseCase.Source execute(String, String)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.RecordStateUseCase !!!
+[<AS> ⟦in:app⟧ RecordStateUseCase <<ApplicationService>> |
++ RecordResult execute(Set, boolean, String)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.RunWorkspaceUseCase !!!
+[<AS> ⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>> |
++ WorkspaceResult execute(RunWorkspaceCommand)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.SaveWorkspaceUseCase !!!
+[<AS> ⟦in:app⟧ SaveWorkspaceUseCase <<ApplicationService>> |
++ Wizard.Saved execute(Wizard.Save)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.SetAccessUseCase !!!
+[<AS> ⟦in:app⟧ SetAccessUseCase <<ApplicationService>> |
++ CorrectionResult execute(AccessCommand)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.StartAnalysisUseCase !!!
+[<AS> ⟦in:app⟧ StartAnalysisUseCase <<ApplicationService>> |
++ View.Analysis execute(String)
+]
+// !!! de.kimmlingen.dddlens.application.port.in.TestBuildCommandUseCase !!!
+[<AS> ⟦in:app⟧ TestBuildCommandUseCase <<ApplicationService>> |
++ Wizard.BuildTest execute(String, String)
+]
+// !!! de.kimmlingen.dddlens.application.port.out.RunRecordPort !!!
+[<SP> ⟦out:app⟧ RunRecordPort <<SecondaryPort>> |
++ List<RunRecord> read(Path)
++ void write(Path, List)
+]
+// !!! de.kimmlingen.dddlens.application.service.AccessCorrectionService !!!
+[<AS> ⟦app:app⟧ AccessCorrectionService <<ApplicationService>> |
++ View.AccessOptions options(String, String, String)
++ CorrectionResult preview(AccessCommand)
++ CorrectionResult save(AccessCommand)
+]
+// !!! de.kimmlingen.dddlens.application.service.AnalysisViewService !!!
+[<AS> ⟦app:app⟧ AnalysisViewService <<ApplicationService>> |
++ Optional<View.Proposal> proposal(String, String)
++ View.Analysis run(String)
++ View.Analysis view(String)
+]
+// !!! de.kimmlingen.dddlens.application.service.ApplicationFilesService !!!
+[<AS> ⟦app:app⟧ ApplicationFilesService <<ApplicationService>> |
++ ApplicationFiles list(Path, String)
++ ApplicationFiles.Content read(Path, String, String)
+]
+// !!! de.kimmlingen.dddlens.application.service.CodeChangesService !!!
+[<AS> ⟦app:app⟧ CodeChangesService <<ApplicationService>> |
++ View.CodeChanges changes(String, String, String)
++ View.CodeDiff diff(String, String, String, String)
+]
+// !!! de.kimmlingen.dddlens.application.service.CodeStatesService !!!
+[<AS> ⟦app:app⟧ CodeStatesService <<ApplicationService>> |
++ AnalysedState analyse(Application, Path, String, RunOptions, WorkspacePreparationService.PreparationProgress, Runnable)
++ Application application(Path, String)
++ Path repository(Application)
++ String resolve(Application, String)
+]
+// !!! de.kimmlingen.dddlens.application.service.ComparisonService !!!
+[<AS> ⟦app:app⟧ ComparisonService <<ApplicationService>> |
++ View.Comparison compare(String, String)
+]
+// !!! de.kimmlingen.dddlens.application.service.CorrectionService !!!
+[<AS> ⟦app:app⟧ CorrectionService <<ApplicationService>> |
++ View.FixOptions options(String, String)
++ CorrectionResult preview(CorrectionCommand)
++ CorrectionResult save(CorrectionCommand)
+]
+// !!! de.kimmlingen.dddlens.application.service.HistoryService !!!
+[<AS> ⟦app:app⟧ HistoryService <<ApplicationService>> |
++ View.History history(String, int, int)
+]
+// !!! de.kimmlingen.dddlens.application.service.PendingChangesService !!!
+[<AS> ⟦app:app⟧ PendingChangesService <<ApplicationService>> |
++ View.PendingChanges changes(String)
++ RecordResult commit(String, String, String)
++ View.PendingChanges discard(String, String)
+]
+// !!! de.kimmlingen.dddlens.application.service.RecordingService !!!
+[<AS> ⟦app:app⟧ RecordingService <<ApplicationService>> |
++ RecordResult record(Set, boolean, String)
++ Optional<RecordingService.Repository> repository()
+]
+// !!! de.kimmlingen.dddlens.application.service.RulesService !!!
+[<AS> ⟦app:app⟧ RulesService <<ApplicationService>> |
++ RulesService.Analysed analysed(String, DddlensConfiguration)
++ View.Configuration configuration(String)
++ Thread prepareInBackground()
++ RuleChangeResult preview(RuleCommand)
++ RuleChangeResult save(RuleCommand)
+]
+// !!! de.kimmlingen.dddlens.application.service.SettingsService !!!
+[<AS> ⟦app:app⟧ SettingsService <<ApplicationService>> |
++ View.Settings change(SettingsCommand)
++ boolean quickRun()
++ View.Settings settings()
+]
+// !!! de.kimmlingen.dddlens.application.service.StateSnapshotService !!!
+[<AS> ⟦app:app⟧ StateSnapshotService <<ApplicationService>> |
++ WorkspaceSnapshot current()
++ List<String> exportPaths(Path, Application)
++ Optional<StateSnapshotService.Committed> model(Path, String, Application)
++ Optional<StateSnapshotService.Committed> read(Path, String, Application)
++ Optional<Path> repository()
++ String resolve(Path, String)
++ StateSnapshotService.State state(String)
++ String systemPath(Path)
+]
+// !!! de.kimmlingen.dddlens.application.service.WizardService !!!
+[<AS> ⟦app:app⟧ WizardService <<ApplicationService>> |
++ Wizard.Analysis generate(String, String)
++ Wizard.Inspection inspect(Wizard.Sources)
++ Wizard.Saved save(Wizard.Save)
++ Wizard.BuildTest testBuild(String, String)
+]
+// !!! de.kimmlingen.dddlens.application.service.WorkspacePreparationService !!!
+[<AS> ⟦app:app⟧ WorkspacePreparationService <<ApplicationService>> |
++ CheckedOutRepository checkout(RepositorySource, Path, boolean, Duration)
++ ApplicationFailure failure(FailureStage, RuntimeException)
++ String inOutput(Path, Path)
++ Workspace load(Path)
++ WorkspacePreparationService.Preparation prepare(Application, RunOptions, WorkspacePreparationService.PreparationProgress)
++ WorkspacePreparationService.Preparation prepare(Application, Path, RunOptions, WorkspacePreparationService.PreparationProgress)
++ Workspace select(Workspace, Set)
+]
+// !!! de.kimmlingen.dddlens.application.service.WorkspaceSnapshotService !!!
+[<AS> ⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>> |
++ Optional<WorkspaceSnapshot> current()
++ Optional<WorkspaceIndex> index()
++ WorkspaceSnapshot open(Path)
+]
+[<AF> RunRecord <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.workspace.RunRecord !!!
+[<VO> ⟦d:dom⟧ RunRecord <<ValueObject>> |
+application: String
+successful: boolean
+stage: FailureStage
+message: String
+]
+// !!! de.kimmlingen.dddlens.domain.workspace.FailureStage !!!
+[<V> ⟦d:dom⟧ FailureStage <<Enum>> |
+CONFIGURATION
+FETCH
+BUILD
+RESOLUTION
+COMPILATION
+GENERATION
+FINDINGS
+]
+[<VO>⟦d:dom⟧ RunRecord <<ValueObject>>]  +-[<label> stage] - [<V>⟦d:dom⟧ FailureStage <<Enum>>]
+]
+[<SP>⟦out:app⟧ RunRecordPort <<SecondaryPort>>]  --[<label> <<provides>> RunRecordPort.read] --> [<AF> RunRecord <<Model>>]
+[<AS>⟦app:app⟧ AccessCorrectionService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
+[<AS>⟦app:app⟧ AccessCorrectionService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ RulesService <<ApplicationService>>]
+[<AS>⟦app:app⟧ AnalysisViewService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
+[<AS>⟦app:app⟧ AnalysisViewService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]
+[<AS>⟦app:app⟧ ApplicationFilesService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]
+[<AS>⟦app:app⟧ CodeChangesService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ StateSnapshotService <<ApplicationService>>]
+[<AS>⟦app:app⟧ CodeStatesService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]
+[<AS>⟦app:app⟧ ComparisonService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ StateSnapshotService <<ApplicationService>>]
+[<AS>⟦app:app⟧ CorrectionService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
+[<AS>⟦app:app⟧ CorrectionService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisViewService <<ApplicationService>>]
+[<AS>⟦app:app⟧ HistoryService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ StateSnapshotService <<ApplicationService>>]
+[<AS>⟦app:app⟧ PendingChangesService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
+[<AS>⟦app:app⟧ RecordingService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
+[<AS>⟦app:app⟧ RulesService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
+[<AS>⟦app:app⟧ RulesService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]
+[<AS>⟦app:app⟧ SettingsService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
+[<AS>⟦app:app⟧ SettingsService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ RecordingService <<ApplicationService>>]
+[<AS>⟦app:app⟧ StateSnapshotService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
+[<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
+[<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]
+[<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]  --[<label> <<uses>> FailureStage] --> [<AF> RunRecord <<Model>>]
+[<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ RunRecordPort <<SecondaryPort>>]
+[<AS>⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]
+[<DC>⟦in:app⟧ AnalyzeWorkspaceCommand <<DomainCommand>>]  --[<label> <<is processed by>> AnalyzeWorkspaceHandler.execute] --> [<AS>⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ ChangeRulesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ RulesService <<ApplicationService>>]
+[<AS>⟦in:app⟧ ChangeSettingsUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ SettingsService <<ApplicationService>>]
+[<AS>⟦in:app⟧ CheckCodeStateUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CodeStatesService <<ApplicationService>>]
+[<AS>⟦in:app⟧ ClearCopiesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]
+[<DC>⟦in:app⟧ ClearCopiesCommand <<DomainCommand>>]  --[<label> <<is processed by>> ClearCopiesHandler.execute] --> [<AS>⟦in:app⟧ ClearCopiesUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ CommitChangesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ PendingChangesService <<ApplicationService>>]
+[<AS>⟦in:app⟧ CompareCodeStatesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]
+[<AS>⟦in:app⟧ CompareCodeStatesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CodeStatesService <<ApplicationService>>]
+[<DC>⟦in:app⟧ CompareCodeStatesCommand <<DomainCommand>>]  --[<label> <<is processed by>> CompareCodeStatesHandler.execute] --> [<AS>⟦in:app⟧ CompareCodeStatesUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ CorrectAssignmentUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CorrectionService <<ApplicationService>>]
+[<AS>⟦in:app⟧ DiscardChangesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ PendingChangesService <<ApplicationService>>]
+[<AS>⟦in:app⟧ GenerateConfigurationUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]
+[<AS>⟦in:app⟧ InspectSourcesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadAccessOptionsUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AccessCorrectionService <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadAnalysisViewUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisViewService <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadApplicationFilesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ApplicationFilesService <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadCodeChangesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CodeChangesService <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadCodeDiffUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CodeChangesService <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadCodeStatesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CodeStatesService <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadComparisonUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ComparisonService <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadConfigurationViewUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ RulesService <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadFixOptionsUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CorrectionService <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadHistoryUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ HistoryService <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadPendingChangesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ PendingChangesService <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadSettingsUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ SettingsService <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadViewUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadViewUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ StateSnapshotService <<ApplicationService>>]
+[<AS>⟦in:app⟧ OpenInIdeUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
+[<DC>⟦in:app⟧ Command <<DomainCommand>>]  --[<label> <<is processed by>> OpenInIdeHandler.execute] --> [<AS>⟦in:app⟧ OpenInIdeUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ OpenWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
+[<AS>⟦in:app⟧ PreviewAccessUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AccessCorrectionService <<ApplicationService>>]
+[<AS>⟦in:app⟧ PreviewCorrectionUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CorrectionService <<ApplicationService>>]
+[<AS>⟦in:app⟧ PreviewRuleChangeUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ RulesService <<ApplicationService>>]
+[<AS>⟦in:app⟧ QuickRunUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]
+[<DC>⟦in:app⟧ Command <<DomainCommand>>]  --[<label> <<is processed by>> QuickRunHandler.execute] --> [<AS>⟦in:app⟧ QuickRunUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ ReadApplicationFileUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ApplicationFilesService <<ApplicationService>>]
+[<AS>⟦in:app⟧ ReadSourceFileUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
+[<AS>⟦in:app⟧ RecordStateUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ RecordingService <<ApplicationService>>]
+[<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]
+[<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]  -> [<SP>⟦out:app⟧ RunRecordPort <<SecondaryPort>>]
+[<DC>⟦in:app⟧ RunWorkspaceCommand <<DomainCommand>>]  --[<label> <<is processed by>> RunWorkspaceHandler.execute] --> [<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ SaveWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]
+[<AS>⟦in:app⟧ SetAccessUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AccessCorrectionService <<ApplicationService>>]
+[<AS>⟦in:app⟧ StartAnalysisUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisViewService <<ApplicationService>>]
+[<AS>⟦in:app⟧ TestBuildCommandUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]

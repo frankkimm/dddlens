@@ -1,0 +1,24 @@
+# Order example with the interfaces dddlens finds in the code. The section adapters names no package of inbound
+# adapters: controllers, resources and listeners are found by their annotations.
+version: 1
+basePackage: com.example.orders
+scope:
+  packages: [domain.., application..]
+
+rules:
+  - { id: values, package: domain, kind: record, role: VALUE_OBJECT }
+
+classes:
+  - { class: domain.Order, role: AGGREGATE_ROOT }
+  - { class: domain.OrderId, role: IDENTITY }
+  - { class: application.OrderService, role: APPLICATION_SERVICE }
+  - { class: application.OrderServiceImpl, role: APPLICATION_SERVICE }
+  - { class: application.OrderServiceImpl$Charge, role: APPLICATION_SERVICE }
+  - { class: application.Payments, role: SECONDARY_PORT }
+  - { class: application.OrderEvents, role: SECONDARY_PORT }
+
+adapters:
+  apiModelPackage: api.model
+  out:
+    package: outbound..
+    portPackage: application

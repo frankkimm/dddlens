@@ -1,0 +1,102 @@
+// versions: dddlens ${dddlens.version}
+#.CT:fill=#D5E8D4 bold
+#.API:fill=#EEE8D5 bold
+#.AM:fill=#DAE8FC bold
+#.AD:fill=#F8CECC bold
+#.JR:fill=#C0C0C0 bold
+#.JE:fill=#FFE6CC bold
+#.JK:fill=#FFF2CC bold
+#.TB:fill=#FFF2CC bold
+#.AR:fill=#88FF88 bold
+#.E:fill=#88AAFF bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.RM:fill=#FFCCE5 bold
+#.ND:fill=#EAEAEA
+#.LG:fill=#FFFFFF italic
+#.LGS:fill=#FFFFFF
+#font: Helvetica
+#direction: down
+#background: transparent
+[<LG> Legend |
+[<LGS> Roles |
+[<AR> AggregateRoot]
+[<R> Repository]
+[<OS> OutboundService]
+[<RM> ReadModel]
+[<AD> Adapter]
+[<JR> JpaRepository]
+[<JE> JpaEntity]
+[<TB> CollectionTable]
+]
+[<LGS> Layers |
+d — Domain
+app — Application
+out — Outbound port
+a.out — Outbound adapter
+]
+[<LGS> Modules |
+oa — order-adapters
+]
+]
+
+[<AD> ⟦a.out:oa⟧ OrderPersistenceAdapter <<Adapter>> ]
+[<R> ⟦out:oa⟧ OrderRepository <<Repository>> |
+|
++ void save(Order)
+]
+[<OS> ⟦out:oa⟧ OrderQueryPort <<OutboundService>> |
+|
++ Optional<OrderSummary> find(OrderId)
+]
+[<JR> ⟦a.out:oa⟧ OrderJpaRepository <<JpaRepository>> |
+|
++ void persist(OrderEntity, List<OrderLineEntity>)
++ OrderEntity find(id: UUID)
+]
+[<TB> order_tags <<CollectionTable>> |
+order_id (foreign key)
+tag: String
+]
+[<JE> ⟦a.out:oa⟧ OrderEntity <<JpaEntity>> |
+id: UUID (id, PK)
+customer: String (customer_name)
+tags: List<String> (order_tags)
+]
+[<JE> ⟦a.out:oa⟧ OrderLineEntity <<JpaEntity>> |
+id: UUID (id, PK)
+orderId: UUID (order_id)
+product: String (product)
+quantity: int (quantity)
+]
+[<AR> ⟦d:oa⟧ Order <<AggregateRoot>> |
+id: OrderId
+customer: String
+lines: List<OrderLine>
+placed: boolean
+]
+[<RM> ⟦app:oa⟧ OrderSummary <<ReadModel>> |
+id: UUID
+customer: String
+totalQuantity: int
+]
+
+[<R>⟦out:oa⟧ OrderRepository <<Repository>>]  <:-- [<AD>⟦a.out:oa⟧ OrderPersistenceAdapter <<Adapter>>]
+[<OS>⟦out:oa⟧ OrderQueryPort <<OutboundService>>]  <:-- [<AD>⟦a.out:oa⟧ OrderPersistenceAdapter <<Adapter>>]
+[<AD>⟦a.out:oa⟧ OrderPersistenceAdapter <<Adapter>>]  -> [<JR>⟦a.out:oa⟧ OrderJpaRepository <<JpaRepository>>]
+[<JE>⟦a.out:oa⟧ OrderEntity <<JpaEntity>>]  +-[<label> tags] - [<TB>order_tags <<CollectionTable>>]
+[<JR>⟦a.out:oa⟧ OrderJpaRepository <<JpaRepository>>]  --[<label> uses] --> [<JE>⟦a.out:oa⟧ OrderEntity <<JpaEntity>>]
+[<JR>⟦a.out:oa⟧ OrderJpaRepository <<JpaRepository>>]  --[<label> uses] --> [<JE>⟦a.out:oa⟧ OrderLineEntity <<JpaEntity>>]
+[<JE>⟦a.out:oa⟧ OrderLineEntity <<JpaEntity>>]  -[<label> FK order_id] -> [<JE>⟦a.out:oa⟧ OrderEntity <<JpaEntity>>]
+[<AR>⟦d:oa⟧ Order <<AggregateRoot>>]  --[<label> mapped by OrderEntityMapper] --> [<JE>⟦a.out:oa⟧ OrderEntity <<JpaEntity>>]
+[<JE>⟦a.out:oa⟧ OrderEntity <<JpaEntity>>]  --[<label> mapped by OrderEntityMapper] --> [<RM>⟦app:oa⟧ OrderSummary <<ReadModel>>]
+[<OS>⟦out:oa⟧ OrderQueryPort <<OutboundService>>]  --[<label> <<reads from>>] --> [<AR>⟦d:oa⟧ Order <<AggregateRoot>>]
+[<RM>⟦app:oa⟧ OrderSummary <<ReadModel>>]  --[<label> <<projected from>>] --> [<AR>⟦d:oa⟧ Order <<AggregateRoot>>]

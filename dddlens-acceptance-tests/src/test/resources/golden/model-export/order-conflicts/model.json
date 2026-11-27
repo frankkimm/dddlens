@@ -1,0 +1,292 @@
+{
+  "formatVersion": 1,
+  "generator": {
+    "dddlens": "${dddlens.version}"
+  },
+  "language": "en",
+  "application": {
+    "basePackage": "com.example.order",
+    "scope": [
+      "domain..",
+      "application.."
+    ],
+    "ignoredPackages": []
+  },
+  "types": [
+    {
+      "name": "com.example.order.application.PlaceOrderHandler",
+      "kind": "CLASS",
+      "roles": [],
+      "placement": {
+        "layer": {
+          "name": "Application",
+          "abbreviation": "app"
+        },
+        "module": "order-conflicts"
+      }
+    },
+    {
+      "name": "com.example.order.application.PlaceOrderUseCase",
+      "kind": "INTERFACE",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "APPLICATION_SERVICE",
+          "source": {
+            "kind": "YAML_CLASS",
+            "ref": "classes[application.PlaceOrderUseCase]",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        },
+        {
+          "family": "HEXAGONAL",
+          "role": "PRIMARY_PORT",
+          "source": {
+            "kind": "YAML_CLASS",
+            "ref": "classes[application.PlaceOrderUseCase]",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Application",
+          "abbreviation": "app"
+        },
+        "module": "order-conflicts"
+      }
+    },
+    {
+      "name": "com.example.order.domain.Coupon",
+      "kind": "RECORD",
+      "roles": [],
+      "placement": {
+        "layer": {
+          "name": "Domain",
+          "abbreviation": "d"
+        },
+        "module": "order-conflicts"
+      },
+      "fields": {
+        "code": "java.lang.String"
+      }
+    },
+    {
+      "name": "com.example.order.domain.Order",
+      "kind": "CLASS",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "AGGREGATE_ROOT",
+          "source": {
+            "kind": "JMOLECULES",
+            "ref": "AggregateRoot",
+            "priority": 0
+          },
+          "details": {
+            "identityField": "orderId"
+          },
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Domain",
+          "abbreviation": "d"
+        },
+        "module": "order-conflicts"
+      },
+      "fields": {
+        "orderId": "com.example.order.domain.OrderId",
+        "lines": "com.example.order.domain.OrderLine",
+        "coupon": "com.example.order.domain.Coupon"
+      }
+    },
+    {
+      "name": "com.example.order.domain.OrderId",
+      "kind": "RECORD",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "IDENTITY",
+          "source": {
+            "kind": "JMOLECULES",
+            "ref": "Identifier",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Domain",
+          "abbreviation": "d"
+        },
+        "module": "order-conflicts"
+      },
+      "fields": {
+        "value": "java.lang.String"
+      }
+    },
+    {
+      "name": "com.example.order.domain.OrderLine",
+      "kind": "CLASS",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "ENTITY",
+          "source": {
+            "kind": "CODE_MARKER_DLC",
+            "ref": "Entity",
+            "priority": 0
+          },
+          "details": {
+            "identityField": "lineId"
+          },
+          "overruled": [
+            {
+              "role": "VALUE_OBJECT",
+              "source": {
+                "kind": "YAML_CLASS",
+                "ref": "classes[domain.OrderLine]",
+                "priority": 0
+              }
+            }
+          ]
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Domain",
+          "abbreviation": "d"
+        },
+        "module": "order-conflicts"
+      },
+      "fields": {
+        "lineId": "com.example.order.domain.OrderLineId",
+        "product": "java.lang.String"
+      }
+    },
+    {
+      "name": "com.example.order.domain.OrderLineId",
+      "kind": "RECORD",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "IDENTITY",
+          "source": {
+            "kind": "CODE_MARKER_DLC",
+            "ref": "Identity",
+            "priority": 0
+          },
+          "details": {
+            "valueType": "java.lang.String"
+          },
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Domain",
+          "abbreviation": "d"
+        },
+        "module": "order-conflicts"
+      },
+      "fields": {
+        "value": "java.lang.String"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "com.example.order.domain.Order",
+      "to": "com.example.order.domain.OrderId",
+      "kind": "IDENTIFIED_BY",
+      "label": "orderId",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.order.domain.Order",
+      "to": "com.example.order.domain.OrderLine",
+      "kind": "CONTAINS",
+      "label": "lines",
+      "cardinality": "MANY"
+    },
+    {
+      "from": "com.example.order.domain.OrderLine",
+      "to": "com.example.order.domain.OrderLineId",
+      "kind": "IDENTIFIED_BY",
+      "label": "lineId",
+      "cardinality": "ONE"
+    }
+  ],
+  "findings": [
+    {
+      "category": "CONFLICT_CODE_YAML",
+      "code": "DDDLENS-101",
+      "severity": "WARNING",
+      "type": "com.example.order.domain.OrderLine",
+      "message": "com.example.order.domain.OrderLine: role ENTITY from CODE_MARKER_DLC Entity overrules role VALUE_OBJECT from YAML_CLASS classes[domain.OrderLine]."
+    },
+    {
+      "category": "UNASSIGNED_IN_SCOPE",
+      "code": "DDDLENS-103",
+      "severity": "WARNING",
+      "type": "com.example.order.application.PlaceOrderHandler",
+      "message": "com.example.order.application.PlaceOrderHandler has no role."
+    },
+    {
+      "category": "UNASSIGNED_IN_SCOPE",
+      "code": "DDDLENS-103",
+      "severity": "WARNING",
+      "type": "com.example.order.domain.Coupon",
+      "message": "com.example.order.domain.Coupon has no role."
+    },
+    {
+      "category": "ORPHAN_CONFIG_ENTRY",
+      "code": "DDDLENS-104",
+      "severity": "WARNING",
+      "type": null,
+      "message": "classes[domain.Missing] matches no type."
+    },
+    {
+      "category": "USE_CASE_CHAIN_OPEN",
+      "code": "DDDLENS-117",
+      "severity": "INFO",
+      "type": "com.example.order.application.PlaceOrderUseCase",
+      "message": "Use case PlaceOrderUseCase: the chain ends at PlaceOrderUseCase (no inbound adapter)."
+    }
+  ],
+  "useCases": [
+    {
+      "entry": "com.example.order.application.PlaceOrderUseCase",
+      "entryKind": "USE_CASE",
+      "kind": "WRITE",
+      "participants": [
+        {
+          "type": "com.example.order.application.PlaceOrderUseCase",
+          "layer": "INBOUND_PORT",
+          "reach": "DIRECT"
+        },
+        {
+          "type": "com.example.order.application.PlaceOrderHandler",
+          "layer": "APPLICATION",
+          "reach": "DIRECT"
+        }
+      ],
+      "aggregates": [],
+      "endpoints": [],
+      "openEnds": [
+        {
+          "at": "com.example.order.application.PlaceOrderUseCase",
+          "reason": "NO_INBOUND_ADAPTER"
+        }
+      ]
+    }
+  ]
+}

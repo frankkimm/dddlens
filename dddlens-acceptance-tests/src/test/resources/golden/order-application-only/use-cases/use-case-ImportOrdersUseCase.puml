@@ -1,0 +1,73 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title Use case ImportOrdersUseCase
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<PrimaryPort>> #D5E8D4
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<SecondaryPort>> #FFE6CC
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "Use case" as F_Use_case <<Layer>> {
+  class "⟦in:oao⟧ ImportOrdersUseCase" as C_Use_case__ImportOrdersUseCase <<PrimaryPort>>
+}
+package "Application" as F_Application <<Layer>> {
+  class "⟦app:oao⟧ ImportOrdersHandler" as C_Application__ImportOrdersHandler <<ApplicationService>>
+}
+package "Outbound ports" as F_Outbound_ports <<Layer>> {
+  class "⟦out:oao⟧ CatalogPort" as C_Outbound_ports__CatalogPort <<SecondaryPort>>
+  class "⟦out:oao⟧ OrderSourcePort" as C_Outbound_ports__OrderSourcePort <<SecondaryPort>>
+}
+package "Outbound adapters" as F_Outbound_adapters <<Layer>> {
+  class "⟦a.out:oao⟧ CatalogClient" as C_Outbound_adapters__CatalogClient <<Adapter>>
+  class "⟦a.out:oao⟧ OrderSourceClient" as C_Outbound_adapters__OrderSourceClient <<Adapter>>
+}
+C_Use_case__ImportOrdersUseCase ..> C_open__ImportOrdersUseCase___no_inbound_adapter
+C_Use_case__ImportOrdersUseCase --> C_Application__ImportOrdersHandler
+C_Outbound_ports__CatalogPort --> C_Outbound_adapters__CatalogClient
+C_Outbound_ports__OrderSourcePort --> C_Outbound_adapters__OrderSourceClient
+C_Application__ImportOrdersHandler --> C_Outbound_ports__CatalogPort
+C_Application__ImportOrdersHandler --> C_Outbound_ports__OrderSourcePort
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#EEE8D5> ApplicationService | app — Application | oao — order-application-only |
+|<#D5E8D4> PrimaryPort | in — Inbound port |  |
+|<#FFE6CC> SecondaryPort | out — Outbound port |  |
+|<#F8CECC> Adapter | a.out — Outbound adapter |  |
+|<#FFFFFF> open |  |  |
+endlegend
+right footer dddlens ${dddlens.version}
+@enduml

@@ -1,0 +1,104 @@
+// versions: dddlens ${dddlens.version} · dddlens ${dddlens.version}
+#.CT:fill=#D5E8D4 bold
+#.API:fill=#EEE8D5 bold
+#.AM:fill=#DAE8FC bold
+#.AD:fill=#F8CECC bold
+#.JR:fill=#C0C0C0 bold
+#.JE:fill=#FFE6CC bold
+#.JK:fill=#FFF2CC bold
+#.TB:fill=#FFF2CC bold
+#.AR:fill=#88FF88 bold
+#.E:fill=#88AAFF bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.RM:fill=#FFCCE5 bold
+#.ND:fill=#EAEAEA
+#.APM:fill=#E1D5E7 bold
+#.PA:fill=#DAE8FC bold
+#.LG:fill=#FFFFFF italic
+#.LGS:fill=#FFFFFF
+#font: Helvetica
+#direction: down
+#background: transparent
+[<LG> Legend |
+[<LGS> Roles |
+[<DC> DomainCommand]
+[<AS> ApplicationService]
+[<APM> ApplicationModel]
+[<PA> PrimaryAdapter]
+]
+[<LGS> Layers |
+in — Inbound port
+a.in — Inbound adapter
+]
+[<LGS> Modules |
+app — dddlens-application
+mp — dddlens-maven-plugin
+]
+]
+
+[<PA> ⟦a.in:mp⟧ DiagramMojo <<PrimaryAdapter>> |
+|
++ void execute()
+]
+[<AS> ⟦in:app⟧ BuildArchitectureModelUseCase <<ApplicationService>> |
+|
++ BuildModelResult execute(BuildModelCommand)
+]
+[<DC> ⟦in:app⟧ BuildModelCommand <<DomainCommand>> |
+configFile: Path
+input: AnalysisInput
+strict: boolean
+]
+[<APM> ⟦in:app⟧ BuildModelResult <<ApplicationModel>> |
+model: ArchitectureModel
+configuration: DddlensConfiguration
+]
+[<AS> ⟦in:app⟧ GenerateDiagramsUseCase <<ApplicationService>> |
+|
++ GenerationResult execute(GenerateDiagramsCommand)
+]
+[<DC> ⟦in:app⟧ GenerateDiagramsCommand <<DomainCommand>> |
+model: BuildModelResult
+input: AnalysisInput
+outputDirectory: Path
+]
+[<APM> ⟦in:app⟧ GenerationResult <<ApplicationModel>> |
+files: List<Path>
+findings: List<Finding>
+report: Path
+]
+[<AS> ⟦in:app⟧ CompileSourcesUseCase <<ApplicationService>> |
+|
++ CompiledInput execute(CompileSourcesCommand)
+]
+[<DC> ⟦in:app⟧ CompileSourcesCommand <<DomainCommand>> |
+analysed: List<ProjectModule>
+analysedEntries: List<Path>
+classpath: List<Path>
+name: String
+version: String
+reason: String
+]
+[<APM> ⟦in:app⟧ CompiledInput <<ApplicationModel>> |
+input: AnalysisInput
+temporaryFolder: Path
+]
+
+[<PA>⟦a.in:mp⟧ DiagramMojo <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ BuildArchitectureModelUseCase <<ApplicationService>>]
+[<DC>⟦in:app⟧ BuildModelCommand <<DomainCommand>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ BuildArchitectureModelUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ BuildArchitectureModelUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦in:app⟧ BuildModelResult <<ApplicationModel>>]
+[<PA>⟦a.in:mp⟧ DiagramMojo <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ GenerateDiagramsUseCase <<ApplicationService>>]
+[<DC>⟦in:app⟧ GenerateDiagramsCommand <<DomainCommand>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ GenerateDiagramsUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ GenerateDiagramsUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦in:app⟧ GenerationResult <<ApplicationModel>>]
+[<PA>⟦a.in:mp⟧ DiagramMojo <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ CompileSourcesUseCase <<ApplicationService>>]
+[<DC>⟦in:app⟧ CompileSourcesCommand <<DomainCommand>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ CompileSourcesUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ CompileSourcesUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦in:app⟧ CompiledInput <<ApplicationModel>>]

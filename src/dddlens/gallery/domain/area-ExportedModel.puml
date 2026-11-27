@@ -1,0 +1,545 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title dddlens – Area ExportedModel
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<SecondaryPort>> #FFE6CC
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "ExportedModel" as F_ExportedModel <<Model>> {
+  class "⟦d:dom⟧ ExportedModel" as C_ExportedModel__ExportedModel <<ValueObject>> {
+    {field} label: String
+    {field} formatVersion: int
+    {field} generatorVersion: String
+    {field} language: String
+    {field} application: ExportedApplication
+    {field} types: List<ExportedType>
+    {field} relations: List<ExportedRelation>
+    {field} findings: List<ExportedFinding>
+    {field} edges: ExportedEdges
+    {field} views: ExportedViews
+  }
+  class "⟦d:dom⟧ ExportedApplication" as C_ExportedModel__ExportedApplication <<ValueObject>> {
+    {field} basePackage: String
+    {field} version: String
+    {field} scope: List<String>
+    {field} ignoredPackages: List<String>
+    {field} revisionCommit: String
+    {field} revisionDirty: boolean
+  }
+  class "⟦d:dom⟧ ExportedType" as C_ExportedModel__ExportedType <<ValueObject>> {
+    {field} name: String
+    {field} kind: String
+    {field} roles: List<ExportedRole>
+    {field} layer: String
+    {field} layerAbbreviation: String
+    {field} module: String
+    {field} fields: Map<String, String>
+  }
+  class "⟦d:dom⟧ ExportedRelation" as C_ExportedModel__ExportedRelation <<ValueObject>> {
+    {field} from: String
+    {field} to: String
+    {field} kind: String
+    {field} label: String
+    {field} cardinality: String
+  }
+  class "⟦d:dom⟧ ExportedFinding" as C_ExportedModel__ExportedFinding <<ValueObject>> {
+    {field} category: String
+    {field} code: String
+    {field} severity: String
+    {field} type: String
+    {field} message: String
+  }
+  class "⟦d:dom⟧ ExportedEdges" as C_ExportedModel__ExportedEdges <<ValueObject>> {
+    {field} inbound: List<ExportedEdges.Inbound>
+    {field} outbound: List<ExportedEdges.Outbound>
+    {field} persistenceTypes: List<ExportedEdges.PersistenceType>
+    {field} foreignKeys: List<ExportedEdges.ForeignKey>
+    {field} mappings: List<ExportedEdges.Mapping>
+  }
+  class "⟦d:dom⟧ ExportedViews" as C_ExportedModel__ExportedViews <<ValueObject>> {
+    {field} partitionKind: String
+    {field} partitions: List<ExportedViews.Partition>
+    {field} typeParts: SortedMap<String, String>
+    {field} useCases: List<ExportedViews.UseCase>
+    {field} modules: List<ExportedViews.Module>
+    {field} moduleDependencies: List<ExportedViews.ModuleDependency>
+    {field} diagrams: List<ExportedViews.Diagram>
+  }
+  class "⟦d:dom⟧ ExportedRole" as C_ExportedModel__ExportedRole <<ValueObject>> {
+    {field} family: String
+    {field} role: String
+    {field} sourceKind: String
+    {field} sourceRef: String
+    {field} priority: int
+    {field} details: SortedMap<String, String>
+    {field} overruled: List<String>
+  }
+  class "⟦d:dom⟧ Inbound" as C_ExportedModel__Inbound <<ValueObject>> {
+    {field} type: String
+    {field} apis: List<ExportedEdges.Interface>
+    {field} services: List<String>
+  }
+  class "⟦d:dom⟧ Outbound" as C_ExportedModel__Outbound <<ValueObject>> {
+    {field} type: String
+    {field} ports: List<String>
+    {field} clients: List<ExportedEdges.Interface>
+    {field} repositories: List<String>
+  }
+  class "⟦d:dom⟧ PersistenceType" as C_ExportedModel__PersistenceType <<ValueObject>> {
+    {field} type: String
+    {field} table: String
+  }
+  class "⟦d:dom⟧ ForeignKey" as C_ExportedModel__ForeignKey <<ValueObject>> {
+    {field} name: String
+    {field} baseTable: String
+    {field} baseColumns: String
+    {field} referencedTable: String
+    {field} referencedColumns: String
+  }
+  class "Mapping" as C_ExportedModel__Mapping <<ValueObject>> {
+    {field} mapper: String
+    {field} source: String
+    {field} target: String
+  }
+  class "⟦d:dom⟧ Partition" as C_ExportedModel__Partition <<ValueObject>> {
+    {field} name: String
+    {field} abbreviation: String
+    {field} kind: String
+    {field} description: String
+    {field} classification: String
+    {field} types: int
+    {field} uses: List<ExportedViews.PartitionUse>
+  }
+  class "UseCase" as C_ExportedModel__UseCase <<ValueObject>> {
+    {field} entry: String
+    {field} entryKind: String
+    {field} channel: String
+    {field} operations: List<String>
+    {field} input: String
+    {field} kind: String
+    {field} participants: List<ExportedViews.Participant>
+    {field} aggregates: List<ExportedViews.AggregateAccess>
+    {field} endpoints: List<ExportedViews.Endpoint>
+    {field} openEnds: List<ExportedViews.OpenEnd>
+    {field} continuations: List<ExportedViews.Continuation>
+  }
+  class "Module" as C_ExportedModel__Module <<ValueObject>> {
+    {field} name: String
+    {field} coordinate: String
+    {field} analysed: boolean
+    {field} layer: String
+    {field} configured: boolean
+  }
+  class "⟦d:dom⟧ ModuleDependency" as C_ExportedModel__ModuleDependency <<ValueObject>> {
+    {field} from: String
+    {field} to: String
+    {field} scope: String
+    {field} assessment: String
+  }
+  class "⟦d:dom⟧ Diagram" as C_ExportedModel__Diagram <<ValueObject>> {
+    {field} kind: String
+    {field} id: String
+    {field} title: String
+    {field} subject: String
+    {field} nomnoml: String
+    {field} plantUml: String
+    {field} types: List<String>
+    {field} implemented: List<String>
+  }
+  class "Interface" as C_ExportedModel__Interface <<ValueObject>> {
+    {field} type: String
+    {field} operations: List<ExportedOperation>
+  }
+  class "⟦d:dom⟧ PartitionUse" as C_ExportedModel__PartitionUse <<ValueObject>> {
+    {field} upstream: String
+    {field} kind: String
+    {field} declared: boolean
+    {field} evidence: int
+  }
+  class "⟦d:dom⟧ Participant" as C_ExportedModel__Participant <<ValueObject>> {
+    {field} type: String
+    {field} layer: String
+    {field} part: String
+    {field} reach: String
+  }
+  class "⟦d:dom⟧ AggregateAccess" as C_ExportedModel__AggregateAccess <<ValueObject>> {
+    {field} aggregate: String
+    {field} access: String
+  }
+  class "⟦d:dom⟧ Endpoint" as C_ExportedModel__Endpoint <<ValueObject>> {
+    {field} kind: String
+    {field} name: String
+    {field} detail: String
+    {field} access: String
+    {field} accessSource: String
+  }
+  class "⟦d:dom⟧ OpenEnd" as C_ExportedModel__OpenEnd <<ValueObject>> {
+    {field} at: String
+    {field} reason: String
+  }
+  class "⟦d:dom⟧ Continuation" as C_ExportedModel__Continuation <<ValueObject>> {
+    {field} application: String
+    {field} via: String
+    {field} certainty: String
+    {field} useCases: List<String>
+  }
+  class "⟦d:dom⟧ ExportedOperation" as C_ExportedModel__ExportedOperation <<ValueObject>> {
+    {field} name: String
+    {field} httpMethod: String
+    {field} httpPath: String
+  }
+  C_ExportedModel__ExportedModel *-- C_ExportedModel__ExportedApplication : application
+  C_ExportedModel__ExportedModel *-- C_ExportedModel__ExportedType : types 0..*
+  C_ExportedModel__ExportedModel *-- C_ExportedModel__ExportedRelation : relations 0..*
+  C_ExportedModel__ExportedModel *-- C_ExportedModel__ExportedFinding : findings 0..*
+  C_ExportedModel__ExportedModel *-- C_ExportedModel__ExportedEdges : edges
+  C_ExportedModel__ExportedModel *-- C_ExportedModel__ExportedViews : views
+  C_ExportedModel__ExportedType *-- C_ExportedModel__ExportedRole : roles 0..*
+  C_ExportedModel__ExportedEdges *-- C_ExportedModel__Inbound : inbound 0..*
+  C_ExportedModel__ExportedEdges *-- C_ExportedModel__Outbound : outbound 0..*
+  C_ExportedModel__ExportedEdges *-- C_ExportedModel__PersistenceType : persistenceTypes 0..*
+  C_ExportedModel__ExportedEdges *-- C_ExportedModel__ForeignKey : foreignKeys 0..*
+  C_ExportedModel__ExportedEdges *-- C_ExportedModel__Mapping : mappings 0..*
+  C_ExportedModel__ExportedViews *-- C_ExportedModel__Partition : partitions 0..*
+  C_ExportedModel__ExportedViews *-- C_ExportedModel__UseCase : useCases 0..*
+  C_ExportedModel__ExportedViews *-- C_ExportedModel__Module : modules 0..*
+  C_ExportedModel__ExportedViews *-- C_ExportedModel__ModuleDependency : moduleDependencies 0..*
+  C_ExportedModel__ExportedViews *-- C_ExportedModel__Diagram : diagrams 0..*
+  C_ExportedModel__Inbound *-- C_ExportedModel__Interface : apis 0..*
+  C_ExportedModel__Outbound *-- C_ExportedModel__Interface : clients 0..*
+  C_ExportedModel__Partition *-- C_ExportedModel__PartitionUse : uses 0..*
+  C_ExportedModel__UseCase *-- C_ExportedModel__Participant : participants 0..*
+  C_ExportedModel__UseCase *-- C_ExportedModel__AggregateAccess : aggregates 0..*
+  C_ExportedModel__UseCase *-- C_ExportedModel__Endpoint : endpoints 0..*
+  C_ExportedModel__UseCase *-- C_ExportedModel__OpenEnd : openEnds 0..*
+  C_ExportedModel__UseCase *-- C_ExportedModel__Continuation : continuations 0..*
+  C_ExportedModel__Interface *-- C_ExportedModel__ExportedOperation : operations 0..*
+}
+class "⟦in:app⟧ CompareCodeStatesCommand" as C_CompareCodeStatesCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} application: String
+  {field} from: String
+  {field} to: String
+  {field} options: RunOptions
+  {field} conditions: Set<DiffCondition>
+  {field} output: DiffOutput
+  {field} progress: WorkspaceProgress
+}
+class "⟦in:app⟧ CompareModelsCommand" as C_CompareModelsCommand <<DomainCommand>> {
+  {field} from: ModelSource
+  {field} to: ModelSource
+  {field} conditions: Set<DiffCondition>
+  {field} output: DiffOutput
+}
+class "⟦in:app⟧ CompareWorkspaceCommand" as C_CompareWorkspaceCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} fromRef: String
+  {field} toRef: String
+  {field} applications: Set<String>
+  {field} conditions: Set<DiffCondition>
+  {field} output: DiffOutput
+}
+class "⟦in:app⟧ Command" as C_Command <<DomainCommand>> {
+  {field} application: String
+  {field} type: String
+  {field} ide: Ide
+}
+class "⟦in:app⟧ ChangeRulesUseCase" as C_ChangeRulesUseCase <<ApplicationService>> {
+  {field} + RuleChangeResult execute(RuleCommand)
+}
+class "⟦in:app⟧ ChangeSettingsUseCase" as C_ChangeSettingsUseCase <<ApplicationService>> {
+  {field} + View.Settings execute(SettingsCommand)
+}
+class "⟦in:app⟧ CommitChangesUseCase" as C_CommitChangesUseCase <<ApplicationService>> {
+  {field} + RecordResult execute(String, String, String)
+}
+class "⟦in:app⟧ CompareCodeStatesUseCase" as C_CompareCodeStatesUseCase <<ApplicationService>> {
+  {field} + CodeStatesDiff execute(CompareCodeStatesCommand)
+}
+class "⟦in:app⟧ CompareModelsUseCase" as C_CompareModelsUseCase <<ApplicationService>> {
+  {field} + ModelDiffResult execute(CompareModelsCommand)
+}
+class "⟦in:app⟧ CompareWorkspaceUseCase" as C_CompareWorkspaceUseCase <<ApplicationService>> {
+  {field} + WorkspaceDiff execute(CompareWorkspaceCommand)
+}
+class "⟦in:app⟧ CorrectAssignmentUseCase" as C_CorrectAssignmentUseCase <<ApplicationService>> {
+  {field} + CorrectionResult execute(CorrectionCommand)
+}
+class "⟦in:app⟧ DiscardChangesUseCase" as C_DiscardChangesUseCase <<ApplicationService>> {
+  {field} + View.PendingChanges execute(String, String)
+}
+class "⟦in:app⟧ GenerateConfigurationUseCase" as C_GenerateConfigurationUseCase <<ApplicationService>> {
+  {field} + Wizard.Analysis execute(String, String)
+}
+class "⟦in:app⟧ InspectSourcesUseCase" as C_InspectSourcesUseCase <<ApplicationService>> {
+  {field} + Wizard.Inspection execute(Wizard.Sources)
+}
+class "⟦in:app⟧ LoadAccessOptionsUseCase" as C_LoadAccessOptionsUseCase <<ApplicationService>> {
+  {field} + View.AccessOptions execute(String, String, String)
+}
+class "⟦in:app⟧ LoadAnalysisViewUseCase" as C_LoadAnalysisViewUseCase <<ApplicationService>> {
+  {field} + View.Analysis execute(String)
+}
+class "⟦in:app⟧ LoadCodeChangesUseCase" as C_LoadCodeChangesUseCase <<ApplicationService>> {
+  {field} + View.CodeChanges execute(String, String, String)
+}
+class "⟦in:app⟧ LoadCodeDiffUseCase" as C_LoadCodeDiffUseCase <<ApplicationService>> {
+  {field} + View.CodeDiff execute(String, String, String, String)
+}
+class "⟦in:app⟧ LoadComparisonUseCase" as C_LoadComparisonUseCase <<ApplicationService>> {
+  {field} + View.Comparison execute(String, String)
+}
+class "⟦in:app⟧ LoadConfigurationViewUseCase" as C_LoadConfigurationViewUseCase <<ApplicationService>> {
+  {field} + View.Configuration execute(String)
+}
+class "⟦in:app⟧ LoadFixOptionsUseCase" as C_LoadFixOptionsUseCase <<ApplicationService>> {
+  {field} + View.FixOptions execute(String, String)
+}
+class "⟦in:app⟧ LoadHistoryUseCase" as C_LoadHistoryUseCase <<ApplicationService>> {
+  {field} + View.History execute(String, int, int)
+}
+class "⟦in:app⟧ LoadPendingChangesUseCase" as C_LoadPendingChangesUseCase <<ApplicationService>> {
+  {field} + View.PendingChanges execute(String)
+}
+class "⟦in:app⟧ LoadSettingsUseCase" as C_LoadSettingsUseCase <<ApplicationService>> {
+  {field} + View.Settings execute()
+}
+class "⟦in:app⟧ LoadViewUseCase" as C_LoadViewUseCase <<ApplicationService>> {
+  {field} + View execute(ViewQuery)
+}
+class "⟦in:app⟧ OpenInIdeUseCase" as C_OpenInIdeUseCase <<ApplicationService>> {
+  {field} + OpenInIdeUseCase.Result execute(OpenInIdeUseCase.Command)
+}
+class "⟦in:app⟧ OpenWorkspaceUseCase" as C_OpenWorkspaceUseCase <<ApplicationService>> {
+  {field} + View.Status execute(Path)
+}
+class "⟦in:app⟧ PreviewAccessUseCase" as C_PreviewAccessUseCase <<ApplicationService>> {
+  {field} + CorrectionResult execute(AccessCommand)
+}
+class "⟦in:app⟧ PreviewCorrectionUseCase" as C_PreviewCorrectionUseCase <<ApplicationService>> {
+  {field} + CorrectionResult execute(CorrectionCommand)
+}
+class "⟦in:app⟧ PreviewRuleChangeUseCase" as C_PreviewRuleChangeUseCase <<ApplicationService>> {
+  {field} + RuleChangeResult execute(RuleCommand)
+}
+class "⟦in:app⟧ ReadSourceFileUseCase" as C_ReadSourceFileUseCase <<ApplicationService>> {
+  {field} + ReadSourceFileUseCase.Source execute(String, String)
+}
+class "⟦in:app⟧ RecordStateUseCase" as C_RecordStateUseCase <<ApplicationService>> {
+  {field} + RecordResult execute(Set, boolean, String)
+}
+class "⟦in:app⟧ SaveWorkspaceUseCase" as C_SaveWorkspaceUseCase <<ApplicationService>> {
+  {field} + Wizard.Saved execute(Wizard.Save)
+}
+class "⟦in:app⟧ SetAccessUseCase" as C_SetAccessUseCase <<ApplicationService>> {
+  {field} + CorrectionResult execute(AccessCommand)
+}
+class "⟦in:app⟧ StartAnalysisUseCase" as C_StartAnalysisUseCase <<ApplicationService>> {
+  {field} + View.Analysis execute(String)
+}
+class "⟦in:app⟧ TestBuildCommandUseCase" as C_TestBuildCommandUseCase <<ApplicationService>> {
+  {field} + Wizard.BuildTest execute(String, String)
+}
+class "⟦out:app⟧ ModelExportReaderPort" as C_ModelExportReaderPort <<SecondaryPort>> {
+  {field} + ExportedModel read(String, String)
+}
+class "⟦app:app⟧ AccessCorrectionService" as C_AccessCorrectionService <<ApplicationService>> {
+  {field} + View.AccessOptions options(String, String, String)
+  {field} + CorrectionResult preview(AccessCommand)
+  {field} + CorrectionResult save(AccessCommand)
+}
+class "⟦app:app⟧ AnalysisViewService" as C_AnalysisViewService <<ApplicationService>> {
+  {field} + Optional<View.Proposal> proposal(String, String)
+  {field} + View.Analysis run(String)
+  {field} + View.Analysis view(String)
+}
+class "⟦app:app⟧ CodeChangesService" as C_CodeChangesService <<ApplicationService>> {
+  {field} + View.CodeChanges changes(String, String, String)
+  {field} + View.CodeDiff diff(String, String, String, String)
+}
+class "⟦app:app⟧ ComparisonService" as C_ComparisonService <<ApplicationService>> {
+  {field} + View.Comparison compare(String, String)
+}
+class "⟦app:app⟧ CorrectionService" as C_CorrectionService <<ApplicationService>> {
+  {field} + View.FixOptions options(String, String)
+  {field} + CorrectionResult preview(CorrectionCommand)
+  {field} + CorrectionResult save(CorrectionCommand)
+}
+class "⟦app:app⟧ DiffService" as C_DiffService <<ApplicationService>> {
+  {field} + ModelDiff compare(ExportedModel, ExportedModel)
+  {field} + SystemDiff compare(ExportedSystem, ExportedSystem)
+  {field} + ModelDiffResult finish(ModelDiff, Set, DiffOutput)
+  {field} + WorkspaceDiff finish(WorkspaceDiff, Set, DiffOutput)
+  {field} + DddlensException invalid(String)
+  {field} + Map<DiffCondition, Integer> metConditions(Set, Collection, SystemDiff, int)
+  {field} + ExportedModel read(ModelSource)
+  {field} + Optional<String> readExport(Path)
+  {field} + Optional<String> readFile(Path)
+  {field} + ExportedModel readModel(String, String)
+  {field} + ExportedSystem readSystem(String, String)
+}
+class "⟦app:app⟧ HistoryService" as C_HistoryService <<ApplicationService>> {
+  {field} + View.History history(String, int, int)
+}
+class "⟦app:app⟧ PendingChangesService" as C_PendingChangesService <<ApplicationService>> {
+  {field} + View.PendingChanges changes(String)
+  {field} + RecordResult commit(String, String, String)
+  {field} + View.PendingChanges discard(String, String)
+}
+class "⟦app:app⟧ RecordingService" as C_RecordingService <<ApplicationService>> {
+  {field} + RecordResult record(Set, boolean, String)
+  {field} + Optional<RecordingService.Repository> repository()
+}
+class "⟦app:app⟧ RulesService" as C_RulesService <<ApplicationService>> {
+  {field} + RulesService.Analysed analysed(String, DddlensConfiguration)
+  {field} + View.Configuration configuration(String)
+  {field} + Thread prepareInBackground()
+  {field} + RuleChangeResult preview(RuleCommand)
+  {field} + RuleChangeResult save(RuleCommand)
+}
+class "⟦app:app⟧ SettingsService" as C_SettingsService <<ApplicationService>> {
+  {field} + View.Settings change(SettingsCommand)
+  {field} + boolean quickRun()
+  {field} + View.Settings settings()
+}
+class "⟦app:app⟧ StateSnapshotService" as C_StateSnapshotService <<ApplicationService>> {
+  {field} + WorkspaceSnapshot current()
+  {field} + List<String> exportPaths(Path, Application)
+  {field} + Optional<StateSnapshotService.Committed> model(Path, String, Application)
+  {field} + Optional<StateSnapshotService.Committed> read(Path, String, Application)
+  {field} + Optional<Path> repository()
+  {field} + String resolve(Path, String)
+  {field} + StateSnapshotService.State state(String)
+  {field} + String systemPath(Path)
+}
+class "⟦app:app⟧ WizardService" as C_WizardService <<ApplicationService>> {
+  {field} + Wizard.Analysis generate(String, String)
+  {field} + Wizard.Inspection inspect(Wizard.Sources)
+  {field} + Wizard.Saved save(Wizard.Save)
+  {field} + Wizard.BuildTest testBuild(String, String)
+}
+class "⟦app:app⟧ WorkspaceSnapshotService" as C_WorkspaceSnapshotService <<ApplicationService>> {
+  {field} + Optional<WorkspaceSnapshot> current()
+  {field} + Optional<WorkspaceIndex> index()
+  {field} + WorkspaceSnapshot open(Path)
+}
+class "⟦d:dom⟧ ModelDiffService" as C_ModelDiffService <<DomainService>> {
+  {field} + ModelDiff compare(ExportedModel, ExportedModel)
+}
+class "⟦d:dom⟧ ViewsDiffService" as C_ViewsDiffService <<DomainService>> {
+  {field} + ViewsDiff compare(ExportedModel, ExportedModel, Map)
+}
+class "⟦d:dom⟧ MetricsCalculator" as C_MetricsCalculator <<DomainService>> {
+  {field} + Metrics calculate(ExportedModel)
+}
+C_ModelExportReaderPort ..> C_ExportedModel__ExportedModel : «provides» ModelExportReaderPort.read
+C_AccessCorrectionService --> C_WorkspaceSnapshotService
+C_AccessCorrectionService --> C_RulesService
+C_AnalysisViewService --> C_WorkspaceSnapshotService
+C_CodeChangesService --> C_StateSnapshotService
+C_ComparisonService --> C_StateSnapshotService
+C_ComparisonService --> C_DiffService
+C_ComparisonService --> C_ViewsDiffService
+C_CorrectionService --> C_WorkspaceSnapshotService
+C_CorrectionService --> C_AnalysisViewService
+C_DiffService --> C_ModelExportReaderPort
+C_DiffService --> C_ModelDiffService
+C_DiffService ..> C_ExportedModel__ExportedModel : «provides» DiffService.read
+C_DiffService ..> C_ExportedModel__ExportedModel : «provides» DiffService.readModel
+C_DiffService ..> C_ExportedModel__ExportedModel : «uses»
+C_HistoryService --> C_StateSnapshotService
+C_HistoryService --> C_MetricsCalculator
+C_PendingChangesService --> C_WorkspaceSnapshotService
+C_RecordingService --> C_WorkspaceSnapshotService
+C_RulesService --> C_WorkspaceSnapshotService
+C_SettingsService --> C_WorkspaceSnapshotService
+C_SettingsService --> C_RecordingService
+C_StateSnapshotService --> C_WorkspaceSnapshotService
+C_StateSnapshotService --> C_DiffService
+C_WizardService --> C_WorkspaceSnapshotService
+C_WorkspaceSnapshotService --> C_ModelExportReaderPort
+C_ChangeRulesUseCase --> C_RulesService
+C_ChangeSettingsUseCase --> C_SettingsService
+C_CommitChangesUseCase --> C_PendingChangesService
+C_CompareCodeStatesUseCase --> C_DiffService
+C_CompareCodeStatesCommand ..> C_CompareCodeStatesUseCase : «is processed by» CompareCodeStatesHandler.execute
+C_CompareModelsUseCase --> C_DiffService
+C_CompareModelsCommand ..> C_CompareModelsUseCase : «is processed by» CompareModelsHandler.execute
+C_CompareWorkspaceUseCase --> C_DiffService
+C_CompareWorkspaceCommand ..> C_CompareWorkspaceUseCase : «is processed by» CompareWorkspaceHandler.execute
+C_CorrectAssignmentUseCase --> C_CorrectionService
+C_DiscardChangesUseCase --> C_PendingChangesService
+C_GenerateConfigurationUseCase --> C_WizardService
+C_InspectSourcesUseCase --> C_WizardService
+C_LoadAccessOptionsUseCase --> C_AccessCorrectionService
+C_LoadAnalysisViewUseCase --> C_AnalysisViewService
+C_LoadCodeChangesUseCase --> C_CodeChangesService
+C_LoadCodeDiffUseCase --> C_CodeChangesService
+C_LoadComparisonUseCase --> C_ComparisonService
+C_LoadConfigurationViewUseCase --> C_RulesService
+C_LoadFixOptionsUseCase --> C_CorrectionService
+C_LoadHistoryUseCase --> C_HistoryService
+C_LoadPendingChangesUseCase --> C_PendingChangesService
+C_LoadSettingsUseCase --> C_SettingsService
+C_LoadViewUseCase --> C_WorkspaceSnapshotService
+C_LoadViewUseCase --> C_StateSnapshotService
+C_OpenInIdeUseCase --> C_WorkspaceSnapshotService
+C_Command ..> C_OpenInIdeUseCase : «is processed by» OpenInIdeHandler.execute
+C_OpenWorkspaceUseCase --> C_WorkspaceSnapshotService
+C_PreviewAccessUseCase --> C_AccessCorrectionService
+C_PreviewCorrectionUseCase --> C_CorrectionService
+C_PreviewRuleChangeUseCase --> C_RulesService
+C_ReadSourceFileUseCase --> C_WorkspaceSnapshotService
+C_RecordStateUseCase --> C_RecordingService
+C_SaveWorkspaceUseCase --> C_WizardService
+C_SetAccessUseCase --> C_AccessCorrectionService
+C_StartAnalysisUseCase --> C_AnalysisViewService
+C_TestBuildCommandUseCase --> C_WizardService
+C_ModelDiffService ..> C_ExportedModel__ExportedModel : «uses»
+C_ViewsDiffService ..> C_ExportedModel__ExportedModel : «uses»
+C_MetricsCalculator ..> C_ExportedModel__ExportedModel : «uses»
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#FFFFCC> ValueObject | d — Domain | app — dddlens-application |
+|<#FFB266> DomainCommand | app — Application | dom — dddlens-domain |
+|<#EEE8D5> ApplicationService | in — Inbound port |  |
+|<#E0E0E0> DomainService | out — Outbound port |  |
+|<#FFE6CC> SecondaryPort |  |  |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

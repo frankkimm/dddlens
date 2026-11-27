@@ -1,0 +1,225 @@
+{
+  "formatVersion": 1,
+  "participants": [
+    {
+      "name": "payment",
+      "type": "application",
+      "status": "analysed",
+      "boundedContexts": [
+        {
+          "name": "payment",
+          "kind": "REGULAR",
+          "implicit": true
+        }
+      ],
+      "offered": [
+        {
+          "interface": "com.example.payment.api.rest.PaymentApi",
+          "adapter": "com.example.payment.adapter.in.rest.PaymentsController",
+          "operations": [
+            {
+              "name": "pay",
+              "http": {
+                "method": "POST",
+                "path": "/payments"
+              }
+            }
+          ]
+        }
+      ],
+      "clients": [
+        {
+          "client": "com.example.payment.adapter.out.bank.BankRestClient",
+          "adapter": "com.example.payment.adapter.out.bank.BankAdapter",
+          "operations": [
+            {
+              "name": "transfer",
+              "http": {
+                "method": "POST",
+                "path": "/transfers"
+              }
+            }
+          ],
+          "models": [
+            "com.example.payment.client.bank.model.Transfer"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "registry",
+      "type": "external",
+      "kind": "partner",
+      "description": "issues the identifiers of invoices",
+      "status": "planned"
+    },
+    {
+      "name": "shop",
+      "type": "application",
+      "status": "analysed",
+      "classification": "core",
+      "boundedContexts": [
+        {
+          "name": "Ordering",
+          "kind": "REGULAR",
+          "classification": "core"
+        },
+        {
+          "name": "Billing",
+          "kind": "REGULAR",
+          "classification": "core"
+        },
+        {
+          "name": "Shared",
+          "kind": "SHARED_KERNEL",
+          "classification": "core"
+        }
+      ],
+      "contextRelations": [
+        {
+          "downstream": "Billing",
+          "upstream": "Ordering",
+          "kind": "customer-supplier",
+          "declared": true,
+          "evidence": 2
+        },
+        {
+          "downstream": "Billing",
+          "upstream": "Shared",
+          "kind": "shared-kernel",
+          "declared": false,
+          "evidence": 3
+        },
+        {
+          "downstream": "Ordering",
+          "upstream": "Shared",
+          "kind": "shared-kernel",
+          "declared": false,
+          "evidence": 3
+        }
+      ],
+      "offered": [],
+      "clients": [
+        {
+          "client": "com.example.shop.adapter.out.payment.PaymentRestClient",
+          "adapter": "com.example.shop.adapter.out.payment.PaymentClientAdapter",
+          "operations": [
+            {
+              "name": "pay",
+              "http": {
+                "method": "POST",
+                "path": "/payments"
+              }
+            }
+          ],
+          "models": []
+        }
+      ]
+    }
+  ],
+  "interfaceRelations": [
+    {
+      "from": {
+        "participant": "registry"
+      },
+      "to": {
+        "participant": "shop"
+      },
+      "source": {
+        "type": "declared",
+        "line": 16,
+        "column": 5
+      }
+    },
+    {
+      "from": {
+        "participant": "shop",
+        "client": "com.example.shop.adapter.out.payment.PaymentRestClient",
+        "context": "Billing"
+      },
+      "to": {
+        "participant": "payment",
+        "interface": "com.example.payment.api.rest.PaymentApi"
+      },
+      "source": {
+        "type": "derived",
+        "matches": [
+          {
+            "method": "POST",
+            "path": "/payments",
+            "clientOperation": "pay",
+            "offeredOperation": "pay"
+          }
+        ]
+      }
+    }
+  ],
+  "contextRelations": [
+    {
+      "downstream": "registry",
+      "upstream": "shop",
+      "kindOrigin": "none",
+      "evidence": [],
+      "overridden": []
+    },
+    {
+      "downstream": "shop",
+      "upstream": "payment",
+      "kindOrigin": "none",
+      "evidence": [],
+      "overridden": []
+    }
+  ],
+  "findings": [
+    {
+      "severity": "warning",
+      "category": "unmatched-client",
+      "participant": "payment",
+      "subject": "BankRestClient",
+      "message": "BankRestClient matches no interface in the workspace; declare its target in the workspace file"
+    },
+    {
+      "severity": "warning",
+      "category": "foreign-concept-owner-unknown",
+      "participant": "shop",
+      "subject": "nowhere",
+      "message": "shop uses concepts of nowhere, which is no system of the workspace"
+    },
+    {
+      "severity": "info",
+      "category": "relation-without-kind",
+      "participant": "registry",
+      "subject": "registry -> shop",
+      "message": "neither declared nor suggested"
+    },
+    {
+      "severity": "info",
+      "category": "relation-without-kind",
+      "participant": "shop",
+      "subject": "shop -> payment",
+      "message": "neither declared nor suggested"
+    },
+    {
+      "severity": "info",
+      "category": "planned-system-connected",
+      "participant": "registry",
+      "subject": "shop",
+      "message": "registry and shop are connected, but registry is only planned"
+    }
+  ],
+  "conceptualRelations": [
+    {
+      "from": "shop",
+      "fromPartition": "Billing",
+      "to": "registry",
+      "concepts": [
+        "com.example.shop.domain.InvoiceId"
+      ],
+      "usedBy": [
+        "com.example.shop.application.InvoiceService",
+        "com.example.shop.application.port.out.PaymentPort",
+        "com.example.shop.domain.Invoice"
+      ]
+    }
+  ]
+}

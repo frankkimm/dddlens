@@ -1,0 +1,31 @@
+@startuml
+title Sequence ImportOrders
+hide footbox
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam participant {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<EntityManager>> #C0C0C0
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<Repository>> #C0C0C0
+}
+participant "ImportOrdersHandler" as P1 <<ApplicationService>>
+participant "OrderSourceClient" as P2 <<Adapter>>
+participant "CatalogClient" as P3 <<Adapter>>
+[-> P1 : execute(ImportOrdersCommand)
+activate P1
+P1 -> P2 : fetch(String, String) [OrderSourcePort]
+P1 -> P3 : exists(String) [CatalogPort]
+deactivate P1
+legend top left
+|= Legend |
+|<#EEE8D5> ApplicationService |
+|<#F8CECC> Adapter |
+endlegend
+@enduml

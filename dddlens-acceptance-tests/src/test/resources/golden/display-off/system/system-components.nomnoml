@@ -1,0 +1,15 @@
+#direction: right
+#spacing: 50
+#.application: fill=#D5E8D4 bold
+#.notanalysed: fill=#F8CECC bold dashed
+#.frontend: fill=#DAE8FC bold
+#.partner: fill=#EAEAEA bold
+[<partner> bank]
+[<application> order-adapters]
+[order-adapters] - [<lollipop> OrdersApi]
+[<application> payment]
+[payment] - [<lollipop> PaymentApi]
+[<frontend> shop-frontend]
+[order-adapters] PaymentRestClient -> [<lollipop> PaymentApi]
+[payment] BankRestClient --> [bank]
+[shop-frontend] --> [<lollipop> OrdersApi]

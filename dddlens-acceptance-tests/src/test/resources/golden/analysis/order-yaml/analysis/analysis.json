@@ -1,0 +1,413 @@
+{
+  "formatVersion": 1,
+  "generator": {
+    "name": "dddlens",
+    "version": "${dddlens.version}"
+  },
+  "application": {
+    "name": "order-yaml",
+    "version": "1.0.0"
+  },
+  "status": "complete",
+  "basePackage": "com.example.order",
+  "profile": {
+    "selected": "hexagonal",
+    "forced": false
+  },
+  "profiles": [
+    {
+      "name": "hexagonal",
+      "score": 1,
+      "coverage": 1,
+      "characteristics": [
+        {
+          "name": "framework-free domain",
+          "mandatory": true,
+          "fulfilled": true,
+          "explanation": "9 types in domain.. without framework references"
+        },
+        {
+          "name": "aggregate",
+          "mandatory": true,
+          "fulfilled": true,
+          "explanation": "1 domain types with an identity held by no other"
+        },
+        {
+          "name": "ports",
+          "mandatory": true,
+          "fulfilled": true,
+          "explanation": "2 port interfaces outside the adapters"
+        }
+      ]
+    },
+    {
+      "name": "hexagonal-application",
+      "score": 0,
+      "coverage": 0.857,
+      "characteristics": [
+        {
+          "name": "ports in both directions",
+          "mandatory": true,
+          "fulfilled": false,
+          "explanation": "0 inbound and 2 outbound ports"
+        },
+        {
+          "name": "adapters",
+          "mandatory": true,
+          "fulfilled": false,
+          "explanation": "0 types in the adapter packages"
+        },
+        {
+          "name": "no aggregate",
+          "mandatory": true,
+          "fulfilled": false,
+          "explanation": "1 domain types with an identity held by no other"
+        }
+      ]
+    },
+    {
+      "name": "layered",
+      "score": 0,
+      "coverage": 0,
+      "characteristics": [
+        {
+          "name": "persistence entities",
+          "mandatory": true,
+          "fulfilled": false,
+          "explanation": "0 types with a persistence annotation"
+        },
+        {
+          "name": "no own domain layer",
+          "mandatory": true,
+          "fulfilled": false,
+          "explanation": "a framework-free domain package exists"
+        },
+        {
+          "name": "repositories",
+          "mandatory": true,
+          "fulfilled": false,
+          "explanation": "0 repositories"
+        }
+      ]
+    }
+  ],
+  "structure": {
+    "scopePackages": [
+      "application..",
+      "domain.."
+    ],
+    "ignorePackages": [],
+    "inheritRoleToSubtypes": false,
+    "adapters": null
+  },
+  "rules": [
+    {
+      "id": "identities",
+      "package": "domain..",
+      "kind": "record",
+      "nameSuffix": "Id",
+      "supertype": null,
+      "roles": [
+        "IDENTITY"
+      ],
+      "query": false,
+      "priority": 10,
+      "confidence": "high",
+      "matches": [
+        "com.example.order.domain.OrderId",
+        "com.example.order.domain.OrderLineId"
+      ],
+      "evidence": [
+        {
+          "kind": "NAME_SUFFIX",
+          "value": "Id"
+        },
+        {
+          "kind": "TYPE_KIND",
+          "value": "record"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "domain.."
+        }
+      ]
+    },
+    {
+      "id": "values",
+      "package": "domain..",
+      "kind": "record",
+      "nameSuffix": null,
+      "supertype": null,
+      "roles": [
+        "VALUE_OBJECT"
+      ],
+      "query": false,
+      "priority": 0,
+      "confidence": "medium",
+      "matches": [
+        "com.example.order.domain.Address",
+        "com.example.order.domain.Money",
+        "com.example.order.domain.OrderId",
+        "com.example.order.domain.OrderLineId",
+        "com.example.order.domain.OrderPlaced"
+      ],
+      "evidence": [
+        {
+          "kind": "TYPE_KIND",
+          "value": "record"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "domain.."
+        }
+      ]
+    }
+  ],
+  "classes": [
+    {
+      "class": "com.example.order.application.FindOrdersQuery",
+      "roles": [
+        "DOMAIN_COMMAND"
+      ],
+      "details": {
+        "query": true
+      },
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "SIGNATURE",
+          "value": "parameter of a use case"
+        },
+        {
+          "kind": "NAME_SUFFIX",
+          "value": "Query"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "application.."
+        }
+      ]
+    },
+    {
+      "class": "com.example.order.application.OrderQueryPort",
+      "roles": [
+        "SECONDARY_PORT"
+      ],
+      "details": {},
+      "confidence": "medium",
+      "evidence": [
+        {
+          "kind": "NAME_SUFFIX",
+          "value": "Port"
+        },
+        {
+          "kind": "TYPE_KIND",
+          "value": "interface"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "application.."
+        }
+      ]
+    },
+    {
+      "class": "com.example.order.application.OrderService",
+      "roles": [
+        "APPLICATION_SERVICE"
+      ],
+      "details": {},
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "DEPENDENCY",
+          "value": "uses outbound ports"
+        },
+        {
+          "kind": "NAME_SUFFIX",
+          "value": "Service"
+        },
+        {
+          "kind": "TYPE_KIND",
+          "value": "class"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "application.."
+        }
+      ]
+    },
+    {
+      "class": "com.example.order.application.OrderSummary",
+      "roles": [
+        "READ_MODEL"
+      ],
+      "details": {},
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "SIGNATURE",
+          "value": "returned by a reading port",
+          "detail": "OrderQueryPort"
+        },
+        {
+          "kind": "TYPE_KIND",
+          "value": "record"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "application.."
+        }
+      ]
+    },
+    {
+      "class": "com.example.order.application.PlaceOrderCommand",
+      "roles": [
+        "DOMAIN_COMMAND"
+      ],
+      "details": {},
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "SIGNATURE",
+          "value": "parameter of a use case"
+        },
+        {
+          "kind": "NAME_SUFFIX",
+          "value": "Command"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "application.."
+        }
+      ]
+    },
+    {
+      "class": "com.example.order.domain.Order",
+      "roles": [
+        "AGGREGATE_ROOT"
+      ],
+      "details": {
+        "identity": "orderId"
+      },
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "SIGNATURE",
+          "value": "loaded and saved",
+          "detail": "OrderRepository"
+        },
+        {
+          "kind": "DEPENDENCY",
+          "value": "identity field",
+          "detail": "orderId"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "domain.."
+        }
+      ]
+    },
+    {
+      "class": "com.example.order.domain.OrderLine",
+      "roles": [
+        "ENTITY"
+      ],
+      "details": {},
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "DEPENDENCY",
+          "value": "held by an aggregate"
+        },
+        {
+          "kind": "DEPENDENCY",
+          "value": "identity field",
+          "detail": "lineId"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "domain.."
+        }
+      ]
+    },
+    {
+      "class": "com.example.order.domain.OrderPlaced",
+      "roles": [
+        "DOMAIN_EVENT"
+      ],
+      "details": {},
+      "confidence": "medium",
+      "evidence": [
+        {
+          "kind": "NAME_SUFFIX",
+          "value": "Placed"
+        },
+        {
+          "kind": "TYPE_KIND",
+          "value": "record"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "domain.."
+        }
+      ]
+    },
+    {
+      "class": "com.example.order.domain.OrderRepository",
+      "roles": [
+        "REPOSITORY"
+      ],
+      "details": {
+        "aggregate": "com.example.order.domain.Order"
+      },
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "SIGNATURE",
+          "value": "loads and saves",
+          "detail": "Order"
+        },
+        {
+          "kind": "TYPE_KIND",
+          "value": "interface"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "domain.."
+        }
+      ]
+    },
+    {
+      "class": "com.example.order.domain.PricingPolicy",
+      "roles": [
+        "DOMAIN_SERVICE"
+      ],
+      "details": {},
+      "confidence": "high",
+      "evidence": [
+        {
+          "kind": "SIGNATURE",
+          "value": "no state"
+        },
+        {
+          "kind": "TYPE_KIND",
+          "value": "class"
+        },
+        {
+          "kind": "PACKAGE",
+          "value": "domain.."
+        }
+      ]
+    }
+  ],
+  "open": [],
+  "typesInScope": 14,
+  "codeRoles": 0,
+  "findings": [],
+  "files": {
+    "configuration": "../dddlens.yaml",
+    "proposal": null
+  },
+  "existingProblem": null,
+  "comparison": null
+}

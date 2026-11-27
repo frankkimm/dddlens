@@ -1,0 +1,69 @@
+// versions: dddlens ${dddlens.version}
+#.AF:visual=frame align=left
+#.CT:fill=#D5E8D4 bold
+#.API:fill=#EEE8D5 bold
+#.AM:fill=#DAE8FC bold
+#.AD:fill=#F8CECC bold
+#.JR:fill=#C0C0C0 bold
+#.JE:fill=#FFE6CC bold
+#.JK:fill=#FFF2CC bold
+#.TB:fill=#FFF2CC bold
+#.AR:fill=#88FF88 bold
+#.E:fill=#88AAFF bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.RM:fill=#FFCCE5 bold
+#.ND:fill=#EAEAEA
+#.SP:fill=#FFE6CC bold
+#.LG:fill=#FFFFFF italic
+#.LGS:fill=#FFFFFF
+#font: Helvetica
+#direction: right
+#background: transparent
+[<LG> Legend |
+[<LGS> Roles |
+[<AR> AggregateRoot]
+[<E> Entity]
+[<AS> ApplicationService]
+[<DS> DomainService]
+[<R> Repository]
+[<SP> SecondaryPort]
+[<ND> open]
+]
+[<LGS> Layers |
+d — Domain
+app — Application
+]
+]
+[<AF> Application <<Layer>>|
+[<AS> ⟦app⟧ OrderService <<ApplicationService>> ]
+]
+[<AF> Domain <<Layer>>|
+[<AR> ⟦d⟧ Order <<AggregateRoot>> ]
+[<E> ⟦d⟧ OrderLine <<Entity>> ]
+[<DS> ⟦d⟧ PricingPolicy <<DomainService>> ]
+]
+[<AF> Outbound ports <<Layer>>|
+[<SP> ⟦app⟧ OrderQueryPort <<SecondaryPort>> ]
+[<R> ⟦d⟧ OrderRepository <<Repository>> ]
+]
+[<ND> open: OrderQueryPort – port without adapter <<open>> ]
+[<SP>⟦app⟧ OrderQueryPort <<SecondaryPort>>]  --> [<ND>open: OrderQueryPort – port without adapter <<open>>]
+[<ND> open: OrderService – no inbound adapter <<open>> ]
+[<AS>⟦app⟧ OrderService <<ApplicationService>>]  --> [<ND>open: OrderService – no inbound adapter <<open>>]
+[<ND> open: OrderRepository – port without adapter <<open>> ]
+[<R>⟦d⟧ OrderRepository <<Repository>>]  --> [<ND>open: OrderRepository – port without adapter <<open>>]
+[<AS>⟦app⟧ OrderService <<ApplicationService>>]  -> [<SP>⟦app⟧ OrderQueryPort <<SecondaryPort>>]
+[<AS>⟦app⟧ OrderService <<ApplicationService>>]  -> [<AR>⟦d⟧ Order <<AggregateRoot>>]
+[<AS>⟦app⟧ OrderService <<ApplicationService>>]  -> [<R>⟦d⟧ OrderRepository <<Repository>>]
+[<AS>⟦app⟧ OrderService <<ApplicationService>>]  -> [<DS>⟦d⟧ PricingPolicy <<DomainService>>]
+[<AR>⟦d⟧ Order <<AggregateRoot>>]  -> [<E>⟦d⟧ OrderLine <<Entity>>]
+[<DS>⟦d⟧ PricingPolicy <<DomainService>>]  -> [<AR>⟦d⟧ Order <<AggregateRoot>>]

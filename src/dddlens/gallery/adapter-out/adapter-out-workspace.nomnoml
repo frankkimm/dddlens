@@ -1,0 +1,77 @@
+// versions: dddlens ${dddlens.version} · dddlens ${dddlens.version}
+#.CT:fill=#D5E8D4 bold
+#.API:fill=#EEE8D5 bold
+#.AM:fill=#DAE8FC bold
+#.AD:fill=#F8CECC bold
+#.JR:fill=#C0C0C0 bold
+#.JE:fill=#FFE6CC bold
+#.JK:fill=#FFF2CC bold
+#.TB:fill=#FFF2CC bold
+#.AR:fill=#88FF88 bold
+#.E:fill=#88AAFF bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.RM:fill=#FFCCE5 bold
+#.ND:fill=#EAEAEA
+#.SP:fill=#FFE6CC bold
+#.LG:fill=#FFFFFF italic
+#.LGS:fill=#FFFFFF
+#font: Helvetica
+#direction: down
+#background: transparent
+[<LG> Legend |
+[<LGS> Roles |
+[<SP> SecondaryPort]
+[<AD> Adapter]
+]
+[<LGS> Layers |
+out — Outbound port
+a.out — Outbound adapter
+]
+[<LGS> Modules |
+aom — dddlens-adapter-out-maven
+aop — dddlens-adapter-out-process
+aor — dddlens-adapter-out-render
+aoy — dddlens-adapter-out-yaml
+app — dddlens-application
+]
+]
+
+[<AD> ⟦a.out:aoy⟧ YamlWorkspaceAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ WorkspacePort <<SecondaryPort>> |
+|
++ Workspace load(Path)
+]
+[<SP> ⟦out:app⟧ WorkspaceTextPort <<SecondaryPort>> |
+|
++ Workspace parse(Path, text: String)
+]
+[<AD> ⟦a.out:aom⟧ MimaArtifactResolutionAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ ArtifactResolutionPort <<SecondaryPort>> |
+|
++ AnalysisInput resolve(List<ArtifactCoordinate>, List<ArtifactCoordinate>, RepositorySettings)
+]
+[<AD> ⟦a.out:aop⟧ ProcessBuildAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ BuildPort <<SecondaryPort>> |
+|
++ BuildRun run(Build, timeout: Duration, Path, Consumer<String>)
+]
+[<AD> ⟦a.out:aor⟧ WorkspaceIndexAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ WorkspaceIndexPort <<SecondaryPort>> |
+|
++ Path write(Path, Workspace, WorkspaceResult)
+]
+
+[<SP>⟦out:app⟧ WorkspacePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aoy⟧ YamlWorkspaceAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ WorkspaceTextPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aoy⟧ YamlWorkspaceAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ ArtifactResolutionPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aom⟧ MimaArtifactResolutionAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ BuildPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aop⟧ ProcessBuildAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ WorkspaceIndexPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ WorkspaceIndexAdapter <<Adapter>>]

@@ -1,0 +1,104 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title dddlens – Use case InspectSourcesUseCase
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<PrimaryPort>> #D5E8D4
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<SecondaryPort>> #FFE6CC
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "Use case" as F_Use_case <<Layer>> {
+  package "Wizard" as F_Wizard <<Part>> {
+    class "⟦in:app⟧ InspectSourcesUseCase" as C_Wizard__InspectSourcesUseCase <<PrimaryPort>>
+  }
+}
+package "Application" as F_Application <<Layer>> {
+  package "Wizard" as F_Wizard <<Part>> {
+    class "⟦app:app⟧ InspectSourcesHandler" as C_Wizard__InspectSourcesHandler <<ApplicationService>>
+    class "⟦app:app⟧ WizardService" as C_Wizard__WizardService <<ApplicationService>>
+  }
+}
+package "Domain" as F_Domain <<Layer>> {
+  package "Wizard" as F_Wizard <<Part>> {
+    class "⟦d:dom⟧ WizardPolicy" as C_Wizard__WizardPolicy <<DomainService>>
+  }
+}
+package "Outbound ports" as F_Outbound_ports <<Layer>> {
+  package "Wizard" as F_Wizard <<Part>> {
+    class "⟦out:app⟧ ProjectFolderPort" as C_Wizard__ProjectFolderPort <<SecondaryPort>>
+    class "⟦out:app⟧ RemoteRepositoryPort" as C_Wizard__RemoteRepositoryPort <<SecondaryPort>>
+  }
+  package "Workspace and system" as F_Workspace_and_system <<Part>> {
+    class "⟦out:app⟧ ProjectStructurePort" as C_Workspace_and_system__ProjectStructurePort <<SecondaryPort>>
+    class "⟦out:app⟧ WorkspacePort" as C_Workspace_and_system__WorkspacePort <<SecondaryPort>>
+  }
+  package "Comparison" as F_Comparison <<Part>> {
+    class "⟦out:app⟧ WorkspaceRepositoryPort" as C_Comparison__WorkspaceRepositoryPort <<SecondaryPort>>
+  }
+}
+package "Outbound adapters" as F_Outbound_adapters <<Layer>> {
+  class "⟦a.out:aog⟧ GitRemoteRepositoryAdapter" as C_Outbound_adapters__GitRemoteRepositoryAdapter <<Adapter>>
+  class "⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter" as C_Outbound_adapters__GitWorkspaceRepositoryAdapter <<Adapter>>
+  class "⟦a.out:aom⟧ MavenProjectStructureAdapter" as C_Outbound_adapters__MavenProjectStructureAdapter <<Adapter>>
+  class "⟦a.out:aor⟧ ProjectFolderAdapter" as C_Outbound_adapters__ProjectFolderAdapter <<Adapter>>
+  class "⟦a.out:aoy⟧ YamlWorkspaceAdapter" as C_Outbound_adapters__YamlWorkspaceAdapter <<Adapter>>
+}
+C_Wizard__InspectSourcesUseCase ..> C_open__InspectSourcesUseCase___no_inbound_adapter
+C_Wizard__InspectSourcesUseCase --> C_Wizard__InspectSourcesHandler
+C_Wizard__ProjectFolderPort --> C_Outbound_adapters__ProjectFolderAdapter
+C_Workspace_and_system__ProjectStructurePort --> C_Outbound_adapters__MavenProjectStructureAdapter
+C_Wizard__RemoteRepositoryPort --> C_Outbound_adapters__GitRemoteRepositoryAdapter
+C_Workspace_and_system__WorkspacePort --> C_Outbound_adapters__YamlWorkspaceAdapter
+C_Comparison__WorkspaceRepositoryPort --> C_Outbound_adapters__GitWorkspaceRepositoryAdapter
+C_Wizard__WizardService --> C_Wizard__ProjectFolderPort
+C_Wizard__WizardService --> C_Workspace_and_system__ProjectStructurePort
+C_Wizard__WizardService --> C_Wizard__RemoteRepositoryPort
+C_Wizard__WizardService --> C_Workspace_and_system__WorkspacePort
+C_Wizard__WizardService --> C_Comparison__WorkspaceRepositoryPort
+C_Wizard__WizardService --> C_Wizard__WizardPolicy
+C_Wizard__InspectSourcesHandler --> C_Wizard__WizardService
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#EEE8D5> ApplicationService | d — Domain | aog — dddlens-adapter-out-git |
+|<#E0E0E0> DomainService | app — Application | aom — dddlens-adapter-out-maven |
+|<#D5E8D4> PrimaryPort | in — Inbound port | aor — dddlens-adapter-out-render |
+|<#FFE6CC> SecondaryPort | out — Outbound port | aoy — dddlens-adapter-out-yaml |
+|<#F8CECC> Adapter | a.out — Outbound adapter | app — dddlens-application |
+|<#FFFFFF> open |  | dom — dddlens-domain |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

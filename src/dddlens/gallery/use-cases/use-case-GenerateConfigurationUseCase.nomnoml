@@ -1,0 +1,247 @@
+// versions: dddlens ${dddlens.version} · dddlens ${dddlens.version}
+#.AF:visual=frame align=left
+#.CT:fill=#D5E8D4 bold
+#.API:fill=#EEE8D5 bold
+#.AM:fill=#DAE8FC bold
+#.AD:fill=#F8CECC bold
+#.JR:fill=#C0C0C0 bold
+#.JE:fill=#FFE6CC bold
+#.JK:fill=#FFF2CC bold
+#.TB:fill=#FFF2CC bold
+#.AR:fill=#88FF88 bold
+#.E:fill=#88AAFF bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.RM:fill=#FFCCE5 bold
+#.ND:fill=#EAEAEA
+#.PP:fill=#D5E8D4 bold
+#.SP:fill=#FFE6CC bold
+#.LG:fill=#FFFFFF italic
+#.LGS:fill=#FFFFFF
+#font: Helvetica
+#direction: right
+#background: transparent
+[<LG> Legend |
+[<LGS> Roles |
+[<AS> ApplicationService]
+[<DS> DomainService]
+[<PP> PrimaryPort]
+[<SP> SecondaryPort]
+[<AD> Adapter]
+[<ND> More]
+[<ND> open]
+]
+[<LGS> Layers |
+d — Domain
+app — Application
+in — Inbound port
+out — Outbound port
+a.out — Outbound adapter
+]
+[<LGS> Modules |
+aob — dddlens-adapter-out-bytecode
+aog — dddlens-adapter-out-git
+aoj — dddlens-adapter-out-json
+aol — dddlens-adapter-out-liquibase
+aop2 — dddlens-adapter-out-profiles
+aor — dddlens-adapter-out-render
+aos — dddlens-adapter-out-sources
+app — dddlens-application
+]
+[<LGS> Modules |
+dom — dddlens-domain
+]
+]
+[<AF> Use case <<Layer>>|
+[<AF> Wizard <<Part>>|
+[<PP> ⟦in:app⟧ GenerateConfigurationUseCase <<PrimaryPort>> ]
+]
+]
+[<AF> Application <<Layer>>|
+[<AS> ⟦app:app⟧ AdapterCode <<ApplicationService>> ]
+[<AS> ⟦a.out:aob⟧ AdapterCodeAdapter.ClassFileAdapterCode <<ApplicationService>> ]
+[<AS> ⟦app:app⟧ WorkspacePreparationService.PreparationProgress <<ApplicationService>> ]
+[<AF> Adapter model <<Part>>|
+[<AS> ⟦app:app⟧ AdapterModelService <<ApplicationService>> ]
+]
+[<AF> Analysis <<Part>>|
+[<AS> ⟦app:app⟧ AnalysisService <<ApplicationService>> ]
+]
+[<AF> Diagrams <<Part>>|
+[<AS> ⟦app:app⟧ DiagramRenderingService <<ApplicationService>> ]
+[<AS> ⟦app:app⟧ DocumentationService <<ApplicationService>> ]
+[<AS> ⟦app:app⟧ UseCaseViewsService <<ApplicationService>> ]
+]
+[<AF> Wizard <<Part>>|
+[<AS> ⟦app:app⟧ GenerateConfigurationHandler <<ApplicationService>> ]
+[<AS> ⟦app:app⟧ WizardService <<ApplicationService>> ]
+]
+[<AF> Role model <<Part>>|
+[<AS> ⟦app:app⟧ ModelAssemblyService <<ApplicationService>> ]
+[<AS> ⟦app:app⟧ ModuleFactsService <<ApplicationService>> ]
+]
+[<AF> Workspace and system <<Part>>|
+[<AS> ⟦app:app⟧ ProjectInputService <<ApplicationService>> ]
+[<AS> ⟦app:app⟧ WorkspacePreparationService <<ApplicationService>> ]
+]
+[<AF> Exploration <<Part>>|
+[<AS> ⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>> ]
+]
+]
+[<AF> Domain <<Layer>>|
+[<AF> Use case views <<Part>>|
+[<DS> ⟦d:dom⟧ AccessOverrideService <<DomainService>> ]
+]
+[<AF> Parts <<Part>>|
+[<DS> ⟦d:dom⟧ ConceptualDependencyDerivation <<DomainService>> ]
+[<DS> ⟦d:dom⟧ PartitionAssignmentService <<DomainService>> ]
+[<DS> ⟦d:dom⟧ PartitionRelationDerivation <<DomainService>> ]
+]
+[<AF> Analysis <<Part>>|
+[<DS> ⟦d:dom⟧ ConfidenceRule <<DomainService>> ]
+[<DS> ⟦d:dom⟧ ModuleEvidence <<DomainService>> ]
+[<DS> ⟦d:dom⟧ ModulePartitionRule <<DomainService>> ]
+[<DS> ⟦d:dom⟧ PartitionRule <<DomainService>> ]
+]
+[<AF> Role model <<Part>>|
+[<DS> ⟦d:dom⟧ LibraryGroups <<DomainService>> ]
+[<DS> ⟦d:dom⟧ ModelValidator <<DomainService>> ]
+[<DS> ⟦d:dom⟧ ModuleCutService <<DomainService>> ]
+[<DS> ⟦d:dom⟧ ModuleLayerService <<DomainService>> ]
+[<DS> ⟦d:dom⟧ ModuleRuleService <<DomainService>> ]
+[<DS> ⟦d:dom⟧ PlacementService <<DomainService>> ]
+[<DS> ⟦d:dom⟧ PrecedenceRule <<DomainService>> ]
+]
+[<ND> + 7 more <<More>> ]
+]
+[<AF> Outbound ports <<Layer>>|
+[<AF> Adapter model <<Part>>|
+[<SP> ⟦out:app⟧ AdapterCodePort <<SecondaryPort>> ]
+[<SP> ⟦out:app⟧ AdapterSourcePort <<SecondaryPort>> ]
+]
+[<AF> Analysis <<Part>>|
+[<SP> ⟦out:app⟧ AnalysisExportPort <<SecondaryPort>> ]
+[<SP> ⟦out:app⟧ AnalysisReportPort <<SecondaryPort>> ]
+[<SP> ⟦out:app⟧ ArchitectureProfilePort <<SecondaryPort>> ]
+[<SP> ⟦out:app⟧ ConfigurationWriterPort <<SecondaryPort>> ]
+]
+[<AF> Workspace and system <<Part>>|
+[<SP> ⟦out:app⟧ ArtifactResolutionPort <<SecondaryPort>> ]
+[<SP> ⟦out:app⟧ BuildPort <<SecondaryPort>> ]
+[<SP> ⟦out:app⟧ ProjectRevisionPort <<SecondaryPort>> ]
+[<SP> ⟦out:app⟧ ProjectStructurePort <<SecondaryPort>> ]
+]
+[<AF> Correction <<Part>>|
+[<SP> ⟦out:app⟧ ConfigurationEditPort <<SecondaryPort>> ]
+]
+[<AF> Role model <<Part>>|
+[<SP> ⟦out:app⟧ ConfigurationPort <<SecondaryPort>> ]
+[<SP> ⟦out:app⟧ ModulePomPort <<SecondaryPort>> ]
+[<SP> ⟦out:app⟧ RelationSourcePort <<SecondaryPort>> ]
+]
+[<AF> Comparison <<Part>>|
+[<SP> ⟦out:app⟧ ModelExportReaderPort <<SecondaryPort>> ]
+]
+[<ND> + 10 more <<More>> ]
+]
+[<AF> Outbound adapters <<Layer>>|
+[<AD> ⟦a.out:aob⟧ AdapterCodeAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aob⟧ AdapterModelAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aoj⟧ AnalysisExportAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aor⟧ AnalysisReportAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aob⟧ ClassFileInventoryAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aob⟧ DlcMarkerRoleSourceAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aos⟧ EcjSourceCompilationAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aog⟧ GitCheckoutAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aog⟧ GitProjectRevisionAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aop2⟧ HexagonalApplicationProfileAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aop2⟧ HexagonalProfileAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aob⟧ JMoleculesRoleSourceAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aop2⟧ LayeredProfileAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aol⟧ LiquibaseForeignKeysAdapter <<Adapter>> ]
+[<ND> + 13 more <<More>> ]
+]
+[<ND> open: AdapterCallReader – unassigned type <<open>> ]
+[<ND> open: AdapterTypes – unassigned type <<open>> ]
+[<ND> open: CodeTypes – unassigned type <<open>> ]
+[<ND> open: GenerateConfigurationUseCase – no inbound adapter <<open>> ]
+[<PP>⟦in:app⟧ GenerateConfigurationUseCase <<PrimaryPort>>]  --> [<ND>open: GenerateConfigurationUseCase – no inbound adapter <<open>>]
+[<ND> open: RelationSourcePort – port without adapter <<open>> ]
+[<SP>⟦out:app⟧ RelationSourcePort <<SecondaryPort>>]  --> [<ND>open: RelationSourcePort – port without adapter <<open>>]
+[<ND> open: Labels – unassigned type <<open>> ]
+[<ND> open: SubtypeRoleInheritance – unassigned type <<open>> ]
+[<ND> open: WorkspacePreparationService.PreparationProgress – no implementation <<open>> ]
+[<AS>⟦app:app⟧ WorkspacePreparationService.PreparationProgress <<ApplicationService>>]  --> [<ND>open: WorkspacePreparationService.PreparationProgress – no implementation <<open>>]
+[<ND> open: RuleGeneralizer.Run – unassigned type <<open>> ]
+[<ND> open: RelationDerivation.Run – unassigned type <<open>> ]
+[<ND> open: UseCaseViewService.Builder – unassigned type <<open>> ]
+[<AS>⟦app:app⟧ AdapterCode <<ApplicationService>>]  -> [<AS>⟦a.out:aob⟧ AdapterCodeAdapter.ClassFileAdapterCode <<ApplicationService>>]
+[<PP>⟦in:app⟧ GenerateConfigurationUseCase <<PrimaryPort>>]  -> [<AS>⟦app:app⟧ GenerateConfigurationHandler <<ApplicationService>>]
+[<SP>⟦out:app⟧ AdapterCodePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aob⟧ AdapterCodeAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ AdapterSourcePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aob⟧ AdapterModelAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ AnalysisExportPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aoj⟧ AnalysisExportAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ AnalysisReportPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aor⟧ AnalysisReportAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ ArchitectureProfilePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aop2⟧ HexagonalApplicationProfileAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ ArchitectureProfilePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aop2⟧ HexagonalProfileAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ ArchitectureProfilePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aop2⟧ LayeredProfileAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ ProjectRevisionPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aog⟧ GitProjectRevisionAdapter <<Adapter>>]
+[<AS>⟦app:app⟧ AdapterModelService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ AdapterSourcePort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ AnalysisExportPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ AnalysisReportPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ArchitectureProfilePort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ConfigurationPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ConfigurationWriterPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]
+[<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ ModuleEvidence <<DomainService>>]
+[<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ ModulePartitionRule <<DomainService>>]
+[<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ PartitionRule <<DomainService>>]
+[<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ ModelValidator <<DomainService>>]
+[<AS>⟦app:app⟧ DiagramRenderingService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ UseCaseViewsService <<ApplicationService>>]
+[<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ConfigurationPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AdapterModelService <<ApplicationService>>]
+[<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DiagramRenderingService <<ApplicationService>>]
+[<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ModelAssemblyService <<ApplicationService>>]
+[<AS>⟦app:app⟧ ModelAssemblyService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ RelationSourcePort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ ModelAssemblyService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ModuleFactsService <<ApplicationService>>]
+[<AS>⟦app:app⟧ ModelAssemblyService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ ConceptualDependencyDerivation <<DomainService>>]
+[<AS>⟦app:app⟧ ModelAssemblyService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ PartitionAssignmentService <<DomainService>>]
+[<AS>⟦app:app⟧ ModelAssemblyService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ PartitionRelationDerivation <<DomainService>>]
+[<AS>⟦app:app⟧ ModelAssemblyService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ ModelValidator <<DomainService>>]
+[<AS>⟦app:app⟧ ModelAssemblyService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ PlacementService <<DomainService>>]
+[<AS>⟦app:app⟧ ModelAssemblyService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ PrecedenceRule <<DomainService>>]
+[<AS>⟦app:app⟧ ModuleFactsService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ModulePomPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ ModuleFactsService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ LibraryGroups <<DomainService>>]
+[<AS>⟦app:app⟧ ModuleFactsService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ ModuleLayerService <<DomainService>>]
+[<AS>⟦app:app⟧ ModuleFactsService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ ModuleRuleService <<DomainService>>]
+[<AS>⟦app:app⟧ ModuleFactsService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ PlacementService <<DomainService>>]
+[<AS>⟦app:app⟧ ProjectInputService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ArtifactResolutionPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ ProjectInputService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ProjectStructurePort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ UseCaseViewsService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AdapterCode <<ApplicationService>>]
+[<AS>⟦app:app⟧ UseCaseViewsService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ AdapterCodePort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ UseCaseViewsService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ AccessOverrideService <<DomainService>>]
+[<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ConfigurationEditPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]
+[<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]
+[<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
+[<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ArtifactResolutionPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ BuildPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ProjectRevisionPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ProjectInputService <<ApplicationService>>]
+[<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspacePreparationService.PreparationProgress <<ApplicationService>>]
+[<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ModelExportReaderPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ GenerateConfigurationHandler <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]
+[<DS>⟦d:dom⟧ ModuleEvidence <<DomainService>>]  -> [<DS>⟦d:dom⟧ ConfidenceRule <<DomainService>>]
+[<DS>⟦d:dom⟧ ModuleEvidence <<DomainService>>]  -> [<DS>⟦d:dom⟧ ModuleLayerService <<DomainService>>]
+[<DS>⟦d:dom⟧ ModuleEvidence <<DomainService>>]  -> [<DS>⟦d:dom⟧ ModuleRuleService <<DomainService>>]
+[<DS>⟦d:dom⟧ ModuleCutService <<DomainService>>]  -> [<DS>⟦d:dom⟧ ModuleRuleService <<DomainService>>]
+[<DS>⟦d:dom⟧ ModuleLayerService <<DomainService>>]  -> [<DS>⟦d:dom⟧ ModuleCutService <<DomainService>>]
+[<DS>⟦d:dom⟧ ModuleRuleService <<DomainService>>]  -> [<DS>⟦d:dom⟧ LibraryGroups <<DomainService>>]

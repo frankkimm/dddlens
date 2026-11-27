@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dddlens</title>
+<meta name="description" content="dddlens makes the domain-driven design of a Java application visible: domain, adapter, sequence and system diagrams from code, roles and configuration.">
+<link rel="icon" href="images/dddlens-overview.svg">
+<style>
+/* Start page of the GitHub Pages of dddlens. Texts come from overview.tsv, which also feeds the READMEs. */
+:root {
+  --bg: #eef2f6; --surface: #ffffff; --fg: #0f172a; --muted: #4b5a6e; --line: #cfd8e3;
+  --accent: #0f766e; --accent-soft: #d5f5ef; --fig-bg: #f8fafc;
+  --font: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1419; --surface: #152029; --fg: #e6edf3; --muted: #9fb0c0; --line: #2a3a47;
+    --accent: #2dd4bf; --accent-soft: #123a36; --fig-bg: #0d1117; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 28px 20px 56px; display: grid; gap: 40px; }
+/* grid children may shrink below the 760px of the image; only the image frame scrolls sideways */
+.wrap > * { min-width: 0; }
+.top { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.brand { font-weight: 700; font-size: 18px; letter-spacing: .02em; }
+.links { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 14px; }
+a { color: var(--accent); }
+.langbar { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: var(--surface); }
+.langbar button { font: inherit; font-size: 13px; font-weight: 600; border: 0; border-radius: 999px; padding: 5px 14px;
+  background: transparent; color: var(--muted); cursor: pointer; }
+.langbar button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
+.langbar button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+header { display: grid; gap: 10px; }
+h1 { margin: 0; font-size: clamp(28px, 4vw, 42px); line-height: 1.15; text-wrap: balance; }
+.lede { margin: 0; max-width: 68ch; color: var(--muted); font-size: 17px; }
+h2 { margin: 0 0 14px; font-size: 22px; }
+code { font-family: var(--mono); font-size: .92em; }
+.figbox { overflow-x: auto; border-radius: 14px; border: 1px solid var(--line); background: var(--fig-bg); }
+.figbox img { display: block; width: 100%; min-width: 760px; height: auto; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+.feat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: grid;
+  gap: 6px; align-content: start; min-width: 0; }
+.feat h3 { margin: 0; font-size: 16px; }
+.feat p { margin: 0; color: var(--muted); font-size: 14px; }
+.tag { justify-self: start; font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 2px 9px; }
+.uses { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+.use { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; min-width: 0; }
+.use h3 { margin: 0 0 4px; font-size: 16px; }
+.use p { margin: 0; color: var(--muted); font-size: 14px; }
+.limits { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+.limits ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--muted); font-size: 14px; }
+.limits strong { color: var(--fg); font-weight: 600; }
+.start { display: grid; gap: 8px; }
+.start pre { margin: 0; overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  padding: 12px 14px; font-family: var(--mono); font-size: 13px; }
+footer { color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <span class="brand">dddlens</span>
+    <nav class="links" aria-label="Links">
+      <a href="https://github.com/frankkimm/dddlens" data-en="Source on GitHub" data-de="Quellen auf GitHub">Source on GitHub</a>
+      <a href="https://github.com/frankkimm/dddlens/releases" data-en="Releases" data-de="Releases">Releases</a>
+      <a href="architecture/" data-en="dddlens drawn by dddlens" data-de="dddlens, von dddlens gezeichnet">dddlens drawn by dddlens</a>
+      <span class="langbar" role="group" aria-label="Language / Sprache">
+        <button type="button" data-set="en" aria-pressed="true">English</button>
+        <button type="button" data-set="de" aria-pressed="false">Deutsch</button>
+      </span>
+    </nav>
+  </div>
+
+  <header>
+    <h1 data-en="Make the domain-driven design of a Java application visible"
+        data-de="Das Domain-Driven Design einer Java-Anwendung sichtbar machen">Make the domain-driven design of a Java application visible</h1>
+    <p class="lede"
+       data-en="dddlens reads code, the roles declared in it and its configuration, builds one model from them and draws domain, adapter, sequence and system diagrams, together with a report that shows every type with its role and where that role comes from. Production code and build artifacts stay untouched."
+       data-de="dddlens liest Code, die darin deklarierten Rollen und die Konfiguration, baut daraus ein Modell und zeichnet Domänen-, Adapter-, Sequenz- und Systemdiagramme. Dazu kommt ein Bericht, der für jeden Typ seine Rolle und deren Herkunft zeigt. Produktivcode und Build-Artefakte bleiben unverändert.">dddlens reads code, the roles declared in it and its configuration, builds one model from them and draws domain, adapter, sequence and system diagrams, together with a report that shows every type with its role and where that role comes from. Production code and build artifacts stay untouched.</p>
+  </header>
+
+  <figure style="margin:0">
+    <div class="figbox">
+      <picture>
+        <source id="img-dark" media="(prefers-color-scheme: dark)" srcset="images/dddlens-overview-dark.svg">
+        <img id="img-light" src="images/dddlens-overview.svg" alt="dddlens reads code, the roles declared in it and its configuration, builds one role and architecture model and writes diagrams, reports and a model export; it runs from the Maven plugin, the command line or the web UI and comes from Maven Central">
+      </picture>
+    </div>
+  </figure>
+
+  <section>
+    <h2 data-en="Features" data-de="Was dddlens bietet">Features</h2>
+    <div class="grid" id="features"></div>
+  </section>
+
+  <section>
+    <h2 data-en="Good for" data-de="Wofür es sich eignet">Good for</h2>
+    <div class="uses" id="uses"></div>
+  </section>
+
+  <section class="limits">
+    <h2 data-en="Scope and limits" data-de="Umfang und Grenzen">Scope and limits</h2>
+    <ul id="scope"></ul>
+  </section>
+
+  <section class="start">
+    <h2 data-en="Get started" data-de="Loslegen">Get started</h2>
+    <p style="margin:0;color:var(--muted)" data-en="dddlens lies on Maven Central under the group de.kimmlingen.dddlens and needs JDK 25. The README describes the Maven plugin, the command line and the web UI."
+       data-de="dddlens liegt auf Maven Central unter der Gruppe de.kimmlingen.dddlens und braucht JDK 25. Das README beschreibt Maven-Plugin, Kommandozeile und Web-UI.">dddlens lies on Maven Central under the group de.kimmlingen.dddlens and needs JDK 25. The README describes the Maven plugin, the command line and the web UI.</p>
+    <p style="margin:0"><a href="https://github.com/frankkimm/dddlens#quickstart" data-en="Quickstart in the README" data-de="Schnellstart im README">Quickstart in the README</a></p>
+    <noscript><p>The features are listed in the <a href="https://github.com/frankkimm/dddlens#features">README</a>.</p></noscript>
+  </section>
+
+  <footer data-en="dddlens · Apache License 2.0" data-de="dddlens · Apache License 2.0">dddlens · Apache License 2.0</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "dddlens-language";
+  var entries = [];
+
+  function escapeHtml(text) {
+    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  // `code` in the texts of overview.tsv
+  function inline(text) {
+    return escapeHtml(text).replace(/`([^`]+)`/g, "<code>$1</code>");
+  }
+  function parse(tsv) {
+    return tsv.split(/\r?\n/).filter(function (line) { return line.trim() && line.charAt(0) !== "#"; })
+      .map(function (line) {
+        var c = line.split("\t");
+        return { language: c[0], kind: c[1], tag: c[2], title: c[3], text: c[4] };
+      });
+  }
+  function of(language, kind) {
+    return entries.filter(function (e) { return e.language === language && e.kind === kind; });
+  }
+  function render(language) {
+    document.getElementById("features").innerHTML = of(language, "feature").map(function (e) {
+      return '<div class="feat"><span class="tag">' + escapeHtml(e.tag) + "</span><h3>" + escapeHtml(e.title)
+        + "</h3><p>" + inline(e.text) + "</p></div>";
+    }).join("");
+    document.getElementById("uses").innerHTML = of(language, "use").map(function (e) {
+      return '<div class="use"><h3>' + escapeHtml(e.title) + "</h3><p>" + inline(e.text) + "</p></div>";
+    }).join("");
+    document.getElementById("scope").innerHTML = of(language, "scope").map(function (e) {
+      return "<li><strong>" + escapeHtml(e.title) + ":</strong> " + inline(e.text) + "</li>";
+    }).join("");
+  }
+  function show(language) {
+    document.documentElement.lang = language;
+    document.querySelectorAll("[data-" + language + "]").forEach(function (el) {
+      el.textContent = el.getAttribute("data-" + language);
+    });
+    document.querySelectorAll(".langbar button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-set") === language));
+    });
+    var suffix = language === "de" ? ".de" : "";
+    document.getElementById("img-light").src = "images/dddlens-overview" + suffix + ".svg";
+    document.getElementById("img-dark").srcset = "images/dddlens-overview" + suffix + "-dark.svg";
+    render(language);
+    try { localStorage.setItem(KEY, language); } catch (e) { /* no storage */ }
+  }
+  document.querySelectorAll(".langbar button").forEach(function (b) {
+    b.addEventListener("click", function () { show(b.getAttribute("data-set")); });
+  });
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) { saved = null; }
+  var first = saved || ((navigator.language || "").toLowerCase().indexOf("de") === 0 ? "de" : "en");
+  fetch("overview.tsv").then(function (r) { return r.text(); }).then(function (text) {
+    entries = parse(text);
+    show(first === "de" ? "de" : "en");
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+// versions: order-spring 1.0 · dddlens ${dddlens.version}
+#.AF:visual=frame align=left
+#.CT:fill=#D5E8D4 bold
+#.API:fill=#EEE8D5 bold
+#.AM:fill=#DAE8FC bold
+#.AD:fill=#F8CECC bold
+#.JR:fill=#C0C0C0 bold
+#.JE:fill=#FFE6CC bold
+#.JK:fill=#FFF2CC bold
+#.TB:fill=#FFF2CC bold
+#.AR:fill=#88FF88 bold
+#.E:fill=#88AAFF bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.RM:fill=#FFCCE5 bold
+#.ND:fill=#EAEAEA
+#.PP:fill=#D5E8D4 bold
+#.RC:fill=#EEE8D5 bold
+#.SP:fill=#FFE6CC bold
+#.LG:fill=#FFFFFF italic
+#.LGS:fill=#FFFFFF
+#font: Helvetica
+#direction: right
+#background: transparent
+[<LG> Legend |
+[<LGS> Roles |
+[<AR> AggregateRoot]
+[<AS> ApplicationService]
+[<PP> PrimaryPort]
+[<SP> SecondaryPort]
+[<CT> Controller]
+[<AD> Adapter]
+[<AM> Channel]
+[<RC> ExternalSystem]
+[<PP> UseCase]
+]
+[<LGS> Layers |
+d — Domain
+app — Application
+outbound — outbound
+web — web
+]
+[<LGS> Modules |
+os — order-spring
+]
+]
+[<AF> Callers <<Layer>>|
+[<CT> ⟦web:os⟧ OrderPageController <<Controller>> ]
+[<CT> ⟦web:os⟧ OrderRestController <<Controller>> ]
+[<CT> ⟦web:os⟧ OrdersApiResource <<Controller>> ]
+]
+[<AF> Use case <<Layer>>|
+[<PP> ⟦app:os⟧ OrderService <<PrimaryPort>> ]
+]
+[<AF> Application <<Layer>>|
+[<AS> ⟦app:os⟧ OrderServiceImpl <<ApplicationService>> ]
+[<AS> ⟦app:os⟧ OrderServiceImpl.Charge <<ApplicationService>> ]
+]
+[<AF> Domain <<Layer>>|
+[<AR> ⟦d:os⟧ Order <<AggregateRoot>> ]
+]
+[<AF> Outbound ports <<Layer>>|
+[<SP> ⟦app:os⟧ OrderEvents <<SecondaryPort>> ]
+[<SP> ⟦app:os⟧ Payments <<SecondaryPort>> ]
+]
+[<AF> Outbound adapters <<Layer>>|
+[<AD> ⟦outbound:os⟧ OrderEventsAdapter <<Adapter>> ]
+[<AD> ⟦outbound:os⟧ PaymentAdapter <<Adapter>> ]
+]
+[<AF> Endpoints <<Layer>>|
+[<RC> PaymentClient → billing <<ExternalSystem>> ]
+[<AM> orders.placed <<Channel>> ]
+]
+[<SP>⟦app:os⟧ OrderEvents <<SecondaryPort>>]  -> [<AD>⟦outbound:os⟧ OrderEventsAdapter <<Adapter>>]
+[<PP>⟦app:os⟧ OrderService <<PrimaryPort>>]  -> [<AS>⟦app:os⟧ OrderServiceImpl <<ApplicationService>>]
+[<AS>⟦app:os⟧ OrderServiceImpl <<ApplicationService>>]  -> [<SP>⟦app:os⟧ OrderEvents <<SecondaryPort>>]
+[<AS>⟦app:os⟧ OrderServiceImpl <<ApplicationService>>]  -> [<AS>⟦app:os⟧ OrderServiceImpl.Charge <<ApplicationService>>]
+[<AS>⟦app:os⟧ OrderServiceImpl <<ApplicationService>>]  -> [<AR>⟦d:os⟧ Order <<AggregateRoot>>]
+[<AS>⟦app:os⟧ OrderServiceImpl.Charge <<ApplicationService>>]  -> [<SP>⟦app:os⟧ Payments <<SecondaryPort>>]
+[<SP>⟦app:os⟧ Payments <<SecondaryPort>>]  -> [<AD>⟦outbound:os⟧ PaymentAdapter <<Adapter>>]
+[<AD>⟦outbound:os⟧ OrderEventsAdapter <<Adapter>>]  -> [<AM>orders.placed <<Channel>>]
+[<AD>⟦outbound:os⟧ PaymentAdapter <<Adapter>>]  -> [<RC>PaymentClient → billing <<ExternalSystem>>]
+[<CT>⟦web:os⟧ OrderPageController <<Controller>>]  -> [<PP>⟦app:os⟧ OrderService <<PrimaryPort>>]
+[<CT>⟦web:os⟧ OrderRestController <<Controller>>]  -> [<PP>⟦app:os⟧ OrderService <<PrimaryPort>>]
+[<CT>⟦web:os⟧ OrdersApiResource <<Controller>>]  -> [<PP>⟦app:os⟧ OrderService <<PrimaryPort>>]
+[<AF> billing (certain) <<Application>>|
+[<PP> PaymentService <<UseCase>> |
+Payment (W)
+|
+payments (W)
+]
+]
+[<RC>PaymentClient → billing <<ExternalSystem>>]  -> [<PP>PaymentService <<UseCase>>]
+[<AF> billing (asynchronous) <<Application>>|
+[<PP> OrderPlacedListener <<UseCase>> ]
+]
+[<AM>orders.placed <<Channel>>]  --[<label> orders.placed] --> [<PP>OrderPlacedListener <<UseCase>>]

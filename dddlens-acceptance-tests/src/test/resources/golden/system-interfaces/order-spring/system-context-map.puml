@@ -1,0 +1,18 @@
+@startuml
+left to right direction
+title System – context map
+rectangle "AuditClient" <<partner>> as p1 #EAEAEA
+rectangle "billing" <<partner>> as p2 #EAEAEA
+rectangle "http://routing.example.com:8080" <<partner>> as p3 #EAEAEA
+rectangle "order-spring" <<bounded context>> as p4 #D5E8D4
+p4 "D" --> "U" p1
+p4 "D" --> "U" p2
+p4 "D" --> "U" p3
+legend top left
+|= Legend |
+|<#D5E8D4> Bounded context (application) |
+|<#EAEAEA> partner system |
+| U — upstream (is used) |
+| D — downstream (uses) |
+endlegend
+@enduml

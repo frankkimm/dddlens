@@ -1,0 +1,74 @@
+@startuml
+title Aggregate Order
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "Order" as F_Order <<Aggregate>> {
+  class "Order" as C_Order__Order <<AggregateRoot>> {
+    {field} <b>id:<ID> OrderId</b>
+    {field} customer:String
+    {field} placed:boolean
+    --
+    {method} +Order place(OrderId,String,List<OrderLine>)
+    {method} +int totalQuantity()
+  }
+  class "OrderLine" as C_Order__OrderLine <<ValueObject>> {
+    {field} product:String
+    {field} quantity:int
+    --
+  }
+  C_Order__Order *-- C_Order__OrderLine : lines 0..*
+}
+class "PlaceOrderCommand" as C_PlaceOrderCommand <<DomainCommand>>
+class "PlaceOrderUseCase" as C_PlaceOrderUseCase <<ApplicationService>> {
+  {field} + OrderId execute(PlaceOrderCommand)
+}
+class "OrderRepository" as C_OrderRepository <<Repository>> {
+  {field} + void save(Order)
+}
+C_PlaceOrderUseCase --> C_OrderRepository
+C_PlaceOrderCommand ..> C_PlaceOrderUseCase : «is processed by» PlaceOrderHandler.execute
+C_OrderRepository ..> C_Order__Order
+legend top left
+|= Legend |
+|<#88FF88> AggregateRoot |
+|<#FFFFCC> ValueObject |
+|<#FFB266> DomainCommand |
+|<#EEE8D5> ApplicationService |
+|<#C0C0C0> Repository |
+endlegend
+@enduml

@@ -1,0 +1,73 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title Use case OrderService
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<SecondaryPort>> #FFE6CC
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "Application" as F_Application <<Layer>> {
+  class "OrderService" as C_Application__OrderService <<ApplicationService>>
+}
+package "Domain" as F_Domain <<Layer>> {
+  class "Order" as C_Domain__Order <<AggregateRoot>>
+  class "OrderLine" as C_Domain__OrderLine <<Entity>>
+  class "PricingPolicy" as C_Domain__PricingPolicy <<DomainService>>
+}
+package "Outbound ports" as F_Outbound_ports <<Layer>> {
+  class "OrderQueryPort" as C_Outbound_ports__OrderQueryPort <<SecondaryPort>>
+  class "OrderRepository" as C_Outbound_ports__OrderRepository <<Repository>>
+}
+C_Outbound_ports__OrderQueryPort ..> C_open__OrderQueryPort___port_without_adapter
+C_Application__OrderService ..> C_open__OrderService___no_inbound_adapter
+C_Outbound_ports__OrderRepository ..> C_open__OrderRepository___port_without_adapter
+C_Application__OrderService --> C_Outbound_ports__OrderQueryPort
+C_Application__OrderService --> C_Domain__Order
+C_Application__OrderService --> C_Outbound_ports__OrderRepository
+C_Application__OrderService --> C_Domain__PricingPolicy
+C_Domain__Order --> C_Domain__OrderLine
+C_Domain__PricingPolicy --> C_Domain__Order
+legend top left
+|= Legend |
+|<#88FF88> AggregateRoot |
+|<#88AAFF> Entity |
+|<#EEE8D5> ApplicationService |
+|<#E0E0E0> DomainService |
+|<#C0C0C0> Repository |
+|<#FFE6CC> SecondaryPort |
+|<#FFFFFF> open |
+endlegend
+@enduml

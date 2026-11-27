@@ -1,0 +1,97 @@
+package de.kimmlingen.dddlens.domain.system;
+
+import de.kimmlingen.dddlens.domain.context.Classification;
+import java.util.Arrays;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.Optional;
+
+/**
+ * Participant of the system without code in the workspace, such as a front end or a partner system.
+ *
+ * @param name        unique name in the workspace
+ * @param kind        kind of the system
+ * @param description    description for the report, or {@code null}
+ * @param classification declared classification, or {@code null}
+ * @param status         whether the system exists or is planned
+ */
+public record ExternalSystem(String name, Kind kind, String description, Classification classification,
+        SystemStatus status) {
+
+    /**
+     * Validates the components.
+     *
+     * @param name           name, not blank
+     * @param kind           kind
+     * @param description    description or {@code null}; blank becomes {@code null}
+     * @param classification classification or {@code null}
+     * @param status         status; {@code null} becomes {@link SystemStatus#ACTIVE}
+     */
+    public ExternalSystem {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("an external system needs a name");
+        }
+        name = name.strip();
+        Objects.requireNonNull(kind, "kind");
+        description = description == null || description.isBlank() ? null : description.strip();
+        status = status == null ? SystemStatus.ACTIVE : status;
+    }
+
+    /**
+     * Creates an existing external system without classification.
+     *
+     * @param name        name, not blank
+     * @param kind        kind
+     * @param description description or {@code null}
+     */
+    public ExternalSystem(final String name, final Kind kind, final String description) {
+        this(name, kind, description, null, SystemStatus.ACTIVE);
+    }
+
+    /**
+     * Tells whether the system is only planned.
+     *
+     * @return {@code true} for a planned system
+     */
+    public boolean planned() {
+        return status == SystemStatus.PLANNED;
+    }
+
+    /**
+     * Kind of an external system.
+     */
+    public enum Kind {
+
+        /** User interface that calls the applications. */
+        FRONTEND,
+
+        /** Other system the applications call or that calls them. */
+        PARTNER,
+
+        /** Database of one or more applications. */
+        DATABASE;
+
+        /**
+         * Name as written in the workspace file.
+         *
+         * @return the name in lower case
+         */
+        public String fileName() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+
+        /**
+         * Finds a kind by its name in the workspace file.
+         *
+         * @param name the name, case-insensitive
+         * @return the kind, if known
+         */
+        public static Optional<Kind> ofFileName(final String name) {
+            if (name == null) {
+                return Optional.empty();
+            }
+            final String wanted = name.strip().toLowerCase(Locale.ROOT);
+            return Arrays.stream(values()).filter(kind -> kind.fileName().equals(wanted)).findFirst();
+        }
+    }
+}

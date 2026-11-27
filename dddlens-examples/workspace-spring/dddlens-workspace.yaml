@@ -1,0 +1,19 @@
+# Example system without declarations: the order service calls the billing service with a Feign client and both
+# exchange messages over JMS queues; dddlens finds all of it in the code. Install the examples first, then run from
+# this folder:
+#   mvn -f ../pom.xml install
+#   dddlens run            (command line)
+version: 1
+system:
+  output: target/system
+applications:
+  - name: order-spring
+    version: 0.1.0
+    analysis: de.kimmlingen.dddlens:example-order-spring
+    config: ../order-spring/dddlens.yaml
+    output: target/order-spring
+  - name: billing
+    version: 0.1.0
+    analysis: de.kimmlingen.dddlens:example-billing-spring
+    config: ../billing-spring/dddlens.yaml
+    output: target/billing

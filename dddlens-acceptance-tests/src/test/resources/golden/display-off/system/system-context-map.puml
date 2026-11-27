@@ -1,0 +1,11 @@
+@startuml
+left to right direction
+title System – context map
+rectangle "bank" <<partner>> as p1 #EAEAEA
+rectangle "order-adapters" as p2 #D5E8D4
+rectangle "payment" as p3 #D5E8D4
+rectangle "shop-frontend" <<frontend>> as p4 #DAE8FC
+p2 "D" ..> "U" p3 : //Anticorruption Layer (suggested)//
+p3 "D" --> "U" p1 : Conformist
+p4 "D" --> "U" p2
+@enduml

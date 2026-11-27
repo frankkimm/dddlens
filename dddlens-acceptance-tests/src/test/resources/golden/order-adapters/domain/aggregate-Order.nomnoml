@@ -1,0 +1,77 @@
+// versions: dddlens ${dddlens.version}
+#.AF:visual=frame align=left
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.PP:fill=#D5E8D4 bold
+#.SP:fill=#FFE6CC bold
+#.PT:fill=#FFF2CC bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.E:fill=#88AAFF bold
+#.RM:fill=#FFCCE5 bold
+#.APM:fill=#E1D5E7 bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.LG:fill=#FFFFFF italic
+#.LGS:fill=#FFFFFF
+#font:Helvetica
+#direction:down
+#acycler: greedy
+#ranker: network-simplex
+#background: transparent
+[<LG> Legend |
+[<LGS> Roles |
+[<AR> AggregateRoot]
+[<VO> ValueObject]
+[<DC> DomainCommand]
+[<AS> ApplicationService]
+[<R> Repository]
+]
+[<LGS> Layers |
+d — Domain
+in — Inbound port
+out — Outbound port
+]
+[<LGS> Modules |
+oa — order-adapters
+]
+]
+// !!! com.example.shop.application.port.in.PlaceOrderCommand !!!
+[<DC> ⟦in:oa⟧ PlaceOrderCommand <<DomainCommand>> |
+customer: String
+lines: List<OrderLine>
+]
+// !!! com.example.shop.application.port.out.OrderRepository !!!
+[<R> ⟦out:oa⟧ OrderRepository <<Repository>> |
++ void save(Order)
+]
+// !!! com.example.shop.application.usecase.PlaceOrderHandler !!!
+[<AS> ⟦in:oa⟧ PlaceOrderUseCase <<ApplicationService>> |
++ OrderId execute(PlaceOrderCommand)
+]
+[<AF> Order <<Aggregate>>|
+// !!! com.example.shop.domain.Order !!!
+[<AR> ⟦d:oa⟧ Order <<AggregateRoot>> |
+id: OrderId
+customer: String
+lines: List<OrderLine>
+placed: boolean
+|
++ Order place(OrderId, String, List)
++ int totalQuantity()
+]
+// !!! com.example.shop.domain.OrderLine !!!
+[<VO> ⟦d:oa⟧ OrderLine <<ValueObject>> |
+product: String
+quantity: int
+]
+[<AR>⟦d:oa⟧ Order <<AggregateRoot>>]  +-[<label> lines 0..*] - [<VO>⟦d:oa⟧ OrderLine <<ValueObject>>]
+]
+[<AS>⟦in:oa⟧ PlaceOrderUseCase <<ApplicationService>>]  -> [<R>⟦out:oa⟧ OrderRepository <<Repository>>]
+[<DC>⟦in:oa⟧ PlaceOrderCommand <<DomainCommand>>]  --[<label> <<is processed by>> PlaceOrderHandler.execute] --> [<AS>⟦in:oa⟧ PlaceOrderUseCase <<ApplicationService>>]
+[<AS>⟦in:oa⟧ PlaceOrderUseCase <<ApplicationService>>]  --[<label> <<calls>> Order.id, Order.place, Order.totalQuantity] --> [<AF> Order <<Aggregate>>]
+[<R>⟦out:oa⟧ OrderRepository <<Repository>>]  --> [<AF> Order <<Aggregate>>]

@@ -1,0 +1,426 @@
+{
+  "formatVersion": 1,
+  "generator": {
+    "dddlens": "${dddlens.version}"
+  },
+  "language": "en",
+  "application": {
+    "basePackage": "com.example.orderimport",
+    "scope": [
+      "application..",
+      "adapter.."
+    ],
+    "ignoredPackages": []
+  },
+  "types": [
+    {
+      "name": "com.example.orderimport.adapter.in.OrderImportResource",
+      "kind": "CLASS",
+      "roles": [
+        {
+          "family": "HEXAGONAL",
+          "role": "PRIMARY_ADAPTER",
+          "source": {
+            "kind": "YAML_RULE",
+            "ref": "primary-adapters",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Inbound adapter",
+          "abbreviation": "a.in"
+        },
+        "module": "order-application-only"
+      },
+      "fields": {
+        "importOrders": "com.example.orderimport.application.port.in.ImportOrdersUseCase"
+      }
+    },
+    {
+      "name": "com.example.orderimport.adapter.out.CatalogClient",
+      "kind": "CLASS",
+      "roles": [
+        {
+          "family": "HEXAGONAL",
+          "role": "SECONDARY_ADAPTER",
+          "source": {
+            "kind": "YAML_RULE",
+            "ref": "secondary-adapters",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Outbound adapter",
+          "abbreviation": "a.out"
+        },
+        "module": "order-application-only"
+      }
+    },
+    {
+      "name": "com.example.orderimport.adapter.out.OrderSourceClient",
+      "kind": "CLASS",
+      "roles": [
+        {
+          "family": "HEXAGONAL",
+          "role": "SECONDARY_ADAPTER",
+          "source": {
+            "kind": "YAML_RULE",
+            "ref": "secondary-adapters",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Outbound adapter",
+          "abbreviation": "a.out"
+        },
+        "module": "order-application-only"
+      }
+    },
+    {
+      "name": "com.example.orderimport.application.model.ImportResult",
+      "kind": "RECORD",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "APPLICATION_MODEL",
+          "source": {
+            "kind": "YAML_CLASS",
+            "ref": "classes[application.model.ImportResult]",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": [
+            {
+              "role": "READ_MODEL",
+              "source": {
+                "kind": "YAML_RULE",
+                "ref": "read-models",
+                "priority": 0
+              }
+            }
+          ]
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Application",
+          "abbreviation": "app"
+        },
+        "module": "order-application-only"
+      },
+      "fields": {
+        "imported": "com.example.orderimport.application.model.OrderOverview",
+        "rejected": "java.lang.String"
+      }
+    },
+    {
+      "name": "com.example.orderimport.application.model.OrderOverview",
+      "kind": "RECORD",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "READ_MODEL",
+          "source": {
+            "kind": "YAML_RULE",
+            "ref": "read-models",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Application",
+          "abbreviation": "app"
+        },
+        "module": "order-application-only"
+      },
+      "fields": {
+        "orderNumber": "java.lang.String",
+        "product": "java.lang.String",
+        "price": "long"
+      }
+    },
+    {
+      "name": "com.example.orderimport.application.port.in.ImportOrdersCommand",
+      "kind": "RECORD",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "DOMAIN_COMMAND",
+          "source": {
+            "kind": "YAML_RULE",
+            "ref": "commands",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Inbound port",
+          "abbreviation": "in"
+        },
+        "module": "order-application-only"
+      },
+      "fields": {
+        "source": "java.lang.String",
+        "orderNumbers": "java.lang.String"
+      }
+    },
+    {
+      "name": "com.example.orderimport.application.port.in.ImportOrdersUseCase",
+      "kind": "INTERFACE",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "APPLICATION_SERVICE",
+          "source": {
+            "kind": "YAML_RULE",
+            "ref": "use-cases",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        },
+        {
+          "family": "HEXAGONAL",
+          "role": "PRIMARY_PORT",
+          "source": {
+            "kind": "YAML_RULE",
+            "ref": "use-cases",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Inbound port",
+          "abbreviation": "in"
+        },
+        "module": "order-application-only"
+      }
+    },
+    {
+      "name": "com.example.orderimport.application.port.out.CatalogPort",
+      "kind": "INTERFACE",
+      "roles": [
+        {
+          "family": "HEXAGONAL",
+          "role": "SECONDARY_PORT",
+          "source": {
+            "kind": "YAML_RULE",
+            "ref": "ports",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Outbound port",
+          "abbreviation": "out"
+        },
+        "module": "order-application-only"
+      }
+    },
+    {
+      "name": "com.example.orderimport.application.port.out.OrderSourcePort",
+      "kind": "INTERFACE",
+      "roles": [
+        {
+          "family": "HEXAGONAL",
+          "role": "SECONDARY_PORT",
+          "source": {
+            "kind": "YAML_RULE",
+            "ref": "ports",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Outbound port",
+          "abbreviation": "out"
+        },
+        "module": "order-application-only"
+      }
+    },
+    {
+      "name": "com.example.orderimport.application.usecase.ImportOrdersHandler",
+      "kind": "CLASS",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "APPLICATION_SERVICE",
+          "source": {
+            "kind": "YAML_RULE",
+            "ref": "handlers",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Application",
+          "abbreviation": "app"
+        },
+        "module": "order-application-only"
+      },
+      "fields": {
+        "orderSource": "com.example.orderimport.application.port.out.OrderSourcePort",
+        "catalog": "com.example.orderimport.application.port.out.CatalogPort"
+      }
+    }
+  ],
+  "relations": [
+    {
+      "from": "com.example.orderimport.adapter.out.CatalogClient",
+      "to": "com.example.orderimport.application.port.out.CatalogPort",
+      "kind": "IMPLEMENTS",
+      "label": null,
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.orderimport.adapter.out.OrderSourceClient",
+      "to": "com.example.orderimport.application.port.out.OrderSourcePort",
+      "kind": "IMPLEMENTS",
+      "label": null,
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.orderimport.application.port.in.ImportOrdersCommand",
+      "to": "com.example.orderimport.application.port.in.ImportOrdersUseCase",
+      "kind": "PROCESSES",
+      "label": "execute",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.orderimport.application.port.in.ImportOrdersCommand",
+      "to": "com.example.orderimport.application.usecase.ImportOrdersHandler",
+      "kind": "PROCESSES",
+      "label": "execute",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.orderimport.application.port.in.ImportOrdersUseCase",
+      "to": "com.example.orderimport.application.model.ImportResult",
+      "kind": "PROVIDES",
+      "label": "execute",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.orderimport.application.port.out.OrderSourcePort",
+      "to": "com.example.orderimport.application.model.OrderOverview",
+      "kind": "PROVIDES",
+      "label": "fetch",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.orderimport.application.usecase.ImportOrdersHandler",
+      "to": "com.example.orderimport.application.model.ImportResult",
+      "kind": "PROVIDES",
+      "label": "execute",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.orderimport.application.usecase.ImportOrdersHandler",
+      "to": "com.example.orderimport.application.port.in.ImportOrdersUseCase",
+      "kind": "IMPLEMENTS",
+      "label": null,
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.orderimport.application.usecase.ImportOrdersHandler",
+      "to": "com.example.orderimport.application.port.out.CatalogPort",
+      "kind": "USES",
+      "label": "catalog",
+      "cardinality": "ONE"
+    },
+    {
+      "from": "com.example.orderimport.application.usecase.ImportOrdersHandler",
+      "to": "com.example.orderimport.application.port.out.OrderSourcePort",
+      "kind": "USES",
+      "label": "orderSource",
+      "cardinality": "ONE"
+    }
+  ],
+  "findings": [
+    {
+      "category": "USE_CASE_CHAIN_OPEN",
+      "code": "DDDLENS-117",
+      "severity": "INFO",
+      "type": "com.example.orderimport.application.port.in.ImportOrdersUseCase",
+      "message": "Use case ImportOrdersUseCase: the chain ends at ImportOrdersUseCase (no inbound adapter)."
+    }
+  ],
+  "useCases": [
+    {
+      "entry": "com.example.orderimport.application.port.in.ImportOrdersUseCase",
+      "entryKind": "USE_CASE",
+      "input": "com.example.orderimport.application.port.in.ImportOrdersCommand",
+      "kind": "READ",
+      "participants": [
+        {
+          "type": "com.example.orderimport.application.port.in.ImportOrdersUseCase",
+          "layer": "INBOUND_PORT",
+          "reach": "DIRECT"
+        },
+        {
+          "type": "com.example.orderimport.application.usecase.ImportOrdersHandler",
+          "layer": "APPLICATION",
+          "reach": "DIRECT"
+        },
+        {
+          "type": "com.example.orderimport.application.port.out.CatalogPort",
+          "layer": "OUTBOUND_PORT",
+          "reach": "DIRECT"
+        },
+        {
+          "type": "com.example.orderimport.application.port.out.OrderSourcePort",
+          "layer": "OUTBOUND_PORT",
+          "reach": "DIRECT"
+        },
+        {
+          "type": "com.example.orderimport.adapter.out.CatalogClient",
+          "layer": "OUTBOUND_ADAPTER",
+          "reach": "DIRECT"
+        },
+        {
+          "type": "com.example.orderimport.adapter.out.OrderSourceClient",
+          "layer": "OUTBOUND_ADAPTER",
+          "reach": "DIRECT"
+        }
+      ],
+      "aggregates": [],
+      "endpoints": [],
+      "openEnds": [
+        {
+          "at": "com.example.orderimport.application.port.in.ImportOrdersUseCase",
+          "reason": "NO_INBOUND_ADAPTER"
+        }
+      ]
+    }
+  ]
+}
