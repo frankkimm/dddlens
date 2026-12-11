@@ -25,13 +25,28 @@
 [<AR> AggregateRoot]
 [<VO> ValueObject]
 [<DC> DomainCommand]
+[<DC> Query]
 [<AS> ApplicationService]
 [<R> Repository]
+[<OS> OutboundService]
+[<RM> ReadModel]
+]
+// !!! com.example.shop.application.port.in.FindOrderQuery !!!
+[<DC> FindOrderQuery <<Query>> |
+id: OrderId
 ]
 // !!! com.example.shop.application.port.in.PlaceOrderCommand !!!
 [<DC> PlaceOrderCommand <<DomainCommand>> |
 customer: String
 lines: List<OrderLine>
+]
+// !!! com.example.shop.application.usecase.FindOrderHandler !!!
+[<AS> FindOrderUseCase <<ApplicationService>> |
++ OrderSummary execute(FindOrderQuery)
+]
+// !!! com.example.shop.application.port.out.OrderQueryPort !!!
+[<OS> OrderQueryPort <<OutboundService>> |
++ Optional<OrderSummary> find(OrderId)
 ]
 // !!! com.example.shop.application.port.out.OrderRepository !!!
 [<R> OrderRepository <<Repository>> |
@@ -40,6 +55,12 @@ lines: List<OrderLine>
 // !!! com.example.shop.application.usecase.PlaceOrderHandler !!!
 [<AS> PlaceOrderUseCase <<ApplicationService>> |
 + OrderId execute(PlaceOrderCommand)
+]
+// !!! com.example.shop.application.model.OrderSummary !!!
+[<RM> OrderSummary <<ReadModel>> |
+id: UUID
+customer: String
+totalQuantity: int
 ]
 [<AF> Order <<Aggregate>>|
 // !!! com.example.shop.domain.Order !!!
@@ -59,7 +80,14 @@ quantity: int
 ]
 [<AR>Order <<AggregateRoot>>]  +-[<label> lines 0..*] - [<VO>OrderLine <<ValueObject>>]
 ]
+[<AS>FindOrderUseCase <<ApplicationService>>]  -> [<OS>OrderQueryPort <<OutboundService>>]
 [<AS>PlaceOrderUseCase <<ApplicationService>>]  -> [<R>OrderRepository <<Repository>>]
+[<DC>FindOrderQuery <<Query>>]  --[<label> <<is processed by>> FindOrderHandler.execute] --> [<AS>FindOrderUseCase <<ApplicationService>>]
 [<DC>PlaceOrderCommand <<DomainCommand>>]  --[<label> <<is processed by>> PlaceOrderHandler.execute] --> [<AS>PlaceOrderUseCase <<ApplicationService>>]
+[<AS>FindOrderUseCase <<ApplicationService>>]  --[<label> <<provides>> FindOrderHandler.execute] --> [<RM>OrderSummary <<ReadModel>>]
+[<OS>OrderQueryPort <<OutboundService>>]  --[<label> <<provides>> OrderQueryPort.find] --> [<RM>OrderSummary <<ReadModel>>]
 [<AS>PlaceOrderUseCase <<ApplicationService>>]  --[<label> <<calls>> Order.id, Order.place, Order.totalQuantity] --> [<AF> Order <<Aggregate>>]
 [<R>OrderRepository <<Repository>>]  --> [<AF> Order <<Aggregate>>]
+[<DC>FindOrderQuery <<Query>>]  --[<label> <<id-ref>> FindOrderQuery.id] --> [<AF> Order <<Aggregate>>]
+[<RM>OrderSummary <<ReadModel>>]  --[<label> <<projected from>>] --> [<AF> Order <<Aggregate>>]
+[<OS>OrderQueryPort <<OutboundService>>]  --[<label> <<reads from>>] --> [<AF> Order <<Aggregate>>]

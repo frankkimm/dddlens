@@ -1,7 +1,7 @@
 package de.kimmlingen.dddlens.adapter.in.cli;
 
-import de.kimmlingen.dddlens.application.model.BuildRun;
-import de.kimmlingen.dddlens.application.port.in.WorkspaceProgress.Step;
+import de.kimmlingen.dddlens.application.workspace.model.BuildRun;
+import de.kimmlingen.dddlens.application.workspace.port.in.WorkspaceProgress.Step;
 import de.kimmlingen.dddlens.domain.workspace.ApplicationResult;
 import de.kimmlingen.dddlens.domain.workspace.SystemResult;
 import java.io.PrintWriter;

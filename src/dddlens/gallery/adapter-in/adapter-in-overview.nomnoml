@@ -31,6 +31,8 @@
 [<LGS> Roles |
 [<AS> ApplicationService]
 [<PA> PrimaryAdapter]
+[<CT> Controller]
+[<API> Api]
 ]
 [<LGS> Layers |
 in — Inbound port
@@ -46,27 +48,78 @@ ui — dddlens-ui
 
 [<PA> ⟦a.in:cli⟧ AnalyzeCommand <<PrimaryAdapter>> |
 |
++ PluginOptions pluginOptions()
++ Path pluginWorkspace()
 + Integer call()
+]
+[<API> ⟦a.in:cli⟧ UsesPlugins <<Api>> |
+|
++ PluginOptions pluginOptions()
++ Path pluginWorkspace()
+]
+[<AS> ⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>> |
+|
++ WorkspaceAnalysisResult execute(AnalyzeWorkspaceCommand)
+]
+[<CT> ⟦a.in:cli⟧ CleanCommand <<Controller>> |
+|
++ Integer call()
+]
+[<AS> ⟦in:app⟧ ClearCopiesUseCase <<ApplicationService>> |
+|
++ ClearedCopies execute(ClearCopiesCommand)
+]
+[<PA> ⟦a.in:cli⟧ ConfigCommand <<PrimaryAdapter>> |
+|
++ Integer call()
+]
+[<AS> ⟦in:app⟧ ShowEffectiveConfigurationUseCase <<ApplicationService>> |
+|
++ EffectiveConfigurationResult execute(ShowEffectiveConfigurationCommand)
 ]
 [<PA> ⟦a.in:cli⟧ DiffCommand <<PrimaryAdapter>> |
 |
++ PluginOptions pluginOptions()
++ Path pluginWorkspace()
 + Integer call()
+]
+[<AS> ⟦in:app⟧ CompareModelsUseCase <<ApplicationService>> |
+|
++ ModelDiffResult execute(CompareModelsCommand)
+]
+[<AS> ⟦in:app⟧ CompareWorkspaceUseCase <<ApplicationService>> |
+|
++ WorkspaceDiff execute(CompareWorkspaceCommand)
+]
+[<AS> ⟦in:app⟧ CompareCodeStatesUseCase <<ApplicationService>> |
+|
++ CodeStatesDiff execute(CompareCodeStatesCommand)
 ]
 [<PA> ⟦a.in:cli⟧ RunCommand <<PrimaryAdapter>> |
 |
++ PluginOptions pluginOptions()
++ Path pluginWorkspace()
 + Integer call()
+]
+[<AS> ⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>> |
+|
++ WorkspaceResult execute(RunWorkspaceCommand)
 ]
 [<PA> ⟦a.in:mp⟧ AnalyzeMojo <<PrimaryAdapter>> |
 |
 + void execute()
 ]
-[<AS> ⟦in:app⟧ AnalyzeApplicationUseCase <<ApplicationService>> |
-|
-+ AnalysisResult execute(AnalyzeApplicationCommand)
-]
 [<AS> ⟦in:app⟧ CompileSourcesUseCase <<ApplicationService>> |
 |
 + CompiledInput execute(CompileSourcesCommand)
+]
+[<AS> ⟦in:app⟧ CollectCodeFactsUseCase <<ApplicationService>> |
+|
++ CodeFacts execute(CollectCodeFactsCommand)
+]
+[<AS> ⟦in:app⟧ AnalyzeApplicationUseCase <<ApplicationService>> |
+|
++ AnalysisResult execute(AnalyzeApplicationCommand)
 ]
 [<PA> ⟦a.in:mp⟧ DiagramMojo <<PrimaryAdapter>> |
 |
@@ -84,11 +137,254 @@ ui — dddlens-ui
 |
 + void execute()
 ]
+[<CT> ⟦a.in:ui⟧ CodeComparisons <<Controller>> |
+|
++ void close()
+]
+[<AS> ⟦in:app⟧ LoadViewUseCase <<ApplicationService>> |
+|
++ View execute(ViewQuery)
+]
 [<PA> ⟦a.in:ui⟧ CommandController <<PrimaryAdapter>> ]
+[<AS> ⟦in:app⟧ OpenWorkspaceUseCase <<ApplicationService>> |
+|
++ Status execute(Path)
+]
+[<AS> ⟦in:app⟧ CorrectAssignmentUseCase <<ApplicationService>> |
+|
++ CorrectionResult execute(CorrectionCommand)
+]
+[<AS> ⟦in:app⟧ StartAnalysisUseCase <<ApplicationService>> |
+|
++ Analysis execute(application: String)
+]
+[<AS> ⟦in:app⟧ ChangeRulesUseCase <<ApplicationService>> |
+|
++ RuleChangeResult execute(RuleCommand)
+]
+[<AS> ⟦in:app⟧ RecordStateUseCase <<ApplicationService>> |
+|
++ RecordResult execute(Set<String>, successful: boolean, text: String)
+]
+[<AS> ⟦in:app⟧ LoadSettingsUseCase <<ApplicationService>> |
+|
++ Settings execute()
+]
+[<AS> ⟦in:app⟧ ChangeSettingsUseCase <<ApplicationService>> |
+|
++ Settings execute(SettingsCommand)
+]
+[<AS> ⟦in:app⟧ DiscardChangesUseCase <<ApplicationService>> |
+|
++ PendingChanges execute(application: String, fingerprint: String)
+]
+[<AS> ⟦in:app⟧ CommitChangesUseCase <<ApplicationService>> |
+|
++ RecordResult execute(application: String, fingerprint: String, message: String)
+]
+[<AS> ⟦in:app⟧ TestBuildCommandUseCase <<ApplicationService>> |
+|
++ BuildTest execute(directory: String, command: String)
+]
+[<AS> ⟦in:app⟧ SaveWorkspaceUseCase <<ApplicationService>> |
+|
++ Saved execute(Save)
+]
+[<AS> ⟦in:app⟧ GenerateConfigurationUseCase <<ApplicationService>> |
+|
++ Analysis execute(application: String, profile: String)
+]
+[<AS> ⟦in:app⟧ SetAccessUseCase <<ApplicationService>> |
+|
++ CorrectionResult execute(AccessCommand)
+]
+[<AS> ⟦in:app⟧ ChoosePathUseCase <<ApplicationService>> |
+|
++ Optional<Path> execute(ChoosePathQuery)
+]
+[<AS> ⟦in:app⟧ OpenInIdeUseCase <<ApplicationService>> |
+|
++ Result execute(Command)
+]
+[<AS> ⟦in:app⟧ SetPrefixUseCase <<ApplicationService>> |
+|
++ PrefixResult execute(PrefixCommand)
+]
+[<AS> ⟦in:app⟧ AssignChannelUseCase <<ApplicationService>> |
+|
++ ChannelDeclarationResult execute(ChannelAssignmentCommand)
+]
+[<AS> ⟦in:app⟧ DeclareExternalChannelUseCase <<ApplicationService>> |
+|
++ ChannelDeclarationResult execute(ExternalChannelCommand)
+]
+[<CT> ⟦a.in:ui⟧ FullRuns <<Controller>> |
+|
++ void close()
+]
 [<PA> ⟦a.in:ui⟧ QueryController <<PrimaryAdapter>> ]
+[<AS> ⟦in:app⟧ ReadSourceFileUseCase <<ApplicationService>> |
+|
++ Source execute(application: String, type: String)
+]
+[<AS> ⟦in:app⟧ LoadFixOptionsUseCase <<ApplicationService>> |
+|
++ FixOptions execute(application: String, type: String)
+]
+[<AS> ⟦in:app⟧ PreviewCorrectionUseCase <<ApplicationService>> |
+|
++ CorrectionResult execute(CorrectionCommand)
+]
+[<AS> ⟦in:app⟧ LoadAnalysisViewUseCase <<ApplicationService>> |
+|
++ Analysis execute(application: String)
+]
+[<AS> ⟦in:app⟧ LoadConfigurationViewUseCase <<ApplicationService>> |
+|
++ Configuration execute(application: String)
+]
+[<AS> ⟦in:app⟧ PreviewRuleChangeUseCase <<ApplicationService>> |
+|
++ RuleChangeResult execute(RuleCommand)
+]
+[<AS> ⟦in:app⟧ LoadPendingChangesUseCase <<ApplicationService>> |
+|
++ PendingChanges execute(application: String)
+]
+[<AS> ⟦in:app⟧ LoadHistoryUseCase <<ApplicationService>> |
+|
++ History execute(application: String, skip: int, limit: int)
+]
+[<AS> ⟦in:app⟧ LoadComparisonUseCase <<ApplicationService>> |
+|
++ Comparison execute(from: String, to: String)
+]
+[<AS> ⟦in:app⟧ LoadCodeChangesUseCase <<ApplicationService>> |
+|
++ CodeChanges execute(application: String, from: String, to: String)
+]
+[<AS> ⟦in:app⟧ LoadCodeDiffUseCase <<ApplicationService>> |
+|
++ CodeDiff execute(application: String, from: String, to: String, path: String)
+]
+[<AS> ⟦in:app⟧ InspectSourcesUseCase <<ApplicationService>> |
+|
++ Inspection execute(Sources)
+]
+[<AS> ⟦in:app⟧ LoadAccessOptionsUseCase <<ApplicationService>> |
+|
++ AccessOptions execute(application: String, useCase: String, table: String)
+]
+[<AS> ⟦in:app⟧ PreviewAccessUseCase <<ApplicationService>> |
+|
++ CorrectionResult execute(AccessCommand)
+]
+[<AS> ⟦in:app⟧ LoadCodeStatesUseCase <<ApplicationService>> |
+|
++ CodeStates execute(CodeStatesQuery)
+]
+[<AS> ⟦in:app⟧ CheckCodeStateUseCase <<ApplicationService>> |
+|
++ Check execute(CheckStateQuery)
+]
+[<AS> ⟦in:app⟧ LoadApplicationFilesUseCase <<ApplicationService>> |
+|
++ ApplicationFiles execute(Path, application: String)
+]
+[<AS> ⟦in:app⟧ ReadApplicationFileUseCase <<ApplicationService>> |
+|
++ Content execute(ReadFileQuery)
+]
+[<AS> ⟦in:app⟧ CheckPathDialogUseCase <<ApplicationService>> |
+|
++ boolean execute()
+]
+[<AS> ⟦in:app⟧ LoadEffectiveConfigurationUseCase <<ApplicationService>> |
+|
++ EffectiveConfiguration execute(application: String)
+]
+[<CT> ⟦a.in:ui⟧ RunRegistry <<Controller>> |
+|
++ void close()
+]
+[<AS> ⟦in:app⟧ QuickRunUseCase <<ApplicationService>> |
+|
++ Result execute(Command)
+]
+[<CT> ⟦a.in:ui⟧ UiServer <<Controller>> |
+|
++ int start()
++ void prepare()
++ void publish(name: String, json: String)
++ void close()
+]
+[<CT> ⟦a.in:ui⟧ WorkspaceFiles <<Controller>> ]
 
-[<PA>⟦a.in:mp⟧ AnalyzeMojo <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ AnalyzeApplicationUseCase <<ApplicationService>>]
+[<API>⟦a.in:cli⟧ UsesPlugins <<Api>>]  <:-- [<PA>⟦a.in:cli⟧ AnalyzeCommand <<PrimaryAdapter>>]
+[<PA>⟦a.in:cli⟧ AnalyzeCommand <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>>]
+[<CT>⟦a.in:cli⟧ CleanCommand <<Controller>>]  -> [<AS>⟦in:app⟧ ClearCopiesUseCase <<ApplicationService>>]
+[<PA>⟦a.in:cli⟧ ConfigCommand <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ ShowEffectiveConfigurationUseCase <<ApplicationService>>]
+[<API>⟦a.in:cli⟧ UsesPlugins <<Api>>]  <:-- [<PA>⟦a.in:cli⟧ DiffCommand <<PrimaryAdapter>>]
+[<PA>⟦a.in:cli⟧ DiffCommand <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ CompareModelsUseCase <<ApplicationService>>]
+[<PA>⟦a.in:cli⟧ DiffCommand <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ CompareWorkspaceUseCase <<ApplicationService>>]
+[<PA>⟦a.in:cli⟧ DiffCommand <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ CompareCodeStatesUseCase <<ApplicationService>>]
+[<API>⟦a.in:cli⟧ UsesPlugins <<Api>>]  <:-- [<PA>⟦a.in:cli⟧ RunCommand <<PrimaryAdapter>>]
+[<PA>⟦a.in:cli⟧ RunCommand <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]
 [<PA>⟦a.in:mp⟧ AnalyzeMojo <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ CompileSourcesUseCase <<ApplicationService>>]
+[<PA>⟦a.in:mp⟧ AnalyzeMojo <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ CollectCodeFactsUseCase <<ApplicationService>>]
+[<PA>⟦a.in:mp⟧ AnalyzeMojo <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ AnalyzeApplicationUseCase <<ApplicationService>>]
+[<PA>⟦a.in:mp⟧ DiagramMojo <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ CompileSourcesUseCase <<ApplicationService>>]
+[<PA>⟦a.in:mp⟧ DiagramMojo <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ CollectCodeFactsUseCase <<ApplicationService>>]
 [<PA>⟦a.in:mp⟧ DiagramMojo <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ BuildArchitectureModelUseCase <<ApplicationService>>]
 [<PA>⟦a.in:mp⟧ DiagramMojo <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ GenerateDiagramsUseCase <<ApplicationService>>]
-[<PA>⟦a.in:mp⟧ DiagramMojo <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ CompileSourcesUseCase <<ApplicationService>>]
+[<PA>⟦a.in:mp⟧ WorkspaceMojo <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]
+[<CT>⟦a.in:ui⟧ CodeComparisons <<Controller>>]  -> [<AS>⟦in:app⟧ LoadViewUseCase <<ApplicationService>>]
+[<CT>⟦a.in:ui⟧ CodeComparisons <<Controller>>]  -> [<AS>⟦in:app⟧ CompareCodeStatesUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ OpenWorkspaceUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ CorrectAssignmentUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ StartAnalysisUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ ChangeRulesUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ RecordStateUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ LoadSettingsUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ ChangeSettingsUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ DiscardChangesUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ CommitChangesUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ TestBuildCommandUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ SaveWorkspaceUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ GenerateConfigurationUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ SetAccessUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ ChoosePathUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ OpenInIdeUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ SetPrefixUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ AssignChannelUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ DeclareExternalChannelUseCase <<ApplicationService>>]
+[<CT>⟦a.in:ui⟧ FullRuns <<Controller>>]  -> [<AS>⟦in:app⟧ LoadViewUseCase <<ApplicationService>>]
+[<CT>⟦a.in:ui⟧ FullRuns <<Controller>>]  -> [<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]
+[<CT>⟦a.in:ui⟧ FullRuns <<Controller>>]  -> [<AS>⟦in:app⟧ RecordStateUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ LoadViewUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ ReadSourceFileUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ LoadFixOptionsUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ PreviewCorrectionUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ LoadAnalysisViewUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ LoadConfigurationViewUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ PreviewRuleChangeUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ LoadSettingsUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ LoadPendingChangesUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ LoadHistoryUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ LoadComparisonUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ LoadCodeChangesUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ LoadCodeDiffUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ InspectSourcesUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ LoadAccessOptionsUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ PreviewAccessUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ ClearCopiesUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ LoadCodeStatesUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ CheckCodeStateUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ LoadApplicationFilesUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ ReadApplicationFileUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ CheckPathDialogUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ LoadEffectiveConfigurationUseCase <<ApplicationService>>]
+[<CT>⟦a.in:ui⟧ RunRegistry <<Controller>>]  -> [<AS>⟦in:app⟧ LoadViewUseCase <<ApplicationService>>]
+[<CT>⟦a.in:ui⟧ RunRegistry <<Controller>>]  -> [<AS>⟦in:app⟧ QuickRunUseCase <<ApplicationService>>]
+[<CT>⟦a.in:ui⟧ RunRegistry <<Controller>>]  -> [<AS>⟦in:app⟧ LoadConfigurationViewUseCase <<ApplicationService>>]
+[<CT>⟦a.in:ui⟧ WorkspaceFiles <<Controller>>]  -> [<AS>⟦in:app⟧ LoadViewUseCase <<ApplicationService>>]

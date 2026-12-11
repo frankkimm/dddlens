@@ -132,6 +132,45 @@ final class ShopModel {
         return new ArchitectureModel(types, roles, null, null, model.scope());
     }
 
+    static final TypeRef SUMMARY = type("application.OrderSummary");
+    static final TypeRef SUMMARIES = type("application.FindOrderSummariesUseCase");
+    static final TypeRef SUMMARIES_HANDLER = type("application.SummaryReportHandler");
+    static final TypeRef SUMMARIES_QUERY = type("application.FindOrderSummariesQuery");
+    static final TypeRef REMINDER = type("application.InvoiceReminderService");
+    static final TypeRef STATISTICS = type("application.StatisticsService");
+
+    /**
+     * The extended shop with types that use both aggregates: a read model of both named after the order, a use case
+     * returning it with its handler and query, a service named after the invoice and one named after neither.
+     *
+     * @return the model
+     */
+    static ArchitectureModel subjects() {
+        final ArchitectureModel model = extended();
+        final SortedMap<TypeRef, TypeInfo> types = new TreeMap<>(model.types());
+        final SortedMap<TypeRef, ResolvedRoles> roles = new TreeMap<>(model.roles());
+        types.put(SUMMARY, TypeInfo.of(SUMMARY, TypeKind.RECORD).withFields(List.of(field("orderId", ORDER_ID),
+            field("invoiceId", INVOICE_ID))));
+        roles.put(SUMMARY, ddd(SUMMARY, Role.READ_MODEL, new RoleDetails(null, null, null, null, null, false,
+            new java.util.TreeSet<>(Set.of(ORDER, INVOICE)), null, null, null)));
+        types.put(SUMMARIES, new TypeInfo(SUMMARIES, TypeKind.INTERFACE, null, null, null, List.of(new MethodInfo(
+            "execute", List.of(SUMMARIES_QUERY), type("java.util.List"), List.of(), "java.util.List<"
+                + SUMMARY.qualifiedName() + ">")), null, null, null));
+        roles.put(SUMMARIES, ddd(SUMMARIES, Role.APPLICATION_SERVICE, null));
+        types.put(SUMMARIES_HANDLER, new TypeInfo(SUMMARIES_HANDLER, TypeKind.CLASS, new java.util.TreeSet<>(
+            Set.of(SUMMARIES)), null, List.of(field("sales", SALES)), null, null, null, null));
+        roles.put(SUMMARIES_HANDLER, ddd(SUMMARIES_HANDLER, Role.APPLICATION_SERVICE, null));
+        types.put(SUMMARIES_QUERY, TypeInfo.of(SUMMARIES_QUERY, TypeKind.RECORD));
+        roles.put(SUMMARIES_QUERY, ddd(SUMMARIES_QUERY, Role.DOMAIN_COMMAND, null));
+        types.put(REMINDER, TypeInfo.of(REMINDER, TypeKind.CLASS).withFields(List.of(field("orders", ORDERS),
+            field("invoices", INVOICES))));
+        roles.put(REMINDER, ddd(REMINDER, Role.APPLICATION_SERVICE, null));
+        types.put(STATISTICS, TypeInfo.of(STATISTICS, TypeKind.CLASS).withFields(List.of(field("orders", ORDERS),
+            field("invoices", INVOICES))));
+        roles.put(STATISTICS, ddd(STATISTICS, Role.APPLICATION_SERVICE, null));
+        return new ArchitectureModel(types, roles, null, null, model.scope());
+    }
+
     /** An aggregate in a package sorted before the domain that shares the identity of the orders. */
     static final TypeRef DELIVERY = type("application.ADelivery");
 

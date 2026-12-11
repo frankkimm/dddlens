@@ -1,8 +1,8 @@
 package de.kimmlingen.dddlens.adapter.out.maven.renderer;
 
-import de.kimmlingen.dddlens.application.model.ImageRequest;
-import de.kimmlingen.dddlens.application.model.RenderedImage;
-import de.kimmlingen.dddlens.application.port.out.ImageRenderPort;
+import de.kimmlingen.dddlens.application.diagrams.model.ImageRequest;
+import de.kimmlingen.dddlens.application.diagrams.model.RenderedImage;
+import de.kimmlingen.dddlens.application.diagrams.port.out.ImageRenderPort;
 import de.kimmlingen.dddlens.domain.diagram.ImageSettings;
 import de.kimmlingen.dddlens.domain.diagram.ImageSource;
 import java.util.List;

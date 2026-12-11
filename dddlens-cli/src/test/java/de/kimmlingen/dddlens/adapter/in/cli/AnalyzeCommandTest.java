@@ -1,11 +1,11 @@
 package de.kimmlingen.dddlens.adapter.in.cli;
 
+import de.kimmlingen.dddlens.application.analysis.port.in.AnalysisResult;
+import de.kimmlingen.dddlens.application.analysis.port.in.AnalyzeWorkspaceCommand;
+import de.kimmlingen.dddlens.application.analysis.port.in.AnalyzeWorkspaceUseCase;
+import de.kimmlingen.dddlens.application.analysis.port.in.WorkspaceAnalysisResult;
+import de.kimmlingen.dddlens.application.analysis.port.in.WorkspaceAnalysisResult.ApplicationAnalysis;
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.port.in.AnalysisResult;
-import de.kimmlingen.dddlens.application.port.in.AnalyzeWorkspaceCommand;
-import de.kimmlingen.dddlens.application.port.in.AnalyzeWorkspaceUseCase;
-import de.kimmlingen.dddlens.application.port.in.WorkspaceAnalysisResult;
-import de.kimmlingen.dddlens.application.port.in.WorkspaceAnalysisResult.ApplicationAnalysis;
 import de.kimmlingen.dddlens.domain.analysis.AnalysisStatus;
 import de.kimmlingen.dddlens.domain.workspace.ApplicationFailure;
 import de.kimmlingen.dddlens.domain.workspace.FailureStage;
@@ -177,6 +177,49 @@ class AnalyzeCommandTest {
         return new ApplicationAnalysis(name, DIRECTORY.resolve(name), new AnalysisResult(AnalysisStatus.PARTIAL,
             "layered", 0.41, null, DIRECTORY.resolve(name).resolve("analysis/dddlens.proposed.yaml"), report(name),
             null, null, 0, 10, 5, 5, "invalid"), null, false);
+    }
+
+    @Test
+    @DisplayName("prints found frontends as entries to copy into the workspace file")
+    void shouldPrintFoundFrontends() {
+        final StringWriter text = new StringWriter();
+        try (PrintWriter out = new PrintWriter(text)) {
+            AnalyzeCommand.frontends(out, List.of(new WorkspaceAnalysisResult.FrontendProposal("web-app",
+                "../core/web-app", "angular", List.of("../api/orders.yaml"), List.of(
+                    new WorkspaceAnalysisResult.PrefixProposal("/api/core", "core", "", "http://localhost:8080"),
+                    new WorkspaceAnalysisResult.PrefixProposal("/api/x", null, null, "http://localhost:9999")))));
+        }
+
+        assertThat(text.toString().replace("\r", "")).contains("frontends:\n  - name: web-app    # angular\n"
+            + "    directory: ../core/web-app\n    apis:\n      - ../api/orders.yaml\n    prefixes:\n"
+            + "      - { prefix: /api/core, application: core, rewrite: \"\" }\n"
+            + "      - { prefix: /api/x }    # application unknown, target http://localhost:9999\n");
+        final StringWriter none = new StringWriter();
+        try (PrintWriter out = new PrintWriter(none)) {
+            AnalyzeCommand.frontends(out, List.of());
+        }
+        assertThat(none.toString()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("prints found AsyncAPI descriptions as entries apis of the applications")
+    void shouldPrintFoundContracts() {
+        final StringWriter text = new StringWriter();
+        try (PrintWriter out = new PrintWriter(text)) {
+            AnalyzeCommand.contracts(out, List.of(new WorkspaceAnalysisResult.ContractProposal("shop", List.of(
+                new de.kimmlingen.dddlens.domain.workspace.ApiSource(
+                    de.kimmlingen.dddlens.domain.workspace.ApiSource.Kind.FILE, "../shop/events.yaml"),
+                new de.kimmlingen.dddlens.domain.workspace.ApiSource(
+                    de.kimmlingen.dddlens.domain.workspace.ApiSource.Kind.ARTIFACT, "com.example:events:1.0")))));
+        }
+
+        assertThat(text.toString().replace("\r", "")).contains("  - name: shop\n    apis:\n"
+            + "      - ../shop/events.yaml\n      - { artifact: com.example:events:1.0 }\n");
+        final StringWriter none = new StringWriter();
+        try (PrintWriter out = new PrintWriter(none)) {
+            AnalyzeCommand.contracts(out, List.of());
+        }
+        assertThat(none.toString()).isEmpty();
     }
 
     private static Path report(final String name) {

@@ -7,7 +7,7 @@ import type { ElementRef, FileLink, SearchCount, SearchGroup, SearchHit } from '
 import { I18n } from './core/i18n';
 import { load } from './core/load';
 import { Page } from './core/page';
-import { ImageForm, Preferences } from './core/preferences';
+import { Preferences } from './core/preferences';
 import { routeOf } from './core/routes';
 import { Runs } from './core/runs';
 import { groupName, hitNote } from './core/search';
@@ -63,6 +63,8 @@ export class App {
     filter((event) => event instanceof NavigationEnd), map((_, index) => index)), { initialValue: 0 });
   protected readonly status = load(() => this.navigations(), () => this.api.status());
   protected readonly apps = computed(() => this.status.value()?.applications ?? []);
+  /** The frontends of the workspace; they stand with the applications and lead to their views. */
+  protected readonly frontends = computed(() => this.status.value()?.frontends ?? []);
 
   protected readonly query = signal('');
   protected readonly groups = signal<SearchGroup[]>([]);
@@ -217,12 +219,8 @@ export class App {
   /** The other files of the view: pages, reports, the build log. */
   protected readonly documents = computed(() => this.page.files().filter((file) => !file.plantUml
     && !(file.path ?? '').endsWith('.svg')));
-  /** Which form of the images to open; PlantUML unless chosen otherwise in this browser. */
-  protected readonly imageForm = this.preferences.imageForm;
-
-  protected setImageForm(form: ImageForm): void {
-    this.preferences.setImageForm(form);
-  }
+  /** Which links the images get: both forms unless chosen otherwise in the settings of this browser. */
+  protected readonly diagramLinks = this.preferences.diagramLinks;
 
   /** The path of the image in the chosen form, or of the other form if this image does not exist in it. */
   protected imagePath(file: FileLink): string {
@@ -230,11 +228,11 @@ export class App {
   }
 
   protected chosenPath(file: FileLink): string | null {
-    return this.imageForm() === 'plantuml' ? file.plantUml ?? null : file.path ?? null;
+    return this.diagramLinks() === 'nomnoml' ? file.path ?? null : file.plantUml ?? null;
   }
 
   protected otherForm(): string {
-    return this.imageForm() === 'plantuml' ? 'nomnoml' : 'PlantUML';
+    return this.diagramLinks() === 'nomnoml' ? 'PlantUML' : 'nomnoml';
   }
 
   protected fileUrl(path: string): string {

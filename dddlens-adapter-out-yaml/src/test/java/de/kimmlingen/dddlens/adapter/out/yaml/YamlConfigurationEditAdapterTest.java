@@ -1,7 +1,7 @@
 package de.kimmlingen.dddlens.adapter.out.yaml;
 
+import de.kimmlingen.dddlens.application.correction.model.EditableText;
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.EditableText;
 import de.kimmlingen.dddlens.domain.correction.ConfigurationChange.RemoveClassEntry;
 import de.kimmlingen.dddlens.domain.correction.ConfigurationChange.UpsertClassEntry;
 import de.kimmlingen.dddlens.domain.model.TypeRef;

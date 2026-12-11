@@ -1,0 +1,98 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title dddlens – Inbound adapter FullRuns
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+class "⟦a.in:ui⟧ FullRuns" as C_FullRuns <<Controller>> {
+  --
+  {method} +void close()
+}
+class "⟦in:app⟧ LoadViewUseCase" as C_LoadViewUseCase <<ApplicationService>> {
+  --
+  {method} +View execute(ViewQuery)
+}
+class "⟦app:app⟧ ViewQuery" as C_ViewQuery <<ApplicationModel>>
+class "⟦app:app⟧ View" as C_View <<ApplicationModel>>
+class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationService>> {
+  --
+  {method} +WorkspaceResult execute(RunWorkspaceCommand)
+}
+class "⟦in:app⟧ RunWorkspaceCommand" as C_RunWorkspaceCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} applications: Set<String>
+  {field} options: RunOptions
+  {field} progress: WorkspaceProgress
+}
+class "⟦d:dom⟧ WorkspaceResult" as C_WorkspaceResult <<ValueObject>> {
+  {field} workspaceFile: Path
+  {field} applications: List<ApplicationResult>
+  {field} index: Path
+  {field} system: SystemResult
+  {field} frontends: List<AnalysedFrontend>
+}
+class "⟦in:app⟧ RecordStateUseCase" as C_RecordStateUseCase <<ApplicationService>> {
+  --
+  {method} +RecordResult execute(Set<String>, successful: boolean, text: String)
+}
+class "⟦app:app⟧ RecordResult" as C_RecordResult <<ApplicationModel>> {
+  {field} committed: boolean
+  {field} commit: String
+  {field} message: String
+  {field} files: List<String>
+  {field} reason: String
+  {field} detail: String
+}
+C_FullRuns --> C_LoadViewUseCase
+C_ViewQuery ..> C_LoadViewUseCase : «is processed by»
+C_LoadViewUseCase ..> C_View : provides
+C_FullRuns --> C_RunWorkspaceUseCase
+C_RunWorkspaceCommand ..> C_RunWorkspaceUseCase : «is processed by»
+C_RunWorkspaceUseCase ..> C_WorkspaceResult : provides
+C_FullRuns --> C_RecordStateUseCase
+C_RecordStateUseCase ..> C_RecordResult : provides
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#FFFFCC> ValueObject | d — Domain | app — dddlens-application |
+|<#FFB266> DomainCommand | app — Application | dom — dddlens-domain |
+|<#EEE8D5> ApplicationService | in — Inbound port | ui — dddlens-ui |
+|<#FFFFFF> ApplicationModel | a.in — Inbound adapter |  |
+|<#D5E8D4> Controller |  |  |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

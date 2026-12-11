@@ -1,0 +1,6 @@
+name: OrderPlaced
+title: An order was placed
+headers:
+  $ref: ../schemas/EventHeader.yaml
+payload:
+  $ref: ../schemas/OrderPlaced.yaml

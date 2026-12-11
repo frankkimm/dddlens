@@ -1,9 +1,9 @@
 package de.kimmlingen.dddlens.acceptance;
 
-import de.kimmlingen.dddlens.application.model.AnalysisInput;
-import de.kimmlingen.dddlens.application.model.AnalysisOptions;
-import de.kimmlingen.dddlens.application.port.in.AnalysisResult;
-import de.kimmlingen.dddlens.application.port.in.AnalyzeApplicationCommand;
+import de.kimmlingen.dddlens.application.analysis.model.AnalysisOptions;
+import de.kimmlingen.dddlens.application.analysis.port.in.AnalysisResult;
+import de.kimmlingen.dddlens.application.analysis.port.in.AnalyzeApplicationCommand;
+import de.kimmlingen.dddlens.application.rolemodel.model.AnalysisInput;
 import de.kimmlingen.dddlens.bootstrap.DddlensRunner;
 import de.kimmlingen.dddlens.domain.context.PartitionAssignment;
 import de.kimmlingen.dddlens.domain.finding.Finding;

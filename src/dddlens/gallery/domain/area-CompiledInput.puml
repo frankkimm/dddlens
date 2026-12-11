@@ -49,6 +49,7 @@ package "CompiledInput" as F_CompiledInput <<Model>> {
     {field} classpath: List<Path>
     {field} provenance: Provenance
     {field} basis: InputBasis
+    {field} code: CodeFacts
   }
   C_CompiledInput__CompiledInput *-- C_CompiledInput__AnalysisInput : input
 }
@@ -65,6 +66,30 @@ class "⟦in:app⟧ AnalyzeWorkspaceCommand" as C_AnalyzeWorkspaceCommand <<Doma
   {field} options: AnalysisOptions
   {field} progress: AnalysisProgress
 }
+class "⟦in:app⟧ CompareCodeStatesCommand" as C_CompareCodeStatesCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} application: String
+  {field} from: String
+  {field} to: String
+  {field} options: RunOptions
+  {field} conditions: Set<DiffCondition>
+  {field} output: DiffOutput
+  {field} progress: WorkspaceProgress
+}
+class "⟦in:app⟧ Command" as C_Command <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} application: String
+}
+class "⟦in:app⟧ ShowEffectiveConfigurationCommand" as C_ShowEffectiveConfigurationCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} applications: Set<String>
+  {field} options: RunOptions
+}
+class "⟦in:app⟧ GenerateDiagramsCommand" as C_GenerateDiagramsCommand <<DomainCommand>> {
+  {field} model: BuildModelResult
+  {field} input: AnalysisInput
+  {field} outputDirectory: Path
+}
 class "⟦in:app⟧ BuildModelCommand" as C_BuildModelCommand <<DomainCommand>> {
   {field} configFile: Path
   {field} input: AnalysisInput
@@ -76,16 +101,6 @@ class "⟦in:app⟧ ClearCopiesCommand" as C_ClearCopiesCommand <<DomainCommand>
   {field} dryRun: boolean
   {field} all: boolean
 }
-class "⟦in:app⟧ CompareCodeStatesCommand" as C_CompareCodeStatesCommand <<DomainCommand>> {
-  {field} workspaceFile: Path
-  {field} application: String
-  {field} from: String
-  {field} to: String
-  {field} options: RunOptions
-  {field} conditions: Set<DiffCondition>
-  {field} output: DiffOutput
-  {field} progress: WorkspaceProgress
-}
 class "⟦in:app⟧ CompileSourcesCommand" as C_CompileSourcesCommand <<DomainCommand>> {
   {field} analysed: List<ProjectModule>
   {field} analysedEntries: List<Path>
@@ -94,20 +109,23 @@ class "⟦in:app⟧ CompileSourcesCommand" as C_CompileSourcesCommand <<DomainCo
   {field} version: String
   {field} reason: String
 }
-class "⟦in:app⟧ GenerateDiagramsCommand" as C_GenerateDiagramsCommand <<DomainCommand>> {
-  {field} model: BuildModelResult
-  {field} input: AnalysisInput
-  {field} outputDirectory: Path
-}
-class "⟦in:app⟧ Command" as C_Command <<DomainCommand>> {
-  {field} workspaceFile: Path
-  {field} application: String
-}
 class "⟦in:app⟧ RunWorkspaceCommand" as C_RunWorkspaceCommand <<DomainCommand>> {
   {field} workspaceFile: Path
   {field} applications: Set<String>
   {field} options: RunOptions
   {field} progress: WorkspaceProgress
+}
+class "⟦out:app⟧ AdapterSourcePort" as C_AdapterSourcePort <<SecondaryPort>> {
+  {field} + AdapterModel read(ArchitectureModel, DddlensConfiguration, AnalysisInput)
+}
+class "⟦out:app⟧ ApplicationSettingsPort" as C_ApplicationSettingsPort <<SecondaryPort>> {
+  {field} + Map<String, ConfigurationValue> read(AnalysisInput)
+}
+class "⟦out:app⟧ SchemaPort" as C_SchemaPort <<SecondaryPort>> {
+  {field} + List<ForeignKey> foreignKeys(AnalysisInput, String)
+}
+class "⟦app:app⟧ AdapterModelService" as C_AdapterModelService <<ApplicationService>> {
+  {field} + ArchitectureModel enrich(ArchitectureModel, DddlensConfiguration, AnalysisInput)
 }
 class "⟦in:app⟧ AnalyzeApplicationUseCase" as C_AnalyzeApplicationUseCase <<ApplicationService>> {
   {field} + AnalysisResult execute(AnalyzeApplicationCommand)
@@ -115,35 +133,30 @@ class "⟦in:app⟧ AnalyzeApplicationUseCase" as C_AnalyzeApplicationUseCase <<
 class "⟦in:app⟧ AnalyzeWorkspaceUseCase" as C_AnalyzeWorkspaceUseCase <<ApplicationService>> {
   {field} + WorkspaceAnalysisResult execute(AnalyzeWorkspaceCommand)
 }
-class "⟦in:app⟧ BuildArchitectureModelUseCase" as C_BuildArchitectureModelUseCase <<ApplicationService>> {
-  {field} + BuildModelResult execute(BuildModelCommand)
-}
-class "⟦in:app⟧ ChangeRulesUseCase" as C_ChangeRulesUseCase <<ApplicationService>> {
-  {field} + RuleChangeResult execute(RuleCommand)
+class "⟦app:app⟧ AnalysisService" as C_AnalysisService <<ApplicationService>> {
+  {field} + AnalysisService.Analysis analyze(AnalysisInput, Path, Path, AnalysisOptions)
+  {field} + List<String> profileNames()
 }
 class "⟦in:app⟧ CheckCodeStateUseCase" as C_CheckCodeStateUseCase <<ApplicationService>> {
   {field} + CodeStates.Check execute(CheckCodeStateUseCase.CheckStateQuery)
 }
-class "⟦in:app⟧ ClearCopiesUseCase" as C_ClearCopiesUseCase <<ApplicationService>> {
-  {field} + ClearedCopies execute(ClearCopiesUseCase.ClearCopiesCommand)
-}
 class "⟦in:app⟧ CompareCodeStatesUseCase" as C_CompareCodeStatesUseCase <<ApplicationService>> {
   {field} + CodeStatesDiff execute(CompareCodeStatesCommand)
 }
-class "⟦in:app⟧ CompileSourcesUseCase" as C_CompileSourcesUseCase <<ApplicationService>> {
-  {field} + CompiledInput execute(CompileSourcesCommand)
+class "⟦in:app⟧ LoadCodeStatesUseCase" as C_LoadCodeStatesUseCase <<ApplicationService>> {
+  {field} + CodeStates execute(LoadCodeStatesUseCase.CodeStatesQuery)
+}
+class "⟦app:app⟧ CodeStatesService" as C_CodeStatesService <<ApplicationService>> {
+  {field} + AnalysedState analyse(Application, Path, String, RunOptions, WorkspacePreparationService.PreparationProgress, Runnable)
+  {field} + Application application(Path, String)
+  {field} + Path repository(Application)
+  {field} + String resolve(Application, String)
+}
+class "⟦in:app⟧ ChangeRulesUseCase" as C_ChangeRulesUseCase <<ApplicationService>> {
+  {field} + RuleChangeResult execute(RuleCommand)
 }
 class "⟦in:app⟧ CorrectAssignmentUseCase" as C_CorrectAssignmentUseCase <<ApplicationService>> {
   {field} + CorrectionResult execute(CorrectionCommand)
-}
-class "⟦in:app⟧ GenerateConfigurationUseCase" as C_GenerateConfigurationUseCase <<ApplicationService>> {
-  {field} + Wizard.Analysis execute(String, String)
-}
-class "⟦in:app⟧ GenerateDiagramsUseCase" as C_GenerateDiagramsUseCase <<ApplicationService>> {
-  {field} + GenerationResult execute(GenerateDiagramsCommand)
-}
-class "⟦in:app⟧ InspectSourcesUseCase" as C_InspectSourcesUseCase <<ApplicationService>> {
-  {field} + Wizard.Inspection execute(Wizard.Sources)
 }
 class "⟦in:app⟧ LoadAccessOptionsUseCase" as C_LoadAccessOptionsUseCase <<ApplicationService>> {
   {field} + View.AccessOptions execute(String, String, String)
@@ -151,14 +164,11 @@ class "⟦in:app⟧ LoadAccessOptionsUseCase" as C_LoadAccessOptionsUseCase <<Ap
 class "⟦in:app⟧ LoadAnalysisViewUseCase" as C_LoadAnalysisViewUseCase <<ApplicationService>> {
   {field} + View.Analysis execute(String)
 }
-class "⟦in:app⟧ LoadApplicationFilesUseCase" as C_LoadApplicationFilesUseCase <<ApplicationService>> {
-  {field} + ApplicationFiles execute(Path, String)
-}
-class "⟦in:app⟧ LoadCodeStatesUseCase" as C_LoadCodeStatesUseCase <<ApplicationService>> {
-  {field} + CodeStates execute(LoadCodeStatesUseCase.CodeStatesQuery)
-}
 class "⟦in:app⟧ LoadConfigurationViewUseCase" as C_LoadConfigurationViewUseCase <<ApplicationService>> {
   {field} + View.Configuration execute(String)
+}
+class "⟦in:app⟧ LoadEffectiveConfigurationUseCase" as C_LoadEffectiveConfigurationUseCase <<ApplicationService>> {
+  {field} + View.EffectiveConfiguration execute(String)
 }
 class "⟦in:app⟧ LoadFixOptionsUseCase" as C_LoadFixOptionsUseCase <<ApplicationService>> {
   {field} + View.FixOptions execute(String, String)
@@ -175,67 +185,40 @@ class "⟦in:app⟧ PreviewRuleChangeUseCase" as C_PreviewRuleChangeUseCase <<Ap
 class "⟦in:app⟧ QuickRunUseCase" as C_QuickRunUseCase <<ApplicationService>> {
   {field} + QuickRunUseCase.Result execute(QuickRunUseCase.Command)
 }
-class "⟦in:app⟧ ReadApplicationFileUseCase" as C_ReadApplicationFileUseCase <<ApplicationService>> {
-  {field} + ApplicationFiles.Content execute(ReadApplicationFileUseCase.ReadFileQuery)
-}
-class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationService>> {
-  {field} + WorkspaceResult execute(RunWorkspaceCommand)
-}
-class "⟦in:app⟧ SaveWorkspaceUseCase" as C_SaveWorkspaceUseCase <<ApplicationService>> {
-  {field} + Wizard.Saved execute(Wizard.Save)
-}
 class "⟦in:app⟧ SetAccessUseCase" as C_SetAccessUseCase <<ApplicationService>> {
   {field} + CorrectionResult execute(AccessCommand)
 }
+class "⟦in:app⟧ ShowEffectiveConfigurationUseCase" as C_ShowEffectiveConfigurationUseCase <<ApplicationService>> {
+  {field} + EffectiveConfigurationResult execute(ShowEffectiveConfigurationCommand)
+}
 class "⟦in:app⟧ StartAnalysisUseCase" as C_StartAnalysisUseCase <<ApplicationService>> {
   {field} + View.Analysis execute(String)
-}
-class "⟦in:app⟧ TestBuildCommandUseCase" as C_TestBuildCommandUseCase <<ApplicationService>> {
-  {field} + Wizard.BuildTest execute(String, String)
-}
-class "⟦out:app⟧ AdapterSourcePort" as C_AdapterSourcePort <<SecondaryPort>> {
-  {field} + AdapterModel read(ArchitectureModel, DddlensConfiguration, AnalysisInput)
-}
-class "⟦out:app⟧ ArtifactResolutionPort" as C_ArtifactResolutionPort <<SecondaryPort>> {
-  {field} + AnalysisInput resolve(List, List, RepositorySettings)
-}
-class "⟦out:app⟧ SchemaPort" as C_SchemaPort <<SecondaryPort>> {
-  {field} + List<ForeignKey> foreignKeys(AnalysisInput, String)
-}
-class "⟦out:app⟧ TypeInventoryPort" as C_TypeInventoryPort <<SecondaryPort>> {
-  {field} + TypeInventory read(AnalysisInput)
 }
 class "⟦app:app⟧ AccessCorrectionService" as C_AccessCorrectionService <<ApplicationService>> {
   {field} + View.AccessOptions options(String, String, String)
   {field} + CorrectionResult preview(AccessCommand)
   {field} + CorrectionResult save(AccessCommand)
 }
-class "⟦app:app⟧ AdapterModelService" as C_AdapterModelService <<ApplicationService>> {
-  {field} + ArchitectureModel enrich(ArchitectureModel, DddlensConfiguration, AnalysisInput)
-}
-class "⟦app:app⟧ AnalysisService" as C_AnalysisService <<ApplicationService>> {
-  {field} + AnalysisService.Analysis analyze(AnalysisInput, Path, Path, AnalysisOptions)
-  {field} + List<String> profileNames()
-}
 class "⟦app:app⟧ AnalysisViewService" as C_AnalysisViewService <<ApplicationService>> {
   {field} + Optional<View.Proposal> proposal(String, String)
   {field} + View.Analysis run(String)
   {field} + View.Analysis view(String)
 }
-class "⟦app:app⟧ ApplicationFilesService" as C_ApplicationFilesService <<ApplicationService>> {
-  {field} + ApplicationFiles list(Path, String)
-  {field} + ApplicationFiles.Content read(Path, String, String)
-}
-class "⟦app:app⟧ CodeStatesService" as C_CodeStatesService <<ApplicationService>> {
-  {field} + AnalysedState analyse(Application, Path, String, RunOptions, WorkspacePreparationService.PreparationProgress, Runnable)
-  {field} + Application application(Path, String)
-  {field} + Path repository(Application)
-  {field} + String resolve(Application, String)
-}
 class "⟦app:app⟧ CorrectionService" as C_CorrectionService <<ApplicationService>> {
   {field} + View.FixOptions options(String, String)
   {field} + CorrectionResult preview(CorrectionCommand)
   {field} + CorrectionResult save(CorrectionCommand)
+}
+class "⟦app:app⟧ RulesService" as C_RulesService <<ApplicationService>> {
+  {field} + RulesService.Analysed analysed(String, DddlensConfiguration)
+  {field} + View.Configuration configuration(String)
+  {field} + View.EffectiveConfiguration effective(String)
+  {field} + Thread prepareInBackground()
+  {field} + RuleChangeResult preview(RuleCommand)
+  {field} + RuleChangeResult save(RuleCommand)
+}
+class "⟦in:app⟧ GenerateDiagramsUseCase" as C_GenerateDiagramsUseCase <<ApplicationService>> {
+  {field} + GenerationResult execute(GenerateDiagramsCommand)
 }
 class "⟦app:app⟧ DocumentationService" as C_DocumentationService <<ApplicationService>> {
   {field} + BuiltModel buildModel(Path, AnalysisInput, boolean)
@@ -249,24 +232,64 @@ class "⟦app:app⟧ DocumentationService" as C_DocumentationService <<Applicati
   {field} + TypeInventory readTypes(AnalysisInput)
   {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List)
   {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput)
+  {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput, Map)
   {field} + UseCaseKinds useCaseKinds(BuiltModel, AnalysisInput, Path)
   {field} + List<UseCaseView> useCaseViews(BuiltModel, AnalysisInput, Path)
 }
-class "⟦app:app⟧ ProjectInputService" as C_ProjectInputService <<ApplicationService>> {
-  {field} + ProjectInputService.ProjectInput prepare(Application, Path, SourceSelection, RepositorySettings)
+class "⟦in:app⟧ LoadApplicationFilesUseCase" as C_LoadApplicationFilesUseCase <<ApplicationService>> {
+  {field} + ApplicationFiles execute(Path, String)
 }
-class "⟦app:app⟧ RulesService" as C_RulesService <<ApplicationService>> {
-  {field} + RulesService.Analysed analysed(String, DddlensConfiguration)
-  {field} + View.Configuration configuration(String)
-  {field} + Thread prepareInBackground()
-  {field} + RuleChangeResult preview(RuleCommand)
-  {field} + RuleChangeResult save(RuleCommand)
+class "⟦in:app⟧ ReadApplicationFileUseCase" as C_ReadApplicationFileUseCase <<ApplicationService>> {
+  {field} + ApplicationFiles.Content execute(ReadApplicationFileUseCase.ReadFileQuery)
+}
+class "⟦app:app⟧ ApplicationFilesService" as C_ApplicationFilesService <<ApplicationService>> {
+  {field} + ApplicationFiles list(Path, String)
+  {field} + ApplicationFiles.Content read(Path, String, String)
+}
+class "⟦app:app⟧ FrontendAnalysisService" as C_FrontendAnalysisService <<ApplicationService>> {
+  {field} + List<AnalysedFrontend> analyse(Workspace, Collection, RepositorySettings)
+  {field} + AnalysedFrontend analyse(Path, Frontend, Map, RepositorySettings)
+  {field} + Map<String, List<ApiSpecification>> contracts(Workspace, RepositorySettings)
+}
+class "⟦in:app⟧ BuildArchitectureModelUseCase" as C_BuildArchitectureModelUseCase <<ApplicationService>> {
+  {field} + BuildModelResult execute(BuildModelCommand)
+}
+class "⟦out:app⟧ TypeInventoryPort" as C_TypeInventoryPort <<SecondaryPort>> {
+  {field} + TypeInventory read(AnalysisInput)
+}
+class "⟦in:app⟧ GenerateConfigurationUseCase" as C_GenerateConfigurationUseCase <<ApplicationService>> {
+  {field} + Wizard.Analysis execute(String, String)
+}
+class "⟦in:app⟧ InspectSourcesUseCase" as C_InspectSourcesUseCase <<ApplicationService>> {
+  {field} + Wizard.Inspection execute(Wizard.Sources)
+}
+class "⟦in:app⟧ SaveWorkspaceUseCase" as C_SaveWorkspaceUseCase <<ApplicationService>> {
+  {field} + Wizard.Saved execute(Wizard.Save)
+}
+class "⟦in:app⟧ TestBuildCommandUseCase" as C_TestBuildCommandUseCase <<ApplicationService>> {
+  {field} + Wizard.BuildTest execute(String, String)
 }
 class "⟦app:app⟧ WizardService" as C_WizardService <<ApplicationService>> {
   {field} + Wizard.Analysis generate(String, String)
   {field} + Wizard.Inspection inspect(Wizard.Sources)
   {field} + Wizard.Saved save(Wizard.Save)
   {field} + Wizard.BuildTest testBuild(String, String)
+}
+class "⟦in:app⟧ ClearCopiesUseCase" as C_ClearCopiesUseCase <<ApplicationService>> {
+  {field} + ClearedCopies execute(ClearCopiesUseCase.ClearCopiesCommand)
+}
+class "⟦in:app⟧ CompileSourcesUseCase" as C_CompileSourcesUseCase <<ApplicationService>> {
+  {field} + CompiledInput execute(CompileSourcesCommand)
+}
+class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationService>> {
+  {field} + WorkspaceResult execute(RunWorkspaceCommand)
+}
+class "⟦out:app⟧ ArtifactResolutionPort" as C_ArtifactResolutionPort <<SecondaryPort>> {
+  {field} + AnalysisInput resolve(List, List, RepositorySettings)
+}
+class "⟦app:app⟧ ProjectInputService" as C_ProjectInputService <<ApplicationService>> {
+  {field} + CodeFacts code(List)
+  {field} + ProjectInputService.ProjectInput prepare(Application, Path, SourceSelection, RepositorySettings)
 }
 class "⟦app:app⟧ WorkspacePreparationService" as C_WorkspacePreparationService <<ApplicationService>> {
   {field} + CheckedOutRepository checkout(RepositorySource, Path, boolean, Duration)
@@ -278,58 +301,39 @@ class "⟦app:app⟧ WorkspacePreparationService" as C_WorkspacePreparationServi
   {field} + Workspace select(Workspace, Set)
 }
 C_AdapterSourcePort ..> C_CompiledInput__CompiledInput : «uses» AnalysisInput
-C_ArtifactResolutionPort ..> C_CompiledInput__CompiledInput : «provides» ArtifactResolutionPort.resolve AnalysisInput
+C_ApplicationSettingsPort ..> C_CompiledInput__CompiledInput : «uses» AnalysisInput
 C_SchemaPort ..> C_CompiledInput__CompiledInput : «uses» AnalysisInput
-C_TypeInventoryPort ..> C_CompiledInput__CompiledInput : «uses» AnalysisInput
-C_AccessCorrectionService --> C_RulesService
 C_AdapterModelService --> C_AdapterSourcePort
 C_AdapterModelService --> C_SchemaPort
+C_AdapterModelService --> C_ApplicationSettingsPort
 C_AdapterModelService ..> C_CompiledInput__CompiledInput : «uses» AnalysisInput
 C_AnalysisService --> C_DocumentationService
 C_AnalysisService --> C_SchemaPort
 C_AnalysisService ..> C_CompiledInput__CompiledInput : «uses» AnalysisInput
-C_AnalysisViewService --> C_WorkspacePreparationService
-C_AnalysisViewService --> C_AnalysisService
-C_ApplicationFilesService --> C_WorkspacePreparationService
-C_CodeStatesService --> C_WorkspacePreparationService
-C_CodeStatesService --> C_DocumentationService
-C_CorrectionService --> C_AnalysisViewService
-C_DocumentationService --> C_TypeInventoryPort
-C_DocumentationService --> C_AdapterModelService
-C_DocumentationService ..> C_CompiledInput__CompiledInput : «uses» AnalysisInput
-C_ProjectInputService --> C_ArtifactResolutionPort
-C_RulesService --> C_WorkspacePreparationService
-C_RulesService --> C_DocumentationService
-C_WizardService --> C_WorkspacePreparationService
-C_WizardService --> C_AnalysisService
-C_WorkspacePreparationService --> C_ArtifactResolutionPort
-C_WorkspacePreparationService --> C_ProjectInputService
 C_AnalyzeApplicationUseCase --> C_AnalysisService
 C_AnalyzeApplicationCommand ..> C_AnalyzeApplicationUseCase : «is processed by» AnalyzeApplicationHandler.execute
 C_AnalyzeWorkspaceUseCase --> C_WorkspacePreparationService
 C_AnalyzeWorkspaceUseCase --> C_AnalysisService
 C_AnalyzeWorkspaceCommand ..> C_AnalyzeWorkspaceUseCase : «is processed by» AnalyzeWorkspaceHandler.execute
-C_BuildArchitectureModelUseCase --> C_DocumentationService
-C_BuildModelCommand ..> C_BuildArchitectureModelUseCase : «is processed by» BuildArchitectureModelHandler.execute
-C_ChangeRulesUseCase --> C_RulesService
+C_CodeStatesService --> C_WorkspacePreparationService
+C_CodeStatesService --> C_DocumentationService
 C_CheckCodeStateUseCase --> C_CodeStatesService
-C_ClearCopiesUseCase --> C_WorkspacePreparationService
-C_ClearCopiesCommand ..> C_ClearCopiesUseCase : «is processed by» ClearCopiesHandler.execute
 C_CompareCodeStatesUseCase --> C_WorkspacePreparationService
 C_CompareCodeStatesUseCase --> C_CodeStatesService
 C_CompareCodeStatesCommand ..> C_CompareCodeStatesUseCase : «is processed by» CompareCodeStatesHandler.execute
-C_CompileSourcesCommand ..> C_CompileSourcesUseCase : «is processed by» CompileSourcesHandler.execute
-C_CompileSourcesUseCase ..> C_CompiledInput__CompiledInput : «provides» CompileSourcesHandler.execute
+C_LoadCodeStatesUseCase --> C_CodeStatesService
+C_AccessCorrectionService --> C_RulesService
+C_AnalysisViewService --> C_WorkspacePreparationService
+C_AnalysisViewService --> C_AnalysisService
+C_CorrectionService --> C_AnalysisViewService
+C_RulesService --> C_WorkspacePreparationService
+C_RulesService --> C_DocumentationService
+C_ChangeRulesUseCase --> C_RulesService
 C_CorrectAssignmentUseCase --> C_CorrectionService
-C_GenerateConfigurationUseCase --> C_WizardService
-C_GenerateDiagramsUseCase --> C_DocumentationService
-C_GenerateDiagramsCommand ..> C_GenerateDiagramsUseCase : «is processed by» GenerateDiagramsHandler.execute
-C_InspectSourcesUseCase --> C_WizardService
 C_LoadAccessOptionsUseCase --> C_AccessCorrectionService
 C_LoadAnalysisViewUseCase --> C_AnalysisViewService
-C_LoadApplicationFilesUseCase --> C_ApplicationFilesService
-C_LoadCodeStatesUseCase --> C_CodeStatesService
 C_LoadConfigurationViewUseCase --> C_RulesService
+C_LoadEffectiveConfigurationUseCase --> C_RulesService
 C_LoadFixOptionsUseCase --> C_CorrectionService
 C_PreviewAccessUseCase --> C_AccessCorrectionService
 C_PreviewCorrectionUseCase --> C_CorrectionService
@@ -337,14 +341,41 @@ C_PreviewRuleChangeUseCase --> C_RulesService
 C_QuickRunUseCase --> C_WorkspacePreparationService
 C_QuickRunUseCase --> C_DocumentationService
 C_Command ..> C_QuickRunUseCase : «is processed by» QuickRunHandler.execute
+C_SetAccessUseCase --> C_AccessCorrectionService
+C_ShowEffectiveConfigurationUseCase --> C_WorkspacePreparationService
+C_ShowEffectiveConfigurationUseCase --> C_DocumentationService
+C_ShowEffectiveConfigurationCommand ..> C_ShowEffectiveConfigurationUseCase : «is processed by» ShowEffectiveConfigurationHandler.execute
+C_StartAnalysisUseCase --> C_AnalysisViewService
+C_DocumentationService --> C_TypeInventoryPort
+C_DocumentationService --> C_AdapterModelService
+C_DocumentationService ..> C_CompiledInput__CompiledInput : «uses» AnalysisInput
+C_GenerateDiagramsUseCase --> C_DocumentationService
+C_GenerateDiagramsCommand ..> C_GenerateDiagramsUseCase : «is processed by» GenerateDiagramsHandler.execute
+C_ApplicationFilesService --> C_WorkspacePreparationService
+C_LoadApplicationFilesUseCase --> C_ApplicationFilesService
 C_ReadApplicationFileUseCase --> C_ApplicationFilesService
+C_FrontendAnalysisService --> C_ArtifactResolutionPort
+C_TypeInventoryPort ..> C_CompiledInput__CompiledInput : «uses» AnalysisInput
+C_BuildArchitectureModelUseCase --> C_DocumentationService
+C_BuildModelCommand ..> C_BuildArchitectureModelUseCase : «is processed by» BuildArchitectureModelHandler.execute
+C_WizardService --> C_WorkspacePreparationService
+C_WizardService --> C_AnalysisService
+C_GenerateConfigurationUseCase --> C_WizardService
+C_InspectSourcesUseCase --> C_WizardService
+C_SaveWorkspaceUseCase --> C_WizardService
+C_TestBuildCommandUseCase --> C_WizardService
+C_ArtifactResolutionPort ..> C_CompiledInput__CompiledInput : «provides» ArtifactResolutionPort.resolve AnalysisInput
+C_ProjectInputService --> C_ArtifactResolutionPort
+C_WorkspacePreparationService --> C_ArtifactResolutionPort
+C_WorkspacePreparationService --> C_ProjectInputService
+C_ClearCopiesUseCase --> C_WorkspacePreparationService
+C_ClearCopiesCommand ..> C_ClearCopiesUseCase : «is processed by» ClearCopiesHandler.execute
+C_CompileSourcesCommand ..> C_CompileSourcesUseCase : «is processed by» CompileSourcesHandler.execute
+C_CompileSourcesUseCase ..> C_CompiledInput__CompiledInput : «provides» CompileSourcesHandler.execute
 C_RunWorkspaceUseCase --> C_WorkspacePreparationService
 C_RunWorkspaceUseCase --> C_DocumentationService
+C_RunWorkspaceUseCase --> C_FrontendAnalysisService
 C_RunWorkspaceCommand ..> C_RunWorkspaceUseCase : «is processed by» RunWorkspaceHandler.execute
-C_SaveWorkspaceUseCase --> C_WizardService
-C_SetAccessUseCase --> C_AccessCorrectionService
-C_StartAnalysisUseCase --> C_AnalysisViewService
-C_TestBuildCommandUseCase --> C_WizardService
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |

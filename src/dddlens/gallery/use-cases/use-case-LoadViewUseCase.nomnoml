@@ -32,25 +32,37 @@
 [<LG> Legend |
 [<LGS> Roles |
 [<AS> ApplicationService]
+[<DS> DomainService]
 [<PP> PrimaryPort]
 [<SP> SecondaryPort]
+[<CT> Controller]
 [<AD> Adapter]
-[<ND> open]
 ]
 [<LGS> Layers |
+d — Domain
 app — Application
 in — Inbound port
 out — Outbound port
+a.in — Inbound adapter
 a.out — Outbound adapter
 ]
 [<LGS> Modules |
 aog — dddlens-adapter-out-git
-aoj — dddlens-adapter-out-json
 aor — dddlens-adapter-out-render
-aos — dddlens-adapter-out-sources
 aoy — dddlens-adapter-out-yaml
 app — dddlens-application
+dom — dddlens-domain
+jav — dddlens-java
+out — dddlens-output
+ui — dddlens-ui
 ]
+]
+[<AF> Callers <<Layer>>|
+[<CT> ⟦a.in:ui⟧ CodeComparisons <<Controller>> ]
+[<CT> ⟦a.in:ui⟧ FullRuns <<Controller>> ]
+[<CT> ⟦a.in:ui⟧ QueryController <<Controller>> ]
+[<CT> ⟦a.in:ui⟧ RunRegistry <<Controller>> ]
+[<CT> ⟦a.in:ui⟧ WorkspaceFiles <<Controller>> ]
 ]
 [<AF> Use case <<Layer>>|
 [<AF> Exploration <<Part>>|
@@ -66,6 +78,11 @@ app — dddlens-application
 [<AS> ⟦app:app⟧ StateSnapshotService <<ApplicationService>> ]
 [<AS> ⟦app:app⟧ ViewAssemblyService <<ApplicationService>> ]
 [<AS> ⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>> ]
+]
+]
+[<AF> Domain <<Layer>>|
+[<AF> Frontends <<Part>>|
+[<DS> ⟦d:dom⟧ FrontendReach <<DomainService>> ]
 ]
 ]
 [<AF> Outbound ports <<Layer>>|
@@ -85,37 +102,41 @@ app — dddlens-application
 ]
 [<AF> Outbound adapters <<Layer>>|
 [<AD> ⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter <<Adapter>> ]
-[<AD> ⟦a.out:aoj⟧ ModelExportReaderAdapter <<Adapter>> ]
-[<AD> ⟦a.out:aoj⟧ RunRecordAdapter <<Adapter>> ]
-[<AD> ⟦a.out:aos⟧ SourceFileAdapter <<Adapter>> ]
-[<AD> ⟦a.out:aoj⟧ SystemExportReaderAdapter <<Adapter>> ]
+[<AD> ⟦a.out:out⟧ ModelExportReaderAdapter <<Adapter>> ]
+[<AD> ⟦a.out:out⟧ RunRecordAdapter <<Adapter>> ]
+[<AD> ⟦a.out:jav⟧ SourceFileAdapter <<Adapter>> ]
+[<AD> ⟦a.out:out⟧ SystemExportReaderAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aor⟧ TextFileAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aoy⟧ YamlWorkspaceAdapter <<Adapter>> ]
 ]
-[<ND> open: LoadViewUseCase – no inbound adapter <<open>> ]
-[<PP>⟦in:app⟧ LoadViewUseCase <<PrimaryPort>>]  --> [<ND>open: LoadViewUseCase – no inbound adapter <<open>>]
-[<PP>⟦in:app⟧ LoadViewUseCase <<PrimaryPort>>]  -> [<AS>⟦app:app⟧ LoadViewHandler <<ApplicationService>>]
-[<SP>⟦out:app⟧ ModelExportReaderPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aoj⟧ ModelExportReaderAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ RunRecordPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aoj⟧ RunRecordAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ SourceFilePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aos⟧ SourceFileAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ SystemExportReaderPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aoj⟧ SystemExportReaderAdapter <<Adapter>>]
+[<CT>⟦a.in:ui⟧ CodeComparisons <<Controller>>]  -> [<PP>⟦in:app⟧ LoadViewUseCase <<PrimaryPort>>]
+[<CT>⟦a.in:ui⟧ FullRuns <<Controller>>]  -> [<PP>⟦in:app⟧ LoadViewUseCase <<PrimaryPort>>]
+[<CT>⟦a.in:ui⟧ QueryController <<Controller>>]  -> [<PP>⟦in:app⟧ LoadViewUseCase <<PrimaryPort>>]
+[<CT>⟦a.in:ui⟧ RunRegistry <<Controller>>]  -> [<PP>⟦in:app⟧ LoadViewUseCase <<PrimaryPort>>]
+[<CT>⟦a.in:ui⟧ WorkspaceFiles <<Controller>>]  -> [<PP>⟦in:app⟧ LoadViewUseCase <<PrimaryPort>>]
+[<SP>⟦out:app⟧ ModelExportReaderPort <<SecondaryPort>>]  -> [<AD>⟦a.out:out⟧ ModelExportReaderAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ SystemExportReaderPort <<SecondaryPort>>]  -> [<AD>⟦a.out:out⟧ SystemExportReaderAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ TextFilePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aor⟧ TextFileAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ WorkspacePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aoy⟧ YamlWorkspaceAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ WorkspaceRepositoryPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter <<Adapter>>]
 [<AS>⟦app:app⟧ DiffService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ModelExportReaderPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ DiffService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ SystemExportReaderPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ DiffService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ TextFilePort <<SecondaryPort>>]
+[<PP>⟦in:app⟧ LoadViewUseCase <<PrimaryPort>>]  -> [<AS>⟦app:app⟧ LoadViewHandler <<ApplicationService>>]
+[<SP>⟦out:app⟧ SourceFilePort <<SecondaryPort>>]  -> [<AD>⟦a.out:jav⟧ SourceFileAdapter <<Adapter>>]
 [<AS>⟦app:app⟧ StateSnapshotService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspaceRepositoryPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ StateSnapshotService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DiffService <<ApplicationService>>]
 [<AS>⟦app:app⟧ StateSnapshotService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
-[<AS>⟦app:app⟧ ViewAssemblyService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ SourceFilePort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ ViewAssemblyService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ TextFilePort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ ViewAssemblyService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ SourceFilePort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ ViewAssemblyService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ FrontendReach <<DomainService>>]
 [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ModelExportReaderPort <<SecondaryPort>>]
-[<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ RunRecordPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ SystemExportReaderPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ TextFilePort <<SecondaryPort>>]
-[<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspacePort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspaceRepositoryPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ RunRecordPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspacePort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ LoadViewHandler <<ApplicationService>>]  -> [<AS>⟦app:app⟧ StateSnapshotService <<ApplicationService>>]
 [<AS>⟦app:app⟧ LoadViewHandler <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ViewAssemblyService <<ApplicationService>>]
 [<AS>⟦app:app⟧ LoadViewHandler <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
+[<SP>⟦out:app⟧ RunRecordPort <<SecondaryPort>>]  -> [<AD>⟦a.out:out⟧ RunRecordAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ WorkspacePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aoy⟧ YamlWorkspaceAdapter <<Adapter>>]

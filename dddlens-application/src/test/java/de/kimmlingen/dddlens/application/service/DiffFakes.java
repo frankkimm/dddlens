@@ -1,12 +1,13 @@
 package de.kimmlingen.dddlens.application.service;
 
-import de.kimmlingen.dddlens.application.model.DiffOutput;
-import de.kimmlingen.dddlens.application.model.WorkspaceDiff;
-import de.kimmlingen.dddlens.application.port.out.DiffExportPort;
-import de.kimmlingen.dddlens.application.port.out.DiffReportPort;
-import de.kimmlingen.dddlens.application.port.out.ModelExportReaderPort;
-import de.kimmlingen.dddlens.application.port.out.SystemExportReaderPort;
-import de.kimmlingen.dddlens.application.port.out.TextFilePort;
+import de.kimmlingen.dddlens.application.comparison.model.DiffOutput;
+import de.kimmlingen.dddlens.application.comparison.model.WorkspaceDiff;
+import de.kimmlingen.dddlens.application.comparison.port.out.DiffExportPort;
+import de.kimmlingen.dddlens.application.comparison.port.out.DiffReportPort;
+import de.kimmlingen.dddlens.application.comparison.port.out.ModelExportReaderPort;
+import de.kimmlingen.dddlens.application.comparison.port.out.SystemExportReaderPort;
+import de.kimmlingen.dddlens.application.comparison.port.out.TextFilePort;
+import de.kimmlingen.dddlens.application.comparison.service.DiffService;
 import de.kimmlingen.dddlens.domain.diff.DiffCondition;
 import de.kimmlingen.dddlens.domain.diff.ModelDiff;
 import de.kimmlingen.dddlens.domain.export.ExportedApplication;

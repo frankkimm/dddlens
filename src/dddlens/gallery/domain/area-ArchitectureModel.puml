@@ -50,6 +50,7 @@ package "ArchitectureModel" as F_ArchitectureModel <<Model>> {
     {field} placements: SortedMap<TypeRef, TypePlacement>
     {field} partitioning: Partitioning
     {field} modules: ModuleFacts
+    {field} code: CodeFacts
   }
   class "⟦d:dom⟧ TypeInfo" as C_ArchitectureModel__TypeInfo <<ValueObject>> {
     {field} type: TypeRef
@@ -90,6 +91,8 @@ package "ArchitectureModel" as F_ArchitectureModel <<Model>> {
     {field} sent: List<MessageChannel>
     {field} database: DatabaseUse
     {field} unresolved: List<UnresolvedInterface>
+    {field} conflicts: List<FactConflict>
+    {field} serializations: List<Serialization>
   }
   class "⟦d:dom⟧ TypePlacement" as C_ArchitectureModel__TypePlacement <<ValueObject>> {
     {field} layer: Layer
@@ -108,6 +111,11 @@ package "ArchitectureModel" as F_ArchitectureModel <<Model>> {
     {field} violations: List<ModuleViolation>
     {field} possibleParts: List<String>
     {field} cut: ModuleCut
+  }
+  class "⟦d:dom⟧ CodeFacts" as C_ArchitectureModel__CodeFacts <<ValueObject>> {
+    {field} files: int
+    {field} lines: long
+    {field} largest: List<CodeFacts.SourceFile>
   }
   class "⟦d:dom⟧ TypeKind" as C_ArchitectureModel__TypeKind <<Enum>> {
     {field} CLASS
@@ -131,6 +139,7 @@ package "ArchitectureModel" as F_ArchitectureModel <<Model>> {
     {field} calls: List<CallSite>
     {field} declaredReturnType: String
     {field} publicMethod: boolean
+    {field} callLines: Map<CallSite, Integer>
   }
   class "⟦d:dom⟧ ResolvedRole" as C_ArchitectureModel__ResolvedRole <<ValueObject>> {
     {field} effective: RoleAssignment
@@ -222,6 +231,19 @@ package "ArchitectureModel" as F_ArchitectureModel <<Model>> {
     {field} type: TypeRef
     {field} missingType: String
   }
+  class "⟦d:dom⟧ FactConflict" as C_ArchitectureModel__FactConflict <<ValueObject>> {
+    {field} type: TypeRef
+    {field} member: String
+    {field} first: String
+    {field} firstSource: String
+    {field} second: String
+    {field} secondSource: String
+  }
+  class "⟦d:dom⟧ Serialization" as C_ArchitectureModel__Serialization <<ValueObject>> {
+    {field} type: TypeRef
+    {field} method: String
+    {field} messages: List<TypeRef>
+  }
   class "⟦d:dom⟧ Layer" as C_ArchitectureModel__Layer <<ValueObject>> {
     {field} name: String
     {field} abbreviation: String
@@ -278,7 +300,11 @@ package "ArchitectureModel" as F_ArchitectureModel <<Model>> {
     {field} subjects: List<ModuleCut.Unit>
     {field} shared: List<ModuleCut.Unit>
   }
-  class "⟦d:dom⟧ CallSite" as C_ArchitectureModel__CallSite <<ValueObject>> {
+  class "⟦d:dom⟧ SourceFile" as C_ArchitectureModel__SourceFile <<ValueObject>> {
+    {field} type: String
+    {field} lines: long
+  }
+  class "CallSite" as C_ArchitectureModel__CallSite <<ValueObject>> {
     {field} owner: TypeRef
     {field} method: String
     {field} parameterTypes: List<TypeRef>
@@ -446,6 +472,9 @@ package "ArchitectureModel" as F_ArchitectureModel <<Model>> {
     {field} AGGREGATE
     {field} MODULE
     {field} PACKAGE
+    {field} DERIVED
+    {field} RETURN
+    {field} NAME
     {field} IMPLICIT
   }
   class "⟦d:dom⟧ LibraryGroup" as C_ArchitectureModel__LibraryGroup <<Enum>> {
@@ -464,6 +493,7 @@ package "ArchitectureModel" as F_ArchitectureModel <<Model>> {
     {field} YAML_CLASS
     {field} YAML_RULE
     {field} HEURISTIC
+    {field} CONVENTION
   }
   C_ArchitectureModel__ArchitectureModel *-- C_ArchitectureModel__TypeInfo : types 0..*
   C_ArchitectureModel__ArchitectureModel *-- C_ArchitectureModel__ResolvedRoles : roles 0..*
@@ -473,6 +503,7 @@ package "ArchitectureModel" as F_ArchitectureModel <<Model>> {
   C_ArchitectureModel__ArchitectureModel *-- C_ArchitectureModel__TypePlacement : placements 0..*
   C_ArchitectureModel__ArchitectureModel *-- C_ArchitectureModel__Partitioning : partitioning
   C_ArchitectureModel__ArchitectureModel *-- C_ArchitectureModel__ModuleFacts : modules
+  C_ArchitectureModel__ArchitectureModel *-- C_ArchitectureModel__CodeFacts : code
   C_ArchitectureModel__TypeInfo *-- C_ArchitectureModel__TypeKind : kind
   C_ArchitectureModel__TypeInfo *-- C_ArchitectureModel__FieldInfo : fields 0..*
   C_ArchitectureModel__TypeInfo *-- C_ArchitectureModel__MethodInfo : methods 0..*
@@ -490,6 +521,8 @@ package "ArchitectureModel" as F_ArchitectureModel <<Model>> {
   C_ArchitectureModel__AdapterModel *-- C_ArchitectureModel__MapperInfo : mappers 0..*
   C_ArchitectureModel__AdapterModel *-- C_ArchitectureModel__ClientUse : clients 0..*
   C_ArchitectureModel__AdapterModel *-- C_ArchitectureModel__UnresolvedInterface : unresolved 0..*
+  C_ArchitectureModel__AdapterModel *-- C_ArchitectureModel__FactConflict : conflicts 0..*
+  C_ArchitectureModel__AdapterModel *-- C_ArchitectureModel__Serialization : serializations 0..*
   C_ArchitectureModel__TypePlacement *-- C_ArchitectureModel__Layer : layer
   C_ArchitectureModel__TypePlacement *-- C_ArchitectureModel__ModuleRef : module
   C_ArchitectureModel__TypePlacement *-- C_ArchitectureModel__PartRef : part
@@ -500,6 +533,7 @@ package "ArchitectureModel" as F_ArchitectureModel <<Model>> {
   C_ArchitectureModel__ModuleFacts *-- C_ArchitectureModel__ModuleDependency : dependencies 0..*
   C_ArchitectureModel__ModuleFacts *-- C_ArchitectureModel__ModuleViolation : violations 0..*
   C_ArchitectureModel__ModuleFacts *-- C_ArchitectureModel__ModuleCut : cut
+  C_ArchitectureModel__CodeFacts *-- C_ArchitectureModel__SourceFile : largest 0..*
   C_ArchitectureModel__FieldInfo *-- C_ArchitectureModel__Cardinality : cardinality
   C_ArchitectureModel__MethodInfo *-- C_ArchitectureModel__CallSite : calls 0..*
   C_ArchitectureModel__ResolvedRole *-- C_ArchitectureModel__RoleAssignment : effective
@@ -550,11 +584,6 @@ class "⟦in:app⟧ AnalyzeWorkspaceCommand" as C_AnalyzeWorkspaceCommand <<Doma
   {field} options: AnalysisOptions
   {field} progress: AnalysisProgress
 }
-class "⟦in:app⟧ BuildModelCommand" as C_BuildModelCommand <<DomainCommand>> {
-  {field} configFile: Path
-  {field} input: AnalysisInput
-  {field} strict: boolean
-}
 class "⟦in:app⟧ CompareCodeStatesCommand" as C_CompareCodeStatesCommand <<DomainCommand>> {
   {field} workspaceFile: Path
   {field} application: String
@@ -565,14 +594,33 @@ class "⟦in:app⟧ CompareCodeStatesCommand" as C_CompareCodeStatesCommand <<Do
   {field} output: DiffOutput
   {field} progress: WorkspaceProgress
 }
+class "⟦in:app⟧ Command" as C_Command <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} application: String
+}
+class "⟦in:app⟧ ShowEffectiveConfigurationCommand" as C_ShowEffectiveConfigurationCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} applications: Set<String>
+  {field} options: RunOptions
+}
 class "⟦in:app⟧ GenerateDiagramsCommand" as C_GenerateDiagramsCommand <<DomainCommand>> {
   {field} model: BuildModelResult
   {field} input: AnalysisInput
   {field} outputDirectory: Path
 }
-class "⟦in:app⟧ Command" as C_Command <<DomainCommand>> {
+class "⟦in:app⟧ BuildModelCommand" as C_BuildModelCommand <<DomainCommand>> {
+  {field} configFile: Path
+  {field} input: AnalysisInput
+  {field} strict: boolean
+}
+class "⟦in:app⟧ ClearCopiesCommand" as C_ClearCopiesCommand <<DomainCommand>> {
   {field} workspaceFile: Path
-  {field} application: String
+  {field} olderThan: Duration
+  {field} dryRun: boolean
+  {field} all: boolean
+}
+class "⟦in:app⟧ CollectCodeFactsCommand" as C_CollectCodeFactsCommand <<DomainCommand>> {
+  {field} analysed: List<ProjectModule>
 }
 class "⟦in:app⟧ RunWorkspaceCommand" as C_RunWorkspaceCommand <<DomainCommand>> {
   {field} workspaceFile: Path
@@ -580,17 +628,24 @@ class "⟦in:app⟧ RunWorkspaceCommand" as C_RunWorkspaceCommand <<DomainComman
   {field} options: RunOptions
   {field} progress: WorkspaceProgress
 }
+class "⟦out:app⟧ AdapterSourcePort" as C_AdapterSourcePort <<SecondaryPort>> {
+  {field} + AdapterModel read(ArchitectureModel, DddlensConfiguration, AnalysisInput)
+}
+class "⟦out:app⟧ SchemaPort" as C_SchemaPort <<SecondaryPort>> {
+  {field} + List<ForeignKey> foreignKeys(AnalysisInput, String)
+}
+class "⟦app:app⟧ AdapterModelService" as C_AdapterModelService <<ApplicationService>> {
+  {field} + ArchitectureModel enrich(ArchitectureModel, DddlensConfiguration, AnalysisInput)
+}
 class "⟦in:app⟧ AnalyzeApplicationUseCase" as C_AnalyzeApplicationUseCase <<ApplicationService>> {
   {field} + AnalysisResult execute(AnalyzeApplicationCommand)
 }
 class "⟦in:app⟧ AnalyzeWorkspaceUseCase" as C_AnalyzeWorkspaceUseCase <<ApplicationService>> {
   {field} + WorkspaceAnalysisResult execute(AnalyzeWorkspaceCommand)
 }
-class "⟦in:app⟧ BuildArchitectureModelUseCase" as C_BuildArchitectureModelUseCase <<ApplicationService>> {
-  {field} + BuildModelResult execute(BuildModelCommand)
-}
-class "⟦in:app⟧ ChangeRulesUseCase" as C_ChangeRulesUseCase <<ApplicationService>> {
-  {field} + RuleChangeResult execute(RuleCommand)
+class "⟦app:app⟧ AnalysisService" as C_AnalysisService <<ApplicationService>> {
+  {field} + AnalysisService.Analysis analyze(AnalysisInput, Path, Path, AnalysisOptions)
+  {field} + List<String> profileNames()
 }
 class "⟦in:app⟧ CheckCodeStateUseCase" as C_CheckCodeStateUseCase <<ApplicationService>> {
   {field} + CodeStates.Check execute(CheckCodeStateUseCase.CheckStateQuery)
@@ -598,17 +653,20 @@ class "⟦in:app⟧ CheckCodeStateUseCase" as C_CheckCodeStateUseCase <<Applicat
 class "⟦in:app⟧ CompareCodeStatesUseCase" as C_CompareCodeStatesUseCase <<ApplicationService>> {
   {field} + CodeStatesDiff execute(CompareCodeStatesCommand)
 }
+class "⟦in:app⟧ LoadCodeStatesUseCase" as C_LoadCodeStatesUseCase <<ApplicationService>> {
+  {field} + CodeStates execute(LoadCodeStatesUseCase.CodeStatesQuery)
+}
+class "⟦app:app⟧ CodeStatesService" as C_CodeStatesService <<ApplicationService>> {
+  {field} + AnalysedState analyse(Application, Path, String, RunOptions, WorkspacePreparationService.PreparationProgress, Runnable)
+  {field} + Application application(Path, String)
+  {field} + Path repository(Application)
+  {field} + String resolve(Application, String)
+}
+class "⟦in:app⟧ ChangeRulesUseCase" as C_ChangeRulesUseCase <<ApplicationService>> {
+  {field} + RuleChangeResult execute(RuleCommand)
+}
 class "⟦in:app⟧ CorrectAssignmentUseCase" as C_CorrectAssignmentUseCase <<ApplicationService>> {
   {field} + CorrectionResult execute(CorrectionCommand)
-}
-class "⟦in:app⟧ GenerateConfigurationUseCase" as C_GenerateConfigurationUseCase <<ApplicationService>> {
-  {field} + Wizard.Analysis execute(String, String)
-}
-class "⟦in:app⟧ GenerateDiagramsUseCase" as C_GenerateDiagramsUseCase <<ApplicationService>> {
-  {field} + GenerationResult execute(GenerateDiagramsCommand)
-}
-class "⟦in:app⟧ InspectSourcesUseCase" as C_InspectSourcesUseCase <<ApplicationService>> {
-  {field} + Wizard.Inspection execute(Wizard.Sources)
 }
 class "⟦in:app⟧ LoadAccessOptionsUseCase" as C_LoadAccessOptionsUseCase <<ApplicationService>> {
   {field} + View.AccessOptions execute(String, String, String)
@@ -616,11 +674,11 @@ class "⟦in:app⟧ LoadAccessOptionsUseCase" as C_LoadAccessOptionsUseCase <<Ap
 class "⟦in:app⟧ LoadAnalysisViewUseCase" as C_LoadAnalysisViewUseCase <<ApplicationService>> {
   {field} + View.Analysis execute(String)
 }
-class "⟦in:app⟧ LoadCodeStatesUseCase" as C_LoadCodeStatesUseCase <<ApplicationService>> {
-  {field} + CodeStates execute(LoadCodeStatesUseCase.CodeStatesQuery)
-}
 class "⟦in:app⟧ LoadConfigurationViewUseCase" as C_LoadConfigurationViewUseCase <<ApplicationService>> {
   {field} + View.Configuration execute(String)
+}
+class "⟦in:app⟧ LoadEffectiveConfigurationUseCase" as C_LoadEffectiveConfigurationUseCase <<ApplicationService>> {
+  {field} + View.EffectiveConfiguration execute(String)
 }
 class "⟦in:app⟧ LoadFixOptionsUseCase" as C_LoadFixOptionsUseCase <<ApplicationService>> {
   {field} + View.FixOptions execute(String, String)
@@ -637,37 +695,52 @@ class "⟦in:app⟧ PreviewRuleChangeUseCase" as C_PreviewRuleChangeUseCase <<Ap
 class "⟦in:app⟧ QuickRunUseCase" as C_QuickRunUseCase <<ApplicationService>> {
   {field} + QuickRunUseCase.Result execute(QuickRunUseCase.Command)
 }
-class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationService>> {
-  {field} + WorkspaceResult execute(RunWorkspaceCommand)
-}
-class "⟦in:app⟧ SaveWorkspaceUseCase" as C_SaveWorkspaceUseCase <<ApplicationService>> {
-  {field} + Wizard.Saved execute(Wizard.Save)
-}
 class "⟦in:app⟧ SetAccessUseCase" as C_SetAccessUseCase <<ApplicationService>> {
   {field} + CorrectionResult execute(AccessCommand)
+}
+class "⟦in:app⟧ ShowEffectiveConfigurationUseCase" as C_ShowEffectiveConfigurationUseCase <<ApplicationService>> {
+  {field} + EffectiveConfigurationResult execute(ShowEffectiveConfigurationCommand)
 }
 class "⟦in:app⟧ StartAnalysisUseCase" as C_StartAnalysisUseCase <<ApplicationService>> {
   {field} + View.Analysis execute(String)
 }
-class "⟦in:app⟧ TestBuildCommandUseCase" as C_TestBuildCommandUseCase <<ApplicationService>> {
-  {field} + Wizard.BuildTest execute(String, String)
+class "⟦app:app⟧ AccessCorrectionService" as C_AccessCorrectionService <<ApplicationService>> {
+  {field} + View.AccessOptions options(String, String, String)
+  {field} + CorrectionResult preview(AccessCommand)
+  {field} + CorrectionResult save(AccessCommand)
+}
+class "⟦app:app⟧ AnalysisViewService" as C_AnalysisViewService <<ApplicationService>> {
+  {field} + Optional<View.Proposal> proposal(String, String)
+  {field} + View.Analysis run(String)
+  {field} + View.Analysis view(String)
+}
+class "⟦app:app⟧ CorrectionService" as C_CorrectionService <<ApplicationService>> {
+  {field} + View.FixOptions options(String, String)
+  {field} + CorrectionResult preview(CorrectionCommand)
+  {field} + CorrectionResult save(CorrectionCommand)
+}
+class "⟦app:app⟧ RulesService" as C_RulesService <<ApplicationService>> {
+  {field} + RulesService.Analysed analysed(String, DddlensConfiguration)
+  {field} + View.Configuration configuration(String)
+  {field} + View.EffectiveConfiguration effective(String)
+  {field} + Thread prepareInBackground()
+  {field} + RuleChangeResult preview(RuleCommand)
+  {field} + RuleChangeResult save(RuleCommand)
+}
+class "⟦in:app⟧ GenerateDiagramsUseCase" as C_GenerateDiagramsUseCase <<ApplicationService>> {
+  {field} + GenerationResult execute(GenerateDiagramsCommand)
 }
 class "⟦out:app⟧ AdapterDiagramPort" as C_AdapterDiagramPort <<SecondaryPort>> {
   {field} + List<Diagram> render(ArchitectureModel, RenderingEnvironment)
-}
-class "⟦out:app⟧ AdapterSourcePort" as C_AdapterSourcePort <<SecondaryPort>> {
-  {field} + AdapterModel read(ArchitectureModel, DddlensConfiguration, AnalysisInput)
 }
 class "⟦out:app⟧ DiagramRenderPort" as C_DiagramRenderPort <<SecondaryPort>> {
   {field} + Diagram complete(Diagram, RenderingEnvironment)
   {field} + List<Diagram> render(ArchitectureModel, List, RenderingEnvironment)
 }
-class "⟦out:app⟧ EnhancementPort" as C_EnhancementPort <<SecondaryPort>> {
-  {field} + void enhance(EnhancementPlan, ArchitectureModel, RenderingEnvironment)
-}
 class "⟦out:app⟧ ModelExportPort" as C_ModelExportPort <<SecondaryPort>> {
   {field} + Document export(ArchitectureModel, RenderingEnvironment)
   {field} + Document export(ArchitectureModel, RenderingEnvironment, List)
+  {field} + List<Document> exports(ArchitectureModel, RenderingEnvironment, List)
 }
 class "⟦out:app⟧ ModelSequenceDiagramPort" as C_ModelSequenceDiagramPort <<SecondaryPort>> {
   {field} + List<Diagram> render(ArchitectureModel, RenderingEnvironment)
@@ -675,18 +748,8 @@ class "⟦out:app⟧ ModelSequenceDiagramPort" as C_ModelSequenceDiagramPort <<S
 class "⟦out:app⟧ ModuleDiagramPort" as C_ModuleDiagramPort <<SecondaryPort>> {
   {field} + Optional<Diagram> render(ArchitectureModel, RenderingEnvironment)
 }
-class "⟦out:app⟧ RelationSourcePort" as C_RelationSourcePort <<SecondaryPort>> {
-  {field} + List<Relation> contribute(SourceContext)
-}
 class "⟦out:app⟧ ReportPort" as C_ReportPort <<SecondaryPort>> {
   {field} + Document report(ArchitectureModel, RenderingEnvironment)
-}
-class "⟦out:app⟧ RoleSourcePort" as C_RoleSourcePort <<SecondaryPort>> {
-  {field} + RoleSourceResult contribute(SourceContext)
-  {field} + RoleSourceKind kind()
-}
-class "⟦out:app⟧ SchemaPort" as C_SchemaPort <<SecondaryPort>> {
-  {field} + List<ForeignKey> foreignKeys(AnalysisInput, String)
 }
 class "⟦out:app⟧ UseCaseDiagramPort" as C_UseCaseDiagramPort <<SecondaryPort>> {
   {field} + List<Diagram> render(List, ArchitectureModel, RenderingEnvironment)
@@ -694,37 +757,10 @@ class "⟦out:app⟧ UseCaseDiagramPort" as C_UseCaseDiagramPort <<SecondaryPort
 class "⟦out:app⟧ WovenSequenceDiagramPort" as C_WovenSequenceDiagramPort <<SecondaryPort>> {
   {field} + List<Diagram> render(ArchitectureModel, RenderingEnvironment)
 }
-class "⟦app:app⟧ AccessCorrectionService" as C_AccessCorrectionService <<ApplicationService>> {
-  {field} + View.AccessOptions options(String, String, String)
-  {field} + CorrectionResult preview(AccessCommand)
-  {field} + CorrectionResult save(AccessCommand)
-}
-class "⟦app:app⟧ AdapterModelService" as C_AdapterModelService <<ApplicationService>> {
-  {field} + ArchitectureModel enrich(ArchitectureModel, DddlensConfiguration, AnalysisInput)
-}
-class "⟦app:app⟧ AnalysisService" as C_AnalysisService <<ApplicationService>> {
-  {field} + AnalysisService.Analysis analyze(AnalysisInput, Path, Path, AnalysisOptions)
-  {field} + List<String> profileNames()
-}
-class "⟦app:app⟧ AnalysisViewService" as C_AnalysisViewService <<ApplicationService>> {
-  {field} + Optional<View.Proposal> proposal(String, String)
-  {field} + View.Analysis run(String)
-  {field} + View.Analysis view(String)
-}
-class "⟦app:app⟧ CodeStatesService" as C_CodeStatesService <<ApplicationService>> {
-  {field} + AnalysedState analyse(Application, Path, String, RunOptions, WorkspacePreparationService.PreparationProgress, Runnable)
-  {field} + Application application(Path, String)
-  {field} + Path repository(Application)
-  {field} + String resolve(Application, String)
-}
-class "⟦app:app⟧ CorrectionService" as C_CorrectionService <<ApplicationService>> {
-  {field} + View.FixOptions options(String, String)
-  {field} + CorrectionResult preview(CorrectionCommand)
-  {field} + CorrectionResult save(CorrectionCommand)
-}
 class "⟦app:app⟧ DiagramRenderingService" as C_DiagramRenderingService <<ApplicationService>> {
   {field} + DiagramRenderingService.RenderingOutcome render(ArchitectureModel, RenderingEnvironment)
   {field} + List<Diagram> renderUseCases(ArchitectureModel, RenderingEnvironment, List)
+  {field} + boolean rendersAdaptersAgain(RenderingEnvironment)
   {field} + UseCaseKinds useCaseKinds(ArchitectureModel, RenderingEnvironment)
   {field} + List<UseCaseView> useCaseViews(ArchitectureModel, RenderingEnvironment)
 }
@@ -743,11 +779,43 @@ class "⟦app:app⟧ DocumentationService" as C_DocumentationService <<Applicati
   {field} + TypeInventory readTypes(AnalysisInput)
   {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List)
   {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput)
+  {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput, Map)
   {field} + UseCaseKinds useCaseKinds(BuiltModel, AnalysisInput, Path)
   {field} + List<UseCaseView> useCaseViews(BuiltModel, AnalysisInput, Path)
 }
+class "⟦app:app⟧ UseCaseViewsService" as C_UseCaseViewsService <<ApplicationService>> {
+  {field} + UseCaseViewsService.PortMethods portMethods(ArchitectureModel, RenderingEnvironment, TypeRef)
+  {field} + List<UseCaseView> views(ArchitectureModel, RenderingEnvironment)
+  {field} + UseCaseViewsService.Views viewsWithFindings(ArchitectureModel, RenderingEnvironment)
+}
+class "⟦in:app⟧ LoadApplicationFilesUseCase" as C_LoadApplicationFilesUseCase <<ApplicationService>> {
+  {field} + ApplicationFiles execute(Path, String)
+}
+class "⟦in:app⟧ ReadApplicationFileUseCase" as C_ReadApplicationFileUseCase <<ApplicationService>> {
+  {field} + ApplicationFiles.Content execute(ReadApplicationFileUseCase.ReadFileQuery)
+}
+class "⟦app:app⟧ ApplicationFilesService" as C_ApplicationFilesService <<ApplicationService>> {
+  {field} + ApplicationFiles list(Path, String)
+  {field} + ApplicationFiles.Content read(Path, String, String)
+}
+class "⟦in:app⟧ BuildArchitectureModelUseCase" as C_BuildArchitectureModelUseCase <<ApplicationService>> {
+  {field} + BuildModelResult execute(BuildModelCommand)
+}
+class "⟦out:app⟧ EnhancementPort" as C_EnhancementPort <<SecondaryPort>> {
+  {field} + void enhance(EnhancementPlan, ArchitectureModel, RenderingEnvironment)
+}
+class "⟦out:app⟧ RoleSourcePort" as C_RoleSourcePort <<SecondaryPort>> {
+  {field} + RoleSourceResult contribute(SourceContext)
+  {field} + RoleSourceKind kind()
+}
+class "⟦app:app⟧ ConventionReportService" as C_ConventionReportService <<ApplicationService>> {
+  {field} + ConventionReport report(DddlensConfiguration, ConventionService.Effective, ArchitectureModel, TypeInventory, Function)
+}
 class "⟦app:app⟧ ModelAssemblyService" as C_ModelAssemblyService <<ApplicationService>> {
   {field} + ArchitectureModel assemble(SourceContext, boolean)
+  {field} + ConventionReport conventionReport(DddlensConfiguration, ConventionService.Effective, ArchitectureModel, TypeInventory, Function)
+  {field} + ArchitectureModel dataAccess(ArchitectureModel, DddlensConfiguration)
+  {field} + ConventionService.Effective effective(DddlensConfiguration, Collection)
   {field} + Map<TypeRef, String> moduleOfType(TypeInventory)
   {field} + ArchitectureModel modules(ArchitectureModel, DddlensConfiguration, boolean)
   {field} + ArchitectureModel modules(ArchitectureModel, DddlensConfiguration, boolean, List)
@@ -764,27 +832,59 @@ class "⟦app:app⟧ ModuleFactsService" as C_ModuleFactsService <<ApplicationSe
   {field} + ModuleFacts read(Collection, ModuleSettings)
   {field} + ModuleFacts read(Collection, ModuleSettings, Collection)
 }
-class "⟦app:app⟧ RulesService" as C_RulesService <<ApplicationService>> {
-  {field} + RulesService.Analysed analysed(String, DddlensConfiguration)
-  {field} + View.Configuration configuration(String)
-  {field} + Thread prepareInBackground()
-  {field} + RuleChangeResult preview(RuleCommand)
-  {field} + RuleChangeResult save(RuleCommand)
+class "⟦app:app⟧ ProfileConventionService" as C_ProfileConventionService <<ApplicationService>> {
+  {field} + ProfileConventionService.Result roles(TypeInventory, String, Set, String, Scope, Set)
 }
-class "⟦app:app⟧ SystemOverviewService" as C_SystemOverviewService <<ApplicationService>> {
-  {field} + SystemResult create(Workspace, Collection)
-  {field} + Optional<SystemModel> model(Workspace, Collection)
+class "⟦in:app⟧ GenerateConfigurationUseCase" as C_GenerateConfigurationUseCase <<ApplicationService>> {
+  {field} + Wizard.Analysis execute(String, String)
 }
-class "⟦app:app⟧ UseCaseViewsService" as C_UseCaseViewsService <<ApplicationService>> {
-  {field} + UseCaseViewsService.PortMethods portMethods(ArchitectureModel, RenderingEnvironment, TypeRef)
-  {field} + List<UseCaseView> views(ArchitectureModel, RenderingEnvironment)
-  {field} + UseCaseViewsService.Views viewsWithFindings(ArchitectureModel, RenderingEnvironment)
+class "⟦in:app⟧ InspectSourcesUseCase" as C_InspectSourcesUseCase <<ApplicationService>> {
+  {field} + Wizard.Inspection execute(Wizard.Sources)
+}
+class "⟦in:app⟧ SaveWorkspaceUseCase" as C_SaveWorkspaceUseCase <<ApplicationService>> {
+  {field} + Wizard.Saved execute(Wizard.Save)
+}
+class "⟦in:app⟧ TestBuildCommandUseCase" as C_TestBuildCommandUseCase <<ApplicationService>> {
+  {field} + Wizard.BuildTest execute(String, String)
 }
 class "⟦app:app⟧ WizardService" as C_WizardService <<ApplicationService>> {
   {field} + Wizard.Analysis generate(String, String)
   {field} + Wizard.Inspection inspect(Wizard.Sources)
   {field} + Wizard.Saved save(Wizard.Save)
   {field} + Wizard.BuildTest testBuild(String, String)
+}
+class "⟦in:app⟧ ClearCopiesUseCase" as C_ClearCopiesUseCase <<ApplicationService>> {
+  {field} + ClearedCopies execute(ClearCopiesUseCase.ClearCopiesCommand)
+}
+class "⟦in:app⟧ CollectCodeFactsUseCase" as C_CollectCodeFactsUseCase <<ApplicationService>> {
+  {field} + CodeFacts execute(CollectCodeFactsCommand)
+}
+class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationService>> {
+  {field} + WorkspaceResult execute(RunWorkspaceCommand)
+}
+class "⟦app:app⟧ CodeFactsService" as C_CodeFactsService <<ApplicationService>> {
+  {field} + CodeFacts collect(Collection, Collection)
+}
+class "⟦app:app⟧ ProjectInputService" as C_ProjectInputService <<ApplicationService>> {
+  {field} + CodeFacts code(List)
+  {field} + ProjectInputService.ProjectInput prepare(Application, Path, SourceSelection, RepositorySettings)
+}
+class "⟦app:app⟧ SystemOverviewService" as C_SystemOverviewService <<ApplicationService>> {
+  {field} + SystemResult create(Workspace, Collection)
+  {field} + SystemResult create(Workspace, Collection, List)
+  {field} + SystemResult create(Workspace, Collection, List, Map)
+  {field} + Optional<SystemModel> model(Workspace, Collection)
+  {field} + Optional<SystemModel> model(Workspace, Collection, List)
+  {field} + Optional<SystemModel> model(Workspace, Collection, List, Map)
+}
+class "⟦app:app⟧ WorkspacePreparationService" as C_WorkspacePreparationService <<ApplicationService>> {
+  {field} + CheckedOutRepository checkout(RepositorySource, Path, boolean, Duration)
+  {field} + ApplicationFailure failure(FailureStage, RuntimeException)
+  {field} + String inOutput(Path, Path)
+  {field} + Workspace load(Path)
+  {field} + WorkspacePreparationService.Preparation prepare(Application, RunOptions, WorkspacePreparationService.PreparationProgress)
+  {field} + WorkspacePreparationService.Preparation prepare(Application, Path, RunOptions, WorkspacePreparationService.PreparationProgress)
+  {field} + Workspace select(Workspace, Set)
 }
 class "⟦d:dom⟧ ModuleEvidence" as C_ModuleEvidence <<DomainService>> {
   {field} + List<RoleCandidate> apply(List, Map, ModuleFacts)
@@ -796,12 +896,17 @@ class "⟦d:dom⟧ ModulePartitionRule" as C_ModulePartitionRule <<DomainService
 class "⟦d:dom⟧ ProposalComparison" as C_ProposalComparison <<DomainService>> {
   {field} + ComparisonResult compare(ArchitectureModel, ArchitectureModel)
 }
+class "⟦d:dom⟧ GeneratedEndpoints" as C_GeneratedEndpoints <<DomainService>> {
+  {field} + Map<String, List<ApiEndpoint>> complete(Map, List)
+  {field} + ArchitectureModel complete(ArchitectureModel, List)
+}
 class "⟦d:dom⟧ ConceptualDependencyDerivation" as C_ConceptualDependencyDerivation <<DomainService>> {
   {field} + ConceptualDependencyDerivation.Result derive(ArchitectureModel, PartitionAssignments, List)
   {field} + Optional<String> ownerOf(List, TypeRef)
 }
 class "⟦d:dom⟧ PartitionAssignmentService" as C_PartitionAssignmentService <<DomainService>> {
   {field} + PartitionAssignmentService.Result assign(ArchitectureModel, String, PartitionKind, List)
+  {field} + PartitionAssignmentService.Result assign(ArchitectureModel, String, PartitionKind, List, boolean)
   {field} + Set<TypeRef> considered(ArchitectureModel)
 }
 class "⟦d:dom⟧ PartitionRelationDerivation" as C_PartitionRelationDerivation <<DomainService>> {
@@ -817,6 +922,15 @@ class "⟦d:dom⟧ DiagramContent" as C_DiagramContent <<DomainService>> {
   {field} + DiagramScope forTopic(ArchitectureModel, Collection, Collection)
   {field} + boolean hasUseCase(ArchitectureModel, DiagramScope)
   {field} + SortedMap<TypeRef, List<TypeRef>> pictureFrames(ArchitectureModel)
+}
+class "⟦d:dom⟧ DataAccessDerivation" as C_DataAccessDerivation <<DomainService>> {
+  {field} + Map<TypeRef, TypeRef> adapterAggregate(ArchitectureModel, Set)
+  {field} + SortedMap<TypeRef, SortedSet<TypeRef>> adapterAggregates(ArchitectureModel)
+  {field} + Map<String, List<TypeRef>> adapterGroups(ArchitectureModel, Map)
+  {field} + ArchitectureModel apply(ArchitectureModel, ClassLinks)
+  {field} + DataAccessDerivation.Derived derive(ArchitectureModel, ClassLinks)
+  {field} + DataAccessDerivation.Derived derive(ArchitectureModel, ClassLinks, boolean)
+  {field} + Map<String, TypeRef> tableAggregates(ArchitectureModel)
 }
 class "⟦d:dom⟧ RelationDerivation" as C_RelationDerivation <<DomainService>> {
   {field} + SortedSet<Relation> derive(ArchitectureModel, ClassLinks)
@@ -835,6 +949,17 @@ class "⟦d:dom⟧ ModuleLayerService" as C_ModuleLayerService <<DomainService>>
 class "⟦d:dom⟧ ModuleRuleService" as C_ModuleRuleService <<DomainService>> {
   {field} + ModuleFacts check(ModuleFacts, ModuleSettings)
   {field} + Optional<ModuleLayer> suggested(String)
+}
+class "Builder" as C_Builder <<DomainService>> {
+  {field} + TechnologyHints build()
+  {field} + TechnologyHints.Builder frameworks(String...)
+  {field} + TechnologyHints.Builder inbound(String...)
+  {field} + TechnologyHints.Builder library(String, LibraryGroup)
+  {field} + TechnologyHints.Builder markers(String...)
+  {field} + TechnologyHints.Builder persistence(String...)
+  {field} + TechnologyHints.Builder persistenceLibrary(String, String)
+  {field} + TechnologyHints.Builder services(String...)
+  {field} + TechnologyHints.Builder technical(String...)
 }
 class "⟦d:dom⟧ ModelValidator" as C_ModelValidator <<DomainService>> {
   {field} + boolean needsRole(TypeRef, Map)
@@ -857,6 +982,14 @@ class "⟦d:dom⟧ RelationKindRule" as C_RelationKindRule <<DomainService>> {
 }
 class "⟦d:dom⟧ SystemAssembler" as C_SystemAssembler <<DomainService>> {
   {field} + SystemModel assemble(Workspace, Collection)
+  {field} + SystemModel assemble(Workspace, Collection, Map)
+}
+class "⟦d:dom⟧ HandoverDerivation" as C_HandoverDerivation <<DomainService>> {
+  {field} + HandoverDerivation.Result derive(List, Map, Map)
+  {field} + HandoverDerivation.Result derive(List, Map, Map, boolean)
+  {field} + HandoverDerivation.Result derive(List, Map, Map, boolean, Function)
+  {field} + List<TypeRef> serializedIn(UseCaseView, AdapterModel)
+  {field} + ArchitectureModel withMessageTypes(ArchitectureModel, List)
 }
 class "⟦d:dom⟧ UseCaseViewService" as C_UseCaseViewService <<DomainService>> {
   {field} + AccessKind access(String, String)
@@ -865,22 +998,9 @@ class "⟦d:dom⟧ UseCaseViewService" as C_UseCaseViewService <<DomainService>>
   {field} + UseCaseViewService.Result viewsAndKinds(ArchitectureModel, RimFacts, List, UseCaseViewSettings)
   {field} + boolean writing(String)
 }
-C_AdapterDiagramPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
 C_AdapterSourcePort ..> C_ArchitectureModel__ArchitectureModel : «uses»
 C_AdapterSourcePort ..> C_ArchitectureModel__ArchitectureModel : «provides» AdapterSourcePort.read AdapterModel
-C_DiagramRenderPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
-C_EnhancementPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
-C_ModelExportPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
-C_ModelSequenceDiagramPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
-C_ModuleDiagramPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
-C_RelationSourcePort ..> C_ArchitectureModel__ArchitectureModel : «provides» RelationSourcePort.contribute Relation
-C_ReportPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
-C_RoleSourcePort ..> C_ArchitectureModel__ArchitectureModel : «provides» RoleSourcePort.kind RoleSourceKind
 C_SchemaPort ..> C_ArchitectureModel__ArchitectureModel : «provides» SchemaPort.foreignKeys ForeignKey
-C_UseCaseDiagramPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
-C_WovenSequenceDiagramPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
-C_AccessCorrectionService --> C_RulesService
-C_AccessCorrectionService --> C_UseCaseViewsService
 C_AdapterModelService --> C_AdapterSourcePort
 C_AdapterModelService --> C_SchemaPort
 C_AdapterModelService ..> C_ArchitectureModel__ArchitectureModel : «uses»
@@ -889,9 +1009,51 @@ C_AnalysisService --> C_DocumentationService
 C_AnalysisService --> C_RoleSourcePort
 C_AnalysisService --> C_SchemaPort
 C_AnalysisService --> C_ProposalComparison
-C_AnalysisViewService --> C_AnalysisService
+C_AnalyzeApplicationUseCase --> C_AnalysisService
+C_AnalyzeApplicationCommand ..> C_AnalyzeApplicationUseCase : «is processed by» AnalyzeApplicationHandler.execute
+C_AnalyzeWorkspaceUseCase --> C_WorkspacePreparationService
+C_AnalyzeWorkspaceUseCase --> C_AnalysisService
+C_AnalyzeWorkspaceCommand ..> C_AnalyzeWorkspaceUseCase : «is processed by» AnalyzeWorkspaceHandler.execute
+C_CodeStatesService --> C_WorkspacePreparationService
 C_CodeStatesService --> C_DocumentationService
+C_CheckCodeStateUseCase --> C_CodeStatesService
+C_CompareCodeStatesUseCase --> C_WorkspacePreparationService
+C_CompareCodeStatesUseCase --> C_CodeStatesService
+C_CompareCodeStatesCommand ..> C_CompareCodeStatesUseCase : «is processed by» CompareCodeStatesHandler.execute
+C_LoadCodeStatesUseCase --> C_CodeStatesService
+C_AccessCorrectionService --> C_RulesService
+C_AccessCorrectionService --> C_UseCaseViewsService
+C_AnalysisViewService --> C_WorkspacePreparationService
+C_AnalysisViewService --> C_AnalysisService
 C_CorrectionService --> C_AnalysisViewService
+C_RulesService --> C_WorkspacePreparationService
+C_RulesService --> C_DocumentationService
+C_ChangeRulesUseCase --> C_RulesService
+C_CorrectAssignmentUseCase --> C_CorrectionService
+C_LoadAccessOptionsUseCase --> C_AccessCorrectionService
+C_LoadAnalysisViewUseCase --> C_AnalysisViewService
+C_LoadConfigurationViewUseCase --> C_RulesService
+C_LoadEffectiveConfigurationUseCase --> C_RulesService
+C_LoadFixOptionsUseCase --> C_CorrectionService
+C_PreviewAccessUseCase --> C_AccessCorrectionService
+C_PreviewCorrectionUseCase --> C_CorrectionService
+C_PreviewRuleChangeUseCase --> C_RulesService
+C_QuickRunUseCase --> C_WorkspacePreparationService
+C_QuickRunUseCase --> C_DocumentationService
+C_Command ..> C_QuickRunUseCase : «is processed by» QuickRunHandler.execute
+C_SetAccessUseCase --> C_AccessCorrectionService
+C_ShowEffectiveConfigurationUseCase --> C_WorkspacePreparationService
+C_ShowEffectiveConfigurationUseCase --> C_DocumentationService
+C_ShowEffectiveConfigurationCommand ..> C_ShowEffectiveConfigurationUseCase : «is processed by» ShowEffectiveConfigurationHandler.execute
+C_StartAnalysisUseCase --> C_AnalysisViewService
+C_AdapterDiagramPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_DiagramRenderPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_ModelExportPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_ModelSequenceDiagramPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_ModuleDiagramPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_ReportPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_UseCaseDiagramPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_WovenSequenceDiagramPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
 C_DiagramRenderingService --> C_DiagramSelectionService
 C_DiagramRenderingService --> C_EnhancementPort
 C_DiagramRenderingService --> C_WovenSequenceDiagramPort
@@ -909,18 +1071,32 @@ C_DocumentationService --> C_DiagramRenderingService
 C_DocumentationService --> C_ReportPort
 C_DocumentationService --> C_ModelExportPort
 C_DocumentationService ..> C_ArchitectureModel__ArchitectureModel : «provides» DocumentationService.readModules ModuleFacts
+C_UseCaseViewsService --> C_UseCaseViewService
+C_UseCaseViewsService ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_GenerateDiagramsUseCase --> C_DocumentationService
+C_GenerateDiagramsCommand ..> C_GenerateDiagramsUseCase : «is processed by» GenerateDiagramsHandler.execute
+C_ApplicationFilesService --> C_WorkspacePreparationService
+C_LoadApplicationFilesUseCase --> C_ApplicationFilesService
+C_ReadApplicationFileUseCase --> C_ApplicationFilesService
+C_EnhancementPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_RoleSourcePort ..> C_ArchitectureModel__ArchitectureModel : «provides» RoleSourcePort.kind RoleSourceKind
+C_ConventionReportService --> C_ProfileConventionService
+C_ConventionReportService ..> C_ArchitectureModel__ArchitectureModel : «uses»
 C_ModelAssemblyService --> C_RoleSourcePort
-C_ModelAssemblyService --> C_RelationSourcePort
 C_ModelAssemblyService --> C_ModelValidator
 C_ModelAssemblyService --> C_PartitionAssignmentService
 C_ModelAssemblyService --> C_PartitionRelationDerivation
 C_ModelAssemblyService --> C_ConceptualDependencyDerivation
 C_ModelAssemblyService --> C_RelationDerivation
+C_ModelAssemblyService --> C_DataAccessDerivation
 C_ModelAssemblyService --> C_ModuleFactsService
+C_ModelAssemblyService --> C_ProfileConventionService
+C_ModelAssemblyService --> C_ConventionReportService
 C_ModelAssemblyService ..> C_ArchitectureModel__ArchitectureModel : «uses»
 C_ModelAssemblyService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModelAssemblyService.modules
 C_ModelAssemblyService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModelAssemblyService.readModules ModuleFacts
 C_ModelAssemblyService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModelAssemblyService.assemble
+C_ModelAssemblyService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModelAssemblyService.dataAccess
 C_ModelAssemblyService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModelAssemblyService.place
 C_ModelAssemblyService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModelAssemblyService.partition
 C_ModuleFactsService --> C_ModuleLayerService
@@ -928,47 +1104,33 @@ C_ModuleFactsService --> C_ModuleRuleService
 C_ModuleFactsService ..> C_ArchitectureModel__ArchitectureModel : «uses»
 C_ModuleFactsService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModuleFactsService.attach
 C_ModuleFactsService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModuleFactsService.read ModuleFacts
-C_RulesService --> C_DocumentationService
-C_SystemOverviewService --> C_SystemAssembler
-C_UseCaseViewsService --> C_UseCaseViewService
-C_UseCaseViewsService ..> C_ArchitectureModel__ArchitectureModel : «uses»
-C_WizardService --> C_AnalysisService
-C_AnalyzeApplicationUseCase --> C_AnalysisService
-C_AnalyzeApplicationCommand ..> C_AnalyzeApplicationUseCase : «is processed by» AnalyzeApplicationHandler.execute
-C_AnalyzeWorkspaceUseCase --> C_AnalysisService
-C_AnalyzeWorkspaceCommand ..> C_AnalyzeWorkspaceUseCase : «is processed by» AnalyzeWorkspaceHandler.execute
+C_ProfileConventionService ..> C_ArchitectureModel__ArchitectureModel : «uses» Scope
 C_BuildArchitectureModelUseCase --> C_DocumentationService
 C_BuildModelCommand ..> C_BuildArchitectureModelUseCase : «is processed by» BuildArchitectureModelHandler.execute
-C_ChangeRulesUseCase --> C_RulesService
-C_CheckCodeStateUseCase --> C_CodeStatesService
-C_CompareCodeStatesUseCase --> C_CodeStatesService
-C_CompareCodeStatesCommand ..> C_CompareCodeStatesUseCase : «is processed by» CompareCodeStatesHandler.execute
-C_CorrectAssignmentUseCase --> C_CorrectionService
+C_WizardService --> C_WorkspacePreparationService
+C_WizardService --> C_AnalysisService
 C_GenerateConfigurationUseCase --> C_WizardService
-C_GenerateDiagramsUseCase --> C_DocumentationService
-C_GenerateDiagramsCommand ..> C_GenerateDiagramsUseCase : «is processed by» GenerateDiagramsHandler.execute
 C_InspectSourcesUseCase --> C_WizardService
-C_LoadAccessOptionsUseCase --> C_AccessCorrectionService
-C_LoadAnalysisViewUseCase --> C_AnalysisViewService
-C_LoadCodeStatesUseCase --> C_CodeStatesService
-C_LoadConfigurationViewUseCase --> C_RulesService
-C_LoadFixOptionsUseCase --> C_CorrectionService
-C_PreviewAccessUseCase --> C_AccessCorrectionService
-C_PreviewCorrectionUseCase --> C_CorrectionService
-C_PreviewRuleChangeUseCase --> C_RulesService
-C_QuickRunUseCase --> C_DocumentationService
-C_Command ..> C_QuickRunUseCase : «is processed by» QuickRunHandler.execute
+C_SaveWorkspaceUseCase --> C_WizardService
+C_TestBuildCommandUseCase --> C_WizardService
+C_CodeFactsService ..> C_ArchitectureModel__ArchitectureModel : «provides» CodeFactsService.collect CodeFacts
+C_ProjectInputService ..> C_ArchitectureModel__ArchitectureModel : «provides» ProjectInputService.code CodeFacts
+C_SystemOverviewService --> C_SystemAssembler
+C_WorkspacePreparationService --> C_ProjectInputService
+C_ClearCopiesUseCase --> C_WorkspacePreparationService
+C_ClearCopiesCommand ..> C_ClearCopiesUseCase : «is processed by» ClearCopiesHandler.execute
+C_CollectCodeFactsCommand ..> C_CollectCodeFactsUseCase : «is processed by» CollectCodeFactsHandler.execute
+C_CollectCodeFactsUseCase ..> C_ArchitectureModel__ArchitectureModel : «provides» CollectCodeFactsHandler.execute CodeFacts
+C_RunWorkspaceUseCase --> C_WorkspacePreparationService
 C_RunWorkspaceUseCase --> C_DocumentationService
 C_RunWorkspaceUseCase --> C_SystemOverviewService
 C_RunWorkspaceCommand ..> C_RunWorkspaceUseCase : «is processed by» RunWorkspaceHandler.execute
-C_SaveWorkspaceUseCase --> C_WizardService
-C_SetAccessUseCase --> C_AccessCorrectionService
-C_StartAnalysisUseCase --> C_AnalysisViewService
-C_TestBuildCommandUseCase --> C_WizardService
 C_ModuleEvidence ..> C_ArchitectureModel__ArchitectureModel : «uses» ModuleFacts
 C_ModuleEvidence ..> C_ArchitectureModel__ArchitectureModel : «provides» ModuleEvidence.hints ModuleLayer
 C_ModulePartitionRule ..> C_ArchitectureModel__ArchitectureModel : «uses» ModuleCut
 C_ProposalComparison ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_GeneratedEndpoints ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_GeneratedEndpoints ..> C_ArchitectureModel__ArchitectureModel : «provides» GeneratedEndpoints.complete
 C_ConceptualDependencyDerivation ..> C_ArchitectureModel__ArchitectureModel : «uses»
 C_ConceptualDependencyDerivation ..> C_ArchitectureModel__ArchitectureModel : «uses» PartitionAssignments
 C_PartitionAssignmentService ..> C_ArchitectureModel__ArchitectureModel : «uses»
@@ -976,6 +1138,8 @@ C_PartitionAssignmentService ..> C_ArchitectureModel__ArchitectureModel : «uses
 C_PartitionRelationDerivation ..> C_ArchitectureModel__ArchitectureModel : «uses»
 C_PartitionRelationDerivation ..> C_ArchitectureModel__ArchitectureModel : «uses» PartitionAssignments
 C_DiagramContent ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_DataAccessDerivation ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_DataAccessDerivation ..> C_ArchitectureModel__ArchitectureModel : «provides» DataAccessDerivation.apply
 C_RelationDerivation ..> C_ArchitectureModel__ArchitectureModel : «uses»
 C_RelationDerivation ..> C_ArchitectureModel__ArchitectureModel : «provides» RelationDerivation.derive Relation
 C_LibraryGroups ..> C_ArchitectureModel__ArchitectureModel : «provides» LibraryGroups.group LibraryGroup
@@ -988,6 +1152,7 @@ C_ModuleLayerService ..> C_ArchitectureModel__ArchitectureModel : «provides» M
 C_ModuleRuleService ..> C_ArchitectureModel__ArchitectureModel : «uses» ModuleFacts
 C_ModuleRuleService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModuleRuleService.check ModuleFacts
 C_ModuleRuleService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModuleRuleService.suggested ModuleLayer
+C_Builder ..> C_ArchitectureModel__ArchitectureModel : «uses» LibraryGroup
 C_ModelValidator ..> C_ArchitectureModel__ArchitectureModel : «uses» Scope
 C_PlacementService ..> C_ArchitectureModel__ArchitectureModel : «provides» PlacementService.placements TypePlacement
 C_PlacementService ..> C_ArchitectureModel__ArchitectureModel : «provides» PlacementService.layer Layer
@@ -995,6 +1160,9 @@ C_AnticorruptionLayerRule ..|> C_RelationKindRule
 C_ConformistRule ..|> C_RelationKindRule
 C_RelationKindRule ..> C_ArchitectureModel__ArchitectureModel : «uses»
 C_SystemAssembler --> C_RelationKindRule
+C_HandoverDerivation ..> C_ArchitectureModel__ArchitectureModel : «uses» AdapterModel
+C_HandoverDerivation ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_HandoverDerivation ..> C_ArchitectureModel__ArchitectureModel : «provides» HandoverDerivation.withMessageTypes
 C_UseCaseViewService ..> C_ArchitectureModel__ArchitectureModel : «uses»
 legend top left
 <b>Legend</b>

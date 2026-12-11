@@ -1,14 +1,14 @@
 package de.kimmlingen.dddlens.acceptance;
 
-import de.kimmlingen.dddlens.application.port.in.GenerationResult;
+import de.kimmlingen.dddlens.application.diagrams.port.in.GenerationResult;
 import de.kimmlingen.dddlens.domain.finding.Finding;
 import de.kimmlingen.dddlens.domain.finding.FindingCategory;
 import de.kimmlingen.dddlens.domain.finding.Severity;
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.Set;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -35,6 +35,10 @@ class SelfPartitionsAcceptanceTest {
         GoldenFiles.assertMatches(output, SelfDescription.ROOT.resolve("src/dddlens/gallery"), "self",
             Set.of(".nomnoml", ".puml"));
         assertThat(Examples.readWithoutOrigin(output.resolve("domain/overview.nomnoml")))
+            .as("with that many areas the overview shows the areas grouped by part")
+            .contains("[<AF> Workspace and system <<Part>>|", "ArchitectureModel <<Area>> ]")
+            .doesNotContain("<<ValueObject>>");
+        assertThat(Examples.readWithoutOrigin(output.resolve("domain/overview-full.nomnoml")))
             .as("the result refers to the domain frame instead of holding the domain types")
             .contains("[<AF> BuildModelResult <<Model>>]  --[<label> model] --> [<AF> ArchitectureModel <<Model>>]")
             .as("nested records of the configuration are application models with part-of edges")

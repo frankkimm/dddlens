@@ -40,3 +40,8 @@ Everything each use case touches; one diagram per use case in use-cases/. Use ca
 | WARNING | UNASSIGNED_IN_SCOPE | DDDLENS-103 com.example.order.domain.Coupon has no role. |
 | WARNING | ORPHAN_CONFIG_ENTRY | DDDLENS-104 classes[domain.Missing] matches no type. |
 | INFO | USE_CASE_CHAIN_OPEN | DDDLENS-117 Use case PlaceOrderUseCase: the chain ends at PlaceOrderUseCase (no inbound adapter). |
+
+
+## Conventions
+
+- Convention `profileRules` is switched off.

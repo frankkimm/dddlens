@@ -1,5 +1,6 @@
 package de.kimmlingen.dddlens.domain.workspace;
 
+import de.kimmlingen.dddlens.domain.frontend.AnalysedFrontend;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
@@ -11,9 +12,10 @@ import java.util.Objects;
  * @param applications  results in the order of the workspace
  * @param index         entry page of the workspace; {@code null} before it is written
  * @param system        result of the system overview; {@code null} if the run made none
+ * @param frontends     the frontends read and matched, in the order of the workspace
  */
 public record WorkspaceResult(Path workspaceFile, List<ApplicationResult> applications, Path index,
-        SystemResult system) {
+        SystemResult system, List<AnalysedFrontend> frontends) {
 
     /**
      * Validates the components and copies the results.
@@ -22,10 +24,25 @@ public record WorkspaceResult(Path workspaceFile, List<ApplicationResult> applic
      * @param applications  results
      * @param index         entry page or {@code null}
      * @param system        system result or {@code null}
+     * @param frontends     copied; {@code null} becomes empty
      */
     public WorkspaceResult {
         Objects.requireNonNull(workspaceFile, "workspaceFile");
         applications = applications == null ? List.of() : List.copyOf(applications);
+        frontends = frontends == null ? List.of() : List.copyOf(frontends);
+    }
+
+    /**
+     * Creates a result without frontends.
+     *
+     * @param workspaceFile the workspace file
+     * @param applications  results
+     * @param index         entry page or {@code null}
+     * @param system        system result or {@code null}
+     */
+    public WorkspaceResult(final Path workspaceFile, final List<ApplicationResult> applications, final Path index,
+            final SystemResult system) {
+        this(workspaceFile, applications, index, system, List.of());
     }
 
     /**
@@ -65,7 +82,7 @@ public record WorkspaceResult(Path workspaceFile, List<ApplicationResult> applic
      * @return the result with the page
      */
     public WorkspaceResult withIndex(final Path page) {
-        return new WorkspaceResult(workspaceFile, applications, page, system);
+        return new WorkspaceResult(workspaceFile, applications, page, system, frontends);
     }
 
     /**
@@ -75,6 +92,16 @@ public record WorkspaceResult(Path workspaceFile, List<ApplicationResult> applic
      * @return the result with the system
      */
     public WorkspaceResult withSystem(final SystemResult overview) {
-        return new WorkspaceResult(workspaceFile, applications, index, overview);
+        return new WorkspaceResult(workspaceFile, applications, index, overview, frontends);
+    }
+
+    /**
+     * Returns the result with the frontends.
+     *
+     * @param read the frontends read and matched
+     * @return a copy with them
+     */
+    public WorkspaceResult withFrontends(final List<AnalysedFrontend> read) {
+        return new WorkspaceResult(workspaceFile, applications, index, system, read);
     }
 }

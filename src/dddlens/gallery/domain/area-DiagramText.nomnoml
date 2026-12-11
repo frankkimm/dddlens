@@ -39,30 +39,34 @@ out — Outbound port
 app — dddlens-application
 ]
 ]
-// !!! de.kimmlingen.dddlens.application.port.in.RunWorkspaceCommand !!!
+// !!! de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceCommand !!!
 [<DC> ⟦in:app⟧ RunWorkspaceCommand <<DomainCommand>> |
 workspaceFile: Path
 applications: Set<String>
 options: RunOptions
 progress: WorkspaceProgress
 ]
-// !!! de.kimmlingen.dddlens.application.port.in.RunWorkspaceUseCase !!!
+// !!! de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceUseCase !!!
 [<AS> ⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>> |
 + WorkspaceResult execute(RunWorkspaceCommand)
 ]
-// !!! de.kimmlingen.dddlens.application.port.out.SystemDiagramPort !!!
+// !!! de.kimmlingen.dddlens.application.workspace.port.out.SystemDiagramPort !!!
 [<SP> ⟦out:app⟧ SystemDiagramPort <<SecondaryPort>> |
 + List<DiagramText> texts(SystemModel, SystemSettings)
 + List<Path> write(SystemModel, SystemSettings)
 + List<Path> writeImages(List, Set, SystemSettings)
 ]
-// !!! de.kimmlingen.dddlens.application.service.SystemOverviewService !!!
+// !!! de.kimmlingen.dddlens.application.workspace.service.SystemOverviewService !!!
 [<AS> ⟦app:app⟧ SystemOverviewService <<ApplicationService>> |
 + SystemResult create(Workspace, Collection)
++ SystemResult create(Workspace, Collection, List)
++ SystemResult create(Workspace, Collection, List, Map)
 + Optional<SystemModel> model(Workspace, Collection)
++ Optional<SystemModel> model(Workspace, Collection, List)
++ Optional<SystemModel> model(Workspace, Collection, List, Map)
 ]
 [<AF> DiagramText <<Model>>|
-// !!! de.kimmlingen.dddlens.application.model.DiagramText !!!
+// !!! de.kimmlingen.dddlens.application.diagrams.model.DiagramText !!!
 [<APM> ⟦app:app⟧ DiagramText <<ApplicationModel>> |
 id: String
 title: String

@@ -7,9 +7,10 @@
 version: 1
 system:
   output: target/system
+  formats: [nomnoml, plantuml, html, svg]   # svg: the system and frontend diagrams also as images, as the application
 applications:
   - name: dddlens
-    version: 0.1.0
+    version: 0.2.0
     directory: ../..
     source: sources
     # helpers of the tests, the examples and the tests themselves are no part of dddlens
@@ -20,12 +21,12 @@ applications:
 documentation:
   enabled: true
   directory: target/self/architecture
-# The browser application of the web UI (Angular): dddlens reads no TypeScript, so it is named here. It calls the
-# interface of the web UI server, which is part of dddlens.
-externalSystems:
+# The browser application of the web UI (Angular), read from its sources: its calls of the interface of the web UI
+# server are matched with the specification of that interface and with the routes of the server, part of dddlens.
+frontends:
   - name: dddlens-web
-    kind: frontend
-    description: Web UI in the browser (Angular), not analysed
-relations:
-  - from: dddlens-web
-    to: dddlens
+    directory: ../../dddlens-ui/src/main/web-app
+    apis:
+      - ../../dddlens-ui/src/main/openapi/dddlens-ui-api.yaml
+    prefixes:
+      - { prefix: /api, application: dddlens }

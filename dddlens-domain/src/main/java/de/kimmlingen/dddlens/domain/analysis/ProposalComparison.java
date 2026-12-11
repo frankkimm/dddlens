@@ -104,6 +104,7 @@ public final class ProposalComparison {
             case YAML_RULE -> "rule " + source.ref();
             case YAML_CLASS -> "classes";
             case HEURISTIC -> "inherited";
+            case CONVENTION -> "convention " + source.ref();
             case CODE_MARKER_DLC, JMOLECULES -> "code";
         };
     }

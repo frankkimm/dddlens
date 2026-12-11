@@ -1,8 +1,8 @@
 package de.kimmlingen.dddlens.adapter.out.git;
 
-import de.kimmlingen.dddlens.application.port.out.HistoryPort;
-import de.kimmlingen.dddlens.application.port.out.ProjectRevisionPort;
-import de.kimmlingen.dddlens.application.port.out.RemoteRepositoryPort;
+import de.kimmlingen.dddlens.application.history.port.out.HistoryPort;
+import de.kimmlingen.dddlens.application.wizard.port.out.RemoteRepositoryPort;
+import de.kimmlingen.dddlens.application.workspace.port.out.ProjectRevisionPort;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;

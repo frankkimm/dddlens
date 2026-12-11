@@ -1,19 +1,19 @@
 package de.kimmlingen.dddlens.adapter.in.cli;
 
+import de.kimmlingen.dddlens.application.comparison.model.ApplicationDiff;
+import de.kimmlingen.dddlens.application.comparison.model.CodeStatesDiff;
+import de.kimmlingen.dddlens.application.comparison.model.DiffOutput;
+import de.kimmlingen.dddlens.application.comparison.model.ModelDiffResult;
+import de.kimmlingen.dddlens.application.comparison.model.ModelSource;
+import de.kimmlingen.dddlens.application.comparison.model.WorkspaceDiff;
+import de.kimmlingen.dddlens.application.comparison.port.in.CompareCodeStatesCommand;
+import de.kimmlingen.dddlens.application.comparison.port.in.CompareCodeStatesUseCase;
+import de.kimmlingen.dddlens.application.comparison.port.in.CompareModelsCommand;
+import de.kimmlingen.dddlens.application.comparison.port.in.CompareModelsUseCase;
+import de.kimmlingen.dddlens.application.comparison.port.in.CompareWorkspaceCommand;
+import de.kimmlingen.dddlens.application.comparison.port.in.CompareWorkspaceUseCase;
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.ApplicationDiff;
-import de.kimmlingen.dddlens.application.model.CodeStatesDiff;
-import de.kimmlingen.dddlens.application.model.DiffOutput;
-import de.kimmlingen.dddlens.application.model.ModelDiffResult;
-import de.kimmlingen.dddlens.application.model.ModelSource;
-import de.kimmlingen.dddlens.application.model.RunOptions;
-import de.kimmlingen.dddlens.application.model.WorkspaceDiff;
-import de.kimmlingen.dddlens.application.port.in.CompareCodeStatesCommand;
-import de.kimmlingen.dddlens.application.port.in.CompareCodeStatesUseCase;
-import de.kimmlingen.dddlens.application.port.in.CompareModelsCommand;
-import de.kimmlingen.dddlens.application.port.in.CompareModelsUseCase;
-import de.kimmlingen.dddlens.application.port.in.CompareWorkspaceCommand;
-import de.kimmlingen.dddlens.application.port.in.CompareWorkspaceUseCase;
+import de.kimmlingen.dddlens.application.workspace.model.RunOptions;
 import de.kimmlingen.dddlens.domain.diff.DiffCondition;
 import de.kimmlingen.dddlens.domain.diff.ModelDiff;
 import de.kimmlingen.dddlens.domain.diff.SystemDiff;
@@ -35,6 +35,7 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.ITypeConverter;
+import picocli.CommandLine.Mixin;
 import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.ParameterException;
@@ -50,7 +51,10 @@ import picocli.CommandLine.TypeConversionException;
     description = {"Compares two states of the architecture.",
         "  dddlens diff <from> <to>: two model exports (files or output directories)",
         "  dddlens diff --workspace <file> --from <ref> [--to <ref>] [<application>...]: two git states"})
-public class DiffCommand implements Callable<Integer> {
+public class DiffCommand implements Callable<Integer>, UsesPlugins {
+
+    @Mixin
+    private PluginOptions pluginOptions = new PluginOptions();
 
     /** Exit code: compared, with or without changes, and no condition met. */
     public static final int COMPARED = 0;
@@ -148,6 +152,22 @@ public class DiffCommand implements Callable<Integer> {
         this.compareModels = Objects.requireNonNull(compareModels, "compareModels");
         this.compareWorkspace = Objects.requireNonNull(compareWorkspace, "compareWorkspace");
         this.compareCodeStates = Objects.requireNonNull(compareCodeStates, "compareCodeStates");
+    }
+
+    /**
+     * {@inheritDoc}.
+     */
+    @Override
+    public PluginOptions pluginOptions() {
+        return pluginOptions;
+    }
+
+    /**
+     * {@inheritDoc}.
+     */
+    @Override
+    public Path pluginWorkspace() {
+        return null;
     }
 
     /**

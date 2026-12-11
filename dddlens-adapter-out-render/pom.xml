@@ -6,7 +6,7 @@
     <parent>
         <groupId>de.kimmlingen.dddlens</groupId>
         <artifactId>dddlens-parent</artifactId>
-        <version>0.1.0</version>
+        <version>0.2.0</version>
     </parent>
 
     <artifactId>dddlens-adapter-out-render</artifactId>
@@ -15,6 +15,11 @@
         assignment report.</description>
 
     <dependencies>
+        <dependency>
+            <groupId>de.kimmlingen.dddlens</groupId>
+            <artifactId>dddlens-output</artifactId>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>de.kimmlingen.dddlens</groupId>
             <artifactId>dddlens-application</artifactId>

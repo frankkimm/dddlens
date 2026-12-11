@@ -1,0 +1,7 @@
+version: 1
+basePackage: com.example.smoke
+scope:
+  packages: [com.example.smoke]
+classes:
+  - { class: Order, role: AGGREGATE_ROOT }
+  - { class: OrderId, role: IDENTITY }

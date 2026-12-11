@@ -1,6 +1,6 @@
 package de.kimmlingen.dddlens.adapter.out.maven;
 
-import de.kimmlingen.dddlens.application.model.RepositorySettings;
+import de.kimmlingen.dddlens.application.workspace.model.RepositorySettings;
 import eu.maveniverse.maven.mima.context.ContextOverrides;
 
 /**

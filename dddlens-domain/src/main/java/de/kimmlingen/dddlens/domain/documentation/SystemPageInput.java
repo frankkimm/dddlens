@@ -3,6 +3,7 @@ package de.kimmlingen.dddlens.domain.documentation;
 import de.kimmlingen.dddlens.domain.system.SystemModel;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -17,9 +18,12 @@ import java.util.Set;
  * @param contextMap   identifier of the context map of the system; {@code null} if none was drawn
  * @param components   identifier of the components of the system; {@code null} if none was drawn
  * @param sections     the sections to write
+ * @param contractChannels identifier of the diagram per contract channel ({@code specification#channel}), only for
+ *                     those drawn, in the order of the descriptions
  */
 public record SystemPageInput(String id, PageHeader header, SystemModel system, List<ApplicationEntry> applications,
-        List<UnusedInterface> unused, String contextMap, String components, Set<SectionId> sections) {
+        List<UnusedInterface> unused, String contextMap, String components, Set<SectionId> sections,
+        Map<String, String> contractChannels) {
 
     /**
      * Validates the components and copies the lists.
@@ -32,6 +36,7 @@ public record SystemPageInput(String id, PageHeader header, SystemModel system, 
      * @param contextMap   diagram or {@code null}
      * @param components   diagram or {@code null}
      * @param sections     sections or {@code null} for all
+     * @param contractChannels diagrams of the contract channels; {@code null} becomes empty
      */
     public SystemPageInput {
         Objects.requireNonNull(id, "id");
@@ -40,6 +45,26 @@ public record SystemPageInput(String id, PageHeader header, SystemModel system, 
         applications = applications == null ? List.of() : List.copyOf(applications);
         unused = unused == null ? List.of() : List.copyOf(unused);
         sections = sections == null ? EnumSet.allOf(SectionId.class) : Set.copyOf(sections);
+        contractChannels = contractChannels == null ? Map.of()
+            : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(contractChannels));
+    }
+
+    /**
+     * Creates the input without diagrams of contract channels.
+     *
+     * @param id           file name; required
+     * @param header       origin; required
+     * @param system       system model; required
+     * @param applications applications or {@code null}
+     * @param unused       unused interfaces or {@code null}
+     * @param contextMap   diagram or {@code null}
+     * @param components   diagram or {@code null}
+     * @param sections     sections or {@code null} for all
+     */
+    public SystemPageInput(final String id, final PageHeader header, final SystemModel system,
+            final List<ApplicationEntry> applications, final List<UnusedInterface> unused, final String contextMap,
+            final String components, final Set<SectionId> sections) {
+        this(id, header, system, applications, unused, contextMap, components, sections, null);
     }
 
     /**

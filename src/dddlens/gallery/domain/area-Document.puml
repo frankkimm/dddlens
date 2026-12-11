@@ -58,11 +58,6 @@ class "⟦in:app⟧ AnalyzeWorkspaceCommand" as C_AnalyzeWorkspaceCommand <<Doma
   {field} options: AnalysisOptions
   {field} progress: AnalysisProgress
 }
-class "⟦in:app⟧ BuildModelCommand" as C_BuildModelCommand <<DomainCommand>> {
-  {field} configFile: Path
-  {field} input: AnalysisInput
-  {field} strict: boolean
-}
 class "⟦in:app⟧ CompareCodeStatesCommand" as C_CompareCodeStatesCommand <<DomainCommand>> {
   {field} workspaceFile: Path
   {field} application: String
@@ -87,14 +82,24 @@ class "⟦in:app⟧ CompareWorkspaceCommand" as C_CompareWorkspaceCommand <<Doma
   {field} conditions: Set<DiffCondition>
   {field} output: DiffOutput
 }
+class "⟦in:app⟧ Command" as C_Command <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} application: String
+}
+class "⟦in:app⟧ ShowEffectiveConfigurationCommand" as C_ShowEffectiveConfigurationCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} applications: Set<String>
+  {field} options: RunOptions
+}
 class "⟦in:app⟧ GenerateDiagramsCommand" as C_GenerateDiagramsCommand <<DomainCommand>> {
   {field} model: BuildModelResult
   {field} input: AnalysisInput
   {field} outputDirectory: Path
 }
-class "⟦in:app⟧ Command" as C_Command <<DomainCommand>> {
-  {field} workspaceFile: Path
-  {field} application: String
+class "⟦in:app⟧ BuildModelCommand" as C_BuildModelCommand <<DomainCommand>> {
+  {field} configFile: Path
+  {field} input: AnalysisInput
+  {field} strict: boolean
 }
 class "⟦in:app⟧ RunWorkspaceCommand" as C_RunWorkspaceCommand <<DomainCommand>> {
   {field} workspaceFile: Path
@@ -108,11 +113,16 @@ class "⟦in:app⟧ AnalyzeApplicationUseCase" as C_AnalyzeApplicationUseCase <<
 class "⟦in:app⟧ AnalyzeWorkspaceUseCase" as C_AnalyzeWorkspaceUseCase <<ApplicationService>> {
   {field} + WorkspaceAnalysisResult execute(AnalyzeWorkspaceCommand)
 }
-class "⟦in:app⟧ BuildArchitectureModelUseCase" as C_BuildArchitectureModelUseCase <<ApplicationService>> {
-  {field} + BuildModelResult execute(BuildModelCommand)
+class "⟦out:app⟧ AnalysisExportPort" as C_AnalysisExportPort <<SecondaryPort>> {
+  {field} + Document export(AnalysisOutcome)
 }
-class "⟦in:app⟧ ChangeRulesUseCase" as C_ChangeRulesUseCase <<ApplicationService>> {
-  {field} + RuleChangeResult execute(RuleCommand)
+class "⟦out:app⟧ AnalysisReportPort" as C_AnalysisReportPort <<SecondaryPort>> {
+  {field} + Document page(Document, String)
+  {field} + Document report(AnalysisOutcome)
+}
+class "⟦app:app⟧ AnalysisService" as C_AnalysisService <<ApplicationService>> {
+  {field} + AnalysisService.Analysis analyze(AnalysisInput, Path, Path, AnalysisOptions)
+  {field} + List<String> profileNames()
 }
 class "⟦in:app⟧ CheckCodeStateUseCase" as C_CheckCodeStateUseCase <<ApplicationService>> {
   {field} + CodeStates.Check execute(CheckCodeStateUseCase.CheckStateQuery)
@@ -126,84 +136,8 @@ class "⟦in:app⟧ CompareModelsUseCase" as C_CompareModelsUseCase <<Applicatio
 class "⟦in:app⟧ CompareWorkspaceUseCase" as C_CompareWorkspaceUseCase <<ApplicationService>> {
   {field} + WorkspaceDiff execute(CompareWorkspaceCommand)
 }
-class "⟦in:app⟧ CorrectAssignmentUseCase" as C_CorrectAssignmentUseCase <<ApplicationService>> {
-  {field} + CorrectionResult execute(CorrectionCommand)
-}
-class "⟦in:app⟧ GenerateConfigurationUseCase" as C_GenerateConfigurationUseCase <<ApplicationService>> {
-  {field} + Wizard.Analysis execute(String, String)
-}
-class "⟦in:app⟧ GenerateDiagramsUseCase" as C_GenerateDiagramsUseCase <<ApplicationService>> {
-  {field} + GenerationResult execute(GenerateDiagramsCommand)
-}
-class "⟦in:app⟧ InspectSourcesUseCase" as C_InspectSourcesUseCase <<ApplicationService>> {
-  {field} + Wizard.Inspection execute(Wizard.Sources)
-}
-class "⟦in:app⟧ LoadAccessOptionsUseCase" as C_LoadAccessOptionsUseCase <<ApplicationService>> {
-  {field} + View.AccessOptions execute(String, String, String)
-}
-class "⟦in:app⟧ LoadAnalysisViewUseCase" as C_LoadAnalysisViewUseCase <<ApplicationService>> {
-  {field} + View.Analysis execute(String)
-}
-class "⟦in:app⟧ LoadCodeChangesUseCase" as C_LoadCodeChangesUseCase <<ApplicationService>> {
-  {field} + View.CodeChanges execute(String, String, String)
-}
-class "⟦in:app⟧ LoadCodeDiffUseCase" as C_LoadCodeDiffUseCase <<ApplicationService>> {
-  {field} + View.CodeDiff execute(String, String, String, String)
-}
 class "⟦in:app⟧ LoadCodeStatesUseCase" as C_LoadCodeStatesUseCase <<ApplicationService>> {
   {field} + CodeStates execute(LoadCodeStatesUseCase.CodeStatesQuery)
-}
-class "⟦in:app⟧ LoadComparisonUseCase" as C_LoadComparisonUseCase <<ApplicationService>> {
-  {field} + View.Comparison execute(String, String)
-}
-class "⟦in:app⟧ LoadConfigurationViewUseCase" as C_LoadConfigurationViewUseCase <<ApplicationService>> {
-  {field} + View.Configuration execute(String)
-}
-class "⟦in:app⟧ LoadFixOptionsUseCase" as C_LoadFixOptionsUseCase <<ApplicationService>> {
-  {field} + View.FixOptions execute(String, String)
-}
-class "⟦in:app⟧ LoadHistoryUseCase" as C_LoadHistoryUseCase <<ApplicationService>> {
-  {field} + View.History execute(String, int, int)
-}
-class "⟦in:app⟧ LoadViewUseCase" as C_LoadViewUseCase <<ApplicationService>> {
-  {field} + View execute(ViewQuery)
-}
-class "⟦in:app⟧ PreviewAccessUseCase" as C_PreviewAccessUseCase <<ApplicationService>> {
-  {field} + CorrectionResult execute(AccessCommand)
-}
-class "⟦in:app⟧ PreviewCorrectionUseCase" as C_PreviewCorrectionUseCase <<ApplicationService>> {
-  {field} + CorrectionResult execute(CorrectionCommand)
-}
-class "⟦in:app⟧ PreviewRuleChangeUseCase" as C_PreviewRuleChangeUseCase <<ApplicationService>> {
-  {field} + RuleChangeResult execute(RuleCommand)
-}
-class "⟦in:app⟧ QuickRunUseCase" as C_QuickRunUseCase <<ApplicationService>> {
-  {field} + QuickRunUseCase.Result execute(QuickRunUseCase.Command)
-}
-class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationService>> {
-  {field} + WorkspaceResult execute(RunWorkspaceCommand)
-}
-class "⟦in:app⟧ SaveWorkspaceUseCase" as C_SaveWorkspaceUseCase <<ApplicationService>> {
-  {field} + Wizard.Saved execute(Wizard.Save)
-}
-class "⟦in:app⟧ SetAccessUseCase" as C_SetAccessUseCase <<ApplicationService>> {
-  {field} + CorrectionResult execute(AccessCommand)
-}
-class "⟦in:app⟧ StartAnalysisUseCase" as C_StartAnalysisUseCase <<ApplicationService>> {
-  {field} + View.Analysis execute(String)
-}
-class "⟦in:app⟧ TestBuildCommandUseCase" as C_TestBuildCommandUseCase <<ApplicationService>> {
-  {field} + Wizard.BuildTest execute(String, String)
-}
-class "⟦out:app⟧ AnalysisExportPort" as C_AnalysisExportPort <<SecondaryPort>> {
-  {field} + Document export(AnalysisOutcome)
-}
-class "⟦out:app⟧ AnalysisReportPort" as C_AnalysisReportPort <<SecondaryPort>> {
-  {field} + Document page(Document, String)
-  {field} + Document report(AnalysisOutcome)
-}
-class "⟦out:app⟧ DiagramPagePort" as C_DiagramPagePort <<SecondaryPort>> {
-  {field} + Document page(String, String, String, String, List)
 }
 class "⟦out:app⟧ DiffExportPort" as C_DiffExportPort <<SecondaryPort>> {
   {field} + Document export(ModelDiff, Map)
@@ -213,55 +147,11 @@ class "⟦out:app⟧ DiffReportPort" as C_DiffReportPort <<SecondaryPort>> {
   {field} + Document render(ModelDiff, DiffOutput, Map)
   {field} + Document render(WorkspaceDiff, DiffOutput, Map)
 }
-class "⟦out:app⟧ DocumentationPagePort" as C_DocumentationPagePort <<SecondaryPort>> {
-  {field} + DocumentationFormat format()
-  {field} + Document render(Page, PageContext)
-}
-class "⟦out:app⟧ ImagesPagePort" as C_ImagesPagePort <<SecondaryPort>> {
-  {field} + Document page(String, String, String, PageTexts, List)
-}
-class "⟦out:app⟧ ModelExportPort" as C_ModelExportPort <<SecondaryPort>> {
-  {field} + Document export(ArchitectureModel, RenderingEnvironment)
-  {field} + Document export(ArchitectureModel, RenderingEnvironment, List)
-}
-class "⟦out:app⟧ ReportPort" as C_ReportPort <<SecondaryPort>> {
-  {field} + Document report(ArchitectureModel, RenderingEnvironment)
-}
-class "⟦app:app⟧ AccessCorrectionService" as C_AccessCorrectionService <<ApplicationService>> {
-  {field} + View.AccessOptions options(String, String, String)
-  {field} + CorrectionResult preview(AccessCommand)
-  {field} + CorrectionResult save(AccessCommand)
-}
-class "⟦app:app⟧ AnalysisService" as C_AnalysisService <<ApplicationService>> {
-  {field} + AnalysisService.Analysis analyze(AnalysisInput, Path, Path, AnalysisOptions)
-  {field} + List<String> profileNames()
-}
-class "⟦app:app⟧ AnalysisViewService" as C_AnalysisViewService <<ApplicationService>> {
-  {field} + Optional<View.Proposal> proposal(String, String)
-  {field} + View.Analysis run(String)
-  {field} + View.Analysis view(String)
-}
-class "⟦app:app⟧ CodeChangesService" as C_CodeChangesService <<ApplicationService>> {
-  {field} + View.CodeChanges changes(String, String, String)
-  {field} + View.CodeDiff diff(String, String, String, String)
-}
 class "⟦app:app⟧ CodeStatesService" as C_CodeStatesService <<ApplicationService>> {
   {field} + AnalysedState analyse(Application, Path, String, RunOptions, WorkspacePreparationService.PreparationProgress, Runnable)
   {field} + Application application(Path, String)
   {field} + Path repository(Application)
   {field} + String resolve(Application, String)
-}
-class "⟦app:app⟧ ComparisonService" as C_ComparisonService <<ApplicationService>> {
-  {field} + View.Comparison compare(String, String)
-}
-class "⟦app:app⟧ CorrectionService" as C_CorrectionService <<ApplicationService>> {
-  {field} + View.FixOptions options(String, String)
-  {field} + CorrectionResult preview(CorrectionCommand)
-  {field} + CorrectionResult save(CorrectionCommand)
-}
-class "⟦app:app⟧ DiagramPageService" as C_DiagramPageService <<ApplicationService>> {
-  {field} + Optional<Document> indexPage(List, List, PageSettings, Set, String, String, Map, Labels)
-  {field} + Optional<Document> page(List, List, PageSettings, Set, String, String, Labels)
 }
 class "⟦app:app⟧ DiffService" as C_DiffService <<ApplicationService>> {
   {field} + ModelDiff compare(ExportedModel, ExportedModel)
@@ -276,9 +166,100 @@ class "⟦app:app⟧ DiffService" as C_DiffService <<ApplicationService>> {
   {field} + ExportedModel readModel(String, String)
   {field} + ExportedSystem readSystem(String, String)
 }
+class "⟦in:app⟧ ChangeRulesUseCase" as C_ChangeRulesUseCase <<ApplicationService>> {
+  {field} + RuleChangeResult execute(RuleCommand)
+}
+class "⟦in:app⟧ CorrectAssignmentUseCase" as C_CorrectAssignmentUseCase <<ApplicationService>> {
+  {field} + CorrectionResult execute(CorrectionCommand)
+}
+class "⟦in:app⟧ LoadAccessOptionsUseCase" as C_LoadAccessOptionsUseCase <<ApplicationService>> {
+  {field} + View.AccessOptions execute(String, String, String)
+}
+class "⟦in:app⟧ LoadAnalysisViewUseCase" as C_LoadAnalysisViewUseCase <<ApplicationService>> {
+  {field} + View.Analysis execute(String)
+}
+class "⟦in:app⟧ LoadConfigurationViewUseCase" as C_LoadConfigurationViewUseCase <<ApplicationService>> {
+  {field} + View.Configuration execute(String)
+}
+class "⟦in:app⟧ LoadEffectiveConfigurationUseCase" as C_LoadEffectiveConfigurationUseCase <<ApplicationService>> {
+  {field} + View.EffectiveConfiguration execute(String)
+}
+class "⟦in:app⟧ LoadFixOptionsUseCase" as C_LoadFixOptionsUseCase <<ApplicationService>> {
+  {field} + View.FixOptions execute(String, String)
+}
+class "⟦in:app⟧ PreviewAccessUseCase" as C_PreviewAccessUseCase <<ApplicationService>> {
+  {field} + CorrectionResult execute(AccessCommand)
+}
+class "⟦in:app⟧ PreviewCorrectionUseCase" as C_PreviewCorrectionUseCase <<ApplicationService>> {
+  {field} + CorrectionResult execute(CorrectionCommand)
+}
+class "⟦in:app⟧ PreviewRuleChangeUseCase" as C_PreviewRuleChangeUseCase <<ApplicationService>> {
+  {field} + RuleChangeResult execute(RuleCommand)
+}
+class "⟦in:app⟧ QuickRunUseCase" as C_QuickRunUseCase <<ApplicationService>> {
+  {field} + QuickRunUseCase.Result execute(QuickRunUseCase.Command)
+}
+class "⟦in:app⟧ SetAccessUseCase" as C_SetAccessUseCase <<ApplicationService>> {
+  {field} + CorrectionResult execute(AccessCommand)
+}
+class "⟦in:app⟧ ShowEffectiveConfigurationUseCase" as C_ShowEffectiveConfigurationUseCase <<ApplicationService>> {
+  {field} + EffectiveConfigurationResult execute(ShowEffectiveConfigurationCommand)
+}
+class "⟦in:app⟧ StartAnalysisUseCase" as C_StartAnalysisUseCase <<ApplicationService>> {
+  {field} + View.Analysis execute(String)
+}
+class "⟦app:app⟧ AccessCorrectionService" as C_AccessCorrectionService <<ApplicationService>> {
+  {field} + View.AccessOptions options(String, String, String)
+  {field} + CorrectionResult preview(AccessCommand)
+  {field} + CorrectionResult save(AccessCommand)
+}
+class "⟦app:app⟧ AnalysisViewService" as C_AnalysisViewService <<ApplicationService>> {
+  {field} + Optional<View.Proposal> proposal(String, String)
+  {field} + View.Analysis run(String)
+  {field} + View.Analysis view(String)
+}
+class "⟦app:app⟧ CorrectionService" as C_CorrectionService <<ApplicationService>> {
+  {field} + View.FixOptions options(String, String)
+  {field} + CorrectionResult preview(CorrectionCommand)
+  {field} + CorrectionResult save(CorrectionCommand)
+}
+class "⟦app:app⟧ RulesService" as C_RulesService <<ApplicationService>> {
+  {field} + RulesService.Analysed analysed(String, DddlensConfiguration)
+  {field} + View.Configuration configuration(String)
+  {field} + View.EffectiveConfiguration effective(String)
+  {field} + Thread prepareInBackground()
+  {field} + RuleChangeResult preview(RuleCommand)
+  {field} + RuleChangeResult save(RuleCommand)
+}
+class "⟦in:app⟧ GenerateDiagramsUseCase" as C_GenerateDiagramsUseCase <<ApplicationService>> {
+  {field} + GenerationResult execute(GenerateDiagramsCommand)
+}
+class "⟦out:app⟧ DiagramPagePort" as C_DiagramPagePort <<SecondaryPort>> {
+  {field} + Document page(String, String, String, String, List)
+}
+class "⟦out:app⟧ DocumentationPagePort" as C_DocumentationPagePort <<SecondaryPort>> {
+  {field} + DocumentationFormat format()
+  {field} + Document render(Page, PageContext)
+}
+class "⟦out:app⟧ ImagesPagePort" as C_ImagesPagePort <<SecondaryPort>> {
+  {field} + Document page(String, String, String, PageTexts, List)
+}
+class "⟦out:app⟧ ModelExportPort" as C_ModelExportPort <<SecondaryPort>> {
+  {field} + Document export(ArchitectureModel, RenderingEnvironment)
+  {field} + Document export(ArchitectureModel, RenderingEnvironment, List)
+  {field} + List<Document> exports(ArchitectureModel, RenderingEnvironment, List)
+}
+class "⟦out:app⟧ ReportPort" as C_ReportPort <<SecondaryPort>> {
+  {field} + Document report(ArchitectureModel, RenderingEnvironment)
+}
+class "⟦app:app⟧ DiagramPageService" as C_DiagramPageService <<ApplicationService>> {
+  {field} + Optional<Document> indexPage(List, List, PageSettings, Set, String, String, Map, Labels)
+  {field} + Optional<Document> page(List, List, PageSettings, Set, String, String, Labels)
+}
 class "⟦app:app⟧ DocumentationPagesService" as C_DocumentationPagesService <<ApplicationService>> {
   {field} + Page applicationPage(BuiltModel, GeneratedOutput, Provenance, List, DocumentationSettings)
   {field} + Document architecturePage(BuiltModel, GeneratedOutput, Provenance, Path)
+  {field} + String relative(Path, Path)
   {field} + Document render(Page, DocumentationSettings, String, Path, Path, GeneratedOutput, DiagramNaming, Map)
   {field} + Document render(Page, DocumentationSettings, String, Map, Map)
   {field} + List<Finding> write(Path, List, Set)
@@ -297,18 +278,12 @@ class "⟦app:app⟧ DocumentationService" as C_DocumentationService <<Applicati
   {field} + TypeInventory readTypes(AnalysisInput)
   {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List)
   {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput)
+  {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput, Map)
   {field} + UseCaseKinds useCaseKinds(BuiltModel, AnalysisInput, Path)
   {field} + List<UseCaseView> useCaseViews(BuiltModel, AnalysisInput, Path)
 }
-class "⟦app:app⟧ HistoryService" as C_HistoryService <<ApplicationService>> {
-  {field} + View.History history(String, int, int)
-}
-class "⟦app:app⟧ RulesService" as C_RulesService <<ApplicationService>> {
-  {field} + RulesService.Analysed analysed(String, DddlensConfiguration)
-  {field} + View.Configuration configuration(String)
-  {field} + Thread prepareInBackground()
-  {field} + RuleChangeResult preview(RuleCommand)
-  {field} + RuleChangeResult save(RuleCommand)
+class "⟦in:app⟧ LoadViewUseCase" as C_LoadViewUseCase <<ApplicationService>> {
+  {field} + View execute(ViewQuery)
 }
 class "⟦app:app⟧ StateSnapshotService" as C_StateSnapshotService <<ApplicationService>> {
   {field} + WorkspaceSnapshot current()
@@ -320,15 +295,59 @@ class "⟦app:app⟧ StateSnapshotService" as C_StateSnapshotService <<Applicati
   {field} + StateSnapshotService.State state(String)
   {field} + String systemPath(Path)
 }
-class "⟦app:app⟧ SystemOverviewService" as C_SystemOverviewService <<ApplicationService>> {
-  {field} + SystemResult create(Workspace, Collection)
-  {field} + Optional<SystemModel> model(Workspace, Collection)
+class "⟦in:app⟧ LoadCodeChangesUseCase" as C_LoadCodeChangesUseCase <<ApplicationService>> {
+  {field} + View.CodeChanges execute(String, String, String)
+}
+class "⟦in:app⟧ LoadCodeDiffUseCase" as C_LoadCodeDiffUseCase <<ApplicationService>> {
+  {field} + View.CodeDiff execute(String, String, String, String)
+}
+class "⟦in:app⟧ LoadComparisonUseCase" as C_LoadComparisonUseCase <<ApplicationService>> {
+  {field} + View.Comparison execute(String, String)
+}
+class "⟦in:app⟧ LoadHistoryUseCase" as C_LoadHistoryUseCase <<ApplicationService>> {
+  {field} + View.History execute(String, int, int)
+}
+class "⟦app:app⟧ CodeChangesService" as C_CodeChangesService <<ApplicationService>> {
+  {field} + View.CodeChanges changes(String, String, String)
+  {field} + View.CodeDiff diff(String, String, String, String)
+}
+class "⟦app:app⟧ ComparisonService" as C_ComparisonService <<ApplicationService>> {
+  {field} + View.Comparison compare(String, String)
+}
+class "⟦app:app⟧ HistoryService" as C_HistoryService <<ApplicationService>> {
+  {field} + View.History history(String, int, int)
+}
+class "⟦in:app⟧ BuildArchitectureModelUseCase" as C_BuildArchitectureModelUseCase <<ApplicationService>> {
+  {field} + BuildModelResult execute(BuildModelCommand)
+}
+class "⟦in:app⟧ GenerateConfigurationUseCase" as C_GenerateConfigurationUseCase <<ApplicationService>> {
+  {field} + Wizard.Analysis execute(String, String)
+}
+class "⟦in:app⟧ InspectSourcesUseCase" as C_InspectSourcesUseCase <<ApplicationService>> {
+  {field} + Wizard.Inspection execute(Wizard.Sources)
+}
+class "⟦in:app⟧ SaveWorkspaceUseCase" as C_SaveWorkspaceUseCase <<ApplicationService>> {
+  {field} + Wizard.Saved execute(Wizard.Save)
+}
+class "⟦in:app⟧ TestBuildCommandUseCase" as C_TestBuildCommandUseCase <<ApplicationService>> {
+  {field} + Wizard.BuildTest execute(String, String)
 }
 class "⟦app:app⟧ WizardService" as C_WizardService <<ApplicationService>> {
   {field} + Wizard.Analysis generate(String, String)
   {field} + Wizard.Inspection inspect(Wizard.Sources)
   {field} + Wizard.Saved save(Wizard.Save)
   {field} + Wizard.BuildTest testBuild(String, String)
+}
+class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationService>> {
+  {field} + WorkspaceResult execute(RunWorkspaceCommand)
+}
+class "⟦app:app⟧ SystemOverviewService" as C_SystemOverviewService <<ApplicationService>> {
+  {field} + SystemResult create(Workspace, Collection)
+  {field} + SystemResult create(Workspace, Collection, List)
+  {field} + SystemResult create(Workspace, Collection, List, Map)
+  {field} + Optional<SystemModel> model(Workspace, Collection)
+  {field} + Optional<SystemModel> model(Workspace, Collection, List)
+  {field} + Optional<SystemModel> model(Workspace, Collection, List, Map)
 }
 class "⟦app:app⟧ WorkspacePagesService" as C_WorkspacePagesService <<ApplicationService>> {
   {field} + Map<String, List<Finding>> write(Workspace, List, Map, Map, Optional, String)
@@ -337,49 +356,18 @@ C_AnalysisExportPort ..> C_Document__Document : «provides» AnalysisExportPort.
 C_AnalysisReportPort ..> C_Document__Document : «provides» AnalysisReportPort.report
 C_AnalysisReportPort ..> C_Document__Document : «uses»
 C_AnalysisReportPort ..> C_Document__Document : «provides» AnalysisReportPort.page
-C_DiagramPagePort ..> C_Document__Document : «provides» DiagramPagePort.page
-C_DiffExportPort ..> C_Document__Document : «provides» DiffExportPort.export
-C_DiffReportPort ..> C_Document__Document : «provides» DiffReportPort.render
-C_DocumentationPagePort ..> C_Document__Document : «provides» DocumentationPagePort.render
-C_ImagesPagePort ..> C_Document__Document : «provides» ImagesPagePort.page
-C_ModelExportPort ..> C_Document__Document : «provides» ModelExportPort.export
-C_ReportPort ..> C_Document__Document : «provides» ReportPort.report
-C_AccessCorrectionService --> C_RulesService
 C_AnalysisService --> C_DocumentationService
 C_AnalysisService --> C_AnalysisReportPort
 C_AnalysisService --> C_AnalysisExportPort
-C_AnalysisViewService --> C_AnalysisService
-C_CodeChangesService --> C_StateSnapshotService
-C_CodeStatesService --> C_DocumentationService
-C_ComparisonService --> C_StateSnapshotService
-C_ComparisonService --> C_DiffService
-C_CorrectionService --> C_AnalysisViewService
-C_DiagramPageService --> C_DiagramPagePort
-C_DiagramPageService --> C_ImagesPagePort
-C_DiagramPageService ..> C_Document__Document : «provides» DiagramPageService.page
-C_DiagramPageService ..> C_Document__Document : «provides» DiagramPageService.indexPage
-C_DiffService --> C_DiffReportPort
-C_DiffService --> C_DiffExportPort
-C_DocumentationPagesService --> C_DocumentationPagePort
-C_DocumentationPagesService ..> C_Document__Document : «provides» DocumentationPagesService.render
-C_DocumentationPagesService ..> C_Document__Document : «provides» DocumentationPagesService.architecturePage
-C_DocumentationService --> C_ReportPort
-C_DocumentationService --> C_ModelExportPort
-C_DocumentationService --> C_DiagramPageService
-C_DocumentationService --> C_DocumentationPagesService
-C_HistoryService --> C_StateSnapshotService
-C_RulesService --> C_DocumentationService
-C_StateSnapshotService --> C_DiffService
-C_SystemOverviewService --> C_DiagramPageService
-C_WizardService --> C_AnalysisService
-C_WorkspacePagesService --> C_DocumentationPagesService
 C_AnalyzeApplicationUseCase --> C_AnalysisService
 C_AnalyzeApplicationCommand ..> C_AnalyzeApplicationUseCase : «is processed by» AnalyzeApplicationHandler.execute
 C_AnalyzeWorkspaceUseCase --> C_AnalysisService
 C_AnalyzeWorkspaceCommand ..> C_AnalyzeWorkspaceUseCase : «is processed by» AnalyzeWorkspaceHandler.execute
-C_BuildArchitectureModelUseCase --> C_DocumentationService
-C_BuildModelCommand ..> C_BuildArchitectureModelUseCase : «is processed by» BuildArchitectureModelHandler.execute
-C_ChangeRulesUseCase --> C_RulesService
+C_DiffExportPort ..> C_Document__Document : «provides» DiffExportPort.export
+C_DiffReportPort ..> C_Document__Document : «provides» DiffReportPort.render
+C_CodeStatesService --> C_DocumentationService
+C_DiffService --> C_DiffReportPort
+C_DiffService --> C_DiffExportPort
 C_CheckCodeStateUseCase --> C_CodeStatesService
 C_CompareCodeStatesUseCase --> C_CodeStatesService
 C_CompareCodeStatesUseCase --> C_DiffService
@@ -388,34 +376,69 @@ C_CompareModelsUseCase --> C_DiffService
 C_CompareModelsCommand ..> C_CompareModelsUseCase : «is processed by» CompareModelsHandler.execute
 C_CompareWorkspaceUseCase --> C_DiffService
 C_CompareWorkspaceCommand ..> C_CompareWorkspaceUseCase : «is processed by» CompareWorkspaceHandler.execute
+C_LoadCodeStatesUseCase --> C_CodeStatesService
+C_AccessCorrectionService --> C_RulesService
+C_AnalysisViewService --> C_AnalysisService
+C_CorrectionService --> C_AnalysisViewService
+C_RulesService --> C_DocumentationService
+C_ChangeRulesUseCase --> C_RulesService
 C_CorrectAssignmentUseCase --> C_CorrectionService
-C_GenerateConfigurationUseCase --> C_WizardService
-C_GenerateDiagramsUseCase --> C_DocumentationService
-C_GenerateDiagramsCommand ..> C_GenerateDiagramsUseCase : «is processed by» GenerateDiagramsHandler.execute
-C_InspectSourcesUseCase --> C_WizardService
 C_LoadAccessOptionsUseCase --> C_AccessCorrectionService
 C_LoadAnalysisViewUseCase --> C_AnalysisViewService
-C_LoadCodeChangesUseCase --> C_CodeChangesService
-C_LoadCodeDiffUseCase --> C_CodeChangesService
-C_LoadCodeStatesUseCase --> C_CodeStatesService
-C_LoadComparisonUseCase --> C_ComparisonService
 C_LoadConfigurationViewUseCase --> C_RulesService
+C_LoadEffectiveConfigurationUseCase --> C_RulesService
 C_LoadFixOptionsUseCase --> C_CorrectionService
-C_LoadHistoryUseCase --> C_HistoryService
-C_LoadViewUseCase --> C_StateSnapshotService
 C_PreviewAccessUseCase --> C_AccessCorrectionService
 C_PreviewCorrectionUseCase --> C_CorrectionService
 C_PreviewRuleChangeUseCase --> C_RulesService
 C_QuickRunUseCase --> C_DocumentationService
 C_Command ..> C_QuickRunUseCase : «is processed by» QuickRunHandler.execute
+C_SetAccessUseCase --> C_AccessCorrectionService
+C_ShowEffectiveConfigurationUseCase --> C_DocumentationService
+C_ShowEffectiveConfigurationCommand ..> C_ShowEffectiveConfigurationUseCase : «is processed by» ShowEffectiveConfigurationHandler.execute
+C_StartAnalysisUseCase --> C_AnalysisViewService
+C_DiagramPagePort ..> C_Document__Document : «provides» DiagramPagePort.page
+C_DocumentationPagePort ..> C_Document__Document : «provides» DocumentationPagePort.render
+C_ImagesPagePort ..> C_Document__Document : «provides» ImagesPagePort.page
+C_ModelExportPort ..> C_Document__Document : «provides» ModelExportPort.export
+C_ModelExportPort ..> C_Document__Document : «provides» ModelExportPort.exports
+C_ReportPort ..> C_Document__Document : «provides» ReportPort.report
+C_DiagramPageService --> C_DiagramPagePort
+C_DiagramPageService --> C_ImagesPagePort
+C_DiagramPageService ..> C_Document__Document : «provides» DiagramPageService.page
+C_DiagramPageService ..> C_Document__Document : «provides» DiagramPageService.indexPage
+C_DocumentationPagesService --> C_DocumentationPagePort
+C_DocumentationPagesService ..> C_Document__Document : «provides» DocumentationPagesService.render
+C_DocumentationPagesService ..> C_Document__Document : «provides» DocumentationPagesService.architecturePage
+C_DocumentationService --> C_ReportPort
+C_DocumentationService --> C_ModelExportPort
+C_DocumentationService --> C_DiagramPageService
+C_DocumentationService --> C_DocumentationPagesService
+C_GenerateDiagramsUseCase --> C_DocumentationService
+C_GenerateDiagramsCommand ..> C_GenerateDiagramsUseCase : «is processed by» GenerateDiagramsHandler.execute
+C_StateSnapshotService --> C_DiffService
+C_LoadViewUseCase --> C_StateSnapshotService
+C_CodeChangesService --> C_StateSnapshotService
+C_ComparisonService --> C_StateSnapshotService
+C_ComparisonService --> C_DiffService
+C_HistoryService --> C_StateSnapshotService
+C_LoadCodeChangesUseCase --> C_CodeChangesService
+C_LoadCodeDiffUseCase --> C_CodeChangesService
+C_LoadComparisonUseCase --> C_ComparisonService
+C_LoadHistoryUseCase --> C_HistoryService
+C_BuildArchitectureModelUseCase --> C_DocumentationService
+C_BuildModelCommand ..> C_BuildArchitectureModelUseCase : «is processed by» BuildArchitectureModelHandler.execute
+C_WizardService --> C_AnalysisService
+C_GenerateConfigurationUseCase --> C_WizardService
+C_InspectSourcesUseCase --> C_WizardService
+C_SaveWorkspaceUseCase --> C_WizardService
+C_TestBuildCommandUseCase --> C_WizardService
+C_SystemOverviewService --> C_DiagramPageService
+C_WorkspacePagesService --> C_DocumentationPagesService
 C_RunWorkspaceUseCase --> C_DocumentationService
 C_RunWorkspaceUseCase --> C_SystemOverviewService
 C_RunWorkspaceUseCase --> C_WorkspacePagesService
 C_RunWorkspaceCommand ..> C_RunWorkspaceUseCase : «is processed by» RunWorkspaceHandler.execute
-C_SaveWorkspaceUseCase --> C_WizardService
-C_SetAccessUseCase --> C_AccessCorrectionService
-C_StartAnalysisUseCase --> C_AnalysisViewService
-C_TestBuildCommandUseCase --> C_WizardService
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |

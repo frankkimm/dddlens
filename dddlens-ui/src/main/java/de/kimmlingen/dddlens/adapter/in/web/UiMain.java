@@ -1,10 +1,9 @@
 package de.kimmlingen.dddlens.adapter.in.web;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.RunOptions;
-import de.kimmlingen.dddlens.application.port.in.RunWorkspaceCommand;
+import de.kimmlingen.dddlens.application.rolemodel.model.PluginSettings;
+import de.kimmlingen.dddlens.application.workspace.model.RunOptions;
+import de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceCommand;
 import de.kimmlingen.dddlens.bootstrap.DddlensRunner;
 import java.awt.Desktop;
 import java.io.IOException;
@@ -12,11 +11,14 @@ import java.io.PrintStream;
 import java.net.BindException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.concurrent.CountDownLatch;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Starts the web UI: {@code java -jar dddlens-ui.jar [<workspace file>] [options]}.
@@ -97,7 +99,10 @@ public final class UiMain {
      * @return the running server, or no server and the exit code if the start ends here
      */
     static Started start(final Options options, final PrintStream out) {
-        final DddlensRunner runner = new DddlensRunner();
+        // The web UI opens one workspace; its section plugins applies to all runs from the UI.
+        final DddlensRunner runner = new DddlensRunner(options.workspace() == null
+            || !Files.isRegularFile(options.workspace()) ? PluginSettings.NONE
+                : DddlensRunner.plugins(options.workspace()));
         if (options.run() != null && options.workspace() != null) {
             out.println("dddlens ui: running " + options.workspace() + " without builds …");
             runner.runWorkspace().execute(new RunWorkspaceCommand(options.workspace(), options.run(),
@@ -117,7 +122,8 @@ public final class UiMain {
             runner.loadAccessOptions(), runner.previewAccess(), runner.setAccess(), runner.compareCodeStates(),
             runner.clearCopies(), runner.loadCodeStates(), runner.checkCodeState(),
             runner.choosePath(), runner.loadApplicationFiles(), runner.readApplicationFile(), runner.checkPathDialog(),
-            runner.openInIde());
+            runner.openInIde(), runner.loadEffectiveConfiguration(), runner.setPrefix(), runner.assignChannel(),
+            runner.declareExternalChannel());
         if (options.workspace() != null) {
             try {
                 useCases.openWorkspace().execute(options.workspace());

@@ -1,8 +1,8 @@
 package de.kimmlingen.dddlens.adapter.out.render.diff;
 
-import de.kimmlingen.dddlens.application.model.ApplicationDiff;
-import de.kimmlingen.dddlens.application.model.DiffOutput;
-import de.kimmlingen.dddlens.application.model.WorkspaceDiff;
+import de.kimmlingen.dddlens.application.comparison.model.ApplicationDiff;
+import de.kimmlingen.dddlens.application.comparison.model.DiffOutput;
+import de.kimmlingen.dddlens.application.comparison.model.WorkspaceDiff;
 import de.kimmlingen.dddlens.domain.diff.DiffCondition;
 import de.kimmlingen.dddlens.domain.diff.ModelDiff;
 import de.kimmlingen.dddlens.domain.diff.ModelDiffService;

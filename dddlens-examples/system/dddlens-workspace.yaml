@@ -8,13 +8,13 @@ system:
   output: target/system
 applications:
   - name: order-adapters
-    version: 0.1.0
+    version: 0.2.0
     analysis: de.kimmlingen.dddlens:example-order-adapters
     config: ../order-adapters/dddlens.yaml
     output: target/order-adapters
     classification: core
   - name: payment
-    version: 0.1.0
+    version: 0.2.0
     analysis: de.kimmlingen.dddlens:example-payment
     config: ../payment/dddlens.yaml
     output: target/payment

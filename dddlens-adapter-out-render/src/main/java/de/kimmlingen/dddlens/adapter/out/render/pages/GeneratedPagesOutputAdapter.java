@@ -1,9 +1,9 @@
 package de.kimmlingen.dddlens.adapter.out.render.pages;
 
 import de.kimmlingen.dddlens.adapter.out.render.TextFiles;
+import de.kimmlingen.dddlens.application.diagrams.port.out.PageOutputPort;
+import de.kimmlingen.dddlens.application.diagrams.port.out.PageWriteResult;
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.port.out.PageOutputPort;
-import de.kimmlingen.dddlens.application.port.out.PageWriteResult;
 import de.kimmlingen.dddlens.domain.output.Document;
 import java.io.BufferedReader;
 import java.io.IOException;

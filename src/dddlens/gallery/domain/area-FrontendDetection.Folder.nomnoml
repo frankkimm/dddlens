@@ -1,0 +1,114 @@
+// versions: dddlens ${dddlens.version} · dddlens ${dddlens.version}
+#.AF:visual=frame align=left
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.PP:fill=#D5E8D4 bold
+#.SP:fill=#FFE6CC bold
+#.PT:fill=#FFF2CC bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.E:fill=#88AAFF bold
+#.RM:fill=#FFCCE5 bold
+#.APM:fill=#E1D5E7 bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.LG:fill=#FFFFFF italic
+#.LGS:fill=#FFFFFF
+#font:Helvetica
+#direction:down
+#acycler: greedy
+#ranker: network-simplex
+#background: transparent
+[<LG> Legend |
+[<LGS> Roles |
+[<VO> ValueObject]
+[<DC> DomainCommand]
+[<AS> ApplicationService]
+[<DS> DomainService]
+[<SP> SecondaryPort]
+]
+[<LGS> Layers |
+d — Domain
+app — Application
+in — Inbound port
+out — Outbound port
+]
+[<LGS> Modules |
+app — dddlens-application
+dom — dddlens-domain
+]
+]
+// !!! de.kimmlingen.dddlens.application.analysis.port.in.AnalyzeWorkspaceCommand !!!
+[<DC> ⟦in:app⟧ AnalyzeWorkspaceCommand <<DomainCommand>> |
+workspaceFile: Path
+applications: Set<String>
+runOptions: RunOptions
+options: AnalysisOptions
+progress: AnalysisProgress
+]
+// !!! de.kimmlingen.dddlens.application.analysis.port.in.AnalyzeWorkspaceUseCase !!!
+[<AS> ⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>> |
++ WorkspaceAnalysisResult execute(AnalyzeWorkspaceCommand)
+]
+// !!! de.kimmlingen.dddlens.application.frontend.port.out.FrontendFolderPort !!!
+[<SP> ⟦out:app⟧ FrontendFolderPort <<SecondaryPort>> |
++ Optional<FrontendDetection.Folder> frontend(Path)
++ List<Path> frontendFolders(Path)
++ OptionalInt httpPort(Path)
+]
+// !!! de.kimmlingen.dddlens.application.wizard.port.in.GenerateConfigurationUseCase !!!
+[<AS> ⟦in:app⟧ GenerateConfigurationUseCase <<ApplicationService>> |
++ Wizard.Analysis execute(String, String)
+]
+// !!! de.kimmlingen.dddlens.application.wizard.port.in.InspectSourcesUseCase !!!
+[<AS> ⟦in:app⟧ InspectSourcesUseCase <<ApplicationService>> |
++ Wizard.Inspection execute(Wizard.Sources)
+]
+// !!! de.kimmlingen.dddlens.application.wizard.port.in.SaveWorkspaceUseCase !!!
+[<AS> ⟦in:app⟧ SaveWorkspaceUseCase <<ApplicationService>> |
++ Wizard.Saved execute(Wizard.Save)
+]
+// !!! de.kimmlingen.dddlens.application.wizard.port.in.TestBuildCommandUseCase !!!
+[<AS> ⟦in:app⟧ TestBuildCommandUseCase <<ApplicationService>> |
++ Wizard.BuildTest execute(String, String)
+]
+// !!! de.kimmlingen.dddlens.application.wizard.service.WizardService !!!
+[<AS> ⟦app:app⟧ WizardService <<ApplicationService>> |
++ Wizard.Analysis generate(String, String)
++ Wizard.Inspection inspect(Wizard.Sources)
++ Wizard.Saved save(Wizard.Save)
++ Wizard.BuildTest testBuild(String, String)
+]
+// !!! de.kimmlingen.dddlens.domain.frontend.FrontendDetection !!!
+[<DS> ⟦d:dom⟧ FrontendDetection <<DomainService>> |
++ FrontendDetection.Proposal propose(FrontendDetection.Folder, Map)
+]
+[<AF> FrontendDetection.Folder <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.frontend.FrontendDetection$Folder !!!
+[<VO> Folder <<ValueObject>> |
+framework: String
+scripts: Map<String, String>
+proxy: List<FrontendDetection.ProxyEntry>
+]
+// !!! de.kimmlingen.dddlens.domain.frontend.FrontendDetection$ProxyEntry !!!
+[<VO> ⟦d:dom⟧ ProxyEntry <<ValueObject>> |
+context: String
+target: String
+rewrite: String
+]
+[<VO>Folder <<ValueObject>>]  +-[<label> proxy 0..*] - [<VO>⟦d:dom⟧ ProxyEntry <<ValueObject>>]
+]
+[<AS>⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>>]  -> [<SP>⟦out:app⟧ FrontendFolderPort <<SecondaryPort>>]
+[<DC>⟦in:app⟧ AnalyzeWorkspaceCommand <<DomainCommand>>]  --[<label> <<is processed by>> AnalyzeWorkspaceHandler.execute] --> [<AS>⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>>]
+[<SP>⟦out:app⟧ FrontendFolderPort <<SecondaryPort>>]  --[<label> <<provides>> FrontendFolderPort.frontend] --> [<AF> FrontendDetection.Folder <<Model>>]
+[<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ FrontendFolderPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ FrontendDetection <<DomainService>>]
+[<AS>⟦in:app⟧ GenerateConfigurationUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]
+[<AS>⟦in:app⟧ InspectSourcesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]
+[<AS>⟦in:app⟧ SaveWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]
+[<AS>⟦in:app⟧ TestBuildCommandUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]
+[<DS>⟦d:dom⟧ FrontendDetection <<DomainService>>]  --[<label> <<uses>>] --> [<AF> FrontendDetection.Folder <<Model>>]

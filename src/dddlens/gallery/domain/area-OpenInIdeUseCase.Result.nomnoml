@@ -36,18 +36,18 @@ in — Inbound port
 app — dddlens-application
 ]
 ]
-// !!! de.kimmlingen.dddlens.application.port.in.OpenInIdeUseCase$Command !!!
+// !!! de.kimmlingen.dddlens.application.exploration.port.in.OpenInIdeUseCase$Command !!!
 [<DC> ⟦in:app⟧ Command <<DomainCommand>> |
 application: String
 type: String
 ide: Ide
 ]
-// !!! de.kimmlingen.dddlens.application.port.in.OpenInIdeUseCase !!!
+// !!! de.kimmlingen.dddlens.application.exploration.port.in.OpenInIdeUseCase !!!
 [<AS> ⟦in:app⟧ OpenInIdeUseCase <<ApplicationService>> |
 + OpenInIdeUseCase.Result execute(OpenInIdeUseCase.Command)
 ]
-[<AF> Result <<Model>>|
-// !!! de.kimmlingen.dddlens.application.port.in.OpenInIdeUseCase$Result !!!
+[<AF> OpenInIdeUseCase.Result <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.port.in.OpenInIdeUseCase$Result !!!
 [<APM> Result <<ApplicationModel>> |
 opened: boolean
 program: String
@@ -56,4 +56,4 @@ line: int
 ]
 ]
 [<DC>⟦in:app⟧ Command <<DomainCommand>>]  --[<label> <<is processed by>> OpenInIdeHandler.execute] --> [<AS>⟦in:app⟧ OpenInIdeUseCase <<ApplicationService>>]
-[<AS>⟦in:app⟧ OpenInIdeUseCase <<ApplicationService>>]  --[<label> <<provides>> OpenInIdeHandler.execute] --> [<AF> Result <<Model>>]
+[<AS>⟦in:app⟧ OpenInIdeUseCase <<ApplicationService>>]  --[<label> <<provides>> OpenInIdeHandler.execute] --> [<AF> OpenInIdeUseCase.Result <<Model>>]

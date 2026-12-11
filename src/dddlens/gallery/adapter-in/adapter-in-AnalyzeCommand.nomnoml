@@ -21,6 +21,7 @@
 #.QH:fill=#C0C0C0 bold
 #.RM:fill=#FFCCE5 bold
 #.ND:fill=#EAEAEA
+#.APM:fill=#E1D5E7 bold
 #.PA:fill=#DAE8FC bold
 #.LG:fill=#FFFFFF italic
 #.LGS:fill=#FFFFFF
@@ -29,18 +30,52 @@
 #background: transparent
 [<LG> Legend |
 [<LGS> Roles |
+[<DC> DomainCommand]
+[<AS> ApplicationService]
+[<APM> ApplicationModel]
 [<PA> PrimaryAdapter]
+[<API> Api]
 ]
 [<LGS> Layers |
+in — Inbound port
 a.in — Inbound adapter
 ]
 [<LGS> Modules |
+app — dddlens-application
 cli — dddlens-cli
 ]
 ]
 
 [<PA> ⟦a.in:cli⟧ AnalyzeCommand <<PrimaryAdapter>> |
 |
++ PluginOptions pluginOptions()
++ Path pluginWorkspace()
 + Integer call()
 ]
+[<API> ⟦a.in:cli⟧ UsesPlugins <<Api>> |
+|
++ PluginOptions pluginOptions()
++ Path pluginWorkspace()
+]
+[<AS> ⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>> |
+|
++ WorkspaceAnalysisResult execute(AnalyzeWorkspaceCommand)
+]
+[<DC> ⟦in:app⟧ AnalyzeWorkspaceCommand <<DomainCommand>> |
+workspaceFile: Path
+applications: Set<String>
+runOptions: RunOptions
+options: AnalysisOptions
+progress: AnalysisProgress
+]
+[<APM> ⟦in:app⟧ WorkspaceAnalysisResult <<ApplicationModel>> |
+workspaceFile: Path
+applications: List<ApplicationAnalysis>
+frontends: List<FrontendProposal>
+contracts: List<ContractProposal>
+]
 
+[<API>⟦a.in:cli⟧ UsesPlugins <<Api>>]  <:-- [<PA>⟦a.in:cli⟧ AnalyzeCommand <<PrimaryAdapter>>]
+[<PA>⟦a.in:cli⟧ AnalyzeCommand <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>>]
+[<DC>⟦in:app⟧ AnalyzeWorkspaceCommand <<DomainCommand>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦in:app⟧ WorkspaceAnalysisResult <<ApplicationModel>>]

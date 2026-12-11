@@ -43,6 +43,8 @@ public final class PartitionAssignmentService {
     private static final Set<Role> USE_CASES = Set.of(Role.APPLICATION_SERVICE, Role.QUERY_HANDLER,
         Role.PRIMARY_PORT);
 
+    private static final Set<Basis> SUBJECT = Set.of(Basis.RETURN, Basis.NAME);
+
     /**
      * Result of the assignment.
      *
@@ -77,6 +79,22 @@ public final class PartitionAssignmentService {
      */
     public Result assign(final ArchitectureModel model, final String name, final PartitionKind kind,
             final List<PartitionDeclaration> declarations) {
+        return assign(model, name, kind, declarations, false);
+    }
+
+    /**
+     * Assigns the types; a type without part may take the part of the types it uses (convention
+     * {@code partitionDerivation}).
+     *
+     * @param model        the model with types, roles and scope
+     * @param name         name of the application for the implicit part
+     * @param kind         what the parts are
+     * @param declarations declared parts; empty for an application as one part
+     * @param derive       {@code true} to derive the part of a type without one from the types it uses
+     * @return assignments, findings and errors
+     */
+    public Result assign(final ArchitectureModel model, final String name, final PartitionKind kind,
+            final List<PartitionDeclaration> declarations, final boolean derive) {
         if (declarations.isEmpty()) {
             return new Result(PartitionAssignments.implicit(name), null, null);
         }
@@ -106,10 +124,12 @@ public final class PartitionAssignmentService {
         domainServices(model, usages, considered, candidates, common);
         final SortedMap<TypeRef, PartitionAssignment> byType = new TreeMap<>();
         final List<Finding> findings = new ArrayList<>();
+        final List<TypeRef> missing = new ArrayList<>();
+        final SortedMap<TypeRef, Set<String>> ambiguous = new TreeMap<>();
         for (final TypeRef type : considered) {
             final EnumMap<Basis, Set<String>> found = candidates.get(type);
             if (found == null || found.isEmpty()) {
-                findings.add(Finding.of(FindingCategory.PARTITION_MISSING, type, type.qualifiedName()));
+                missing.add(type);
                 continue;
             }
             final Basis basis = found.keySet().iterator().next();
@@ -129,8 +149,54 @@ public final class PartitionAssignmentService {
                 byType.put(type, new PartitionAssignment(type, partition, commonBasis, via(model, declarations,
                     partition, commonBasis, type)));
             } else {
+                ambiguous.put(type, new TreeSet<>(top));
+            }
+        }
+        if (derive) {
+            final Set<String> allParts = new TreeSet<>();
+            declarations.forEach(declaration -> allParts.add(declaration.name()));
+            boolean progress = true;
+            while (progress) {
+                derived(usages, missing, common, byType);
+                // ambiguous on their highest level, or using types of several parts
+                final Map<TypeRef, Set<String>> open = new TreeMap<>(ambiguous);
+                missing.stream().filter(type -> !byType.containsKey(type)).forEach(type -> {
+                    final Set<String> parts = usedParts(usages, type, byType);
+                    // a type using no type of any part may be settled by what it returns or by its name
+                    open.put(type, parts.isEmpty() ? allParts : parts);
+                });
+                progress = MainSubject.decide(model, declarations, common, open, byType);
+                // a use case settled by its subject takes its inputs and implementations along
+                for (final PartitionAssignment assignment : List.copyOf(byType.values())) {
+                    if (SUBJECT.contains(assignment.basis()) && USE_CASES.stream().anyMatch(model.rolesOf(
+                        assignment.type())::has)) {
+                        for (final TypeRef type : related(model, usages, considered, assignment.type())) {
+                            // only what nothing settled or the uses alone settled; each type changes once at most
+                            final PartitionAssignment own = byType.get(type);
+                            if (own == null || own.basis() == Basis.DERIVED
+                                && !own.partition().equals(assignment.partition())) {
+                                byType.put(type, new PartitionAssignment(type, assignment.partition(),
+                                    assignment.basis(), assignment.via()));
+                                progress = true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        ambiguous.forEach((type, top) -> {
+            if (!byType.containsKey(type)) {
                 findings.add(Finding.of(FindingCategory.PARTITION_AMBIGUOUS, type, type.qualifiedName(),
-                    String.join(", ", new TreeSet<>(top))));
+                    String.join(", ", top)));
+            }
+        });
+        for (final TypeRef type : missing) {
+            if (!byType.containsKey(type)) {
+                final Set<String> parts = usedParts(usages, type, byType);
+                findings.add(parts.size() > 1 && derive
+                    ? Finding.of(FindingCategory.PARTITION_AMBIGUOUS, type, type.qualifiedName(),
+                        String.join(", ", parts))
+                    : Finding.of(FindingCategory.PARTITION_MISSING, type, type.qualifiedName()));
             }
         }
         final Set<String> used = new HashSet<>();
@@ -138,6 +204,43 @@ public final class PartitionAssignmentService {
         partitions.stream().filter(partition -> !used.contains(partition.name())).forEach(partition -> findings.add(
             Finding.of(FindingCategory.PARTITION_EMPTY, null, partition.name())));
         return new Result(new PartitionAssignments(kind, partitions, byType, true), findings, null);
+    }
+
+    /**
+     * Gives the types without part the part of the types they use, as long as that settles a type: one part, or one
+     * common part among several. Types assigned this way count for the next ones, so that chains are followed.
+     */
+    private static void derived(final TypeUsages usages, final List<TypeRef> missing, final Set<String> common,
+            final SortedMap<TypeRef, PartitionAssignment> byType) {
+        boolean progress = true;
+        while (progress) {
+            progress = false;
+            for (final TypeRef type : missing) {
+                if (byType.containsKey(type)) {
+                    continue;
+                }
+                final Set<String> parts = usedParts(usages, type, byType);
+                final Set<String> commonOnes = new TreeSet<>(parts);
+                commonOnes.retainAll(common);
+                final String partition = parts.size() == 1 ? parts.iterator().next()
+                    : parts.size() > 1 && commonOnes.size() == 1 ? commonOnes.iterator().next() : null;
+                if (partition != null) {
+                    byType.put(type, new PartitionAssignment(type, partition, Basis.DERIVED, usages.usedBy(type)
+                        .keySet().stream().filter(used -> byType.containsKey(used)
+                            && byType.get(used).partition().equals(partition)).findFirst()
+                        .map(TypeRef::simpleName).orElse(null)));
+                    progress = true;
+                }
+            }
+        }
+    }
+
+    private static Set<String> usedParts(final TypeUsages usages, final TypeRef type,
+            final SortedMap<TypeRef, PartitionAssignment> byType) {
+        final Set<String> parts = new TreeSet<>();
+        usages.usedBy(type).keySet().stream().filter(used -> !used.equals(type)).map(byType::get)
+            .filter(Objects::nonNull).forEach(assignment -> parts.add(assignment.partition()));
+        return parts;
     }
 
     /**
@@ -457,7 +560,7 @@ public final class PartitionAssignmentService {
         final PartitionDeclaration declaration = declarations.stream().filter(candidate -> candidate.name()
             .equals(partition)).findFirst().orElseThrow();
         return switch (basis) {
-            case CLASS, IMPLICIT -> null;
+            case CLASS, IMPLICIT, DERIVED, RETURN, NAME -> null;
             case AGGREGATE -> declaration.aggregates().stream().map(TypeRef::qualifiedName).sorted().findFirst()
                 .orElse(null);
             case MODULE -> module(model, type);

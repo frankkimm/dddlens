@@ -1,8 +1,8 @@
 package de.kimmlingen.dddlens.adapter.out.render.adapter;
 
-import de.kimmlingen.dddlens.application.model.AnalysisInput;
-import de.kimmlingen.dddlens.application.model.DddlensConfiguration;
-import de.kimmlingen.dddlens.application.model.RenderingEnvironment;
+import de.kimmlingen.dddlens.application.diagrams.model.RenderingEnvironment;
+import de.kimmlingen.dddlens.application.rolemodel.model.AnalysisInput;
+import de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration;
 import de.kimmlingen.dddlens.domain.adapter.AdapterModel;
 import de.kimmlingen.dddlens.domain.adapter.AdapterType;
 import de.kimmlingen.dddlens.domain.adapter.AdapterType.TypeField;
@@ -12,6 +12,7 @@ import de.kimmlingen.dddlens.domain.adapter.InboundAdapterInfo;
 import de.kimmlingen.dddlens.domain.adapter.InboundAdapterInfo.ServiceCall;
 import de.kimmlingen.dddlens.domain.adapter.InboundAdapterInfo.SignatureType;
 import de.kimmlingen.dddlens.domain.adapter.MapperInfo;
+import de.kimmlingen.dddlens.domain.adapter.MessageChannel;
 import de.kimmlingen.dddlens.domain.adapter.MapperInfo.TypeMapping;
 import de.kimmlingen.dddlens.domain.adapter.Operation;
 import de.kimmlingen.dddlens.domain.adapter.Operation.Parameter;
@@ -171,6 +172,43 @@ class AdapterDiagramAdapterTest {
         assertThat(configured).extracting(diagram -> diagram.spec().id())
             .containsExactly("adapter-in-overview", "adapter-out-overview", "adapter-out-Orders");
         assertThat(unconfigured).isEmpty();
+    }
+
+    @Test
+    @DisplayName("draws the channels between sender and listener with message types and contract channel")
+    void shouldDrawChannelsOfSenderAndListener() {
+        final ArchitectureModel base = model();
+        final AdapterModel adapters = base.adapters();
+        final MessageChannel.Technology jms = new MessageChannel.Technology("jms");
+        final MessageChannel sent = new MessageChannel("orders.placed", jms, MessageChannel.Flow.OUT, ADAPTER, "send",
+            null, null, null, List.of(ORDER));
+        final MessageChannel received = new MessageChannel("orders.placed", jms, MessageChannel.Flow.IN, RESOURCE,
+            "on", null, null, null, List.of());
+        final List<InboundAdapterInfo> inbound = adapters.inbound().stream()
+            .map(info -> info.type().equals(RESOURCE) ? new InboundAdapterInfo(info.type(), info.apis(),
+                info.services(), info.requestModels(), info.mappers(), info.typePath(), info.endpoints(),
+                info.kind(), List.of(received)) : info).toList();
+        final ArchitectureModel model = base.withAdapters(new AdapterModel(adapters.analysedTypes(),
+            adapters.types(), inbound, adapters.outbound(), adapters.entities(), adapters.foreignKeys(),
+            adapters.mappers(), adapters.clients(), List.of(sent), adapters.database()));
+        final Map<String, Diagram> plain = new LinkedHashMap<>();
+        adapter.render(model, environment("de", true))
+            .forEach(diagram -> plain.put(diagram.spec().id(), diagram));
+        final Map<String, Diagram> assigned = new LinkedHashMap<>();
+        adapter.render(model, environment("de", true).withContractChannels(Map.of("orders.placed", "Order events")))
+            .forEach(diagram -> assigned.put(diagram.spec().id(), diagram));
+
+        assertThat(plain.get("adapter-out-Orders").nomnoml())
+            .contains("[<MC> orders.placed <<Channel>> |\nOrder\n]")
+            .contains("[<AD>OrderAdapter <<Adapter>>]  -[<label> sendet] -> [<MC>orders.placed <<Channel>>]")
+            .doesNotContain("Vertragskanal");
+        assertThat(plain.get("adapter-in-web-OrderResource").nomnoml())
+            .contains("[<MC>orders.placed <<Channel>>]  -[<label> empfängt] -> [<CT>OrderResource <<Controller>>]");
+        assertThat(assigned.get("adapter-out-Orders").nomnoml())
+            .contains("[<MC> orders.placed <<Channel>> |\nOrder\nVertragskanal: Order events\n]");
+        assertThat(assigned.get("adapter-in-web-OrderResource").nomnoml())
+            .contains("[<MC> orders.placed <<Channel>> |\nVertragskanal: Order events\n]");
+        assertThat(plain.get("adapter-out-overview").nomnoml()).doesNotContain("orders.placed");
     }
 
     private Map<String, Diagram> render(final String language) {

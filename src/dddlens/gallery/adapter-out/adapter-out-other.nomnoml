@@ -38,16 +38,16 @@ a.out — Outbound adapter
 ]
 [<LGS> Modules |
 aog — dddlens-adapter-out-git
-aoj — dddlens-adapter-out-json
 aom — dddlens-adapter-out-maven
-aop — dddlens-adapter-out-process
-aop2 — dddlens-adapter-out-profiles
+aop2 — dddlens-adapter-out-process
+aop3 — dddlens-adapter-out-profiles
 aor — dddlens-adapter-out-render
-aos — dddlens-adapter-out-sources
 aoy — dddlens-adapter-out-yaml
+app — dddlens-application
+jav — dddlens-java
 ]
 [<LGS> Modules |
-app — dddlens-application
+out — dddlens-output
 ]
 ]
 
@@ -98,11 +98,15 @@ app — dddlens-application
 + List<StateCopy> list(Path)
 + void delete(Path)
 ]
-[<AD> ⟦a.out:aoj⟧ RunRecordAdapter <<Adapter>> ]
-[<SP> ⟦out:app⟧ RunRecordPort <<SecondaryPort>> |
+[<AD> ⟦a.out:jav⟧ EcjSourceCompilationAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ SourceCompilationPort <<SecondaryPort>> |
 |
-+ List<RunRecord> read(Path)
-+ void write(Path, List<RunRecord>)
++ CompiledSources compile(List<ProjectModule>, List<ProjectModule>, List<Path>, Path)
+]
+[<AD> ⟦a.out:jav⟧ SourceFileAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ SourceFilePort <<SecondaryPort>> |
+|
++ Optional<Path> locate(Path, type: String)
 ]
 [<AD> ⟦a.out:aom⟧ MavenModulePomAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ ModulePomPort <<SecondaryPort>> |
@@ -114,18 +118,24 @@ app — dddlens-application
 |
 + ProjectStructure read(Path, RepositorySettings)
 ]
-[<AD> ⟦a.out:aop⟧ NativePathDialogAdapter <<Adapter>> ]
+[<AD> ⟦a.out:out⟧ RunRecordAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ RunRecordPort <<SecondaryPort>> |
+|
++ List<RunRecord> read(Path)
++ void write(Path, List<RunRecord>)
+]
+[<AD> ⟦a.out:aop2⟧ NativePathDialogAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ PathDialogPort <<SecondaryPort>> |
 |
 + boolean available()
 + Optional<Path> choose(PathKind, title: String, Path)
 ]
-[<AD> ⟦a.out:aop⟧ ProcessIdeLauncherAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aop2⟧ ProcessIdeLauncherAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ IdeLauncherPort <<SecondaryPort>> |
 |
 + void open(Path, Ide, Path, line: int)
 ]
-[<AD> ⟦a.out:aop⟧ UserSettingsAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aop2⟧ UserSettingsAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ MachineSettingsPort <<SecondaryPort>> |
 |
 + MachineSettings read()
@@ -134,7 +144,7 @@ app — dddlens-application
 + Optional<Path> program(Ide)
 + Path location()
 ]
-[<AD> ⟦a.out:aop2⟧ LayeredProfileAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aop3⟧ LayeredProfileAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ ArchitectureProfilePort <<SecondaryPort>> |
 |
 + String name()
@@ -152,33 +162,15 @@ app — dddlens-application
 |
 + Optional<Diagram> render(ArchitectureModel, RenderingEnvironment)
 ]
-[<AD> ⟦a.out:aor⟧ AsciiDocPageAdapter <<Adapter>> ]
-[<SP> ⟦out:app⟧ DocumentationPagePort <<SecondaryPort>> |
-|
-+ DocumentationFormat format()
-+ Document render(Page, PageContext)
-]
 [<AD> ⟦a.out:aor⟧ GeneratedPagesOutputAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ PageOutputPort <<SecondaryPort>> |
 |
 + PageWriteResult write(Path, List<Document>, Set<String>)
 ]
-[<AD> ⟦a.out:aor⟧ HtmlPageAdapter <<Adapter>> ]
-[<AD> ⟦a.out:aor⟧ MarkdownPageAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aor⟧ UseCaseDiagramAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ UseCaseDiagramPort <<SecondaryPort>> |
 |
 + List<Diagram> render(List<UseCaseView>, ArchitectureModel, RenderingEnvironment)
-]
-[<AD> ⟦a.out:aos⟧ EcjSourceCompilationAdapter <<Adapter>> ]
-[<SP> ⟦out:app⟧ SourceCompilationPort <<SecondaryPort>> |
-|
-+ CompiledSources compile(List<ProjectModule>, List<ProjectModule>, List<Path>, Path)
-]
-[<AD> ⟦a.out:aos⟧ SourceFileAdapter <<Adapter>> ]
-[<SP> ⟦out:app⟧ SourceFilePort <<SecondaryPort>> |
-|
-+ Optional<Path> locate(Path, type: String)
 ]
 [<AD> ⟦a.out:aoy⟧ YamlConfigurationEditAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ ConfigurationEditPort <<SecondaryPort>> |
@@ -198,6 +190,11 @@ app — dddlens-application
 + String withApplications(EditableText, List<NewApplication>, List<String>)
 + String withCommits(EditableText, Map<String, String>)
 + String newWorkspace(Path, List<NewApplication>)
++ String withFrontends(Path, text: String, List<NewFrontend>)
++ String withPrefixes(EditableText, frontend: String, List<PrefixMapping>)
++ String withChannelAssignment(EditableText, application: String, key: String, contract: String)
++ String withApis(EditableText, application: String, List<ApiSource>)
++ String withExternalChannel(EditableText, system: String, sends: boolean, contract: String, subscription: String)
 + EditableText create(Path, text: String)
 ]
 
@@ -209,21 +206,18 @@ app — dddlens-application
 [<SP>⟦out:app⟧ RemoteRepositoryPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aog⟧ GitRemoteRepositoryAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ RepositoryStatesPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aog⟧ GitRepositoryStatesAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ StateCopiesPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aog⟧ GitStateCopiesAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ RunRecordPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aoj⟧ RunRecordAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ SourceCompilationPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:jav⟧ EcjSourceCompilationAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ SourceFilePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:jav⟧ SourceFileAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ ModulePomPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aom⟧ MavenModulePomAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ ProjectStructurePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aom⟧ MavenProjectStructureAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ PathDialogPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aop⟧ NativePathDialogAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ IdeLauncherPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aop⟧ ProcessIdeLauncherAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ MachineSettingsPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aop⟧ UserSettingsAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ ArchitectureProfilePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aop2⟧ LayeredProfileAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ RunRecordPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:out⟧ RunRecordAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ PathDialogPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aop2⟧ NativePathDialogAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ IdeLauncherPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aop2⟧ ProcessIdeLauncherAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ MachineSettingsPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aop2⟧ UserSettingsAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ ArchitectureProfilePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aop3⟧ LayeredProfileAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ ProjectFolderPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ ProjectFolderAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ ModuleDiagramPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ ModuleDiagramAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ DocumentationPagePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ AsciiDocPageAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ PageOutputPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ GeneratedPagesOutputAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ DocumentationPagePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ HtmlPageAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ DocumentationPagePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ MarkdownPageAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ UseCaseDiagramPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ UseCaseDiagramAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ SourceCompilationPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aos⟧ EcjSourceCompilationAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ SourceFilePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aos⟧ SourceFileAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ ConfigurationEditPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aoy⟧ YamlConfigurationEditAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ WorkspaceEditPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aoy⟧ YamlWorkspaceEditAdapter <<Adapter>>]

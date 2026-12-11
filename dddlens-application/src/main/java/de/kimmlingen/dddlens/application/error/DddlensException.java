@@ -60,8 +60,8 @@ public class DddlensException extends RuntimeException {
     public static final String RENDERER_UNAVAILABLE = "DDDLENS-009";
     /** Error code: a file that is never overwritten exists already, e.g. a configuration. */
     public static final String FILE_EXISTS = "DDDLENS-010";
-    /** Error code: a project directory holds no usable Maven project, e.g. no POM, a Gradle project, no module of
-     *  an analysed artifact or a parent POM that cannot be resolved. */
+    /** Error code: a project directory holds no usable Maven or Gradle project, e.g. neither a POM nor a Gradle
+     *  build, no module of an analysed artifact or a parent POM that cannot be resolved. */
     public static final String INVALID_PROJECT = "DDDLENS-011";
     /** Error code: compiled classes are requested, but a module has none. */
     public static final String CLASSES_MISSING = "DDDLENS-012";

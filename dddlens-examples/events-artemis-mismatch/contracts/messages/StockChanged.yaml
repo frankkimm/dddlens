@@ -1,0 +1,4 @@
+name: StockChanged
+title: The stock of an article changed
+payload:
+  $ref: ../schemas/StockLevel.yaml

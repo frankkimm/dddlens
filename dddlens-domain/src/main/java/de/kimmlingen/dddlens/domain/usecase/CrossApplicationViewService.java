@@ -43,6 +43,35 @@ public final class CrossApplicationViewService {
         return result;
     }
 
+    /**
+     * Names at each channel a use case sends to the contract channel it is assigned to in the system overview: its
+     * title, else its name.
+     *
+     * @param views  views per analysed application
+     * @param system the system model of the workspace, with its contracts
+     * @return the views per application, in the same order; views without assigned channel stay as they are
+     */
+    public Map<String, List<UseCaseView>> withContractChannels(final Map<String, List<UseCaseView>> views,
+            final SystemModel system) {
+        Objects.requireNonNull(views, "views");
+        Objects.requireNonNull(system, "system");
+        final Map<String, List<UseCaseView>> result = new LinkedHashMap<>();
+        views.forEach((application, own) -> result.put(application, own.stream().map(view -> {
+            if (view.endpoints().stream().noneMatch(endpoint -> endpoint.kind() == EndpointKind.CHANNEL)) {
+                return view;
+            }
+            return view.withEndpoints(view.endpoints().stream().map(endpoint -> endpoint.kind()
+                != EndpointKind.CHANNEL ? endpoint : endpoint.withContractChannel(system.contracts()
+                    .assignment(application, endpoint.name())
+                    .map(assignment -> system.contracts().channel(assignment.specification(),
+                        assignment.contractChannel()).map(channel -> channel.title())
+                        .filter(title -> title != null && !title.isBlank()).orElse(assignment.contractChannel()))
+                    .orElse(null)))
+                .toList());
+        }).toList()));
+        return result;
+    }
+
     private List<Continuation> continuations(final String application, final UseCaseView view,
             final Map<String, List<UseCaseView>> views, final SystemModel system, final int depth,
             final Set<String> visited) {
@@ -60,11 +89,12 @@ public final class CrossApplicationViewService {
                 }
             } else if (endpoint.kind() == EndpointKind.CHANNEL) {
                 for (final ChannelRelation relation : system.channelRelations()) {
-                    if (relation.from().equals(application) && endpoint.name().equals(relation.channel())
+                    if (relation.from().equals(application) && on(system, application, endpoint.name(), relation)
                         && views.containsKey(relation.to())) {
                         final List<UseCaseView> receivers = views.get(relation.to()).stream()
                             .filter(candidate -> candidate.entry().kind() == EntryKind.MESSAGE_RECEIVER
-                                && channels(candidate).contains(relation.channel()))
+                                && channels(candidate).stream().anyMatch(name -> on(system, relation.to(), name,
+                                    relation)))
                             .toList();
                         if (!receivers.isEmpty()) {
                             continuations.add(continuation(relation.to(), relation.channel(),
@@ -124,6 +154,19 @@ public final class CrossApplicationViewService {
             .filter(view -> view.entry().operations().stream().anyMatch(operations::contains)).toList();
         return java.util.Optional.of(certain.isEmpty() ? new Called(Certainty.POSSIBLE, offering)
             : new Called(Certainty.CERTAIN, certain));
+    }
+
+    /**
+     * Whether a channel of an application is one end of a relation: by the contract channel it is assigned to, or
+     * else by its name.
+     */
+    private static boolean on(final SystemModel system, final String application, final String channel,
+            final ChannelRelation relation) {
+        if (relation.contractChannel() == null) {
+            return channel.equals(relation.channel());
+        }
+        return system.contracts().assignment(application, channel).filter(assignment -> relation.contractChannel()
+            .equals(assignment.specification() + "#" + assignment.contractChannel())).isPresent();
     }
 
     private static Set<String> channels(final UseCaseView view) {

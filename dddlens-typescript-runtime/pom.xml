@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>de.kimmlingen.dddlens</groupId>
+        <artifactId>dddlens-parent</artifactId>
+        <version>0.2.0</version>
+    </parent>
+
+    <artifactId>dddlens-typescript-runtime</artifactId>
+    <name>dddlens-typescript-runtime</name>
+    <description>The TypeScript compiler (npm package typescript, Apache-2.0) as JavaScript, for the language extension
+        TypeScript of dddlens; it carries lib/typescript.js and its licence, nothing else.</description>
+
+    <properties>
+        <node.version>v26.13.0</node.version>
+        <npm.version>11.20.0</npm.version>
+        <npm.directory>${project.basedir}/src/main/npm</npm.directory>
+    </properties>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>com.github.eirslett</groupId>
+                <artifactId>frontend-maven-plugin</artifactId>
+                <configuration>
+                    <workingDirectory>${npm.directory}</workingDirectory>
+                    <installDirectory>${project.build.directory}</installDirectory>
+                    <nodeVersion>${node.version}</nodeVersion>
+                    <npmVersion>${npm.version}</npmVersion>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>install-node-and-npm</id>
+                        <goals>
+                            <goal>install-node-and-npm</goal>
+                        </goals>
+                        <phase>generate-resources</phase>
+                    </execution>
+                    <execution>
+                        <id>npm-ci</id>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <phase>generate-resources</phase>
+                        <configuration>
+                            <arguments>ci --no-audit --no-fund --ignore-scripts</arguments>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>typescript</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.build.outputDirectory}/de/kimmlingen/dddlens/typescript</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>${npm.directory}/node_modules/typescript</directory>
+                                    <includes>
+                                        <include>lib/typescript.js</include>
+                                        <include>LICENSE.txt</include>
+                                        <include>ThirdPartyNoticeText.txt</include>
+                                        <include>package.json</include>
+                                    </includes>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

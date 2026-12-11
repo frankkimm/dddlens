@@ -35,14 +35,14 @@ class AccessOverrideServiceTest {
         final Endpoint client = new Endpoint(EndpointKind.EXTERNAL_SYSTEM, "Bank", null, null);
         final AccessOverrideService.Applied applied = service.apply(List.of(
                 step("process", table("orders", AccessKind.READ), table("audit", AccessKind.READ),
-                    table("mandant", AccessKind.READ), client),
+                    table("customers", AccessKind.READ), client),
                 step("lookup", table("orders", AccessKind.READ))),
             List.of(new AccessOverride("OrderPort.process", PORT, "process", ConfiguredAccess.WRITE,
-                Map.of("mandant", ConfiguredAccess.READ, "audit", ConfiguredAccess.NONE))));
+                Map.of("customers", ConfiguredAccess.READ, "audit", ConfiguredAccess.NONE))));
 
         assertThat(applied.steps().getFirst().endpoints()).extracting(Endpoint::name, Endpoint::access,
             Endpoint::configured).containsExactly(tuple("orders", AccessKind.WRITE, true),
-                tuple("mandant", AccessKind.READ, true), tuple("Bank", AccessKind.UNKNOWN, false));
+                tuple("customers", AccessKind.READ, true), tuple("Bank", AccessKind.UNKNOWN, false));
         assertThat(applied.steps().get(1).endpoints()).extracting(Endpoint::configured).containsExactly(false);
         assertThat(applied.findings()).isEmpty();
     }

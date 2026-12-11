@@ -1,0 +1,16 @@
+asyncapi: 3.0.0
+info:
+  title: Broken events
+  version: 1.0.0
+channels:
+  loop:
+    $ref: '#/channels/round'
+  round:
+    $ref: '#/channels/loop'
+  orders:
+    address: orders
+    messages:
+      Missing:
+        $ref: ./messages/Missing.yaml
+      Absent:
+        $ref: '#/components/messages/Absent'

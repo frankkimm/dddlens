@@ -5,7 +5,7 @@ import type { CopiesView, SettingsView as WorkspaceSettings } from '../core/api/
 import { I18n, Language, TextKey } from '../core/i18n';
 import { load } from '../core/load';
 import { Page } from '../core/page';
-import { Appearance, Ide, Preferences } from '../core/preferences';
+import { Appearance, DiagramLinks, Ide, Preferences } from '../core/preferences';
 import { BrowseButton } from '../ui/browse-button';
 import { CliCommand } from '../ui/cli-command';
 
@@ -35,6 +35,12 @@ import { CliCommand } from '../ui/cli-command';
         <select id="ide" class="field" (change)="ide($any($event.target).value)">
           <option value="idea" [selected]="preferences.ide() === 'idea'">IntelliJ IDEA</option>
           <option value="vscode" [selected]="preferences.ide() === 'vscode'">VS Code</option>
+        </select>
+        <label for="diagram-links">{{ i18n.t('diagramLinks') }}</label>
+        <select id="diagram-links" class="field" (change)="diagramLinks($any($event.target).value)">
+          <option value="both" [selected]="preferences.diagramLinks() === 'both'">{{ i18n.t('diagramLinksBoth') }}</option>
+          <option value="nomnoml" [selected]="preferences.diagramLinks() === 'nomnoml'">nomnoml</option>
+          <option value="plantuml" [selected]="preferences.diagramLinks() === 'plantuml'">PlantUML</option>
         </select>
       </section>
       @if (workspace.value(); as w) {
@@ -253,6 +259,10 @@ export class SettingsView {
 
   protected appearance(value: Appearance): void {
     this.preferences.setAppearance(value);
+  }
+
+  protected diagramLinks(value: DiagramLinks): void {
+    this.preferences.setDiagramLinks(value);
   }
 
   protected ide(value: Ide): void {

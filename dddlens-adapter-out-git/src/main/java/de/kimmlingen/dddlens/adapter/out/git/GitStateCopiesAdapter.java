@@ -1,8 +1,8 @@
 package de.kimmlingen.dddlens.adapter.out.git;
 
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.StateCopy;
-import de.kimmlingen.dddlens.application.port.out.StateCopiesPort;
+import de.kimmlingen.dddlens.application.workspace.model.StateCopy;
+import de.kimmlingen.dddlens.application.workspace.port.out.StateCopiesPort;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.FileVisitResult;

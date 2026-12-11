@@ -132,4 +132,19 @@ public record ProjectSource(Path directory, RepositorySource repository, Path su
         }
         return Optional.ofNullable(directory);
     }
+
+    /**
+     * Copy of the fixed state of a project directory: a run analyses it there whenever the project directory itself
+     * stands at another state.
+     *
+     * @param checkouts folder for fetched repositories
+     * @return the folder of the copy, or empty without a fixed state of a project directory
+     */
+    public Optional<Path> fixedCopy(final Path checkouts) {
+        if (fixed == null || fixed.commit() == null || directory == null || checkouts == null) {
+            return Optional.empty();
+        }
+        return Optional.of(checkouts.resolve(RepositorySource.state(directory, fixed.commit(), fixed.tag())
+            .checkoutPath()));
+    }
 }

@@ -11,13 +11,13 @@ import { routeOf } from '../core/routes';
 import { ProblemNote } from '../ui/problem-note';
 import { MarkTag } from '../ui/mark';
 import { RefLink } from '../ui/ref-link';
-import { WhenPipe } from '../ui/format';
+import { CountPipe, WhenPipe } from '../ui/format';
 import { StateTag } from '../ui/state-tag';
 
 /** The system: applications, callers, external systems and relations. */
 @Component({
   selector: 'dl-system',
-  imports: [RouterLink, RefLink, StateTag, ProblemNote, WhenPipe, MarkTag, Graph],
+  imports: [RouterLink, RefLink, StateTag, ProblemNote, WhenPipe, CountPipe, MarkTag, Graph],
   template: `
     @if (view.problem(); as problem) {
       <dl-problem [problem]="problem" />
@@ -25,7 +25,8 @@ import { StateTag } from '../ui/state-tag';
       <div class="stack">
         <section class="card">
           <h1 class="title">{{ i18n.t('system') }}</h1>
-          <p class="sub">{{ v.applications.length }} {{ i18n.t('applications') }} · {{ v.externals.length }} {{ i18n.t('externals') }}</p>
+          <p class="sub">{{ v.applications.length }} {{ i18n.t('applications') }} · {{ v.externals.length }} {{ i18n.t('externals') }}
+            · <a [routerLink]="['/contract-channels']">{{ i18n.t('contractChannels') }}</a></p>
         </section>
         @if (v.nodes.length > 0) {
           <section class="card" aria-labelledby="drawing">
@@ -80,6 +81,10 @@ import { StateTag } from '../ui/state-tag';
                     <span><b>{{ m.types }}</b>{{ i18n.t('types') }}</span>
                     <span><b>{{ m.withoutRole }}</b>{{ i18n.t('withoutRole') }}</span>
                     <span><b>{{ m.findings }}</b>{{ i18n.t('findings') }}</span>
+                    @if (m.lines !== null) {
+                      <span><b>{{ m.files | count }}</b>{{ i18n.t('sourceFiles') }}</span>
+                      <span><b>{{ m.lines | count }}</b>{{ i18n.t('linesOfCode') }}</span>
+                    }
                   </span>
                 }
               </a>
@@ -100,11 +105,25 @@ import { StateTag } from '../ui/state-tag';
           @for (relation of v.relations; track $index) {
             <div class="row">
               <span class="row-left"><dl-ref [ref]="relation.from" /> → <dl-ref [ref]="relation.to" />
-                @if (relation.via) { <span class="sub">· {{ relation.via }}</span> }</span>
+                @if (relation.via) { <span class="sub">· {{ relation.via }}</span> }
+                @if (relation.contractChannel) { <span class="sub">·</span> <dl-ref [ref]="relation.contractChannel" /> }</span>
               @if (relation.source) { <span class="chip">{{ i18n.name(relation.source) }}</span> }
             </div>
           }
         </section>
+        @if (v.specifications.length > 0) {
+          <section class="card">
+            <h2 class="h3">{{ i18n.t('specifications') }}</h2>
+            @for (spec of v.specifications; track spec.ref.id) {
+              <div class="row">
+                <span class="row-left"><dl-ref [ref]="spec.ref" />
+                  <span class="sub">· {{ spec.operations }} {{ i18n.t('operations') }}</span></span>
+                <span class="sub">@if (spec.provider) { <dl-ref [ref]="spec.provider" /> } @else { {{ i18n.t('noProvider') }} }
+                  ← @for (consumer of spec.consumers; track consumer.id; let last = $last) { <dl-ref [ref]="consumer" />@if (!last) {, } }</span>
+              </div>
+            }
+          </section>
+        }
       </div>
     } @else {
       <div class="skeleton" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>

@@ -38,8 +38,8 @@ skinparam class {
   BackgroundColor<<Table>> #FFF2CC
   BackgroundColor<<ValueObject>> #FFFFCC
 }
-package "Result" as F_Result <<Model>> {
-  class "Result" as C_Result__Result <<ApplicationModel>> {
+package "OpenInIdeUseCase.Result" as F_OpenInIdeUseCase_Result <<Model>> {
+  class "Result" as C_OpenInIdeUseCase_Result__Result <<ApplicationModel>> {
     {field} opened: boolean
     {field} program: String
     {field} file: String
@@ -55,7 +55,7 @@ class "⟦in:app⟧ OpenInIdeUseCase" as C_OpenInIdeUseCase <<ApplicationService
   {field} + OpenInIdeUseCase.Result execute(OpenInIdeUseCase.Command)
 }
 C_Command ..> C_OpenInIdeUseCase : «is processed by» OpenInIdeHandler.execute
-C_OpenInIdeUseCase ..> C_Result__Result : «provides» OpenInIdeHandler.execute
+C_OpenInIdeUseCase ..> F_OpenInIdeUseCase_Result : «provides» OpenInIdeHandler.execute
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |

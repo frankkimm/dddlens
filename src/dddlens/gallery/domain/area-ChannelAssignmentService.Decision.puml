@@ -1,0 +1,150 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title dddlens – Area ChannelAssignmentService.Decision
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<SecondaryPort>> #FFE6CC
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "ChannelAssignmentService.Decision" as F_ChannelAssignmentService_Decision <<Model>> {
+  class "⟦d:dom⟧ Decision" as C_ChannelAssignmentService_Decision__Decision <<ValueObject>> {
+    {field} chosen: ChannelAssignmentService.Candidate
+    {field} basis: ChannelAssignment.Basis
+    {field} fitting: List<ChannelAssignmentService.Candidate>
+    {field} declaredMissing: String
+  }
+  class "⟦d:dom⟧ Candidate" as C_ChannelAssignmentService_Decision__Candidate <<ValueObject>> {
+    {field} owners: Set<String>
+    {field} specification: ApiSpecification
+    {field} channel: ContractChannel
+  }
+  class "⟦d:dom⟧ Basis" as C_ChannelAssignmentService_Decision__Basis <<Enum>> {
+    {field} WORKSPACE
+    {field} MESSAGE_TYPE
+    {field} ADDRESS
+  }
+  class "⟦d:dom⟧ ApiSpecification" as C_ChannelAssignmentService_Decision__ApiSpecification <<ValueObject>> {
+    {field} name: String
+    {field} source: String
+    {field} operations: List<ApiOperation>
+    {field} channels: List<ContractChannel>
+    {field} messageOperations: List<MessageOperation>
+    {field} findings: List<Finding>
+  }
+  class "⟦d:dom⟧ ContractChannel" as C_ChannelAssignmentService_Decision__ContractChannel <<ValueObject>> {
+    {field} name: String
+    {field} address: AddressTemplate
+    {field} title: String
+    {field} description: String
+    {field} messages: List<ContractMessage>
+  }
+  class "⟦d:dom⟧ ApiOperation" as C_ChannelAssignmentService_Decision__ApiOperation <<ValueObject>> {
+    {field} specification: String
+    {field} operationId: String
+    {field} verb: String
+    {field} path: String
+  }
+  class "⟦d:dom⟧ MessageOperation" as C_ChannelAssignmentService_Decision__MessageOperation <<ValueObject>> {
+    {field} name: String
+    {field} direction: MessageOperation.Direction
+    {field} channel: String
+    {field} messages: List<String>
+  }
+  class "⟦d:dom⟧ AddressTemplate" as C_ChannelAssignmentService_Decision__AddressTemplate <<ValueObject>> {
+    {field} text: String
+    {field} parameters: List<String>
+  }
+  class "⟦d:dom⟧ ContractMessage" as C_ChannelAssignmentService_Decision__ContractMessage <<ValueObject>> {
+    {field} name: String
+    {field} title: String
+    {field} payloadSchema: String
+    {field} headerSchema: String
+  }
+  class "⟦d:dom⟧ Direction" as C_ChannelAssignmentService_Decision__Direction <<Enum>> {
+    {field} SEND
+    {field} RECEIVE
+  }
+  C_ChannelAssignmentService_Decision__Decision *-- C_ChannelAssignmentService_Decision__Candidate : chosen
+  C_ChannelAssignmentService_Decision__Decision *-- C_ChannelAssignmentService_Decision__Basis : basis
+  C_ChannelAssignmentService_Decision__Decision *-- C_ChannelAssignmentService_Decision__Candidate : fitting 0..*
+  C_ChannelAssignmentService_Decision__Candidate *-- C_ChannelAssignmentService_Decision__ApiSpecification : specification
+  C_ChannelAssignmentService_Decision__Candidate *-- C_ChannelAssignmentService_Decision__ContractChannel : channel
+  C_ChannelAssignmentService_Decision__ApiSpecification *-- C_ChannelAssignmentService_Decision__ApiOperation : operations 0..*
+  C_ChannelAssignmentService_Decision__ApiSpecification *-- C_ChannelAssignmentService_Decision__ContractChannel : channels 0..*
+  C_ChannelAssignmentService_Decision__ApiSpecification *-- C_ChannelAssignmentService_Decision__MessageOperation : messageOperations 0..*
+  C_ChannelAssignmentService_Decision__ContractChannel *-- C_ChannelAssignmentService_Decision__AddressTemplate : address
+  C_ChannelAssignmentService_Decision__ContractChannel *-- C_ChannelAssignmentService_Decision__ContractMessage : messages 0..*
+  C_ChannelAssignmentService_Decision__MessageOperation *-- C_ChannelAssignmentService_Decision__Direction : direction
+}
+class "⟦in:app⟧ RunWorkspaceCommand" as C_RunWorkspaceCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} applications: Set<String>
+  {field} options: RunOptions
+  {field} progress: WorkspaceProgress
+}
+class "⟦out:app⟧ ApiDescriptionPort" as C_ApiDescriptionPort <<SecondaryPort>> {
+  {field} + Optional<ApiSpecification> read(String, String, String)
+  {field} + Optional<ApiSpecification> read(String, String, String, ApiDescriptionPort.References)
+}
+class "⟦app:app⟧ FrontendAnalysisService" as C_FrontendAnalysisService <<ApplicationService>> {
+  {field} + List<AnalysedFrontend> analyse(Workspace, Collection, RepositorySettings)
+  {field} + AnalysedFrontend analyse(Path, Frontend, Map, RepositorySettings)
+  {field} + Map<String, List<ApiSpecification>> contracts(Workspace, RepositorySettings)
+}
+class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationService>> {
+  {field} + WorkspaceResult execute(RunWorkspaceCommand)
+}
+class "⟦d:dom⟧ SpecificationOwners" as C_SpecificationOwners <<DomainService>> {
+  {field} + Map<String, List<ApiSpecification>> assign(List, Map, List)
+}
+C_ApiDescriptionPort ..> F_ChannelAssignmentService_Decision : «provides» ApiDescriptionPort.read ApiSpecification
+C_FrontendAnalysisService --> C_ApiDescriptionPort
+C_FrontendAnalysisService ..> F_ChannelAssignmentService_Decision : «provides» FrontendAnalysisService.contracts ApiSpecification
+C_RunWorkspaceUseCase --> C_FrontendAnalysisService
+C_RunWorkspaceCommand ..> C_RunWorkspaceUseCase : «is processed by» RunWorkspaceHandler.execute
+C_SpecificationOwners ..> F_ChannelAssignmentService_Decision : «provides» SpecificationOwners.assign ApiSpecification
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#FFFFCC> ValueObject | d — Domain | app — dddlens-application |
+|<#FFFFCC> Enum | app — Application | dom — dddlens-domain |
+|<#FFB266> DomainCommand | in — Inbound port |  |
+|<#EEE8D5> ApplicationService | out — Outbound port |  |
+|<#E0E0E0> DomainService |  |  |
+|<#FFE6CC> SecondaryPort |  |  |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

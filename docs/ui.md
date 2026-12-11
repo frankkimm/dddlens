@@ -16,7 +16,7 @@ mvn -Pui clean install -DskipTests
 Start the jar in the folder with the workspace file:
 
 ```bash
-java -jar <dddlens>/dddlens-ui/target/dddlens-ui-0.1.0.jar dddlens-workspace.yaml
+java -jar <dddlens>/dddlens-ui/target/dddlens-ui-0.2.0.jar dddlens-workspace.yaml
 ```
 
 | Option | Meaning |
@@ -48,20 +48,27 @@ applications that call each other, one of them from sources, one that fails.
 | View | Address | Shows |
 |---|---|---|
 | Start | `#/` | open a workspace, recently opened; `#/?change=1` with an open workspace to change it |
-| System | `#/system` | the system drawn: callers, applications and external systems with arrows from the user to the used one, labelled with the kind of relation between the contexts (`?` suggested by dddlens, dashed for using concepts only); the component diagram and the context map of the last run in tabs; applications with version, revision, last run and figures; external callers and called systems; relations |
+| System | `#/system` | the system drawn: callers, applications and external systems with arrows from the user to the used one, labelled with the kind of relation between the contexts (`?` suggested by dddlens, dashed for using concepts only), and arrows from sender to receiver over channels, labelled with the contract channel; the component diagram and the context map of the last run in tabs; applications with version, revision, last run and figures; external callers and called systems; relations |
 | Application | `#/app/<name>` | first the aggregates, drawn (one frame per aggregate with its root and members, dashed arrows to other aggregates it refers to) and listed with the use cases writing and reading them, repository, part and members; then parts, modules, use cases with their callers, interfaces, tables, findings, files |
 | Types | `#/app/<name>/types` | all types; filters by name, role, source of the role, layer, part and *without role* stay in the address |
 | Part | `#/app/<name>/part/<part>` | aggregates with their members, use cases and lines between them; parts it uses and that use it |
-| Use case | `#/app/<name>/usecase/<entry>` | the way through the layers from the callers to the targets; open ends; continuations in other applications |
+| Use case | `#/app/<name>/usecase/<entry>` | the way through the layers from the callers to the targets, with lines for who calls whom (dashed: through an interface with several implementations); the calls with calling method and line, *Code* opens the lines around the call with *Open in IDE*; open ends; continuations in other applications |
 | Type | `#/app/<name>/type/<class>` | roles with their source, part, use cases, relations, findings and the code, read only; for a port the diagram of the adapter or group implementing it |
 | Interface | `#/app/<name>/interface/<class>` | operations and the use cases they start, callers or the called application; for an offered interface the diagrams of the controllers implementing it |
 | Target | `#/reach/<table\|channel\|external>/<name>` | every use case that reaches it, also through a use case of another application |
+| Frontend | `#/frontend/<name>` | a frontend read from its sources ([frontends.md](frontends.md)): its routes as a tree with the calls each reaches and the findings at them, the descriptions of interfaces per application, the operations it uses with endpoint and the use case they start, packages whose code is missing, the findings of the match; *Prefixes · Fix …* sets, changes or removes which application serves a prefix of its addresses in the workspace file, effective with the next full run |
+| Route | `#/frontend/<name>/route/<path>` | the components the route shows (external ones marked), the services and stores whose calls it reaches, these calls with their place in the code and the operations, endpoints and use cases they lead to, the findings at them; the diagram of the route |
+| Operation | `#/operation/<description>#<operation>` | an operation of a description of interfaces: endpoint and use case, the calls of the frontends using it and the routes that reach them |
+| Contract channels | `#/contract-channels` | the channels of the AsyncAPI descriptions of the workspace with address, senders and receivers ([events.md](events.md)) |
+| Contract channel | `#/contract-channel/<description>#<channel>` | description, address, messages and operations; the drawing of the channel, the same as its diagram (use cases over the tables of the handover paths, senders and receivers with their adapters, distribution and queues), each box leading to its page, and the diagram files; senders and receivers with their channel in the code, distribution or subscription and the basis of the assignment; handover paths with their triggers; findings. _Fix …_ declares that an external system of the workspace receives from or sends to the channel, with the queue it reads through |
+| Channels | `#/app/<name>/channels` | the message channels of an application with key, values per profile, message types and contract channel; _Assign_ writes the assignment of a channel to a contract channel into the workspace file |
 | Files | `#/app/<name>/files` | configuration (`dddlens.yaml`), workspace file and the JSON outputs of the last run, e.g. the model export, read only; `?file=<name>` (`export` for the model export) and `&find=<text>` lead to a place |
 
 Every address can be kept as a bookmark; Back and Forward of the browser go through the views. After a step sideways
 (e.g. from a use case to the application it calls) the way shows *← back to* the view you came from.
 
-`Ctrl K` (`⌘ K`) searches applications, use cases, types, interfaces, parts and targets of all applications. The hits
+`Ctrl K` (`⌘ K`) searches applications, use cases, types, interfaces, parts and targets of all applications, and
+contract channels by name, title and message. The hits
 are grouped by kind, at most five each. Every hit has a second line: a type, use case or interface its role, a part its
 classification, an application the number of its use cases, a table, channel or external system the number of use
 cases reaching it, and the application it belongs to. Where more types match, *show N types in …* opens the list of
@@ -113,6 +120,8 @@ of the `dddlens.yaml` of the application before it is saved, with three lines ar
 stays byte for byte, comments and line endings included.
 
 - Roles from the code (DomainLifeCycles markers, jMolecules) cannot be changed; the panel names them.
+- A role the conventions give the type already (the rules of the profile) needs no entry; the panel says so instead
+  of writing one ([configuration.md](configuration.md#conventions)).
 - An input the run would reject is rejected before saving, e.g. an aggregate without identity field or a repository
   without an existing aggregate; nothing is written.
 - A file changed outside since the panel read it is not overwritten; *Reload* shows the change on the current state.
@@ -145,8 +154,22 @@ stands before the first rule with lower priority. Renaming a part renames it in 
 part a relation names cannot be removed. Saving follows the same rules as a correction: only the entry changes, a file
 changed outside is not overwritten, and the application runs again quickly.
 
+The tab *Effective* shows what holds in a run besides the file ([configuration.md](configuration.md#conventions)):
+the profile and whether the file names it or it was recognised, every convention with its switch, the number of types
+or entries it decided and examples, the entries the conventions add, and the entries of the file a convention covers.
+*Remove …* at a covered rule opens the panel to remove the rule, at a covered single assignment the panel *Fix …*
+with *Remove the single assignment* chosen; both show the line that goes. The view of a type names on what its part
+rests: named as class, through the aggregate, the Maven module or the package, or derived from the types it uses.
+
 The rules need the types of the application read as in a run. After a workspace is opened, the UI reads them for all
-applications one after the other in the background; until then the first opening waits and says so.
+applications one after the other in the background; the first opening of an application not read yet reads it at
+once, without waiting for the others, and says so. The model built for the file is kept: opening the rules again,
+the tab *Effective* and the preview of a change take it. After a run the types are read anew, unless the run took the
+same compiled sources (below).
+
+Sources compiled by dddlens ([sources.md](sources.md)) are kept while the UI runs: a run from the UI, a quick run and
+the rules compile the sources of an application once and again only after sources, resources, POMs, class path or
+compiler settings changed. Each process keeps its own; the folders go when the UI ends.
 
 When the Maven modules are cut by subject ([modules.md](modules.md)), *Proposal from the modules* lists one part per
 module or aggregating module that holds a subject and a shared kernel per module the subjects share, each with its

@@ -1,6 +1,6 @@
 package de.kimmlingen.dddlens.acceptance;
 
-import de.kimmlingen.dddlens.application.port.out.ArchitectureProfilePort;
+import de.kimmlingen.dddlens.application.analysis.port.out.ArchitectureProfilePort;
 import de.kimmlingen.dddlens.domain.analysis.Evidence;
 import de.kimmlingen.dddlens.domain.analysis.EvidenceKind;
 import de.kimmlingen.dddlens.domain.analysis.ProfileAssessment;

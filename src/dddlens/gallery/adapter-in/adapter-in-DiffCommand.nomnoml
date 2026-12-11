@@ -21,6 +21,7 @@
 #.QH:fill=#C0C0C0 bold
 #.RM:fill=#FFCCE5 bold
 #.ND:fill=#EAEAEA
+#.APM:fill=#E1D5E7 bold
 #.PA:fill=#DAE8FC bold
 #.LG:fill=#FFFFFF italic
 #.LGS:fill=#FFFFFF
@@ -29,18 +30,105 @@
 #background: transparent
 [<LG> Legend |
 [<LGS> Roles |
+[<DC> DomainCommand]
+[<AS> ApplicationService]
+[<APM> ApplicationModel]
 [<PA> PrimaryAdapter]
+[<API> Api]
 ]
 [<LGS> Layers |
+app — Application
+in — Inbound port
 a.in — Inbound adapter
 ]
 [<LGS> Modules |
+app — dddlens-application
 cli — dddlens-cli
 ]
 ]
 
 [<PA> ⟦a.in:cli⟧ DiffCommand <<PrimaryAdapter>> |
 |
++ PluginOptions pluginOptions()
++ Path pluginWorkspace()
 + Integer call()
 ]
+[<API> ⟦a.in:cli⟧ UsesPlugins <<Api>> |
+|
++ PluginOptions pluginOptions()
++ Path pluginWorkspace()
+]
+[<AS> ⟦in:app⟧ CompareModelsUseCase <<ApplicationService>> |
+|
++ ModelDiffResult execute(CompareModelsCommand)
+]
+[<DC> ⟦in:app⟧ CompareModelsCommand <<DomainCommand>> |
+from: ModelSource
+to: ModelSource
+conditions: Set<DiffCondition>
+output: DiffOutput
+]
+[<APM> ⟦app:app⟧ ModelDiffResult <<ApplicationModel>> |
+diff: ModelDiff
+report: Document
+export: Document
+writtenFiles: List<Path>
+metConditions: Map<DiffCondition, Integer>
+]
+[<AS> ⟦in:app⟧ CompareWorkspaceUseCase <<ApplicationService>> |
+|
++ WorkspaceDiff execute(CompareWorkspaceCommand)
+]
+[<DC> ⟦in:app⟧ CompareWorkspaceCommand <<DomainCommand>> |
+workspaceFile: Path
+fromRef: String
+toRef: String
+applications: Set<String>
+conditions: Set<DiffCondition>
+output: DiffOutput
+]
+[<APM> ⟦app:app⟧ WorkspaceDiff <<ApplicationModel>> |
+name: String
+from: String
+to: String
+applications: List<ApplicationDiff>
+system: SystemDiff
+systemSkippedReason: String
+report: Document
+export: Document
+writtenFiles: List<Path>
+metConditions: Map<DiffCondition, Integer>
+]
+[<AS> ⟦in:app⟧ CompareCodeStatesUseCase <<ApplicationService>> |
+|
++ CodeStatesDiff execute(CompareCodeStatesCommand)
+]
+[<DC> ⟦in:app⟧ CompareCodeStatesCommand <<DomainCommand>> |
+workspaceFile: Path
+application: String
+from: String
+to: String
+options: RunOptions
+conditions: Set<DiffCondition>
+output: DiffOutput
+progress: WorkspaceProgress
+]
+[<APM> ⟦app:app⟧ CodeStatesDiff <<ApplicationModel>> |
+application: String
+fromState: String
+toState: String
+from: AnalysedState
+to: AnalysedState
+diff: ModelDiffResult
+]
 
+[<API>⟦a.in:cli⟧ UsesPlugins <<Api>>]  <:-- [<PA>⟦a.in:cli⟧ DiffCommand <<PrimaryAdapter>>]
+[<PA>⟦a.in:cli⟧ DiffCommand <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ CompareModelsUseCase <<ApplicationService>>]
+[<DC>⟦in:app⟧ CompareModelsCommand <<DomainCommand>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ CompareModelsUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ CompareModelsUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ ModelDiffResult <<ApplicationModel>>]
+[<PA>⟦a.in:cli⟧ DiffCommand <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ CompareWorkspaceUseCase <<ApplicationService>>]
+[<DC>⟦in:app⟧ CompareWorkspaceCommand <<DomainCommand>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ CompareWorkspaceUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ CompareWorkspaceUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ WorkspaceDiff <<ApplicationModel>>]
+[<PA>⟦a.in:cli⟧ DiffCommand <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ CompareCodeStatesUseCase <<ApplicationService>>]
+[<DC>⟦in:app⟧ CompareCodeStatesCommand <<DomainCommand>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ CompareCodeStatesUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ CompareCodeStatesUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ CodeStatesDiff <<ApplicationModel>>]

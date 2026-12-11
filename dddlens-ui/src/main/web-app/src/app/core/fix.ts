@@ -7,6 +7,8 @@ export interface FixTarget {
   label: string;
   /** opens the panel with the proposal of the analysis chosen */
   adopt?: boolean;
+  /** opens the panel with removing the single assignment chosen, e.g. for an entry a convention covers */
+  remove?: boolean;
 }
 
 /** Opens and closes the panel to correct a type; one panel for all views. */

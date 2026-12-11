@@ -34,20 +34,25 @@
 [<AS> ApplicationService]
 [<PP> PrimaryPort]
 [<SP> SecondaryPort]
+[<CT> Controller]
 [<AD> Adapter]
-[<ND> open]
 ]
 [<LGS> Layers |
 app — Application
 in — Inbound port
 out — Outbound port
+a.in — Inbound adapter
 a.out — Outbound adapter
 ]
 [<LGS> Modules |
 aog — dddlens-adapter-out-git
 aoy — dddlens-adapter-out-yaml
 app — dddlens-application
+ui — dddlens-ui
 ]
+]
+[<AF> Callers <<Layer>>|
+[<CT> ⟦a.in:ui⟧ QueryController <<Controller>> ]
 ]
 [<AF> Use case <<Layer>>|
 [<AF> Comparison <<Part>>|
@@ -77,14 +82,13 @@ app — dddlens-application
 [<AD> ⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aoy⟧ YamlWorkspaceAdapter <<Adapter>> ]
 ]
-[<ND> open: LoadCodeStatesUseCase – no inbound adapter <<open>> ]
-[<PP>⟦in:app⟧ LoadCodeStatesUseCase <<PrimaryPort>>]  --> [<ND>open: LoadCodeStatesUseCase – no inbound adapter <<open>>]
+[<CT>⟦a.in:ui⟧ QueryController <<Controller>>]  -> [<PP>⟦in:app⟧ LoadCodeStatesUseCase <<PrimaryPort>>]
 [<PP>⟦in:app⟧ LoadCodeStatesUseCase <<PrimaryPort>>]  -> [<AS>⟦app:app⟧ LoadCodeStatesHandler <<ApplicationService>>]
 [<SP>⟦out:app⟧ RepositoryStatesPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aog⟧ GitRepositoryStatesAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ WorkspacePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aoy⟧ YamlWorkspaceAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ WorkspaceRepositoryPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter <<Adapter>>]
 [<AS>⟦app:app⟧ CodeStatesService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspaceRepositoryPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ CodeStatesService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]
-[<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspacePort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ LoadCodeStatesHandler <<ApplicationService>>]  -> [<SP>⟦out:app⟧ RepositoryStatesPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ LoadCodeStatesHandler <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CodeStatesService <<ApplicationService>>]
+[<SP>⟦out:app⟧ WorkspacePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aoy⟧ YamlWorkspaceAdapter <<Adapter>>]
+[<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspacePort <<SecondaryPort>>]

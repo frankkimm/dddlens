@@ -30,10 +30,13 @@ import java.util.TreeSet;
  * @param partitioning parts of the application, the part of each type, relationships between the parts and concepts
  *                     of other systems
  * @param modules      the Maven modules of the application with their layers and dependencies
+ * @param code         key figures of its code, collected while reading its sources; {@code null} if unknown, e.g.
+ *                     when only archives were read
  */
 public record ArchitectureModel(SortedMap<TypeRef, TypeInfo> types, SortedMap<TypeRef, ResolvedRoles> roles,
         SortedSet<Relation> relations, SortedSet<Finding> findings, Scope scope, AdapterModel adapters,
-        SortedMap<TypeRef, TypePlacement> placements, Partitioning partitioning, ModuleFacts modules) {
+        SortedMap<TypeRef, TypePlacement> placements, Partitioning partitioning, ModuleFacts modules,
+        CodeFacts code) {
 
     /**
      * Validates the invariants and makes all collections unmodifiable: every type with a role and every relation end
@@ -48,6 +51,7 @@ public record ArchitectureModel(SortedMap<TypeRef, TypeInfo> types, SortedMap<Ty
      * @param placements placements; {@code null} becomes empty
      * @param partitioning partitioning; {@code null} becomes {@link Partitioning#NONE}
      * @param modules      modules; {@code null} becomes {@link ModuleFacts#NONE}
+     * @param code         figures or {@code null}
      */
     public ArchitectureModel {
         Objects.requireNonNull(types, "types");
@@ -77,6 +81,37 @@ public record ArchitectureModel(SortedMap<TypeRef, TypeInfo> types, SortedMap<Ty
             placements == null ? new TreeMap<>() : new TreeMap<>(placements));
         partitioning = partitioning == null ? Partitioning.NONE : partitioning;
         modules = modules == null ? ModuleFacts.NONE : modules;
+    }
+
+    /**
+     * Creates a model whose code figures are unknown.
+     *
+     * @param types        types
+     * @param roles        roles
+     * @param relations    relations
+     * @param findings     findings
+     * @param scope        scope
+     * @param adapters     adapters
+     * @param placements   placements
+     * @param partitioning partitioning
+     * @param modules      modules
+     */
+    public ArchitectureModel(final SortedMap<TypeRef, TypeInfo> types, final SortedMap<TypeRef, ResolvedRoles> roles,
+            final SortedSet<Relation> relations, final SortedSet<Finding> findings, final Scope scope,
+            final AdapterModel adapters, final SortedMap<TypeRef, TypePlacement> placements,
+            final Partitioning partitioning, final ModuleFacts modules) {
+        this(types, roles, relations, findings, scope, adapters, placements, partitioning, modules, null);
+    }
+
+    /**
+     * Returns this model with the key figures of its code.
+     *
+     * @param newCode the figures; {@code null} if unknown
+     * @return the model with the figures
+     */
+    public ArchitectureModel withCode(final CodeFacts newCode) {
+        return new ArchitectureModel(types, roles, relations, findings, scope, adapters, placements, partitioning,
+            modules, newCode);
     }
 
     /**
@@ -139,7 +174,7 @@ public record ArchitectureModel(SortedMap<TypeRef, TypeInfo> types, SortedMap<Ty
      */
     public ArchitectureModel withPlacements(final SortedMap<TypeRef, TypePlacement> newPlacements) {
         return new ArchitectureModel(types, roles, relations, findings, scope, adapters, newPlacements, partitioning,
-            modules);
+            modules, code);
     }
 
     /**
@@ -215,7 +250,7 @@ public record ArchitectureModel(SortedMap<TypeRef, TypeInfo> types, SortedMap<Ty
         final SortedSet<Finding> all = new TreeSet<>(findings);
         all.addAll(additional);
         return new ArchitectureModel(types, roles, relations, all, scope, adapters, placements, partitioning,
-            modules);
+            modules, code);
     }
 
     /**
@@ -226,7 +261,7 @@ public record ArchitectureModel(SortedMap<TypeRef, TypeInfo> types, SortedMap<Ty
      */
     public ArchitectureModel withAdapters(final AdapterModel adapterModel) {
         return new ArchitectureModel(types, roles, relations, findings, scope, adapterModel, placements, partitioning,
-            modules);
+            modules, code);
     }
 
     /**
@@ -242,7 +277,7 @@ public record ArchitectureModel(SortedMap<TypeRef, TypeInfo> types, SortedMap<Ty
      */
     public ArchitectureModel withPartitioning(final Partitioning newPartitioning) {
         return new ArchitectureModel(types, roles, relations, findings, scope, adapters, placements, newPartitioning,
-            modules);
+            modules, code);
     }
 
     /**
@@ -253,7 +288,7 @@ public record ArchitectureModel(SortedMap<TypeRef, TypeInfo> types, SortedMap<Ty
      */
     public ArchitectureModel withModules(final ModuleFacts newModules) {
         return new ArchitectureModel(types, roles, relations, findings, scope, adapters, placements, partitioning,
-            newModules);
+            newModules, code);
     }
 
     public boolean hasErrors() {

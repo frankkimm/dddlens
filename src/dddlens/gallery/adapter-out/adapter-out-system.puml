@@ -51,7 +51,7 @@ class "⟦out:app⟧ SystemReportPort" as C_SystemReportPort <<SecondaryPort>> {
   --
   {method} +Path write(SystemModel, SystemSettings)
 }
-class "⟦a.out:aoj⟧ SystemExportAdapter" as C_SystemExportAdapter <<Adapter>>
+class "⟦a.out:out⟧ SystemExportAdapter" as C_SystemExportAdapter <<Adapter>>
 class "⟦out:app⟧ SystemExportPort" as C_SystemExportPort <<SecondaryPort>> {
   --
   {method} +Path write(SystemModel, SystemSettings)
@@ -62,9 +62,9 @@ C_SystemExportPort <|.. C_SystemExportAdapter
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |
-|<#FFE6CC> SecondaryPort | out — Outbound port | aoj — dddlens-adapter-out-json |
-|<#F8CECC> Adapter | a.out — Outbound adapter | aor — dddlens-adapter-out-render |
-|  |  | app — dddlens-application |
+|<#FFE6CC> SecondaryPort | out — Outbound port | aor — dddlens-adapter-out-render |
+|<#F8CECC> Adapter | a.out — Outbound adapter | app — dddlens-application |
+|  |  | out — dddlens-output |
 endlegend
 right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
 @enduml

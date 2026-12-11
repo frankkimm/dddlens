@@ -1,0 +1,68 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title dddlens – Outbound adapter frontends
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<SecondaryPort>> #FFE6CC
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+class "⟦a.out:api⟧ ApiTextAdapter" as C_ApiTextAdapter <<Adapter>>
+class "⟦out:app⟧ ApiTextPort" as C_ApiTextPort <<SecondaryPort>> {
+  --
+  {method} +Optional<String> file(Path)
+  {method} +Optional<String> archive(Path)
+  {method} +Optional<String> address(address: String)
+  {method} +List<String> descriptions(Path)
+  {method} +Optional<String> location(location: String)
+  {method} +List<Path> asyncApiFiles(Path)
+}
+class "⟦a.out:api⟧ FrontendFolderAdapter" as C_FrontendFolderAdapter <<Adapter>>
+class "⟦out:app⟧ FrontendFolderPort" as C_FrontendFolderPort <<SecondaryPort>> {
+  --
+  {method} +Optional<Folder> frontend(Path)
+  {method} +OptionalInt httpPort(Path)
+  {method} +List<Path> frontendFolders(Path)
+}
+C_ApiTextPort <|.. C_ApiTextAdapter
+C_FrontendFolderPort <|.. C_FrontendFolderAdapter
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#FFE6CC> SecondaryPort | out — Outbound port | api — dddlens-api |
+|<#F8CECC> Adapter | a.out — Outbound adapter | app — dddlens-application |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

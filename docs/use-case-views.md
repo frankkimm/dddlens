@@ -27,8 +27,21 @@ In a partitioned application (bounded contexts, subdomains or areas) the partici
 part; the report marks use cases touching several parts.
 
 Nothing is invented. Where the chain cannot be followed the view shows an open end, and the report lists it as hint
-`DDDLENS-117`: a port without adapter, a use case without implementation, a type in scope without role, a use case no
-inbound adapter calls.
+`DDDLENS-117`: a port without adapter, a use case without implementation, a use case no inbound adapter calls.
+
+These do not end a chain:
+
+- **Types without role** in scope (mappers, validators, builders, state of a run): the chain runs through them and their
+  calls count; the helper itself is not drawn.
+- **Callbacks**: an interface without role that no class implements (passed as lambda, e.g. a progress listener).
+- **Implementations through an interface in between**: a port implemented by an adapter via an extension interface
+  (`interface PageExtension extends PagePort`) has that adapter.
+- **Use cases called inside**: a use case that an application or domain service of the application calls (one handler
+  hands a decision on to another) is not left without caller.
+
+An inbound adapter calls a use case also when it holds it indirectly: through a field typed with a type argument
+(`Supplier<LoadViewUseCase>`) or through a bundle, a type without role whose public methods without parameters return
+use cases (`UiUseCases.loadView()`); only the methods the adapter actually calls count.
 
 The work of an adapter is read per method from its code: which repository, client or channel the method of a port
 reaches, and which use case an operation of a controller calls.
@@ -65,7 +78,7 @@ diagrams:
   useCases:
     access:
       - { method: application.port.out.OrderPort.process, access: write }
-      - { method: application.port.out.OrderRepository.save, tables: { audit: none, mandant: read } }
+      - { method: application.port.out.OrderRepository.save, tables: { audit: none, customers: read } }
 ```
 
 - `method` is a method of a port, `Type.method`, with the type relative to `basePackage` or qualified; overloads count

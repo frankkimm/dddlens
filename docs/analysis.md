@@ -50,7 +50,11 @@ The configuration goes where a later run looks for it: `config` of the applicati
 configuration is written directly. The folder `analysis` is not touched by a normal run.
 
 The written configuration has the usual format ([configuration.md](configuration.md)), with a header, a comment per
-section and the comment `uncertain, see analysis-report.md` at rules and classes that rest on weak evidence.
+section and the comment `uncertain, see analysis-report.md` at rules and classes that rest on weak evidence. It holds
+only what deviates from the [conventions](configuration.md#conventions): `profile: <name>` instead of the rules and
+single assignments of the profile, no technical packages to ignore, no diagram switches and adapter packages the
+defaults give, no packages of parts that follow their name. With an existing configuration the report names its
+entries a convention covers (_Entries that can be left out_).
 
 ## How the analysis works
 
@@ -157,6 +161,25 @@ title and language, read and write relations).
 
 `analysis.json` holds the same content for tools, independent of the language, with format version 1; lists are
 sorted, type names qualified, paths relative to the folder `analysis`, numbers with at most three decimals.
+
+## Frontends
+
+The analysis of a workspace also looks for frontends (Angular) below the folder of the workspace file and the project
+folders of the applications. For each one the workspace file does not name yet, the summary ends with the proposed
+entry: its folder, the descriptions of interfaces its client generators read and the prefixes of its proxy
+configuration with the application whose HTTP port they name. The workspace file stays unchanged; see
+[frontends.md](frontends.md#workspace).
+
+```text
+Frontends not in the workspace file yet - proposed entries:
+frontends:
+  - name: shop-web    # angular
+    directory: ../shop-web
+    apis:
+      - api/orders-api.yaml
+    prefixes:
+      - { prefix: /api/orders-service, application: order-service, rewrite: "" }
+```
 
 ## Bounded contexts
 

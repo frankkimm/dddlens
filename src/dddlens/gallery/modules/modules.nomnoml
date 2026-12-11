@@ -41,67 +41,80 @@ SERIALIZATION
 ]
 [<AF> Application <<Layer>>|
 [<AS> dddlens-application <<Module>> ]
+[<AS> dddlens-spi <<Module>> ]
 ]
 [<AF> Domain <<Layer>>|
 [<AR> dddlens-domain <<Module>> ]
 ]
 [<AF> Outbound adapters <<Layer>>|
-[<SA> dddlens-adapter-out-bytecode <<Module>> ]
-[<SA> dddlens-adapter-out-dlc <<Module>> ]
 [<SA> dddlens-adapter-out-git <<Module>> ]
-[<SA> dddlens-adapter-out-json <<Module>> |
-|
-SERIALIZATION
-]
-[<SA> dddlens-adapter-out-liquibase <<Module>> |
-|
-SERIALIZATION
-]
 [<SA> dddlens-adapter-out-maven <<Module>> ]
+[<SA> dddlens-adapter-out-plugins <<Module>> ]
 [<SA> dddlens-adapter-out-process <<Module>> ]
 [<SA> dddlens-adapter-out-profiles <<Module>> ]
 [<SA> dddlens-adapter-out-render <<Module>> ]
-[<SA> dddlens-adapter-out-sources <<Module>> ]
 [<SA> dddlens-adapter-out-yaml <<Module>> |
+|
+SERIALIZATION
+]
+[<SA> dddlens-api <<Module>> |
+|
+SERIALIZATION
+]
+[<SA> dddlens-java <<Module>> |
+|
+SERIALIZATION
+]
+[<SA> dddlens-output <<Module>> |
 |
 SERIALIZATION
 ]
 [<SA> dddlens-renderer-nomnoml <<Module>> ]
 [<SA> dddlens-renderer-plantuml <<Module>> ]
+[<SA> dddlens-typescript <<Module>> |
+|
+SERIALIZATION
+]
 ]
 [<AF> Configuration <<Layer>>|
 [<ND> dddlens-bootstrap <<Module>> ]
 ]
 [<AF> Not analysed <<Layer>>|
 [<ND> dddlens-test-support <<Module>> ]
+[<ND> dddlens-typescript-runtime <<Module>> ]
 ]
-[<SA>dddlens-adapter-out-bytecode <<Module>>]  -> [<AS>dddlens-application <<Module>>]
-[<SA>dddlens-adapter-out-dlc <<Module>>]  -> [<AS>dddlens-application <<Module>>]
 [<SA>dddlens-adapter-out-git <<Module>>]  -> [<AS>dddlens-application <<Module>>]
-[<SA>dddlens-adapter-out-json <<Module>>]  -> [<AS>dddlens-application <<Module>>]
-[<SA>dddlens-adapter-out-liquibase <<Module>>]  -> [<AS>dddlens-application <<Module>>]
 [<SA>dddlens-adapter-out-maven <<Module>>]  -> [<AS>dddlens-application <<Module>>]
+[<SA>dddlens-adapter-out-plugins <<Module>>]  -> [<AS>dddlens-spi <<Module>>]
 [<SA>dddlens-adapter-out-process <<Module>>]  -> [<AS>dddlens-application <<Module>>]
 [<SA>dddlens-adapter-out-profiles <<Module>>]  -> [<AS>dddlens-application <<Module>>]
 [<SA>dddlens-adapter-out-render <<Module>>]  -> [<AS>dddlens-application <<Module>>]
-[<SA>dddlens-adapter-out-sources <<Module>>]  -> [<AS>dddlens-application <<Module>>]
 [<SA>dddlens-adapter-out-yaml <<Module>>]  -> [<AS>dddlens-application <<Module>>]
+[<SA>dddlens-api <<Module>>]  -> [<AS>dddlens-application <<Module>>]
+[<SA>dddlens-api <<Module>>]  -> [<AS>dddlens-spi <<Module>>]
 [<AS>dddlens-application <<Module>>]  -> [<AR>dddlens-domain <<Module>>]
-[<ND>dddlens-bootstrap <<Module>>]  -> [<SA>dddlens-adapter-out-bytecode <<Module>>]
-[<ND>dddlens-bootstrap <<Module>>]  -> [<SA>dddlens-adapter-out-dlc <<Module>>]
 [<ND>dddlens-bootstrap <<Module>>]  -> [<SA>dddlens-adapter-out-git <<Module>>]
-[<ND>dddlens-bootstrap <<Module>>]  -> [<SA>dddlens-adapter-out-json <<Module>>]
-[<ND>dddlens-bootstrap <<Module>>]  -> [<SA>dddlens-adapter-out-liquibase <<Module>>]
 [<ND>dddlens-bootstrap <<Module>>]  -> [<SA>dddlens-adapter-out-maven <<Module>>]
+[<ND>dddlens-bootstrap <<Module>>]  -> [<SA>dddlens-adapter-out-plugins <<Module>>]
 [<ND>dddlens-bootstrap <<Module>>]  -> [<SA>dddlens-adapter-out-process <<Module>>]
 [<ND>dddlens-bootstrap <<Module>>]  -> [<SA>dddlens-adapter-out-profiles <<Module>>]
 [<ND>dddlens-bootstrap <<Module>>]  -> [<SA>dddlens-adapter-out-render <<Module>>]
-[<ND>dddlens-bootstrap <<Module>>]  -> [<SA>dddlens-adapter-out-sources <<Module>>]
 [<ND>dddlens-bootstrap <<Module>>]  -> [<SA>dddlens-adapter-out-yaml <<Module>>]
+[<ND>dddlens-bootstrap <<Module>>]  -> [<SA>dddlens-api <<Module>>]
 [<ND>dddlens-bootstrap <<Module>>]  -> [<AS>dddlens-application <<Module>>]
+[<ND>dddlens-bootstrap <<Module>>]  -> [<SA>dddlens-java <<Module>>]
+[<ND>dddlens-bootstrap <<Module>>]  -> [<SA>dddlens-output <<Module>>]
+[<ND>dddlens-bootstrap <<Module>>]  -> [<SA>dddlens-typescript <<Module>>]
 [<PA>dddlens-cli <<Module>>]  -> [<ND>dddlens-bootstrap <<Module>>]
+[<SA>dddlens-java <<Module>>]  -> [<AS>dddlens-spi <<Module>>]
 [<PA>dddlens-maven-plugin <<Module>>]  -> [<ND>dddlens-bootstrap <<Module>>]
+[<SA>dddlens-output <<Module>>]  -> [<AS>dddlens-application <<Module>>]
+[<SA>dddlens-output <<Module>>]  -> [<AS>dddlens-spi <<Module>>]
 [<SA>dddlens-renderer-nomnoml <<Module>>]  -> [<AS>dddlens-application <<Module>>]
 [<SA>dddlens-renderer-plantuml <<Module>>]  -> [<AS>dddlens-application <<Module>>]
+[<AS>dddlens-spi <<Module>>]  -> [<AS>dddlens-application <<Module>>]
+[<SA>dddlens-typescript <<Module>>]  -> [<AS>dddlens-application <<Module>>]
+[<SA>dddlens-typescript <<Module>>]  -> [<AS>dddlens-spi <<Module>>]
+[<SA>dddlens-typescript <<Module>>]  -> [<ND>dddlens-typescript-runtime <<Module>>]
 [<PA>dddlens-ui <<Module>>]  -> [<ND>dddlens-bootstrap <<Module>>]
 [<PA>dddlens-ui <<Module>>]  -> [<ND>dddlens-test-support <<Module>>]

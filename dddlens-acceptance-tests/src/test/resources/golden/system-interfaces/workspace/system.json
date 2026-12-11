@@ -364,13 +364,15 @@
       "from": "order-spring",
       "to": "billing",
       "channel": "orders.placed",
-      "technology": "jms"
+      "technology": "jms",
+      "basis": "code-name"
     },
     {
       "from": "billing",
       "to": "order-spring",
       "channel": "payments.completed",
-      "technology": "jms"
+      "technology": "jms",
+      "basis": "code-name"
     }
   ],
   "contextRelations": [

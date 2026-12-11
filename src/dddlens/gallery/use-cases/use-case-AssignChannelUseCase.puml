@@ -1,0 +1,113 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title dddlens – Use case AssignChannelUseCase
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<PrimaryPort>> #D5E8D4
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<SecondaryPort>> #FFE6CC
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "Callers" as F_Callers <<Layer>> {
+  class "⟦a.in:ui⟧ CommandController" as C_Callers__CommandController <<Controller>>
+}
+package "Use case" as F_Use_case <<Layer>> {
+  package "Recording" as F_Recording <<Part>> {
+    class "⟦in:app⟧ AssignChannelUseCase" as C_Recording__AssignChannelUseCase <<PrimaryPort>>
+  }
+}
+package "Application" as F_Application <<Layer>> {
+  package "Recording" as F_Recording <<Part>> {
+    class "⟦app:app⟧ AssignChannelHandler" as C_Recording__AssignChannelHandler <<ApplicationService>>
+    class "⟦app:app⟧ ChannelDeclarationService" as C_Recording__ChannelDeclarationService <<ApplicationService>>
+  }
+  package "Exploration" as F_Exploration <<Part>> {
+    class "⟦app:app⟧ WorkspaceSnapshotService" as C_Exploration__WorkspaceSnapshotService <<ApplicationService>>
+  }
+}
+package "Outbound ports" as F_Outbound_ports <<Layer>> {
+  package "Comparison" as F_Comparison <<Part>> {
+    class "⟦out:app⟧ ModelExportReaderPort" as C_Comparison__ModelExportReaderPort <<SecondaryPort>>
+    class "⟦out:app⟧ SystemExportReaderPort" as C_Comparison__SystemExportReaderPort <<SecondaryPort>>
+    class "⟦out:app⟧ TextFilePort" as C_Comparison__TextFilePort <<SecondaryPort>>
+    class "⟦out:app⟧ WorkspaceRepositoryPort" as C_Comparison__WorkspaceRepositoryPort <<SecondaryPort>>
+  }
+  package "Workspace and system" as F_Workspace_and_system <<Part>> {
+    class "⟦out:app⟧ RunRecordPort" as C_Workspace_and_system__RunRecordPort <<SecondaryPort>>
+    class "⟦out:app⟧ WorkspacePort" as C_Workspace_and_system__WorkspacePort <<SecondaryPort>>
+  }
+  package "Recording" as F_Recording <<Part>> {
+    class "⟦out:app⟧ WorkspaceEditPort" as C_Recording__WorkspaceEditPort <<SecondaryPort>>
+  }
+}
+package "Outbound adapters" as F_Outbound_adapters <<Layer>> {
+  class "⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter" as C_Outbound_adapters__GitWorkspaceRepositoryAdapter <<Adapter>>
+  class "⟦a.out:out⟧ ModelExportReaderAdapter" as C_Outbound_adapters__ModelExportReaderAdapter <<Adapter>>
+  class "⟦a.out:out⟧ RunRecordAdapter" as C_Outbound_adapters__RunRecordAdapter <<Adapter>>
+  class "⟦a.out:out⟧ SystemExportReaderAdapter" as C_Outbound_adapters__SystemExportReaderAdapter <<Adapter>>
+  class "⟦a.out:aor⟧ TextFileAdapter" as C_Outbound_adapters__TextFileAdapter <<Adapter>>
+  class "⟦a.out:aoy⟧ YamlWorkspaceAdapter" as C_Outbound_adapters__YamlWorkspaceAdapter <<Adapter>>
+  class "⟦a.out:aoy⟧ YamlWorkspaceEditAdapter" as C_Outbound_adapters__YamlWorkspaceEditAdapter <<Adapter>>
+}
+C_Callers__CommandController --> C_Recording__AssignChannelUseCase
+C_Comparison__ModelExportReaderPort --> C_Outbound_adapters__ModelExportReaderAdapter
+C_Comparison__SystemExportReaderPort --> C_Outbound_adapters__SystemExportReaderAdapter
+C_Comparison__TextFilePort --> C_Outbound_adapters__TextFileAdapter
+C_Comparison__WorkspaceRepositoryPort --> C_Outbound_adapters__GitWorkspaceRepositoryAdapter
+C_Exploration__WorkspaceSnapshotService --> C_Comparison__ModelExportReaderPort
+C_Exploration__WorkspaceSnapshotService --> C_Comparison__SystemExportReaderPort
+C_Exploration__WorkspaceSnapshotService --> C_Comparison__TextFilePort
+C_Exploration__WorkspaceSnapshotService --> C_Comparison__WorkspaceRepositoryPort
+C_Exploration__WorkspaceSnapshotService --> C_Workspace_and_system__RunRecordPort
+C_Exploration__WorkspaceSnapshotService --> C_Workspace_and_system__WorkspacePort
+C_Recording__AssignChannelUseCase --> C_Recording__AssignChannelHandler
+C_Recording__WorkspaceEditPort --> C_Outbound_adapters__YamlWorkspaceEditAdapter
+C_Recording__ChannelDeclarationService --> C_Exploration__WorkspaceSnapshotService
+C_Recording__ChannelDeclarationService --> C_Recording__WorkspaceEditPort
+C_Recording__AssignChannelHandler --> C_Recording__ChannelDeclarationService
+C_Workspace_and_system__RunRecordPort --> C_Outbound_adapters__RunRecordAdapter
+C_Workspace_and_system__WorkspacePort --> C_Outbound_adapters__YamlWorkspaceAdapter
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#EEE8D5> ApplicationService | app — Application | aog — dddlens-adapter-out-git |
+|<#D5E8D4> PrimaryPort | in — Inbound port | aor — dddlens-adapter-out-render |
+|<#FFE6CC> SecondaryPort | out — Outbound port | aoy — dddlens-adapter-out-yaml |
+|<#D5E8D4> Controller | a.in — Inbound adapter | app — dddlens-application |
+|<#F8CECC> Adapter | a.out — Outbound adapter | out — dddlens-output |
+|  |  | ui — dddlens-ui |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

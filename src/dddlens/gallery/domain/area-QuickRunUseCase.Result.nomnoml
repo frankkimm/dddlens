@@ -36,17 +36,17 @@ in — Inbound port
 app — dddlens-application
 ]
 ]
-// !!! de.kimmlingen.dddlens.application.port.in.QuickRunUseCase$Command !!!
+// !!! de.kimmlingen.dddlens.application.correction.port.in.QuickRunUseCase$Command !!!
 [<DC> ⟦in:app⟧ Command <<DomainCommand>> |
 workspaceFile: Path
 application: String
 ]
-// !!! de.kimmlingen.dddlens.application.port.in.QuickRunUseCase !!!
+// !!! de.kimmlingen.dddlens.application.correction.port.in.QuickRunUseCase !!!
 [<AS> ⟦in:app⟧ QuickRunUseCase <<ApplicationService>> |
 + QuickRunUseCase.Result execute(QuickRunUseCase.Command)
 ]
-[<AF> Result <<Model>>|
-// !!! de.kimmlingen.dddlens.application.port.in.QuickRunUseCase$Result !!!
+[<AF> QuickRunUseCase.Result <<Model>>|
+// !!! de.kimmlingen.dddlens.application.correction.port.in.QuickRunUseCase$Result !!!
 [<APM> Result <<ApplicationModel>> |
 application: String
 successful: boolean
@@ -58,4 +58,4 @@ duration: Duration
 ]
 ]
 [<DC>⟦in:app⟧ Command <<DomainCommand>>]  --[<label> <<is processed by>> QuickRunHandler.execute] --> [<AS>⟦in:app⟧ QuickRunUseCase <<ApplicationService>>]
-[<AS>⟦in:app⟧ QuickRunUseCase <<ApplicationService>>]  --[<label> <<provides>> QuickRunHandler.execute] --> [<AF> Result <<Model>>]
+[<AS>⟦in:app⟧ QuickRunUseCase <<ApplicationService>>]  --[<label> <<provides>> QuickRunHandler.execute] --> [<AF> QuickRunUseCase.Result <<Model>>]

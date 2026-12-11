@@ -37,10 +37,11 @@ public final class WizardPolicy {
                 : List.of(SourceKind.FETCH_SOURCES);
         }
         final List<SourceKind> kinds = new ArrayList<>();
+        // classes are known only of a project whose modules could be read, whatever builds it
+        if (facts.classes()) {
+            kinds.add(SourceKind.ARTIFACTS);
+        }
         if (facts.maven()) {
-            if (facts.classes()) {
-                kinds.add(SourceKind.ARTIFACTS);
-            }
             kinds.add(SourceKind.MAVEN_BUILD);
         }
         kinds.add(SourceKind.SOURCES);
@@ -96,7 +97,7 @@ public final class WizardPolicy {
         if (draft.kind().remote() && (draft.version() == null || draft.version().isBlank())) {
             problems.add(new Problem("version", Problem.STATE_MISSING));
         }
-        if (facts.maven() && draft.analysed().isEmpty()) {
+        if ((facts.maven() || !facts.modules().isEmpty()) && draft.analysed().isEmpty()) {
             problems.add(new Problem("analysed", Problem.NOTHING_ANALYSED));
         }
         final Set<String> modules = new HashSet<>(facts.modules().stream().map(ProjectFacts.Module::coordinate)

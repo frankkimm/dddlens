@@ -1,12 +1,12 @@
 package de.kimmlingen.dddlens.bootstrap;
 
+import de.kimmlingen.dddlens.application.diagrams.port.in.GenerateDiagramsCommand;
+import de.kimmlingen.dddlens.application.diagrams.port.in.GenerationResult;
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.AnalysisInput;
-import de.kimmlingen.dddlens.application.port.in.BuildModelCommand;
-import de.kimmlingen.dddlens.application.port.in.BuildModelResult;
-import de.kimmlingen.dddlens.application.port.in.GenerateDiagramsCommand;
-import de.kimmlingen.dddlens.application.port.in.GenerationResult;
-import de.kimmlingen.dddlens.application.port.in.RunWorkspaceCommand;
+import de.kimmlingen.dddlens.application.rolemodel.model.AnalysisInput;
+import de.kimmlingen.dddlens.application.rolemodel.port.in.BuildModelCommand;
+import de.kimmlingen.dddlens.application.rolemodel.port.in.BuildModelResult;
+import de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceCommand;
 import de.kimmlingen.dddlens.bootstrap.fixture.FixtureOrder;
 import de.kimmlingen.dddlens.bootstrap.fixture.FixtureValue;
 import de.kimmlingen.dddlens.domain.model.TypeRef;

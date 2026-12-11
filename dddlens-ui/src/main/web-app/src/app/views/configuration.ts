@@ -1,7 +1,7 @@
-import { Component, effect, inject, input } from '@angular/core';
+import { Component, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../core/api/api.service';
-import type { ModuleProposal, PartConfig, RuleRow } from '../core/api/types';
+import type { ConfigurationView, ModuleProposal, PartConfig, RedundantRow, RuleRow } from '../core/api/types';
 import { Fix } from '../core/fix';
 import { I18n } from '../core/i18n';
 import { load } from '../core/load';
@@ -33,7 +33,77 @@ import { RefLink } from '../ui/ref-link';
               {{ i18n.t('showFile') }}</a>
             <a class="btn small" [routerLink]="['/app', app(), 'analysis']">{{ i18n.t('analysis') }}</a>
           </div>
+          <div class="tabs" role="tablist" [attr.aria-label]="i18n.t('rulesAndParts')">
+            <button type="button" role="tab" class="btn small" id="tab-file" aria-controls="panel-configuration"
+              [attr.aria-selected]="tab() === 'file'" (click)="tab.set('file')">{{ i18n.t('tabFile') }}</button>
+            <button type="button" role="tab" class="btn small" id="tab-effective" aria-controls="panel-configuration"
+              [attr.aria-selected]="tab() === 'effective'" (click)="tab.set('effective')">{{ i18n.t('tabEffective') }}</button>
+          </div>
         </section>
+
+        <div id="panel-configuration" class="stack" role="tabpanel" [attr.aria-labelledby]="'tab-' + tab()">
+        @if (tab() === 'effective') {
+          @if (effective.problem(); as problem) {
+            <dl-problem [problem]="problem" />
+          } @else if (effective.value(); as e) {
+            <section class="card" aria-labelledby="conventions-title">
+              <h2 id="conventions-title" class="h3">{{ i18n.t('conventions') }}</h2>
+              <p>{{ i18n.t('profile') }}: <b>{{ e.profile ?? '–' }}</b>
+                <small class="sub">({{ e.profileNamed ? i18n.t('profileInFile') : i18n.t('profileRecognised') }}) ·
+                  {{ e.profileRoles }} {{ i18n.t('typesWithProfileRole') }}</small></p>
+              <div class="scroll-x">
+                <table>
+                  <thead><tr><th scope="col">{{ i18n.t('convention') }}</th><th scope="col">{{ i18n.t('conventionHolds') }}</th>
+                    <th scope="col">{{ i18n.t('decided') }}</th><th scope="col">{{ i18n.t('examples') }}</th></tr></thead>
+                  <tbody>
+                    @for (row of e.conventions; track row.id) {
+                      <tr>
+                        <td><code>{{ row.id }}</code></td>
+                        <td>@if (row.holds) { {{ i18n.t('on') }} } @else { <span class="tag warn">{{ i18n.t('off') }}</span> }</td>
+                        <td>{{ row.decided }}</td>
+                        <td><small>{{ row.examples.join(', ') || '–' }}</small></td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+              <p class="sub">{{ i18n.t('conventionsNote') }}</p>
+            </section>
+
+            <section class="card" aria-labelledby="redundant-title">
+              <h2 id="redundant-title" class="h3">{{ i18n.t('redundantEntries') }} ({{ e.redundant.length }})</h2>
+              @for (entry of e.redundant; track entry.section + entry.entry) {
+                <div class="row">
+                  <span class="row-left"><small class="sub">{{ entry.section }}</small> <code>{{ entry.entry }}</code>
+                    <small class="sub">{{ i18n.t('coveredBy') }} <code>{{ entry.coveredBy }}</code></small></span>
+                  <span class="actions">
+                    @if (removable(v, entry); as rule) {
+                      <button class="btn small" type="button" (click)="removeRule(rule)"
+                        [attr.aria-label]="i18n.t('removeRule') + ' ' + entry.entry">{{ i18n.t('remove') }}</button>
+                    } @else if (entry.type) {
+                      <button class="btn small" type="button" (click)="removeEntry(entry.type, entry.entry)"
+                        [attr.aria-label]="i18n.t('remove') + ' ' + entry.entry">{{ i18n.t('remove') }}</button>
+                    } @else {
+                      <a class="btn small" [routerLink]="['/app', app(), 'files']" [queryParams]="{ file: 'configuration', at: anchor(entry) }"
+                        [attr.aria-label]="i18n.t('inFile') + ' ' + entry.entry">{{ i18n.t('inFile') }}</a>
+                    }
+                  </span>
+                </div>
+              } @empty { <p class="sub">{{ i18n.t('noRedundantEntries') }}</p> }
+            </section>
+
+            <section class="card" aria-labelledby="added-title">
+              <h2 id="added-title" class="h3">{{ i18n.t('addedEntries') }} ({{ e.added.length }})</h2>
+              @for (entry of e.added; track entry.section + entry.entry) {
+                <div class="row"><span class="row-left"><small class="sub">{{ entry.section }}</small> <code>{{ entry.entry }}</code>
+                  <small class="sub">{{ i18n.t('fromConvention') }} <code>{{ entry.convention }}</code></small></span></div>
+              } @empty { <p class="sub">–</p> }
+            </section>
+          } @else {
+            <p class="sub" role="status">{{ i18n.t('readingTypes') }}</p>
+            <div class="skeleton" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
+          }
+        } @else {
 
         <section class="card" aria-labelledby="rules-title">
           <div class="section-head">
@@ -127,6 +197,8 @@ import { RefLink } from '../ui/ref-link';
             }
           </section>
         }
+        }
+        </div>
       </div>
     } @else {
       <p class="sub" role="status">{{ i18n.t('readingTypes') }}</p>
@@ -141,7 +213,9 @@ import { RefLink } from '../ui/ref-link';
     th { text-align: left; font-weight: 600; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--line); }
     td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
     .actions { white-space: nowrap; display: flex; gap: 6px; align-items: center; }
-    .tag { margin-left: 4px; }`,
+    .tag { margin-left: 4px; }
+    .tabs { display: flex; gap: 6px; margin-top: 10px; }
+    .tabs [aria-selected=true] { border-color: var(--accent); }`,
 })
 export class ConfigurationPage {
   readonly app = input.required<string>();
@@ -150,6 +224,10 @@ export class ConfigurationPage {
   private readonly edit = inject(RuleEdit);
   private readonly fix = inject(Fix);
   protected readonly view = load(() => this.app(), (app) => this.api.configuration(app));
+  /** The tab chosen by the user: the file with rules and parts, or what holds in a run besides it. */
+  protected readonly tab = signal<'file' | 'effective'>('file');
+  protected readonly effective = load(() => (this.tab() === 'effective' ? this.app() : null),
+    (app) => (app ? this.api.effectiveConfiguration(app) : Promise.resolve(undefined)));
 
   constructor() {
     const page = inject(Page);
@@ -175,6 +253,16 @@ export class ConfigurationPage {
     this.edit.open({ app: this.app(), kind: 'REMOVE_RULE', index: rule.index, rule: this.input(rule) });
   }
 
+  /** A covered rule of the file can be removed through the panel; other entries are shown in the file. */
+  protected removable(view: ConfigurationView, entry: RedundantRow): RuleRow | undefined {
+    return entry.section === 'rules' ? view.rules.find((rule) => rule.id === entry.entry) : undefined;
+  }
+
+  protected anchor(entry: RedundantRow): string {
+    return entry.section === 'classes' ? 'class:' + entry.entry : entry.section === 'partitions'
+      ? 'part:' + entry.entry.split(':')[0] : entry.section;
+  }
+
   protected newPart(): void {
     this.edit.open({ app: this.app(), kind: 'ADD_PART' });
   }
@@ -191,6 +279,11 @@ export class ConfigurationPage {
 
   protected removePart(part: PartConfig): void {
     this.edit.open({ app: this.app(), kind: 'REMOVE_PART', part: part.name });
+  }
+
+  /** Opens the panel with removing the single assignment chosen; the preview shows the line that goes. */
+  protected removeEntry(type: string, label: string): void {
+    this.fix.open({ app: this.app(), type, label, remove: true });
   }
 
   protected fixEntry(type: string, label: string): void {

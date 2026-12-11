@@ -1,0 +1,13 @@
+shipments:
+  queue: shipments
+invoices:
+  topic: invoices
+  base: billing
+payments:
+  topic: ${invoices.base}.payments
+"%dev":
+  shipments:
+    queue: dev.shipments
+"%prod":
+  shipments:
+    queue: ${SHIPMENTS_QUEUE}

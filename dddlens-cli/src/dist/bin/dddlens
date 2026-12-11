@@ -8,4 +8,5 @@ else
     JAVA=java
 fi
 # shellcheck disable=SC2086
-exec "$JAVA" $DDDLENS_OPTS -jar "$DDDLENS_HOME/dddlens-cli.jar" "$@"
+# GraalJS reads TypeScript in this process; it loads native code and uses sun.misc.Unsafe
+exec "$JAVA" --enable-native-access=ALL-UNNAMED --sun-misc-unsafe-memory-access=allow $DDDLENS_OPTS -jar "$DDDLENS_HOME/dddlens-cli.jar" "$@"

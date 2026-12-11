@@ -1,0 +1,3 @@
+de.kimmlingen.dddlens.adapter.out.output.page.asciidoc.AsciiDocPageAdapter
+de.kimmlingen.dddlens.adapter.out.output.page.html.HtmlPageAdapter
+de.kimmlingen.dddlens.adapter.out.output.page.markdown.MarkdownPageAdapter

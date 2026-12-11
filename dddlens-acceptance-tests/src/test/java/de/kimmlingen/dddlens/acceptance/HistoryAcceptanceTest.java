@@ -4,11 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.RunOptions;
-import de.kimmlingen.dddlens.application.model.view.ElementRef;
-import de.kimmlingen.dddlens.application.model.view.View;
-import de.kimmlingen.dddlens.application.model.view.ViewQuery;
-import de.kimmlingen.dddlens.application.port.in.RunWorkspaceCommand;
+import de.kimmlingen.dddlens.application.exploration.model.view.ElementRef;
+import de.kimmlingen.dddlens.application.exploration.model.view.View;
+import de.kimmlingen.dddlens.application.exploration.model.view.ViewQuery;
+import de.kimmlingen.dddlens.application.workspace.model.RunOptions;
+import de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceCommand;
 import de.kimmlingen.dddlens.bootstrap.DddlensRunner;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -83,7 +83,9 @@ class HistoryAcceptanceTest {
         repository();
         final String first = recordRun("first state");
         final String config = Files.readString(work.resolve("history.yaml"), StandardCharsets.UTF_8);
-        Files.writeString(work.resolve("history.yaml"), config.replace(READ_MODEL, ""), StandardCharsets.UTF_8);
+        // another role instead of none: without the entry the profile would give it the same role again
+        Files.writeString(work.resolve("history.yaml"), config.replace(READ_MODEL,
+            "  - { class: application.model.OrderSummary, role: VALUE_OBJECT }\n"), StandardCharsets.UTF_8);
         final String second = recordRun("without the read model");
         copy(EXAMPLES.resolve("ui-workspace/history-step/src"), work.resolve("app/src"));
         final String third = recordRun("cancel orders");

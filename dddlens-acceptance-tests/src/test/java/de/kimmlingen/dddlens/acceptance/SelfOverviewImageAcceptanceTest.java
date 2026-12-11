@@ -1,8 +1,8 @@
 package de.kimmlingen.dddlens.acceptance;
 
-import de.kimmlingen.dddlens.application.model.ImageRequest;
-import de.kimmlingen.dddlens.application.port.in.GenerationResult;
-import de.kimmlingen.dddlens.application.port.out.ImageRenderPort;
+import de.kimmlingen.dddlens.application.diagrams.model.ImageRequest;
+import de.kimmlingen.dddlens.application.diagrams.port.in.GenerationResult;
+import de.kimmlingen.dddlens.application.diagrams.port.out.ImageRenderPort;
 import de.kimmlingen.dddlens.domain.diagram.ImageSettings;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -65,10 +65,9 @@ class SelfOverviewImageAcceptanceTest {
      */
     private static Path renderOverview(final String name) throws IOException {
         String configuration = SelfDescription.configuration();
-        configuration = SelfDescription.replaceLine(configuration, "  adapters: true", "  adapters: false");
-        configuration = SelfDescription.replaceLine(configuration,
-            "  sequences: true                 # one sequence per use case processing a command",
-            "  sequences: false\n  perArea: false");
+        // adapter and sequence diagrams are on by convention; the file has no diagrams section of its own
+        assertThat(configuration.lines()).doesNotContain("diagrams:");
+        configuration = configuration + "\ndiagrams:\n  adapters: false\n  sequences: false\n  perArea: false\n";
         configuration = SelfDescription.replaceLine(configuration,
             "  formats: [nomnoml, plantuml, html, svg]   # svg: images rendered by dddlens itself, shown on "
                 + "gallery/self/diagrams.md", "  formats: [plantuml, svg]");

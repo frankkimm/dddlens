@@ -2,7 +2,7 @@ package de.kimmlingen.dddlens.adapter.out.git;
 
 import de.kimmlingen.dddlens.adapter.out.git.GitCommands.Result;
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.port.out.RecordingPort;
+import de.kimmlingen.dddlens.application.recording.port.out.RecordingPort;
 import de.kimmlingen.dddlens.domain.recording.RepositoryState;
 import java.nio.file.Files;
 import java.nio.file.Path;

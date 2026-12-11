@@ -30,7 +30,14 @@ changed in the architecture ([diff.md](diff.md)).
     "basePackage": "com.example.shop",
     "version": "1.0.0",
     "scope": ["domain..", "application.."],
-    "ignoredPackages": []
+    "ignoredPackages": [],
+    "code": {
+      "files": 184,
+      "lines": 9120,
+      "largest": [
+        { "type": "com.example.shop.application.CheckoutService", "lines": 412 }
+      ]
+    }
   },
   "types": [
     {
@@ -85,13 +92,14 @@ The example is shortened to one line per small object; the file itself puts ever
 | `application.scope` | list of text | package patterns in scope, as configured |
 | `application.ignoredPackages` | list of text | package patterns left out, as configured |
 | `application.revision` | object | state of the documented project: `commit` (full hash) and `dirty` (uncommitted changes); left out unless the project folder is the root of a Git repository or the repository was fetched; the history of the web UI names it |
+| `application.code` | object | key figures of the code, collected while reading the source folders of the analysed modules (main code, without tests and without code generated into `target` or `build`): `files` (source files), `lines` (lines with content, blank lines do not count) and `largest` (the five largest source files with `type` and `lines`, largest first); left out when only archives were read |
 | `types[]` | list | every type with a role and every type in scope without one, sorted by name |
 | `types[].name` | text | qualified name |
 | `types[].kind` | text | `CLASS`, `ABSTRACT_CLASS`, `INTERFACE`, `RECORD` or `ENUM` |
 | `types[].roles[]` | list | effective roles, family `DDD` before `HEXAGONAL`; empty for a type without role |
 | `types[].roles[].family` | text | `DDD` or `HEXAGONAL` |
 | `types[].roles[].role` | text | the role, see [configuration](configuration.md#roles) |
-| `types[].roles[].source.kind` | text | `CODE_MARKER_DLC`, `JMOLECULES`, `YAML_CLASS`, `YAML_RULE` or `HEURISTIC` |
+| `types[].roles[].source.kind` | text | `CODE_MARKER_DLC`, `JMOLECULES`, `YAML_CLASS`, `YAML_RULE`, `HEURISTIC` or `CONVENTION` (`ref` names the convention, e.g. `profileRules:hexagonal`) |
 | `types[].roles[].source.ref` | text or `null` | where exactly: marker interface, annotation, rule or single assignment |
 | `types[].roles[].source.priority` | number | priority of the source (for rules of the configuration) |
 | `types[].roles[].details` | object | set details of the role, keys sorted; `{}` if there are none |
@@ -222,8 +230,20 @@ a receiver, `operations` of its callers, `input`, `kind` (`READ`, `WRITE`, `UNKN
 [use-case-views.md](use-case-views.md#reading-or-writing-use-cases)), `participants` (`type`,
 `layer`, `part`, `reach`), `aggregates` (`aggregate`, `access`), `endpoints` (`kind`, `name`, `detail`, `access`,
 and `accessSource: configuration` only for a table whose access is set in the configuration),
-`openEnds` (`at`, `reason`) and, in a workspace, `continuations` (`application`, `via`, `certainty`, compact
-`useCases`). The section is left out when the views are switched off; the format version stays 1.
+`openEnds` (`at`, `reason`), in a workspace `continuations` (`application`, `via`, `certainty`, compact
+`useCases`), `edges` (`from`, `to` – a qualified name or `KIND:name` of an endpoint –, `viaInterface` when it reaches
+one of several implementations) and `steps`, the calls that make the edges between types (`from`, `method`, `to`,
+`called` and `line` of the call when the class file names lines). The section is left out when the views are switched
+off; `edges` and `steps` are left out when empty; the format version stays 1.
+
+The table endpoints carry `uses` when the names of the port methods tell what the use case does with the entries:
+`INSERTS`, `READS_ENTRIES`, `CONSUMES`. The section `handoverPaths` lists the paths of handovers over tables that end
+at a channel ([events.md](events.md#handovers-over-tables)): `channel`, `sender` (the use case that sends),
+`triggers` (the first use cases of the path), `handovers` (`table`, `writer`, `reader`) and the `messageTypes` of the
+channel; left out when empty.
+
+The channels of the applications with their configuration key, values per profile, target, contract channel and
+basis, and the contract channels of the AsyncAPI descriptions are in `system.json` ([events.md](events.md#outputs)).
 
 ## Modules
 

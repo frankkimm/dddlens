@@ -1,13 +1,14 @@
 package de.kimmlingen.dddlens.adapter.in.cli;
 
+import de.kimmlingen.dddlens.application.analysis.model.AnalysisOptions;
+import de.kimmlingen.dddlens.application.analysis.port.in.AnalyzeWorkspaceCommand;
+import de.kimmlingen.dddlens.application.analysis.port.in.AnalyzeWorkspaceUseCase;
+import de.kimmlingen.dddlens.application.analysis.port.in.WorkspaceAnalysisResult;
+import de.kimmlingen.dddlens.application.analysis.port.in.WorkspaceAnalysisResult.ApplicationAnalysis;
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.AnalysisOptions;
-import de.kimmlingen.dddlens.application.model.RepositorySettings;
-import de.kimmlingen.dddlens.application.model.RunOptions;
-import de.kimmlingen.dddlens.application.port.in.AnalyzeWorkspaceCommand;
-import de.kimmlingen.dddlens.application.port.in.AnalyzeWorkspaceUseCase;
-import de.kimmlingen.dddlens.application.port.in.WorkspaceAnalysisResult;
-import de.kimmlingen.dddlens.application.port.in.WorkspaceAnalysisResult.ApplicationAnalysis;
+import de.kimmlingen.dddlens.application.workspace.model.RepositorySettings;
+import de.kimmlingen.dddlens.application.workspace.model.RunOptions;
+import de.kimmlingen.dddlens.domain.workspace.ApiSource;
 import de.kimmlingen.dddlens.domain.workspace.SourceSelection;
 import java.io.PrintWriter;
 import java.nio.file.Path;
@@ -19,6 +20,7 @@ import java.util.Objects;
 import java.util.concurrent.Callable;
 import java.util.function.Supplier;
 import picocli.CommandLine.Command;
+import picocli.CommandLine.Mixin;
 import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
@@ -33,7 +35,10 @@ import picocli.CommandLine.Spec;
  */
 @Command(name = "analyze", mixinStandardHelpOptions = true,
     description = "Proposes the configurations of the applications of a workspace file.")
-public class AnalyzeCommand implements Callable<Integer> {
+public class AnalyzeCommand implements Callable<Integer>, UsesPlugins {
+
+    @Mixin
+    private PluginOptions pluginOptions = new PluginOptions();
 
     /** Exit code: no application failed, at least one got a partial proposal. */
     public static final int PARTIAL = 3;
@@ -101,6 +106,23 @@ public class AnalyzeCommand implements Callable<Integer> {
     }
 
     /**
+     * {@inheritDoc}.
+     */
+    @Override
+    public PluginOptions pluginOptions() {
+        return pluginOptions;
+    }
+
+    /**
+     * {@inheritDoc}.
+     */
+    @Override
+    public Path pluginWorkspace() {
+        return (workspaceFile == null ? Path.of(RunCommand.DEFAULT_WORKSPACE) : workspaceFile).toAbsolutePath()
+            .normalize();
+    }
+
+    /**
      * Analyses the workspace and prints a summary.
      *
      * @return the exit code
@@ -155,7 +177,56 @@ public class AnalyzeCommand implements Callable<Integer> {
         for (final ApplicationAnalysis application : result.applications()) {
             out.println("  " + pad(application.name(), width) + "  " + describe(application, directory));
         }
+        frontends(out, result.frontends());
+        contracts(out, result.contracts());
         out.flush();
+    }
+
+    /**
+     * The found AsyncAPI descriptions as entries {@code apis} to add to the applications of the workspace file.
+     */
+    static void contracts(final PrintWriter out, final List<WorkspaceAnalysisResult.ContractProposal> contracts) {
+        if (contracts.isEmpty()) {
+            return;
+        }
+        out.println();
+        out.println("AsyncAPI descriptions not in the workspace file yet - proposed entries:");
+        for (final WorkspaceAnalysisResult.ContractProposal contract : contracts) {
+            out.println("  - name: " + contract.application());
+            out.println("    apis:");
+            contract.apis().forEach(api -> out.println("      - " + (api.kind() == ApiSource.Kind.ARTIFACT
+                ? "{ artifact: " + api.location() + " }" : api.location())));
+        }
+    }
+
+    /**
+     * The found frontends as entries to add to the workspace file; a prefix without known application gets a
+     * comment instead of the application.
+     */
+    static void frontends(final PrintWriter out, final List<WorkspaceAnalysisResult.FrontendProposal> frontends) {
+        if (frontends.isEmpty()) {
+            return;
+        }
+        out.println();
+        out.println("Frontends not in the workspace file yet - proposed entries:");
+        out.println("frontends:");
+        for (final WorkspaceAnalysisResult.FrontendProposal frontend : frontends) {
+            out.println("  - name: " + frontend.name() + "    # " + frontend.framework());
+            out.println("    directory: " + frontend.directory());
+            if (!frontend.apis().isEmpty()) {
+                out.println("    apis:");
+                frontend.apis().forEach(api -> out.println("      - " + api));
+            }
+            if (!frontend.prefixes().isEmpty()) {
+                out.println("    prefixes:");
+                for (final WorkspaceAnalysisResult.PrefixProposal prefix : frontend.prefixes()) {
+                    out.println("      - { prefix: " + prefix.prefix()
+                        + (prefix.application() == null ? "" : ", application: " + prefix.application())
+                        + (prefix.rewrite() == null ? "" : ", rewrite: \"" + prefix.rewrite() + "\"") + " }"
+                        + (prefix.application() == null ? "    # application unknown, target " + prefix.target() : ""));
+                }
+            }
+        }
     }
 
     private static String describe(final ApplicationAnalysis application, final Path directory) {

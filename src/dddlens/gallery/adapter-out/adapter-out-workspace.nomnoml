@@ -38,7 +38,7 @@ a.out — Outbound adapter
 ]
 [<LGS> Modules |
 aom — dddlens-adapter-out-maven
-aop — dddlens-adapter-out-process
+aop2 — dddlens-adapter-out-process
 aor — dddlens-adapter-out-render
 aoy — dddlens-adapter-out-yaml
 app — dddlens-application
@@ -59,7 +59,7 @@ app — dddlens-application
 |
 + AnalysisInput resolve(List<ArtifactCoordinate>, List<ArtifactCoordinate>, RepositorySettings)
 ]
-[<AD> ⟦a.out:aop⟧ ProcessBuildAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aop2⟧ ProcessBuildAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ BuildPort <<SecondaryPort>> |
 |
 + BuildRun run(Build, timeout: Duration, Path, Consumer<String>)
@@ -73,5 +73,5 @@ app — dddlens-application
 [<SP>⟦out:app⟧ WorkspacePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aoy⟧ YamlWorkspaceAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ WorkspaceTextPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aoy⟧ YamlWorkspaceAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ ArtifactResolutionPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aom⟧ MimaArtifactResolutionAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ BuildPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aop⟧ ProcessBuildAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ BuildPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aop2⟧ ProcessBuildAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ WorkspaceIndexPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ WorkspaceIndexAdapter <<Adapter>>]

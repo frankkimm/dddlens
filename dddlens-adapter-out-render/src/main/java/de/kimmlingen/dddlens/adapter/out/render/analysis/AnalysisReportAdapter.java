@@ -1,10 +1,11 @@
 package de.kimmlingen.dddlens.adapter.out.render.analysis;
 
 import de.kimmlingen.dddlens.adapter.out.render.BasisSection;
+import de.kimmlingen.dddlens.adapter.out.render.ConventionSection;
 import de.kimmlingen.dddlens.adapter.out.render.MarkdownHtml;
-import de.kimmlingen.dddlens.application.model.AnalysisOutcome;
-import de.kimmlingen.dddlens.application.model.Provenance;
-import de.kimmlingen.dddlens.application.port.out.AnalysisReportPort;
+import de.kimmlingen.dddlens.application.analysis.model.AnalysisOutcome;
+import de.kimmlingen.dddlens.application.analysis.port.out.AnalysisReportPort;
+import de.kimmlingen.dddlens.application.rolemodel.model.Provenance;
 import de.kimmlingen.dddlens.application.service.Labels;
 import de.kimmlingen.dddlens.domain.analysis.AdapterStructure;
 import de.kimmlingen.dddlens.domain.analysis.AnalysisStatus;
@@ -70,6 +71,11 @@ public class AnalysisReportAdapter implements AnalysisReportPort {
         open(proposal, labels, lines);
         if (outcome.comparison() != null || outcome.existingProblem() != null) {
             deviations(outcome, labels, lines);
+        }
+        final List<String> conventions = ConventionSection.lines(outcome.conventions(), labels);
+        if (!conventions.isEmpty()) {
+            lines.add("");
+            lines.addAll(conventions);
         }
         nextSteps(outcome, labels, lines);
         final List<String> basis = BasisSection.lines(outcome.basis(), labels);

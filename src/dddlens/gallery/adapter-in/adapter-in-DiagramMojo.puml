@@ -43,6 +43,34 @@ class "⟦a.in:mp⟧ DiagramMojo" as C_DiagramMojo <<PrimaryAdapter>> {
   --
   {method} +void execute()
 }
+class "⟦in:app⟧ CompileSourcesUseCase" as C_CompileSourcesUseCase <<ApplicationService>> {
+  --
+  {method} +CompiledInput execute(CompileSourcesCommand)
+}
+class "⟦in:app⟧ CompileSourcesCommand" as C_CompileSourcesCommand <<DomainCommand>> {
+  {field} analysed: List<ProjectModule>
+  {field} analysedEntries: List<Path>
+  {field} classpath: List<Path>
+  {field} name: String
+  {field} version: String
+  {field} reason: String
+}
+class "⟦in:app⟧ CompiledInput" as C_CompiledInput <<ApplicationModel>> {
+  {field} input: AnalysisInput
+  {field} temporaryFolder: Path
+}
+class "⟦in:app⟧ CollectCodeFactsUseCase" as C_CollectCodeFactsUseCase <<ApplicationService>> {
+  --
+  {method} +CodeFacts execute(CollectCodeFactsCommand)
+}
+class "⟦in:app⟧ CollectCodeFactsCommand" as C_CollectCodeFactsCommand <<DomainCommand>> {
+  {field} analysed: List<ProjectModule>
+}
+class "⟦d:dom⟧ CodeFacts" as C_CodeFacts <<ValueObject>> {
+  {field} files: int
+  {field} lines: long
+  {field} largest: List<SourceFile>
+}
 class "⟦in:app⟧ BuildArchitectureModelUseCase" as C_BuildArchitectureModelUseCase <<ApplicationService>> {
   --
   {method} +BuildModelResult execute(BuildModelCommand)
@@ -70,35 +98,23 @@ class "⟦in:app⟧ GenerationResult" as C_GenerationResult <<ApplicationModel>>
   {field} findings: List<Finding>
   {field} report: Path
 }
-class "⟦in:app⟧ CompileSourcesUseCase" as C_CompileSourcesUseCase <<ApplicationService>> {
-  --
-  {method} +CompiledInput execute(CompileSourcesCommand)
-}
-class "⟦in:app⟧ CompileSourcesCommand" as C_CompileSourcesCommand <<DomainCommand>> {
-  {field} analysed: List<ProjectModule>
-  {field} analysedEntries: List<Path>
-  {field} classpath: List<Path>
-  {field} name: String
-  {field} version: String
-  {field} reason: String
-}
-class "⟦in:app⟧ CompiledInput" as C_CompiledInput <<ApplicationModel>> {
-  {field} input: AnalysisInput
-  {field} temporaryFolder: Path
-}
+C_DiagramMojo --> C_CompileSourcesUseCase
+C_CompileSourcesCommand ..> C_CompileSourcesUseCase : «is processed by»
+C_CompileSourcesUseCase ..> C_CompiledInput : provides
+C_DiagramMojo --> C_CollectCodeFactsUseCase
+C_CollectCodeFactsCommand ..> C_CollectCodeFactsUseCase : «is processed by»
+C_CollectCodeFactsUseCase ..> C_CodeFacts : provides
 C_DiagramMojo --> C_BuildArchitectureModelUseCase
 C_BuildModelCommand ..> C_BuildArchitectureModelUseCase : «is processed by»
 C_BuildArchitectureModelUseCase ..> C_BuildModelResult : provides
 C_DiagramMojo --> C_GenerateDiagramsUseCase
 C_GenerateDiagramsCommand ..> C_GenerateDiagramsUseCase : «is processed by»
 C_GenerateDiagramsUseCase ..> C_GenerationResult : provides
-C_DiagramMojo --> C_CompileSourcesUseCase
-C_CompileSourcesCommand ..> C_CompileSourcesUseCase : «is processed by»
-C_CompileSourcesUseCase ..> C_CompiledInput : provides
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |
-|<#FFB266> DomainCommand | in — Inbound port | app — dddlens-application |
+|<#FFFFCC> ValueObject | d — Domain | app — dddlens-application |
+|<#FFB266> DomainCommand | in — Inbound port | dom — dddlens-domain |
 |<#EEE8D5> ApplicationService | a.in — Inbound adapter | mp — dddlens-maven-plugin |
 |<#FFFFFF> ApplicationModel |  |  |
 |<#DAE8FC> PrimaryAdapter |  |  |

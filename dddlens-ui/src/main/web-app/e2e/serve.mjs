@@ -7,6 +7,10 @@
 //                                    an application, the third with a new use case and table, and serves it
 //   node serve.mjs wizard <port>     copies an example twice into target/e2e-wizard/projects and serves the UI without
 //                                    a workspace, for the probes of the wizard
+//   node serve.mjs frontend <port>   runs the web shop with the two services it calls in target/e2e-frontend and
+//                                    serves it, for the probes of frontends
+//   node serve.mjs events <port>     runs the stock service with its AsyncAPI description and two external systems in
+//                                    target/e2e-events and serves it, for the probes of contract channels
 //   node serve.mjs empty <port>      serves the UI without a workspace (start page)
 // The jar comes from DDDLENS_UI_JAR or dddlens-ui/target, the examples from DDDLENS_EXAMPLES or dddlens-examples.
 import { spawn, spawnSync } from 'node:child_process';
@@ -38,6 +42,12 @@ export const historyFolder = join(target, 'e2e-history');
 /** The folder of the probes of the wizard: projects to add and the documentation folder it creates. */
 export const wizardFolder = join(target, 'e2e-wizard');
 
+/** The folder of the probes of frontends: the workspace of the web shop and the services it calls. */
+export const frontendFolder = join(target, 'e2e-frontend');
+
+/** The folder of the probes of events: the workspace of the stock service with its contract. */
+export const eventsFolder = join(target, 'e2e-events');
+
 /** Removes a folder, also the files Git marks as read-only, which Windows and mvn clean would refuse to delete. */
 function removeTree(folder) {
   if (!existsSync(folder)) {
@@ -52,7 +62,7 @@ function removeTree(folder) {
 }
 
 /** Writes the workspace of the probes of corrections: order without two of its single assignments, shop with its
- *  parts, markers with roles from the code, adapters without the read model the analysis proposes and fragile, a
+ *  parts, markers with roles from the code, adapters with another role for the read model the analysis proposes and fragile, a
  *  copy of order whose sources a probe takes away. */
 function editWorkspace() {
   removeTree(editFolder);
@@ -71,8 +81,11 @@ function editWorkspace() {
     '  - { id: services, package: application, nameSuffix: Service, role: APPLICATION_SERVICE }\n'
     + '  - { id: nothing, package: nowhere, role: ENTITY }\n'
     + '  - { id: hidden, package: domain, kind: record, nameSuffix: Id, role: VALUE_OBJECT }\n'));
+  // the read model with another role: the conventions would give it its role without the entry, so the analysis
+  // proposes a change only for a role that differs
   writeFileSync(join(editFolder, 'adapters.yaml'), config('order-adapters')
-    .replace('  - { class: application.model.OrderSummary, role: READ_MODEL, projectionOf: [domain.Order] }\n', ''));
+    .replace('  - { class: application.model.OrderSummary, role: READ_MODEL, projectionOf: [domain.Order] }\n',
+      '  - { class: application.model.OrderSummary, role: VALUE_OBJECT }\n'));
   // modules: the shop cut into Maven modules by subject, without parts, for the proposal from the modules
   writeFileSync(join(editFolder, 'modules.yaml'), config('shop-modules'));
   cpSync(join(examples, 'order-spring', 'src'), join(editFolder, 'fragile', 'src'), { recursive: true });
@@ -157,6 +170,44 @@ if (mode === 'workspace') {
 } else if (mode === 'history') {
   historyWorkspace();
   server = spawn('java', [LOG, '-jar', jar, 'dddlens-workspace.yaml', '--no-browser', '--port', port], { cwd: historyFolder, stdio: 'inherit' });
+} else if (mode === 'frontend') {
+  // the web shop with the two services it calls, read from their sources
+  removeTree(frontendFolder);
+  mkdirSync(frontendFolder, { recursive: true });
+  const path = (folder) => join(examples, folder).replaceAll('\\', '/');
+  const app = (name) => `  - name: ${name}\n    version: 1.0.0\n    directory: ${path(name)}\n    source: sources\n`
+    + `    config: ${path(name)}/dddlens.yaml\n    output: out/${name}\n`;
+  // both forms of the images, so that the probes see which one the views show
+  writeFileSync(join(frontendFolder, 'dddlens-workspace.yaml'), 'version: 1\nsystem:\n  output: out/system\n'
+    + '  formats: [nomnoml, plantuml, html, svg]\n  svg: { sources: [plantuml, nomnoml] }\n'
+    + 'applications:\n' + app('order-adapters') + app('payment')
+    + `frontends:\n  - name: shop-web\n    directory: ${path('shop-web')}\n    apis:\n`
+    + `      - ${path('shop-web')}/api/orders-api.yaml\n      - ${path('shop-web')}/api/payment-api.yaml\n`
+    + '    prefixes:\n'
+    + '      - { prefix: /api/orders-service, application: order-adapters, rewrite: "" }\n'
+    + '      - { prefix: /api/payment-service, application: payment, rewrite: "" }\n'
+    + '    httpWrappers:\n      - { class: Gateway, method: send, verb: DELETE, url: 1 }\n');
+  const run = spawnSync('java', [LOG, '-jar', jar, 'dddlens-workspace.yaml', '--run-only'], { cwd: frontendFolder, stdio: 'inherit' });
+  if (run.status !== 0) {
+    process.exit(run.status ?? 1);
+  }
+  server = spawn('java', [LOG, '-jar', jar, 'dddlens-workspace.yaml', '--no-browser', '--port', port], { cwd: frontendFolder, stdio: 'inherit' });
+} else if (mode === 'events') {
+  // the stock service that hands each change to every subscription, read from its sources with its AsyncAPI
+  // description; the warehouse receives through its own queue, the audit is declared by a probe
+  removeTree(eventsFolder);
+  mkdirSync(eventsFolder, { recursive: true });
+  const stock = join(examples, 'events-artemis-multicast').replaceAll('\\', '/');
+  writeFileSync(join(eventsFolder, 'dddlens-workspace.yaml'), 'version: 1\nsystem:\n  output: out/system\n'
+    + `applications:\n  - name: stock\n    version: 1.0.0\n    directory: ${stock}\n    source: sources\n`
+    + `    config: ${stock}/dddlens.yaml\n    output: out/stock\n    apis:\n      - ${stock}/contracts/asyncapi.yaml\n`
+    + 'externalSystems:\n  - name: warehouse\n    kind: partner\n    receives:\n'
+    + '      - { contract: stock.events, subscription: warehouse }\n  - name: audit\n    kind: partner\n');
+  const run = spawnSync('java', [LOG, '-jar', jar, 'dddlens-workspace.yaml', '--run-only'], { cwd: eventsFolder, stdio: 'inherit' });
+  if (run.status !== 0) {
+    process.exit(run.status ?? 1);
+  }
+  server = spawn('java', [LOG, '-jar', jar, 'dddlens-workspace.yaml', '--no-browser', '--port', port], { cwd: eventsFolder, stdio: 'inherit' });
 } else if (mode === 'wizard') {
   // two copies of a Maven example the wizard adds, a documentation folder it creates; no workspace is open
   removeTree(wizardFolder);

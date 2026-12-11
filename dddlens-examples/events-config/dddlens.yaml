@@ -1,0 +1,19 @@
+# Message channels named by the configuration: dddlens reads the keys from the code and their values per profile
+# from application.yaml and application-dev.yaml.
+version: 1
+basePackage: com.example.events.config
+scope:
+  packages: [domain.., application..]
+
+classes:
+  - { class: domain.Shipment, role: VALUE_OBJECT }
+  - { class: application.ShippingService, role: APPLICATION_SERVICE }
+  - { class: application.Notifications, role: SECONDARY_PORT }
+
+adapters:
+  out:
+    package: messaging..
+    portPackage: application
+
+conventions:
+  diagramDefaults: false

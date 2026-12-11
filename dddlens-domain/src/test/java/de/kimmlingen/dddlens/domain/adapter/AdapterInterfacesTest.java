@@ -58,26 +58,26 @@ class AdapterInterfacesTest {
     @Test
     @DisplayName("normalises message channels and orders them")
     void shouldNormaliseChannels() {
-        final MessageChannel unnamed = new MessageChannel(" ", Technology.KAFKA, Flow.OUT, ADAPTER, null);
-        final MessageChannel named = new MessageChannel(" orders ", Technology.JMS, Flow.IN, ADAPTER, "on");
+        final MessageChannel unnamed = new MessageChannel(" ", new Technology("KAFKA"), Flow.OUT, ADAPTER, null);
+        final MessageChannel named = new MessageChannel(" orders ", new Technology("JMS"), Flow.IN, ADAPTER, "on");
 
         assertThat(unnamed.named()).isFalse();
         assertThat(unnamed.location()).isEqualTo(ADAPTER.qualifiedName());
         assertThat(named.name()).isEqualTo("orders");
         assertThat(named.location()).isEqualTo(ADAPTER.qualifiedName() + "#on");
         assertThat(unnamed).isLessThan(named);
-        assertThat(Technology.ofLabel("Rabbit")).isEqualTo(Technology.RABBIT);
-        assertThat(Technology.ofLabel(null)).isEqualTo(Technology.JMS);
+        assertThat(Technology.ofLabel("Rabbit")).isEqualTo(new Technology("RABBIT"));
+        assertThat(Technology.ofLabel(null)).isEqualTo(Technology.UNKNOWN);
         assertThat(Flow.IN.label()).isEqualTo("in");
     }
 
     @Test
     @DisplayName("needs at least one kind of database access and names them")
     void shouldDescribeDatabaseUse() {
-        final DatabaseUse use = new DatabaseUse(new TreeSet<>(Set.of(Access.MYBATIS, Access.JPA)), null);
+        final DatabaseUse use = new DatabaseUse(new TreeSet<>(Set.of(new Access("MYBATIS", "MyBatis", 40), new Access("JPA", "JPA", 10))), null);
 
         assertThat(use.accessText()).isEqualTo("JPA, MyBatis");
-        assertThat(Access.SPRING_DATA.label()).isEqualTo("spring-data");
+        assertThat(new Access("SPRING_DATA", "Spring Data", 20).label()).isEqualTo("spring-data");
         assertThat(use.evidence()).isEmpty();
         assertThatThrownBy(() -> new DatabaseUse(new TreeSet<>(), null)).isInstanceOf(IllegalArgumentException.class);
     }
@@ -85,8 +85,8 @@ class AdapterInterfacesTest {
     @Test
     @DisplayName("collects the channels of the application and keeps clients outside the adapters")
     void shouldCollectChannelsAndClients() {
-        final MessageChannel in = new MessageChannel("a", Technology.JMS, Flow.IN, ADAPTER, "on");
-        final MessageChannel out = new MessageChannel("b", Technology.JMS, Flow.OUT, ADAPTER, "send");
+        final MessageChannel in = new MessageChannel("a", new Technology("JMS"), Flow.IN, ADAPTER, "on");
+        final MessageChannel out = new MessageChannel("b", new Technology("JMS"), Flow.OUT, ADAPTER, "send");
         final ClientUse client = new ClientUse(TypeRef.of("com.example.Caller"), null, null, " ", "",
             null);
         final AdapterModel model = new AdapterModel(null, null, List.of(new InboundAdapterInfo(ADAPTER, null, null,

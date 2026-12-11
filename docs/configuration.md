@@ -1,7 +1,8 @@
 # Configuration reference: `dddlens.yaml` (format version 1)
 
-The single configuration file of an application. It holds project knowledge only; dddlens ships no
-project-specific defaults. Class names and package patterns are relative to `basePackage` or fully qualified.
+The single configuration file of an application. It holds project knowledge only: what the
+[conventions](#conventions) do not cover, such as aggregates with their identity, exceptions to the rules of the
+profile and the names of the parts. Class names and package patterns are relative to `basePackage` or fully qualified.
 Package patterns use ArchUnit notation: `domain..` matches `domain` and all sub-packages, `..dto..` matches a `dto`
 segment anywhere.
 
@@ -11,10 +12,13 @@ A first configuration can be proposed from the classes: `dddlens analyze` or the
 ```yaml
 version: 1                                  # required
 basePackage: com.example.shop               # required; prefix of relative class names and patterns
+profile: hexagonal                          # optional; profile whose rules hold (profileRules); default: recognised
+conventions:                                # optional; every convention holds unless switched off here
+  technicalPackages: false
 
 scope:
   packages: [domain.., application..]       # required; types here must have a role (finding otherwise)
-  ignorePackages: [..mapper.., ..dto..]     # optional; never assigned, never reported
+  ignorePackages: [..dto..]                 # optional; never assigned, never reported; mapper, error, … by convention
   ignoreClasses: [domain.error.ErrorCode]   # optional; e.g. technical enums
 
 sources:                                    # optional; which role sources are read
@@ -71,14 +75,16 @@ adapters:                                   # optional; adapters in the model, t
   apiModelPackage: api..rest.model          # generated API models
   in:
     package: adapter.in..                   # inbound adapters: role PRIMARY_ADAPTER or a field typed as
-    exclude: []                             # application service / primary port
+    exclude: []                             # application service / primary port; default adapter.in..
   out:
     package: adapter.out..                  # outbound adapters: classes implementing a port of portPackage
-    portPackage: application.port.out..
+    portPackage: application.port.out..     # defaults adapter.out.. and application..port.out.. (diagramDefaults)
     schema:
       liquibaseChangelogs: db/changelog     # optional; class-path directory with Liquibase changelogs
     groups:                                 # detail diagrams; adapters in no group go to "other"
       Order: [adapter.out.jpa.OrderPersistenceAdapter]
+      Events: [adapter.out.messaging..]     # a package pattern takes the adapters below it that no class name places
+                                            # an entry that places no outbound adapter is a finding (DDDLENS-104)
 
 diagrams:
   overview: true                            # overview of the domain model
@@ -99,11 +105,17 @@ diagrams:
   perPartition: true                        # one domain diagram per declared part with aggregates
   perArea: true                             # without aggregates: one domain diagram per area of the domain
                                             # picture that a command and its use case lead to
+  areaOverviewFrom: 40                      # without aggregates: from this many areas the overview shows the areas
+                                            # as boxes with their dependencies, each leading to its area diagram;
+                                            # the whole picture becomes <overview>-full; 0 keeps the whole picture
 
 partitionKind: bounded-context              # optional; area (default) | subdomain | bounded-context
 partitions:                                 # optional; parts of the application, see bounded-contexts.md
   - name: Ordering
     aggregates: [domain.Order]
+  - name: Billing                           # without packages: ..billing.. (convention partitionPackages)
+  - name: Order taking
+    package: ordertaking                    # the segment, if it is not the name in lower case
   - name: Shared
     kind: shared-kernel
     packages: [domain.common..]
@@ -153,6 +165,30 @@ mavenModules:                               # Maven modules as facts, see module
   libraryGroups: { com.example.messaging: messaging }
   domainAllowed: [ com.fasterxml.jackson.core:jackson-annotations ]
 ```
+
+## Conventions
+
+The conventions give what most applications have in common, so that the file names only what deviates. Each holds
+unless the file switches it off under `conventions:`, e.g. `technicalPackages: false`. `dddlens config --effective`
+shows the configuration of a run with the origin of each entry (file, convention, profile); the report has a section
+_Conventions_ with what each decided and the entries of the file a convention covers; the web UI shows the same in
+the tab _Effective_ of _Rules and parts_.
+
+| Convention | What holds without an entry |
+|---|---|
+| `profileRules` | The rules of the architecture profile (`profile:` or the one recognised) give their roles to the types in scope that no other source decides; lowest precedence, below heuristics. A rule or single assignment that gives the same roles to the same types can be left out. |
+| `technicalPackages` | Packages with a segment `mapper`, `error`, `security`, `logging`, `util`, `utils`, `config`, `problem`, `securitylogging`, `multitenancy`, `qualifier` or one the technologies name are ignored, if they hold types and no part has that name. The run adds the concrete package, e.g. `adapter.in.web.problem..`. |
+| `nestedTypes` | A nested type without a role of its own is part of the type around it and needs none; records and enums of the domain stay for the profile, which takes them as values. |
+| `partitionPackages` | A part without packages, aggregates, classes and modules gets the package of its name, `..<name>..` in lower case without blanks, `-` and `_`, before the layer (`application.billing.port.in`) or after it (`application.port.in.billing`). `package:` names another segment. |
+| `partitionDerivation` | A type of the application or adapter side without part goes to the part whose domain types it uses; with several candidates to the declared common part. Otherwise its main subject decides: first what it returns (a use case returning `List<OrderSummary>` goes to the part of `OrderSummary`), then its name after a leading verb such as `Find` (`OrderSummary` goes to the part of the aggregate `Order` or of a part named `Orders`). Only parts the type is a candidate of count; a type using no part may go to any. A use case settled this way brings its query and its implementation. A tie settles nothing; the type stays without part and is reported as before. The report names the basis (_by what it returns_, _by its name_). |
+| `aggregateFlows` | A read model or reading port with `projectionOf` or `readsFrom` of a single aggregate is drawn in the diagram of that aggregate without an entry under `diagrams.aggregateFlows`; a read model of several aggregates in the diagram of the one in its own part. |
+| `adapterGroups` | An outbound adapter no group under `adapters.out.groups` names gets a detail diagram named after its aggregate: the aggregate of the persistence types it uses (as for `dataAccess`), else of what its ports manage, read and write; of several, the one of the part its ports belong to, then the one its name starts with. Declared groups come first; a derived group named like a declared one adds to it. An adapter without a single aggregate stays in _Others_. |
+| `dataAccess` | A port without `readsFrom` and `writesTo` reads from and writes to the aggregates of the persistence types its adapters use. A persistence type belongs to the aggregate a mapper maps it to (its root or a part of it), else to the aggregate of the repository whose adapter uses it, else to the aggregate its name starts with (`OrderLineEntity` → `Order`). Methods named like a change (`create…`, `update…`, `delete…`, `save…` …) write, the others read. A read model without `projectionOf` is projected from the aggregates its fields name: a field named like the identity field of an aggregate (`orderId`, `orderIds`), a field whose type is part of an aggregate, and the sources of a read model it holds. Adapters inheriting the role of a port inherit its links. A type that declares links keeps them; an entry the convention gives the same way can be left out. |
+| `diagramDefaults` | With a section `adapters`, the adapter diagrams and the sequences are on, and the adapters lie in `adapter.in..` and `adapter.out..` with their ports in `application..port.out..`; `adapters: {}` is enough. |
+| `handovers` | A table one use case adds entries to and another reads and consumes before it writes on is a handover between them; handovers chain into paths to the channels, whose first use cases are the triggers of the channel. A table of an aggregate the reader writes is none. `tables.<name>.handover` switches it on or off for one table ([events.md](events.md#handovers-over-tables)). |
+
+The analysis writes only what deviates from the conventions: `profile: <name>` instead of the rules of the profile,
+no technical packages, no defaults of the diagrams and the adapters ([analysis.md](analysis.md)).
 
 ## Sequence diagrams
 

@@ -5,6 +5,7 @@
 #.notanalysed: fill=#F8CECC bold dashed
 #.frontend: fill=#DAE8FC bold
 #.partner: fill=#EAEAEA bold
+#.client: fill=#FFFFFF
 #.LG:fill=#FFFFFF italic
 [<LG> Legend |
 [<application> analysed application]
@@ -27,11 +28,14 @@ message channel: sender -> channel -> receiver
 [order-spring] - [<lollipop> OrderRestController]
 [order-spring] - [<lollipop> StatusResource]
 [<database> order-spring database]
-[order-spring] AuditClient -> [AuditClient]
-[order-spring] PaymentClient -> [<lollipop> PaymentController]
-[order-spring] RoutingClient -> [http://routing.example.com:8080]
-[billing] JPA, Spring Data -> [billing database]
-[order-spring] JPA, Spring Data -> [order-spring database]
+[order-spring] - [<client> AuditClient]
+[<client> AuditClient] -> [AuditClient]
+[order-spring] - [<client> PaymentClient]
+[<client> PaymentClient] -> [<lollipop> PaymentController]
+[order-spring] - [<client> RoutingClient]
+[<client> RoutingClient] -> [http://routing.example.com:8080]
+[billing] -> JPA, Spring Data [billing database]
+[order-spring] -> JPA, Spring Data [order-spring database]
 [<pipe> orders.placed]
 [order-spring] -> [<pipe> orders.placed]
 [<pipe> orders.placed] -> [billing]

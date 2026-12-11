@@ -5,7 +5,7 @@ import de.kimmlingen.dddlens.adapter.out.profiles.OwnMarkers;
 import de.kimmlingen.dddlens.adapter.out.profiles.PackageSegments;
 import de.kimmlingen.dddlens.adapter.out.profiles.ProfileSupport;
 import de.kimmlingen.dddlens.adapter.out.profiles.SignatureFacts;
-import de.kimmlingen.dddlens.application.port.out.ArchitectureProfilePort;
+import de.kimmlingen.dddlens.application.analysis.port.out.ArchitectureProfilePort;
 import de.kimmlingen.dddlens.domain.analysis.AdapterStructure;
 import de.kimmlingen.dddlens.domain.analysis.Evidence;
 import de.kimmlingen.dddlens.domain.analysis.EvidenceKind;
@@ -20,6 +20,7 @@ import de.kimmlingen.dddlens.domain.model.MethodInfo;
 import de.kimmlingen.dddlens.domain.model.TypeInfo;
 import de.kimmlingen.dddlens.domain.model.TypeKind;
 import de.kimmlingen.dddlens.domain.model.TypeRef;
+import de.kimmlingen.dddlens.domain.module.TechnologyHints;
 import de.kimmlingen.dddlens.domain.role.Role;
 import de.kimmlingen.dddlens.domain.role.RoleDetails;
 import java.util.ArrayList;
@@ -35,23 +36,37 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 
 /**
- * Profile of an application in layers whose persistence entities serve as domain model: entities that no other
- * entity owns and that a repository stores are aggregates, owned ones are entities; embeddables are identities or
- * values; repositories, services and controllers complete the picture. Annotations are recognised by name only, for
- * Jakarta and Java persistence alike.
+ * Profile of an application in layers whose persistence entities serve as domain model: entities that a repository
+ * of their own stores are aggregates, also when another entity holds them; other owned ones are entities; embeddables
+ * are identities or values; repositories, services and controllers complete the picture. Annotations are recognised
+ * by name only, for Jakarta and Java persistence alike.
  */
 public class LayeredProfileAdapter implements ArchitectureProfilePort {
+
+    private final TechnologyHints hints;
+
+    /**
+     * Creates the profile without hints of technologies.
+     */
+    public LayeredProfileAdapter() {
+        this(TechnologyHints.NONE);
+    }
+
+    /**
+     * Creates the profile with what the technologies of the run name.
+     *
+     * @param hints what the technologies name
+     */
+    public LayeredProfileAdapter(final TechnologyHints hints) {
+        this.hints = hints == null ? TechnologyHints.NONE : hints;
+    }
 
     /** Name of the profile. */
     public static final String NAME = "layered";
 
-    private static final List<String> PERSISTENCE = List.of("jakarta.persistence.", "javax.persistence.");
 
     private static final List<String> OWNING = List.of("OneToMany", "OneToOne", "ManyToMany");
 
-    private static final Set<String> SERVICE_ANNOTATIONS = Set.of("org.springframework.stereotype.Service",
-        "jakarta.enterprise.context.ApplicationScoped", "javax.enterprise.context.ApplicationScoped",
-        "jakarta.ejb.Stateless", "javax.ejb.Stateless");
 
     private static final List<String> TRANSFER_SUFFIXES = List.of("Dto", "DTO", "Request", "Response");
 
@@ -68,10 +83,10 @@ public class LayeredProfileAdapter implements ArchitectureProfilePort {
      */
     @Override
     public ProfileAssessment assess(final TypeFacts facts) {
-        final Recognition recognition = new Recognition(facts);
+        final Recognition recognition = new Recognition(facts, hints);
         final Map<TypeRef, RoleCandidate> candidates = recognition.candidates();
-        final boolean ownDomain = new HexagonalCandidates(facts).frameworkFreeDomain()
-            && !new HexagonalCandidates(facts).domain().isEmpty();
+        final boolean ownDomain = new HexagonalCandidates(facts, hints).frameworkFreeDomain()
+            && !new HexagonalCandidates(facts, hints).domain().isEmpty();
         return new ProfileAssessment(NAME, ProfileSupport.coverage(facts, scope(facts, candidates), candidates,
             List.of()), List.of(
                 ProfileCharacteristic.excluding("persistence entities", !recognition.entities.isEmpty(),
@@ -87,7 +102,7 @@ public class LayeredProfileAdapter implements ArchitectureProfilePort {
      */
     @Override
     public ProfileProposal propose(final TypeFacts facts) {
-        final Recognition recognition = new Recognition(facts);
+        final Recognition recognition = new Recognition(facts, hints);
         final Map<TypeRef, RoleCandidate> candidates = recognition.candidates();
         final String in = PackageSegments.commonPattern(recognition.controllers.stream()
             .map(facts::relativePackage).toList(), PackageSegments.INBOUND);
@@ -120,9 +135,12 @@ public class LayeredProfileAdapter implements ArchitectureProfilePort {
         private final SortedMap<TypeRef, TypeRef> repositories = new TreeMap<>();
         private final SortedSet<TypeRef> controllers = new TreeSet<>();
 
-        Recognition(final TypeFacts facts) {
+        private final TechnologyHints hints;
+
+        Recognition(final TypeFacts facts, final TechnologyHints hints) {
+            this.hints = hints;
             this.facts = facts;
-            this.signatures = new SignatureFacts(facts);
+            this.signatures = new SignatureFacts(facts, hints);
             for (final TypeInfo info : facts.types().values()) {
                 if (!facts.inBase(info.type())) {
                     continue;
@@ -166,14 +184,15 @@ public class LayeredProfileAdapter implements ArchitectureProfilePort {
             final Map<TypeRef, RoleCandidate> result = new LinkedHashMap<>();
             for (final TypeRef entity : entities) {
                 final Evidence annotation = Evidence.of(EvidenceKind.ANNOTATION, "Entity");
-                if (owned.contains(entity)) {
-                    result.put(entity, RoleCandidate.of(entity, List.of(Role.ENTITY), identityDetails(entity),
-                        List.of(annotation, new Evidence(EvidenceKind.DEPENDENCY, "owned", owner(entity)))));
-                } else if (repositories.containsValue(entity)) {
+                // a repository of its own stores and loads it alone: an aggregate, even if another entity holds it
+                if (repositories.containsValue(entity)) {
                     final String identity = identity(entity).orElse(null);
                     result.put(entity, RoleCandidate.of(entity, List.of(Role.AGGREGATE_ROOT),
                         RoleDetails.none().withIdentityField(identity), List.of(annotation,
                             new Evidence(EvidenceKind.SIGNATURE, "stored by", repositoryOf(entity)))));
+                } else if (owned.contains(entity)) {
+                    result.put(entity, RoleCandidate.of(entity, List.of(Role.ENTITY), identityDetails(entity),
+                        List.of(annotation, new Evidence(EvidenceKind.DEPENDENCY, "owned", owner(entity)))));
                 } else {
                     result.put(entity, RoleCandidate.of(entity, List.of(Role.ENTITY), identityDetails(entity),
                         List.of(annotation)));
@@ -182,7 +201,7 @@ public class LayeredProfileAdapter implements ArchitectureProfilePort {
             for (final TypeRef embeddable : embeddables) {
                 final Evidence annotation = Evidence.of(EvidenceKind.ANNOTATION, "Embeddable");
                 final List<Evidence> evidence = new ArrayList<>(List.of(annotation));
-                OwnMarkers.of(facts, embeddable).ifPresent(marker -> evidence.add(marker.evidence()));
+                OwnMarkers.of(facts, hints, embeddable).ifPresent(marker -> evidence.add(marker.evidence()));
                 if (embeddedIds.contains(embeddable)) {
                     evidence.add(Evidence.of(EvidenceKind.SIGNATURE, "embedded id"));
                 }
@@ -195,7 +214,7 @@ public class LayeredProfileAdapter implements ArchitectureProfilePort {
                     ? Role.IDENTITY : Role.VALUE_OBJECT), null, evidence));
             }
             for (final TypeRef entity : entities) {
-                final Optional<OwnMarkers.Marker> marker = OwnMarkers.of(facts, entity);
+                final Optional<OwnMarkers.Marker> marker = OwnMarkers.of(facts, hints, entity);
                 final RoleCandidate candidate = result.get(entity);
                 if (marker.isPresent() && candidate != null) {
                     final List<Evidence> evidence = new ArrayList<>(candidate.evidence());
@@ -212,12 +231,12 @@ public class LayeredProfileAdapter implements ArchitectureProfilePort {
                 if (result.containsKey(type) || !facts.inBase(type)) {
                     continue;
                 }
-                final Optional<OwnMarkers.Marker> marker = OwnMarkers.of(facts, type);
+                final Optional<OwnMarkers.Marker> marker = OwnMarkers.of(facts, hints, type);
                 if (facts.allSupertypes(type).stream().anyMatch(supertype -> supertype.qualifiedName()
                     .equals("java.lang.Throwable"))) {
                     result.put(type, RoleCandidate.of(type, List.of(), null, List.of(Evidence.of(
                         EvidenceKind.SUPERTYPE, "exception"), HexagonalCandidates.kindEvidence(info))));
-                } else if (OwnMarkers.isMarker(facts, type)) {
+                } else if (OwnMarkers.isMarker(facts, hints, type)) {
                     result.put(type, RoleCandidate.of(type, List.of(), null, List.of(Evidence.of(
                         EvidenceKind.NAME_SUFFIX, "DDD marker"), HexagonalCandidates.kindEvidence(info))));
                 } else if (marker.isPresent() && info.kind() != TypeKind.ENUM) {
@@ -275,7 +294,7 @@ public class LayeredProfileAdapter implements ArchitectureProfilePort {
                     && SignatureFacts.simpleName(supertype).endsWith("Service"));
             return isClass(info.kind()) && SignatureFacts.hasFieldOf(info, repositories.keySet())
                 && (named || info.annotations().stream()
-                    .anyMatch(annotation -> SERVICE_ANNOTATIONS.contains(annotation.qualifiedName())));
+                    .anyMatch(annotation -> hints.serviceAnnotations().contains(annotation.qualifiedName())));
         }
 
         /**
@@ -327,13 +346,13 @@ public class LayeredProfileAdapter implements ArchitectureProfilePort {
                 .map(entry -> entry.getKey().simpleName()).findFirst().orElse("");
         }
 
-        private static boolean persistence(final TypeInfo info, final String annotation) {
-            return PERSISTENCE.stream().anyMatch(prefix -> info.annotations().contains(TypeRef.of(prefix
+        private boolean persistence(final TypeInfo info, final String annotation) {
+            return hints.persistencePackages().stream().anyMatch(prefix -> info.annotations().contains(TypeRef.of(prefix
                 + annotation)));
         }
 
-        private static boolean annotated(final FieldInfo field, final String annotation) {
-            return PERSISTENCE.stream().anyMatch(prefix -> field.annotated(prefix + annotation));
+        private boolean annotated(final FieldInfo field, final String annotation) {
+            return hints.persistencePackages().stream().anyMatch(prefix -> field.annotated(prefix + annotation));
         }
 
         /**
@@ -358,8 +377,8 @@ public class LayeredProfileAdapter implements ArchitectureProfilePort {
         /**
          * A relation that owns its target: it cascades all or removal, or removes orphans.
          */
-        private static boolean owning(final FieldInfo field) {
-            for (final String prefix : PERSISTENCE) {
+        private boolean owning(final FieldInfo field) {
+            for (final String prefix : hints.persistencePackages()) {
                 for (final String relation : OWNING) {
                     final SortedMap<String, String> attributes = field.annotations().get(TypeRef.of(prefix
                         + relation));

@@ -39,17 +39,17 @@ skinparam class {
   BackgroundColor<<Table>> #FFF2CC
   BackgroundColor<<ValueObject>> #FFFFCC
 }
-class "⟦a.out:aoj⟧ ModelExportReaderAdapter" as C_ModelExportReaderAdapter <<Adapter>>
+class "⟦a.out:out⟧ ModelExportReaderAdapter" as C_ModelExportReaderAdapter <<Adapter>>
 class "⟦out:app⟧ ModelExportReaderPort" as C_ModelExportReaderPort <<SecondaryPort>> {
   --
   {method} +ExportedModel read(json: String, label: String)
 }
-class "⟦a.out:aoj⟧ SystemExportReaderAdapter" as C_SystemExportReaderAdapter <<Adapter>>
+class "⟦a.out:out⟧ SystemExportReaderAdapter" as C_SystemExportReaderAdapter <<Adapter>>
 class "⟦out:app⟧ SystemExportReaderPort" as C_SystemExportReaderPort <<SecondaryPort>> {
   --
   {method} +ExportedSystem read(json: String, label: String)
 }
-class "⟦a.out:aoj⟧ DiffExportAdapter" as C_DiffExportAdapter <<Adapter>>
+class "⟦a.out:out⟧ DiffExportAdapter" as C_DiffExportAdapter <<Adapter>>
 class "⟦out:app⟧ DiffExportPort" as C_DiffExportPort <<SecondaryPort>> {
   --
   {method} +Document export(ModelDiff, Map<DiffCondition, Integer>)
@@ -61,8 +61,8 @@ C_DiffExportPort <|.. C_DiffExportAdapter
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |
-|<#FFE6CC> SecondaryPort | out — Outbound port | aoj — dddlens-adapter-out-json |
-|<#F8CECC> Adapter | a.out — Outbound adapter | app — dddlens-application |
+|<#FFE6CC> SecondaryPort | out — Outbound port | app — dddlens-application |
+|<#F8CECC> Adapter | a.out — Outbound adapter | out — dddlens-output |
 endlegend
 right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
 @enduml

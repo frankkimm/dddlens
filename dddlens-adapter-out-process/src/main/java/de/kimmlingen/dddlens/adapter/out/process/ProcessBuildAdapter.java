@@ -1,8 +1,8 @@
 package de.kimmlingen.dddlens.adapter.out.process;
 
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.BuildRun;
-import de.kimmlingen.dddlens.application.port.out.BuildPort;
+import de.kimmlingen.dddlens.application.workspace.model.BuildRun;
+import de.kimmlingen.dddlens.application.workspace.port.out.BuildPort;
 import de.kimmlingen.dddlens.domain.workspace.Build;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;

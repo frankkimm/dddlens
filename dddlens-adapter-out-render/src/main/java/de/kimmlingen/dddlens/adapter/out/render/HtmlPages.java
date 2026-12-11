@@ -1,8 +1,8 @@
 package de.kimmlingen.dddlens.adapter.out.render;
 
 import de.kimmlingen.dddlens.adapter.out.render.picture.NomnomlWriter;
-import de.kimmlingen.dddlens.application.model.PageEntry;
-import de.kimmlingen.dddlens.application.model.PageTexts;
+import de.kimmlingen.dddlens.application.diagrams.model.PageEntry;
+import de.kimmlingen.dddlens.application.diagrams.model.PageTexts;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -37,7 +37,7 @@ final class HtmlPages {
         </style>
         </head>
         <body>
-        <header><h1>%1$s</h1><a href="%3$s">%4$s</a></header>
+        <header><h1>%1$s</h1><a href="%3$s">%4$s</a>%9$s</header>
         <div id="diagram">%6$s</div>
         %8$s<script type="text/plain" id="source">%2$s</script>
         <script src="https://cdn.jsdelivr.net/npm/graphre@0.1.3/dist/graphre.js"></script>
@@ -45,7 +45,7 @@ final class HtmlPages {
         <script>
           var source = document.getElementById('source').textContent;
           try {
-            document.getElementById('diagram').innerHTML = nomnoml.renderSvg(source);
+            document.getElementById('diagram').innerHTML = nomnoml.renderSvg(source);%10$s
           } catch (e) {
             document.getElementById('diagram').textContent = '%7$s ' + e;
           }
@@ -261,8 +261,56 @@ final class HtmlPages {
      */
     static String page(final String nomnoml, final String title, final String indexLink, final String backLabel,
             final String loading, final String failed, final String language) {
+        return page(nomnoml, title, indexLink, backLabel, loading, failed, language, null, Map.of());
+    }
+
+    /**
+     * Renders a diagram page with a link to the PlantUML form of the diagram and boxes that lead to other pages.
+     *
+     * @param nomnoml   nomnoml source
+     * @param title     page title
+     * @param indexLink relative link to the overview page
+     * @param backLabel text of the link
+     * @param loading   text shown while rendering
+     * @param failed    text shown before a rendering error
+     * @param language  page language
+     * @param plantUml  relative link to the PlantUML form; {@code null} for none
+     * @param links     per text of a box the relative link it leads to; empty for none
+     * @return the HTML text
+     */
+    static String page(final String nomnoml, final String title, final String indexLink, final String backLabel,
+            final String loading, final String failed, final String language, final String plantUml,
+            final Map<String, String> links) {
+        // the link leads to the image from PlantUML if the run rendered one, otherwise to the PlantUML text
+        final String image = plantUml == null ? null : plantUml.replaceFirst("\\.puml$", ".plantuml.svg");
+        final String other = plantUml == null ? "" : " · <a id=\"plantuml\" href=\"" + escapeHtml(plantUml)
+            + "\" data-image=\"" + escapeHtml(image) + "\">PlantUML</a><script>(function () {"
+            + " var link = document.getElementById('plantuml');"
+            + " fetch(link.dataset.image, { method: 'HEAD' }).then(function (response) {"
+            + " if (response.ok) { link.href = link.dataset.image; } }).catch(function () {}); })();</script>";
+        final String linking = links.isEmpty() ? "" : "\n    var links = " + json(links) + ";\n"
+            + "    document.querySelectorAll('#diagram svg text').forEach(function (text) {\n"
+            // the mark of layer and module in front of a name, e.g. "⟦d:dom⟧ ", is no part of it
+            + "      var target = links[text.textContent.replace(/^\\u27E6[^\\u27E7]*\\u27E7\\s*/, '').trim()];\n"
+            + "      if (target) {\n"
+            + "        text.setAttribute('fill', '#0b5cad');\n"
+            + "        text.style.cursor = 'pointer';\n"
+            + "        text.style.textDecoration = 'underline';\n"
+            + "        text.addEventListener('click', function () { window.location.href = target; });\n"
+            + "      }\n"
+            + "    });";
         return PAGE.formatted(escapeHtml(title), escapeScript(nomnoml), escapeHtml(indexLink), escapeHtml(backLabel),
-            language, escapeHtml(loading), failed.replace("'", "\\'"), footer(nomnoml));
+            language, escapeHtml(loading), failed.replace("'", "\\'"), footer(nomnoml), other, linking);
+    }
+
+    /** A map of texts as JSON object, safe inside a script element. */
+    private static String json(final Map<String, String> values) {
+        return values.entrySet().stream().map(entry -> jsonText(entry.getKey()) + ": " + jsonText(entry.getValue()))
+            .collect(Collectors.joining(", ", "{", "}"));
+    }
+
+    private static String jsonText(final String text) {
+        return "\"" + text.replace("\\", "\\\\").replace("\"", "\\\"").replace("<", "\\u003c") + "\"";
     }
 
     /**

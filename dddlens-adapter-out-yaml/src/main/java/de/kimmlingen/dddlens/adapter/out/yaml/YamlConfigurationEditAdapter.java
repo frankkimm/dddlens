@@ -1,9 +1,9 @@
 package de.kimmlingen.dddlens.adapter.out.yaml;
 
+import de.kimmlingen.dddlens.application.correction.model.EditableText;
+import de.kimmlingen.dddlens.application.correction.port.out.ConfigurationEditPort;
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.DddlensConfiguration;
-import de.kimmlingen.dddlens.application.model.EditableText;
-import de.kimmlingen.dddlens.application.port.out.ConfigurationEditPort;
+import de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration;
 import de.kimmlingen.dddlens.domain.correction.ConfigurationChange;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

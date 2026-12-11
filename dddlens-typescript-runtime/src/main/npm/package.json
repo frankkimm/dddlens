@@ -1,0 +1,9 @@
+{
+  "name": "dddlens-typescript-runtime",
+  "private": true,
+  "description": "The TypeScript compiler as JavaScript for dddlens; only lib/typescript.js and its licence go into the jar.",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "typescript": "6.0.3"
+  }
+}

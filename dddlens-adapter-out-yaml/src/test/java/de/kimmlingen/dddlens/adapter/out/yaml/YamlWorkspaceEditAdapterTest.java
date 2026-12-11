@@ -3,9 +3,10 @@ package de.kimmlingen.dddlens.adapter.out.yaml;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import de.kimmlingen.dddlens.application.correction.model.EditableText;
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.EditableText;
-import de.kimmlingen.dddlens.application.model.NewApplication;
+import de.kimmlingen.dddlens.application.wizard.model.NewApplication;
+import de.kimmlingen.dddlens.domain.workspace.ApiSource;
 import de.kimmlingen.dddlens.domain.workspace.UiSettings;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -135,5 +136,65 @@ class YamlWorkspaceEditAdapterTest {
             "    directory: shop   # kept\n    commit: " + hash + "\n"));
         assertThat(twice).contains("    commit: " + "a".repeat(40) + "\n", "# the first one", "# kept")
             .doesNotContain(hash);
+    }
+
+    @Test
+    @DisplayName("ordnet Kanäle Vertragskanälen zu, ersetzt dieselbe Angabe und lässt Kommentare stehen")
+    void shouldAssignChannels() throws IOException {
+        final EditableText current = existing();
+
+        final String once = adapter.withChannelAssignment(current, "first", "events.address", "orderEvents");
+        final EditableText assigned = new EditableText(current.file(), once, current.fingerprint(),
+            current.modified());
+        final String twice = adapter.withChannelAssignment(assigned, "first", "audit", "shop#audit");
+        final String replaced = adapter.withChannelAssignment(new EditableText(current.file(), twice,
+            current.fingerprint(), current.modified()), "first", "events.address", "shop#orderEvents");
+
+        assertThat(once).contains("# kept", "# the first one",
+            "    channels: [{ key: events.address, contract: orderEvents }]");
+        assertThat(new YamlWorkspaceAdapter().parse(current.file(), replaced).contracts("first").channels())
+            .extracting(channel -> channel.key() + "=" + channel.contract())
+            .containsExactly("audit=shop#audit", "events.address=shop#orderEvents");
+    }
+
+    @Test
+    @DisplayName("ergänzt Beschreibungen unter apis, ohne vorhandene doppelt zu nennen")
+    void shouldAddApis() throws IOException {
+        final EditableText current = existing();
+        final ApiSource file = new ApiSource(ApiSource.Kind.FILE, "../shop/events.yaml");
+        final ApiSource jar = new ApiSource(ApiSource.Kind.ARTIFACT, "com.example:events:1.0");
+
+        final String once = adapter.withApis(current, "first", List.of(file));
+        final EditableText added = new EditableText(current.file(), once, current.fingerprint(), current.modified());
+        final String twice = adapter.withApis(added, "first", List.of(file, jar));
+
+        assertThat(once).contains("# kept", "# the first one", "    apis: [../shop/events.yaml]");
+        assertThat(adapter.withApis(added, "first", List.of(file))).isEqualTo(once);
+        assertThat(new YamlWorkspaceAdapter().parse(current.file(), twice).contracts("first").apis())
+            .containsExactly(file, jar);
+    }
+
+    @Test
+    @DisplayName("trägt Vertragskanäle eines externen Systems unter receives und sends ein")
+    void shouldDeclareChannelsOfExternalSystems() throws IOException {
+        final EditableText current = existing();
+        final String withPartner = current.text() + """
+            externalSystems:
+              - name: billing-be   # partner
+                kind: partner
+                description: liest Ereignisse
+            """;
+        final EditableText partner = new EditableText(current.file(), withPartner, current.fingerprint(),
+            current.modified());
+
+        final String receives = adapter.withExternalChannel(partner, "billing-be", false, "orderEvents", "billing");
+        final String sends = adapter.withExternalChannel(new EditableText(current.file(), receives,
+            current.fingerprint(), current.modified()), "billing-be", true, "replies", null);
+
+        assertThat(sends).contains("# partner", "receives: [{ contract: orderEvents, subscription: billing }]",
+            "sends: [{ contract: replies }]");
+        assertThatThrownBy(() -> adapter.withExternalChannel(partner, "unknown", false, "x", null))
+            .isInstanceOfSatisfying(DddlensException.class,
+                problem -> assertThat(problem.code()).isEqualTo(DddlensException.INVALID_WORKSPACE));
     }
 }

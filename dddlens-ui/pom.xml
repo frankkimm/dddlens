@@ -6,7 +6,7 @@
     <parent>
         <groupId>de.kimmlingen.dddlens</groupId>
         <artifactId>dddlens-parent</artifactId>
-        <version>0.1.0</version>
+        <version>0.2.0</version>
     </parent>
 
     <artifactId>dddlens-ui</artifactId>
@@ -108,6 +108,38 @@
     </build>
 
     <profiles>
+        <!-- A released jar without the browser application would only show the placeholder page: the release stops
+             before the upload unless the profile ui has put it into the jar. -->
+        <profile>
+            <id>release</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-enforcer-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>enforce-browser-application</id>
+                                <goals>
+                                    <goal>enforce</goal>
+                                </goals>
+                                <phase>prepare-package</phase>
+                                <configuration>
+                                    <rules>
+                                        <requireFilesExist>
+                                            <files>
+                                                <file>${project.build.outputDirectory}/web/index.html</file>
+                                            </files>
+                                            <message>The release of dddlens-ui needs the browser application: run it with -Prelease,ui.</message>
+                                        </requireFilesExist>
+                                    </rules>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
         <!-- Builds and checks the browser application and puts it into the jar (web/). Without the profile the jar
              carries a page that explains how to build it. -->
         <profile>

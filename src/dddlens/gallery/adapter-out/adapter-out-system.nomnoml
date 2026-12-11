@@ -37,9 +37,9 @@ out — Outbound port
 a.out — Outbound adapter
 ]
 [<LGS> Modules |
-aoj — dddlens-adapter-out-json
 aor — dddlens-adapter-out-render
 app — dddlens-application
+out — dddlens-output
 ]
 ]
 
@@ -55,7 +55,7 @@ app — dddlens-application
 |
 + Path write(SystemModel, SystemSettings)
 ]
-[<AD> ⟦a.out:aoj⟧ SystemExportAdapter <<Adapter>> ]
+[<AD> ⟦a.out:out⟧ SystemExportAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ SystemExportPort <<SecondaryPort>> |
 |
 + Path write(SystemModel, SystemSettings)
@@ -63,4 +63,4 @@ app — dddlens-application
 
 [<SP>⟦out:app⟧ SystemDiagramPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ SystemDiagramAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ SystemReportPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ SystemReportAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ SystemExportPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aoj⟧ SystemExportAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ SystemExportPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:out⟧ SystemExportAdapter <<Adapter>>]

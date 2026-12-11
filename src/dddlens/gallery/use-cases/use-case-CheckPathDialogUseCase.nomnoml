@@ -34,19 +34,24 @@
 [<AS> ApplicationService]
 [<PP> PrimaryPort]
 [<SP> SecondaryPort]
+[<CT> Controller]
 [<AD> Adapter]
-[<ND> open]
 ]
 [<LGS> Layers |
 app — Application
 in — Inbound port
 out — Outbound port
+a.in — Inbound adapter
 a.out — Outbound adapter
 ]
 [<LGS> Modules |
-aop — dddlens-adapter-out-process
+aop2 — dddlens-adapter-out-process
 app — dddlens-application
+ui — dddlens-ui
 ]
+]
+[<AF> Callers <<Layer>>|
+[<CT> ⟦a.in:ui⟧ QueryController <<Controller>> ]
 ]
 [<AF> Use case <<Layer>>|
 [<AF> Wizard <<Part>>|
@@ -64,10 +69,9 @@ app — dddlens-application
 ]
 ]
 [<AF> Outbound adapters <<Layer>>|
-[<AD> ⟦a.out:aop⟧ NativePathDialogAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aop2⟧ NativePathDialogAdapter <<Adapter>> ]
 ]
-[<ND> open: CheckPathDialogUseCase – no inbound adapter <<open>> ]
-[<PP>⟦in:app⟧ CheckPathDialogUseCase <<PrimaryPort>>]  --> [<ND>open: CheckPathDialogUseCase – no inbound adapter <<open>>]
+[<CT>⟦a.in:ui⟧ QueryController <<Controller>>]  -> [<PP>⟦in:app⟧ CheckPathDialogUseCase <<PrimaryPort>>]
 [<PP>⟦in:app⟧ CheckPathDialogUseCase <<PrimaryPort>>]  -> [<AS>⟦app:app⟧ CheckPathDialogHandler <<ApplicationService>>]
-[<SP>⟦out:app⟧ PathDialogPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aop⟧ NativePathDialogAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ PathDialogPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aop2⟧ NativePathDialogAdapter <<Adapter>>]
 [<AS>⟦app:app⟧ CheckPathDialogHandler <<ApplicationService>>]  -> [<SP>⟦out:app⟧ PathDialogPort <<SecondaryPort>>]

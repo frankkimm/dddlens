@@ -1,0 +1,21 @@
+# Order service with the message channels of SmallRye Reactive Messaging.
+version: 1
+basePackage: com.example.events.reactive
+scope:
+  packages: [domain.., application..]
+
+classes:
+  - { class: domain.Order, role: AGGREGATE_ROOT }
+  - { class: domain.OrderPlaced, role: DOMAIN_EVENT }
+  - { class: application.OrderService, role: APPLICATION_SERVICE }
+  - { class: application.OrderEvents, role: SECONDARY_PORT }
+
+adapters:
+  in:
+    package: messaging..
+  out:
+    package: messaging..
+    portPackage: application
+
+conventions:
+  diagramDefaults: false

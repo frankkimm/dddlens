@@ -35,24 +35,30 @@
 [<DS> DomainService]
 [<PP> PrimaryPort]
 [<SP> SecondaryPort]
+[<CT> Controller]
 [<AD> Adapter]
-[<ND> open]
 ]
 [<LGS> Layers |
 d — Domain
 app — Application
 in — Inbound port
 out — Outbound port
+a.in — Inbound adapter
 a.out — Outbound adapter
 ]
 [<LGS> Modules |
 aog — dddlens-adapter-out-git
-aoj — dddlens-adapter-out-json
 aor — dddlens-adapter-out-render
 aoy — dddlens-adapter-out-yaml
 app — dddlens-application
 dom — dddlens-domain
+out — dddlens-output
+ui — dddlens-ui
 ]
+]
+[<AF> Callers <<Layer>>|
+[<CT> ⟦a.in:ui⟧ CommandController <<Controller>> ]
+[<CT> ⟦a.in:ui⟧ FullRuns <<Controller>> ]
 ]
 [<AF> Use case <<Layer>>|
 [<AF> Recording <<Part>>|
@@ -92,33 +98,33 @@ dom — dddlens-domain
 [<AF> Outbound adapters <<Layer>>|
 [<AD> ⟦a.out:aog⟧ GitRecordingAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter <<Adapter>> ]
-[<AD> ⟦a.out:aoj⟧ ModelExportReaderAdapter <<Adapter>> ]
-[<AD> ⟦a.out:aoj⟧ RunRecordAdapter <<Adapter>> ]
-[<AD> ⟦a.out:aoj⟧ SystemExportReaderAdapter <<Adapter>> ]
+[<AD> ⟦a.out:out⟧ ModelExportReaderAdapter <<Adapter>> ]
+[<AD> ⟦a.out:out⟧ RunRecordAdapter <<Adapter>> ]
+[<AD> ⟦a.out:out⟧ SystemExportReaderAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aor⟧ TextFileAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aoy⟧ YamlWorkspaceAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aoy⟧ YamlWorkspaceEditAdapter <<Adapter>> ]
 ]
-[<ND> open: RecordStateUseCase – no inbound adapter <<open>> ]
-[<PP>⟦in:app⟧ RecordStateUseCase <<PrimaryPort>>]  --> [<ND>open: RecordStateUseCase – no inbound adapter <<open>>]
-[<PP>⟦in:app⟧ RecordStateUseCase <<PrimaryPort>>]  -> [<AS>⟦app:app⟧ RecordStateHandler <<ApplicationService>>]
-[<SP>⟦out:app⟧ ModelExportReaderPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aoj⟧ ModelExportReaderAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ RecordingPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aog⟧ GitRecordingAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ RunRecordPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aoj⟧ RunRecordAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ SystemExportReaderPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aoj⟧ SystemExportReaderAdapter <<Adapter>>]
+[<CT>⟦a.in:ui⟧ CommandController <<Controller>>]  -> [<PP>⟦in:app⟧ RecordStateUseCase <<PrimaryPort>>]
+[<CT>⟦a.in:ui⟧ FullRuns <<Controller>>]  -> [<PP>⟦in:app⟧ RecordStateUseCase <<PrimaryPort>>]
+[<SP>⟦out:app⟧ ModelExportReaderPort <<SecondaryPort>>]  -> [<AD>⟦a.out:out⟧ ModelExportReaderAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ SystemExportReaderPort <<SecondaryPort>>]  -> [<AD>⟦a.out:out⟧ SystemExportReaderAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ TextFilePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aor⟧ TextFileAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ WorkspaceEditPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aoy⟧ YamlWorkspaceEditAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ WorkspacePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aoy⟧ YamlWorkspaceAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ WorkspaceRepositoryPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter <<Adapter>>]
-[<AS>⟦app:app⟧ RecordingService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ RecordingPort <<SecondaryPort>>]
-[<AS>⟦app:app⟧ RecordingService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspaceEditPort <<SecondaryPort>>]
-[<AS>⟦app:app⟧ RecordingService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspaceRepositoryPort <<SecondaryPort>>]
-[<AS>⟦app:app⟧ RecordingService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
-[<AS>⟦app:app⟧ RecordingService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ RecordingPolicy <<DomainService>>]
 [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ModelExportReaderPort <<SecondaryPort>>]
-[<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ RunRecordPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ SystemExportReaderPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ TextFilePort <<SecondaryPort>>]
-[<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspacePort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspaceRepositoryPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ RunRecordPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspacePort <<SecondaryPort>>]
+[<PP>⟦in:app⟧ RecordStateUseCase <<PrimaryPort>>]  -> [<AS>⟦app:app⟧ RecordStateHandler <<ApplicationService>>]
+[<SP>⟦out:app⟧ RecordingPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aog⟧ GitRecordingAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ WorkspaceEditPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aoy⟧ YamlWorkspaceEditAdapter <<Adapter>>]
+[<AS>⟦app:app⟧ RecordingService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspaceRepositoryPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ RecordingService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
+[<AS>⟦app:app⟧ RecordingService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ RecordingPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ RecordingService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspaceEditPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ RecordingService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ RecordingPolicy <<DomainService>>]
 [<AS>⟦app:app⟧ RecordStateHandler <<ApplicationService>>]  -> [<AS>⟦app:app⟧ RecordingService <<ApplicationService>>]
+[<SP>⟦out:app⟧ RunRecordPort <<SecondaryPort>>]  -> [<AD>⟦a.out:out⟧ RunRecordAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ WorkspacePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aoy⟧ YamlWorkspaceAdapter <<Adapter>>]

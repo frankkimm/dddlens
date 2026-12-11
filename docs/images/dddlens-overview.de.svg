@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 860" width="1280" height="860" role="img" aria-label="dddlens im Überblick: liest Code, Rollen und Konfiguration, baut ein Rollen- und Architekturmodell und schreibt Diagramme, Berichte und einen Modell-Export; gestartet über Maven-Plugin, Kommandozeile oder Web-UI; bezogen über Maven Central">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 991" width="1280" height="991" role="img" aria-label="dddlens im Überblick: gestartet über Maven-Plugin, Kommandozeile, Web-UI oder ihre REST-API, liest Code, Frontends, Rollen und Konfiguration, baut ein Rollen- und Architekturmodell, schreibt Diagramme, Berichte und einen Modell-Export und zeigt sie in der Web-UI; Sprachen, Technologien und Formate sind Erweiterungen hinter einer SPI; bezogen über Maven Central">
   <defs>
     <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
@@ -13,80 +13,91 @@
   </defs>
 
   <!-- canvas -->
-  <rect x="0" y="0" width="1280" height="860" rx="18" fill="#f8fafc"/>
-  <rect x="0.5" y="0.5" width="1279" height="859" rx="18" fill="none" stroke="#cbd5e1"/>
+  <rect x="0" y="0" width="1280" height="991" rx="18" fill="#f8fafc"/>
+  <rect x="0.5" y="0.5" width="1279" height="969" rx="18" fill="none" stroke="#cbd5e1"/>
 
   <g font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#0f172a">
 
     <!-- title -->
     <text x="40" y="52" font-size="28" font-weight="700">dddlens</text>
-    <text x="160" y="52" font-size="17" fill="#475569">macht das Domain-Driven Design einer Java-Anwendung sichtbar</text>
+    <text x="160" y="52" font-size="17" fill="#475569">macht das Domain-Driven Design von Java-Anwendungen und ihren Frontends sichtbar</text>
 
-    <!-- ===== run it (top) ===== -->
-    <text x="40" y="96" font-size="12" font-weight="700" letter-spacing="1.5" fill="#64748b">STARTEN</text>
+    <!-- ===== run it (top): the inbound adapters ===== -->
+    <text x="40" y="110" font-size="12" font-weight="700" letter-spacing="1.5" fill="#64748b">STARTEN</text>
     <g>
-      <rect x="250" y="80" width="250" height="62" rx="10" fill="#1e293b"/>
-      <text x="268" y="105" font-size="15" font-weight="700" fill="#f8fafc">Maven-Plugin</text>
-      <text x="268" y="127" font-size="12.5" fill="#cbd5e1">goals diagram · workspace · analyze</text>
+      <rect x="160" y="88" width="250" height="62" rx="10" fill="#1e293b"/>
+      <text x="178" y="113" font-size="15" font-weight="700" fill="#f8fafc">Maven-Plugin</text>
+      <text x="178" y="135" font-size="12.5" fill="#cbd5e1">goals diagram · workspace · analyze</text>
 
-      <rect x="515" y="80" width="250" height="62" rx="10" fill="#1e293b"/>
-      <text x="533" y="105" font-size="15" font-weight="700" fill="#f8fafc">Kommandozeile</text>
-      <text x="533" y="127" font-size="12.5" fill="#cbd5e1">dddlens run · diff · analyze</text>
+      <rect x="424" y="88" width="250" height="62" rx="10" fill="#1e293b"/>
+      <text x="442" y="113" font-size="15" font-weight="700" fill="#f8fafc">Kommandozeile</text>
+      <text x="442" y="135" font-size="12.5" fill="#cbd5e1">dddlens run · diff · analyze · config</text>
 
-      <rect x="780" y="80" width="250" height="62" rx="10" fill="#1e293b"/>
-      <text x="798" y="105" font-size="15" font-weight="700" fill="#f8fafc">Web-UI</text>
-      <text x="798" y="127" font-size="12.5" fill="#cbd5e1">java -jar dddlens-ui.jar · :8686</text>
+      <rect x="702" y="88" width="250" height="62" rx="10" fill="#1e293b"/>
+      <text x="720" y="113" font-size="15" font-weight="700" fill="#f8fafc">Web-UI</text>
+      <text x="720" y="135" font-size="12.5" fill="#cbd5e1">java -jar dddlens-ui.jar · :8686</text>
+
+      <rect x="966" y="88" width="250" height="62" rx="10" fill="#1e293b"/>
+      <text x="984" y="113" font-size="15" font-weight="700" fill="#f8fafc">REST-API <tspan font-weight="400" fill="#cbd5e1">/api · OpenAPI</tspan></text>
+      <text x="984" y="135" font-size="12.5" fill="#cbd5e1">Abfragen · Befehle · Dateien · Ereignisse</text>
     </g>
+    <!-- web UI and REST API run in one process -->
+    <rect x="692" y="78" width="534" height="82" rx="14" fill="none" stroke="#475569" stroke-dasharray="5 4"/>
+    <text x="959" y="72" font-size="11.5" fill="#64748b" text-anchor="middle">ein Prozess</text>
     <!-- start arrows -->
-    <path d="M375,142 C375,185 560,190 600,222" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
-    <path d="M640,142 L640,218" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
-    <path d="M905,142 C905,185 720,190 680,222" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
-    <text x="652" y="186" font-size="12" fill="#475569">startet einen Lauf</text>
+    <path d="M285,150 C285,195 560,195 600,224" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+    <path d="M549,150 C549,190 615,195 628,219" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+    <path d="M827,150 C827,190 670,195 654,219" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+    <path d="M1091,150 C1091,200 720,195 682,225" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+    <text x="420" y="174" font-size="12" fill="#475569">startet einen Lauf</text>
 
     <!-- ===== reads (left) ===== -->
     <text x="40" y="250" font-size="12" font-weight="700" letter-spacing="1.5" fill="#64748b">LIEST</text>
+    <text x="104" y="250" font-size="11.5" fill="#64748b">1–4: Rangfolge der Rollenquellen, Code vor Konfiguration</text>
 
     <g font-size="12.5">
       <!-- code -->
-      <rect x="40" y="262" width="330" height="86" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+      <rect x="40" y="262" width="330" height="104" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
       <text x="56" y="285" font-size="14" font-weight="700">Code</text>
       <text x="56" y="306">Java-Klassen (Bytecode), auch ohne Build:</text>
       <text x="56" y="324">Quellen, kompiliert mit ECJ,</text>
       <text x="56" y="341" fill="#475569">oder ein Git-Repository an festem Commit</text>
+      <text x="56" y="358">TypeScript-Frontends: Angular · NgRx</text>
 
       <!-- roles in code -->
-      <rect x="40" y="360" width="330" height="86" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
-      <text x="56" y="383" font-size="14" font-weight="700">Rollen im Code</text>
-      <circle cx="66" cy="403" r="9" fill="#0f766e"/><text x="66" y="407.5" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
-      <text x="84" y="407.5">DomainLifeCycles-Marker-Interfaces</text>
-      <circle cx="66" cy="428" r="9" fill="#0f766e"/><text x="66" y="432.5" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
-      <text x="84" y="432.5">jMolecules-Annotationen</text>
+      <rect x="40" y="378" width="330" height="86" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+      <text x="56" y="401" font-size="14" font-weight="700">Rollen im Code</text>
+      <circle cx="66" cy="421" r="9" fill="#0f766e"/><text x="66" y="425.5" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+      <text x="84" y="425.5">DomainLifeCycles-Marker-Interfaces</text>
+      <circle cx="66" cy="446" r="9" fill="#0f766e"/><text x="66" y="450.5" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+      <text x="84" y="450.5">jMolecules-Annotationen</text>
 
       <!-- configuration -->
-      <rect x="40" y="458" width="330" height="128" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
-      <text x="56" y="481" font-size="14" font-weight="700">Konfiguration</text>
-      <text x="56" y="502" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12.5">dddlens.yaml</text>
-      <circle cx="66" cy="520" r="9" fill="#0f766e"/><text x="66" y="524.5" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
-      <text x="84" y="524.5">einzelne Klassen</text>
-      <circle cx="186" cy="520" r="9" fill="#0f766e"/><text x="186" y="524.5" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
-      <text x="204" y="524.5">Musterregeln · Teile</text>
-      <text x="56" y="552" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12.5">dddlens-workspace.yaml</text>
-      <text x="56" y="572" fill="#475569">Anwendungen · externe Systeme · Beziehungen</text>
+      <rect x="40" y="476" width="330" height="146" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+      <text x="56" y="499" font-size="14" font-weight="700">Konfiguration</text>
+      <text x="56" y="520" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12.5">dddlens.yaml</text>
+      <circle cx="66" cy="538" r="9" fill="#0f766e"/><text x="66" y="542.5" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+      <text x="84" y="542.5">einzelne Klassen</text>
+      <circle cx="196" cy="538" r="9" fill="#0f766e"/><text x="196" y="542.5" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+      <text x="214" y="542.5">Musterregeln · Teile</text>
+      <text x="56" y="562" fill="#475569">Konventionen gelten ohne Eintrag</text>
+      <text x="56" y="590" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12.5">dddlens-workspace.yaml</text>
+      <text x="56" y="610" fill="#475569">Anwendungen · Frontends · Beziehungen · Kanäle</text>
 
       <!-- more -->
-      <rect x="40" y="598" width="330" height="66" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
-      <text x="56" y="621" font-size="14" font-weight="700">Rund um den Code</text>
-      <text x="56" y="642">Liquibase-Changelogs → Tabellen</text>
-      <text x="56" y="658" fill="#475569">Maven-Artefakte, selbst aufgelöst</text>
+      <rect x="40" y="634" width="330" height="86" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+      <text x="56" y="657" font-size="14" font-weight="700">Rund um den Code</text>
+      <text x="56" y="678">Liquibase-Changelogs → Tabellen</text>
+      <text x="56" y="696">OpenAPI-/AsyncAPI-Specs aus Datei, Jar oder URL</text>
+      <text x="56" y="713" fill="#475569">Maven-Artefakte, selbst aufgelöst</text>
     </g>
-    <text x="40" y="688" font-size="11.5" fill="#64748b">1–4: Rangfolge der Rollenquellen, Code vor Konfiguration</text>
 
     <!-- arrows into the lens -->
     <g fill="none" stroke="#475569" stroke-width="1.6">
-      <path d="M370,305 C430,305 450,380 488,405" marker-end="url(#arr)"/>
-      <path d="M370,403 C420,403 445,420 480,430" marker-end="url(#arr)"/>
-      <path d="M370,522 C420,522 445,470 482,455" marker-end="url(#arr)"/>
-      <path d="M370,631 C430,631 455,500 492,476" marker-end="url(#arr)"/>
+      <path d="M370,314 C430,314 450,380 488,405" marker-end="url(#arr)"/>
+      <path d="M370,421 C420,421 445,425 480,430" marker-end="url(#arr)"/>
+      <path d="M370,549 C420,549 445,470 482,455" marker-end="url(#arr)"/>
+      <path d="M370,677 C430,677 455,500 492,476" marker-end="url(#arr)"/>
     </g>
     <text x="392" y="380" font-size="12" fill="#475569">sammelt</text>
 
@@ -104,69 +115,86 @@
     <rect x="514" y="412" width="252" height="108" rx="10" fill="#ffffff" stroke="#0f766e"/>
     <text x="640" y="438" font-size="15" font-weight="700" text-anchor="middle">Architekturmodell</text>
     <text x="640" y="459" font-size="12.5" text-anchor="middle" fill="#334155">Aggregate · Beziehungen · Use Cases</text>
-    <text x="640" y="476" font-size="12.5" text-anchor="middle" fill="#334155">Ports · Adapter · Schnittstellen</text>
+    <text x="640" y="476" font-size="12.5" text-anchor="middle" fill="#334155">Ports · Adapter · Schnittstellen · Kanäle</text>
     <text x="640" y="493" font-size="12.5" text-anchor="middle" fill="#334155">Teile · Bounded Contexts</text>
-    <text x="640" y="510" font-size="12.5" text-anchor="middle" fill="#334155">Tabellen · Befunde</text>
+    <text x="640" y="510" font-size="12.5" text-anchor="middle" fill="#334155">Frontends · Tabellen · Befunde</text>
 
     <text x="640" y="556" font-size="12" text-anchor="middle" fill="#0f766e">Rollen nur in Kopien der Klassen eingewebt,</text>
     <text x="640" y="572" font-size="12" text-anchor="middle" fill="#0f766e">Code und Artefakte bleiben unverändert</text>
 
-    <!-- ===== writes (right) ===== -->
-    <text x="910" y="250" font-size="12" font-weight="700" letter-spacing="1.5" fill="#64748b">SCHREIBT</text>
+    <!-- ===== writes and shows (right) ===== -->
+    <text x="910" y="250" font-size="12" font-weight="700" letter-spacing="1.5" fill="#64748b">SCHREIBT · ZEIGT</text>
 
     <g font-size="12.5">
-      <rect x="910" y="262" width="330" height="128" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+      <rect x="910" y="262" width="330" height="146" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
       <text x="926" y="285" font-size="14" font-weight="700">Diagramme</text>
       <text x="926" y="306">Domäne: Übersicht, Aggregate, Bereiche</text>
       <text x="926" y="324">Adapter: eingehend und ausgehend</text>
       <text x="926" y="342">Sequenzen der Use Cases</text>
-      <text x="926" y="360">System: Komponenten, Kontextlandkarte</text>
-      <text x="926" y="380" fill="#475569">je Teil oder Bounded Context</text>
+      <text x="926" y="360">System: Komponenten, Context Map, Vertragskanäle</text>
+      <text x="926" y="378">Frontends: Routen und ihre Aufrufe</text>
+      <text x="926" y="398" fill="#475569">je Teil oder Bounded Context</text>
 
-      <rect x="910" y="402" width="330" height="128" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
-      <text x="926" y="425" font-size="14" font-weight="700">Berichte und Exporte</text>
-      <text x="926" y="446"><tspan font-family="ui-monospace, SFMono-Regular, Consolas, monospace">report</tspan> Rolle und Quelle jedes Typs</text>
-      <text x="926" y="464"><tspan font-family="ui-monospace, SFMono-Regular, Consolas, monospace">model.json</tspan> das Modell für Werkzeuge</text>
-      <text x="926" y="482"><tspan font-family="ui-monospace, SFMono-Regular, Consolas, monospace">architecture-diff</tspan> für den Pull Request</text>
-      <text x="926" y="500">vorgeschlagene <tspan font-family="ui-monospace, SFMono-Regular, Consolas, monospace">dddlens.yaml</tspan></text>
-      <text x="926" y="520" fill="#475569">Einstiegsseite index.html je Workspace</text>
+      <rect x="910" y="420" width="330" height="128" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+      <text x="926" y="443" font-size="14" font-weight="700">Berichte und Exporte</text>
+      <text x="926" y="464"><tspan font-family="ui-monospace, SFMono-Regular, Consolas, monospace">report</tspan> Rolle und Quelle jedes Typs</text>
+      <text x="926" y="482"><tspan font-family="ui-monospace, SFMono-Regular, Consolas, monospace">model.json</tspan> das Modell für Werkzeuge</text>
+      <text x="926" y="500"><tspan font-family="ui-monospace, SFMono-Regular, Consolas, monospace">architecture-diff</tspan> für den Pull Request</text>
+      <text x="926" y="518">vorgeschlagene <tspan font-family="ui-monospace, SFMono-Regular, Consolas, monospace">dddlens.yaml</tspan></text>
+      <text x="926" y="538" fill="#475569">Einstiegsseite index.html je Workspace</text>
 
-      <rect x="910" y="542" width="330" height="86" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
-      <text x="926" y="565" font-size="14" font-weight="700">Formate</text>
-      <text x="926" y="586">PlantUML · nomnoml · HTML · SVG</text>
-      <text x="926" y="604">selbst gerendert, deterministisch</text>
-      <text x="926" y="620" fill="#475569">Beschriftung Deutsch oder Englisch</text>
+      <rect x="910" y="560" width="330" height="86" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+      <text x="926" y="583" font-size="14" font-weight="700">Formate</text>
+      <text x="926" y="604">PlantUML · nomnoml · HTML · SVG</text>
+      <text x="926" y="622">selbst gerendert, deterministisch</text>
+      <text x="926" y="638" fill="#475569">Beschriftung Deutsch oder Englisch</text>
+
+      <rect x="910" y="658" width="330" height="104" rx="10" fill="#ffffff" stroke="#1e293b" stroke-dasharray="5 4"/>
+      <text x="926" y="681" font-size="14" font-weight="700">In der Web-UI</text>
+      <text x="926" y="702">System → Frontend · Teil → Use Case → Code</text>
+      <text x="926" y="720">jeder Aufruf bis zu seiner Codezeile</text>
+      <text x="926" y="738">Befunde beheben · Regeln mit Vorschau</text>
+      <text x="926" y="755" fill="#475569">Historie · zwei Stände vergleichen</text>
     </g>
 
     <!-- arrows out of the lens -->
     <g fill="none" stroke="#475569" stroke-width="1.6">
       <path d="M790,405 C840,390 860,326 904,326" marker-end="url(#arr)"/>
-      <path d="M800,450 C845,450 865,466 904,466" marker-end="url(#arr)"/>
-      <path d="M790,490 C840,520 860,585 904,585" marker-end="url(#arr)"/>
+      <path d="M800,450 C845,450 865,484 904,484" marker-end="url(#arr)"/>
+      <path d="M790,490 C840,520 860,603 904,603" marker-end="url(#arr)"/>
+      <path d="M752,600 C820,640 850,710 904,710" marker-end="url(#arr)"/>
     </g>
     <text x="822" y="438" font-size="12" fill="#475569">zeichnet</text>
+    <text x="806" y="694" font-size="12" fill="#475569">zeigt</text>
 
-    <!-- web ui strip under the lens -->
-    <rect x="430" y="676" width="420" height="72" rx="10" fill="#ffffff" stroke="#1e293b" stroke-dasharray="5 4"/>
-    <text x="446" y="699" font-size="14" font-weight="700">In der Web-UI</text>
-    <text x="446" y="719" font-size="12.5">System → Teil → Use Case → Typ → Code</text>
-    <text x="446" y="737" font-size="12.5" fill="#475569">Befunde · Regeln mit Vorschau · Historie · Stände vergleichen</text>
-    <path d="M640,654 L640,672" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+    <!-- ===== extensions (band under everything) ===== -->
+    <g fill="none" stroke="#0f766e" stroke-width="1.6">
+      <path d="M205,790 L205,726" marker-end="url(#arrTeal)"/>
+      <path d="M640,790 L640,660" marker-end="url(#arrTeal)"/>
+      <path d="M1075,790 L1075,768" marker-end="url(#arrTeal)"/>
+    </g>
+    <rect x="40" y="790" width="1200" height="101" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.6"/>
+    <g font-size="12.5">
+      <text x="56" y="814"><tspan font-size="14" font-weight="700">Erweiterungen hinter einer SPI</tspan><tspan dx="16" fill="#0f766e">bestimmen, was dddlens liest, erkennt und schreibt</tspan></text>
+      <text x="56" y="836"><tspan font-weight="700">Sprachen</tspan> Java · TypeScript<tspan dx="18" font-weight="700">Technologien</tspan> Spring · JAX-RS · JPA · Kafka · RabbitMQ · SmallRye · Quarkus · Javalin · Angular · NgRx …</text>
+      <text x="56" y="857"><tspan font-weight="700">Schnittstellen</tspan> OpenAPI · AsyncAPI<tspan dx="18" font-weight="700">Ausgaben</tspan> JSON · Markdown · AsciiDoc · HTML</text>
+      <text x="56" y="878" fill="#475569">eingebaute abschaltbar · eigene: ein Jar mit Eintrag in META-INF/services, geladen über den Workspace, --plugin oder das Maven-Plugin</text>
+    </g>
 
     <!-- ===== get it (bottom) ===== -->
-    <line x1="40" y1="772" x2="1240" y2="772" stroke="#cbd5e1"/>
-    <text x="40" y="802" font-size="12" font-weight="700" letter-spacing="1.5" fill="#64748b">BEZUG</text>
-    <text x="40" y="822" font-size="12.5" fill="#334155">Maven Central</text>
-    <text x="40" y="839" font-size="12" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" fill="#475569">de.kimmlingen.dddlens</text>
+    <line x1="40" y1="911" x2="1240" y2="911" stroke="#cbd5e1"/>
+    <text x="40" y="939" font-size="12" font-weight="700" letter-spacing="1.5" fill="#64748b">BEZUG</text>
+    <text x="40" y="959" font-size="12.5" fill="#334155">Maven Central</text>
+    <text x="40" y="976" font-size="12" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" fill="#475569">de.kimmlingen.dddlens</text>
     <g font-size="12.5" font-family="ui-monospace, SFMono-Regular, Consolas, monospace">
-      <rect x="250" y="790" width="212" height="40" rx="8" fill="#e2e8f0"/>
-      <text x="356" y="815" text-anchor="middle">dddlens-maven-plugin</text>
-      <rect x="474" y="790" width="212" height="40" rx="8" fill="#e2e8f0"/>
-      <text x="580" y="815" text-anchor="middle">dddlens-cli-…-bin.zip</text>
-      <rect x="698" y="790" width="212" height="40" rx="8" fill="#e2e8f0"/>
-      <text x="804" y="815" text-anchor="middle">dddlens-ui-….jar</text>
-      <rect x="922" y="790" width="318" height="40" rx="8" fill="#e2e8f0"/>
-      <text x="1081" y="815" text-anchor="middle">Renderer, nur für Bilder geladen</text>
+      <rect x="250" y="927" width="212" height="40" rx="8" fill="#e2e8f0"/>
+      <text x="356" y="952" text-anchor="middle">dddlens-maven-plugin</text>
+      <rect x="474" y="927" width="212" height="40" rx="8" fill="#e2e8f0"/>
+      <text x="580" y="952" text-anchor="middle">dddlens-cli-…-bin.zip</text>
+      <rect x="698" y="927" width="212" height="40" rx="8" fill="#e2e8f0"/>
+      <text x="804" y="952" text-anchor="middle">dddlens-ui-….jar</text>
+      <rect x="922" y="927" width="318" height="40" rx="8" fill="#e2e8f0"/>
+      <text x="1081" y="952" text-anchor="middle">Renderer, nur für Bilder geladen</text>
     </g>
     <text x="1240" y="52" font-size="13" fill="#475569" text-anchor="end">JDK 25 · Maven 3.9 · Apache 2.0</text>
   </g>

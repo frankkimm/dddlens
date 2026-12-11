@@ -1,5 +1,6 @@
 # Releases a tagged version: full build with all tests, then the published modules signed to Maven Central through
-# the Central Portal, then a GitHub release with the command line (zip) and the web UI (executable jar).
+# the Central Portal, then a GitHub release with the command line (zip) and the web UI (executable jar); its text is
+# the section of the version in CHANGELOG.md.
 # The tag is set by the transfer from the development repository; the version in the POMs is already the release
 # version then.
 # Secrets: MAVEN_GPG_PRIVATE_KEY (armored), MAVEN_GPG_PASSPHRASE, CENTRAL_TOKEN_USERNAME, CENTRAL_TOKEN_PASSWORD.
@@ -32,6 +33,23 @@ jobs:
           version="$(mvn -B -ntp -q help:evaluate -Dexpression=project.version -DforceStdout)"
           test "v$version" = "$GITHUB_REF_NAME" || { echo "POM has $version, tag is $GITHUB_REF_NAME"; exit 1; }
 
+      # the text of the GitHub release is the section of this version in CHANGELOG.md; checked before anything is
+      # uploaded, so that a missing section stops the release in time
+      - name: Release notes from CHANGELOG.md
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v heading="## [$version]" '
+            index($0, heading) == 1 { inside = 1; next }
+            inside && (/^## \[/ || /^\[[^]]+\]: /) { exit }
+            inside { print }' CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
+          grep -q '[^[:space:]]' "$RUNNER_TEMP/release-notes.md" \
+            || { echo "CHANGELOG.md has no section ## [$version]"; exit 1; }
+
+      # Graphviz lays out the large diagrams in seconds; without it they would take minutes each and the test of the
+      # full overview image would exceed its time limit
+      - name: Install Graphviz
+        run: sudo apt-get update && sudo apt-get install -y graphviz
+
       - name: Build and test
         run: mvn -B -ntp install
 
@@ -43,13 +61,14 @@ jobs:
           CENTRAL_TOKEN_PASSWORD: ${{ secrets.CENTRAL_TOKEN_PASSWORD }}
         run: |
           modules="$(grep -vE '^\s*(#|$)' scripts/release-modules.txt | paste -sd, -)"
-          mvn -B -ntp -Prelease -DskipTests -pl "$modules" -am deploy
+          mvn -B -ntp -Prelease,ui -DskipTests -pl "$modules" -am deploy
 
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="${GITHUB_REF_NAME#v}"
-          gh release create "$GITHUB_REF_NAME" --title "dddlens $version" --generate-notes \
+          gh release create "$GITHUB_REF_NAME" --title "dddlens $version" \
+            --notes-file "$RUNNER_TEMP/release-notes.md" \
             "dddlens-cli/target/dddlens-cli-$version-bin.zip" \
             "dddlens-ui/target/dddlens-ui-$version.jar"

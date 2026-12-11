@@ -1,6 +1,6 @@
 package de.kimmlingen.dddlens.acceptance;
 
-import de.kimmlingen.dddlens.application.port.in.GenerationResult;
+import de.kimmlingen.dddlens.application.diagrams.port.in.GenerationResult;
 import de.kimmlingen.dddlens.domain.finding.Finding;
 import de.kimmlingen.dddlens.domain.finding.FindingCategory;
 import de.kimmlingen.dddlens.domain.finding.Severity;

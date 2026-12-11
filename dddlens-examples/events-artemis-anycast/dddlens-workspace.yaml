@@ -1,0 +1,19 @@
+# Stock service that sends each change to one receiver (ANYCAST); the warehouse reads the address itself.
+# Install the example first, then run from this folder: dddlens run
+version: 1
+system:
+  output: target/system
+applications:
+  - name: stock
+    version: 0.2.0
+    analysis: de.kimmlingen.dddlens:example-events-artemis-anycast
+    config: dddlens.yaml
+    output: target/stock
+    apis:
+      - contracts/asyncapi.yaml
+externalSystems:
+  - name: warehouse
+    kind: partner
+    description: Warehouse that reads the changes of the stock
+    receives:
+      - { contract: stockEvents }

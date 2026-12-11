@@ -13,6 +13,8 @@ interface Drawing { width: number; height: number; nodes: PlacedNode[]; groups: 
 
 const BOX_WIDTH = 230;
 const CHARS_PER_LINE = 27;
+/** The note is set smaller than the title, so more characters fit on a line. */
+const NOTE_CHARS_PER_LINE = 32;
 /** ELK is large, so it is loaded with the first drawing and not with the start of the UI. */
 let elk: Promise<Elk> | undefined;
 
@@ -21,10 +23,11 @@ function layouter(): Promise<Elk> {
   return elk;
 }
 
-/** Height of a box so that its wrapped title and its note fit. */
-function heightOf(node: DiagramNode): number {
+/** Height of a box so that its wrapped title and its wrapped note fit, e.g. a long address of a queue. */
+export function heightOf(node: DiagramNode): number {
   const lines = Math.max(1, Math.ceil(node.title.length / CHARS_PER_LINE));
-  return 16 + lines * 19 + (node.note ? 16 : 0);
+  const noteLines = node.note ? Math.ceil(node.note.length / NOTE_CHARS_PER_LINE) : 0;
+  return 16 + lines * 19 + noteLines * 16;
 }
 
 /** Arranges boxes and groups with ELK (layered); the lines run from the user to the used box. */
@@ -95,6 +98,11 @@ async function arrange(nodes: DiagramNode[], edges: DiagramEdge[], direction: 'R
     <div class="scroll-x" role="group" tabindex="0" [attr.aria-label]="label()">
       @if (drawing(); as d) {
         <div class="diagram" [style.width.px]="d.width" [style.height.px]="d.height">
+          <!-- frames first: on top of the lines their background would hide the lines inside them -->
+          @for (group of d.groups; track group.node.id) {
+            <a class="group" [routerLink]="link(group.node)" [style.left.px]="group.x" [style.top.px]="group.y"
+              [style.width.px]="group.width" [style.height.px]="group.height"><span>{{ group.node.title }} <dl-mark [ref]="group.node.ref" /></span></a>
+          }
           <svg [attr.width]="d.width" [attr.height]="d.height" aria-hidden="true">
             <defs><marker [attr.id]="marker" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"></path></marker></defs>
             @for (edge of d.edges; track $index) {
@@ -103,10 +111,6 @@ async function arrange(nodes: DiagramNode[], edges: DiagramEdge[], direction: 'R
               @if (edge.label) { <text [attr.x]="edge.lx" [attr.y]="edge.ly" class="edge-label">{{ edge.label | name }}</text> }
             }
           </svg>
-          @for (group of d.groups; track group.node.id) {
-            <a class="group" [routerLink]="link(group.node)" [style.left.px]="group.x" [style.top.px]="group.y"
-              [style.width.px]="group.width" [style.height.px]="group.height"><span>{{ group.node.title }} <dl-mark [ref]="group.node.ref" /></span></a>
-          }
           @for (placed of d.nodes; track placed.node.id) {
             <a [class]="'box node ' + placed.node.style.toLowerCase()" [routerLink]="link(placed.node)"
               [style.left.px]="placed.x" [style.top.px]="placed.y" [style.width.px]="placed.width" [style.height.px]="placed.height">
@@ -120,12 +124,12 @@ async function arrange(nodes: DiagramNode[], edges: DiagramEdge[], direction: 'R
     </div>`,
   styles: `
     .diagram { position: relative; color: var(--muted); }
-    .diagram svg { position: absolute; left: 0; top: 0; overflow: visible; }
+    .diagram svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
     .edge-label { font-size: 11px; fill: var(--fg); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
     .group { position: absolute; border: 1.5px dashed var(--accent); border-radius: var(--radius-card); background: var(--accent-soft); text-decoration: none; }
     .group span { position: absolute; left: 10px; top: 6px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--accent-text); }
     .node { position: absolute; justify-content: center; overflow: hidden; }
-    .node small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .node small { overflow-wrap: anywhere; text-align: center; }
     .node.root, .node.application { border-color: var(--accent); font-weight: 600; }
     .node.use_case, .node.caller { background: var(--bg); }
     .node.neighbour, .node.planned { border-style: dashed; background: var(--bg); }

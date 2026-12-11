@@ -1,6 +1,6 @@
 package de.kimmlingen.dddlens.adapter.out.maven.renderer;
 
-import de.kimmlingen.dddlens.application.port.out.ImageRenderPort;
+import de.kimmlingen.dddlens.application.diagrams.port.out.ImageRenderPort;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.io.PrintStream;

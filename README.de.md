@@ -7,7 +7,8 @@
 dddlens sammelt Architekturinformationen aus mehreren Quellen – Marker-Interfaces im Code, jMolecules-Annotationen
 und eine YAML-Konfiguration – in einem Rollenmodell und zeichnet daraus Diagramme: Domänendiagramme je Aggregat,
 Übersichten der eingehenden und ausgehenden Adapter, Sequenzdiagramme der Use Cases (die schreibenden von Haus aus,
-die lesenden auf Wunsch) und einen Bericht, der für jeden Typ seine Rolle und deren Herkunft zeigt.
+die lesenden auf Wunsch) und einen Bericht, der für jeden Typ seine Rolle und deren Herkunft zeigt. Auch Angular-Frontends liest es: Jeden Aufruf verfolgt es über seine
+OpenAPI-Operation bis zum Endpunkt der Java-Anwendung, die ihn bedient.
 
 Produktivcode und Build-Artefakte bleiben unverändert: Rollen aus der YAML-Konfiguration werden nur in *Kopien* der
 Klassen eingewebt, die allein zum Zeichnen dienen.
@@ -16,7 +17,7 @@ Klassen eingewebt, die allein zum Zeichnen dienen.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/dddlens-overview.de-dark.svg">
-  <img src="docs/images/dddlens-overview.de.svg" alt="dddlens liest Code, die darin deklarierten Rollen und die Konfiguration, baut ein Rollen- und Architekturmodell und schreibt Diagramme, Berichte und einen Modell-Export; es läuft über Maven-Plugin, Kommandozeile oder Web-UI und kommt von Maven Central">
+  <img src="docs/images/dddlens-overview.de.svg" alt="dddlens liest Code, Frontends, die darin deklarierten Rollen und die Konfiguration, baut ein Rollen- und Architekturmodell und schreibt Diagramme, Berichte und einen Modell-Export; es läuft über Maven-Plugin, Kommandozeile oder Web-UI und kommt von Maven Central">
 </picture>
 
 Alle Fähigkeiten als Kacheln, mit dem Überblick auf Deutsch und Englisch: [frankkimm.github.io/dddlens](https://frankkimm.github.io/dddlens/); die Architektur von dddlens, von dddlens selbst gezeichnet: [frankkimm.github.io/dddlens/architecture](https://frankkimm.github.io/dddlens/architecture/).
@@ -26,18 +27,22 @@ Alle Fähigkeiten als Kacheln, mit dem Überblick auf Deutsch und Englisch: [fra
 
 | Bereich | Was dddlens tut |
 |---|---|
-| **Rollen aus mehreren Quellen** | DomainLifeCycles-Marker-Interfaces, jMolecules-Annotationen, Einzelzuordnungen und Musterregeln in YAML, optional Heuristiken. Feste Rangfolge, Code gewinnt. Jede Rolle kennt ihre Quelle; Widersprüche werden gemeldet, `strict` macht sie zu Fehlern. |
+| **Rollen aus mehreren Quellen** | DomainLifeCycles-Marker-Interfaces, jMolecules-Annotationen, Rollen je Klasse und Musterregeln in YAML, optional Heuristiken. Feste Rangfolge, Code gewinnt. Jede Rolle kennt ihre Quelle; Widersprüche werden gemeldet, `strict` macht sie zu Fehlern. |
 | **Domänendiagramme** | Übersicht, ein Diagramm je Aggregat und je Thema, Bereiche mit dem Weg vom Kommando über Use Case, Service und Port bis zur Wurzel. |
 | **Adapterdiagramme** | Eingehend mit API, Services, API-Modellen und Mappern; ausgehend mit Ports, Repositories, Entities, Tabellen und Fremdschlüsseln, auch aus Liquibase-Changelogs. |
 | **Sequenzdiagramme** | Aufrufe eines Use Case bis zu den Adaptern, aus der Aufrufreihenfolge im Bytecode: die schreibenden Use Cases von Haus aus, mit `diagrams.allUseCases: true` auch die lesenden. |
-| **Systemübersicht** | Komponentendiagramm und Kontextlandkarte mit der Art jeder Beziehung, über Anwendungen hinweg. Schnittstellen erkennt dddlens im Code: Spring MVC, Jakarta REST, Feign, `RestTemplate`, `WebClient`, JMS, Kafka, RabbitMQ, JPA, Spring Data, Panache, MyBatis. |
+| **Systemübersicht** | Komponentendiagramm und Kontextlandkarte mit der Art jeder Beziehung, über Anwendungen hinweg. Schnittstellen erkennt dddlens im Code: Spring MVC, Jakarta REST, Feign, `RestTemplate`, `WebClient`, JMS, Kafka, RabbitMQ, SmallRye Reactive Messaging, JPA, Spring Data, Panache, MyBatis, Spring JDBC, Javalin. |
+| **Frontends** | Angular-Frontends in TypeScript, aus ihren Quellen gelesen: Routen, auch nachgeladene, Komponenten, Templates, Services, HTTP-Aufrufe, NgRx-Actions und -Effects. Jeder Aufruf wird über eine Operation einer OpenAPI-Beschreibung dem Endpunkt einer Java-Anwendung zugeordnet; ungenutzte Operationen, Aufrufe ohne Endpunkt und nicht auflösbare Aufrufe werden Befunde. Das Frontend erscheint in der Systemübersicht mit den Verbindungen, die sein Code belegt, mit Diagrammen je Frontend und Route. |
+| **Events und AsyncAPI** | Nachrichtenkanäle mit ihrem Ziel, auch über einen Konfigurationsschlüssel mit seinen Werten je Profil benannt; Verteilungsart und Subscription am Broker; SmallRye Reactive Messaging. AsyncAPI-Beschreibungen sind der Vertrag: Kanäle des Codes werden Vertragskanälen zugeordnet, Anwendungen und externe Systeme darüber verbunden, Abweichungen werden zu Befunden. Übergaben über Tabellen (eine Outbox) führen vom Kanal zurück zum Anwendungsfall, der ihn auslöst. Siehe [docs/events.md](docs/events.md). |
 | **Teile und Bounded Contexts** | Jeder Typ wird einem Teil zugeordnet, die Beziehungen zwischen den Teilen kommen aus dem Code, Shared Kernels und fremde Konzepte werden markiert, jeder Teil bekommt ein Domänendiagramm. |
 | **Bericht und Befunde** | `report.md` / `report.html` mit Rolle und Quelle jedes Typs; Typen ohne Rolle und Widersprüche als Befunde; der Build kann bei Fehlern scheitern. |
 | **Architektur-Diff** | Vergleicht zwei Stände (Modell-Exporte oder Git-Stände): Typen, Rollen, Beziehungen, Ports, Schnittstellen, Tabellen, Befunde. Markdown für den Pull Request und JSON; `--fail-on` für die CI. |
-| **Konfigurationsvorschlag** | `analyze` schlägt eine erste `dddlens.yaml` aus den Klassen oder Quellen vor; eine vorhandene bleibt unverändert. |
+| **Konfigurationsvorschlag** | `analyze` schlägt eine erste `dddlens.yaml` aus den Klassen oder Quellen vor; eine vorhandene bleibt unverändert. Auch die Frontends eines Workspace schlägt es vor, aus `package.json`, der Proxy-Konfiguration und den Generator-Skripten. |
+| **Konventionen statt Einträge** | Zehn Konventionen decken ab, was die meisten Anwendungen gemeinsam haben: Regeln des Architekturprofils, technische Pakete, geschachtelte Typen, ein Paket je Teil, Teile abgeleitet aus Nutzung und Hauptgegenstand, Datenzugriff von Ports und Lesemodellen, Adaptergruppen, Aggregat-Flüsse, Vorgaben der Diagramme, Übergaben über Tabellen. Jede lässt sich abschalten. `dddlens config --effective` und die Web-UI zeigen die wirksame Konfiguration mit der Herkunft jedes Eintrags; `analyze` und „Beheben“ schreiben nur Abweichungen. |
 | **Ohne Build, von außen** | Liest Java-Quellen und kompiliert sie selbst, auch aus einem Git-Repository an einem festen Commit. Ein Workspace dokumentiert mehrere Anwendungen in einem Lauf, ohne sie anzufassen. |
-| **Web-UI** | Vom System über Teil, Use Case und Typ bis zum Code. Befunde korrigieren, Regeln mit Vorschau pflegen, volle Läufe als Commit festhalten, Kennzahlen-Historie, zwei Stände vergleichen, Assistent für neue Workspaces. |
+| **Web-UI** | Vom System über Teil, Use Case und Typ bis zum Code. Befunde korrigieren, Regeln mit Vorschau pflegen, volle Läufe als Commit festhalten, Kennzahlen-Historie, zwei Stände vergleichen, Assistent für neue Workspaces. Sichten für Frontends, Routen und Operationen; ein Use Case mit Linien zwischen den Kästen und jedem Aufruf bis zu seiner Codezeile. |
 | **Formate und Export** | PlantUML, nomnoml, HTML und SVG, von dddlens selbst gerendert ohne Graphviz oder Node.js, deterministisch und gut versionierbar. Beschriftung Deutsch oder Englisch. `model.json` für eigene Werkzeuge. |
+| **Erweiterungen** | Sprachen, Technologien und Ausgabeformate sind Erweiterungen hinter einer SPI: Spring, JAX-RS, MicroProfile, Feign, JMS, Kafka, RabbitMQ, JPA, Quarkus, MyBatis, MapStruct, Javalin, SmallRye Reactive Messaging und weitere für Java, TypeScript mit Angular und NgRx, OpenAPI und AsyncAPI. Eine eigene Erweiterung ist ein Jar mit einem Eintrag in `META-INF/services`, geladen über den Workspace, die Kommandozeile oder das Maven-Plugin; eingebaute lassen sich abschalten. |
 
 ### Wofür es sich eignet
 
@@ -50,7 +55,7 @@ Alle Fähigkeiten als Kacheln, mit dem Überblick auf Deutsch und Englisch: [fra
 
 ### Umfang und Grenzen
 
-- **Sprache und Build:** Java mit Maven. dddlens läuft auf JDK 25, die untersuchten Klassen dürfen für ältere Java-Versionen gebaut sein.
+- **Sprache und Build:** Java mit Maven, Frontends in TypeScript mit Angular. dddlens läuft auf JDK 25, die untersuchten Klassen dürfen für ältere Java-Versionen gebaut sein.
 - **Statische Analyse:** Klassen, Quellen und Konfiguration, kein Laufzeitverhalten. Aus Quellen ohne Build sieht dddlens weniger als aus gebauten Klassen.
 - **Nichtinvasiv:** Rollen aus der Konfiguration werden nur in Kopien der Klassen eingewebt, Anwendung und Artefakte bleiben unverändert.
 - **Reifegrad:** Version 0.x, Konfigurationsformat und API können sich noch ändern. Lizenz Apache 2.0.

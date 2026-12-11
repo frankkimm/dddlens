@@ -69,3 +69,4 @@
 [<R>OrderRepository <<Repository>>]  --> [<AF> Order <<Aggregate>>]
 [<RM>OrderSummary <<ReadModel>>]  --[<label> <<id-ref>> OrderSummary.orderId] --> [<AF> Order <<Aggregate>>]
 [<DE>OrderPlaced <<DomainEvent>>]  --[<label> <<id-ref>> OrderPlaced.orderId] --> [<AF> Order <<Aggregate>>]
+[<RM>OrderSummary <<ReadModel>>]  --[<label> <<projected from>>] --> [<AF> Order <<Aggregate>>]

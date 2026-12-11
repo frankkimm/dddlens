@@ -1,8 +1,8 @@
 package de.kimmlingen.dddlens.adapter.in.cli;
 
-import de.kimmlingen.dddlens.application.model.BuildRun;
-import de.kimmlingen.dddlens.application.port.in.AnalysisProgress;
-import de.kimmlingen.dddlens.application.port.in.AnalysisResult;
+import de.kimmlingen.dddlens.application.analysis.port.in.AnalysisProgress;
+import de.kimmlingen.dddlens.application.analysis.port.in.AnalysisResult;
+import de.kimmlingen.dddlens.application.workspace.model.BuildRun;
 import de.kimmlingen.dddlens.domain.workspace.ApplicationFailure;
 import de.kimmlingen.dddlens.domain.workspace.ApplicationResult;
 import de.kimmlingen.dddlens.domain.workspace.SystemResult;

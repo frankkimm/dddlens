@@ -1,8 +1,8 @@
 package de.kimmlingen.dddlens.adapter.out.git;
 
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.port.out.CodeChangesPort;
-import de.kimmlingen.dddlens.application.port.out.HistoryPort;
+import de.kimmlingen.dddlens.application.history.port.out.CodeChangesPort;
+import de.kimmlingen.dddlens.application.history.port.out.HistoryPort;
 import de.kimmlingen.dddlens.testsupport.TestFolders;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

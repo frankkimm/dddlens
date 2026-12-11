@@ -2,7 +2,7 @@ package de.kimmlingen.dddlens.acceptance;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import de.kimmlingen.dddlens.application.port.in.GenerationResult;
+import de.kimmlingen.dddlens.application.diagrams.port.in.GenerationResult;
 import de.kimmlingen.dddlens.bootstrap.DddlensRequest;
 import de.kimmlingen.dddlens.bootstrap.DddlensRunner;
 import java.io.IOException;

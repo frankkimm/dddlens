@@ -1,44 +1,48 @@
 package de.kimmlingen.dddlens.adapter.in.web;
 
-import de.kimmlingen.dddlens.application.port.in.ChangeRulesUseCase;
-import de.kimmlingen.dddlens.application.port.in.CheckCodeStateUseCase;
-import de.kimmlingen.dddlens.application.port.in.ChoosePathUseCase;
-import de.kimmlingen.dddlens.application.port.in.ClearCopiesUseCase;
-import de.kimmlingen.dddlens.application.port.in.ChangeSettingsUseCase;
-import de.kimmlingen.dddlens.application.port.in.CorrectAssignmentUseCase;
-import de.kimmlingen.dddlens.application.port.in.CommitChangesUseCase;
-import de.kimmlingen.dddlens.application.port.in.CompareCodeStatesUseCase;
-import de.kimmlingen.dddlens.application.port.in.DiscardChangesUseCase;
-import de.kimmlingen.dddlens.application.port.in.GenerateConfigurationUseCase;
-import de.kimmlingen.dddlens.application.port.in.InspectSourcesUseCase;
-import de.kimmlingen.dddlens.application.port.in.LoadAccessOptionsUseCase;
-import de.kimmlingen.dddlens.application.port.in.LoadApplicationFilesUseCase;
-import de.kimmlingen.dddlens.application.port.in.ReadApplicationFileUseCase;
-import de.kimmlingen.dddlens.application.port.in.CheckPathDialogUseCase;
-import de.kimmlingen.dddlens.application.port.in.LoadAnalysisViewUseCase;
-import de.kimmlingen.dddlens.application.port.in.LoadCodeChangesUseCase;
-import de.kimmlingen.dddlens.application.port.in.LoadCodeDiffUseCase;
-import de.kimmlingen.dddlens.application.port.in.LoadCodeStatesUseCase;
-import de.kimmlingen.dddlens.application.port.in.LoadComparisonUseCase;
-import de.kimmlingen.dddlens.application.port.in.LoadConfigurationViewUseCase;
-import de.kimmlingen.dddlens.application.port.in.LoadFixOptionsUseCase;
-import de.kimmlingen.dddlens.application.port.in.LoadHistoryUseCase;
-import de.kimmlingen.dddlens.application.port.in.LoadPendingChangesUseCase;
-import de.kimmlingen.dddlens.application.port.in.LoadSettingsUseCase;
-import de.kimmlingen.dddlens.application.port.in.LoadViewUseCase;
-import de.kimmlingen.dddlens.application.port.in.OpenInIdeUseCase;
-import de.kimmlingen.dddlens.application.port.in.OpenWorkspaceUseCase;
-import de.kimmlingen.dddlens.application.port.in.PreviewAccessUseCase;
-import de.kimmlingen.dddlens.application.port.in.PreviewCorrectionUseCase;
-import de.kimmlingen.dddlens.application.port.in.PreviewRuleChangeUseCase;
-import de.kimmlingen.dddlens.application.port.in.QuickRunUseCase;
-import de.kimmlingen.dddlens.application.port.in.ReadSourceFileUseCase;
-import de.kimmlingen.dddlens.application.port.in.RecordStateUseCase;
-import de.kimmlingen.dddlens.application.port.in.RunWorkspaceUseCase;
-import de.kimmlingen.dddlens.application.port.in.SaveWorkspaceUseCase;
-import de.kimmlingen.dddlens.application.port.in.SetAccessUseCase;
-import de.kimmlingen.dddlens.application.port.in.StartAnalysisUseCase;
-import de.kimmlingen.dddlens.application.port.in.TestBuildCommandUseCase;
+import de.kimmlingen.dddlens.application.comparison.port.in.CheckCodeStateUseCase;
+import de.kimmlingen.dddlens.application.comparison.port.in.CompareCodeStatesUseCase;
+import de.kimmlingen.dddlens.application.comparison.port.in.LoadCodeStatesUseCase;
+import de.kimmlingen.dddlens.application.correction.port.in.ChangeRulesUseCase;
+import de.kimmlingen.dddlens.application.correction.port.in.CorrectAssignmentUseCase;
+import de.kimmlingen.dddlens.application.correction.port.in.LoadAccessOptionsUseCase;
+import de.kimmlingen.dddlens.application.correction.port.in.LoadAnalysisViewUseCase;
+import de.kimmlingen.dddlens.application.correction.port.in.LoadConfigurationViewUseCase;
+import de.kimmlingen.dddlens.application.correction.port.in.LoadEffectiveConfigurationUseCase;
+import de.kimmlingen.dddlens.application.correction.port.in.LoadFixOptionsUseCase;
+import de.kimmlingen.dddlens.application.correction.port.in.PreviewAccessUseCase;
+import de.kimmlingen.dddlens.application.correction.port.in.PreviewCorrectionUseCase;
+import de.kimmlingen.dddlens.application.correction.port.in.PreviewRuleChangeUseCase;
+import de.kimmlingen.dddlens.application.correction.port.in.QuickRunUseCase;
+import de.kimmlingen.dddlens.application.correction.port.in.SetAccessUseCase;
+import de.kimmlingen.dddlens.application.correction.port.in.StartAnalysisUseCase;
+import de.kimmlingen.dddlens.application.exploration.port.in.LoadApplicationFilesUseCase;
+import de.kimmlingen.dddlens.application.exploration.port.in.LoadViewUseCase;
+import de.kimmlingen.dddlens.application.exploration.port.in.OpenInIdeUseCase;
+import de.kimmlingen.dddlens.application.exploration.port.in.OpenWorkspaceUseCase;
+import de.kimmlingen.dddlens.application.exploration.port.in.ReadApplicationFileUseCase;
+import de.kimmlingen.dddlens.application.exploration.port.in.ReadSourceFileUseCase;
+import de.kimmlingen.dddlens.application.history.port.in.LoadCodeChangesUseCase;
+import de.kimmlingen.dddlens.application.history.port.in.LoadCodeDiffUseCase;
+import de.kimmlingen.dddlens.application.history.port.in.LoadComparisonUseCase;
+import de.kimmlingen.dddlens.application.history.port.in.LoadHistoryUseCase;
+import de.kimmlingen.dddlens.application.recording.port.in.ChangeSettingsUseCase;
+import de.kimmlingen.dddlens.application.recording.port.in.CommitChangesUseCase;
+import de.kimmlingen.dddlens.application.recording.port.in.DiscardChangesUseCase;
+import de.kimmlingen.dddlens.application.recording.port.in.LoadPendingChangesUseCase;
+import de.kimmlingen.dddlens.application.recording.port.in.LoadSettingsUseCase;
+import de.kimmlingen.dddlens.application.recording.port.in.RecordStateUseCase;
+import de.kimmlingen.dddlens.application.recording.port.in.SetPrefixUseCase;
+import de.kimmlingen.dddlens.application.recording.port.in.AssignChannelUseCase;
+import de.kimmlingen.dddlens.application.recording.port.in.DeclareExternalChannelUseCase;
+import de.kimmlingen.dddlens.application.wizard.port.in.CheckPathDialogUseCase;
+import de.kimmlingen.dddlens.application.wizard.port.in.ChoosePathUseCase;
+import de.kimmlingen.dddlens.application.wizard.port.in.GenerateConfigurationUseCase;
+import de.kimmlingen.dddlens.application.wizard.port.in.InspectSourcesUseCase;
+import de.kimmlingen.dddlens.application.wizard.port.in.SaveWorkspaceUseCase;
+import de.kimmlingen.dddlens.application.wizard.port.in.TestBuildCommandUseCase;
+import de.kimmlingen.dddlens.application.workspace.port.in.ClearCopiesUseCase;
+import de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceUseCase;
 import java.util.Objects;
 
 /**
@@ -78,6 +82,10 @@ import java.util.Objects;
  * @param checkPathDialog   tells whether the dialog of the operating system can be offered; {@code null} if not
  * @param openInIde         opens the source of a type in a development environment; {@code null} if not offered
  *                          offered
+ * @param loadEffectiveConfiguration loads the effective configuration of an application; {@code null} if not offered
+ * @param setPrefix           sets which application serves a prefix of a frontend; {@code null} if not offered
+ * @param assignChannel       assigns a channel of the code to a contract channel; {@code null} if not offered
+ * @param declareExternalChannel declares a channel of an external system; {@code null} if not offered
  */
 public record UiUseCases(LoadViewUseCase loadView, OpenWorkspaceUseCase openWorkspace,
         ReadSourceFileUseCase readSourceFile, LoadFixOptionsUseCase loadFixOptions,
@@ -96,7 +104,9 @@ public record UiUseCases(LoadViewUseCase loadView, OpenWorkspaceUseCase openWork
         ClearCopiesUseCase clearCopies, LoadCodeStatesUseCase loadCodeStates, CheckCodeStateUseCase checkCodeState,
         ChoosePathUseCase choosePath, LoadApplicationFilesUseCase loadApplicationFiles,
         ReadApplicationFileUseCase readApplicationFile, CheckPathDialogUseCase checkPathDialog,
-        OpenInIdeUseCase openInIde) {
+        OpenInIdeUseCase openInIde, LoadEffectiveConfigurationUseCase loadEffectiveConfiguration,
+        SetPrefixUseCase setPrefix, AssignChannelUseCase assignChannel,
+        DeclareExternalChannelUseCase declareExternalChannel) {
 
     /**
      * Validates the components.
@@ -140,6 +150,10 @@ public record UiUseCases(LoadViewUseCase loadView, OpenWorkspaceUseCase openWork
      * @param readApplicationFile use case or {@code null}
      * @param checkPathDialog   use case or {@code null}
      * @param openInIde         use case or {@code null}
+     * @param loadEffectiveConfiguration use case or {@code null}
+     * @param setPrefix           use case or {@code null}
+     * @param assignChannel       use case or {@code null}
+     * @param declareExternalChannel use case or {@code null}
      */
     public UiUseCases {
         Objects.requireNonNull(loadView, "loadView");
@@ -172,6 +186,228 @@ public record UiUseCases(LoadViewUseCase loadView, OpenWorkspaceUseCase openWork
         Objects.requireNonNull(loadAccessOptions, "loadAccessOptions");
         Objects.requireNonNull(previewAccess, "previewAccess");
         Objects.requireNonNull(setAccess, "setAccess");
+    }
+
+    /**
+     * Creates the use cases without declaring channels.
+     *
+     * @param loadView          see the components
+     * @param openWorkspace     see the components
+     * @param readSourceFile    see the components
+     * @param loadFixOptions    see the components
+     * @param previewCorrection see the components
+     * @param correctAssignment see the components
+     * @param quickRun          see the components
+     * @param loadAnalysis      see the components
+     * @param startAnalysis     see the components
+     * @param loadConfiguration see the components
+     * @param previewRuleChange see the components
+     * @param changeRules       see the components
+     * @param runWorkspace      see the components
+     * @param recordState       see the components
+     * @param loadSettings      see the components
+     * @param changeSettings    see the components
+     * @param loadPendingChanges see the components
+     * @param discardChanges    see the components
+     * @param commitChanges     see the components
+     * @param loadHistory       see the components
+     * @param loadComparison    see the components
+     * @param loadCodeChanges   see the components
+     * @param loadCodeDiff      see the components
+     * @param inspectSources    see the components
+     * @param testBuildCommand  see the components
+     * @param saveWorkspace     see the components
+     * @param generateConfiguration see the components
+     * @param loadAccessOptions see the components
+     * @param previewAccess     see the components
+     * @param setAccess         see the components
+     * @param compareCodeStates see the components
+     * @param clearCopies       see the components
+     * @param loadCodeStates    see the components
+     * @param checkCodeState    see the components
+     * @param choosePath        see the components
+     * @param loadApplicationFiles see the components
+     * @param readApplicationFile see the components
+     * @param checkPathDialog   see the components
+     * @param openInIde         see the components
+     * @param loadEffectiveConfiguration see the components
+     * @param setPrefix         see the components
+     */
+    public UiUseCases(final LoadViewUseCase loadView, final OpenWorkspaceUseCase openWorkspace,
+            final ReadSourceFileUseCase readSourceFile, final LoadFixOptionsUseCase loadFixOptions,
+            final PreviewCorrectionUseCase previewCorrection, final CorrectAssignmentUseCase correctAssignment,
+            final QuickRunUseCase quickRun, final LoadAnalysisViewUseCase loadAnalysis,
+            final StartAnalysisUseCase startAnalysis, final LoadConfigurationViewUseCase loadConfiguration,
+            final PreviewRuleChangeUseCase previewRuleChange, final ChangeRulesUseCase changeRules,
+            final RunWorkspaceUseCase runWorkspace, final RecordStateUseCase recordState,
+            final LoadSettingsUseCase loadSettings, final ChangeSettingsUseCase changeSettings,
+            final LoadPendingChangesUseCase loadPendingChanges, final DiscardChangesUseCase discardChanges,
+            final CommitChangesUseCase commitChanges, final LoadHistoryUseCase loadHistory,
+            final LoadComparisonUseCase loadComparison, final LoadCodeChangesUseCase loadCodeChanges,
+            final LoadCodeDiffUseCase loadCodeDiff, final InspectSourcesUseCase inspectSources,
+            final TestBuildCommandUseCase testBuildCommand, final SaveWorkspaceUseCase saveWorkspace,
+            final GenerateConfigurationUseCase generateConfiguration,
+            final LoadAccessOptionsUseCase loadAccessOptions, final PreviewAccessUseCase previewAccess,
+            final SetAccessUseCase setAccess, final CompareCodeStatesUseCase compareCodeStates,
+            final ClearCopiesUseCase clearCopies, final LoadCodeStatesUseCase loadCodeStates,
+            final CheckCodeStateUseCase checkCodeState, final ChoosePathUseCase choosePath,
+            final LoadApplicationFilesUseCase loadApplicationFiles,
+            final ReadApplicationFileUseCase readApplicationFile, final CheckPathDialogUseCase checkPathDialog,
+            final OpenInIdeUseCase openInIde, final LoadEffectiveConfigurationUseCase loadEffectiveConfiguration,
+            final SetPrefixUseCase setPrefix) {
+        this(loadView, openWorkspace, readSourceFile, loadFixOptions, previewCorrection, correctAssignment,
+            quickRun, loadAnalysis, startAnalysis, loadConfiguration, previewRuleChange, changeRules, runWorkspace,
+            recordState, loadSettings, changeSettings, loadPendingChanges, discardChanges, commitChanges,
+            loadHistory, loadComparison, loadCodeChanges, loadCodeDiff, inspectSources, testBuildCommand,
+            saveWorkspace, generateConfiguration, loadAccessOptions, previewAccess, setAccess, compareCodeStates,
+            clearCopies, loadCodeStates, checkCodeState, choosePath, loadApplicationFiles, readApplicationFile,
+            checkPathDialog, openInIde, loadEffectiveConfiguration, setPrefix, null, null);
+    }
+
+    /**
+     * Creates the use cases without setting prefixes of frontends.
+     *
+     * @param loadView use case or {@code null} where optional
+     * @param openWorkspace use case or {@code null} where optional
+     * @param readSourceFile use case or {@code null} where optional
+     * @param loadFixOptions use case or {@code null} where optional
+     * @param previewCorrection use case or {@code null} where optional
+     * @param correctAssignment use case or {@code null} where optional
+     * @param quickRun use case or {@code null} where optional
+     * @param loadAnalysis use case or {@code null} where optional
+     * @param startAnalysis use case or {@code null} where optional
+     * @param loadConfiguration use case or {@code null} where optional
+     * @param previewRuleChange use case or {@code null} where optional
+     * @param changeRules use case or {@code null} where optional
+     * @param runWorkspace use case or {@code null} where optional
+     * @param recordState use case or {@code null} where optional
+     * @param loadSettings use case or {@code null} where optional
+     * @param changeSettings use case or {@code null} where optional
+     * @param loadPendingChanges use case or {@code null} where optional
+     * @param discardChanges use case or {@code null} where optional
+     * @param commitChanges use case or {@code null} where optional
+     * @param loadHistory use case or {@code null} where optional
+     * @param loadComparison use case or {@code null} where optional
+     * @param loadCodeChanges use case or {@code null} where optional
+     * @param loadCodeDiff use case or {@code null} where optional
+     * @param inspectSources use case or {@code null} where optional
+     * @param testBuildCommand use case or {@code null} where optional
+     * @param saveWorkspace use case or {@code null} where optional
+     * @param generateConfiguration use case or {@code null} where optional
+     * @param loadAccessOptions use case or {@code null} where optional
+     * @param previewAccess use case or {@code null} where optional
+     * @param setAccess use case or {@code null} where optional
+     * @param compareCodeStates use case or {@code null} where optional
+     * @param clearCopies use case or {@code null} where optional
+     * @param loadCodeStates use case or {@code null} where optional
+     * @param checkCodeState use case or {@code null} where optional
+     * @param choosePath use case or {@code null} where optional
+     * @param loadApplicationFiles use case or {@code null} where optional
+     * @param readApplicationFile use case or {@code null} where optional
+     * @param checkPathDialog use case or {@code null} where optional
+     * @param openInIde use case or {@code null} where optional
+     * @param loadEffectiveConfiguration use case or {@code null} where optional
+     */
+    public UiUseCases(final LoadViewUseCase loadView, final OpenWorkspaceUseCase openWorkspace,
+            final ReadSourceFileUseCase readSourceFile, final LoadFixOptionsUseCase loadFixOptions,
+            final PreviewCorrectionUseCase previewCorrection, final CorrectAssignmentUseCase correctAssignment,
+            final QuickRunUseCase quickRun, final LoadAnalysisViewUseCase loadAnalysis,
+            final StartAnalysisUseCase startAnalysis, final LoadConfigurationViewUseCase loadConfiguration,
+            final PreviewRuleChangeUseCase previewRuleChange, final ChangeRulesUseCase changeRules,
+            final RunWorkspaceUseCase runWorkspace, final RecordStateUseCase recordState,
+            final LoadSettingsUseCase loadSettings, final ChangeSettingsUseCase changeSettings,
+            final LoadPendingChangesUseCase loadPendingChanges, final DiscardChangesUseCase discardChanges,
+            final CommitChangesUseCase commitChanges, final LoadHistoryUseCase loadHistory,
+            final LoadComparisonUseCase loadComparison, final LoadCodeChangesUseCase loadCodeChanges,
+            final LoadCodeDiffUseCase loadCodeDiff, final InspectSourcesUseCase inspectSources,
+            final TestBuildCommandUseCase testBuildCommand, final SaveWorkspaceUseCase saveWorkspace,
+            final GenerateConfigurationUseCase generateConfiguration,
+            final LoadAccessOptionsUseCase loadAccessOptions, final PreviewAccessUseCase previewAccess,
+            final SetAccessUseCase setAccess, final CompareCodeStatesUseCase compareCodeStates,
+            final ClearCopiesUseCase clearCopies, final LoadCodeStatesUseCase loadCodeStates,
+            final CheckCodeStateUseCase checkCodeState, final ChoosePathUseCase choosePath,
+            final LoadApplicationFilesUseCase loadApplicationFiles,
+            final ReadApplicationFileUseCase readApplicationFile, final CheckPathDialogUseCase checkPathDialog,
+            final OpenInIdeUseCase openInIde, final LoadEffectiveConfigurationUseCase loadEffectiveConfiguration) {
+        this(loadView, openWorkspace, readSourceFile, loadFixOptions, previewCorrection, correctAssignment,
+            quickRun, loadAnalysis, startAnalysis, loadConfiguration, previewRuleChange, changeRules, runWorkspace,
+            recordState, loadSettings, changeSettings, loadPendingChanges, discardChanges, commitChanges,
+            loadHistory, loadComparison, loadCodeChanges, loadCodeDiff, inspectSources, testBuildCommand,
+            saveWorkspace, generateConfiguration, loadAccessOptions, previewAccess, setAccess, compareCodeStates,
+            clearCopies, loadCodeStates, checkCodeState, choosePath, loadApplicationFiles, readApplicationFile,
+            checkPathDialog, openInIde, loadEffectiveConfiguration, null);
+    }
+
+    /**
+     * Creates the use cases without the effective configuration.
+     *
+     * @param loadView          see the components
+     * @param openWorkspace     see the components
+     * @param readSourceFile    see the components
+     * @param loadFixOptions    see the components
+     * @param previewCorrection see the components
+     * @param correctAssignment see the components
+     * @param quickRun          see the components
+     * @param loadAnalysis      see the components
+     * @param startAnalysis     see the components
+     * @param loadConfiguration see the components
+     * @param previewRuleChange see the components
+     * @param changeRules       see the components
+     * @param runWorkspace      see the components
+     * @param recordState       see the components
+     * @param loadSettings      see the components
+     * @param changeSettings    see the components
+     * @param loadPendingChanges see the components
+     * @param discardChanges    see the components
+     * @param commitChanges     see the components
+     * @param loadHistory       see the components
+     * @param loadComparison    see the components
+     * @param loadCodeChanges   see the components
+     * @param loadCodeDiff      see the components
+     * @param inspectSources    see the components
+     * @param testBuildCommand  see the components
+     * @param saveWorkspace     see the components
+     * @param generateConfiguration see the components
+     * @param loadAccessOptions see the components
+     * @param previewAccess     see the components
+     * @param setAccess         see the components
+     * @param compareCodeStates see the components
+     * @param clearCopies       see the components
+     * @param loadCodeStates    see the components
+     * @param checkCodeState    see the components
+     * @param choosePath        see the components
+     * @param loadApplicationFiles see the components
+     * @param readApplicationFile see the components
+     * @param checkPathDialog   see the components
+     * @param openInIde         see the components
+     */
+    public UiUseCases(final LoadViewUseCase loadView, final OpenWorkspaceUseCase openWorkspace,
+            final ReadSourceFileUseCase readSourceFile, final LoadFixOptionsUseCase loadFixOptions,
+            final PreviewCorrectionUseCase previewCorrection, final CorrectAssignmentUseCase correctAssignment,
+            final QuickRunUseCase quickRun, final LoadAnalysisViewUseCase loadAnalysis,
+            final StartAnalysisUseCase startAnalysis, final LoadConfigurationViewUseCase loadConfiguration,
+            final PreviewRuleChangeUseCase previewRuleChange, final ChangeRulesUseCase changeRules,
+            final RunWorkspaceUseCase runWorkspace, final RecordStateUseCase recordState,
+            final LoadSettingsUseCase loadSettings, final ChangeSettingsUseCase changeSettings,
+            final LoadPendingChangesUseCase loadPendingChanges, final DiscardChangesUseCase discardChanges,
+            final CommitChangesUseCase commitChanges, final LoadHistoryUseCase loadHistory,
+            final LoadComparisonUseCase loadComparison, final LoadCodeChangesUseCase loadCodeChanges,
+            final LoadCodeDiffUseCase loadCodeDiff, final InspectSourcesUseCase inspectSources,
+            final TestBuildCommandUseCase testBuildCommand, final SaveWorkspaceUseCase saveWorkspace,
+            final GenerateConfigurationUseCase generateConfiguration, final LoadAccessOptionsUseCase loadAccessOptions,
+            final PreviewAccessUseCase previewAccess, final SetAccessUseCase setAccess,
+            final CompareCodeStatesUseCase compareCodeStates, final ClearCopiesUseCase clearCopies,
+            final LoadCodeStatesUseCase loadCodeStates, final CheckCodeStateUseCase checkCodeState,
+            final ChoosePathUseCase choosePath, final LoadApplicationFilesUseCase loadApplicationFiles,
+            final ReadApplicationFileUseCase readApplicationFile, final CheckPathDialogUseCase checkPathDialog,
+            final OpenInIdeUseCase openInIde) {
+        this(loadView, openWorkspace, readSourceFile, loadFixOptions, previewCorrection, correctAssignment, quickRun,
+            loadAnalysis, startAnalysis, loadConfiguration, previewRuleChange, changeRules, runWorkspace, recordState,
+            loadSettings, changeSettings, loadPendingChanges, discardChanges, commitChanges, loadHistory,
+            loadComparison, loadCodeChanges, loadCodeDiff, inspectSources, testBuildCommand, saveWorkspace,
+            generateConfiguration, loadAccessOptions, previewAccess, setAccess, compareCodeStates, clearCopies,
+            loadCodeStates, checkCodeState, choosePath, loadApplicationFiles, readApplicationFile, checkPathDialog,
+            openInIde, null, null);
     }
 
     /**
@@ -228,7 +464,7 @@ public record UiUseCases(LoadViewUseCase loadView, OpenWorkspaceUseCase openWork
             loadSettings, changeSettings, loadPendingChanges, discardChanges, commitChanges, loadHistory,
             loadComparison, loadCodeChanges, loadCodeDiff, inspectSources, testBuildCommand, saveWorkspace,
             generateConfiguration, loadAccessOptions, previewAccess, setAccess, null, null, null, null, null, null, null, null,
-            null);
+            null, null);
     }
 
     /**
@@ -288,6 +524,6 @@ public record UiUseCases(LoadViewUseCase loadView, OpenWorkspaceUseCase openWork
             loadSettings, changeSettings, loadPendingChanges, discardChanges, commitChanges, loadHistory,
             loadComparison, loadCodeChanges, loadCodeDiff, inspectSources, testBuildCommand, saveWorkspace,
             generateConfiguration, loadAccessOptions, previewAccess, setAccess, compareCodeStates, clearCopies, null,
-            null, null, null, null, null, null);
+            null, null, null, null, null, null, null);
     }
 }

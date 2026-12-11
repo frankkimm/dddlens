@@ -6,7 +6,7 @@
     <parent>
         <groupId>de.kimmlingen.dddlens</groupId>
         <artifactId>dddlens-parent</artifactId>
-        <version>0.1.0</version>
+        <version>0.2.0</version>
     </parent>
 
     <artifactId>dddlens-test-support</artifactId>
@@ -20,4 +20,11 @@
         <gpg.skip>true</gpg.skip>
         <maven.deploy.skip>true</maven.deploy.skip>
     </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+    </dependencies>
 </project>

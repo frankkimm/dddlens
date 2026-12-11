@@ -1,7 +1,8 @@
 package de.kimmlingen.dddlens.adapter.out.yaml;
 
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.DddlensConfiguration;
+import de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration;
+import de.kimmlingen.dddlens.domain.convention.Convention;
 import de.kimmlingen.dddlens.domain.diagram.ImageBackground;
 import de.kimmlingen.dddlens.domain.diagram.ImageIsolation;
 import de.kimmlingen.dddlens.domain.diagram.ImageLayout;
@@ -402,7 +403,7 @@ class YamlConfigurationAdapterTest {
               useCases:
                 access:
                   - { method: application.port.out.OrderPort.process, access: Write }
-                  - { method: OrderPort.sync, tables: { audit: none, mandant: READ } }
+                  - { method: OrderPort.sync, tables: { audit: none, customers: READ } }
             """)).diagrams().useCases();
 
         assertThat(useCases.access()).extracting(DddlensConfiguration.AccessConfig::type,
@@ -410,7 +411,7 @@ class YamlConfigurationAdapterTest {
             .containsExactly(tuple("application.port.out.OrderPort", "process", ConfiguredAccess.WRITE),
                 tuple("OrderPort", "sync", null));
         assertThat(useCases.access().get(1).tables()).containsEntry("audit", ConfiguredAccess.NONE)
-            .containsEntry("mandant", ConfiguredAccess.READ);
+            .containsEntry("customers", ConfiguredAccess.READ);
         assertThat(adapter.load(write(HEADER)).diagrams().useCases().access()).isEmpty();
     }
 
@@ -442,6 +443,49 @@ class YamlConfigurationAdapterTest {
             .hasMessageContaining("DDDLENS-001")
             .hasMessageContaining("dddlens.yaml")
             .hasMessageContaining(message);
+    }
+
+    @Test
+    @DisplayName("lets all conventions hold without the section and switches single ones off")
+    void shouldReadTheConventions() throws IOException {
+        assertThat(adapter.load(write(HEADER)).conventions().switchedOff()).isEmpty();
+
+        final var configuration = adapter.load(write(HEADER + """
+            conventions:
+              technicalPackages: false
+              nestedTypes: true
+            """));
+
+        assertThat(configuration.conventions().switchedOff()).containsExactly(Convention.TECHNICAL_PACKAGES);
+        assertThat(configuration.conventions().holds(Convention.NESTED_TYPES)).isTrue();
+    }
+
+    @Test
+    @DisplayName("refuses an unknown convention and names the known ones")
+    void shouldRefuseAnUnknownConvention() throws IOException {
+        final Path file = write(HEADER + """
+            conventions:
+              technicalPackage: false
+            """);
+
+        assertThatThrownBy(() -> adapter.load(file)).isInstanceOf(DddlensException.class)
+            .hasMessageContaining("unknown convention 'technicalPackage'").hasMessageContaining("technicalPackages");
+    }
+
+    @Test
+    @DisplayName("reads per table whether it is a handover between use cases")
+    void shouldReadTheHandoverTables() throws IOException {
+        assertThat(adapter.load(write(HEADER)).handoverTables()).isEmpty();
+
+        final var configuration = adapter.load(write(HEADER + """
+            tables:
+              EVENT_OUTBOX: { handover: true }
+              ORDERS: { handover: false }
+              NOTES: {}
+            """));
+
+        assertThat(configuration.handoverTables()).containsExactly(java.util.Map.entry("EVENT_OUTBOX", true),
+            java.util.Map.entry("ORDERS", false));
     }
 
     private Path write(final String content) throws IOException {

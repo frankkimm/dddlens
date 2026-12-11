@@ -39,19 +39,19 @@ app — dddlens-application
 dom — dddlens-domain
 ]
 ]
-// !!! de.kimmlingen.dddlens.application.port.in.AnalyzeApplicationCommand !!!
+// !!! de.kimmlingen.dddlens.application.analysis.port.in.AnalyzeApplicationCommand !!!
 [<DC> ⟦in:app⟧ AnalyzeApplicationCommand <<DomainCommand>> |
 input: AnalysisInput
 configFile: Path
 analysisDirectory: Path
 options: AnalysisOptions
 ]
-// !!! de.kimmlingen.dddlens.application.port.in.AnalyzeApplicationUseCase !!!
+// !!! de.kimmlingen.dddlens.application.analysis.port.in.AnalyzeApplicationUseCase !!!
 [<AS> ⟦in:app⟧ AnalyzeApplicationUseCase <<ApplicationService>> |
 + AnalysisResult execute(AnalyzeApplicationCommand)
 ]
 [<AF> AnalysisResult <<Model>>|
-// !!! de.kimmlingen.dddlens.application.port.in.AnalysisResult !!!
+// !!! de.kimmlingen.dddlens.application.analysis.port.in.AnalysisResult !!!
 [<APM> ⟦in:app⟧ AnalysisResult <<ApplicationModel>> |
 status: AnalysisStatus
 selectedProfile: String

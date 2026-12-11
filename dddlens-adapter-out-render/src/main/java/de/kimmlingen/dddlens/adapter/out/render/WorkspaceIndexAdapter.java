@@ -2,7 +2,7 @@ package de.kimmlingen.dddlens.adapter.out.render;
 
 import de.kimmlingen.dddlens.adapter.out.render.HtmlPages.WorkspaceRow;
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.port.out.WorkspaceIndexPort;
+import de.kimmlingen.dddlens.application.workspace.port.out.WorkspaceIndexPort;
 import de.kimmlingen.dddlens.domain.workspace.Application;
 import de.kimmlingen.dddlens.domain.workspace.ApplicationResult;
 import de.kimmlingen.dddlens.domain.workspace.SystemResult;

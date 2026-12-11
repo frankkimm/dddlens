@@ -3,6 +3,7 @@
 # Rules marked "uncertain" rest on weak evidence; check them first.
 version: 1
 basePackage: com.example.payment
+profile: hexagonal
 
 scope:
   packages: [application.., domain..]
@@ -19,15 +20,6 @@ classes:
 
 adapters:
   apiModelPackage: api.rest.model
-  in:
-    package: adapter.in..
-  out:
-    package: adapter.out..
-    portPackage: application.port.out..
-
-diagrams:
-  adapters: true
-  sequences: true
 
 output:
   formats: [nomnoml, plantuml, html, svg]

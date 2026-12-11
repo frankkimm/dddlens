@@ -1,9 +1,9 @@
 package de.kimmlingen.dddlens.acceptance;
 
-import de.kimmlingen.dddlens.application.model.RunOptions;
-import de.kimmlingen.dddlens.application.port.in.AnalyzeWorkspaceCommand;
-import de.kimmlingen.dddlens.application.port.in.RunWorkspaceCommand;
-import de.kimmlingen.dddlens.application.port.in.WorkspaceAnalysisResult;
+import de.kimmlingen.dddlens.application.analysis.port.in.AnalyzeWorkspaceCommand;
+import de.kimmlingen.dddlens.application.analysis.port.in.WorkspaceAnalysisResult;
+import de.kimmlingen.dddlens.application.workspace.model.RunOptions;
+import de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceCommand;
 import de.kimmlingen.dddlens.bootstrap.DddlensRunner;
 import de.kimmlingen.dddlens.domain.workspace.ApplicationResult;
 import de.kimmlingen.dddlens.domain.workspace.WorkspaceResult;

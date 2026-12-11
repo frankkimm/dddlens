@@ -1,8 +1,8 @@
 package de.kimmlingen.dddlens.adapter.out.maven;
 
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.AnalysisInput;
-import de.kimmlingen.dddlens.application.model.RepositorySettings;
+import de.kimmlingen.dddlens.application.rolemodel.model.AnalysisInput;
+import de.kimmlingen.dddlens.application.workspace.model.RepositorySettings;
 import de.kimmlingen.dddlens.domain.workspace.ArtifactCoordinate;
 import java.io.IOException;
 import java.io.OutputStream;

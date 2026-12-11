@@ -30,17 +30,20 @@
 #background: transparent
 [<LG> Legend |
 [<LGS> Roles |
+[<VO> ValueObject]
 [<DC> DomainCommand]
 [<AS> ApplicationService]
 [<APM> ApplicationModel]
 [<PA> PrimaryAdapter]
 ]
 [<LGS> Layers |
+d — Domain
 in — Inbound port
 a.in — Inbound adapter
 ]
 [<LGS> Modules |
 app — dddlens-application
+dom — dddlens-domain
 mp — dddlens-maven-plugin
 ]
 ]
@@ -48,6 +51,34 @@ mp — dddlens-maven-plugin
 [<PA> ⟦a.in:mp⟧ DiagramMojo <<PrimaryAdapter>> |
 |
 + void execute()
+]
+[<AS> ⟦in:app⟧ CompileSourcesUseCase <<ApplicationService>> |
+|
++ CompiledInput execute(CompileSourcesCommand)
+]
+[<DC> ⟦in:app⟧ CompileSourcesCommand <<DomainCommand>> |
+analysed: List<ProjectModule>
+analysedEntries: List<Path>
+classpath: List<Path>
+name: String
+version: String
+reason: String
+]
+[<APM> ⟦in:app⟧ CompiledInput <<ApplicationModel>> |
+input: AnalysisInput
+temporaryFolder: Path
+]
+[<AS> ⟦in:app⟧ CollectCodeFactsUseCase <<ApplicationService>> |
+|
++ CodeFacts execute(CollectCodeFactsCommand)
+]
+[<DC> ⟦in:app⟧ CollectCodeFactsCommand <<DomainCommand>> |
+analysed: List<ProjectModule>
+]
+[<VO> ⟦d:dom⟧ CodeFacts <<ValueObject>> |
+files: int
+lines: long
+largest: List<SourceFile>
 ]
 [<AS> ⟦in:app⟧ BuildArchitectureModelUseCase <<ApplicationService>> |
 |
@@ -76,29 +107,16 @@ files: List<Path>
 findings: List<Finding>
 report: Path
 ]
-[<AS> ⟦in:app⟧ CompileSourcesUseCase <<ApplicationService>> |
-|
-+ CompiledInput execute(CompileSourcesCommand)
-]
-[<DC> ⟦in:app⟧ CompileSourcesCommand <<DomainCommand>> |
-analysed: List<ProjectModule>
-analysedEntries: List<Path>
-classpath: List<Path>
-name: String
-version: String
-reason: String
-]
-[<APM> ⟦in:app⟧ CompiledInput <<ApplicationModel>> |
-input: AnalysisInput
-temporaryFolder: Path
-]
 
+[<PA>⟦a.in:mp⟧ DiagramMojo <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ CompileSourcesUseCase <<ApplicationService>>]
+[<DC>⟦in:app⟧ CompileSourcesCommand <<DomainCommand>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ CompileSourcesUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ CompileSourcesUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦in:app⟧ CompiledInput <<ApplicationModel>>]
+[<PA>⟦a.in:mp⟧ DiagramMojo <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ CollectCodeFactsUseCase <<ApplicationService>>]
+[<DC>⟦in:app⟧ CollectCodeFactsCommand <<DomainCommand>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ CollectCodeFactsUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ CollectCodeFactsUseCase <<ApplicationService>>]  --[<label> provides] --> [<VO>⟦d:dom⟧ CodeFacts <<ValueObject>>]
 [<PA>⟦a.in:mp⟧ DiagramMojo <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ BuildArchitectureModelUseCase <<ApplicationService>>]
 [<DC>⟦in:app⟧ BuildModelCommand <<DomainCommand>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ BuildArchitectureModelUseCase <<ApplicationService>>]
 [<AS>⟦in:app⟧ BuildArchitectureModelUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦in:app⟧ BuildModelResult <<ApplicationModel>>]
 [<PA>⟦a.in:mp⟧ DiagramMojo <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ GenerateDiagramsUseCase <<ApplicationService>>]
 [<DC>⟦in:app⟧ GenerateDiagramsCommand <<DomainCommand>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ GenerateDiagramsUseCase <<ApplicationService>>]
 [<AS>⟦in:app⟧ GenerateDiagramsUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦in:app⟧ GenerationResult <<ApplicationModel>>]
-[<PA>⟦a.in:mp⟧ DiagramMojo <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ CompileSourcesUseCase <<ApplicationService>>]
-[<DC>⟦in:app⟧ CompileSourcesCommand <<DomainCommand>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ CompileSourcesUseCase <<ApplicationService>>]
-[<AS>⟦in:app⟧ CompileSourcesUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦in:app⟧ CompiledInput <<ApplicationModel>>]

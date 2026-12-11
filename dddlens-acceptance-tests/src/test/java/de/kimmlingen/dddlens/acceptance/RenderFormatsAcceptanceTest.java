@@ -1,8 +1,8 @@
 package de.kimmlingen.dddlens.acceptance;
 
-import de.kimmlingen.dddlens.adapter.out.json.ModelExportReaderAdapter;
 import de.kimmlingen.dddlens.adapter.out.maven.MimaArtifactResolutionAdapter;
-import de.kimmlingen.dddlens.application.port.in.GenerationResult;
+import de.kimmlingen.dddlens.adapter.out.output.export.json.ModelExportReaderAdapter;
+import de.kimmlingen.dddlens.application.diagrams.port.in.GenerationResult;
 import de.kimmlingen.dddlens.bootstrap.DddlensRequest;
 import de.kimmlingen.dddlens.bootstrap.DddlensRunner;
 import de.kimmlingen.dddlens.domain.export.ExportedViews;

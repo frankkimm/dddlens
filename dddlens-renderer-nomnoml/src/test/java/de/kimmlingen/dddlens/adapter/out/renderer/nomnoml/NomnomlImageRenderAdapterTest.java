@@ -1,7 +1,7 @@
 package de.kimmlingen.dddlens.adapter.out.renderer.nomnoml;
 
-import de.kimmlingen.dddlens.application.model.ImageRequest;
-import de.kimmlingen.dddlens.application.model.RenderedImage;
+import de.kimmlingen.dddlens.application.diagrams.model.ImageRequest;
+import de.kimmlingen.dddlens.application.diagrams.model.RenderedImage;
 import de.kimmlingen.dddlens.domain.diagram.ImageSettings;
 import de.kimmlingen.dddlens.domain.diagram.ImageSource;
 import java.time.Duration;

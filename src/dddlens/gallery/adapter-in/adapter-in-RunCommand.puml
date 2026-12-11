@@ -41,12 +41,44 @@ skinparam class {
 }
 class "⟦a.in:cli⟧ RunCommand" as C_RunCommand <<PrimaryAdapter>> {
   --
+  {method} +PluginOptions pluginOptions()
+  {method} +Path pluginWorkspace()
   {method} +Integer call()
 }
+class "⟦a.in:cli⟧ UsesPlugins" as C_UsesPlugins <<Api>> {
+  --
+  {method} +PluginOptions pluginOptions()
+  {method} +Path pluginWorkspace()
+}
+class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationService>> {
+  --
+  {method} +WorkspaceResult execute(RunWorkspaceCommand)
+}
+class "⟦in:app⟧ RunWorkspaceCommand" as C_RunWorkspaceCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} applications: Set<String>
+  {field} options: RunOptions
+  {field} progress: WorkspaceProgress
+}
+class "⟦d:dom⟧ WorkspaceResult" as C_WorkspaceResult <<ValueObject>> {
+  {field} workspaceFile: Path
+  {field} applications: List<ApplicationResult>
+  {field} index: Path
+  {field} system: SystemResult
+  {field} frontends: List<AnalysedFrontend>
+}
+C_UsesPlugins <|.. C_RunCommand
+C_RunCommand --> C_RunWorkspaceUseCase
+C_RunWorkspaceCommand ..> C_RunWorkspaceUseCase : «is processed by»
+C_RunWorkspaceUseCase ..> C_WorkspaceResult : provides
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |
-|<#DAE8FC> PrimaryAdapter | a.in — Inbound adapter | cli — dddlens-cli |
+|<#FFFFCC> ValueObject | d — Domain | app — dddlens-application |
+|<#FFB266> DomainCommand | in — Inbound port | cli — dddlens-cli |
+|<#EEE8D5> ApplicationService | a.in — Inbound adapter | dom — dddlens-domain |
+|<#DAE8FC> PrimaryAdapter |  |  |
+|<#EEE8D5> Api |  |  |
 endlegend
 right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
 @enduml

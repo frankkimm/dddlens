@@ -1,0 +1,19 @@
+# Order service with the message channels of SmallRye Reactive Messaging.
+# Install the example first, then run from this folder: dddlens run
+version: 1
+system:
+  output: target/system
+applications:
+  - name: orders
+    version: 0.2.0
+    analysis: de.kimmlingen.dddlens:example-events-smallrye
+    config: dddlens.yaml
+    output: target/orders
+    apis:
+      - contracts/asyncapi.yaml
+externalSystems:
+  - name: fulfilment
+    kind: partner
+    description: Fulfilment that ships the placed orders
+    receives:
+      - { contract: orderEvents }

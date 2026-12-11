@@ -2,7 +2,7 @@ package de.kimmlingen.dddlens.adapter.out.yaml;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.DddlensConfiguration;
+import de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration;
 import de.kimmlingen.dddlens.domain.diagram.ImageBackground;
 import de.kimmlingen.dddlens.domain.diagram.ImageIsolation;
 import de.kimmlingen.dddlens.domain.diagram.ImageLayout;

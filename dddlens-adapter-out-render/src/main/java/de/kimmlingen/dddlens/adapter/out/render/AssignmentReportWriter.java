@@ -11,6 +11,7 @@ import de.kimmlingen.dddlens.domain.role.ResolvedRole;
 import de.kimmlingen.dddlens.domain.role.ResolvedRoles;
 import de.kimmlingen.dddlens.domain.role.Role;
 import de.kimmlingen.dddlens.domain.role.RoleAssignment;
+import de.kimmlingen.dddlens.domain.usecase.HandoverDerivation;
 import de.kimmlingen.dddlens.domain.usecase.UseCaseView;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -47,6 +48,20 @@ final class AssignmentReportWriter {
      * @return the report as Markdown
      */
     static String render(final ArchitectureModel model, final Labels labels, final List<UseCaseView> views) {
+        return render(model, labels, views, List.of());
+    }
+
+    /**
+     * Renders the report with the sections about the views of the use cases and the paths of handovers.
+     *
+     * @param model  the model
+     * @param labels labels in the configured language
+     * @param views  views of the use cases; none leaves the section out
+     * @param paths  paths of handovers over tables to the channels; none leaves the section out
+     * @return the report as Markdown
+     */
+    static String render(final ArchitectureModel model, final Labels labels, final List<UseCaseView> views,
+            final List<HandoverDerivation.HandoverPath> paths) {
         final List<String> out = new ArrayList<>();
         out.add("# " + labels.get("report.title"));
         out.add("");
@@ -64,6 +79,15 @@ final class AssignmentReportWriter {
         for (final Severity severity : Severity.values()) {
             final long count = model.findings().stream().filter(finding -> finding.severity() == severity).count();
             out.add("| " + severity + " | " + count + " |");
+        }
+        // the key figures of the code, collected while reading the sources; missing when only archives were read
+        if (model.code() != null) {
+            out.add("| " + labels.get("report.code.files") + " | " + model.code().files() + " |");
+            out.add("| " + labels.get("report.code.lines") + " | " + model.code().lines() + " |");
+            if (!model.code().largest().isEmpty()) {
+                out.add("| " + labels.get("report.code.largest") + " | " + String.join(", ", model.code().largest()
+                    .stream().map(file -> "`" + file.type() + "` (" + file.lines() + ")").toList()) + " |");
+            }
         }
         out.add("");
         out.add("## " + labels.get("report.types"));
@@ -86,6 +110,8 @@ final class AssignmentReportWriter {
             PartitionReport.renderConcepts(model, labels, out);
         }
         UseCaseReport.render(views, labels, out);
+        UseCaseReport.renderHandovers(paths, labels, out);
+        ChannelReport.render(model.adapters().channels(), labels, out);
         ModuleReport.render(model.modules(), labels, out);
         out.add("## " + labels.get("report.findings"));
         out.add("");

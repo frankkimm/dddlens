@@ -1,7 +1,7 @@
 package de.kimmlingen.dddlens.adapter.out.git;
 
 import de.kimmlingen.dddlens.adapter.out.git.GitCommands.Result;
-import de.kimmlingen.dddlens.application.port.out.ProjectRevisionPort;
+import de.kimmlingen.dddlens.application.workspace.port.out.ProjectRevisionPort;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;

@@ -31,6 +31,17 @@ public record PartitionAssignment(TypeRef type, String partition, Basis basis, S
         /** The package of the type matches a pattern. */
         PACKAGE,
 
+        /** The type uses types of this part only (convention {@code partitionDerivation}). */
+        DERIVED,
+
+        /** The type uses types of several parts and returns types of this one (convention
+         *  {@code partitionDerivation}). */
+        RETURN,
+
+        /** The type uses types of several parts, and its name starts with the aggregate or the name of this one
+         *  (convention {@code partitionDerivation}). */
+        NAME,
+
         /** The application declares no parts; every type belongs to the implicit one. */
         IMPLICIT
     }

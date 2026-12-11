@@ -1,12 +1,13 @@
 package de.kimmlingen.dddlens.adapter.out.yaml;
 
+import de.kimmlingen.dddlens.application.analysis.model.ConfigurationDraft;
+import de.kimmlingen.dddlens.application.analysis.port.out.ConfigurationWriterPort;
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.ConfigurationDraft;
-import de.kimmlingen.dddlens.application.model.DddlensConfiguration;
-import de.kimmlingen.dddlens.application.model.DddlensConfiguration.AdaptersConfig;
-import de.kimmlingen.dddlens.application.model.DddlensConfiguration.ClassConfig;
-import de.kimmlingen.dddlens.application.model.DddlensConfiguration.RuleConfig;
-import de.kimmlingen.dddlens.application.port.out.ConfigurationWriterPort;
+import de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration;
+import de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration.AdaptersConfig;
+import de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration.ClassConfig;
+import de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration.RuleConfig;
+import de.kimmlingen.dddlens.domain.convention.Convention;
 import de.kimmlingen.dddlens.domain.model.TypeKind;
 import de.kimmlingen.dddlens.domain.role.Role;
 import java.io.IOException;
@@ -30,6 +31,9 @@ import java.util.regex.Pattern;
  * an existing configuration is never replaced.
  */
 public class YamlConfigurationWriterAdapter implements ConfigurationWriterPort {
+
+    /** The outbound ports directly below application, part of the default {@code application..port.out..}. */
+    private static final String LAYER_BEFORE_PART_PORTS = "application.port.out..";
 
     /** Longest line before a rule is wrapped. */
     static final int LINE_LENGTH = 120;
@@ -110,6 +114,9 @@ public class YamlConfigurationWriterAdapter implements ConfigurationWriterPort {
         draft.header().forEach(line -> lines.add(comment("", line)));
         lines.add("version: " + configuration.version());
         lines.add("basePackage: " + scalar(configuration.basePackage()));
+        if (configuration.conventions().profile() != null) {
+            lines.add("profile: " + scalar(configuration.conventions().profile()));
+        }
         scope(configuration, draft, lines);
         if (configuration.heuristics().inheritRoleToSubtypes()) {
             lines.add("");
@@ -132,9 +139,13 @@ public class YamlConfigurationWriterAdapter implements ConfigurationWriterPort {
                 entry(draft.classComments().get(entry.className()), single(entry), lines);
             }
         }
-        adapters(configuration.adapters(), lines);
+        adapters(configuration.adapters(), configuration.conventions().holds(Convention.DIAGRAM_DEFAULTS), lines);
         partitions(draft, lines);
-        diagrams(configuration.diagrams(), lines);
+        if (!(configuration.conventions().holds(Convention.DIAGRAM_DEFAULTS) && configuration.adapters() != null
+            && configuration.diagrams().adapters() && configuration.diagrams().sequences())) {
+            // otherwise the convention diagramDefaults switches both on
+            diagrams(configuration.diagrams(), lines);
+        }
         output(configuration.output(), lines);
         return String.join("\n", lines) + "\n";
     }
@@ -155,6 +166,12 @@ public class YamlConfigurationWriterAdapter implements ConfigurationWriterPort {
             lines.add("  - name: " + scalar(partition.name()));
             if (partition.common()) {
                 lines.add("    kind: shared-kernel");
+            }
+            final boolean byName = draft.configuration().conventions().holds(Convention.PARTITION_PACKAGES)
+                && partition.modules().isEmpty()
+                && (".." + segment(partition.name()) + "..").equals(partition.pattern());
+            if (byName) {
+                continue;
             }
             if (partition.modules().isEmpty()) {
                 lines.add("    packages: " + list(List.of(partition.pattern())));
@@ -214,24 +231,37 @@ public class YamlConfigurationWriterAdapter implements ConfigurationWriterPort {
         }
     }
 
-    private static void adapters(final AdaptersConfig adapters, final List<String> lines) {
+    private static void adapters(final AdaptersConfig adapters, final boolean defaults, final List<String> lines) {
         if (adapters == null || adapters.apiModelPackage() == null && adapters.inPackage() == null
             && adapters.outPackage() == null) {
             return;
         }
+        // with the convention diagramDefaults the packages of the hexagonal layout need no entry
+        final boolean inByDefault = defaults && (adapters.inPackage() == null
+            || YamlConfigurationAdapter.DEFAULT_IN_PACKAGE.equals(adapters.inPackage()));
+        final boolean outByDefault = defaults && (adapters.outPackage() == null
+            || YamlConfigurationAdapter.DEFAULT_OUT_PACKAGE.equals(adapters.outPackage()));
+        final boolean portByDefault = defaults && portByDefault(adapters.portPackage());
         lines.add("");
+        if (adapters.apiModelPackage() == null && inByDefault && outByDefault && portByDefault
+            && adapters.liquibase() == null) {
+            lines.add("adapters: {}   # in adapter.in.. and adapter.out.., ports in application..port.out..");
+            return;
+        }
         lines.add("adapters:");
         if (adapters.apiModelPackage() != null) {
             lines.add("  apiModelPackage: " + scalar(adapters.apiModelPackage()));
         }
-        if (adapters.inPackage() != null) {
+        if (adapters.inPackage() != null && !inByDefault) {
             lines.add("  in:");
             lines.add("    package: " + scalar(adapters.inPackage()));
         }
-        if (adapters.outPackage() != null) {
+        if (adapters.outPackage() != null && (!outByDefault || !portByDefault || adapters.liquibase() != null)) {
             lines.add("  out:");
-            lines.add("    package: " + scalar(adapters.outPackage()));
-            if (adapters.portPackage() != null) {
+            if (!outByDefault) {
+                lines.add("    package: " + scalar(adapters.outPackage()));
+            }
+            if (adapters.portPackage() != null && !portByDefault) {
                 lines.add("    portPackage: " + scalar(adapters.portPackage()));
             }
             if (adapters.liquibase() != null) {
@@ -388,22 +418,54 @@ public class YamlConfigurationWriterAdapter implements ConfigurationWriterPort {
             && expected.heuristics().equals(read.heuristics())
             && expected.rules().equals(read.rules())
             && expected.classes().equals(read.classes())
-            && sameAdapters(expected.adapters(), read.adapters());
+            && sameAdapters(expected.adapters(), read.adapters(),
+                expected.conventions().holds(Convention.DIAGRAM_DEFAULTS))
+            && expected.conventions().switchedOff().equals(read.conventions().switchedOff())
+            && Objects.equals(expected.conventions().profile(), read.conventions().profile());
         if (!same) {
             throw new DddlensException(DddlensException.OUTPUT_FAILED, "The configuration written to " + file
                 + " does not read back as proposed; it was not stored.");
         }
     }
 
-    private static boolean sameAdapters(final AdaptersConfig expected, final AdaptersConfig read) {
+    /**
+     * Compares the adapters; with the convention diagramDefaults a package the proposal leaves open reads back as the
+     * package of the hexagonal layout.
+     */
+    private static boolean sameAdapters(final AdaptersConfig expected, final AdaptersConfig read,
+            final boolean defaults) {
         if (expected == null || expected.apiModelPackage() == null && expected.inPackage() == null
             && expected.outPackage() == null) {
             return read == null;
         }
+        final String outPackage = expected.outPackage();
         return read != null && Objects.equals(expected.apiModelPackage(), read.apiModelPackage())
-            && Objects.equals(expected.inPackage(), read.inPackage())
-            && Objects.equals(expected.outPackage(), read.outPackage())
-            && Objects.equals(expected.outPackage() == null ? null : expected.portPackage(), read.portPackage())
-            && Objects.equals(expected.outPackage() == null ? null : expected.liquibase(), read.liquibase());
+            && Objects.equals(orDefault(expected.inPackage(), defaults, YamlConfigurationAdapter.DEFAULT_IN_PACKAGE),
+                read.inPackage())
+            && Objects.equals(orDefault(outPackage, defaults, YamlConfigurationAdapter.DEFAULT_OUT_PACKAGE),
+                read.outPackage())
+            && Objects.equals(defaults && portByDefault(outPackage == null ? null : expected.portPackage())
+                ? YamlConfigurationAdapter.DEFAULT_PORT_PACKAGE : expected.portPackage(), read.portPackage())
+            && Objects.equals(outPackage == null ? null : expected.liquibase(), read.liquibase());
+    }
+
+    /**
+     * Tells whether the default of the outbound ports covers a package: none, the default itself or the ports
+     * directly below {@code application}, which the default {@code application..port.out..} includes.
+     */
+    private static boolean portByDefault(final String portPackage) {
+        return portPackage == null || YamlConfigurationAdapter.DEFAULT_PORT_PACKAGE.equals(portPackage)
+            || LAYER_BEFORE_PART_PORTS.equals(portPackage);
+    }
+
+    private static String orDefault(final String value, final boolean defaults, final String fallback) {
+        return value == null && defaults ? fallback : value;
+    }
+
+    /**
+     * The package a part has by its name: lower case without blanks, hyphens and underscores.
+     */
+    private static String segment(final String name) {
+        return name.toLowerCase(Locale.ROOT).replace(" ", "").replace("-", "").replace("_", "");
     }
 }

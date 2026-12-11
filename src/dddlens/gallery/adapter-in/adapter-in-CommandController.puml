@@ -40,10 +40,315 @@ skinparam class {
   BackgroundColor<<ValueObject>> #FFFFCC
 }
 class "⟦a.in:ui⟧ CommandController" as C_CommandController <<PrimaryAdapter>>
+class "⟦in:app⟧ OpenWorkspaceUseCase" as C_OpenWorkspaceUseCase <<ApplicationService>> {
+  --
+  {method} +Status execute(Path)
+}
+class "⟦app:app⟧ Status" as C_Status <<ApplicationModel>> {
+  {field} open: boolean
+  {field} name: String
+  {field} file: String
+  {field} applications: List<ApplicationCard>
+  {field} outputs: List<String>
+  {field} frontends: List<String>
+}
+class "⟦in:app⟧ CorrectAssignmentUseCase" as C_CorrectAssignmentUseCase <<ApplicationService>> {
+  --
+  {method} +CorrectionResult execute(CorrectionCommand)
+}
+class "⟦app:app⟧ CorrectionCommand" as C_CorrectionCommand <<ApplicationModel>> {
+  {field} application: String
+  {field} kind: Kind
+  {field} type: String
+  {field} roles: List<String>
+  {field} details: Map<String, String>
+  {field} part: String
+  {field} fingerprint: String
+  {field} adopted: boolean
+}
+class "⟦app:app⟧ CorrectionResult" as C_CorrectionResult <<ApplicationModel>> {
+  {field} file: String
+  {field} fingerprint: String
+  {field} rejection: String
+  {field} field: String
+  {field} excerpt: List<ExcerptLine>
+  {field} saved: boolean
+}
+class "⟦in:app⟧ StartAnalysisUseCase" as C_StartAnalysisUseCase <<ApplicationService>> {
+  --
+  {method} +Analysis execute(application: String)
+}
+class "view.Analysis" as C_view_Analysis <<ApplicationModel>> {
+  {field} application: ElementRef
+  {field} run: boolean
+  {field} profile: String
+  {field} status: String
+  {field} agreement: Double
+  {field} deviations: List<Deviation>
+  {field} rules: List<ProposedRule>
+  {field} finished: Instant
+}
+class "⟦in:app⟧ ChangeRulesUseCase" as C_ChangeRulesUseCase <<ApplicationService>> {
+  --
+  {method} +RuleChangeResult execute(RuleCommand)
+}
+class "⟦app:app⟧ RuleCommand" as C_RuleCommand <<ApplicationModel>> {
+  {field} application: String
+  {field} kind: Kind
+  {field} index: int
+  {field} rule: Rule
+  {field} part: String
+  {field} newPart: Part
+  {field} fingerprint: String
+  {field} adopted: boolean
+}
+class "⟦app:app⟧ RuleChangeResult" as C_RuleChangeResult <<ApplicationModel>> {
+  {field} file: String
+  {field} fingerprint: String
+  {field} rejection: String
+  {field} field: String
+  {field} hits: List<ElementRef>
+  {field} changed: List<TypeChange>
+  {field} notApplied: List<NotApplied>
+  {field} excerpt: List<ExcerptLine>
+  {field} saved: boolean
+}
+class "⟦in:app⟧ RecordStateUseCase" as C_RecordStateUseCase <<ApplicationService>> {
+  --
+  {method} +RecordResult execute(Set<String>, successful: boolean, text: String)
+}
+class "⟦app:app⟧ RecordResult" as C_RecordResult <<ApplicationModel>> {
+  {field} committed: boolean
+  {field} commit: String
+  {field} message: String
+  {field} files: List<String>
+  {field} reason: String
+  {field} detail: String
+}
+class "⟦in:app⟧ LoadSettingsUseCase" as C_LoadSettingsUseCase <<ApplicationService>> {
+  --
+  {method} +Settings execute()
+}
+class "⟦app:app⟧ Settings" as C_Settings <<ApplicationModel>> {
+  {field} recording: boolean
+  {field} quickRun: boolean
+  {field} commitMessage: String
+  {field} repository: String
+  {field} branch: String
+  {field} blocked: String
+  {field} file: String
+  {field} fingerprint: String
+  {field} checkouts: String
+  {field} checkoutsSet: boolean
+  {field} graphvizDot: String
+  {field} graphvizUsed: String
+  {field} machineFile: String
+  {field} intellij: String
+  {field} intellijUsed: String
+  {field} vscode: String
+  {field} vscodeUsed: String
+}
+class "⟦in:app⟧ ChangeSettingsUseCase" as C_ChangeSettingsUseCase <<ApplicationService>> {
+  --
+  {method} +Settings execute(SettingsCommand)
+}
+class "⟦app:app⟧ SettingsCommand" as C_SettingsCommand <<ApplicationModel>> {
+  {field} recording: boolean
+  {field} quickRun: boolean
+  {field} commitMessage: String
+  {field} fingerprint: String
+  {field} checkouts: String
+  {field} graphvizDot: String
+  {field} intellij: String
+  {field} vscode: String
+}
+class "⟦in:app⟧ DiscardChangesUseCase" as C_DiscardChangesUseCase <<ApplicationService>> {
+  --
+  {method} +PendingChanges execute(application: String, fingerprint: String)
+}
+class "⟦app:app⟧ PendingChanges" as C_PendingChanges <<ApplicationModel>> {
+  {field} application: ElementRef
+  {field} file: String
+  {field} repository: String
+  {field} changed: boolean
+  {field} excerpt: List<ExcerptLine>
+  {field} fingerprint: String
+}
+class "⟦in:app⟧ CommitChangesUseCase" as C_CommitChangesUseCase <<ApplicationService>> {
+  --
+  {method} +RecordResult execute(application: String, fingerprint: String, message: String)
+}
+class "⟦in:app⟧ TestBuildCommandUseCase" as C_TestBuildCommandUseCase <<ApplicationService>> {
+  --
+  {method} +BuildTest execute(directory: String, command: String)
+}
+class "⟦app:app⟧ BuildTest" as C_BuildTest <<ApplicationModel>> {
+  {field} success: boolean
+  {field} exitCode: int
+  {field} timedOut: boolean
+  {field} seconds: long
+  {field} tail: List<String>
+}
+class "⟦in:app⟧ SaveWorkspaceUseCase" as C_SaveWorkspaceUseCase <<ApplicationService>> {
+  --
+  {method} +Saved execute(Save)
+}
+class "⟦app:app⟧ Save" as C_Save <<ApplicationModel>> {
+  {field} documentation: String
+  {field} projects: List<Project>
+  {field} createRepository: boolean
+  {field} replace: List<String>
+  {field} frontends: List<FrontendEntry>
+}
+class "⟦app:app⟧ Saved" as C_Saved <<ApplicationModel>> {
+  {field} workspaceFile: String
+  {field} applications: List<String>
+  {field} problems: List<Problem>
+  {field} repository: boolean
+}
+class "⟦in:app⟧ GenerateConfigurationUseCase" as C_GenerateConfigurationUseCase <<ApplicationService>> {
+  --
+  {method} +Analysis execute(application: String, profile: String)
+}
+class "model.Analysis" as C_model_Analysis <<ApplicationModel>> {
+  {field} application: String
+  {field} success: boolean
+  {field} stage: String
+  {field} failure: String
+  {field} tail: List<String>
+  {field} profile: String
+  {field} forced: boolean
+  {field} assessments: List<Assessment>
+  {field} scopeTypes: int
+  {field} openTypes: int
+  {field} configFile: String
+  {field} report: String
+}
+class "⟦in:app⟧ SetAccessUseCase" as C_SetAccessUseCase <<ApplicationService>> {
+  --
+  {method} +CorrectionResult execute(AccessCommand)
+}
+class "⟦app:app⟧ AccessCommand" as C_AccessCommand <<ApplicationModel>> {
+  {field} application: String
+  {field} useCase: String
+  {field} method: String
+  {field} table: String
+  {field} access: String
+  {field} fingerprint: String
+}
+class "⟦in:app⟧ ChoosePathUseCase" as C_ChoosePathUseCase <<ApplicationService>> {
+  --
+  {method} +Optional<Path> execute(ChoosePathQuery)
+}
+class "⟦in:app⟧ ChoosePathQuery" as C_ChoosePathQuery <<ApplicationModel>> {
+  {field} kind: PathKind
+  {field} title: String
+  {field} start: Path
+}
+class "⟦in:app⟧ OpenInIdeUseCase" as C_OpenInIdeUseCase <<ApplicationService>> {
+  --
+  {method} +Result execute(Command)
+}
+class "⟦in:app⟧ Command" as C_Command <<DomainCommand>> {
+  {field} application: String
+  {field} type: String
+  {field} ide: Ide
+}
+class "Result" as C_Result <<ApplicationModel>> {
+  {field} opened: boolean
+  {field} program: String
+  {field} file: String
+  {field} line: int
+}
+class "⟦in:app⟧ SetPrefixUseCase" as C_SetPrefixUseCase <<ApplicationService>> {
+  --
+  {method} +PrefixResult execute(PrefixCommand)
+}
+class "⟦app:app⟧ PrefixCommand" as C_PrefixCommand <<ApplicationModel>> {
+  {field} frontend: String
+  {field} prefix: String
+  {field} application: String
+  {field} rewrite: String
+}
+class "⟦app:app⟧ PrefixResult" as C_PrefixResult <<ApplicationModel>> {
+  {field} frontend: String
+  {field} prefixes: List<PrefixMapping>
+}
+class "⟦in:app⟧ AssignChannelUseCase" as C_AssignChannelUseCase <<ApplicationService>> {
+  --
+  {method} +ChannelDeclarationResult execute(ChannelAssignmentCommand)
+}
+class "⟦app:app⟧ ChannelAssignmentCommand" as C_ChannelAssignmentCommand <<ApplicationModel>> {
+  {field} application: String
+  {field} key: String
+  {field} contract: String
+}
+class "⟦app:app⟧ ChannelDeclarationResult" as C_ChannelDeclarationResult <<ApplicationModel>> {
+  {field} participant: String
+  {field} channels: List<String>
+}
+class "⟦in:app⟧ DeclareExternalChannelUseCase" as C_DeclareExternalChannelUseCase <<ApplicationService>> {
+  --
+  {method} +ChannelDeclarationResult execute(ExternalChannelCommand)
+}
+class "⟦app:app⟧ ExternalChannelCommand" as C_ExternalChannelCommand <<ApplicationModel>> {
+  {field} system: String
+  {field} sends: boolean
+  {field} contract: String
+  {field} subscription: String
+}
+C_CommandController --> C_OpenWorkspaceUseCase
+C_OpenWorkspaceUseCase ..> C_Status : provides
+C_CommandController --> C_CorrectAssignmentUseCase
+C_CorrectionCommand ..> C_CorrectAssignmentUseCase : «is processed by»
+C_CorrectAssignmentUseCase ..> C_CorrectionResult : provides
+C_CommandController --> C_StartAnalysisUseCase
+C_StartAnalysisUseCase ..> C_view_Analysis : provides
+C_CommandController --> C_ChangeRulesUseCase
+C_RuleCommand ..> C_ChangeRulesUseCase : «is processed by»
+C_ChangeRulesUseCase ..> C_RuleChangeResult : provides
+C_CommandController --> C_RecordStateUseCase
+C_RecordStateUseCase ..> C_RecordResult : provides
+C_CommandController --> C_LoadSettingsUseCase
+C_LoadSettingsUseCase ..> C_Settings : provides
+C_CommandController --> C_ChangeSettingsUseCase
+C_SettingsCommand ..> C_ChangeSettingsUseCase : «is processed by»
+C_ChangeSettingsUseCase ..> C_Settings : provides
+C_CommandController --> C_DiscardChangesUseCase
+C_DiscardChangesUseCase ..> C_PendingChanges : provides
+C_CommandController --> C_CommitChangesUseCase
+C_CommitChangesUseCase ..> C_RecordResult : provides
+C_CommandController --> C_TestBuildCommandUseCase
+C_TestBuildCommandUseCase ..> C_BuildTest : provides
+C_CommandController --> C_SaveWorkspaceUseCase
+C_Save ..> C_SaveWorkspaceUseCase : «is processed by»
+C_SaveWorkspaceUseCase ..> C_Saved : provides
+C_CommandController --> C_GenerateConfigurationUseCase
+C_GenerateConfigurationUseCase ..> C_model_Analysis : provides
+C_CommandController --> C_SetAccessUseCase
+C_AccessCommand ..> C_SetAccessUseCase : «is processed by»
+C_SetAccessUseCase ..> C_CorrectionResult : provides
+C_CommandController --> C_ChoosePathUseCase
+C_ChoosePathQuery ..> C_ChoosePathUseCase : «is processed by»
+C_CommandController --> C_OpenInIdeUseCase
+C_Command ..> C_OpenInIdeUseCase : «is processed by»
+C_OpenInIdeUseCase ..> C_Result : provides
+C_CommandController --> C_SetPrefixUseCase
+C_PrefixCommand ..> C_SetPrefixUseCase : «is processed by»
+C_SetPrefixUseCase ..> C_PrefixResult : provides
+C_CommandController --> C_AssignChannelUseCase
+C_ChannelAssignmentCommand ..> C_AssignChannelUseCase : «is processed by»
+C_AssignChannelUseCase ..> C_ChannelDeclarationResult : provides
+C_CommandController --> C_DeclareExternalChannelUseCase
+C_ExternalChannelCommand ..> C_DeclareExternalChannelUseCase : «is processed by»
+C_DeclareExternalChannelUseCase ..> C_ChannelDeclarationResult : provides
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |
-|<#DAE8FC> PrimaryAdapter | a.in — Inbound adapter | ui — dddlens-ui |
+|<#FFB266> DomainCommand | app — Application | app — dddlens-application |
+|<#EEE8D5> ApplicationService | in — Inbound port | ui — dddlens-ui |
+|<#FFFFFF> ApplicationModel | a.in — Inbound adapter |  |
+|<#DAE8FC> PrimaryAdapter |  |  |
 endlegend
 right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
 @enduml

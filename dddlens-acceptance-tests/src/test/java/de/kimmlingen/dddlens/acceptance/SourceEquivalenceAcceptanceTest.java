@@ -1,8 +1,8 @@
 package de.kimmlingen.dddlens.acceptance;
 
 import de.kimmlingen.dddlens.adapter.out.maven.MimaArtifactResolutionAdapter;
-import de.kimmlingen.dddlens.application.model.RunOptions;
-import de.kimmlingen.dddlens.application.port.in.RunWorkspaceCommand;
+import de.kimmlingen.dddlens.application.workspace.model.RunOptions;
+import de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceCommand;
 import de.kimmlingen.dddlens.bootstrap.DddlensRunner;
 import de.kimmlingen.dddlens.domain.workspace.ApplicationResult;
 import de.kimmlingen.dddlens.domain.workspace.WorkspaceResult;
@@ -115,11 +115,16 @@ class SourceEquivalenceAcceptanceTest {
         return result.applications().getFirst();
     }
 
-    /** Content without the basis, which names how the facts were read. */
+    /**
+     * Content without the basis, which names how the facts were read, and without the source lines of the calls of a
+     * use case: javac and the Eclipse compiler give a call over several lines the line of the method name or of the
+     * start of the expression, so the lines may differ by one or be missing.
+     */
     private static String content(final Path file) throws IOException {
         final String text = Files.readString(file, StandardCharsets.UTF_8);
         if (file.toString().endsWith(".json")) {
-            return text.replaceAll("(?s)\\n  \"basis\" ?: \\{.*?\\n  \\},", "");
+            return text.replaceAll("(?s)\\n  \"basis\" ?: \\{.*?\\n  \\},", "")
+                .replaceAll(",\\s*\\n\\s*\"line\" ?: ?\\d+", "");
         }
         // The section on the basis closes a report and differs on purpose.
         return text.replaceAll("(?s)\\n\\n## (Basis|Grundlage)\\n.*\\z", "");

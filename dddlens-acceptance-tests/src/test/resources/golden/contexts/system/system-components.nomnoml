@@ -5,6 +5,7 @@
 #.notanalysed: fill=#F8CECC bold dashed
 #.frontend: fill=#DAE8FC bold
 #.partner: fill=#EAEAEA bold
+#.client: fill=#FFFFFF
 #.planned: fill=#F5F5F5 stroke=#9E9E9E dashed
 #.LG:fill=#FFFFFF italic
 [<LG> Legend |
@@ -20,5 +21,7 @@ X? — client without matching interface
 [<planned> registry | (planned)]
 [<application> shop]
 [registry] --> [shop]
-[shop] PaymentRestClient -> [<lollipop> PaymentApi]
-[payment] BankRestClient -> [<socket> BankRestClient?]
+[shop] - [<client> PaymentRestClient]
+[<client> PaymentRestClient] -> [<lollipop> PaymentApi]
+[payment] - [<client> BankRestClient]
+[<client> BankRestClient] -> [<socket> BankRestClient?]

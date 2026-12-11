@@ -22,30 +22,36 @@ participant "⟦a.out:aoy⟧ YamlLocations" as P4 <<Adapter>>
 participant "⟦a.out:aoy⟧ MavenModulesSettingsReader" as P5 <<Adapter>>
 participant "⟦a.out:aoy⟧ OutputSettingsReader" as P6 <<Adapter>>
 participant "⟦a.out:aoy⟧ DocumentationSettingsReader" as P7 <<Adapter>>
-participant "⟦a.out:aob⟧ ClassFileInventoryAdapter" as P8 <<Adapter>>
-participant "⟦a.out:aob⟧ ClassFiles" as P9 <<Adapter>>
-participant "⟦a.out:aob⟧ CallSiteReader" as P10 <<Adapter>>
+participant "⟦a.out:jav⟧ ClassFileInventoryAdapter" as P8 <<Adapter>>
+participant "⟦a.out:jav⟧ ClassFiles" as P9 <<Adapter>>
+participant "⟦a.out:jav⟧ CallSiteReader" as P10 <<Adapter>>
 participant "⟦app:app⟧ ModelAssemblyService" as P11 <<ApplicationService>>
-participant "⟦out:app⟧ RoleSourcePort" as P12 <<OutboundService>>
-participant "⟦d:dom⟧ PrecedenceRule" as P13 <<DomainService>>
-participant "⟦d:dom⟧ ModelValidator" as P14 <<DomainService>>
-participant "⟦d:dom⟧ RelationDerivation" as P15 <<DomainService>>
-participant "⟦out:app⟧ RelationSourcePort" as P16 <<OutboundService>>
-participant "⟦app:app⟧ AdapterModelService" as P17 <<ApplicationService>>
-participant "⟦a.out:aob⟧ AdapterModelAdapter" as P18 <<Adapter>>
-participant "⟦a.out:aob⟧ AdapterFactsReader" as P19 <<Adapter>>
-participant "⟦a.out:aob⟧ CodeTypes" as P20 <<Adapter>>
-participant "⟦a.out:aob⟧ FrameworkCatalog" as P21 <<Adapter>>
-participant "⟦a.out:aol⟧ LiquibaseForeignKeysAdapter" as P22 <<Adapter>>
-participant "⟦app:app⟧ ModuleFactsService" as P23 <<ApplicationService>>
-participant "⟦d:dom⟧ PlacementService" as P24 <<DomainService>>
-participant "⟦a.out:aom⟧ MavenModulePomAdapter" as P25 <<Adapter>>
-participant "⟦d:dom⟧ PartitionAssignmentService" as P26 <<DomainService>>
-participant "⟦d:dom⟧ PartitionRelationDerivation" as P27 <<DomainService>>
-participant "⟦d:dom⟧ ConceptualDependencyDerivation" as P28 <<DomainService>>
-participant "⟦d:dom⟧ ModuleLayerService" as P29 <<DomainService>>
-participant "⟦d:dom⟧ ModuleCutService" as P30 <<DomainService>>
-participant "⟦d:dom⟧ ModuleRuleService" as P31 <<DomainService>>
+participant "⟦app:app⟧ ConventionService" as P12 <<ApplicationService>>
+participant "⟦out:app⟧ RoleSourcePort" as P13 <<OutboundService>>
+participant "⟦d:dom⟧ PrecedenceRule" as P14 <<DomainService>>
+participant "⟦app:app⟧ ProfileConventionService" as P15 <<ApplicationService>>
+participant "⟦out:app⟧ ArchitectureProfilePort" as P16 <<OutboundService>>
+participant "⟦d:dom⟧ ProfileSelection" as P17 <<DomainService>>
+participant "⟦d:dom⟧ ModelValidator" as P18 <<DomainService>>
+participant "⟦d:dom⟧ RelationDerivation" as P19 <<DomainService>>
+participant "⟦app:app⟧ AdapterModelService" as P20 <<ApplicationService>>
+participant "⟦a.out:jav⟧ AdapterModelAdapter" as P21 <<Adapter>>
+participant "⟦a.out:jav⟧ CodeTypes" as P22 <<Adapter>>
+participant "⟦a.out:jav⟧ AdapterFactsReader" as P23 <<Adapter>>
+participant "⟦a.out:jav⟧ JavaTechnologies" as P24 <<Adapter>>
+participant "⟦a.out:jav⟧ ApplicationSettingsAdapter" as P25 <<Adapter>>
+participant "⟦a.out:jav⟧ LiquibaseForeignKeysAdapter" as P26 <<Adapter>>
+participant "⟦d:dom⟧ DataAccessDerivation" as P27 <<DomainService>>
+participant "⟦app:app⟧ ModuleFactsService" as P28 <<ApplicationService>>
+participant "⟦d:dom⟧ PlacementService" as P29 <<DomainService>>
+participant "⟦a.out:aom⟧ MavenModulePomAdapter" as P30 <<Adapter>>
+participant "⟦d:dom⟧ PartitionAssignmentService" as P31 <<DomainService>>
+participant "⟦d:dom⟧ PartitionRelationDerivation" as P32 <<DomainService>>
+participant "⟦d:dom⟧ ConceptualDependencyDerivation" as P33 <<DomainService>>
+participant "⟦d:dom⟧ ModuleLayerService" as P34 <<DomainService>>
+participant "⟦d:dom⟧ ModuleCutService" as P35 <<DomainService>>
+participant "⟦d:dom⟧ ModuleRuleService" as P36 <<DomainService>>
+participant "⟦app:app⟧ ConventionReportService" as P37 <<ApplicationService>>
 [-> P1 : execute(BuildModelCommand)
 activate P1
 P1 -> P2 : buildModel(Path, AnalysisInput, boolean)
@@ -65,96 +71,143 @@ P2 -> P8 : read(AnalysisInput) [TypeInventoryPort]
 activate P8
 P8 -> P9 : list()
 P8 -> P9 : locator()
-P8 -> P10 : read()
+P8 -> P10 : readWithLines()
 P8 -> P10 : fieldDescriptors()
 P8 -> P10 : supertypes()
 deactivate P8
 note right of P2 : internal: checkConfiguration
+P2 -> P11 : effective(DddlensConfiguration, Collection)
+activate P11
+P11 -> P12 : apply(DddlensConfiguration, Collection)
+activate P12
+note right of P12 : internal: technicalPackages,\npartitionPackages
+deactivate P12
+deactivate P11
 P2 -> P11 : assemble(SourceContext, boolean)
 activate P11
-P11 -> P12 : kind()
-note right of P12 : implemented by DlcMarkerRoleSourceAdapter, JMoleculesRoleSourceAdapter, YamlRoleSourceAdapter
+P11 -> P13 : kind()
+note right of P13 : implemented by DlcMarkerRoleSourceAdapter, JMoleculesRoleSourceAdapter, YamlRoleSourceAdapter
 note right of P11 : internal: isEnabled
-P11 -> P12 : contribute(SourceContext)
-note right of P12 : implemented by DlcMarkerRoleSourceAdapter, JMoleculesRoleSourceAdapter, YamlRoleSourceAdapter
-P11 -> P13 : resolve(Collection)
-activate P13
-note right of P13 : internal: resolveFamily
-deactivate P13
-P11 -> P14 : validate(Map, Map, Scope)
+P11 -> P13 : contribute(SourceContext)
+note right of P13 : implemented by DlcMarkerRoleSourceAdapter, JMoleculesRoleSourceAdapter, YamlRoleSourceAdapter
+P11 -> P14 : resolve(Collection)
 activate P14
-note right of P14 : internal: needsRole,\nderiveIdentity,\ncheckRepository,\ncheckIdentityOf
+note right of P14 : internal: resolveFamily
 deactivate P14
-P11 -> P15 : derive(ArchitectureModel, ClassLinks)
-P11 -> P16 : contribute(SourceContext)
-deactivate P11
-P2 -> P17 : enrich(ArchitectureModel, DddlensConfiguration, AnalysisInput)
-activate P17
-P17 -> P18 : read(ArchitectureModel, DddlensConfiguration, AnalysisInput) [AdapterSourcePort]
+note right of P11 : internal: domainValue
+P11 -> P15 : roles(TypeInventory, String, Set, String, Scope, Set)
+activate P15
+P15 -> P16 : assess(TypeFacts)
+note right of P16 : implemented by HexagonalApplicationProfileAdapter, HexagonalProfileAdapter, LayeredProfileAdapter
+P15 -> P17 : select(Collection, String)
+P15 -> P16 : name()
+note right of P16 : implemented by HexagonalApplicationProfileAdapter, HexagonalProfileAdapter, LayeredProfileAdapter
+P15 -> P16 : propose(TypeFacts)
+note right of P16 : implemented by HexagonalApplicationProfileAdapter, HexagonalProfileAdapter, LayeredProfileAdapter
+deactivate P15
+P11 -> P18 : validate(Map, Map, Scope)
 activate P18
-P18 -> P19 : read()
-P18 -> P20 : close()
-P18 -> P21 : recognisesInterfaces()
+note right of P18 : internal: needsRole,\nderiveIdentity,\ncheckRepository,\ncheckIdentityOf
 deactivate P18
-P17 -> P22 : foreignKeys(AnalysisInput, String) [SchemaPort]
-deactivate P17
+P11 -> P19 : derive(ArchitectureModel, ClassLinks)
+deactivate P11
+P2 -> P20 : enrich(ArchitectureModel, DddlensConfiguration, AnalysisInput)
+activate P20
+P20 -> P21 : read(ArchitectureModel, DddlensConfiguration, AnalysisInput) [AdapterSourcePort]
+activate P21
+P21 -> P22 : outside()
+P21 -> P23 : read()
+P21 -> P22 : close()
+P21 -> P24 : recognises()
+deactivate P21
+P20 -> P25 : read(AnalysisInput) [ApplicationSettingsPort]
+note right of P20 : internal: withValues
+P20 -> P26 : foreignKeys(AnalysisInput, String) [SchemaPort]
+note right of P20 : internal: orphanGroupEntries
+deactivate P20
+P2 -> P11 : dataAccess(ArchitectureModel, DddlensConfiguration)
+activate P11
+P11 -> P27 : apply(ArchitectureModel, ClassLinks)
+activate P27
+note right of P27 : internal: derive,\nwithLinks,\nlink
+deactivate P27
+deactivate P11
 P2 -> P11 : place(ArchitectureModel, DddlensConfiguration)
 activate P11
-P11 -> P23 : moduleNames(Collection)
-activate P23
-P23 -> P24 : moduleName(String)
-note right of P23 : internal: classFolder
-P23 -> P25 : read(Collection) [ModulePomPort]
-deactivate P23
-P11 -> P24 : placements(Map, Map)
-activate P24
-note right of P24 : internal: moduleName,\nmodules,\nlayer
-deactivate P24
+P11 -> P28 : moduleNames(Collection)
+activate P28
+P28 -> P29 : moduleName(String)
+note right of P28 : internal: classFolder
+P28 -> P30 : read(Collection) [ModulePomPort]
+deactivate P28
+P11 -> P29 : placements(Map, Map)
+activate P29
+note right of P29 : internal: moduleName,\nmodules,\nlayer
+deactivate P29
 deactivate P11
 P2 -> P11 : partition(ArchitectureModel, DddlensConfiguration, boolean, boolean)
 activate P11
 note right of P11 : internal: types,\npresent
-P11 -> P26 : assign(ArchitectureModel, String, PartitionKind, List)
-activate P26
-note right of P26 : internal: validate,\npartitions,\nconsidered,\ncandidate,\nrelated,\naggregateMembers,\nmoduleCandidates,\npackageCandidates,\ndomainServices,\nvia
-deactivate P26
-P11 -> P27 : derive(ArchitectureModel, PartitionAssignments, List)
-activate P27
-note right of P27 : internal: declaration
-deactivate P27
-P11 -> P28 : derive(ArchitectureModel, PartitionAssignments, List)
+P11 -> P31 : assign(ArchitectureModel, String, PartitionKind, List, boolean)
+activate P31
+note right of P31 : internal: validate,\npartitions,\nconsidered,\ncandidate,\nrelated,\naggregateMembers,\nmoduleCandidates,\npackageCandidates,\ndomainServices,\nvia,\nderived,\nusedParts
+deactivate P31
+P11 -> P32 : derive(ArchitectureModel, PartitionAssignments, List)
+activate P32
+note right of P32 : internal: declaration
+deactivate P32
+P11 -> P33 : derive(ArchitectureModel, PartitionAssignments, List)
 deactivate P11
 P2 -> P11 : modules(ArchitectureModel, DddlensConfiguration, boolean, List)
 activate P11
-P11 -> P23 : attach(ArchitectureModel, DddlensConfiguration, boolean, Collection)
-activate P23
-note right of P23 : internal: moduleOfOrigin
-P23 -> P25 : read(Collection) [ModulePomPort]
-note right of P23 : internal: onClasspath,\nfacts
-note right of P23 : internal: moduleOfOrigin,\nlayerCounts
-P23 -> P29 : assign(ModuleFacts, Map, ModuleSettings)
-activate P29
-note right of P29 : internal: shares,\nlayer
-P29 -> P30 : cut(ModuleFacts)
-deactivate P29
-P23 -> P31 : check(ModuleFacts, ModuleSettings)
-activate P31
-note right of P31 : internal: assessment,\nallowed,\nsuggested
-deactivate P31
-note right of P23 : internal: findings
-deactivate P23
+P11 -> P28 : attach(ArchitectureModel, DddlensConfiguration, boolean, Collection)
+activate P28
+note right of P28 : internal: moduleOfOrigin
+P28 -> P30 : read(Collection) [ModulePomPort]
+note right of P28 : internal: onClasspath,\nfacts
+note right of P28 : internal: moduleOfOrigin,\nlayerCounts
+P28 -> P34 : assign(ModuleFacts, Map, ModuleSettings)
+activate P34
+note right of P34 : internal: shares,\nlayer
+P34 -> P35 : cut(ModuleFacts)
+deactivate P34
+P28 -> P36 : check(ModuleFacts, ModuleSettings)
+activate P36
+note right of P36 : internal: assessment,\nallowed,\nsuggested
+deactivate P36
+note right of P28 : internal: findings,\nwithoutExtension
+deactivate P28
+deactivate P11
+P2 -> P11 : conventionReport(DddlensConfiguration, Effective, ArchitectureModel, TypeInventory, Function)
+activate P11
+P11 -> P37 : report(DddlensConfiguration, Effective, ArchitectureModel, TypeInventory, Function)
+activate P37
+note right of P37 : internal: roles
+P37 -> P15 : roles(TypeInventory, String, Set, String, Scope, Set)
+note right of P37 : internal: details
+note right of P37 : internal: roles,\neffect,\nconfirmed,\nadded,\ntechnical
+P37 -> P12 : segment(String)
+P37 -> P27 : derive(ArchitectureModel, ClassLinks, boolean)
+activate P27
+note right of P27 : internal: ports,\ndeclaresProjection,\nprojection,\ninherited
+deactivate P27
+note right of P37 : internal: onlyLinks,\nsame
+P37 -> P27 : adapterAggregate(ArchitectureModel, Set)
+activate P27
+note right of P27 : internal: adapterAggregates,\nportAggregates,\nchosen
+deactivate P27
+deactivate P37
 deactivate P11
 deactivate P2
 deactivate P1
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |
-|<#EEE8D5> ApplicationService | d — Domain | aob — dddlens-adapter-out-bytecode |
-|<#E0E0E0> DomainService | app — Application | aol — dddlens-adapter-out-liquibase |
-|<#C0C0C0> OutboundService | out — Outbound port | aom — dddlens-adapter-out-maven |
-|<#F8CECC> Adapter | a.out — Outbound adapter | aoy — dddlens-adapter-out-yaml |
-|  |  | app — dddlens-application |
-|  |  | dom — dddlens-domain |
+|<#EEE8D5> ApplicationService | d — Domain | aom — dddlens-adapter-out-maven |
+|<#E0E0E0> DomainService | app — Application | aoy — dddlens-adapter-out-yaml |
+|<#C0C0C0> OutboundService | out — Outbound port | app — dddlens-application |
+|<#F8CECC> Adapter | a.out — Outbound adapter | dom — dddlens-domain |
+|  |  | jav — dddlens-java |
 endlegend
 right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
 @enduml

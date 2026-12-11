@@ -8,9 +8,13 @@ p1 -- i1
 component "registry\n(planned)" <<partner>> <<planned>> as p2 #F5F5F5;line.dashed;line:9E9E9E;text:757575
 component "shop" as p3 #D5E8D4
 p2 .[#9E9E9E,dashed].> p3
-p3 --> i1 : PaymentRestClient
+component "PaymentRestClient" <<client>> as c1
+p3 -- c1
+c1 --> i1
 interface "BankRestClient?" <<unresolved>> as u1
-p1 --> u1
+component "BankRestClient" <<client>> as c2
+p1 -- c2
+c2 --> u1
 legend top left
 |= Legend |
 |<#D5E8D4> analysed application |

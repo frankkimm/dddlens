@@ -1,7 +1,191 @@
 {
   "formatVersion": 1,
   "generator": {
-    "dddlens": "${dddlens.version}"
+    "dddlens": "${dddlens.version}",
+    "extensions": [
+      {
+        "id": "api-asyncapi",
+        "kind": "api-description",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "api-openapi",
+        "kind": "api-description",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "asciidoc",
+        "kind": "page-format",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "html",
+        "kind": "page-format",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java",
+        "kind": "language",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-domainlifecycles",
+        "kind": "role-source",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-feign",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-javalin",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-jaxrs",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-jmolecules",
+        "kind": "role-source",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-jms",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-jpa",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-kafka",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-libraries",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-mapstruct",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-microprofile",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-mybatis",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-quarkus",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-rabbitmq",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-smallrye",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-spring",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-spring-data",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-spring-web",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "json",
+        "kind": "export",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "markdown",
+        "kind": "page-format",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "typescript",
+        "kind": "language",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      }
+    ]
   },
   "language": "en",
   "application": {
@@ -815,6 +999,65 @@
           "at": "com.example.shop.application.port.out.InvoiceRepository",
           "reason": "PORT_WITHOUT_ADAPTER"
         }
+      ],
+      "edges": [
+        {
+          "from": "com.example.shop.adapter.out.payment.PaymentClientAdapter",
+          "to": "EXTERNAL_SYSTEM:PaymentRestClient"
+        },
+        {
+          "from": "com.example.shop.application.InvoiceService",
+          "to": "com.example.shop.application.port.out.InvoiceRepository"
+        },
+        {
+          "from": "com.example.shop.application.InvoiceService",
+          "to": "com.example.shop.application.port.out.PaymentPort"
+        },
+        {
+          "from": "com.example.shop.application.InvoiceService",
+          "to": "com.example.shop.domain.Invoice"
+        },
+        {
+          "from": "com.example.shop.application.port.out.PaymentPort",
+          "to": "com.example.shop.adapter.out.payment.PaymentClientAdapter"
+        }
+      ],
+      "steps": [
+        {
+          "from": "com.example.shop.application.InvoiceService",
+          "method": "create",
+          "to": "com.example.shop.application.port.out.InvoiceRepository",
+          "called": "save",
+          "line": 37
+        },
+        {
+          "from": "com.example.shop.application.InvoiceService",
+          "method": "create",
+          "to": "com.example.shop.application.port.out.PaymentPort",
+          "called": "charge",
+          "line": 38
+        },
+        {
+          "from": "com.example.shop.application.InvoiceService",
+          "method": "create",
+          "to": "com.example.shop.domain.Invoice",
+          "called": "<init>",
+          "line": 36
+        },
+        {
+          "from": "com.example.shop.application.InvoiceService",
+          "method": "create",
+          "to": "com.example.shop.domain.Invoice",
+          "called": "amount",
+          "line": 38
+        },
+        {
+          "from": "com.example.shop.application.InvoiceService",
+          "method": "create",
+          "to": "com.example.shop.domain.Invoice",
+          "called": "id",
+          "line": 38
+        }
       ]
     },
     {
@@ -863,6 +1106,68 @@
         {
           "at": "com.example.shop.application.port.out.OrderRepository",
           "reason": "PORT_WITHOUT_ADAPTER"
+        }
+      ],
+      "edges": [
+        {
+          "from": "com.example.shop.application.OrderService",
+          "to": "com.example.shop.application.port.out.OrderRepository"
+        },
+        {
+          "from": "com.example.shop.application.OrderService",
+          "to": "com.example.shop.domain.Order"
+        },
+        {
+          "from": "com.example.shop.application.OrderService",
+          "to": "com.example.shop.domain.OrderLine"
+        },
+        {
+          "from": "com.example.shop.domain.Order",
+          "to": "com.example.shop.domain.OrderLine"
+        }
+      ],
+      "steps": [
+        {
+          "from": "com.example.shop.application.OrderService",
+          "method": "place",
+          "to": "com.example.shop.application.port.out.OrderRepository",
+          "called": "save",
+          "line": 35
+        },
+        {
+          "from": "com.example.shop.application.OrderService",
+          "method": "place",
+          "to": "com.example.shop.domain.Order",
+          "called": "<init>",
+          "line": 33
+        },
+        {
+          "from": "com.example.shop.application.OrderService",
+          "method": "place",
+          "to": "com.example.shop.domain.Order",
+          "called": "add",
+          "line": 34
+        },
+        {
+          "from": "com.example.shop.application.OrderService",
+          "method": "place",
+          "to": "com.example.shop.domain.Order",
+          "called": "id",
+          "line": 36
+        },
+        {
+          "from": "com.example.shop.application.OrderService",
+          "method": "place",
+          "to": "com.example.shop.domain.OrderLine",
+          "called": "<init>",
+          "line": 34
+        },
+        {
+          "from": "com.example.shop.domain.Order",
+          "method": "add",
+          "to": "com.example.shop.domain.OrderLine",
+          "called": "price",
+          "line": 41
         }
       ]
     }

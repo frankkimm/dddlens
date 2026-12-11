@@ -42,3 +42,7 @@ adapters:
 
 display:
   origin: layer
+
+# This example shows other things; the diagrams of the adapters and the sequences stay off.
+conventions:
+  diagramDefaults: false

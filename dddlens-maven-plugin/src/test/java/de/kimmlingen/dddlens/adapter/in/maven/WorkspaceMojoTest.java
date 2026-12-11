@@ -1,10 +1,10 @@
 package de.kimmlingen.dddlens.adapter.in.maven;
 
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.BuildRun;
-import de.kimmlingen.dddlens.application.port.in.RunWorkspaceCommand;
-import de.kimmlingen.dddlens.application.port.in.RunWorkspaceUseCase;
-import de.kimmlingen.dddlens.application.port.in.WorkspaceProgress.Step;
+import de.kimmlingen.dddlens.application.workspace.model.BuildRun;
+import de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceCommand;
+import de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceUseCase;
+import de.kimmlingen.dddlens.application.workspace.port.in.WorkspaceProgress.Step;
 import de.kimmlingen.dddlens.domain.workspace.ApplicationFailure;
 import de.kimmlingen.dddlens.domain.workspace.ApplicationResult;
 import de.kimmlingen.dddlens.domain.workspace.FailureStage;

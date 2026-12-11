@@ -1,6 +1,6 @@
 package de.kimmlingen.dddlens.acceptance;
 
-import de.kimmlingen.dddlens.application.port.in.RunWorkspaceCommand;
+import de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceCommand;
 import de.kimmlingen.dddlens.bootstrap.DddlensRunner;
 import de.kimmlingen.dddlens.domain.workspace.ApplicationOutcome;
 import de.kimmlingen.dddlens.domain.workspace.ApplicationResult;
@@ -94,6 +94,8 @@ class WorkspaceAcceptanceTest {
     @Test
     @DisplayName("documents only the selected application and lists the others on the entry page as not run")
     void shouldRunSelectedApplication() throws IOException {
+        // Without the page of an earlier run; a run of selected applications would keep its rows of the others.
+        Files.deleteIfExists(folder().resolve("index.html"));
         final WorkspaceResult result = new DddlensRunner(ExampleArtifactResolution.examples()).runWorkspace()
             .execute(new RunWorkspaceCommand(workspace, Set.of("order-yaml"), null, null));
 

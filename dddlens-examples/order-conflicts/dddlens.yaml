@@ -9,3 +9,7 @@ classes:
   - { class: domain.OrderLine, role: VALUE_OBJECT }
   - { class: application.PlaceOrderUseCase, role: [APPLICATION_SERVICE, PRIMARY_PORT] }
   - { class: domain.Missing, role: ENTITY }
+
+# The types without role are deliberate here; the roles the profile would give them stay off.
+conventions:
+  profileRules: false

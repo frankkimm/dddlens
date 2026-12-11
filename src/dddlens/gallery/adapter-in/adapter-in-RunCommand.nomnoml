@@ -29,18 +29,54 @@
 #background: transparent
 [<LG> Legend |
 [<LGS> Roles |
+[<VO> ValueObject]
+[<DC> DomainCommand]
+[<AS> ApplicationService]
 [<PA> PrimaryAdapter]
+[<API> Api]
 ]
 [<LGS> Layers |
+d — Domain
+in — Inbound port
 a.in — Inbound adapter
 ]
 [<LGS> Modules |
+app — dddlens-application
 cli — dddlens-cli
+dom — dddlens-domain
 ]
 ]
 
 [<PA> ⟦a.in:cli⟧ RunCommand <<PrimaryAdapter>> |
 |
++ PluginOptions pluginOptions()
++ Path pluginWorkspace()
 + Integer call()
 ]
+[<API> ⟦a.in:cli⟧ UsesPlugins <<Api>> |
+|
++ PluginOptions pluginOptions()
++ Path pluginWorkspace()
+]
+[<AS> ⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>> |
+|
++ WorkspaceResult execute(RunWorkspaceCommand)
+]
+[<DC> ⟦in:app⟧ RunWorkspaceCommand <<DomainCommand>> |
+workspaceFile: Path
+applications: Set<String>
+options: RunOptions
+progress: WorkspaceProgress
+]
+[<VO> ⟦d:dom⟧ WorkspaceResult <<ValueObject>> |
+workspaceFile: Path
+applications: List<ApplicationResult>
+index: Path
+system: SystemResult
+frontends: List<AnalysedFrontend>
+]
 
+[<API>⟦a.in:cli⟧ UsesPlugins <<Api>>]  <:-- [<PA>⟦a.in:cli⟧ RunCommand <<PrimaryAdapter>>]
+[<PA>⟦a.in:cli⟧ RunCommand <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]
+[<DC>⟦in:app⟧ RunWorkspaceCommand <<DomainCommand>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]  --[<label> provides] --> [<VO>⟦d:dom⟧ WorkspaceResult <<ValueObject>>]

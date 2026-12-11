@@ -26,8 +26,8 @@ public enum DiagramFamily {
      */
     public static DiagramFamily of(final DiagramKind kind) {
         return switch (kind) {
-            case DOMAIN_OVERVIEW, DOMAIN_AGGREGATE, DOMAIN_TOPIC, DOMAIN_PARTITION, DOMAIN_MODEL, DOMAIN_AREA ->
-                DOMAIN;
+            case DOMAIN_OVERVIEW, DOMAIN_AGGREGATE, DOMAIN_TOPIC, DOMAIN_PARTITION, DOMAIN_MODEL, DOMAIN_AREA,
+                DOMAIN_AREAS -> DOMAIN;
             case ADAPTER_IN_OVERVIEW, ADAPTER_IN_DETAIL, ADAPTER_OUT_OVERVIEW, ADAPTER_OUT_DETAIL -> ADAPTERS;
             case SEQUENCE -> SEQUENCES;
             case USE_CASE -> USE_CASES;

@@ -1,7 +1,7 @@
 package de.kimmlingen.dddlens.acceptance;
 
-import de.kimmlingen.dddlens.application.port.in.BuildModelResult;
-import de.kimmlingen.dddlens.application.port.in.GenerationResult;
+import de.kimmlingen.dddlens.application.diagrams.port.in.GenerationResult;
+import de.kimmlingen.dddlens.application.rolemodel.port.in.BuildModelResult;
 import de.kimmlingen.dddlens.bootstrap.DddlensRequest;
 import de.kimmlingen.dddlens.bootstrap.DddlensRunner;
 import java.io.File;

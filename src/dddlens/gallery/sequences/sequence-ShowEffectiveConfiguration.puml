@@ -1,0 +1,273 @@
+@startuml
+title dddlens – Sequence ShowEffectiveConfiguration
+hide footbox
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam participant {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<EntityManager>> #C0C0C0
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<Repository>> #C0C0C0
+}
+participant "⟦app:app⟧ ShowEffectiveConfigurationHandler" as P1 <<ApplicationService>>
+participant "⟦app:app⟧ WorkspacePreparationService" as P2 <<ApplicationService>>
+participant "⟦a.out:aoy⟧ YamlWorkspaceAdapter" as P3 <<Adapter>>
+participant "⟦a.out:aoy⟧ YamlLocations" as P4 <<Adapter>>
+participant "⟦a.out:aoy⟧ OutputSettingsReader" as P5 <<Adapter>>
+participant "⟦a.out:aoy⟧ DocumentationSettingsReader" as P6 <<Adapter>>
+participant "⟦a.out:aog⟧ GitProjectRevisionAdapter" as P7 <<Adapter>>
+participant "⟦a.out:aog⟧ GitCommands" as P8 <<Adapter>>
+participant "⟦a.out:aog⟧ GitCheckoutAdapter" as P9 <<Adapter>>
+participant "⟦a.out:aop2⟧ ProcessBuildAdapter" as P10 <<Adapter>>
+participant "⟦a.out:aop2⟧ ShellCommand" as P11 <<Adapter>>
+participant "⟦app:app⟧ ProjectInputService" as P12 <<ApplicationService>>
+participant "⟦a.out:aom⟧ MavenProjectStructureAdapter" as P13 <<Adapter>>
+participant "⟦a.out:aom⟧ MimaContexts" as P14 <<Adapter>>
+participant "⟦a.out:aom⟧ GradleProjectStructureReader" as P15 <<Adapter>>
+participant "⟦a.out:aom⟧ ProjectModelResolver" as P16 <<Adapter>>
+participant "⟦a.out:aom⟧ MimaArtifactResolutionAdapter" as P17 <<Adapter>>
+participant "⟦app:app⟧ CodeFactsService" as P18 <<ApplicationService>>
+participant "⟦a.out:jav⟧ EcjSourceCompilationAdapter" as P19 <<Adapter>>
+participant "⟦a.out:jav⟧ EcjCompiler" as P20 <<Adapter>>
+participant "⟦a.out:jav⟧ UncompilableMethods" as P21 <<Adapter>>
+participant "⟦a.out:jav⟧ MissingAnnotations" as P22 <<Adapter>>
+participant "⟦app:app⟧ DocumentationService" as P23 <<ApplicationService>>
+participant "⟦a.out:aoy⟧ YamlConfigurationAdapter" as P24 <<Adapter>>
+participant "⟦a.out:aoy⟧ MavenModulesSettingsReader" as P25 <<Adapter>>
+participant "⟦a.out:jav⟧ ClassFileInventoryAdapter" as P26 <<Adapter>>
+participant "⟦a.out:jav⟧ ClassFiles" as P27 <<Adapter>>
+participant "⟦a.out:jav⟧ CallSiteReader" as P28 <<Adapter>>
+participant "⟦app:app⟧ ModelAssemblyService" as P29 <<ApplicationService>>
+participant "⟦app:app⟧ ConventionService" as P30 <<ApplicationService>>
+participant "⟦out:app⟧ RoleSourcePort" as P31 <<OutboundService>>
+participant "⟦d:dom⟧ PrecedenceRule" as P32 <<DomainService>>
+participant "⟦app:app⟧ ProfileConventionService" as P33 <<ApplicationService>>
+participant "⟦d:dom⟧ ModelValidator" as P34 <<DomainService>>
+participant "⟦d:dom⟧ RelationDerivation" as P35 <<DomainService>>
+participant "⟦app:app⟧ AdapterModelService" as P36 <<ApplicationService>>
+participant "⟦a.out:jav⟧ AdapterModelAdapter" as P37 <<Adapter>>
+participant "⟦a.out:jav⟧ CodeTypes" as P38 <<Adapter>>
+participant "⟦a.out:jav⟧ AdapterFactsReader" as P39 <<Adapter>>
+participant "⟦a.out:jav⟧ JavaTechnologies" as P40 <<Adapter>>
+participant "⟦a.out:jav⟧ ApplicationSettingsAdapter" as P41 <<Adapter>>
+participant "⟦a.out:jav⟧ LiquibaseForeignKeysAdapter" as P42 <<Adapter>>
+participant "⟦d:dom⟧ DataAccessDerivation" as P43 <<DomainService>>
+participant "⟦app:app⟧ ModuleFactsService" as P44 <<ApplicationService>>
+participant "⟦d:dom⟧ PlacementService" as P45 <<DomainService>>
+participant "⟦a.out:aom⟧ MavenModulePomAdapter" as P46 <<Adapter>>
+participant "⟦d:dom⟧ PartitionAssignmentService" as P47 <<DomainService>>
+participant "⟦d:dom⟧ PartitionRelationDerivation" as P48 <<DomainService>>
+participant "⟦d:dom⟧ ConceptualDependencyDerivation" as P49 <<DomainService>>
+participant "⟦d:dom⟧ ModuleLayerService" as P50 <<DomainService>>
+participant "⟦d:dom⟧ ModuleRuleService" as P51 <<DomainService>>
+participant "⟦app:app⟧ ConventionReportService" as P52 <<ApplicationService>>
+[-> P1 : execute(ShowEffectiveConfigurationCommand)
+activate P1
+P1 -> P2 : load(Path)
+activate P2
+P2 -> P3 : load(Path) [WorkspacePort]
+activate P3
+P3 -> P4 : entries()
+P3 -> P5 : formats()
+P3 -> P5 : images()
+P3 -> P5 : page()
+P3 -> P6 : read()
+deactivate P3
+deactivate P2
+P1 -> P2 : select(Workspace, Set)
+P1 -> P2 : prepare(Application, Path, RunOptions, PreparationProgress)
+activate P2
+P2 -> P7 : revision(Path) [ProjectRevisionPort]
+activate P7
+P7 -> P8 : run()
+deactivate P7
+P2 -> P9 : checkout(RepositorySource, Path, boolean, Duration) [RepositoryCheckoutPort]
+activate P9
+P9 -> P8 : run()
+deactivate P9
+note right of P2 : internal: failure,\nprepare
+P2 -> P9 : checkout(RepositorySource, Path, boolean, Duration) [RepositoryCheckoutPort]
+P2 -> P10 : run(Build, Duration, Path, Consumer) [BuildPort]
+activate P10
+P10 -> P11 : of()
+deactivate P10
+P2 -> P12 : prepare(Application, Path, SourceSelection, RepositorySettings)
+activate P12
+P12 -> P13 : read(Path, RepositorySettings) [ProjectStructurePort]
+activate P13
+P13 -> P14 : overrides()
+P13 -> P15 : read()
+P13 -> P16 : newCopy()
+P13 -> P16 : remote()
+P13 -> P14 : rootMessage()
+deactivate P13
+note right of P12 : internal: analysed
+P12 -> P17 : resolve(List, List, RepositorySettings) [ArtifactResolutionPort]
+activate P17
+P17 -> P14 : overrides()
+P17 -> P14 : rootMessage()
+deactivate P17
+P12 -> P18 : collect(Collection, Collection)
+activate P18
+note right of P18 : internal: folder
+deactivate P18
+note right of P12 : internal: temporaryFolder
+P12 -> P19 : compile(List, List, List, Path) [SourceCompilationPort]
+activate P19
+P19 -> P20 : compileWithAgent()
+P19 -> P20 : delombok()
+P19 -> P20 : compile()
+P19 -> P21 : in()
+P19 -> P22 : used()
+P19 -> P22 : strip()
+deactivate P19
+note right of P12 : internal: delete,\nremoveAll
+note right of P12 : internal: fingerprint,\nwithUnresolved,\nonce
+deactivate P12
+P2 -> P7 : revision(Path) [ProjectRevisionPort]
+note right of P2 : internal: failure
+note right of P2 : internal: buildFailure
+P2 -> P17 : resolve(List, List, RepositorySettings) [ArtifactResolutionPort]
+P2 -> P7 : revision(Path) [ProjectRevisionPort]
+deactivate P2
+P1 -> P23 : buildModel(Path, AnalysisInput, boolean)
+activate P23
+P23 -> P24 : load(Path) [ConfigurationPort]
+activate P24
+P24 -> P4 : entries()
+P24 -> P4 : position()
+P24 -> P25 : read()
+P24 -> P5 : formats()
+P24 -> P5 : images()
+P24 -> P5 : page()
+P24 -> P6 : read()
+deactivate P24
+note right of P23 : internal: checkConfiguration
+P23 -> P26 : read(AnalysisInput) [TypeInventoryPort]
+activate P26
+P26 -> P27 : list()
+P26 -> P27 : locator()
+P26 -> P28 : readWithLines()
+P26 -> P28 : fieldDescriptors()
+P26 -> P28 : supertypes()
+deactivate P26
+note right of P23 : internal: checkConfiguration
+P23 -> P29 : effective(DddlensConfiguration, Collection)
+activate P29
+P29 -> P30 : apply(DddlensConfiguration, Collection)
+activate P30
+note right of P30 : internal: technicalPackages,\npartitionPackages
+deactivate P30
+deactivate P29
+P23 -> P29 : assemble(SourceContext, boolean)
+activate P29
+P29 -> P31 : kind()
+note right of P31 : implemented by DlcMarkerRoleSourceAdapter, JMoleculesRoleSourceAdapter, YamlRoleSourceAdapter
+note right of P29 : internal: isEnabled
+P29 -> P31 : contribute(SourceContext)
+note right of P31 : implemented by DlcMarkerRoleSourceAdapter, JMoleculesRoleSourceAdapter, YamlRoleSourceAdapter
+P29 -> P32 : resolve(Collection)
+activate P32
+note right of P32 : internal: resolveFamily
+deactivate P32
+note right of P29 : internal: domainValue
+P29 -> P33 : roles(TypeInventory, String, Set, String, Scope, Set)
+activate P33
+note right of P33 : internal: proposal
+deactivate P33
+P29 -> P34 : validate(Map, Map, Scope)
+activate P34
+note right of P34 : internal: needsRole,\nderiveIdentity,\ncheckRepository,\ncheckIdentityOf
+deactivate P34
+P29 -> P35 : derive(ArchitectureModel, ClassLinks)
+deactivate P29
+P23 -> P36 : enrich(ArchitectureModel, DddlensConfiguration, AnalysisInput)
+activate P36
+P36 -> P37 : read(ArchitectureModel, DddlensConfiguration, AnalysisInput) [AdapterSourcePort]
+activate P37
+P37 -> P38 : outside()
+P37 -> P39 : read()
+P37 -> P38 : close()
+P37 -> P40 : recognises()
+deactivate P37
+P36 -> P41 : read(AnalysisInput) [ApplicationSettingsPort]
+note right of P36 : internal: withValues
+P36 -> P42 : foreignKeys(AnalysisInput, String) [SchemaPort]
+note right of P36 : internal: orphanGroupEntries
+deactivate P36
+P23 -> P29 : dataAccess(ArchitectureModel, DddlensConfiguration)
+activate P29
+P29 -> P43 : apply(ArchitectureModel, ClassLinks)
+activate P43
+note right of P43 : internal: derive,\nwithLinks,\nlink
+deactivate P43
+deactivate P29
+P23 -> P29 : place(ArchitectureModel, DddlensConfiguration)
+activate P29
+P29 -> P44 : moduleNames(Collection)
+activate P44
+P44 -> P45 : moduleName(String)
+note right of P44 : internal: classFolder
+P44 -> P46 : read(Collection) [ModulePomPort]
+deactivate P44
+P29 -> P45 : placements(Map, Map)
+activate P45
+note right of P45 : internal: moduleName,\nmodules,\nlayer
+deactivate P45
+deactivate P29
+P23 -> P29 : partition(ArchitectureModel, DddlensConfiguration, boolean, boolean)
+activate P29
+note right of P29 : internal: types,\npresent
+P29 -> P47 : assign(ArchitectureModel, String, PartitionKind, List, boolean)
+activate P47
+note right of P47 : internal: validate,\npartitions,\nconsidered,\ncandidate,\nrelated,\naggregateMembers,\nmoduleCandidates,\npackageCandidates,\ndomainServices,\nvia,\nderived,\nusedParts
+deactivate P47
+P29 -> P48 : derive(ArchitectureModel, PartitionAssignments, List)
+activate P48
+note right of P48 : internal: declaration
+deactivate P48
+P29 -> P49 : derive(ArchitectureModel, PartitionAssignments, List)
+deactivate P29
+P23 -> P29 : modules(ArchitectureModel, DddlensConfiguration, boolean, List)
+activate P29
+P29 -> P44 : attach(ArchitectureModel, DddlensConfiguration, boolean, Collection)
+activate P44
+note right of P44 : internal: moduleOfOrigin,\nread,\nlayerCounts
+P44 -> P50 : assign(ModuleFacts, Map, ModuleSettings)
+P44 -> P51 : check(ModuleFacts, ModuleSettings)
+note right of P44 : internal: findings,\nwithoutExtension
+deactivate P44
+deactivate P29
+P23 -> P29 : conventionReport(DddlensConfiguration, Effective, ArchitectureModel, TypeInventory, Function)
+activate P29
+P29 -> P52 : report(DddlensConfiguration, Effective, ArchitectureModel, TypeInventory, Function)
+activate P52
+note right of P52 : internal: roles,\neffect,\ncoveredByProfile,\nconfirmed,\nadded,\ntechnical
+P52 -> P30 : segment(String)
+P52 -> P43 : derive(ArchitectureModel, ClassLinks, boolean)
+note right of P52 : internal: onlyLinks,\nsame
+P52 -> P43 : adapterAggregate(ArchitectureModel, Set)
+deactivate P52
+deactivate P29
+deactivate P23
+P1 -> P2 : failure(FailureStage, RuntimeException)
+deactivate P1
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#EEE8D5> ApplicationService | d — Domain | aog — dddlens-adapter-out-git |
+|<#E0E0E0> DomainService | app — Application | aom — dddlens-adapter-out-maven |
+|<#C0C0C0> OutboundService | out — Outbound port | aop2 — dddlens-adapter-out-process |
+|<#F8CECC> Adapter | a.out — Outbound adapter | aoy — dddlens-adapter-out-yaml |
+|  |  | app — dddlens-application |
+|  |  | dom — dddlens-domain |
+|  |  | jav — dddlens-java |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

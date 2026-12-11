@@ -1,7 +1,8 @@
 package de.kimmlingen.dddlens.adapter.out.render.pages;
 
+import de.kimmlingen.dddlens.adapter.out.output.page.markdown.MarkdownPageAdapter;
+import de.kimmlingen.dddlens.application.diagrams.port.out.PageWriteResult;
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.port.out.PageWriteResult;
 import de.kimmlingen.dddlens.domain.output.Document;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

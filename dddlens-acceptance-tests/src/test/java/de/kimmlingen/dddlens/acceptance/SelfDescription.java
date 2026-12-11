@@ -1,8 +1,8 @@
 package de.kimmlingen.dddlens.acceptance;
 
 import de.kimmlingen.dddlens.adapter.out.maven.MimaArtifactResolutionAdapter;
-import de.kimmlingen.dddlens.application.port.in.GenerationResult;
-import de.kimmlingen.dddlens.application.port.out.RendererProvisionPort;
+import de.kimmlingen.dddlens.application.diagrams.port.in.GenerationResult;
+import de.kimmlingen.dddlens.application.diagrams.port.out.RendererProvisionPort;
 import de.kimmlingen.dddlens.bootstrap.DddlensRequest;
 import de.kimmlingen.dddlens.bootstrap.DddlensRunner;
 import de.kimmlingen.dddlens.domain.finding.Finding;
@@ -44,11 +44,13 @@ final class SelfDescription {
     /**
      * Mutual uses of areas known and accepted: the architecture model holds the adapter model and the partitioning,
      * placements carry the abbreviation of the area, and display options of the diagrams reach into the adapter
-     * model; the areas in turn use the model. A new mutual use fails the build.
+     * model, and the rules of the architecture profiles hold as convention in every build of the model; the areas in
+     * turn use the model. A new mutual use fails the build.
      */
     static final List<String> KNOWN_MUTUAL_USES = List.of(
         "PARTITION_MUTUAL_DEPENDENCY [Adapter model, Diagrams]",
         "PARTITION_MUTUAL_DEPENDENCY [Adapter model, Role model]",
+        "PARTITION_MUTUAL_DEPENDENCY [Analysis, Role model]",
         "PARTITION_MUTUAL_DEPENDENCY [Diagrams, Role model]",
         "PARTITION_MUTUAL_DEPENDENCY [Parts, Role model]");
 

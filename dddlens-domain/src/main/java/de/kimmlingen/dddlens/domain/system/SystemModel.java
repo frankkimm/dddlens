@@ -1,6 +1,7 @@
 package de.kimmlingen.dddlens.domain.system;
 
 import de.kimmlingen.dddlens.domain.finding.Severity;
+import de.kimmlingen.dddlens.domain.frontend.AnalysedFrontend;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -15,10 +16,13 @@ import java.util.Objects;
  * @param findings            findings
  * @param conceptualRelations conceptual dependencies between systems, sorted
  * @param channelRelations    connections of applications over named message channels, sorted
+ * @param frontends           the frontends read in the run, with their match
+ * @param contracts           the contracts of the applications and the assignments of their channels
  */
 public record SystemModel(List<SystemParticipant> participants, List<InterfaceRelation> interfaceRelations,
         List<ContextRelation> contextRelations, List<SystemFinding> findings,
-        List<ConceptualRelation> conceptualRelations, List<ChannelRelation> channelRelations) {
+        List<ConceptualRelation> conceptualRelations, List<ChannelRelation> channelRelations,
+        List<AnalysedFrontend> frontends, SystemContracts contracts) {
 
     /**
      * Copies and sorts the lists.
@@ -29,6 +33,8 @@ public record SystemModel(List<SystemParticipant> participants, List<InterfaceRe
      * @param findings           findings; {@code null} becomes empty
      * @param conceptualRelations conceptual dependencies; {@code null} becomes empty
      * @param channelRelations    connections over channels; {@code null} becomes empty
+     * @param frontends           the frontends read in the run, with their match; {@code null} becomes empty
+     * @param contracts           contracts; {@code null} becomes none
      */
     public SystemModel {
         participants = participants == null ? List.of()
@@ -39,6 +45,44 @@ public record SystemModel(List<SystemParticipant> participants, List<InterfaceRe
         conceptualRelations = conceptualRelations == null ? List.of()
             : conceptualRelations.stream().sorted().toList();
         channelRelations = channelRelations == null ? List.of() : channelRelations.stream().sorted().toList();
+        frontends = frontends == null ? List.of() : List.copyOf(frontends);
+        contracts = contracts == null ? SystemContracts.NONE : contracts;
+    }
+
+    /**
+     * Creates a system without contracts.
+     *
+     * @param participants        participants
+     * @param interfaceRelations  connections
+     * @param contextRelations    relationships
+     * @param findings            findings
+     * @param conceptualRelations conceptual dependencies
+     * @param channelRelations    connections over channels
+     * @param frontends           the frontends read in the run
+     */
+    public SystemModel(final List<SystemParticipant> participants, final List<InterfaceRelation> interfaceRelations,
+            final List<ContextRelation> contextRelations, final List<SystemFinding> findings,
+            final List<ConceptualRelation> conceptualRelations, final List<ChannelRelation> channelRelations,
+            final List<AnalysedFrontend> frontends) {
+        this(participants, interfaceRelations, contextRelations, findings, conceptualRelations, channelRelations,
+            frontends, null);
+    }
+
+    /**
+     * Creates a system without frontends.
+     *
+     * @param participants        participants
+     * @param interfaceRelations  connections
+     * @param contextRelations    relationships
+     * @param findings            findings
+     * @param conceptualRelations conceptual dependencies
+     * @param channelRelations    connections over channels
+     */
+    public SystemModel(final List<SystemParticipant> participants, final List<InterfaceRelation> interfaceRelations,
+            final List<ContextRelation> contextRelations, final List<SystemFinding> findings,
+            final List<ConceptualRelation> conceptualRelations, final List<ChannelRelation> channelRelations) {
+        this(participants, interfaceRelations, contextRelations, findings, conceptualRelations, channelRelations,
+            null);
     }
 
     /**
@@ -100,6 +144,6 @@ public record SystemModel(List<SystemParticipant> participants, List<InterfaceRe
         final List<SystemFinding> all = new java.util.ArrayList<>(findings);
         all.addAll(additional);
         return new SystemModel(participants, interfaceRelations, contextRelations, all, conceptualRelations,
-            channelRelations);
+            channelRelations, frontends, contracts);
     }
 }

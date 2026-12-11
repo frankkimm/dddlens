@@ -59,7 +59,23 @@ public final class SystemPageAssembler {
         if (input.components() != null) {
             blocks.add(new Block.DiagramRef(input.components(), Text.of(TextKey.CAPTION_COMPONENTS)));
         }
+        input.contractChannels().forEach((contractChannel, diagram) -> blocks.add(new Block.DiagramRef(diagram,
+            Text.of(TextKey.CAPTION_CONTRACT_CHANNEL, contractChannel.substring(contractChannel.indexOf('#') + 1)))));
         return Section.of(SectionId.CONTEXT, blocks, List.of());
+    }
+
+    /** A contract channel by its title, else its name, linked to its diagram when one was drawn. */
+    private static Cell contractChannel(final SystemPageInput input, final String contractChannel) {
+        if (contractChannel == null) {
+            return Cell.of("");
+        }
+        final int hash = contractChannel.indexOf('#');
+        final String name = contractChannel.substring(hash + 1);
+        final String shown = hash < 0 ? name : input.system().contracts()
+            .channel(contractChannel.substring(0, hash), name).map(channel -> channel.title() == null
+                || channel.title().isBlank() ? name : channel.title()).orElse(name);
+        final String diagram = input.contractChannels().get(contractChannel);
+        return diagram == null ? Cell.of(shown) : Cell.of(shown).linked("diagram:" + diagram);
     }
 
     private static Optional<Section> systems(final SystemPageInput input) {
@@ -89,8 +105,16 @@ public final class SystemPageAssembler {
                     ? Cell.of(TextKey.ORIGIN_DECLARED) : Cell.of(TextKey.ORIGIN_DERIVED)));
         }
         for (final ChannelRelation relation : input.system().channelRelations()) {
-            rows.add(List.of(Cell.of(relation.from()), Cell.of(relation.to()), Cell.code(relation.channel()),
-                Cell.of(""), Cell.of(relation.technology().label()), Cell.of(TextKey.ORIGIN_DERIVED)));
+            // the queue of the receiver follows the channel; the contract channel stands where a client would
+            rows.add(List.of(Cell.of(relation.from()), Cell.of(relation.to()), Cell.code(relation.channel()
+                + (relation.subscription() == null ? "" : " (" + relation.subscription() + ")")),
+                contractChannel(input, relation.contractChannel()),
+                Cell.of(relation.technology().label()), Cell.of(switch (relation.basis()) {
+                    case CODE_NAME -> TextKey.ORIGIN_DERIVED;
+                    case CONFIGURATION -> TextKey.ORIGIN_CONFIGURATION;
+                    case CONTRACT -> TextKey.ORIGIN_CONTRACT;
+                    case WORKSPACE -> TextKey.ORIGIN_WORKSPACE;
+                })));
         }
         sort(rows);
         return Block.Table.of(List.of(Text.of(TextKey.COL_FROM), Text.of(TextKey.COL_TO),

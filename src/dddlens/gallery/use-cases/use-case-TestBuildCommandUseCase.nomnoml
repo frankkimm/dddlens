@@ -34,19 +34,24 @@
 [<AS> ApplicationService]
 [<PP> PrimaryPort]
 [<SP> SecondaryPort]
+[<CT> Controller]
 [<AD> Adapter]
-[<ND> open]
 ]
 [<LGS> Layers |
 app — Application
 in — Inbound port
 out — Outbound port
+a.in — Inbound adapter
 a.out — Outbound adapter
 ]
 [<LGS> Modules |
-aop — dddlens-adapter-out-process
+aop2 — dddlens-adapter-out-process
 app — dddlens-application
+ui — dddlens-ui
 ]
+]
+[<AF> Callers <<Layer>>|
+[<CT> ⟦a.in:ui⟧ CommandController <<Controller>> ]
 ]
 [<AF> Use case <<Layer>>|
 [<AF> Wizard <<Part>>|
@@ -65,11 +70,10 @@ app — dddlens-application
 ]
 ]
 [<AF> Outbound adapters <<Layer>>|
-[<AD> ⟦a.out:aop⟧ ProcessBuildAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aop2⟧ ProcessBuildAdapter <<Adapter>> ]
 ]
-[<ND> open: TestBuildCommandUseCase – no inbound adapter <<open>> ]
-[<PP>⟦in:app⟧ TestBuildCommandUseCase <<PrimaryPort>>]  --> [<ND>open: TestBuildCommandUseCase – no inbound adapter <<open>>]
+[<CT>⟦a.in:ui⟧ CommandController <<Controller>>]  -> [<PP>⟦in:app⟧ TestBuildCommandUseCase <<PrimaryPort>>]
 [<PP>⟦in:app⟧ TestBuildCommandUseCase <<PrimaryPort>>]  -> [<AS>⟦app:app⟧ TestBuildCommandHandler <<ApplicationService>>]
-[<SP>⟦out:app⟧ BuildPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aop⟧ ProcessBuildAdapter <<Adapter>>]
 [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ BuildPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ TestBuildCommandHandler <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]
+[<SP>⟦out:app⟧ BuildPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aop2⟧ ProcessBuildAdapter <<Adapter>>]

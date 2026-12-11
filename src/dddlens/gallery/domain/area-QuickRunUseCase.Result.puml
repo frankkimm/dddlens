@@ -38,8 +38,8 @@ skinparam class {
   BackgroundColor<<Table>> #FFF2CC
   BackgroundColor<<ValueObject>> #FFFFCC
 }
-package "Result" as F_Result <<Model>> {
-  class "Result" as C_Result__Result <<ApplicationModel>> {
+package "QuickRunUseCase.Result" as F_QuickRunUseCase_Result <<Model>> {
+  class "Result" as C_QuickRunUseCase_Result__Result <<ApplicationModel>> {
     {field} application: String
     {field} successful: boolean
     {field} stage: String
@@ -57,7 +57,7 @@ class "⟦in:app⟧ QuickRunUseCase" as C_QuickRunUseCase <<ApplicationService>>
   {field} + QuickRunUseCase.Result execute(QuickRunUseCase.Command)
 }
 C_Command ..> C_QuickRunUseCase : «is processed by» QuickRunHandler.execute
-C_QuickRunUseCase ..> C_Result__Result : «provides» QuickRunHandler.execute
+C_QuickRunUseCase ..> F_QuickRunUseCase_Result : «provides» QuickRunHandler.execute
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |

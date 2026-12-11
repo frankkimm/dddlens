@@ -35,14 +35,15 @@
 [<DS> DomainService]
 [<PP> PrimaryPort]
 [<SP> SecondaryPort]
+[<CT> Controller]
 [<AD> Adapter]
-[<ND> open]
 ]
 [<LGS> Layers |
 d — Domain
 app — Application
 in — Inbound port
 out — Outbound port
+a.in — Inbound adapter
 a.out — Outbound adapter
 ]
 [<LGS> Modules |
@@ -50,9 +51,14 @@ aog — dddlens-adapter-out-git
 aom — dddlens-adapter-out-maven
 aor — dddlens-adapter-out-render
 aoy — dddlens-adapter-out-yaml
+api — dddlens-api
 app — dddlens-application
 dom — dddlens-domain
+ui — dddlens-ui
 ]
+]
+[<AF> Callers <<Layer>>|
+[<CT> ⟦a.in:ui⟧ QueryController <<Controller>> ]
 ]
 [<AF> Use case <<Layer>>|
 [<AF> Wizard <<Part>>|
@@ -66,42 +72,49 @@ dom — dddlens-domain
 ]
 ]
 [<AF> Domain <<Layer>>|
+[<AF> Frontends <<Part>>|
+[<DS> ⟦d:dom⟧ FrontendDetection <<DomainService>> ]
+]
 [<AF> Wizard <<Part>>|
 [<DS> ⟦d:dom⟧ WizardPolicy <<DomainService>> ]
 ]
 ]
 [<AF> Outbound ports <<Layer>>|
+[<AF> Workspace and system <<Part>>|
+[<SP> ⟦out:app⟧ FrontendFolderPort <<SecondaryPort>> ]
+[<SP> ⟦out:app⟧ ProjectStructurePort <<SecondaryPort>> ]
+[<SP> ⟦out:app⟧ WorkspacePort <<SecondaryPort>> ]
+]
 [<AF> Wizard <<Part>>|
 [<SP> ⟦out:app⟧ ProjectFolderPort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ RemoteRepositoryPort <<SecondaryPort>> ]
-]
-[<AF> Workspace and system <<Part>>|
-[<SP> ⟦out:app⟧ ProjectStructurePort <<SecondaryPort>> ]
-[<SP> ⟦out:app⟧ WorkspacePort <<SecondaryPort>> ]
 ]
 [<AF> Comparison <<Part>>|
 [<SP> ⟦out:app⟧ WorkspaceRepositoryPort <<SecondaryPort>> ]
 ]
 ]
 [<AF> Outbound adapters <<Layer>>|
+[<AD> ⟦a.out:api⟧ FrontendFolderAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aog⟧ GitRemoteRepositoryAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aom⟧ MavenProjectStructureAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aor⟧ ProjectFolderAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aoy⟧ YamlWorkspaceAdapter <<Adapter>> ]
 ]
-[<ND> open: InspectSourcesUseCase – no inbound adapter <<open>> ]
-[<PP>⟦in:app⟧ InspectSourcesUseCase <<PrimaryPort>>]  --> [<ND>open: InspectSourcesUseCase – no inbound adapter <<open>>]
+[<CT>⟦a.in:ui⟧ QueryController <<Controller>>]  -> [<PP>⟦in:app⟧ InspectSourcesUseCase <<PrimaryPort>>]
+[<SP>⟦out:app⟧ WorkspaceRepositoryPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ FrontendFolderPort <<SecondaryPort>>]  -> [<AD>⟦a.out:api⟧ FrontendFolderAdapter <<Adapter>>]
 [<PP>⟦in:app⟧ InspectSourcesUseCase <<PrimaryPort>>]  -> [<AS>⟦app:app⟧ InspectSourcesHandler <<ApplicationService>>]
 [<SP>⟦out:app⟧ ProjectFolderPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aor⟧ ProjectFolderAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ ProjectStructurePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aom⟧ MavenProjectStructureAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ RemoteRepositoryPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aog⟧ GitRemoteRepositoryAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ WorkspacePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aoy⟧ YamlWorkspaceAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ WorkspaceRepositoryPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter <<Adapter>>]
-[<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ProjectFolderPort <<SecondaryPort>>]
-[<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ProjectStructurePort <<SecondaryPort>>]
-[<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ RemoteRepositoryPort <<SecondaryPort>>]
-[<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspacePort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspaceRepositoryPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ FrontendFolderPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ProjectFolderPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ RemoteRepositoryPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ProjectStructurePort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspacePort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ FrontendDetection <<DomainService>>]
 [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ WizardPolicy <<DomainService>>]
 [<AS>⟦app:app⟧ InspectSourcesHandler <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]
+[<SP>⟦out:app⟧ ProjectStructurePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aom⟧ MavenProjectStructureAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ WorkspacePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aoy⟧ YamlWorkspaceAdapter <<Adapter>>]

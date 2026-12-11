@@ -2,9 +2,9 @@ package de.kimmlingen.dddlens.adapter.in.web;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import de.kimmlingen.dddlens.application.model.view.View;
-import de.kimmlingen.dddlens.application.model.view.ViewQuery;
-import de.kimmlingen.dddlens.application.port.in.QuickRunUseCase;
+import de.kimmlingen.dddlens.application.correction.port.in.QuickRunUseCase;
+import de.kimmlingen.dddlens.application.exploration.model.view.View;
+import de.kimmlingen.dddlens.application.exploration.model.view.ViewQuery;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.LinkedHashMap;

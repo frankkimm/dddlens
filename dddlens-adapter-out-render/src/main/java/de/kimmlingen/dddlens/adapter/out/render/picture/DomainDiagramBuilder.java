@@ -12,6 +12,7 @@ import de.kimmlingen.dddlens.domain.role.ResolvedRoles;
 import de.kimmlingen.dddlens.domain.role.Role;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashMap;
@@ -151,6 +152,63 @@ public final class DomainDiagramBuilder {
         return new Run(model, options, Set.copyOf(shown)).build();
     }
 
+    /**
+     * Builds the overview of the areas of the domain picture: one box per area that has a diagram of its own, named
+     * like it, grouped by the part of its root if the application declares parts, with a line where a type of one
+     * area refers to another one.
+     *
+     * @param model   the model
+     * @param options display options
+     * @param roots   the roots of the areas with a diagram of their own
+     * @return the class diagram
+     */
+    public ClassDiagram areas(final ArchitectureModel model, final Options options, final Set<TypeRef> roots) {
+        final Run run = new Run(model, options, null);
+        final ClassDiagram picture = run.build();
+        final Map<String, String> titles = new LinkedHashMap<>();
+        picture.items().stream().filter(Frame.class::isInstance).map(Frame.class::cast)
+            .filter(frame -> roots.contains(TypeRef.of(frame.id().substring("frame:".length()))))
+            .forEach(frame -> titles.put(frame.id(), frame.title()));
+        final Map<String, List<Item>> byPart = new TreeMap<>();
+        final boolean parts = model.partitioning().declared();
+        titles.forEach((id, title) -> {
+            final TypeRef root = TypeRef.of(id.substring("frame:".length()));
+            final String part = parts ? model.partitioning().assignments().partitionOf(root).orElse("") : "";
+            byPart.computeIfAbsent(part, key -> new ArrayList<>()).add(new Box(id, title, "VO", "Area", List.of(),
+                null, root.qualifiedName()));
+        });
+        final List<Item> items = new ArrayList<>();
+        byPart.forEach((part, boxes) -> {
+            if (part.isEmpty()) {
+                items.addAll(boxes);
+            } else {
+                items.add(new Frame("part:" + part, part, "AF", "Part", boxes));
+            }
+        });
+        final Set<String> pairs = new LinkedHashSet<>();
+        picture.items().stream().filter(Edge.class::isInstance).map(Edge.class::cast)
+            .filter(edge -> titles.containsKey(edge.from()) && titles.containsKey(edge.to())
+                && !edge.from().equals(edge.to()))
+            .filter(edge -> pairs.add(edge.from() + "|" + edge.to()))
+            .forEach(edge -> items.add(new Edge(edge.from(), edge.to(), Edge.Kind.DEPENDS, "")));
+        return new ClassDiagram(ClassDiagram.Family.DOMAIN, Layout.DOWN, items);
+    }
+
+    /**
+     * Returns the name of an area: the simple name of its root with the enclosing type, prefixed with the last
+     * package segment if another root among the given ones has the same simple name.
+     *
+     * @param root  the root of the area
+     * @param roots the roots of all areas
+     * @return the name
+     */
+    public static String areaName(final TypeRef root, final Collection<TypeRef> roots) {
+        final long same = roots.stream().filter(other -> other.simpleName().equals(root.simpleName())).count();
+        final String packageName = root.packageName();
+        return same > 1 ? packageName.substring(packageName.lastIndexOf('.') + 1) + "-" + root.simpleName()
+            : root.simpleName();
+    }
+
     /** One building of one picture. */
     private static final class Run {
 
@@ -219,7 +277,7 @@ public final class DomainDiagramBuilder {
                         }
                     }
                 }
-                items.add(new Frame(frameId(root), name(root), "AF", "Model", content));
+                items.add(new Frame(frameId(root), frameName(root), "AF", "Model", content));
             });
             for (final TypeRef readModel : readModels) {
                 for (final FieldInfo field : model.types().get(readModel).fields()) {
@@ -327,10 +385,19 @@ public final class DomainDiagramBuilder {
 
         private String written(final String id) {
             if (id.startsWith("frame:")) {
-                return "AF " + name(TypeRef.of(id.substring("frame:".length())));
+                return "AF " + frameName(TypeRef.of(id.substring("frame:".length())));
             }
             final TypeRef type = TypeRef.of(id);
             return style(type)[0] + " " + name(type) + " " + style(type)[1];
+        }
+
+        /**
+         * Returns the title of a frame: the simple name of its root with the enclosing type, prefixed with the last
+         * package segment if another frame has a root of the same name. The area diagrams are named the same way;
+         * both renderers know a frame by its title, two frames of one title would be one.
+         */
+        private String frameName(final TypeRef root) {
+            return areaName(root, frames.keySet());
         }
 
         private TypeRef box(final TypeRef type) {

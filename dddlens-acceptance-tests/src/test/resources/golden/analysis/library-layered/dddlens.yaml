@@ -3,13 +3,12 @@
 # Rules marked "uncertain" rest on weak evidence; check them first.
 version: 1
 basePackage: com.example.library
+profile: layered
 
 scope:
   packages: [model.., repository.., service..]
 
 rules:
-  # Application
-  - { id: application-services, package: service.., kind: class, role: APPLICATION_SERVICE }
   # Ignored
   - { id: ignored, package: web.., kind: record, role: IGNORE }
 
@@ -17,8 +16,6 @@ classes:
   - { class: model.Book, role: AGGREGATE_ROOT, identity: isbn }
   - { class: model.Copy, role: ENTITY, identity: id }
   - { class: model.Loan, role: AGGREGATE_ROOT, identity: id }
-  - { class: model.LoanId, role: IDENTITY }
-  - { class: model.Period, role: VALUE_OBJECT }
   - { class: repository.BookRepository, role: REPOSITORY, aggregate: model.Book }
   - { class: repository.LoanRepository, role: REPOSITORY, aggregate: model.Loan }
   - { class: web.BookController, role: PRIMARY_ADAPTER }
@@ -26,10 +23,6 @@ classes:
 adapters:
   in:
     package: web..
-
-diagrams:
-  adapters: true
-  sequences: true
 
 output:
   formats: [nomnoml, plantuml, html, svg]

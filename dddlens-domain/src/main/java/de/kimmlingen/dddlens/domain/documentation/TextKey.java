@@ -59,6 +59,18 @@ public enum TextKey {
     SUB_USED,
     /** Subsection of the message channels. */
     SUB_CHANNELS,
+    /** Subsection of the paths over tables to the channels. */
+    SUB_HANDOVERS,
+    /** Introduction to the handover paths. */
+    HANDOVERS_INTRO,
+    /** Heading of a handover path: {@code Path to {0}}. */
+    HANDOVER_PATH,
+    /** Start of the step with the use cases that start a path. */
+    HANDOVER_TRIGGERS,
+    /** A path without a use case that starts it. */
+    HANDOVER_WITHOUT_TRIGGER,
+    /** The types written on a path: {@code (serialised: {0})}. */
+    HANDOVER_SERIALIZED,
     /** Subsection of the interfaces without a known consumer. */
     SUB_WITHOUT_CONSUMER,
     /** Subsection of the services of the domain. */
@@ -173,6 +185,12 @@ public enum TextKey {
     METRIC_TYPES,
     /** Metric: findings (error / warning / info). */
     METRIC_FINDINGS,
+    /** Row: source files. */
+    METRIC_FILES,
+    /** Row: lines of code. */
+    METRIC_LINES,
+    /** Row: the largest classes with their lines. */
+    METRIC_LARGEST,
 
     /** The origin line of the overview: {@code {0} · dddlens {1}}. */
     GENERATED_FROM,
@@ -220,10 +238,18 @@ public enum TextKey {
     ORIGIN_DERIVED,
     /** Origin of a relation: declared in the workspace file. */
     ORIGIN_DECLARED,
+    /** Origin of a relation over a channel: the same name from the values of the configuration. */
+    ORIGIN_CONFIGURATION,
+    /** Origin of a relation over a channel: both ends assigned to the same contract channel. */
+    ORIGIN_CONTRACT,
+    /** Origin of a relation over a channel: an assignment or an external system in the workspace file. */
+    ORIGIN_WORKSPACE,
     /** Caption of the context map. */
     CAPTION_CONTEXT_MAP,
     /** Caption of the components. */
     CAPTION_COMPONENTS,
+    /** Caption of the diagram of a contract channel: {@code Contract channel {0}}. */
+    CAPTION_CONTRACT_CHANNEL,
     /** Caption of the domain overview. */
     CAPTION_DOMAIN_OVERVIEW,
     /** Caption of an aggregate: {@code Aggregate {0}}. */

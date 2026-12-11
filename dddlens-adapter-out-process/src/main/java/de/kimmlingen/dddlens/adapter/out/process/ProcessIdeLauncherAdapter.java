@@ -1,8 +1,8 @@
 package de.kimmlingen.dddlens.adapter.out.process;
 
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.Ide;
-import de.kimmlingen.dddlens.application.port.out.IdeLauncherPort;
+import de.kimmlingen.dddlens.application.exploration.model.Ide;
+import de.kimmlingen.dddlens.application.exploration.port.out.IdeLauncherPort;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;

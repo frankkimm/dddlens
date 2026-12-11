@@ -1,0 +1,9 @@
+# Order example on an invented company library; the endpoints come from the example extension example-acme-plugin.
+version: 1
+basePackage: com.example.shop
+scope:
+  packages: [domain..]
+
+classes:
+  - { class: domain.Order, role: AGGREGATE_ROOT }
+  - { class: domain.OrderId, role: IDENTITY }

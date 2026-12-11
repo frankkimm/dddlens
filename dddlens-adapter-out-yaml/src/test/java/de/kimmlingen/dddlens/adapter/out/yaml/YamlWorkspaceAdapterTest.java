@@ -27,6 +27,42 @@ class YamlWorkspaceAdapterTest {
     private Path dir;
 
     @Test
+    @DisplayName("reads frontends with their descriptions of interfaces, prefixes and HTTP wrappers")
+    void shouldReadFrontends() throws IOException {
+        final Workspace workspace = adapter.load(write("""
+            version: 1
+            applications:
+              - name: backend
+                analysis: com.example:backend:1.0
+            frontends:
+              - name: web
+                directory: ../web
+                apis:
+                  - ../backend/openapi.yaml
+                  - artifact: com.example:backend-api:1.0
+                  - url: https://example.com/openapi.json
+                prefixes:
+                  - { prefix: /api/, application: backend, rewrite: "" }
+                httpWrappers:
+                  - { class: HttpService, method: get, verb: get, url: 1 }
+            """));
+
+        final de.kimmlingen.dddlens.domain.workspace.Frontend web = workspace.frontends().getFirst();
+        assertThat(web.directory()).isEqualTo(dir.resolve("../web").normalize());
+        assertThat(web.apis()).extracting(api -> api.kind() + " " + api.location()).containsExactly(
+            "FILE ../backend/openapi.yaml", "ARTIFACT com.example:backend-api:1.0",
+            "URL https://example.com/openapi.json");
+        assertThat(web.prefixes()).singleElement().satisfies(prefix -> {
+            assertThat(prefix.prefix()).isEqualTo("/api");
+            assertThat(prefix.rewrite()).isEmpty();
+        });
+        assertThat(web.httpWrappers()).singleElement().satisfies(wrapper -> {
+            assertThat(wrapper.verb()).isEqualTo("GET");
+            assertThat(wrapper.urlArgument()).isEqualTo(1);
+        });
+    }
+
+    @Test
     @DisplayName("reads a complete workspace and resolves paths against the folder of the file")
     void shouldReadCompleteWorkspace() throws IOException {
         final Workspace workspace = adapter.load(write("""

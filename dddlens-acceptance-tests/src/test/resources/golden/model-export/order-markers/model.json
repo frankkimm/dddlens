@@ -1,7 +1,191 @@
 {
   "formatVersion": 1,
   "generator": {
-    "dddlens": "${dddlens.version}"
+    "dddlens": "${dddlens.version}",
+    "extensions": [
+      {
+        "id": "api-asyncapi",
+        "kind": "api-description",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "api-openapi",
+        "kind": "api-description",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "asciidoc",
+        "kind": "page-format",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "html",
+        "kind": "page-format",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java",
+        "kind": "language",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-domainlifecycles",
+        "kind": "role-source",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-feign",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-javalin",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-jaxrs",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-jmolecules",
+        "kind": "role-source",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-jms",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-jpa",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-kafka",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-libraries",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-mapstruct",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-microprofile",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-mybatis",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-quarkus",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-rabbitmq",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-smallrye",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-spring",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-spring-data",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "java-spring-web",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "json",
+        "kind": "export",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "markdown",
+        "kind": "page-format",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "typescript",
+        "kind": "language",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      }
+    ]
   },
   "language": "en",
   "application": {
@@ -105,7 +289,11 @@
             "ref": "ReadModel",
             "priority": 0
           },
-          "details": {},
+          "details": {
+            "projectionOf": [
+              "com.example.order.domain.Order"
+            ]
+          },
           "overruled": []
         }
       ],
@@ -465,6 +653,13 @@
       "cardinality": "ONE"
     },
     {
+      "from": "com.example.order.application.OrderSummary",
+      "to": "com.example.order.domain.Order",
+      "kind": "PROJECTED_FROM",
+      "label": null,
+      "cardinality": "ONE"
+    },
+    {
       "from": "com.example.order.application.PlaceOrderCommand",
       "to": "com.example.order.application.OrderService",
       "kind": "PROCESSES",
@@ -615,6 +810,90 @@
         {
           "at": "com.example.order.domain.OrderRepository",
           "reason": "PORT_WITHOUT_ADAPTER"
+        }
+      ],
+      "edges": [
+        {
+          "from": "com.example.order.application.OrderService",
+          "to": "com.example.order.application.OrderQueryPort"
+        },
+        {
+          "from": "com.example.order.application.OrderService",
+          "to": "com.example.order.domain.Order"
+        },
+        {
+          "from": "com.example.order.application.OrderService",
+          "to": "com.example.order.domain.OrderRepository"
+        },
+        {
+          "from": "com.example.order.application.OrderService",
+          "to": "com.example.order.domain.PricingPolicy"
+        },
+        {
+          "from": "com.example.order.domain.Order",
+          "to": "com.example.order.domain.OrderLine"
+        },
+        {
+          "from": "com.example.order.domain.PricingPolicy",
+          "to": "com.example.order.domain.Order"
+        }
+      ],
+      "steps": [
+        {
+          "from": "com.example.order.application.OrderService",
+          "method": "findOrders",
+          "to": "com.example.order.application.OrderQueryPort",
+          "called": "findSummaries",
+          "line": 55
+        },
+        {
+          "from": "com.example.order.application.OrderService",
+          "method": "placeOrder",
+          "to": "com.example.order.domain.Order",
+          "called": "<init>",
+          "line": 41
+        },
+        {
+          "from": "com.example.order.application.OrderService",
+          "method": "placeOrder",
+          "to": "com.example.order.domain.Order",
+          "called": "id",
+          "line": 45
+        },
+        {
+          "from": "com.example.order.application.OrderService",
+          "method": "placeOrder",
+          "to": "com.example.order.domain.Order",
+          "called": "place",
+          "line": 43
+        },
+        {
+          "from": "com.example.order.application.OrderService",
+          "method": "placeOrder",
+          "to": "com.example.order.domain.OrderRepository",
+          "called": "save",
+          "line": 44
+        },
+        {
+          "from": "com.example.order.application.OrderService",
+          "method": "placeOrder",
+          "to": "com.example.order.domain.PricingPolicy",
+          "called": "priceOf",
+          "line": 42
+        },
+        {
+          "from": "com.example.order.domain.Order",
+          "method": "total",
+          "to": "com.example.order.domain.OrderLine",
+          "called": "subtotal",
+          "line": 62
+        },
+        {
+          "from": "com.example.order.domain.PricingPolicy",
+          "method": "priceOf",
+          "to": "com.example.order.domain.Order",
+          "called": "total",
+          "line": 17
         }
       ]
     }

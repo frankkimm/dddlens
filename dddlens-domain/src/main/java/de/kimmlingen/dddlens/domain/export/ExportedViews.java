@@ -18,13 +18,86 @@ import java.util.TreeMap;
  * @param useCases           views of the use cases
  * @param modules            Maven modules
  * @param moduleDependencies dependencies between the modules
+ * @param diagrams           diagrams with their images
+ * @param typePartBases      on what the part of each type rests, e.g. {@code PACKAGE} or {@code DERIVED}, by qualified
+ *                           name
+ * @param handoverPaths      paths of handovers over tables to the channels the application sends to
  */
 public record ExportedViews(String partitionKind, List<Partition> partitions, SortedMap<String, String> typeParts,
         List<UseCase> useCases, List<Module> modules, List<ModuleDependency> moduleDependencies,
-        List<Diagram> diagrams) {
+        List<Diagram> diagrams, SortedMap<String, String> typePartBases, List<HandoverPath> handoverPaths) {
 
     /** An export without these sections. */
-    public static final ExportedViews EMPTY = new ExportedViews(null, null, null, null, null, null, null);
+    public static final ExportedViews EMPTY = new ExportedViews(null, null, null, null, null, null, null, null);
+
+    /**
+     * A table between a use case that adds entries and one that reads them.
+     *
+     * @param table  name of the table
+     * @param writer qualified name of the entry of the writing use case
+     * @param reader qualified name of the entry of the reading use case
+     */
+    public record Handover(String table, String writer, String reader) {
+    }
+
+    /**
+     * The handovers that lead to a channel.
+     *
+     * @param channel      name of the channel
+     * @param sender       qualified name of the entry of the use case that sends
+     * @param triggers     qualified names of the entries of the use cases the path starts at
+     * @param handovers    the handovers, from the sender backwards
+     * @param messageTypes qualified names of the types the writers serialise
+     */
+    public record HandoverPath(String channel, String sender, List<String> triggers, List<Handover> handovers,
+            List<String> messageTypes) {
+
+        /**
+         * Copies the lists.
+         *
+         * @param channel      channel
+         * @param sender       sender
+         * @param triggers     triggers; {@code null} becomes empty
+         * @param handovers    handovers; {@code null} becomes empty
+         * @param messageTypes types; {@code null} becomes empty
+         */
+        public HandoverPath {
+            triggers = triggers == null ? List.of() : List.copyOf(triggers);
+            handovers = handovers == null ? List.of() : List.copyOf(handovers);
+            messageTypes = messageTypes == null ? List.of() : List.copyOf(messageTypes);
+        }
+    }
+
+    /**
+     * Creates the sections without paths of handovers.
+     *
+     * @param partitionKind      kind or {@code null}
+     * @param partitions         parts
+     * @param typeParts          parts of the types
+     * @param useCases           use cases
+     * @param modules            modules
+     * @param moduleDependencies dependencies
+     * @param diagrams           diagrams with their images
+     * @param typePartBases      bases of the parts of the types
+     */
+    public ExportedViews(final String partitionKind, final List<Partition> partitions,
+            final SortedMap<String, String> typeParts, final List<UseCase> useCases, final List<Module> modules,
+            final List<ModuleDependency> moduleDependencies, final List<Diagram> diagrams,
+            final SortedMap<String, String> typePartBases) {
+        this(partitionKind, partitions, typeParts, useCases, modules, moduleDependencies, diagrams, typePartBases,
+            null);
+    }
+
+    /**
+     * Returns these sections with the paths of handovers.
+     *
+     * @param paths the paths
+     * @return the sections
+     */
+    public ExportedViews withHandoverPaths(final List<HandoverPath> paths) {
+        return new ExportedViews(partitionKind, partitions, typeParts, useCases, modules, moduleDependencies, diagrams,
+            typePartBases, paths);
+    }
 
     /**
      * Normalises the components.
@@ -36,8 +109,11 @@ public record ExportedViews(String partitionKind, List<Partition> partitions, So
      * @param modules            modules; {@code null} becomes empty
      * @param moduleDependencies dependencies; {@code null} becomes empty
      * @param diagrams           diagrams with their images; {@code null} becomes empty
+     * @param typePartBases      bases of the parts of the types; {@code null} becomes empty
+     * @param handoverPaths      paths of handovers; {@code null} becomes empty
      */
     public ExportedViews {
+        handoverPaths = handoverPaths == null ? List.of() : List.copyOf(handoverPaths);
         partitionKind = partitionKind == null || partitionKind.isBlank() ? null : partitionKind;
         partitions = partitions == null ? List.of() : List.copyOf(partitions);
         typeParts = typeParts == null ? new TreeMap<>() : new TreeMap<>(typeParts);
@@ -45,6 +121,45 @@ public record ExportedViews(String partitionKind, List<Partition> partitions, So
         modules = modules == null ? List.of() : List.copyOf(modules);
         moduleDependencies = moduleDependencies == null ? List.of() : List.copyOf(moduleDependencies);
         diagrams = diagrams == null ? List.of() : List.copyOf(diagrams);
+        typePartBases = typePartBases == null ? new TreeMap<>() : new TreeMap<>(typePartBases);
+    }
+
+    /**
+     * Creates the sections without the bases of the parts.
+     *
+     * @param partitionKind      kind or {@code null}
+     * @param partitions         parts
+     * @param typeParts          parts of the types
+     * @param useCases           use cases
+     * @param modules            modules
+     * @param moduleDependencies dependencies
+     * @param diagrams           diagrams with their images
+     */
+    public ExportedViews(final String partitionKind, final List<Partition> partitions,
+            final SortedMap<String, String> typeParts, final List<UseCase> useCases, final List<Module> modules,
+            final List<ModuleDependency> moduleDependencies, final List<Diagram> diagrams) {
+        this(partitionKind, partitions, typeParts, useCases, modules, moduleDependencies, diagrams, null);
+    }
+
+    /**
+     * Returns these sections with the bases of the parts of the types.
+     *
+     * @param bases on what the part of each type rests, by qualified name
+     * @return the sections
+     */
+    public ExportedViews withPartBases(final Map<String, String> bases) {
+        return new ExportedViews(partitionKind, partitions, typeParts, useCases, modules, moduleDependencies, diagrams,
+            new TreeMap<>(bases), handoverPaths);
+    }
+
+    /**
+     * Returns on what the part of a type rests.
+     *
+     * @param type qualified name
+     * @return e.g. {@code CLASS}, {@code AGGREGATE}, {@code PACKAGE} or {@code DERIVED}; {@code null} if unknown
+     */
+    public String partBasisOf(final String type) {
+        return typePartBases.get(type);
     }
 
     /**
@@ -232,10 +347,12 @@ public record ExportedViews(String partitionKind, List<Partition> partitions, So
      * @param endpoints     tables, external systems and channels it reaches
      * @param openEnds      places where the chain ends
      * @param continuations use cases started in other applications
+     * @param edges         calls between participants and to endpoints
+     * @param steps         the calls that make the edges, with method and line
      */
     public record UseCase(String entry, String entryKind, String channel, List<String> operations, String input,
             String kind, List<Participant> participants, List<AggregateAccess> aggregates, List<Endpoint> endpoints,
-            List<OpenEnd> openEnds, List<Continuation> continuations) {
+            List<OpenEnd> openEnds, List<Continuation> continuations, List<Edge> edges, List<Step> steps) {
 
         /**
          * Validates and normalises the components.
@@ -251,6 +368,8 @@ public record ExportedViews(String partitionKind, List<Partition> partitions, So
          * @param endpoints     endpoints; {@code null} becomes empty
          * @param openEnds      open ends; {@code null} becomes empty
          * @param continuations continuations; {@code null} becomes empty
+         * @param edges         edges; {@code null} becomes empty, as in exports before they were written
+         * @param steps         steps; {@code null} becomes empty
          */
         public UseCase {
             Objects.requireNonNull(entry, "entry");
@@ -262,6 +381,82 @@ public record ExportedViews(String partitionKind, List<Partition> partitions, So
             endpoints = endpoints == null ? List.of() : List.copyOf(endpoints);
             openEnds = openEnds == null ? List.of() : List.copyOf(openEnds);
             continuations = continuations == null ? List.of() : List.copyOf(continuations);
+            edges = edges == null ? List.of() : List.copyOf(edges);
+            steps = steps == null ? List.of() : List.copyOf(steps);
+        }
+
+        /**
+         * Creates the view of a use case without edges and steps.
+         *
+         * @param entry         not {@code null}
+         * @param entryKind     kind or {@code null}
+         * @param channel       channel or {@code null}
+         * @param operations    operations or {@code null}
+         * @param input         input or {@code null}
+         * @param kind          kind or {@code null}
+         * @param participants  participants or {@code null}
+         * @param aggregates    aggregates or {@code null}
+         * @param endpoints     endpoints or {@code null}
+         * @param openEnds      open ends or {@code null}
+         * @param continuations continuations or {@code null}
+         */
+        public UseCase(final String entry, final String entryKind, final String channel,
+                final List<String> operations, final String input, final String kind,
+                final List<Participant> participants, final List<AggregateAccess> aggregates,
+                final List<Endpoint> endpoints, final List<OpenEnd> openEnds, final List<Continuation> continuations) {
+            this(entry, entryKind, channel, operations, input, kind, participants, aggregates, endpoints, openEnds,
+                continuations, null, null);
+        }
+    }
+
+    /**
+     * A call in a use case.
+     *
+     * @param from         qualified name of the caller
+     * @param to           qualified name of the callee or id of an endpoint ({@code KIND:name})
+     * @param viaInterface whether it reaches one of several implementations
+     */
+    public record Edge(String from, String to, boolean viaInterface) {
+
+        /**
+         * Validates the components.
+         *
+         * @param from         not {@code null}
+         * @param to           not {@code null}
+         * @param viaInterface through an interface
+         */
+        public Edge {
+            Objects.requireNonNull(from, "from");
+            Objects.requireNonNull(to, "to");
+        }
+    }
+
+    /**
+     * A call that makes an edge of a use case.
+     *
+     * @param from   qualified name of the calling type
+     * @param method calling method
+     * @param to     qualified name of the called type
+     * @param called called method
+     * @param line   source line of the call; {@code 0} if unknown
+     */
+    public record Step(String from, String method, String to, String called, int line) {
+
+        /**
+         * Validates the components.
+         *
+         * @param from   not {@code null}
+         * @param method not {@code null}
+         * @param to     not {@code null}
+         * @param called not {@code null}
+         * @param line   line; negative becomes {@code 0}
+         */
+        public Step {
+            Objects.requireNonNull(from, "from");
+            Objects.requireNonNull(method, "method");
+            Objects.requireNonNull(to, "to");
+            Objects.requireNonNull(called, "called");
+            line = Math.max(0, line);
         }
     }
 

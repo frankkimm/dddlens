@@ -37,56 +37,39 @@ out — Outbound port
 a.out — Outbound adapter
 ]
 [<LGS> Modules |
-aob — dddlens-adapter-out-bytecode
-aod — dddlens-adapter-out-dlc
 aog — dddlens-adapter-out-git
-aoj — dddlens-adapter-out-json
-aol — dddlens-adapter-out-liquibase
 aom — dddlens-adapter-out-maven
-aop — dddlens-adapter-out-process
-aop2 — dddlens-adapter-out-profiles
+aop2 — dddlens-adapter-out-process
+aop3 — dddlens-adapter-out-profiles
+aor — dddlens-adapter-out-render
+aoy — dddlens-adapter-out-yaml
+api — dddlens-api
+app — dddlens-application
 ]
 [<LGS> Modules |
-aor — dddlens-adapter-out-render
-aos — dddlens-adapter-out-sources
-aoy — dddlens-adapter-out-yaml
-app — dddlens-application
+jav — dddlens-java
+out — dddlens-output
 rn — dddlens-renderer-nomnoml
 rp — dddlens-renderer-plantuml
 ]
 ]
 
-[<AD> ⟦a.out:aob⟧ ClassFileInventoryAdapter <<Adapter>> ]
-[<SP> ⟦out:app⟧ TypeInventoryPort <<SecondaryPort>> |
+[<AD> ⟦a.out:api⟧ ApiTextAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ ApiTextPort <<SecondaryPort>> |
 |
-+ TypeInventory read(AnalysisInput)
++ Optional<String> file(Path)
++ Optional<String> archive(Path)
++ Optional<String> address(address: String)
++ List<String> descriptions(Path)
++ Optional<String> location(location: String)
++ List<Path> asyncApiFiles(Path)
 ]
-[<AD> ⟦a.out:aob⟧ DlcMarkerRoleSourceAdapter <<Adapter>> ]
-[<SP> ⟦out:app⟧ RoleSourcePort <<SecondaryPort>> |
+[<AD> ⟦a.out:api⟧ FrontendFolderAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ FrontendFolderPort <<SecondaryPort>> |
 |
-+ RoleSourceKind kind()
-+ RoleSourceResult contribute(SourceContext)
-]
-[<AD> ⟦a.out:aob⟧ EnhancementAdapter <<Adapter>> ]
-[<SP> ⟦out:app⟧ EnhancementPort <<SecondaryPort>> |
-|
-+ void enhance(EnhancementPlan, ArchitectureModel, RenderingEnvironment)
-]
-[<AD> ⟦a.out:aob⟧ JMoleculesRoleSourceAdapter <<Adapter>> ]
-[<AD> ⟦a.out:aob⟧ AdapterCodeAdapter <<Adapter>> ]
-[<SP> ⟦out:app⟧ AdapterCodePort <<SecondaryPort>> |
-|
-+ AdapterCode open(RenderingEnvironment)
-]
-[<AD> ⟦a.out:aob⟧ AdapterModelAdapter <<Adapter>> ]
-[<SP> ⟦out:app⟧ AdapterSourcePort <<SecondaryPort>> |
-|
-+ AdapterModel read(ArchitectureModel, DddlensConfiguration, AnalysisInput)
-]
-[<AD> ⟦a.out:aod⟧ DlcSequenceDiagramAdapter <<Adapter>> ]
-[<SP> ⟦out:app⟧ WovenSequenceDiagramPort <<SecondaryPort>> |
-|
-+ List<Diagram> render(ArchitectureModel, RenderingEnvironment)
++ Optional<Folder> frontend(Path)
++ OptionalInt httpPort(Path)
++ List<Path> frontendFolders(Path)
 ]
 [<AD> ⟦a.out:aog⟧ GitCheckoutAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ RepositoryCheckoutPort <<SecondaryPort>> |
@@ -143,48 +126,50 @@ rp — dddlens-renderer-plantuml
 + Optional<Path> stateFile(Path)
 + Optional<String> fileAt(Path, commit: String, path: String)
 ]
-[<AD> ⟦a.out:aoj⟧ AnalysisExportAdapter <<Adapter>> ]
-[<SP> ⟦out:app⟧ AnalysisExportPort <<SecondaryPort>> |
+[<AD> ⟦a.out:jav⟧ ClassFileInventoryAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ TypeInventoryPort <<SecondaryPort>> |
 |
-+ Document export(AnalysisOutcome)
++ TypeInventory read(AnalysisInput)
 ]
-[<AD> ⟦a.out:aoj⟧ DiffExportAdapter <<Adapter>> ]
-[<SP> ⟦out:app⟧ DiffExportPort <<SecondaryPort>> |
+[<AD> ⟦a.out:jav⟧ EnhancementAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ EnhancementPort <<SecondaryPort>> |
 |
-+ Document export(ModelDiff, Map<DiffCondition, Integer>)
-+ Document export(WorkspaceDiff, Map<DiffCondition, Integer>)
++ void enhance(EnhancementPlan, ArchitectureModel, RenderingEnvironment)
 ]
-[<AD> ⟦a.out:aoj⟧ ModelExportAdapter <<Adapter>> ]
-[<SP> ⟦out:app⟧ ModelExportPort <<SecondaryPort>> |
+[<AD> ⟦a.out:jav⟧ AdapterCodeAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ AdapterCodePort <<SecondaryPort>> |
 |
-+ Document export(ArchitectureModel, RenderingEnvironment)
-+ Document export(ArchitectureModel, RenderingEnvironment, List<DiagramImages>)
++ AdapterCode open(RenderingEnvironment)
 ]
-[<AD> ⟦a.out:aoj⟧ ModelExportReaderAdapter <<Adapter>> ]
-[<SP> ⟦out:app⟧ ModelExportReaderPort <<SecondaryPort>> |
+[<AD> ⟦a.out:jav⟧ AdapterModelAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ AdapterSourcePort <<SecondaryPort>> |
 |
-+ ExportedModel read(json: String, label: String)
++ AdapterModel read(ArchitectureModel, DddlensConfiguration, AnalysisInput)
 ]
-[<AD> ⟦a.out:aoj⟧ RunRecordAdapter <<Adapter>> ]
-[<SP> ⟦out:app⟧ RunRecordPort <<SecondaryPort>> |
+[<AD> ⟦a.out:jav⟧ DlcSequenceDiagramAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ WovenSequenceDiagramPort <<SecondaryPort>> |
 |
-+ List<RunRecord> read(Path)
-+ void write(Path, List<RunRecord>)
++ List<Diagram> render(ArchitectureModel, RenderingEnvironment)
 ]
-[<AD> ⟦a.out:aoj⟧ SystemExportAdapter <<Adapter>> ]
-[<SP> ⟦out:app⟧ SystemExportPort <<SecondaryPort>> |
-|
-+ Path write(SystemModel, SystemSettings)
-]
-[<AD> ⟦a.out:aoj⟧ SystemExportReaderAdapter <<Adapter>> ]
-[<SP> ⟦out:app⟧ SystemExportReaderPort <<SecondaryPort>> |
-|
-+ ExportedSystem read(json: String, label: String)
-]
-[<AD> ⟦a.out:aol⟧ LiquibaseForeignKeysAdapter <<Adapter>> ]
+[<AD> ⟦a.out:jav⟧ LiquibaseForeignKeysAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ SchemaPort <<SecondaryPort>> |
 |
 + List<ForeignKey> foreignKeys(AnalysisInput, directory: String)
+]
+[<AD> ⟦a.out:jav⟧ ApplicationSettingsAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ ApplicationSettingsPort <<SecondaryPort>> |
+|
++ Map<String, ConfigurationValue> read(AnalysisInput)
+]
+[<AD> ⟦a.out:jav⟧ EcjSourceCompilationAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ SourceCompilationPort <<SecondaryPort>> |
+|
++ CompiledSources compile(List<ProjectModule>, List<ProjectModule>, List<Path>, Path)
+]
+[<AD> ⟦a.out:jav⟧ SourceFileAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ SourceFilePort <<SecondaryPort>> |
+|
++ Optional<Path> locate(Path, type: String)
 ]
 [<AD> ⟦a.out:aom⟧ MavenModulePomAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ ModulePomPort <<SecondaryPort>> |
@@ -213,23 +198,62 @@ rp — dddlens-renderer-plantuml
 + ImageSource source()
 + List<RenderedImage> render(List<ImageRequest>, ImageSettings)
 ]
-[<AD> ⟦a.out:aop⟧ NativePathDialogAdapter <<Adapter>> ]
+[<AD> ⟦a.out:out⟧ AnalysisExportAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ AnalysisExportPort <<SecondaryPort>> |
+|
++ Document export(AnalysisOutcome)
+]
+[<AD> ⟦a.out:out⟧ DiffExportAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ DiffExportPort <<SecondaryPort>> |
+|
++ Document export(ModelDiff, Map<DiffCondition, Integer>)
++ Document export(WorkspaceDiff, Map<DiffCondition, Integer>)
+]
+[<AD> ⟦a.out:out⟧ ModelExportAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ ModelExportPort <<SecondaryPort>> |
+|
++ Document export(ArchitectureModel, RenderingEnvironment)
++ Document export(ArchitectureModel, RenderingEnvironment, List<DiagramImages>)
++ List<Document> exports(ArchitectureModel, RenderingEnvironment, List<DiagramImages>)
+]
+[<AD> ⟦a.out:out⟧ ModelExportReaderAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ ModelExportReaderPort <<SecondaryPort>> |
+|
++ ExportedModel read(json: String, label: String)
+]
+[<AD> ⟦a.out:out⟧ RunRecordAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ RunRecordPort <<SecondaryPort>> |
+|
++ List<RunRecord> read(Path)
++ void write(Path, List<RunRecord>)
+]
+[<AD> ⟦a.out:out⟧ SystemExportAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ SystemExportPort <<SecondaryPort>> |
+|
++ Path write(SystemModel, SystemSettings)
+]
+[<AD> ⟦a.out:out⟧ SystemExportReaderAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ SystemExportReaderPort <<SecondaryPort>> |
+|
++ ExportedSystem read(json: String, label: String)
+]
+[<AD> ⟦a.out:aop2⟧ NativePathDialogAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ PathDialogPort <<SecondaryPort>> |
 |
 + boolean available()
 + Optional<Path> choose(PathKind, title: String, Path)
 ]
-[<AD> ⟦a.out:aop⟧ ProcessBuildAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aop2⟧ ProcessBuildAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ BuildPort <<SecondaryPort>> |
 |
 + BuildRun run(Build, timeout: Duration, Path, Consumer<String>)
 ]
-[<AD> ⟦a.out:aop⟧ ProcessIdeLauncherAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aop2⟧ ProcessIdeLauncherAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ IdeLauncherPort <<SecondaryPort>> |
 |
 + void open(Path, Ide, Path, line: int)
 ]
-[<AD> ⟦a.out:aop⟧ UserSettingsAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aop2⟧ UserSettingsAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ MachineSettingsPort <<SecondaryPort>> |
 |
 + MachineSettings read()
@@ -238,15 +262,15 @@ rp — dddlens-renderer-plantuml
 + Optional<Path> program(Ide)
 + Path location()
 ]
-[<AD> ⟦a.out:aop2⟧ HexagonalApplicationProfileAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aop3⟧ HexagonalApplicationProfileAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ ArchitectureProfilePort <<SecondaryPort>> |
 |
 + String name()
 + ProfileAssessment assess(TypeFacts)
 + ProfileProposal propose(TypeFacts)
 ]
-[<AD> ⟦a.out:aop2⟧ HexagonalProfileAdapter <<Adapter>> ]
-[<AD> ⟦a.out:aop2⟧ LayeredProfileAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aop3⟧ HexagonalProfileAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aop3⟧ LayeredProfileAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aor⟧ FileOutputAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ OutputPort <<SecondaryPort>> |
 |
@@ -333,19 +357,11 @@ rp — dddlens-renderer-plantuml
 |
 + Optional<Diagram> render(ArchitectureModel, RenderingEnvironment)
 ]
-[<AD> ⟦a.out:aor⟧ AsciiDocPageAdapter <<Adapter>> ]
-[<SP> ⟦out:app⟧ DocumentationPagePort <<SecondaryPort>> |
-|
-+ DocumentationFormat format()
-+ Document render(Page, PageContext)
-]
 [<AD> ⟦a.out:aor⟧ GeneratedPagesOutputAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ PageOutputPort <<SecondaryPort>> |
 |
 + PageWriteResult write(Path, List<Document>, Set<String>)
 ]
-[<AD> ⟦a.out:aor⟧ HtmlPageAdapter <<Adapter>> ]
-[<AD> ⟦a.out:aor⟧ MarkdownPageAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aor⟧ UseCaseDiagramAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ UseCaseDiagramPort <<SecondaryPort>> |
 |
@@ -353,16 +369,6 @@ rp — dddlens-renderer-plantuml
 ]
 [<AD> ⟦a.out:rn⟧ NomnomlImageRenderAdapter <<Adapter>> ]
 [<AD> ⟦a.out:rp⟧ PlantUmlImageRenderAdapter <<Adapter>> ]
-[<AD> ⟦a.out:aos⟧ EcjSourceCompilationAdapter <<Adapter>> ]
-[<SP> ⟦out:app⟧ SourceCompilationPort <<SecondaryPort>> |
-|
-+ CompiledSources compile(List<ProjectModule>, List<ProjectModule>, List<Path>, Path)
-]
-[<AD> ⟦a.out:aos⟧ SourceFileAdapter <<Adapter>> ]
-[<SP> ⟦out:app⟧ SourceFilePort <<SecondaryPort>> |
-|
-+ Optional<Path> locate(Path, type: String)
-]
 [<AD> ⟦a.out:aoy⟧ YamlConfigurationAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ ConfigurationPort <<SecondaryPort>> |
 |
@@ -383,6 +389,11 @@ rp — dddlens-renderer-plantuml
 + void removeProposal(Path)
 ]
 [<AD> ⟦a.out:aoy⟧ YamlRoleSourceAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ RoleSourcePort <<SecondaryPort>> |
+|
++ RoleSourceKind kind()
++ RoleSourceResult contribute(SourceContext)
+]
 [<AD> ⟦a.out:aoy⟧ YamlWorkspaceAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ WorkspacePort <<SecondaryPort>> |
 |
@@ -402,16 +413,16 @@ rp — dddlens-renderer-plantuml
 + String withApplications(EditableText, List<NewApplication>, List<String>)
 + String withCommits(EditableText, Map<String, String>)
 + String newWorkspace(Path, List<NewApplication>)
++ String withFrontends(Path, text: String, List<NewFrontend>)
++ String withPrefixes(EditableText, frontend: String, List<PrefixMapping>)
++ String withChannelAssignment(EditableText, application: String, key: String, contract: String)
++ String withApis(EditableText, application: String, List<ApiSource>)
++ String withExternalChannel(EditableText, system: String, sends: boolean, contract: String, subscription: String)
 + EditableText create(Path, text: String)
 ]
 
-[<SP>⟦out:app⟧ TypeInventoryPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aob⟧ ClassFileInventoryAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ RoleSourcePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aob⟧ DlcMarkerRoleSourceAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ EnhancementPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aob⟧ EnhancementAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ RoleSourcePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aob⟧ JMoleculesRoleSourceAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ AdapterCodePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aob⟧ AdapterCodeAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ AdapterSourcePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aob⟧ AdapterModelAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ WovenSequenceDiagramPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aod⟧ DlcSequenceDiagramAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ ApiTextPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:api⟧ ApiTextAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ FrontendFolderPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:api⟧ FrontendFolderAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ RepositoryCheckoutPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aog⟧ GitCheckoutAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ CodeChangesPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aog⟧ GitCodeChangesAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ HistoryPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aog⟧ GitHistoryAdapter <<Adapter>>]
@@ -421,26 +432,34 @@ rp — dddlens-renderer-plantuml
 [<SP>⟦out:app⟧ RepositoryStatesPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aog⟧ GitRepositoryStatesAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ StateCopiesPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aog⟧ GitStateCopiesAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ WorkspaceRepositoryPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ AnalysisExportPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aoj⟧ AnalysisExportAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ DiffExportPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aoj⟧ DiffExportAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ ModelExportPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aoj⟧ ModelExportAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ ModelExportReaderPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aoj⟧ ModelExportReaderAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ RunRecordPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aoj⟧ RunRecordAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ SystemExportPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aoj⟧ SystemExportAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ SystemExportReaderPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aoj⟧ SystemExportReaderAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ SchemaPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aol⟧ LiquibaseForeignKeysAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ TypeInventoryPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:jav⟧ ClassFileInventoryAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ EnhancementPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:jav⟧ EnhancementAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ AdapterCodePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:jav⟧ AdapterCodeAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ AdapterSourcePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:jav⟧ AdapterModelAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ WovenSequenceDiagramPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:jav⟧ DlcSequenceDiagramAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ SchemaPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:jav⟧ LiquibaseForeignKeysAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ ApplicationSettingsPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:jav⟧ ApplicationSettingsAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ SourceCompilationPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:jav⟧ EcjSourceCompilationAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ SourceFilePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:jav⟧ SourceFileAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ ModulePomPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aom⟧ MavenModulePomAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ ProjectStructurePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aom⟧ MavenProjectStructureAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ ArtifactResolutionPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aom⟧ MimaArtifactResolutionAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ RendererProvisionPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aom⟧ MimaRendererProvisionAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ ImageRenderPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aom⟧ RendererProcess <<Adapter>>]
-[<SP>⟦out:app⟧ PathDialogPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aop⟧ NativePathDialogAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ BuildPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aop⟧ ProcessBuildAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ IdeLauncherPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aop⟧ ProcessIdeLauncherAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ MachineSettingsPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aop⟧ UserSettingsAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ ArchitectureProfilePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aop2⟧ HexagonalApplicationProfileAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ ArchitectureProfilePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aop2⟧ HexagonalProfileAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ ArchitectureProfilePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aop2⟧ LayeredProfileAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ AnalysisExportPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:out⟧ AnalysisExportAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ DiffExportPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:out⟧ DiffExportAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ ModelExportPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:out⟧ ModelExportAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ ModelExportReaderPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:out⟧ ModelExportReaderAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ RunRecordPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:out⟧ RunRecordAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ SystemExportPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:out⟧ SystemExportAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ SystemExportReaderPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:out⟧ SystemExportReaderAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ PathDialogPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aop2⟧ NativePathDialogAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ BuildPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aop2⟧ ProcessBuildAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ IdeLauncherPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aop2⟧ ProcessIdeLauncherAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ MachineSettingsPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aop2⟧ UserSettingsAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ ArchitectureProfilePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aop3⟧ HexagonalApplicationProfileAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ ArchitectureProfilePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aop3⟧ HexagonalProfileAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ ArchitectureProfilePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aop3⟧ LayeredProfileAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ OutputPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ FileOutputAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ ImagesPagePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ HtmlImagesPageAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ DiagramPagePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ MarkdownDiagramPageAdapter <<Adapter>>]
@@ -456,15 +475,10 @@ rp — dddlens-renderer-plantuml
 [<SP>⟦out:app⟧ AnalysisReportPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ AnalysisReportAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ DiffReportPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ DiffReportAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ ModuleDiagramPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ ModuleDiagramAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ DocumentationPagePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ AsciiDocPageAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ PageOutputPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ GeneratedPagesOutputAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ DocumentationPagePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ HtmlPageAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ DocumentationPagePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ MarkdownPageAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ UseCaseDiagramPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ UseCaseDiagramAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ ImageRenderPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:rn⟧ NomnomlImageRenderAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ ImageRenderPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:rp⟧ PlantUmlImageRenderAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ SourceCompilationPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aos⟧ EcjSourceCompilationAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ SourceFilePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aos⟧ SourceFileAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ ConfigurationPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aoy⟧ YamlConfigurationAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ ConfigurationEditPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aoy⟧ YamlConfigurationEditAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ ConfigurationWriterPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aoy⟧ YamlConfigurationWriterAdapter <<Adapter>>]

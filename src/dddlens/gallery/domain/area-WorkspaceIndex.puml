@@ -59,23 +59,8 @@ class "⟦in:app⟧ Command" as C_Command <<DomainCommand>> {
 class "⟦in:app⟧ ChangeRulesUseCase" as C_ChangeRulesUseCase <<ApplicationService>> {
   {field} + RuleChangeResult execute(RuleCommand)
 }
-class "⟦in:app⟧ ChangeSettingsUseCase" as C_ChangeSettingsUseCase <<ApplicationService>> {
-  {field} + View.Settings execute(SettingsCommand)
-}
-class "⟦in:app⟧ CommitChangesUseCase" as C_CommitChangesUseCase <<ApplicationService>> {
-  {field} + RecordResult execute(String, String, String)
-}
 class "⟦in:app⟧ CorrectAssignmentUseCase" as C_CorrectAssignmentUseCase <<ApplicationService>> {
   {field} + CorrectionResult execute(CorrectionCommand)
-}
-class "⟦in:app⟧ DiscardChangesUseCase" as C_DiscardChangesUseCase <<ApplicationService>> {
-  {field} + View.PendingChanges execute(String, String)
-}
-class "⟦in:app⟧ GenerateConfigurationUseCase" as C_GenerateConfigurationUseCase <<ApplicationService>> {
-  {field} + Wizard.Analysis execute(String, String)
-}
-class "⟦in:app⟧ InspectSourcesUseCase" as C_InspectSourcesUseCase <<ApplicationService>> {
-  {field} + Wizard.Inspection execute(Wizard.Sources)
 }
 class "⟦in:app⟧ LoadAccessOptionsUseCase" as C_LoadAccessOptionsUseCase <<ApplicationService>> {
   {field} + View.AccessOptions execute(String, String, String)
@@ -83,38 +68,14 @@ class "⟦in:app⟧ LoadAccessOptionsUseCase" as C_LoadAccessOptionsUseCase <<Ap
 class "⟦in:app⟧ LoadAnalysisViewUseCase" as C_LoadAnalysisViewUseCase <<ApplicationService>> {
   {field} + View.Analysis execute(String)
 }
-class "⟦in:app⟧ LoadCodeChangesUseCase" as C_LoadCodeChangesUseCase <<ApplicationService>> {
-  {field} + View.CodeChanges execute(String, String, String)
-}
-class "⟦in:app⟧ LoadCodeDiffUseCase" as C_LoadCodeDiffUseCase <<ApplicationService>> {
-  {field} + View.CodeDiff execute(String, String, String, String)
-}
-class "⟦in:app⟧ LoadComparisonUseCase" as C_LoadComparisonUseCase <<ApplicationService>> {
-  {field} + View.Comparison execute(String, String)
-}
 class "⟦in:app⟧ LoadConfigurationViewUseCase" as C_LoadConfigurationViewUseCase <<ApplicationService>> {
   {field} + View.Configuration execute(String)
 }
+class "⟦in:app⟧ LoadEffectiveConfigurationUseCase" as C_LoadEffectiveConfigurationUseCase <<ApplicationService>> {
+  {field} + View.EffectiveConfiguration execute(String)
+}
 class "⟦in:app⟧ LoadFixOptionsUseCase" as C_LoadFixOptionsUseCase <<ApplicationService>> {
   {field} + View.FixOptions execute(String, String)
-}
-class "⟦in:app⟧ LoadHistoryUseCase" as C_LoadHistoryUseCase <<ApplicationService>> {
-  {field} + View.History execute(String, int, int)
-}
-class "⟦in:app⟧ LoadPendingChangesUseCase" as C_LoadPendingChangesUseCase <<ApplicationService>> {
-  {field} + View.PendingChanges execute(String)
-}
-class "⟦in:app⟧ LoadSettingsUseCase" as C_LoadSettingsUseCase <<ApplicationService>> {
-  {field} + View.Settings execute()
-}
-class "⟦in:app⟧ LoadViewUseCase" as C_LoadViewUseCase <<ApplicationService>> {
-  {field} + View execute(ViewQuery)
-}
-class "⟦in:app⟧ OpenInIdeUseCase" as C_OpenInIdeUseCase <<ApplicationService>> {
-  {field} + OpenInIdeUseCase.Result execute(OpenInIdeUseCase.Command)
-}
-class "⟦in:app⟧ OpenWorkspaceUseCase" as C_OpenWorkspaceUseCase <<ApplicationService>> {
-  {field} + View.Status execute(Path)
 }
 class "⟦in:app⟧ PreviewAccessUseCase" as C_PreviewAccessUseCase <<ApplicationService>> {
   {field} + CorrectionResult execute(AccessCommand)
@@ -125,23 +86,11 @@ class "⟦in:app⟧ PreviewCorrectionUseCase" as C_PreviewCorrectionUseCase <<Ap
 class "⟦in:app⟧ PreviewRuleChangeUseCase" as C_PreviewRuleChangeUseCase <<ApplicationService>> {
   {field} + RuleChangeResult execute(RuleCommand)
 }
-class "⟦in:app⟧ ReadSourceFileUseCase" as C_ReadSourceFileUseCase <<ApplicationService>> {
-  {field} + ReadSourceFileUseCase.Source execute(String, String)
-}
-class "⟦in:app⟧ RecordStateUseCase" as C_RecordStateUseCase <<ApplicationService>> {
-  {field} + RecordResult execute(Set, boolean, String)
-}
-class "⟦in:app⟧ SaveWorkspaceUseCase" as C_SaveWorkspaceUseCase <<ApplicationService>> {
-  {field} + Wizard.Saved execute(Wizard.Save)
-}
 class "⟦in:app⟧ SetAccessUseCase" as C_SetAccessUseCase <<ApplicationService>> {
   {field} + CorrectionResult execute(AccessCommand)
 }
 class "⟦in:app⟧ StartAnalysisUseCase" as C_StartAnalysisUseCase <<ApplicationService>> {
   {field} + View.Analysis execute(String)
-}
-class "⟦in:app⟧ TestBuildCommandUseCase" as C_TestBuildCommandUseCase <<ApplicationService>> {
-  {field} + Wizard.BuildTest execute(String, String)
 }
 class "⟦app:app⟧ AccessCorrectionService" as C_AccessCorrectionService <<ApplicationService>> {
   {field} + View.AccessOptions options(String, String, String)
@@ -153,41 +102,30 @@ class "⟦app:app⟧ AnalysisViewService" as C_AnalysisViewService <<Application
   {field} + View.Analysis run(String)
   {field} + View.Analysis view(String)
 }
-class "⟦app:app⟧ CodeChangesService" as C_CodeChangesService <<ApplicationService>> {
-  {field} + View.CodeChanges changes(String, String, String)
-  {field} + View.CodeDiff diff(String, String, String, String)
-}
-class "⟦app:app⟧ ComparisonService" as C_ComparisonService <<ApplicationService>> {
-  {field} + View.Comparison compare(String, String)
-}
 class "⟦app:app⟧ CorrectionService" as C_CorrectionService <<ApplicationService>> {
   {field} + View.FixOptions options(String, String)
   {field} + CorrectionResult preview(CorrectionCommand)
   {field} + CorrectionResult save(CorrectionCommand)
 }
-class "⟦app:app⟧ HistoryService" as C_HistoryService <<ApplicationService>> {
-  {field} + View.History history(String, int, int)
-}
-class "⟦app:app⟧ PendingChangesService" as C_PendingChangesService <<ApplicationService>> {
-  {field} + View.PendingChanges changes(String)
-  {field} + RecordResult commit(String, String, String)
-  {field} + View.PendingChanges discard(String, String)
-}
-class "⟦app:app⟧ RecordingService" as C_RecordingService <<ApplicationService>> {
-  {field} + RecordResult record(Set, boolean, String)
-  {field} + Optional<RecordingService.Repository> repository()
-}
 class "⟦app:app⟧ RulesService" as C_RulesService <<ApplicationService>> {
   {field} + RulesService.Analysed analysed(String, DddlensConfiguration)
   {field} + View.Configuration configuration(String)
+  {field} + View.EffectiveConfiguration effective(String)
   {field} + Thread prepareInBackground()
   {field} + RuleChangeResult preview(RuleCommand)
   {field} + RuleChangeResult save(RuleCommand)
 }
-class "⟦app:app⟧ SettingsService" as C_SettingsService <<ApplicationService>> {
-  {field} + View.Settings change(SettingsCommand)
-  {field} + boolean quickRun()
-  {field} + View.Settings settings()
+class "⟦in:app⟧ LoadViewUseCase" as C_LoadViewUseCase <<ApplicationService>> {
+  {field} + View execute(ViewQuery)
+}
+class "⟦in:app⟧ OpenInIdeUseCase" as C_OpenInIdeUseCase <<ApplicationService>> {
+  {field} + OpenInIdeUseCase.Result execute(OpenInIdeUseCase.Command)
+}
+class "⟦in:app⟧ OpenWorkspaceUseCase" as C_OpenWorkspaceUseCase <<ApplicationService>> {
+  {field} + View.Status execute(Path)
+}
+class "⟦in:app⟧ ReadSourceFileUseCase" as C_ReadSourceFileUseCase <<ApplicationService>> {
+  {field} + ReadSourceFileUseCase.Source execute(String, String)
 }
 class "⟦app:app⟧ StateSnapshotService" as C_StateSnapshotService <<ApplicationService>> {
   {field} + WorkspaceSnapshot current()
@@ -204,51 +142,120 @@ class "⟦app:app⟧ ViewAssemblyService" as C_ViewAssemblyService <<Application
   {field} + View.Status closed()
   {field} + View.Status status(WorkspaceSnapshot)
 }
+class "⟦app:app⟧ WorkspaceSnapshotService" as C_WorkspaceSnapshotService <<ApplicationService>> {
+  {field} + Optional<WorkspaceSnapshot> current()
+  {field} + Optional<WorkspaceIndex> index()
+  {field} + WorkspaceSnapshot open(Path)
+}
+class "⟦in:app⟧ LoadCodeChangesUseCase" as C_LoadCodeChangesUseCase <<ApplicationService>> {
+  {field} + View.CodeChanges execute(String, String, String)
+}
+class "⟦in:app⟧ LoadCodeDiffUseCase" as C_LoadCodeDiffUseCase <<ApplicationService>> {
+  {field} + View.CodeDiff execute(String, String, String, String)
+}
+class "⟦in:app⟧ LoadComparisonUseCase" as C_LoadComparisonUseCase <<ApplicationService>> {
+  {field} + View.Comparison execute(String, String)
+}
+class "⟦in:app⟧ LoadHistoryUseCase" as C_LoadHistoryUseCase <<ApplicationService>> {
+  {field} + View.History execute(String, int, int)
+}
+class "⟦app:app⟧ CodeChangesService" as C_CodeChangesService <<ApplicationService>> {
+  {field} + View.CodeChanges changes(String, String, String)
+  {field} + View.CodeDiff diff(String, String, String, String)
+}
+class "⟦app:app⟧ ComparisonService" as C_ComparisonService <<ApplicationService>> {
+  {field} + View.Comparison compare(String, String)
+}
+class "⟦app:app⟧ HistoryService" as C_HistoryService <<ApplicationService>> {
+  {field} + View.History history(String, int, int)
+}
+class "⟦in:app⟧ AssignChannelUseCase" as C_AssignChannelUseCase <<ApplicationService>> {
+  {field} + ChannelDeclarationResult execute(ChannelAssignmentCommand)
+}
+class "⟦in:app⟧ ChangeSettingsUseCase" as C_ChangeSettingsUseCase <<ApplicationService>> {
+  {field} + View.Settings execute(SettingsCommand)
+}
+class "⟦in:app⟧ CommitChangesUseCase" as C_CommitChangesUseCase <<ApplicationService>> {
+  {field} + RecordResult execute(String, String, String)
+}
+class "⟦in:app⟧ DeclareExternalChannelUseCase" as C_DeclareExternalChannelUseCase <<ApplicationService>> {
+  {field} + ChannelDeclarationResult execute(ExternalChannelCommand)
+}
+class "⟦in:app⟧ DiscardChangesUseCase" as C_DiscardChangesUseCase <<ApplicationService>> {
+  {field} + View.PendingChanges execute(String, String)
+}
+class "⟦in:app⟧ LoadPendingChangesUseCase" as C_LoadPendingChangesUseCase <<ApplicationService>> {
+  {field} + View.PendingChanges execute(String)
+}
+class "⟦in:app⟧ LoadSettingsUseCase" as C_LoadSettingsUseCase <<ApplicationService>> {
+  {field} + View.Settings execute()
+}
+class "⟦in:app⟧ RecordStateUseCase" as C_RecordStateUseCase <<ApplicationService>> {
+  {field} + RecordResult execute(Set, boolean, String)
+}
+class "⟦in:app⟧ SetPrefixUseCase" as C_SetPrefixUseCase <<ApplicationService>> {
+  {field} + PrefixResult execute(PrefixCommand)
+}
+class "⟦app:app⟧ ChannelDeclarationService" as C_ChannelDeclarationService <<ApplicationService>> {
+  {field} + ChannelDeclarationResult assign(ChannelAssignmentCommand)
+  {field} + ChannelDeclarationResult declareExternal(ExternalChannelCommand)
+}
+class "⟦app:app⟧ PendingChangesService" as C_PendingChangesService <<ApplicationService>> {
+  {field} + View.PendingChanges changes(String)
+  {field} + RecordResult commit(String, String, String)
+  {field} + View.PendingChanges discard(String, String)
+}
+class "⟦app:app⟧ PrefixService" as C_PrefixService <<ApplicationService>> {
+  {field} + PrefixResult set(PrefixCommand)
+}
+class "⟦app:app⟧ RecordingService" as C_RecordingService <<ApplicationService>> {
+  {field} + RecordResult record(Set, boolean, String)
+  {field} + Optional<RecordingService.Repository> repository()
+}
+class "⟦app:app⟧ SettingsService" as C_SettingsService <<ApplicationService>> {
+  {field} + View.Settings change(SettingsCommand)
+  {field} + boolean quickRun()
+  {field} + View.Settings settings()
+}
+class "⟦in:app⟧ GenerateConfigurationUseCase" as C_GenerateConfigurationUseCase <<ApplicationService>> {
+  {field} + Wizard.Analysis execute(String, String)
+}
+class "⟦in:app⟧ InspectSourcesUseCase" as C_InspectSourcesUseCase <<ApplicationService>> {
+  {field} + Wizard.Inspection execute(Wizard.Sources)
+}
+class "⟦in:app⟧ SaveWorkspaceUseCase" as C_SaveWorkspaceUseCase <<ApplicationService>> {
+  {field} + Wizard.Saved execute(Wizard.Save)
+}
+class "⟦in:app⟧ TestBuildCommandUseCase" as C_TestBuildCommandUseCase <<ApplicationService>> {
+  {field} + Wizard.BuildTest execute(String, String)
+}
 class "⟦app:app⟧ WizardService" as C_WizardService <<ApplicationService>> {
   {field} + Wizard.Analysis generate(String, String)
   {field} + Wizard.Inspection inspect(Wizard.Sources)
   {field} + Wizard.Saved save(Wizard.Save)
   {field} + Wizard.BuildTest testBuild(String, String)
 }
-class "⟦app:app⟧ WorkspaceSnapshotService" as C_WorkspaceSnapshotService <<ApplicationService>> {
-  {field} + Optional<WorkspaceSnapshot> current()
-  {field} + Optional<WorkspaceIndex> index()
-  {field} + WorkspaceSnapshot open(Path)
-}
 C_AccessCorrectionService --> C_WorkspaceSnapshotService
 C_AccessCorrectionService --> C_RulesService
 C_AnalysisViewService --> C_WorkspaceSnapshotService
-C_CodeChangesService --> C_StateSnapshotService
-C_ComparisonService --> C_StateSnapshotService
 C_CorrectionService --> C_WorkspaceSnapshotService
 C_CorrectionService --> C_AnalysisViewService
-C_HistoryService --> C_StateSnapshotService
-C_PendingChangesService --> C_WorkspaceSnapshotService
-C_RecordingService --> C_WorkspaceSnapshotService
 C_RulesService --> C_WorkspaceSnapshotService
-C_SettingsService --> C_WorkspaceSnapshotService
-C_SettingsService --> C_RecordingService
-C_StateSnapshotService --> C_WorkspaceSnapshotService
-C_ViewAssemblyService ..> C_WorkspaceIndex__WorkspaceIndex : «uses»
-C_WizardService --> C_WorkspaceSnapshotService
-C_WorkspaceSnapshotService ..> C_WorkspaceIndex__WorkspaceIndex : «provides» WorkspaceSnapshotService.index
 C_ChangeRulesUseCase --> C_RulesService
-C_ChangeSettingsUseCase --> C_SettingsService
-C_CommitChangesUseCase --> C_PendingChangesService
 C_CorrectAssignmentUseCase --> C_CorrectionService
-C_DiscardChangesUseCase --> C_PendingChangesService
-C_GenerateConfigurationUseCase --> C_WizardService
-C_InspectSourcesUseCase --> C_WizardService
 C_LoadAccessOptionsUseCase --> C_AccessCorrectionService
 C_LoadAnalysisViewUseCase --> C_AnalysisViewService
-C_LoadCodeChangesUseCase --> C_CodeChangesService
-C_LoadCodeDiffUseCase --> C_CodeChangesService
-C_LoadComparisonUseCase --> C_ComparisonService
 C_LoadConfigurationViewUseCase --> C_RulesService
+C_LoadEffectiveConfigurationUseCase --> C_RulesService
 C_LoadFixOptionsUseCase --> C_CorrectionService
-C_LoadHistoryUseCase --> C_HistoryService
-C_LoadPendingChangesUseCase --> C_PendingChangesService
-C_LoadSettingsUseCase --> C_SettingsService
+C_PreviewAccessUseCase --> C_AccessCorrectionService
+C_PreviewCorrectionUseCase --> C_CorrectionService
+C_PreviewRuleChangeUseCase --> C_RulesService
+C_SetAccessUseCase --> C_AccessCorrectionService
+C_StartAnalysisUseCase --> C_AnalysisViewService
+C_StateSnapshotService --> C_WorkspaceSnapshotService
+C_ViewAssemblyService ..> C_WorkspaceIndex__WorkspaceIndex : «uses»
+C_WorkspaceSnapshotService ..> C_WorkspaceIndex__WorkspaceIndex : «provides» WorkspaceSnapshotService.index
 C_LoadViewUseCase --> C_WorkspaceSnapshotService
 C_LoadViewUseCase --> C_ViewAssemblyService
 C_LoadViewUseCase --> C_StateSnapshotService
@@ -256,14 +263,33 @@ C_OpenInIdeUseCase --> C_WorkspaceSnapshotService
 C_Command ..> C_OpenInIdeUseCase : «is processed by» OpenInIdeHandler.execute
 C_OpenWorkspaceUseCase --> C_WorkspaceSnapshotService
 C_OpenWorkspaceUseCase --> C_ViewAssemblyService
-C_PreviewAccessUseCase --> C_AccessCorrectionService
-C_PreviewCorrectionUseCase --> C_CorrectionService
-C_PreviewRuleChangeUseCase --> C_RulesService
 C_ReadSourceFileUseCase --> C_WorkspaceSnapshotService
+C_CodeChangesService --> C_StateSnapshotService
+C_ComparisonService --> C_StateSnapshotService
+C_HistoryService --> C_StateSnapshotService
+C_LoadCodeChangesUseCase --> C_CodeChangesService
+C_LoadCodeDiffUseCase --> C_CodeChangesService
+C_LoadComparisonUseCase --> C_ComparisonService
+C_LoadHistoryUseCase --> C_HistoryService
+C_ChannelDeclarationService --> C_WorkspaceSnapshotService
+C_PendingChangesService --> C_WorkspaceSnapshotService
+C_PrefixService --> C_WorkspaceSnapshotService
+C_RecordingService --> C_WorkspaceSnapshotService
+C_SettingsService --> C_WorkspaceSnapshotService
+C_SettingsService --> C_RecordingService
+C_AssignChannelUseCase --> C_ChannelDeclarationService
+C_ChangeSettingsUseCase --> C_SettingsService
+C_CommitChangesUseCase --> C_PendingChangesService
+C_DeclareExternalChannelUseCase --> C_ChannelDeclarationService
+C_DiscardChangesUseCase --> C_PendingChangesService
+C_LoadPendingChangesUseCase --> C_PendingChangesService
+C_LoadSettingsUseCase --> C_SettingsService
 C_RecordStateUseCase --> C_RecordingService
+C_SetPrefixUseCase --> C_PrefixService
+C_WizardService --> C_WorkspaceSnapshotService
+C_GenerateConfigurationUseCase --> C_WizardService
+C_InspectSourcesUseCase --> C_WizardService
 C_SaveWorkspaceUseCase --> C_WizardService
-C_SetAccessUseCase --> C_AccessCorrectionService
-C_StartAnalysisUseCase --> C_AnalysisViewService
 C_TestBuildCommandUseCase --> C_WizardService
 legend top left
 <b>Legend</b>

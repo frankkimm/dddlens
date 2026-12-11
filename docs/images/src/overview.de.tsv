@@ -1,25 +1,31 @@
 # Texts of the German overview image: element, English text, German text, separated by tabs.
 # Element * means every line. scripts/Overview.java applies the rules in this order.
-*	aria-label="dddlens overview: it reads code, roles and configuration, builds one role and architecture model, and writes diagrams, reports and a model export; started from the Maven plugin, the command line or the web UI; distributed on Maven Central"	aria-label="dddlens im Überblick: liest Code, Rollen und Konfiguration, baut ein Rollen- und Architekturmodell und schreibt Diagramme, Berichte und einen Modell-Export; gestartet über Maven-Plugin, Kommandozeile oder Web-UI; bezogen über Maven Central"
-*	>makes the domain-driven design of a Java application visible<	>macht das Domain-Driven Design einer Java-Anwendung sichtbar<
+*	aria-label="dddlens overview: started from the Maven plugin, the command line, the web UI or its REST API, it reads code, frontends, roles and configuration, builds one role and architecture model, and writes diagrams, reports and a model export and shows them in the web UI; languages, technologies and formats are extensions behind a SPI; distributed on Maven Central"	aria-label="dddlens im Überblick: gestartet über Maven-Plugin, Kommandozeile, Web-UI oder ihre REST-API, liest Code, Frontends, Rollen und Konfiguration, baut ein Rollen- und Architekturmodell, schreibt Diagramme, Berichte und einen Modell-Export und zeigt sie in der Web-UI; Sprachen, Technologien und Formate sind Erweiterungen hinter einer SPI; bezogen über Maven Central"
+*	>makes the domain-driven design of Java applications and their frontends visible<	>macht das Domain-Driven Design von Java-Anwendungen und ihren Frontends sichtbar<
 *	>RUN IT<	>STARTEN<
 *	>Maven plugin<	>Maven-Plugin<
 *	>Command line<	>Kommandozeile<
 *	>Web UI<	>Web-UI<
+*	>REST API <	>REST-API <
+*	>queries · commands · files · events<	>Abfragen · Befehle · Dateien · Ereignisse<
+*	>one process<	>ein Prozess<
 *	>starts a run<	>startet einen Lauf<
 *	>READS<	>LIEST<
 *	>Java classes (bytecode), built or not:<	>Java-Klassen (Bytecode), auch ohne Build:<
 *	>sources compiled with ECJ,<	>Quellen, kompiliert mit ECJ,<
 *	>or a git repository at a fixed commit<	>oder ein Git-Repository an festem Commit<
+*	>TypeScript frontends: Angular · NgRx<	>TypeScript-Frontends: Angular · NgRx<
 *	>Roles declared in the code<	>Rollen im Code<
 *	>DomainLifeCycles marker interfaces<	>DomainLifeCycles-Marker-Interfaces<
 *	>jMolecules annotations<	>jMolecules-Annotationen<
 *	>Configuration<	>Konfiguration<
 *	>single classes<	>einzelne Klassen<
 *	>pattern rules · parts<	>Musterregeln · Teile<
-*	>applications · external systems · relations<	>Anwendungen · externe Systeme · Beziehungen<
+*	>conventions apply without entries<	>Konventionen gelten ohne Eintrag<
+*	>applications · frontends · relations · channels<	>Anwendungen · Frontends · Beziehungen · Kanäle<
 *	>Around the code<	>Rund um den Code<
 *	>Liquibase changelogs → tables<	>Liquibase-Changelogs → Tabellen<
+*	>OpenAPI and AsyncAPI specs from a file, jar or URL<	>OpenAPI-/AsyncAPI-Specs aus Datei, Jar oder URL<
 *	>Maven artifacts, resolved on their own<	>Maven-Artefakte, selbst aufgelöst<
 *	>1–4: precedence of role sources, code wins over configuration<	>1–4: Rangfolge der Rollenquellen, Code vor Konfiguration<
 *	>collects<	>sammelt<
@@ -29,17 +35,18 @@
 *	>every role knows its source<	>jede Rolle kennt ihre Quelle<
 *	>Architecture model<	>Architekturmodell<
 *	>aggregates · relations · use cases<	>Aggregate · Beziehungen · Use Cases<
-*	>ports · adapters · interfaces<	>Ports · Adapter · Schnittstellen<
+*	>ports · adapters · interfaces · channels<	>Ports · Adapter · Schnittstellen · Kanäle<
 *	>parts · bounded contexts<	>Teile · Bounded Contexts<
-*	>tables · findings<	>Tabellen · Befunde<
+*	>frontends · tables · findings<	>Frontends · Tabellen · Befunde<
 *	>roles woven into copies of the classes,<	>Rollen nur in Kopien der Klassen eingewebt,<
 *	>your code and artifacts stay untouched<	>Code und Artefakte bleiben unverändert<
-*	>WRITES<	>SCHREIBT<
+*	>WRITES · SHOWS<	>SCHREIBT · ZEIGT<
 *	>Diagrams<	>Diagramme<
 *	>domain: overview, aggregates, areas<	>Domäne: Übersicht, Aggregate, Bereiche<
 *	>adapters: inbound and outbound<	>Adapter: eingehend und ausgehend<
 *	>sequences of the use cases<	>Sequenzen der Use Cases<
-*	>system: components, context map<	>System: Komponenten, Kontextlandkarte<
+*	>system: components, context map, contract channels<	>System: Komponenten, Context Map, Vertragskanäle<
+*	>frontends: routes and their calls<	>Frontends: Routen und ihre Aufrufe<
 *	>one per part or bounded context<	>je Teil oder Bounded Context<
 *	>Reports and exports<	>Berichte und Exporte<
 *	</tspan> role and source of every type<	</tspan> Rolle und Quelle jedes Typs<
@@ -52,7 +59,17 @@
 *	>labels in English or German<	>Beschriftung Deutsch oder Englisch<
 *	>renders<	>zeichnet<
 *	>In the web UI<	>In der Web-UI<
-*	>system → part → use case → type → code<	>System → Teil → Use Case → Typ → Code<
-*	>fix findings · rules with preview · history · compare two states<	>Befunde · Regeln mit Vorschau · Historie · Stände vergleichen<
+*	>system → frontend · part → use case → code<	>System → Frontend · Teil → Use Case → Code<
+*	>every call down to its line of code<	>jeder Aufruf bis zu seiner Codezeile<
+*	>fix findings · rules with preview<	>Befunde beheben · Regeln mit Vorschau<
+*	>history · compare two states<	>Historie · zwei Stände vergleichen<
+*	>shows<	>zeigt<
+*	>Extensions behind a SPI<	>Erweiterungen hinter einer SPI<
+*	>decide what dddlens reads, recognises and writes<	>bestimmen, was dddlens liest, erkennt und schreibt<
+*	>languages<	>Sprachen<
+*	>technologies<	>Technologien<
+*	>interfaces<	>Schnittstellen<
+*	>outputs<	>Ausgaben<
+*	>built-in ones can be switched off · your own: a jar with an entry in META-INF/services, loaded by the workspace, --plugin or the Maven plugin<	>eingebaute abschaltbar · eigene: ein Jar mit Eintrag in META-INF/services, geladen über den Workspace, --plugin oder das Maven-Plugin<
 *	>GET IT<	>BEZUG<
 *	>renderers, loaded only for images<	>Renderer, nur für Bilder geladen<

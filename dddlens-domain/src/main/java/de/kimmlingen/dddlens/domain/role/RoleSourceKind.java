@@ -13,7 +13,10 @@ public enum RoleSourceKind {
     /** Pattern rule in the YAML configuration. */
     YAML_RULE(false),
     /** Heuristic, only if switched on. */
-    HEURISTIC(false);
+    HEURISTIC(false),
+    /** Convention of dddlens, e.g. a rule of the architecture profile; lowest precedence, only for types no other
+     *  source decides. */
+    CONVENTION(false);
 
     private final boolean code;
 

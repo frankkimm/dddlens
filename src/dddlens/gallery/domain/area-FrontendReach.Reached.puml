@@ -1,0 +1,83 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title dddlens – Area FrontendReach.Reached
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "FrontendReach.Reached" as F_FrontendReach_Reached <<Model>> {
+  class "⟦d:dom⟧ Reached" as C_FrontendReach_Reached__Reached <<ValueObject>> {
+    {field} components: Set<String>
+    {field} members: Set<String>
+    {field} calls: Set<ApiCall>
+  }
+}
+class "⟦in:app⟧ RunWorkspaceCommand" as C_RunWorkspaceCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} applications: Set<String>
+  {field} options: RunOptions
+  {field} progress: WorkspaceProgress
+}
+class "⟦app:app⟧ FrontendAnalysisService" as C_FrontendAnalysisService <<ApplicationService>> {
+  {field} + List<AnalysedFrontend> analyse(Workspace, Collection, RepositorySettings)
+  {field} + AnalysedFrontend analyse(Path, Frontend, Map, RepositorySettings)
+  {field} + Map<String, List<ApiSpecification>> contracts(Workspace, RepositorySettings)
+}
+class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationService>> {
+  {field} + WorkspaceResult execute(RunWorkspaceCommand)
+}
+class "⟦d:dom⟧ ApiMatchingService" as C_ApiMatchingService <<DomainService>> {
+  {field} + ApiMatch match(FrontendApplication, List, Map, Map)
+}
+class "⟦d:dom⟧ FrontendReach" as C_FrontendReach <<DomainService>> {
+  {field} + FrontendReach.Reached reach(FrontendApplication, Route)
+  {field} + List<ApiCall> unreachable(FrontendApplication)
+}
+C_FrontendAnalysisService --> C_ApiMatchingService
+C_RunWorkspaceUseCase --> C_FrontendAnalysisService
+C_RunWorkspaceCommand ..> C_RunWorkspaceUseCase : «is processed by» RunWorkspaceHandler.execute
+C_ApiMatchingService --> C_FrontendReach
+C_FrontendReach ..> F_FrontendReach_Reached : «provides» FrontendReach.reach
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#FFFFCC> ValueObject | d — Domain | app — dddlens-application |
+|<#FFB266> DomainCommand | app — Application | dom — dddlens-domain |
+|<#EEE8D5> ApplicationService | in — Inbound port |  |
+|<#E0E0E0> DomainService |  |  |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

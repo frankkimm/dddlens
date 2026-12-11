@@ -54,9 +54,18 @@ package "Order" as F_Order <<Aggregate>> {
   }
   C_Order__Order *-- C_Order__OrderLine : lines 0..*
 }
+class "⟦in:oa⟧ FindOrderQuery" as C_FindOrderQuery <<Query>> {
+  {field} id: OrderId
+}
 class "⟦in:oa⟧ PlaceOrderCommand" as C_PlaceOrderCommand <<DomainCommand>> {
   {field} customer: String
   {field} lines: List<OrderLine>
+}
+class "⟦in:oa⟧ FindOrderUseCase" as C_FindOrderUseCase <<ApplicationService>> {
+  {field} + OrderSummary execute(FindOrderQuery)
+}
+class "⟦out:oa⟧ OrderQueryPort" as C_OrderQueryPort <<OutboundService>> {
+  {field} + Optional<OrderSummary> find(OrderId)
 }
 class "⟦out:oa⟧ OrderRepository" as C_OrderRepository <<Repository>> {
   {field} + void save(Order)
@@ -64,18 +73,33 @@ class "⟦out:oa⟧ OrderRepository" as C_OrderRepository <<Repository>> {
 class "⟦in:oa⟧ PlaceOrderUseCase" as C_PlaceOrderUseCase <<ApplicationService>> {
   {field} + OrderId execute(PlaceOrderCommand)
 }
+class "⟦app:oa⟧ OrderSummary" as C_OrderSummary <<ReadModel>> {
+  {field} id: UUID
+  {field} customer: String
+  {field} totalQuantity: int
+}
+C_FindOrderUseCase --> C_OrderQueryPort
 C_PlaceOrderUseCase --> C_OrderRepository
+C_FindOrderQuery ..> C_FindOrderUseCase : «is processed by» FindOrderHandler.execute
 C_PlaceOrderCommand ..> C_PlaceOrderUseCase : «is processed by» PlaceOrderHandler.execute
+C_FindOrderUseCase ..> C_OrderSummary : «provides» FindOrderHandler.execute
+C_OrderQueryPort ..> C_OrderSummary : «provides» OrderQueryPort.find
 C_PlaceOrderUseCase ..> C_Order__Order : «calls» Order.id, Order.place, Order.totalQuantity
 C_OrderRepository ..> C_Order__Order
+C_FindOrderQuery ..> C_Order__Order : «id-ref» FindOrderQuery.id
+C_OrderSummary ..> C_Order__Order : «projected from»
+C_OrderQueryPort ..> C_Order__Order : «reads from»
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |
 |<#88FF88> AggregateRoot | d — Domain | oa — order-adapters |
-|<#FFFFCC> ValueObject | in — Inbound port |  |
-|<#FFB266> DomainCommand | out — Outbound port |  |
+|<#FFFFCC> ValueObject | app — Application |  |
+|<#FFB266> DomainCommand | in — Inbound port |  |
+|<#FFB266> Query | out — Outbound port |  |
 |<#EEE8D5> ApplicationService |  |  |
 |<#C0C0C0> Repository |  |  |
+|<#C0C0C0> OutboundService |  |  |
+|<#FFCCE5> ReadModel |  |  |
 endlegend
 right footer dddlens ${dddlens.version}
 @enduml

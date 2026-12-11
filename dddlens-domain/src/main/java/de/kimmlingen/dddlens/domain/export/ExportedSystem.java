@@ -1,5 +1,7 @@
 package de.kimmlingen.dddlens.domain.export;
 
+import de.kimmlingen.dddlens.domain.frontend.AnalysedFrontend;
+import de.kimmlingen.dddlens.domain.system.ContractChannelDrawing;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -13,9 +15,17 @@ import java.util.Objects;
  * @param interfaceRelations connections between participants, sorted
  * @param contextRelations   relationships of the context map, sorted
  * @param conceptLinks       conceptual dependencies between systems, sorted
+ * @param frontends          the frontends read in the run, with their match
+ * @param channels           the named message channels of the applications with their contract channel, sorted
+ * @param contractChannels   the channels of the contracts as {@code specification#channel}, sorted
+ * @param contractDetails    the channels of the contracts with title, address, messages and operations
+ * @param channelLinks       the connections over channels, sorted
+ * @param findings           the findings of the system overview
  */
 public record ExportedSystem(String label, int formatVersion, List<Participant> participants,
-        List<InterfaceLink> interfaceRelations, List<ContextLink> contextRelations, List<ConceptLink> conceptLinks) {
+        List<InterfaceLink> interfaceRelations, List<ContextLink> contextRelations, List<ConceptLink> conceptLinks,
+        List<AnalysedFrontend> frontends, List<Channel> channels, List<String> contractChannels,
+        List<ContractChannelDetail> contractDetails, List<ChannelLink> channelLinks, List<Finding> findings) {
 
     /**
      * Validates and normalises the components.
@@ -26,8 +36,19 @@ public record ExportedSystem(String label, int formatVersion, List<Participant> 
      * @param interfaceRelations connections; {@code null} becomes empty
      * @param contextRelations   relationships; {@code null} becomes empty
      * @param conceptLinks       conceptual dependencies; {@code null} becomes empty
+     * @param frontends          {@code null} becomes empty
+     * @param channels           {@code null} becomes empty
+     * @param contractChannels   {@code null} becomes empty
+     * @param contractDetails    {@code null} becomes empty
+     * @param channelLinks       {@code null} becomes empty
+     * @param findings           {@code null} becomes empty
      */
     public ExportedSystem {
+        contractDetails = contractDetails == null ? List.of() : List.copyOf(contractDetails);
+        channelLinks = channelLinks == null ? List.of() : channelLinks.stream().sorted().toList();
+        findings = findings == null ? List.of() : List.copyOf(findings);
+        channels = channels == null ? List.of() : channels.stream().sorted().toList();
+        contractChannels = contractChannels == null ? List.of() : contractChannels.stream().sorted().toList();
         if (label == null || label.isBlank()) {
             throw new IllegalArgumentException("label must not be blank");
         }
@@ -39,6 +60,282 @@ public record ExportedSystem(String label, int formatVersion, List<Participant> 
         interfaceRelations = interfaceRelations == null ? List.of() : interfaceRelations.stream().sorted().toList();
         contextRelations = contextRelations == null ? List.of() : contextRelations.stream().sorted().toList();
         conceptLinks = conceptLinks == null ? List.of() : conceptLinks.stream().sorted().toList();
+        frontends = frontends == null ? List.of() : List.copyOf(frontends);
+    }
+
+    /**
+     * Creates an export without channels.
+     *
+     * @param label              name for reports
+     * @param formatVersion      version of the format
+     * @param participants       the participants
+     * @param interfaceRelations the connections over interfaces
+     * @param contextRelations   the relationships of the context map
+     * @param conceptLinks       the conceptual dependencies
+     * @param frontends          the frontends
+     */
+    public ExportedSystem(final String label, final int formatVersion, final List<Participant> participants,
+            final List<InterfaceLink> interfaceRelations, final List<ContextLink> contextRelations,
+            final List<ConceptLink> conceptLinks, final List<AnalysedFrontend> frontends) {
+        this(label, formatVersion, participants, interfaceRelations, contextRelations, conceptLinks, frontends, null,
+            null);
+    }
+
+    /**
+     * Creates an export without details of the contract channels, channel connections and findings.
+     *
+     * @param label              name for reports
+     * @param formatVersion      version of the format
+     * @param participants       the participants
+     * @param interfaceRelations the connections over interfaces
+     * @param contextRelations   the relationships of the context map
+     * @param conceptLinks       the conceptual dependencies
+     * @param frontends          the frontends
+     * @param channels           the named channels
+     * @param contractChannels   the contract channels
+     */
+    public ExportedSystem(final String label, final int formatVersion, final List<Participant> participants,
+            final List<InterfaceLink> interfaceRelations, final List<ContextLink> contextRelations,
+            final List<ConceptLink> conceptLinks, final List<AnalysedFrontend> frontends,
+            final List<Channel> channels, final List<String> contractChannels) {
+        this(label, formatVersion, participants, interfaceRelations, contextRelations, conceptLinks, frontends,
+            channels, contractChannels, null, null, null);
+    }
+
+    /**
+     * Returns a contract channel with its details.
+     *
+     * @param key {@code specification#channel}
+     * @return the details, if the export has the channel
+     */
+    public java.util.Optional<ContractChannelDetail> contractChannel(final String key) {
+        return contractDetails.stream().filter(detail -> detail.key().equals(key)).findFirst();
+    }
+
+    /**
+     * A channel of a contract as exported.
+     *
+     * @param specification the description it belongs to
+     * @param name          its name
+     * @param title         its title; {@code null} if none
+     * @param description   its description; {@code null} if none
+     * @param address       its address or template; {@code null} if none
+     * @param messages      its messages, each with the schema of its payload in parentheses where it differs
+     * @param operations    the operations on it, e.g. {@code publish: send}
+     * @param drawing       what its drawing shows; {@code null} in exports written before it was added
+     */
+    public record ContractChannelDetail(String specification, String name, String title, String description,
+            String address, List<String> messages, List<String> operations, ContractChannelDrawing drawing) {
+
+        /**
+         * Validates and copies.
+         *
+         * @param specification not {@code null}
+         * @param name          not {@code null}
+         * @param title         title or {@code null}
+         * @param description   description or {@code null}
+         * @param address       address or {@code null}
+         * @param messages      {@code null} becomes empty
+         * @param operations    {@code null} becomes empty
+         * @param drawing       drawing or {@code null}
+         */
+        public ContractChannelDetail {
+            Objects.requireNonNull(specification, "specification");
+            Objects.requireNonNull(name, "name");
+            messages = messages == null ? List.of() : List.copyOf(messages);
+            operations = operations == null ? List.of() : List.copyOf(operations);
+        }
+
+        /**
+         * Creates the details without a drawing.
+         *
+         * @param specification not {@code null}
+         * @param name          not {@code null}
+         * @param title         title or {@code null}
+         * @param description   description or {@code null}
+         * @param address       address or {@code null}
+         * @param messages      {@code null} becomes empty
+         * @param operations    {@code null} becomes empty
+         */
+        public ContractChannelDetail(final String specification, final String name, final String title,
+                final String description, final String address, final List<String> messages,
+                final List<String> operations) {
+            this(specification, name, title, description, address, messages, operations, null);
+        }
+
+        /**
+         * Returns the key of the channel.
+         *
+         * @return {@code specification#channel}
+         */
+        public String key() {
+            return specification + "#" + name;
+        }
+    }
+
+    /**
+     * A connection over a channel as exported.
+     *
+     * @param from            sending participant
+     * @param to              receiving participant
+     * @param channel         the channel, or the contract channel
+     * @param technology      label of the technology
+     * @param contractChannel {@code specification#channel}; {@code null} without contract
+     * @param subscription    queue or subscription of the receiver; {@code null} if it reads the address
+     * @param basis           what the connection rests on, e.g. {@code contract}
+     */
+    public record ChannelLink(String from, String to, String channel, String technology, String contractChannel,
+            String subscription, String basis) implements Comparable<ChannelLink> {
+
+        /**
+         * Validates.
+         *
+         * @param from            not {@code null}
+         * @param to              not {@code null}
+         * @param channel         not {@code null}
+         * @param technology      technology
+         * @param contractChannel contract channel or {@code null}
+         * @param subscription    subscription or {@code null}
+         * @param basis           basis
+         */
+        public ChannelLink {
+            Objects.requireNonNull(from, "from");
+            Objects.requireNonNull(to, "to");
+            Objects.requireNonNull(channel, "channel");
+        }
+
+        /** {@inheritDoc}. */
+        @Override
+        public int compareTo(final ChannelLink other) {
+            return Comparator.comparing(ChannelLink::channel).thenComparing(ChannelLink::from)
+                .thenComparing(ChannelLink::to)
+                .thenComparing(link -> String.valueOf(link.subscription())).compare(this, other);
+        }
+    }
+
+    /**
+     * A finding of the system overview as exported.
+     *
+     * @param severity    e.g. {@code warning}
+     * @param category    e.g. {@code channel-without-receiver}
+     * @param participant the participant it concerns
+     * @param subject     what it concerns
+     * @param message     the message
+     */
+    public record Finding(String severity, String category, String participant, String subject, String message) {
+    }
+
+    /**
+     * Returns the channels of an application.
+     *
+     * @param application the application
+     * @return its named channels
+     */
+    public List<Channel> channels(final String application) {
+        return channels.stream().filter(channel -> channel.application().equals(application)).toList();
+    }
+
+    /**
+     * A named message channel of an application as exported, with its contract channel or the contract channels to
+     * choose from.
+     *
+     * @param application     the application
+     * @param name            name or configuration key of the channel
+     * @param technology      label of the technology
+     * @param direction       {@code in} or {@code out}
+     * @param adapter         qualified name of the sending or receiving class
+     * @param configKey       configuration key; {@code null} if the name stands in the code
+     * @param values          values of the key per profile; empty without key
+     * @param messageTypes    qualified names of the types sent or received
+     * @param specification   description of the contract channel; {@code null} without assignment
+     * @param contractChannel the assigned contract channel; {@code null} without assignment
+     * @param basis           what the assignment rests on; {@code null} without assignment
+     * @param candidates      the contract channels to choose from; empty with assignment or without contracts
+     * @param distribution    how a sender hands messages on, per profile, e.g. {@code prod: publish-subscribe}
+     * @param subscriptions   the queues or subscriptions a receiver reads through
+     */
+    public record Channel(String application, String name, String technology, String direction, String adapter,
+            String configKey, java.util.Map<String, String> values, List<String> messageTypes, String specification,
+            String contractChannel, String basis, List<String> candidates, List<String> distribution,
+            List<String> subscriptions) implements Comparable<Channel> {
+
+        /**
+         * Creates a channel without distribution and subscriptions.
+         *
+         * @param application     see the components
+         * @param name            see the components
+         * @param technology      see the components
+         * @param direction       see the components
+         * @param adapter         see the components
+         * @param configKey       see the components
+         * @param values          see the components
+         * @param messageTypes    see the components
+         * @param specification   see the components
+         * @param contractChannel see the components
+         * @param basis           see the components
+         * @param candidates      see the components
+         */
+        public Channel(final String application, final String name, final String technology,
+                final String direction, final String adapter, final String configKey,
+                final java.util.Map<String, String> values, final List<String> messageTypes,
+                final String specification, final String contractChannel, final String basis,
+                final List<String> candidates) {
+            this(application, name, technology, direction, adapter, configKey, values, messageTypes, specification,
+                contractChannel, basis, candidates, null, null);
+        }
+
+        /**
+         * Validates and copies.
+         *
+         * @param application     not {@code null}
+         * @param name            not {@code null}
+         * @param technology      technology
+         * @param direction       direction
+         * @param adapter         adapter
+         * @param configKey       key or {@code null}
+         * @param values          {@code null} becomes empty
+         * @param messageTypes    {@code null} becomes empty
+         * @param specification   description or {@code null}
+         * @param contractChannel contract channel or {@code null}
+         * @param basis           basis or {@code null}
+         * @param candidates      {@code null} becomes empty
+         * @param distribution    {@code null} becomes empty
+         * @param subscriptions   {@code null} becomes empty
+         */
+        public Channel {
+            Objects.requireNonNull(application, "application");
+            Objects.requireNonNull(name, "name");
+            values = values == null ? java.util.Map.of() : java.util.Collections.unmodifiableMap(
+                new java.util.LinkedHashMap<>(values));
+            messageTypes = messageTypes == null ? List.of() : List.copyOf(messageTypes);
+            candidates = candidates == null ? List.of() : List.copyOf(candidates);
+            distribution = distribution == null ? List.of() : List.copyOf(distribution);
+            subscriptions = subscriptions == null ? List.of() : List.copyOf(subscriptions);
+        }
+
+        /** {@inheritDoc}. */
+        @Override
+        public int compareTo(final Channel other) {
+            return Comparator.comparing(Channel::application).thenComparing(Channel::name)
+                .thenComparing(channel -> String.valueOf(channel.direction()))
+                .thenComparing(channel -> String.valueOf(channel.adapter())).compare(this, other);
+        }
+    }
+
+    /**
+     * Creates an export without frontends.
+     *
+     * @param label              name for reports
+     * @param formatVersion      version of the format
+     * @param participants       the participants
+     * @param interfaceRelations the connections over interfaces
+     * @param contextRelations   the relationships of the context map
+     * @param conceptLinks       the conceptual dependencies
+     */
+    public ExportedSystem(final String label, final int formatVersion, final List<Participant> participants,
+            final List<InterfaceLink> interfaceRelations, final List<ContextLink> contextRelations,
+            final List<ConceptLink> conceptLinks) {
+        this(label, formatVersion, participants, interfaceRelations, contextRelations, conceptLinks, null);
     }
 
     /**
@@ -52,7 +349,7 @@ public record ExportedSystem(String label, int formatVersion, List<Participant> 
      */
     public ExportedSystem(final String label, final int formatVersion, final List<Participant> participants,
             final List<InterfaceLink> interfaceRelations, final List<ContextLink> contextRelations) {
-        this(label, formatVersion, participants, interfaceRelations, contextRelations, null);
+        this(label, formatVersion, participants, interfaceRelations, contextRelations, null, null);
     }
 
     /**

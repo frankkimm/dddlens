@@ -1,8 +1,8 @@
 package de.kimmlingen.dddlens.adapter.out.render.analysis;
 
-import de.kimmlingen.dddlens.application.model.AnalysisOptions;
-import de.kimmlingen.dddlens.application.model.AnalysisOutcome;
-import de.kimmlingen.dddlens.application.model.Provenance;
+import de.kimmlingen.dddlens.application.analysis.model.AnalysisOptions;
+import de.kimmlingen.dddlens.application.analysis.model.AnalysisOutcome;
+import de.kimmlingen.dddlens.application.rolemodel.model.Provenance;
 import de.kimmlingen.dddlens.domain.analysis.AdapterStructure;
 import de.kimmlingen.dddlens.domain.analysis.AnalysisStatus;
 import de.kimmlingen.dddlens.domain.analysis.ClassProposal;

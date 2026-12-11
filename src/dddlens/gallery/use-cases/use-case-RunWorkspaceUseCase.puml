@@ -40,6 +40,11 @@ skinparam class {
   BackgroundColor<<Table>> #FFF2CC
   BackgroundColor<<ValueObject>> #FFFFCC
 }
+package "Callers" as F_Callers <<Layer>> {
+  class "⟦a.in:ui⟧ FullRuns" as C_Callers__FullRuns <<Controller>>
+  class "⟦a.in:cli⟧ RunCommand" as C_Callers__RunCommand <<Controller>>
+  class "⟦a.in:mp⟧ WorkspaceMojo" as C_Callers__WorkspaceMojo <<Controller>>
+}
 package "Use case" as F_Use_case <<Layer>> {
   package "Workspace and system" as F_Workspace_and_system <<Part>> {
     class "⟦in:app⟧ RunWorkspaceUseCase" as C_Workspace_and_system__RunWorkspaceUseCase <<PrimaryPort>>
@@ -47,32 +52,44 @@ package "Use case" as F_Use_case <<Layer>> {
 }
 package "Application" as F_Application <<Layer>> {
   class "⟦app:app⟧ AdapterCode" as C_Application__AdapterCode <<ApplicationService>>
-  class "⟦a.out:aob⟧ AdapterCodeAdapter.ClassFileAdapterCode" as C_Application__AdapterCodeAdapter_ClassFileAdapterCode <<ApplicationService>>
-  class "⟦a.in:mp⟧ MavenLogProgress" as C_Application__MavenLogProgress <<ApplicationService>>
+  class "⟦a.out:jav⟧ AdapterCodeAdapter.ClassFileAdapterCode" as C_Application__AdapterCodeAdapter_ClassFileAdapterCode <<ApplicationService>>
+  class "⟦a.out:jav⟧ BytecodeCode" as C_Application__BytecodeCode <<ApplicationService>>
+  class "⟦a.out:jav⟧ BytecodeModel.Annotation" as C_Application__BytecodeModel_Annotation <<ApplicationService>>
+  class "⟦a.out:jav⟧ BytecodeModel.Field" as C_Application__BytecodeModel_Field <<ApplicationService>>
+  class "⟦a.out:jav⟧ BytecodeModel.Ref" as C_Application__BytecodeModel_Ref <<ApplicationService>>
+  class "⟦a.out:jav⟧ BytecodeModel.Type" as C_Application__BytecodeModel_Type <<ApplicationService>>
+  class "⟦a.in:cli⟧ ConsoleProgress" as C_Application__ConsoleProgress <<ApplicationService>>
   package "Adapter model" as F_Adapter_model <<Part>> {
     class "⟦app:app⟧ AdapterModelService" as C_Adapter_model__AdapterModelService <<ApplicationService>>
+  }
+  package "Workspace and system" as F_Workspace_and_system <<Part>> {
+    class "⟦app:app⟧ CodeFactsService" as C_Workspace_and_system__CodeFactsService <<ApplicationService>>
+  }
+  package "Role model" as F_Role_model <<Part>> {
+    class "⟦app:app⟧ ConventionReportService" as C_Role_model__ConventionReportService <<ApplicationService>>
+    class "⟦app:app⟧ ConventionService" as C_Role_model__ConventionService <<ApplicationService>>
   }
   package "Diagrams" as F_Diagrams <<Part>> {
     class "⟦app:app⟧ DiagramPageService" as C_Diagrams__DiagramPageService <<ApplicationService>>
     class "⟦app:app⟧ DiagramRenderingService" as C_Diagrams__DiagramRenderingService <<ApplicationService>>
     class "⟦app:app⟧ DiagramSelectionService" as C_Diagrams__DiagramSelectionService <<ApplicationService>>
-    class "⟦app:app⟧ DocumentationPagesService" as C_Diagrams__DocumentationPagesService <<ApplicationService>>
-    class "⟦app:app⟧ DocumentationService" as C_Diagrams__DocumentationService <<ApplicationService>>
-    class "⟦app:app⟧ ImageRenderingService" as C_Diagrams__ImageRenderingService <<ApplicationService>>
-  }
-  package "Role model" as F_Role_model <<Part>> {
-    class "⟦app:app⟧ ModelAssemblyService" as C_Role_model__ModelAssemblyService <<ApplicationService>>
-    class "⟦app:app⟧ ModuleFactsService" as C_Role_model__ModuleFactsService <<ApplicationService>>
-  }
-  package "Workspace and system" as F_Workspace_and_system <<Part>> {
-    class "⟦app:app⟧ ProjectInputService" as C_Workspace_and_system__ProjectInputService <<ApplicationService>>
-    class "⟦app:app⟧ RunWorkspaceHandler" as C_Workspace_and_system__RunWorkspaceHandler <<ApplicationService>>
-    class "⟦app:app⟧ SystemOverviewService" as C_Workspace_and_system__SystemOverviewService <<ApplicationService>>
   }
 }
 package "Domain" as F_Domain <<Layer>> {
   package "Use case views" as F_Use_case_views <<Part>> {
     class "⟦d:dom⟧ AccessOverrideService" as C_Use_case_views__AccessOverrideService <<DomainService>>
+  }
+  package "Workspace and system" as F_Workspace_and_system <<Part>> {
+    class "⟦d:dom⟧ AnticorruptionLayerRule" as C_Workspace_and_system__AnticorruptionLayerRule <<DomainService>>
+    class "⟦d:dom⟧ ChannelAssignmentService" as C_Workspace_and_system__ChannelAssignmentService <<DomainService>>
+    class "⟦d:dom⟧ ChannelRelations" as C_Workspace_and_system__ChannelRelations <<DomainService>>
+    class "⟦d:dom⟧ ConformistRule" as C_Workspace_and_system__ConformistRule <<DomainService>>
+    class "⟦d:dom⟧ CrossApplicationViewService" as C_Workspace_and_system__CrossApplicationViewService <<DomainService>>
+    class "⟦d:dom⟧ FrontendContribution" as C_Workspace_and_system__FrontendContribution <<DomainService>>
+  }
+  package "Frontends" as F_Frontends <<Part>> {
+    class "⟦d:dom⟧ ApiMatchingService" as C_Frontends__ApiMatchingService <<DomainService>>
+    class "⟦d:dom⟧ ApiPaths" as C_Frontends__ApiPaths <<DomainService>>
   }
   package "Diagrams" as F_Diagrams <<Part>> {
     class "⟦d:dom⟧ ApplicationPageAssembler" as C_Diagrams__ApplicationPageAssembler <<DomainService>>
@@ -81,41 +98,33 @@ package "Domain" as F_Domain <<Layer>> {
   }
   package "Parts" as F_Parts <<Part>> {
     class "⟦d:dom⟧ ConceptualDependencyDerivation" as C_Parts__ConceptualDependencyDerivation <<DomainService>>
-    class "⟦d:dom⟧ PartitionAssignmentService" as C_Parts__PartitionAssignmentService <<DomainService>>
-    class "⟦d:dom⟧ PartitionRelationDerivation" as C_Parts__PartitionRelationDerivation <<DomainService>>
-  }
-  package "Workspace and system" as F_Workspace_and_system <<Part>> {
-    class "⟦d:dom⟧ CrossApplicationViewService" as C_Workspace_and_system__CrossApplicationViewService <<DomainService>>
   }
   package "Role model" as F_Role_model <<Part>> {
+    class "⟦d:dom⟧ DataAccessDerivation" as C_Role_model__DataAccessDerivation <<DomainService>>
     class "⟦d:dom⟧ FailureChain" as C_Role_model__FailureChain <<DomainService>>
-    class "⟦d:dom⟧ LibraryGroups" as C_Role_model__LibraryGroups <<DomainService>>
-    class "⟦d:dom⟧ ModelValidator" as C_Role_model__ModelValidator <<DomainService>>
-    class "⟦d:dom⟧ ModuleCutService" as C_Role_model__ModuleCutService <<DomainService>>
-    class "⟦d:dom⟧ ModuleLayerService" as C_Role_model__ModuleLayerService <<DomainService>>
-    class "⟦d:dom⟧ ModuleRuleService" as C_Role_model__ModuleRuleService <<DomainService>>
-    class "⟦d:dom⟧ PlacementService" as C_Role_model__PlacementService <<DomainService>>
   }
 }
 package "Outbound ports" as F_Outbound_ports <<Layer>> {
   package "Adapter model" as F_Adapter_model <<Part>> {
     class "⟦out:app⟧ AdapterCodePort" as C_Adapter_model__AdapterCodePort <<SecondaryPort>>
     class "⟦out:app⟧ AdapterSourcePort" as C_Adapter_model__AdapterSourcePort <<SecondaryPort>>
+    class "⟦out:app⟧ ApplicationSettingsPort" as C_Adapter_model__ApplicationSettingsPort <<SecondaryPort>>
   }
   package "Diagrams" as F_Diagrams <<Part>> {
     class "⟦out:app⟧ AdapterDiagramPort" as C_Diagrams__AdapterDiagramPort <<SecondaryPort>>
     class "⟦out:app⟧ DiagramPagePort" as C_Diagrams__DiagramPagePort <<SecondaryPort>>
     class "⟦out:app⟧ DiagramRenderPort" as C_Diagrams__DiagramRenderPort <<SecondaryPort>>
     class "⟦out:app⟧ DocumentationPagePort" as C_Diagrams__DocumentationPagePort <<SecondaryPort>>
-    class "⟦out:app⟧ ImageRenderPort" as C_Diagrams__ImageRenderPort <<SecondaryPort>>
-    class "⟦out:app⟧ ImagesPagePort" as C_Diagrams__ImagesPagePort <<SecondaryPort>>
-    class "⟦out:app⟧ ModelExportPort" as C_Diagrams__ModelExportPort <<SecondaryPort>>
-    class "⟦out:app⟧ ModelSequenceDiagramPort" as C_Diagrams__ModelSequenceDiagramPort <<SecondaryPort>>
-    class "⟦out:app⟧ ModuleDiagramPort" as C_Diagrams__ModuleDiagramPort <<SecondaryPort>>
   }
   package "Workspace and system" as F_Workspace_and_system <<Part>> {
+    class "⟦out:app⟧ ApiDescriptionPort" as C_Workspace_and_system__ApiDescriptionPort <<SecondaryPort>>
+    class "⟦out:app⟧ ApiTextPort" as C_Workspace_and_system__ApiTextPort <<SecondaryPort>>
     class "⟦out:app⟧ ArtifactResolutionPort" as C_Workspace_and_system__ArtifactResolutionPort <<SecondaryPort>>
     class "⟦out:app⟧ BuildPort" as C_Workspace_and_system__BuildPort <<SecondaryPort>>
+    class "⟦out:app⟧ FrontendSourcePort" as C_Workspace_and_system__FrontendSourcePort <<SecondaryPort>>
+  }
+  package "Analysis" as F_Analysis <<Part>> {
+    class "⟦out:app⟧ ArchitectureProfilePort" as C_Analysis__ArchitectureProfilePort <<SecondaryPort>>
   }
   package "Role model" as F_Role_model <<Part>> {
     class "⟦out:app⟧ ConfigurationPort" as C_Role_model__ConfigurationPort <<SecondaryPort>>
@@ -123,87 +132,59 @@ package "Outbound ports" as F_Outbound_ports <<Layer>> {
   }
 }
 package "Outbound adapters" as F_Outbound_adapters <<Layer>> {
-  class "⟦a.out:aob⟧ AdapterCodeAdapter" as C_Outbound_adapters__AdapterCodeAdapter <<Adapter>>
+  class "⟦a.out:jav⟧ AdapterCodeAdapter" as C_Outbound_adapters__AdapterCodeAdapter <<Adapter>>
   class "⟦a.out:aor⟧ AdapterDiagramAdapter" as C_Outbound_adapters__AdapterDiagramAdapter <<Adapter>>
-  class "⟦a.out:aob⟧ AdapterModelAdapter" as C_Outbound_adapters__AdapterModelAdapter <<Adapter>>
-  class "⟦a.out:aor⟧ AsciiDocPageAdapter" as C_Outbound_adapters__AsciiDocPageAdapter <<Adapter>>
-  class "⟦a.out:aob⟧ ClassFileInventoryAdapter" as C_Outbound_adapters__ClassFileInventoryAdapter <<Adapter>>
-  class "⟦a.out:aob⟧ DlcMarkerRoleSourceAdapter" as C_Outbound_adapters__DlcMarkerRoleSourceAdapter <<Adapter>>
-  class "⟦a.out:aod⟧ DlcSequenceDiagramAdapter" as C_Outbound_adapters__DlcSequenceDiagramAdapter <<Adapter>>
-  class "⟦a.out:aos⟧ EcjSourceCompilationAdapter" as C_Outbound_adapters__EcjSourceCompilationAdapter <<Adapter>>
-  class "⟦a.out:aob⟧ EnhancementAdapter" as C_Outbound_adapters__EnhancementAdapter <<Adapter>>
+  class "⟦a.out:jav⟧ AdapterModelAdapter" as C_Outbound_adapters__AdapterModelAdapter <<Adapter>>
+  class "⟦a.out:api⟧ ApiTextAdapter" as C_Outbound_adapters__ApiTextAdapter <<Adapter>>
+  class "⟦a.out:jav⟧ ApplicationSettingsAdapter" as C_Outbound_adapters__ApplicationSettingsAdapter <<Adapter>>
+  class "⟦a.out:out⟧ AsciiDocPageAdapter" as C_Outbound_adapters__AsciiDocPageAdapter <<Adapter>>
+  class "⟦a.out:api⟧ AsyncApiExtension" as C_Outbound_adapters__AsyncApiExtension <<Adapter>>
+  class "⟦a.out:jav⟧ ClassFileInventoryAdapter" as C_Outbound_adapters__ClassFileInventoryAdapter <<Adapter>>
+  class "⟦a.out:jav⟧ DlcSequenceDiagramAdapter" as C_Outbound_adapters__DlcSequenceDiagramAdapter <<Adapter>>
+  class "⟦a.out:jav⟧ EcjSourceCompilationAdapter" as C_Outbound_adapters__EcjSourceCompilationAdapter <<Adapter>>
+  class "⟦a.out:jav⟧ EnhancementAdapter" as C_Outbound_adapters__EnhancementAdapter <<Adapter>>
   class "⟦a.out:aor⟧ FileOutputAdapter" as C_Outbound_adapters__FileOutputAdapter <<Adapter>>
   class "⟦a.out:aor⟧ GeneratedPagesOutputAdapter" as C_Outbound_adapters__GeneratedPagesOutputAdapter <<Adapter>>
   class "⟦a.out:aog⟧ GitCheckoutAdapter" as C_Outbound_adapters__GitCheckoutAdapter <<Adapter>>
   class "⟦a.out:aog⟧ GitProjectRevisionAdapter" as C_Outbound_adapters__GitProjectRevisionAdapter <<Adapter>>
-  class "⟦a.out:aor⟧ HtmlImagesPageAdapter" as C_Outbound_adapters__HtmlImagesPageAdapter <<Adapter>>
-  class "⟦a.out:aor⟧ HtmlPageAdapter" as C_Outbound_adapters__HtmlPageAdapter <<Adapter>>
 }
-C_Workspace_and_system__RunWorkspaceUseCase ..> C_open__RunWorkspaceUseCase___no_inbound_adapter
+C_Callers__RunCommand --> C_Workspace_and_system__RunWorkspaceUseCase
+C_Callers__WorkspaceMojo --> C_Workspace_and_system__RunWorkspaceUseCase
+C_Callers__FullRuns --> C_Workspace_and_system__RunWorkspaceUseCase
 C_Application__AdapterCode --> C_Application__AdapterCodeAdapter_ClassFileAdapterCode
-C_Workspace_and_system__RunWorkspaceUseCase --> C_Workspace_and_system__RunWorkspaceHandler
 C_Adapter_model__AdapterCodePort --> C_Outbound_adapters__AdapterCodeAdapter
-C_Diagrams__AdapterDiagramPort --> C_Outbound_adapters__AdapterDiagramAdapter
 C_Adapter_model__AdapterSourcePort --> C_Outbound_adapters__AdapterModelAdapter
-C_Diagrams__DocumentationPagePort --> C_Outbound_adapters__AsciiDocPageAdapter
-C_Diagrams__DocumentationPagePort --> C_Outbound_adapters__HtmlPageAdapter
-C_Role_model__EnhancementPort --> C_Outbound_adapters__EnhancementAdapter
-C_Diagrams__ImagesPagePort --> C_Outbound_adapters__HtmlImagesPageAdapter
+C_Adapter_model__ApplicationSettingsPort --> C_Outbound_adapters__ApplicationSettingsAdapter
 C_Adapter_model__AdapterModelService --> C_Adapter_model__AdapterSourcePort
+C_Adapter_model__AdapterModelService --> C_Adapter_model__ApplicationSettingsPort
+C_Diagrams__AdapterDiagramPort --> C_Outbound_adapters__AdapterDiagramAdapter
+C_Diagrams__DocumentationPagePort --> C_Outbound_adapters__AsciiDocPageAdapter
 C_Diagrams__DiagramPageService --> C_Diagrams__DiagramPagePort
-C_Diagrams__DiagramPageService --> C_Diagrams__ImagesPagePort
 C_Diagrams__DiagramRenderingService --> C_Diagrams__AdapterDiagramPort
 C_Diagrams__DiagramRenderingService --> C_Diagrams__DiagramRenderPort
-C_Diagrams__DiagramRenderingService --> C_Role_model__EnhancementPort
-C_Diagrams__DiagramRenderingService --> C_Diagrams__ModelSequenceDiagramPort
-C_Diagrams__DiagramRenderingService --> C_Diagrams__ModuleDiagramPort
 C_Diagrams__DiagramRenderingService --> C_Diagrams__DiagramSelectionService
+C_Diagrams__DiagramRenderingService --> C_Role_model__EnhancementPort
 C_Diagrams__DiagramRenderingService --> C_Diagrams__DisplaySettings
 C_Diagrams__DiagramRenderingService --> C_Role_model__FailureChain
 C_Diagrams__DiagramSelectionService --> C_Diagrams__DiagramContent
 C_Diagrams__DiagramSelectionService --> C_Diagrams__DisplaySettings
-C_Diagrams__DocumentationPagesService --> C_Diagrams__DocumentationPagePort
-C_Diagrams__DocumentationPagesService --> C_Diagrams__ApplicationPageAssembler
-C_Diagrams__DocumentationService --> C_Role_model__ConfigurationPort
-C_Diagrams__DocumentationService --> C_Diagrams__ModelExportPort
-C_Diagrams__DocumentationService --> C_Adapter_model__AdapterModelService
-C_Diagrams__DocumentationService --> C_Diagrams__DiagramPageService
-C_Diagrams__DocumentationService --> C_Diagrams__DiagramRenderingService
-C_Diagrams__DocumentationService --> C_Diagrams__DocumentationPagesService
-C_Diagrams__DocumentationService --> C_Diagrams__ImageRenderingService
-C_Diagrams__DocumentationService --> C_Role_model__ModelAssemblyService
-C_Diagrams__ImageRenderingService --> C_Diagrams__ImageRenderPort
-C_Role_model__ModelAssemblyService --> C_Role_model__ModuleFactsService
-C_Role_model__ModelAssemblyService --> C_Parts__ConceptualDependencyDerivation
-C_Role_model__ModelAssemblyService --> C_Parts__PartitionAssignmentService
-C_Role_model__ModelAssemblyService --> C_Parts__PartitionRelationDerivation
-C_Role_model__ModelAssemblyService --> C_Role_model__ModelValidator
-C_Role_model__ModelAssemblyService --> C_Role_model__PlacementService
-C_Role_model__ModuleFactsService --> C_Role_model__LibraryGroups
-C_Role_model__ModuleFactsService --> C_Role_model__ModuleLayerService
-C_Role_model__ModuleFactsService --> C_Role_model__ModuleRuleService
-C_Role_model__ModuleFactsService --> C_Role_model__PlacementService
-C_Workspace_and_system__ProjectInputService --> C_Workspace_and_system__ArtifactResolutionPort
-C_Workspace_and_system__SystemOverviewService --> C_Diagrams__DiagramPageService
-C_Workspace_and_system__SystemOverviewService --> C_Diagrams__ImageRenderingService
-C_Workspace_and_system__RunWorkspaceHandler --> C_Diagrams__DocumentationService
-C_Workspace_and_system__RunWorkspaceHandler --> C_Diagrams__ImageRenderingService
-C_Workspace_and_system__RunWorkspaceHandler --> C_Workspace_and_system__SystemOverviewService
-C_Workspace_and_system__RunWorkspaceHandler --> C_Workspace_and_system__CrossApplicationViewService
-C_Role_model__ModuleCutService --> C_Role_model__ModuleRuleService
-C_Role_model__ModuleLayerService --> C_Role_model__ModuleCutService
-C_Role_model__ModuleRuleService --> C_Role_model__LibraryGroups
+C_Workspace_and_system__ApiDescriptionPort --> C_Outbound_adapters__AsyncApiExtension
+C_Workspace_and_system__ApiTextPort --> C_Outbound_adapters__ApiTextAdapter
+C_Role_model__EnhancementPort --> C_Outbound_adapters__EnhancementAdapter
+C_Role_model__ConventionReportService --> C_Role_model__ConventionService
+C_Role_model__ConventionReportService --> C_Role_model__DataAccessDerivation
+C_Frontends__ApiMatchingService --> C_Frontends__ApiPaths
 legend top left
 <b>Legend</b>
-|= Roles |= Layers |= Modules |
-|<#EEE8D5> ApplicationService | d — Domain | aob — dddlens-adapter-out-bytecode |
-|<#E0E0E0> DomainService | app — Application | aod — dddlens-adapter-out-dlc |
-|<#D5E8D4> PrimaryPort | in — Inbound port | aog — dddlens-adapter-out-git |
-|<#FFE6CC> SecondaryPort | out — Outbound port | aor — dddlens-adapter-out-render |
-|<#F8CECC> Adapter | a.in — Inbound adapter | aos — dddlens-adapter-out-sources |
-|<#FFFFFF> More | a.out — Outbound adapter | app — dddlens-application |
-|<#FFFFFF> open |  | dom — dddlens-domain |
-|  |  | mp — dddlens-maven-plugin |
+|= Roles |= Layers |= Modules |= Modules |
+|<#EEE8D5> ApplicationService | d — Domain | aog — dddlens-adapter-out-git | out — dddlens-output |
+|<#E0E0E0> DomainService | app — Application | aor — dddlens-adapter-out-render | ui — dddlens-ui |
+|<#D5E8D4> PrimaryPort | in — Inbound port | api — dddlens-api |  |
+|<#FFE6CC> SecondaryPort | out — Outbound port | app — dddlens-application |  |
+|<#D5E8D4> Controller | a.in — Inbound adapter | cli — dddlens-cli |  |
+|<#F8CECC> Adapter | a.out — Outbound adapter | dom — dddlens-domain |  |
+|<#FFFFFF> More |  | jav — dddlens-java |  |
+|  |  | mp — dddlens-maven-plugin |  |
 endlegend
 right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
 @enduml

@@ -125,7 +125,40 @@ public record SystemFinding(Severity severity, Category category, String partici
         CHANNEL_UNNAMED(Severity.INFO),
 
         /** A type of a framework was missing in the sources; the interface of a class could not be recognised. */
-        INTERFACE_UNRESOLVED(Severity.INFO);
+        INTERFACE_UNRESOLVED(Severity.INFO),
+
+        /** A frontend read from its sources replaces the external system of the same name and its relations. */
+        FRONTEND_REPLACES_EXTERNAL(Severity.INFO),
+
+        /** A frontend of the workspace could not be read; it stands without connections. */
+        FRONTEND_NOT_READ(Severity.WARNING),
+
+        /** A contract could not be read completely: a version not read or a reference that cannot be followed. */
+        CONTRACT_PROBLEM(Severity.WARNING),
+
+        /** A channel of a contract is used by no application and no external system. */
+        CONTRACT_CHANNEL_UNUSED(Severity.INFO),
+
+        /** A channel of the code belongs to no channel of a contract, although the application has contracts. */
+        CHANNEL_WITHOUT_CONTRACT(Severity.INFO),
+
+        /** A channel of the code fits several channels of the contracts; it is assigned to none. */
+        CHANNEL_AMBIGUOUS(Severity.WARNING),
+
+        /** A message type sent or received in the code is no message of the assigned contract channel. */
+        MESSAGE_TYPE_UNMATCHED(Severity.WARNING),
+
+        /** A message of a contract is sent or received by no application. */
+        CONTRACT_MESSAGE_UNUSED(Severity.INFO),
+
+        /** Messages are sent to a channel nobody receives from. */
+        CHANNEL_WITHOUT_RECEIVER(Severity.INFO),
+
+        /** Sender and receiver of a channel expect different distributions: one to one against one to many. */
+        DISTRIBUTION_INCOMPATIBLE(Severity.WARNING),
+
+        /** Several receivers share a channel with one receiver per message; each gets only part of the messages. */
+        SHARED_POINT_TO_POINT(Severity.WARNING);
 
         private final Severity severity;
 

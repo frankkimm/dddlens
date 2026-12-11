@@ -21,6 +21,7 @@
 #.QH:fill=#C0C0C0 bold
 #.RM:fill=#FFCCE5 bold
 #.ND:fill=#EAEAEA
+#.APM:fill=#E1D5E7 bold
 #.PA:fill=#DAE8FC bold
 #.LG:fill=#FFFFFF italic
 #.LGS:fill=#FFFFFF
@@ -29,15 +30,380 @@
 #background: transparent
 [<LG> Legend |
 [<LGS> Roles |
+[<DC> DomainCommand]
+[<AS> ApplicationService]
+[<APM> ApplicationModel]
 [<PA> PrimaryAdapter]
 ]
 [<LGS> Layers |
+app — Application
+in — Inbound port
 a.in — Inbound adapter
 ]
 [<LGS> Modules |
+app — dddlens-application
 ui — dddlens-ui
 ]
 ]
 
 [<PA> ⟦a.in:ui⟧ QueryController <<PrimaryAdapter>> ]
+[<AS> ⟦in:app⟧ LoadViewUseCase <<ApplicationService>> |
+|
++ View execute(ViewQuery)
+]
+[<APM> ⟦app:app⟧ ViewQuery <<ApplicationModel>> ]
+[<APM> ⟦app:app⟧ View <<ApplicationModel>> ]
+[<AS> ⟦in:app⟧ ReadSourceFileUseCase <<ApplicationService>> |
+|
++ Source execute(application: String, type: String)
+]
+[<APM> Source <<ApplicationModel>> |
+path: String
+text: String
+line: int
+]
+[<AS> ⟦in:app⟧ LoadFixOptionsUseCase <<ApplicationService>> |
+|
++ FixOptions execute(application: String, type: String)
+]
+[<APM> ⟦app:app⟧ FixOptions <<ApplicationModel>> |
+ref: ElementRef
+roles: List<RoleRow>
+choices: List<String>
+codeRoles: List<RoleRow>
+fields: List<FieldRow>
+aggregates: List<ElementRef>
+parts: List<String>
+entry: boolean
+proposal: Proposal
+file: String
+fingerprint: String
+]
+[<AS> ⟦in:app⟧ PreviewCorrectionUseCase <<ApplicationService>> |
+|
++ CorrectionResult execute(CorrectionCommand)
+]
+[<APM> ⟦app:app⟧ CorrectionCommand <<ApplicationModel>> |
+application: String
+kind: Kind
+type: String
+roles: List<String>
+details: Map<String, String>
+part: String
+fingerprint: String
+adopted: boolean
+]
+[<APM> ⟦app:app⟧ CorrectionResult <<ApplicationModel>> |
+file: String
+fingerprint: String
+rejection: String
+field: String
+excerpt: List<ExcerptLine>
+saved: boolean
+]
+[<AS> ⟦in:app⟧ LoadAnalysisViewUseCase <<ApplicationService>> |
+|
++ Analysis execute(application: String)
+]
+[<APM> ⟦app:app⟧ Analysis <<ApplicationModel>> |
+application: ElementRef
+run: boolean
+profile: String
+status: String
+agreement: Double
+deviations: List<Deviation>
+rules: List<ProposedRule>
+finished: Instant
+]
+[<AS> ⟦in:app⟧ LoadConfigurationViewUseCase <<ApplicationService>> |
+|
++ Configuration execute(application: String)
+]
+[<APM> ⟦app:app⟧ Configuration <<ApplicationModel>> |
+application: ElementRef
+file: String
+fingerprint: String
+partitionKind: String
+rules: List<RuleRow>
+entries: List<EntryRow>
+parts: List<PartConfig>
+moduleProposals: List<ModuleProposal>
+]
+[<AS> ⟦in:app⟧ PreviewRuleChangeUseCase <<ApplicationService>> |
+|
++ RuleChangeResult execute(RuleCommand)
+]
+[<APM> ⟦app:app⟧ RuleCommand <<ApplicationModel>> |
+application: String
+kind: Kind
+index: int
+rule: Rule
+part: String
+newPart: Part
+fingerprint: String
+adopted: boolean
+]
+[<APM> ⟦app:app⟧ RuleChangeResult <<ApplicationModel>> |
+file: String
+fingerprint: String
+rejection: String
+field: String
+hits: List<ElementRef>
+changed: List<TypeChange>
+notApplied: List<NotApplied>
+excerpt: List<ExcerptLine>
+saved: boolean
+]
+[<AS> ⟦in:app⟧ LoadSettingsUseCase <<ApplicationService>> |
+|
++ Settings execute()
+]
+[<APM> ⟦app:app⟧ Settings <<ApplicationModel>> |
+recording: boolean
+quickRun: boolean
+commitMessage: String
+repository: String
+branch: String
+blocked: String
+file: String
+fingerprint: String
+checkouts: String
+checkoutsSet: boolean
+graphvizDot: String
+graphvizUsed: String
+machineFile: String
+intellij: String
+intellijUsed: String
+vscode: String
+vscodeUsed: String
+]
+[<AS> ⟦in:app⟧ LoadPendingChangesUseCase <<ApplicationService>> |
+|
++ PendingChanges execute(application: String)
+]
+[<APM> ⟦app:app⟧ PendingChanges <<ApplicationModel>> |
+application: ElementRef
+file: String
+repository: String
+changed: boolean
+excerpt: List<ExcerptLine>
+fingerprint: String
+]
+[<AS> ⟦in:app⟧ LoadHistoryUseCase <<ApplicationService>> |
+|
++ History execute(application: String, skip: int, limit: int)
+]
+[<APM> ⟦app:app⟧ History <<ApplicationModel>> |
+subject: ElementRef
+repository: String
+reason: String
+entries: List<HistoryEntry>
+more: boolean
+]
+[<AS> ⟦in:app⟧ LoadComparisonUseCase <<ApplicationService>> |
+|
++ Comparison execute(from: String, to: String)
+]
+[<APM> Comparison <<ApplicationModel>> |
+from: String
+to: String
+differences: List<Difference>
+]
+[<AS> ⟦in:app⟧ LoadCodeChangesUseCase <<ApplicationService>> |
+|
++ CodeChanges execute(application: String, from: String, to: String)
+]
+[<APM> ⟦app:app⟧ CodeChanges <<ApplicationModel>> |
+from: String
+to: String
+projects: List<ProjectChanges>
+]
+[<AS> ⟦in:app⟧ LoadCodeDiffUseCase <<ApplicationService>> |
+|
++ CodeDiff execute(application: String, from: String, to: String, path: String)
+]
+[<APM> ⟦app:app⟧ CodeDiff <<ApplicationModel>> |
+ref: ElementRef
+path: String
+excerpt: List<ExcerptLine>
+]
+[<AS> ⟦in:app⟧ InspectSourcesUseCase <<ApplicationService>> |
+|
++ Inspection execute(Sources)
+]
+[<APM> ⟦app:app⟧ Sources <<ApplicationModel>> |
+documentation: String
+locations: List<String>
+]
+[<APM> ⟦app:app⟧ Inspection <<ApplicationModel>> |
+documentation: String
+exists: boolean
+writable: boolean
+repository: String
+workspaceFile: String
+existing: boolean
+taken: List<String>
+projects: List<Found>
+]
+[<AS> ⟦in:app⟧ LoadAccessOptionsUseCase <<ApplicationService>> |
+|
++ AccessOptions execute(application: String, useCase: String, table: String)
+]
+[<APM> ⟦app:app⟧ AccessOptions <<ApplicationModel>> |
+useCase: ElementRef
+table: String
+methods: List<AccessMethod>
+file: String
+fingerprint: String
+]
+[<AS> ⟦in:app⟧ PreviewAccessUseCase <<ApplicationService>> |
+|
++ CorrectionResult execute(AccessCommand)
+]
+[<APM> ⟦app:app⟧ AccessCommand <<ApplicationModel>> |
+application: String
+useCase: String
+method: String
+table: String
+access: String
+fingerprint: String
+]
+[<AS> ⟦in:app⟧ ClearCopiesUseCase <<ApplicationService>> |
+|
++ ClearedCopies execute(ClearCopiesCommand)
+]
+[<DC> ⟦in:app⟧ ClearCopiesCommand <<DomainCommand>> |
+workspaceFile: Path
+olderThan: Duration
+dryRun: boolean
+all: boolean
+]
+[<APM> ⟦app:app⟧ ClearedCopies <<ApplicationModel>> |
+copies: List<StateCopy>
+removed: List<StateCopy>
+kept: List<StateCopy>
+]
+[<AS> ⟦in:app⟧ LoadCodeStatesUseCase <<ApplicationService>> |
+|
++ CodeStates execute(CodeStatesQuery)
+]
+[<APM> ⟦in:app⟧ CodeStatesQuery <<ApplicationModel>> |
+workspaceFile: Path
+application: String
+]
+[<APM> ⟦app:app⟧ CodeStates <<ApplicationModel>> |
+branch: String
+head: CodeState
+commits: List<CodeState>
+branches: List<CodeState>
+tags: List<CodeState>
+]
+[<AS> ⟦in:app⟧ CheckCodeStateUseCase <<ApplicationService>> |
+|
++ Check execute(CheckStateQuery)
+]
+[<APM> ⟦in:app⟧ CheckStateQuery <<ApplicationModel>> |
+workspaceFile: Path
+application: String
+state: String
+]
+[<APM> ⟦app:app⟧ Check <<ApplicationModel>> |
+state: String
+found: CodeState
+problem: String
+]
+[<AS> ⟦in:app⟧ LoadApplicationFilesUseCase <<ApplicationService>> |
+|
++ ApplicationFiles execute(Path, application: String)
+]
+[<APM> ⟦app:app⟧ ApplicationFiles <<ApplicationModel>> |
+application: String
+files: List<File>
+]
+[<AS> ⟦in:app⟧ ReadApplicationFileUseCase <<ApplicationService>> |
+|
++ Content execute(ReadFileQuery)
+]
+[<APM> ⟦in:app⟧ ReadFileQuery <<ApplicationModel>> |
+workspaceFile: Path
+application: String
+name: String
+]
+[<APM> ⟦app:app⟧ Content <<ApplicationModel>> |
+file: File
+content: String
+]
+[<AS> ⟦in:app⟧ CheckPathDialogUseCase <<ApplicationService>> |
+|
++ boolean execute()
+]
+[<AS> ⟦in:app⟧ LoadEffectiveConfigurationUseCase <<ApplicationService>> |
+|
++ EffectiveConfiguration execute(application: String)
+]
+[<APM> EffectiveConfiguration <<ApplicationModel>> |
+application: ElementRef
+file: String
+fingerprint: String
+profile: String
+profileNamed: boolean
+profileRoles: int
+conventions: List<ConventionRow>
+added: List<AddedEntry>
+redundant: List<RedundantRow>
+]
 
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ LoadViewUseCase <<ApplicationService>>]
+[<APM>⟦app:app⟧ ViewQuery <<ApplicationModel>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ LoadViewUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadViewUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ View <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ ReadSourceFileUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ ReadSourceFileUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>Source <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ LoadFixOptionsUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadFixOptionsUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ FixOptions <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ PreviewCorrectionUseCase <<ApplicationService>>]
+[<APM>⟦app:app⟧ CorrectionCommand <<ApplicationModel>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ PreviewCorrectionUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ PreviewCorrectionUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ CorrectionResult <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ LoadAnalysisViewUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadAnalysisViewUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ Analysis <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ LoadConfigurationViewUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadConfigurationViewUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ Configuration <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ PreviewRuleChangeUseCase <<ApplicationService>>]
+[<APM>⟦app:app⟧ RuleCommand <<ApplicationModel>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ PreviewRuleChangeUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ PreviewRuleChangeUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ RuleChangeResult <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ LoadSettingsUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadSettingsUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ Settings <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ LoadPendingChangesUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadPendingChangesUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ PendingChanges <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ LoadHistoryUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadHistoryUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ History <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ LoadComparisonUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadComparisonUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>Comparison <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ LoadCodeChangesUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadCodeChangesUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ CodeChanges <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ LoadCodeDiffUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadCodeDiffUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ CodeDiff <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ InspectSourcesUseCase <<ApplicationService>>]
+[<APM>⟦app:app⟧ Sources <<ApplicationModel>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ InspectSourcesUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ InspectSourcesUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ Inspection <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ LoadAccessOptionsUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadAccessOptionsUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ AccessOptions <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ PreviewAccessUseCase <<ApplicationService>>]
+[<APM>⟦app:app⟧ AccessCommand <<ApplicationModel>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ PreviewAccessUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ PreviewAccessUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ CorrectionResult <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ ClearCopiesUseCase <<ApplicationService>>]
+[<DC>⟦in:app⟧ ClearCopiesCommand <<DomainCommand>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ ClearCopiesUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ ClearCopiesUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ ClearedCopies <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ LoadCodeStatesUseCase <<ApplicationService>>]
+[<APM>⟦in:app⟧ CodeStatesQuery <<ApplicationModel>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ LoadCodeStatesUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadCodeStatesUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ CodeStates <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ CheckCodeStateUseCase <<ApplicationService>>]
+[<APM>⟦in:app⟧ CheckStateQuery <<ApplicationModel>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ CheckCodeStateUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ CheckCodeStateUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ Check <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ LoadApplicationFilesUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadApplicationFilesUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ ApplicationFiles <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ ReadApplicationFileUseCase <<ApplicationService>>]
+[<APM>⟦in:app⟧ ReadFileQuery <<ApplicationModel>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ ReadApplicationFileUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ ReadApplicationFileUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ Content <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ CheckPathDialogUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ LoadEffectiveConfigurationUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadEffectiveConfigurationUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>EffectiveConfiguration <<ApplicationModel>>]

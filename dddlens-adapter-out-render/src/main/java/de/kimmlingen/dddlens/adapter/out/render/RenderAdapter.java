@@ -1,21 +1,24 @@
 package de.kimmlingen.dddlens.adapter.out.render;
 
 import de.kimmlingen.dddlens.adapter.out.render.picture.DomainDiagramBuilder;
-import de.kimmlingen.dddlens.application.model.RenderingEnvironment;
-import de.kimmlingen.dddlens.application.port.out.DiagramRenderPort;
+import de.kimmlingen.dddlens.application.diagrams.model.RenderingEnvironment;
+import de.kimmlingen.dddlens.application.diagrams.port.out.DiagramRenderPort;
 import de.kimmlingen.dddlens.application.service.Labels;
 import de.kimmlingen.dddlens.domain.diagram.Diagram;
 import de.kimmlingen.dddlens.domain.diagram.DiagramContent;
-import de.kimmlingen.dddlens.domain.diagram.DiagramScope;
 import de.kimmlingen.dddlens.domain.diagram.DiagramKind;
+import de.kimmlingen.dddlens.domain.diagram.DiagramScope;
 import de.kimmlingen.dddlens.domain.diagram.DiagramSpec;
 import de.kimmlingen.dddlens.domain.diagram.DisplayProfile;
 import de.kimmlingen.dddlens.domain.diagram.OriginDisplay;
 import de.kimmlingen.dddlens.domain.model.ArchitectureModel;
 import de.kimmlingen.dddlens.domain.model.Layer;
 import de.kimmlingen.dddlens.domain.model.PartRef;
+import de.kimmlingen.dddlens.domain.model.TypeRef;
 import de.kimmlingen.dddlens.domain.model.TypePlacement;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Own renderers of dddlens: diagrams rendered directly from the model, and the completion of every diagram with the
@@ -50,7 +53,14 @@ public class RenderAdapter implements DiagramRenderPort {
                 case DOMAIN_PARTITION -> content.forPart(model, spec.focus());
                 default -> null;
             };
-            if (spec.kind() == DiagramKind.DOMAIN_MODEL) {
+            if (spec.kind() == DiagramKind.DOMAIN_AREAS) {
+                // the areas a use case leads to, those with a diagram of their own
+                final Set<TypeRef> roots = new HashSet<>();
+                content.pictureFrames(model).keySet().stream()
+                    .filter(root -> content.hasUseCase(model, content.forArea(model, root))).forEach(roots::add);
+                diagrams.add(completion.complete(spec, domainBuilder.areas(model, options, roots), environment,
+                    null));
+            } else if (spec.kind() == DiagramKind.DOMAIN_MODEL) {
                 diagrams.add(completion.complete(spec, domainBuilder.picture(model, options), environment, null));
             } else if (spec.kind() == DiagramKind.DOMAIN_AREA) {
                 diagrams.add(completion.complete(spec, domainBuilder.picture(model, options,

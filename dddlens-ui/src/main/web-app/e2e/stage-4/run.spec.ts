@@ -29,7 +29,9 @@ async function openRunPanel(page: Page) {
   await page.goto('/#/system');
   await page.getByRole('banner').getByRole('button', { name: /^Voller Lauf/ }).click();
   await expect(panel(page).getByRole('heading', { name: 'Voller Lauf' })).toBeVisible();
+  // the panel shows either the form or the last run; wait for one of them, since isVisible() does not wait
   const again = panel(page).getByRole('button', { name: 'Neuer Lauf …' });
+  await expect(panel(page).getByRole('button', { name: 'Lauf starten' }).or(again)).toBeVisible();
   if (await again.isVisible()) {
     await again.click();
   }
@@ -110,10 +112,12 @@ test('offene Änderungen zeigen den Diff zum letzten Commit und lassen sich verw
   git('add', '-N', 'markers.yaml');
   // changed outside the views: the system overview and the application show it
   await page.goto('/#/system');
-  // the card of the application, not its box in the drawing of the system
-  await expect(page.getByRole('main').locator('a.appcard', { hasText: 'markers' })).toContainText('offene Änderungen');
+  // the card of the application, not its box in the drawing of the system; after the run and the commit of the test
+  // before, the server assembles the views anew, which takes longer than the default wait on a busy machine
+  await expect(page.getByRole('main').locator('a.appcard', { hasText: 'markers' }))
+    .toContainText('offene Änderungen', { timeout: 30_000 });
   await page.goto('/#/app/markers');
-  await expect(page.getByRole('main')).toContainText('Die Konfiguration weicht vom letzten Commit');
+  await expect(page.getByRole('main')).toContainText('Die Konfiguration weicht vom letzten Commit', { timeout: 30_000 });
   await page.getByRole('main').locator('h1').getByRole('link', { name: 'offene Änderungen' }).click();
 
   await expect(page.getByRole('main').locator('.diff .added')).toContainText('# open change');

@@ -5,7 +5,7 @@ import de.kimmlingen.dddlens.adapter.out.render.picture.ClassDiagram;
 import de.kimmlingen.dddlens.adapter.out.render.picture.Legend;
 import de.kimmlingen.dddlens.adapter.out.render.picture.NomnomlWriter;
 import de.kimmlingen.dddlens.adapter.out.render.picture.PlantUmlWriter;
-import de.kimmlingen.dddlens.application.model.RenderingEnvironment;
+import de.kimmlingen.dddlens.application.diagrams.model.RenderingEnvironment;
 import de.kimmlingen.dddlens.application.service.Labels;
 import de.kimmlingen.dddlens.domain.diagram.Diagram;
 import de.kimmlingen.dddlens.domain.diagram.DiagramSpec;

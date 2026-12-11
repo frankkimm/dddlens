@@ -1,0 +1,4 @@
+type: object
+properties:
+  orderId:
+    type: string

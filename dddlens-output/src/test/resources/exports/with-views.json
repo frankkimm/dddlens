@@ -1,0 +1,44 @@
+{
+  "formatVersion" : 1,
+  "generator" : { "dddlens" : "0.1.0" },
+  "language" : "en",
+  "application" : { "basePackage" : "com.example.shop", "version" : "1.0", "scope" : [ "domain..", "application.." ], "ignoredPackages" : [ ] },
+  "types" : [
+    { "name" : "com.example.shop.domain.order.Order", "kind" : "CLASS", "roles" : [ ], "partition" : { "name" : "Ordering", "basis" : "PACKAGE" } },
+    { "name" : "com.example.shop.domain.Money", "kind" : "RECORD", "roles" : [ ] }
+  ],
+  "relations" : [ ],
+  "findings" : [ ],
+  "partitionKind" : "bounded-context",
+  "partitions" : [
+    { "name" : "Ordering", "abbreviation" : "ord", "kind" : "REGULAR", "classification" : "core", "types" : 1,
+      "relations" : [ { "upstream" : "Shared", "kind" : null, "declared" : false, "declaredOnly" : false, "evidence" : 2 } ] },
+    { "name" : "Shared", "kind" : "COMMON", "types" : 0, "relations" : [ ] }
+  ],
+  "useCases" : [
+    { "entry" : "com.example.shop.application.port.in.PlaceOrderUseCase", "entryKind" : "USE_CASE",
+      "operations" : [ "POST /orders" ], "input" : "com.example.shop.application.PlaceOrderCommand", "kind" : "WRITE",
+      "participants" : [ { "type" : "com.example.shop.adapter.in.OrderController", "layer" : "INBOUND_ADAPTER", "reach" : "DIRECT" },
+                         { "type" : "com.example.shop.domain.order.Order", "layer" : "DOMAIN", "part" : "Ordering", "reach" : "DIRECT" } ],
+      "aggregates" : [ { "aggregate" : "com.example.shop.domain.order.Order", "access" : "WRITE" } ],
+      "endpoints" : [ { "kind" : "TABLE", "name" : "orders", "access" : "WRITE" },
+                      { "kind" : "CHANNEL", "name" : "orders.placed", "detail" : "JMS", "access" : "SEND" } ],
+      "openEnds" : [ { "at" : "com.example.shop.application.OrderMapper", "reason" : "NO_ROLE" } ],
+      "continuations" : [ { "application" : "billing", "via" : "orders.placed", "certainty" : "ASYNCHRONOUS",
+                            "useCases" : [ { "entry" : "com.example.billing.OrderPlacedListener", "entryKind" : "MESSAGE_RECEIVER", "kind" : "WRITE",
+                                             "participants" : [ ], "aggregates" : [ ], "endpoints" : [ ], "openEnds" : [ ] } ] } ] }
+  ],
+  "handoverPaths" : [
+    { "channel" : "orders.placed", "sender" : "com.example.shop.application.DispatchEvents",
+      "triggers" : [ "com.example.shop.application.port.in.PlaceOrderUseCase" ],
+      "handovers" : [ { "table" : "outbox", "writer" : "com.example.shop.application.port.in.PlaceOrderUseCase",
+                        "reader" : "com.example.shop.application.DispatchEvents" } ],
+      "messageTypes" : [ "com.example.shop.api.OrderPlacedDto" ] }
+  ],
+  "modules" : {
+    "modules" : [ { "name" : "shop-domain", "coordinate" : "com.example:shop-domain", "analysed" : true, "layer" : "DOMAIN", "shares" : [ ] },
+                  { "name" : "shop-boot", "coordinate" : "com.example:shop-boot", "analysed" : true, "layer" : "CONFIGURATION", "configured" : true, "shares" : [ ] } ],
+    "dependencies" : [ { "from" : "shop-boot", "to" : "shop-domain", "scope" : "compile", "assessment" : "OK" } ],
+    "possibleParts" : [ ]
+  }
+}

@@ -5,10 +5,10 @@ import { Observable, firstValueFrom, map, shareReplay, switchMap } from 'rxjs';
 import type {
   AccessOptions, AccessRequest, AnalysisView, ApplicationView, BuildTest, CodeChanges, CodeComparison, CodeDiff,
   ApplicationFileContent, ApplicationFilesView, CodeStateCheck, CodeStates,
-  ComparisonView, ConfigurationView, CopiesView, CorrectionRequest, CorrectionResult, FixOptions, FullRun, IdeOpened, ServerLogView,
-  HistoryView, InterfaceView, PartView, PendingChanges, Problem, ReachView, RecordResult, RuleChangeResult,
+  ComparisonView, ConfigurationView, CopiesView, EffectiveConfigurationView, CorrectionRequest, CorrectionResult, FixOptions, FullRun, IdeOpened, ServerLogView,
+  ChannelDeclarationResult, ChannelsView, ContractChannelView, ContractChannelsView, FrontendElementView, FrontendView, HistoryView, InterfaceView, OperationView, PartView, SpecificationView, RouteView, PendingChanges, Problem, ReachView, RecordResult, RuleChangeResult,
   RuleRequest, SearchView, SettingsView, Source, StatusView, SystemView, TypeView, TypesView, UseCaseView,
-  WizardAnalysis, WizardInspection, WizardProject, WizardSaved,
+  WizardAnalysis, WizardFrontend, WizardInspection, WizardProject, WizardSaved,
 } from './types';
 
 /** Filters of the list of types; empty values let everything pass. */
@@ -70,6 +70,62 @@ export class ApiService {
     return this.view<UseCaseView>(`api/query/apps/${enc(app)}/use-cases/${enc(id)}`);
   }
 
+  frontend(name: string): Promise<FrontendView> {
+    return this.view<FrontendView>(`api/query/frontends/${enc(name)}`);
+  }
+
+  /** A route; its path keeps its slashes, the empty one is sent as `-`. */
+  route(frontend: string, id: string): Promise<RouteView> {
+    return this.view<RouteView>(`api/query/frontends/${enc(frontend)}/routes/${segments(id)}`);
+  }
+
+  /** A component or service of a frontend. */
+  frontendElement(frontend: string, id: string): Promise<FrontendElementView> {
+    return this.view<FrontendElementView>(`api/query/frontends/${enc(frontend)}/elements/${enc(id)}`);
+  }
+
+  /** Sets which application serves a prefix of a frontend; without application the prefix goes. */
+  setPrefix(frontend: string, prefix: string, application: string | null, rewrite: string | null): Promise<unknown> {
+    return this.post<unknown>(`api/command/frontends/${enc(frontend)}/prefixes`, { prefix, application, rewrite });
+  }
+
+  operation(id: string): Promise<OperationView> {
+    return this.view<OperationView>(`api/query/operations/${segments(id)}`);
+  }
+
+  specification(id: string): Promise<SpecificationView> {
+    return this.view<SpecificationView>(`api/query/specifications/${segments(id)}`);
+  }
+
+  /** The contract channels of the workspace with their senders and receivers. */
+  contractChannels(): Promise<ContractChannelsView> {
+    return this.view<ContractChannelsView>('api/query/system/contract-channels');
+  }
+
+  /** One contract channel, by its key `specification#channel`. */
+  contractChannel(key: string): Promise<ContractChannelView> {
+    return this.view<ContractChannelView>(`api/query/system/contract-channels/${enc(key)}`);
+  }
+
+  /** The message channels of an application with their contract channel. */
+  channels(app: string): Promise<ChannelsView> {
+    return this.view<ChannelsView>(`api/query/apps/${enc(app)}/channels`);
+  }
+
+  /** Assigns a channel of the code to a contract channel in the workspace file. */
+  assignChannel(application: string, key: string, contract: string): Promise<ChannelDeclarationResult> {
+    return this.post<ChannelDeclarationResult>('api/command/workspace/channel-assignments', { application, key, contract });
+  }
+
+  /** Declares that an external system sends to or receives from a contract channel. */
+  declareExternalChannel(system: string, sends: boolean, contract: string, subscription: string | null): Promise<ChannelDeclarationResult> {
+    const body = { contract, subscription };
+    if (sends) {
+      return this.post<ChannelDeclarationResult>(`api/command/workspace/external-systems/${enc(system)}/sends`, body);
+    }
+    return this.post<ChannelDeclarationResult>(`api/command/workspace/external-systems/${enc(system)}/receives`, body);
+  }
+
   anInterface(app: string, id: string): Promise<InterfaceView> {
     return this.view<InterfaceView>(`api/query/apps/${enc(app)}/interfaces/${enc(id)}`);
   }
@@ -117,6 +173,11 @@ export class ApiService {
 
   configuration(app: string): Promise<ConfigurationView> {
     return this.get<ConfigurationView>(`api/query/apps/${enc(app)}/configuration`);
+  }
+
+  /** What holds in a run of the application besides its file: conventions, added and covered entries. */
+  effectiveConfiguration(app: string): Promise<EffectiveConfigurationView> {
+    return this.get<EffectiveConfigurationView>(`api/query/apps/${enc(app)}/configuration/effective`);
   }
 
   previewRules(app: string, request: RuleRequest): Promise<RuleChangeResult> {
@@ -264,8 +325,9 @@ export class ApiService {
   }
 
   saveWorkspace(documentation: string, projects: WizardProject[], createRepository: boolean,
-    replace: string[] = []): Promise<WizardSaved> {
-    return this.post<WizardSaved>('api/command/wizard/save', { documentation, projects, createRepository, replace });
+    replace: string[] = [], frontends: WizardFrontend[] = []): Promise<WizardSaved> {
+    return this.post<WizardSaved>('api/command/wizard/save', { documentation, projects, createRepository, replace,
+      frontends });
   }
 
   generateConfiguration(app: string, profile: string | null): Promise<WizardAnalysis> {
@@ -315,6 +377,11 @@ export class ApiService {
   private get<T>(url: string): Promise<T> {
     return firstValueFrom(this.http.get<T>(url));
   }
+}
+
+/** An identifier that may hold slashes: each part encoded, the slashes kept, the empty route as `-`. */
+function segments(id: string): string {
+  return id === '/' || id === '' ? '-' : id.split('/').map(enc).join('/');
 }
 
 function enc(value: string): string {

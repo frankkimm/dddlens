@@ -45,8 +45,8 @@ a.in — Inbound adapter
 a.out — Outbound adapter
 ]
 [<LGS> Modules |
-aos — dddlens-adapter-out-sources
 app — dddlens-application
+jav — dddlens-java
 mp — dddlens-maven-plugin
 ]
 ]
@@ -61,7 +61,9 @@ mp — dddlens-maven-plugin
 ]
 [<AF> Application <<Layer>>|
 [<AF> Workspace and system <<Part>>|
+[<AS> ⟦app:app⟧ CodeFactsService <<ApplicationService>> ]
 [<AS> ⟦app:app⟧ CompileSourcesHandler <<ApplicationService>> ]
+[<AS> ⟦app:app⟧ ProjectInputService <<ApplicationService>> ]
 ]
 ]
 [<AF> Outbound ports <<Layer>>|
@@ -70,10 +72,12 @@ mp — dddlens-maven-plugin
 ]
 ]
 [<AF> Outbound adapters <<Layer>>|
-[<AD> ⟦a.out:aos⟧ EcjSourceCompilationAdapter <<Adapter>> ]
+[<AD> ⟦a.out:jav⟧ EcjSourceCompilationAdapter <<Adapter>> ]
 ]
 [<CT>⟦a.in:mp⟧ AnalyzeMojo <<Controller>>]  -> [<PP>⟦in:app⟧ CompileSourcesUseCase <<PrimaryPort>>]
 [<CT>⟦a.in:mp⟧ DiagramMojo <<Controller>>]  -> [<PP>⟦in:app⟧ CompileSourcesUseCase <<PrimaryPort>>]
 [<PP>⟦in:app⟧ CompileSourcesUseCase <<PrimaryPort>>]  -> [<AS>⟦app:app⟧ CompileSourcesHandler <<ApplicationService>>]
-[<SP>⟦out:app⟧ SourceCompilationPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aos⟧ EcjSourceCompilationAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ SourceCompilationPort <<SecondaryPort>>]  -> [<AD>⟦a.out:jav⟧ EcjSourceCompilationAdapter <<Adapter>>]
+[<AS>⟦app:app⟧ ProjectInputService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CodeFactsService <<ApplicationService>>]
 [<AS>⟦app:app⟧ CompileSourcesHandler <<ApplicationService>>]  -> [<SP>⟦out:app⟧ SourceCompilationPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ CompileSourcesHandler <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ProjectInputService <<ApplicationService>>]

@@ -21,10 +21,11 @@ import java.util.stream.Collectors;
  * @param endpoints     endpoints, sorted
  * @param openEnds      open ends, sorted
  * @param continuations continuations in other applications
+ * @param steps         the calls that make the edges between types, with method and line, sorted
  */
 public record UseCaseView(EntryPoint entry, TypeRef input, AccessKind kind, List<Participant> participants,
         List<CallEdge> edges, List<AggregateAccess> aggregates, List<Endpoint> endpoints, List<OpenEnd> openEnds,
-        List<Continuation> continuations) {
+        List<Continuation> continuations, List<CallStep> steps) {
 
     /**
      * Validates the components and copies the lists.
@@ -38,6 +39,7 @@ public record UseCaseView(EntryPoint entry, TypeRef input, AccessKind kind, List
      * @param endpoints     endpoints or {@code null}
      * @param openEnds      open ends or {@code null}
      * @param continuations continuations or {@code null}
+     * @param steps         steps or {@code null}
      */
     public UseCaseView {
         Objects.requireNonNull(entry, "entry");
@@ -48,6 +50,26 @@ public record UseCaseView(EntryPoint entry, TypeRef input, AccessKind kind, List
         endpoints = endpoints == null ? List.of() : List.copyOf(endpoints);
         openEnds = openEnds == null ? List.of() : List.copyOf(openEnds);
         continuations = continuations == null ? List.of() : List.copyOf(continuations);
+        steps = steps == null ? List.of() : List.copyOf(steps);
+    }
+
+    /**
+     * Creates a view without steps.
+     *
+     * @param entry         entry; required
+     * @param input         input or {@code null}
+     * @param kind          kind; required
+     * @param participants  participants or {@code null}
+     * @param edges         edges or {@code null}
+     * @param aggregates    aggregates or {@code null}
+     * @param endpoints     endpoints or {@code null}
+     * @param openEnds      open ends or {@code null}
+     * @param continuations continuations or {@code null}
+     */
+    public UseCaseView(final EntryPoint entry, final TypeRef input, final AccessKind kind,
+            final List<Participant> participants, final List<CallEdge> edges, final List<AggregateAccess> aggregates,
+            final List<Endpoint> endpoints, final List<OpenEnd> openEnds, final List<Continuation> continuations) {
+        this(entry, input, kind, participants, edges, aggregates, endpoints, openEnds, continuations, null);
     }
 
     /**
@@ -57,7 +79,19 @@ public record UseCaseView(EntryPoint entry, TypeRef input, AccessKind kind, List
      * @return the view
      */
     public UseCaseView withContinuations(final List<Continuation> others) {
-        return new UseCaseView(entry, input, kind, participants, edges, aggregates, endpoints, openEnds, others);
+        return new UseCaseView(entry, input, kind, participants, edges, aggregates, endpoints, openEnds, others,
+            steps);
+    }
+
+    /**
+     * Returns the same view with other endpoints.
+     *
+     * @param others the endpoints
+     * @return the view
+     */
+    public UseCaseView withEndpoints(final List<Endpoint> others) {
+        return new UseCaseView(entry, input, kind, participants, edges, aggregates, others, openEnds, continuations,
+            steps);
     }
 
     /**

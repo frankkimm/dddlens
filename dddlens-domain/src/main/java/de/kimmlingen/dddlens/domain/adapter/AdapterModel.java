@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.SortedSet;
 import java.util.TreeSet;
+import java.util.function.UnaryOperator;
 
 /**
  * What the architecture model knows about the edges of an application: inbound adapters with the interfaces they
@@ -27,11 +28,63 @@ import java.util.TreeSet;
  * @param database      how the application accesses its database, or {@code null} if it accesses none
  * @param unresolved    classes whose interface could not be recognised because a type of a framework was missing in
  *                      the sources, sorted
+ * @param conflicts     elements two extensions describe differently, sorted
+ * @param serializations own types methods of the application serialise, sorted
  */
 public record AdapterModel(SortedSet<TypeRef> analysedTypes, List<AdapterType> types, List<InboundAdapterInfo> inbound,
         List<OutboundAdapterInfo> outbound, List<PersistenceEntity> entities, List<ForeignKey> foreignKeys,
         List<MapperInfo> mappers, List<OutboundAdapterInfo.ClientUse> clients, List<MessageChannel> sent,
-        DatabaseUse database, List<UnresolvedInterface> unresolved) {
+        DatabaseUse database, List<UnresolvedInterface> unresolved, List<FactConflict> conflicts,
+        List<Serialization> serializations) {
+
+    /**
+     * Creates the model without serialisations.
+     *
+     * @param analysedTypes analysed types; {@code null} becomes empty
+     * @param types         type structures; {@code null} becomes empty
+     * @param inbound       inbound adapters; {@code null} becomes empty
+     * @param outbound      outbound adapters; {@code null} becomes empty
+     * @param entities      persistence types; {@code null} becomes empty
+     * @param foreignKeys   foreign keys; {@code null} becomes empty
+     * @param mappers       mappers; {@code null} becomes empty
+     * @param clients       clients outside the outbound adapters; {@code null} becomes empty
+     * @param sent          sent channels; {@code null} becomes empty
+     * @param database      database access or {@code null}
+     * @param unresolved    unresolved interfaces; {@code null} becomes empty
+     * @param conflicts     differing descriptions; {@code null} becomes empty
+     */
+    public AdapterModel(final SortedSet<TypeRef> analysedTypes, final List<AdapterType> types,
+            final List<InboundAdapterInfo> inbound, final List<OutboundAdapterInfo> outbound,
+            final List<PersistenceEntity> entities, final List<ForeignKey> foreignKeys, final List<MapperInfo> mappers,
+            final List<OutboundAdapterInfo.ClientUse> clients, final List<MessageChannel> sent,
+            final DatabaseUse database, final List<UnresolvedInterface> unresolved,
+            final List<FactConflict> conflicts) {
+        this(analysedTypes, types, inbound, outbound, entities, foreignKeys, mappers, clients, sent, database,
+            unresolved, conflicts, null);
+    }
+
+    /**
+     * Returns this model with the own types its methods serialise.
+     *
+     * @param found the serialisations
+     * @return the model
+     */
+    public AdapterModel withSerializations(final List<Serialization> found) {
+        return new AdapterModel(analysedTypes, types, inbound, outbound, entities, foreignKeys, mappers, clients, sent,
+            database, unresolved, conflicts, found);
+    }
+
+    /**
+     * The own types a method serialises.
+     *
+     * @param type   the class
+     * @param method name of the method
+     * @return the types; empty if it serialises none
+     */
+    public List<TypeRef> serialized(final TypeRef type, final String method) {
+        return serializations.stream().filter(found -> found.type().equals(type) && found.method().equals(method))
+            .flatMap(found -> found.messages().stream()).distinct().toList();
+    }
 
     private static final AdapterModel EMPTY = new AdapterModel(null, null, null, null, null, null, null);
 
@@ -75,7 +128,7 @@ public record AdapterModel(SortedSet<TypeRef> analysedTypes, List<AdapterType> t
     }
 
     /**
-     * Copies the collections and rejects a type described twice.
+     * Creates the model without differing descriptions of extensions.
      *
      * @param analysedTypes analysed types; {@code null} becomes empty
      * @param types         type structures; {@code null} becomes empty
@@ -89,8 +142,36 @@ public record AdapterModel(SortedSet<TypeRef> analysedTypes, List<AdapterType> t
      * @param database      database access or {@code null}
      * @param unresolved    unresolved interfaces; {@code null} becomes empty
      */
+    public AdapterModel(final SortedSet<TypeRef> analysedTypes, final List<AdapterType> types,
+            final List<InboundAdapterInfo> inbound, final List<OutboundAdapterInfo> outbound,
+            final List<PersistenceEntity> entities, final List<ForeignKey> foreignKeys, final List<MapperInfo> mappers,
+            final List<OutboundAdapterInfo.ClientUse> clients, final List<MessageChannel> sent,
+            final DatabaseUse database, final List<UnresolvedInterface> unresolved) {
+        this(analysedTypes, types, inbound, outbound, entities, foreignKeys, mappers, clients, sent, database,
+            unresolved, null);
+    }
+
+    /**
+     * Copies the collections and rejects a type described twice.
+     *
+     * @param analysedTypes analysed types; {@code null} becomes empty
+     * @param types         type structures; {@code null} becomes empty
+     * @param inbound       inbound adapters; {@code null} becomes empty
+     * @param outbound      outbound adapters; {@code null} becomes empty
+     * @param entities      persistence types; {@code null} becomes empty
+     * @param foreignKeys   foreign keys; {@code null} becomes empty
+     * @param mappers       mappers; {@code null} becomes empty
+     * @param clients       clients outside the outbound adapters; {@code null} becomes empty
+     * @param sent          sent channels; {@code null} becomes empty
+     * @param database      database access or {@code null}
+     * @param unresolved    unresolved interfaces; {@code null} becomes empty
+     * @param conflicts     differing descriptions; {@code null} becomes empty
+     * @param serializations serialisations; {@code null} becomes empty
+     */
     public AdapterModel {
+        serializations = serializations == null ? List.of() : serializations.stream().sorted().distinct().toList();
         unresolved = unresolved == null ? List.of() : unresolved.stream().sorted().distinct().toList();
+        conflicts = conflicts == null ? List.of() : conflicts.stream().sorted().distinct().toList();
         clients = clients == null ? List.of()
             : clients.stream().sorted(java.util.Comparator.comparing(OutboundAdapterInfo.ClientUse::client)).toList();
         analysedTypes = Collections.unmodifiableSortedSet(
@@ -187,7 +268,29 @@ public record AdapterModel(SortedSet<TypeRef> analysedTypes, List<AdapterType> t
      */
     public AdapterModel withUnresolved(final List<UnresolvedInterface> classes) {
         return new AdapterModel(analysedTypes, types, inbound, outbound, entities, foreignKeys, mappers, clients, sent,
-            database, classes);
+            database, classes, conflicts, serializations);
+    }
+
+    /**
+     * Returns this model with other inbound adapters.
+     *
+     * @param adapters the inbound adapters
+     * @return the model with them
+     */
+    public AdapterModel withInbound(final List<InboundAdapterInfo> adapters) {
+        return new AdapterModel(analysedTypes, types, adapters, outbound, entities, foreignKeys, mappers, clients,
+            sent, database, unresolved, conflicts, serializations);
+    }
+
+    /**
+     * Returns this model with the elements two extensions describe differently.
+     *
+     * @param differing the differing descriptions
+     * @return the model with them
+     */
+    public AdapterModel withConflicts(final List<FactConflict> differing) {
+        return new AdapterModel(analysedTypes, types, inbound, outbound, entities, foreignKeys, mappers, clients, sent,
+            database, unresolved, differing, serializations);
     }
 
     /**
@@ -198,7 +301,7 @@ public record AdapterModel(SortedSet<TypeRef> analysedTypes, List<AdapterType> t
      */
     public AdapterModel withForeignKeys(final List<ForeignKey> keys) {
         return new AdapterModel(analysedTypes, types, inbound, outbound, entities, keys, mappers, clients, sent,
-            database, unresolved);
+            database, unresolved, conflicts, serializations);
     }
 
     /**
@@ -209,5 +312,21 @@ public record AdapterModel(SortedSet<TypeRef> analysedTypes, List<AdapterType> t
     public List<MessageChannel> channels() {
         return java.util.stream.Stream.concat(inbound.stream().flatMap(adapter -> adapter.received().stream()),
             sent.stream()).sorted().toList();
+    }
+
+    /**
+     * Returns this model with every channel, received and sent, replaced, e.g. by the channel with the values of its
+     * configuration key.
+     *
+     * @param change the replacement of a channel
+     * @return the model with the replaced channels
+     */
+    public AdapterModel withChannels(final UnaryOperator<MessageChannel> change) {
+        final List<InboundAdapterInfo> adapters = inbound.stream().map(adapter -> new InboundAdapterInfo(
+            adapter.type(), adapter.apis(), adapter.services(), adapter.requestModels(), adapter.mappers(),
+            adapter.typePath(), adapter.endpoints(), adapter.kind(), adapter.received().stream().map(change)
+                .toList())).toList();
+        return new AdapterModel(analysedTypes, types, adapters, outbound, entities, foreignKeys, mappers, clients,
+            sent.stream().map(change).toList(), database, unresolved, conflicts, serializations);
     }
 }

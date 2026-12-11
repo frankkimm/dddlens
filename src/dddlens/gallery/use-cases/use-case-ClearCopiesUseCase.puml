@@ -40,6 +40,10 @@ skinparam class {
   BackgroundColor<<Table>> #FFF2CC
   BackgroundColor<<ValueObject>> #FFFFCC
 }
+package "Callers" as F_Callers <<Layer>> {
+  class "⟦a.in:cli⟧ CleanCommand" as C_Callers__CleanCommand <<Controller>>
+  class "⟦a.in:ui⟧ QueryController" as C_Callers__QueryController <<Controller>>
+}
 package "Use case" as F_Use_case <<Layer>> {
   package "Workspace and system" as F_Workspace_and_system <<Part>> {
     class "⟦in:app⟧ ClearCopiesUseCase" as C_Workspace_and_system__ClearCopiesUseCase <<PrimaryPort>>
@@ -61,7 +65,8 @@ package "Outbound adapters" as F_Outbound_adapters <<Layer>> {
   class "⟦a.out:aog⟧ GitStateCopiesAdapter" as C_Outbound_adapters__GitStateCopiesAdapter <<Adapter>>
   class "⟦a.out:aoy⟧ YamlWorkspaceAdapter" as C_Outbound_adapters__YamlWorkspaceAdapter <<Adapter>>
 }
-C_Workspace_and_system__ClearCopiesUseCase ..> C_open__ClearCopiesUseCase___no_inbound_adapter
+C_Callers__CleanCommand --> C_Workspace_and_system__ClearCopiesUseCase
+C_Callers__QueryController --> C_Workspace_and_system__ClearCopiesUseCase
 C_Workspace_and_system__ClearCopiesUseCase --> C_Workspace_and_system__ClearCopiesHandler
 C_Workspace_and_system__StateCopiesPort --> C_Outbound_adapters__GitStateCopiesAdapter
 C_Workspace_and_system__WorkspacePort --> C_Outbound_adapters__YamlWorkspaceAdapter
@@ -74,8 +79,8 @@ legend top left
 |<#EEE8D5> ApplicationService | app — Application | aog — dddlens-adapter-out-git |
 |<#D5E8D4> PrimaryPort | in — Inbound port | aoy — dddlens-adapter-out-yaml |
 |<#FFE6CC> SecondaryPort | out — Outbound port | app — dddlens-application |
-|<#F8CECC> Adapter | a.out — Outbound adapter |  |
-|<#FFFFFF> open |  |  |
+|<#D5E8D4> Controller | a.in — Inbound adapter | cli — dddlens-cli |
+|<#F8CECC> Adapter | a.out — Outbound adapter | ui — dddlens-ui |
 endlegend
 right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
 @enduml

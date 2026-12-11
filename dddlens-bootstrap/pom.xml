@@ -6,7 +6,7 @@
     <parent>
         <groupId>de.kimmlingen.dddlens</groupId>
         <artifactId>dddlens-parent</artifactId>
-        <version>0.1.0</version>
+        <version>0.2.0</version>
     </parent>
 
     <artifactId>dddlens-bootstrap</artifactId>
@@ -21,15 +21,15 @@
         </dependency>
         <dependency>
             <groupId>de.kimmlingen.dddlens</groupId>
+            <artifactId>dddlens-adapter-out-plugins</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>de.kimmlingen.dddlens</groupId>
             <artifactId>dddlens-adapter-out-yaml</artifactId>
         </dependency>
         <dependency>
             <groupId>de.kimmlingen.dddlens</groupId>
-            <artifactId>dddlens-adapter-out-bytecode</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>de.kimmlingen.dddlens</groupId>
-            <artifactId>dddlens-adapter-out-dlc</artifactId>
+            <artifactId>dddlens-java</artifactId>
         </dependency>
         <dependency>
             <groupId>de.kimmlingen.dddlens</groupId>
@@ -37,11 +37,15 @@
         </dependency>
         <dependency>
             <groupId>de.kimmlingen.dddlens</groupId>
-            <artifactId>dddlens-adapter-out-liquibase</artifactId>
+            <artifactId>dddlens-output</artifactId>
         </dependency>
         <dependency>
             <groupId>de.kimmlingen.dddlens</groupId>
-            <artifactId>dddlens-adapter-out-json</artifactId>
+            <artifactId>dddlens-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>de.kimmlingen.dddlens</groupId>
+            <artifactId>dddlens-typescript</artifactId>
         </dependency>
         <dependency>
             <groupId>de.kimmlingen.dddlens</groupId>
@@ -58,10 +62,6 @@
         <dependency>
             <groupId>de.kimmlingen.dddlens</groupId>
             <artifactId>dddlens-adapter-out-profiles</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>de.kimmlingen.dddlens</groupId>
-            <artifactId>dddlens-adapter-out-sources</artifactId>
         </dependency>
     </dependencies>
 

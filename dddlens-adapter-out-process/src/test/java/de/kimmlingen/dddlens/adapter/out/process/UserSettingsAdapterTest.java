@@ -1,7 +1,7 @@
 package de.kimmlingen.dddlens.adapter.out.process;
 
-import de.kimmlingen.dddlens.application.model.Ide;
-import de.kimmlingen.dddlens.application.model.MachineSettings;
+import de.kimmlingen.dddlens.application.exploration.model.Ide;
+import de.kimmlingen.dddlens.application.exploration.model.MachineSettings;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;

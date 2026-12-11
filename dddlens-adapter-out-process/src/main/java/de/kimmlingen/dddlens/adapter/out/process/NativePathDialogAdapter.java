@@ -1,7 +1,7 @@
 package de.kimmlingen.dddlens.adapter.out.process;
 
-import de.kimmlingen.dddlens.application.model.PathKind;
-import de.kimmlingen.dddlens.application.port.out.PathDialogPort;
+import de.kimmlingen.dddlens.application.wizard.model.PathKind;
+import de.kimmlingen.dddlens.application.wizard.port.out.PathDialogPort;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;

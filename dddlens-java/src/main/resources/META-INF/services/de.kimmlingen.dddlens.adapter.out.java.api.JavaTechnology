@@ -1,0 +1,17 @@
+de.kimmlingen.dddlens.adapter.out.java.feign.FeignTechnology
+de.kimmlingen.dddlens.adapter.out.java.jaxrs.JaxRsTechnology
+de.kimmlingen.dddlens.adapter.out.java.javalin.JavalinTechnology
+de.kimmlingen.dddlens.adapter.out.java.jms.JmsTechnology
+de.kimmlingen.dddlens.adapter.out.java.jpa.JpaTechnology
+de.kimmlingen.dddlens.adapter.out.java.kafka.KafkaTechnology
+de.kimmlingen.dddlens.adapter.out.java.smallrye.SmallRyeTechnology
+de.kimmlingen.dddlens.adapter.out.java.mapstruct.MapStructTechnology
+de.kimmlingen.dddlens.adapter.out.java.microprofile.MicroProfileTechnology
+de.kimmlingen.dddlens.adapter.out.java.mybatis.MyBatisTechnology
+de.kimmlingen.dddlens.adapter.out.java.quarkus.QuarkusTechnology
+de.kimmlingen.dddlens.adapter.out.java.rabbitmq.RabbitMqTechnology
+de.kimmlingen.dddlens.adapter.out.java.spring.data.SpringDataTechnology
+de.kimmlingen.dddlens.adapter.out.java.spring.web.SpringWebTechnology
+de.kimmlingen.dddlens.adapter.out.java.libraries.LibrariesTechnology
+de.kimmlingen.dddlens.adapter.out.java.spring.SpringTechnology
+de.kimmlingen.dddlens.adapter.out.java.jmolecules.JMoleculesRoleSourceAdapter

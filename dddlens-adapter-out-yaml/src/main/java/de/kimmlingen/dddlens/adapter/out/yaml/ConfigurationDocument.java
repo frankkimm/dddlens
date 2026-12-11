@@ -33,6 +33,9 @@ import java.util.Map;
  * @param contextRelations declared kinds of relationships between parts
  * @param foreignConcepts  concepts of other systems
  * @param mavenModules     settings of the Maven modules
+ * @param conventions      conventions switched on or off by their identifier
+ * @param profile          architecture profile whose rules hold without entries; optional
+ * @param tables           settings of single tables by table name, e.g. whether one is a handover
  */
 record ConfigurationDocument(
         @JsonProperty(required = true) Integer version,
@@ -52,7 +55,18 @@ record ConfigurationDocument(
         List<PartitionDocument> partitions,
         List<ContextRelationDocument> contextRelations,
         List<ForeignConceptDocument> foreignConcepts,
-        MavenModulesDocument mavenModules) {
+        MavenModulesDocument mavenModules,
+        Map<String, Boolean> conventions,
+        String profile,
+        Map<String, TableDocument> tables) {
+
+    /**
+     * Settings of a table.
+     *
+     * @param handover whether the table is a handover between use cases; optional
+     */
+    record TableDocument(Boolean handover) {
+    }
 
     /**
      * Settings of the Maven modules.
@@ -80,8 +94,10 @@ record ConfigurationDocument(
      * @param aggregates     aggregate roots
      * @param classes        classes
      * @param modules        Maven modules
+     * @param packageName    package of the part where it differs from its name
      */
     record PartitionDocument(@JsonProperty(required = true) String name, String description, String kind,
+            @JsonProperty("package") String packageName,
             String abbreviation, String classification, List<String> packages, List<String> aggregates,
             List<String> classes, List<String> modules) {
     }
@@ -331,12 +347,14 @@ record ConfigurationDocument(
      * @param perArea             domain diagram per area of the domain picture, without aggregates
      * @param allUseCases         sequence diagrams for every use case, also for reading ones
      * @param useCases            views of the use cases: {@code true}, {@code false} or the detailed settings
+     * @param areaOverviewFrom    from how many areas the domain picture becomes an overview of its areas; 0 never
      */
     record DiagramsDocument(Boolean overview, Boolean perAggregate, Map<String, List<String>> aggregateFlows,
             Map<String, TopicDocument> topics, Boolean adapters, Boolean sequences, List<String> sequenceEntryPoints,
             Map<String, List<String>> aggregateFlowsFrom, List<String> excludeAggregates, Boolean perPartition,
             Boolean perBoundedContext, Boolean perArea, Boolean allUseCases,
-            @JsonDeserialize(using = UseCasesDeserializer.class) UseCasesDocument useCases) {
+            @JsonDeserialize(using = UseCasesDeserializer.class) UseCasesDocument useCases,
+            Integer areaOverviewFrom) {
     }
 
     /**

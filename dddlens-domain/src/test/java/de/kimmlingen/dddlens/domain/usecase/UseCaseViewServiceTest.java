@@ -20,6 +20,7 @@ import de.kimmlingen.dddlens.domain.role.RoleDetails;
 import de.kimmlingen.dddlens.domain.role.RoleSource;
 import de.kimmlingen.dddlens.domain.role.RoleSourceKind;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
@@ -82,12 +83,18 @@ class UseCaseViewServiceTest {
         assertThat(view.participants().getFirst().reach()).isEqualTo(Reach.CALLER);
         assertThat(view.aggregates()).containsExactly(new AggregateAccess(ORDER, AccessKind.WRITE));
         assertThat(view.endpoints()).containsExactly(new Endpoint(EndpointKind.TABLE, "orders", null,
-            AccessKind.WRITE));
+            AccessKind.WRITE, false, null, Set.of(TableUse.INSERTS)));
         assertThat(view.edges()).contains(new CallEdge(JPA.qualifiedName(), "TABLE:orders", false),
             new CallEdge(CONTROLLER.qualifiedName(), PLACE.qualifiedName(), false));
         assertThat(view.participants()).filteredOn(participant -> participant.type().equals(ORDER))
             .extracting(Participant::part).containsExactly(new PartRef("Ordering", "o"));
         assertThat(view.parts()).containsExactly("Ordering");
+        assertThat(view.steps()).as("the calls that make the edges, with method and line where the class names it")
+            .contains(new CallStep(PLACE_HANDLER.qualifiedName(), "execute", ORDERS.qualifiedName(), "save", 42),
+                new CallStep(PLACE_HANDLER.qualifiedName(), "execute", ORDER.qualifiedName(), "<init>", 40),
+                new CallStep(PLACE_HANDLER.qualifiedName(), "execute", NOTIFIER.qualifiedName(), "notify", 0));
+        assertThat(view.steps()).extracting(CallStep::to).doesNotContain(MONEY.qualifiedName(),
+            HELPER.qualifiedName());
     }
 
     @Test
@@ -128,12 +135,11 @@ class UseCaseViewServiceTest {
     }
 
     @Test
-    @DisplayName("names a port without adapter and a type without role as open ends and leaves values out")
+    @DisplayName("names a port without adapter as open end, runs through a helper without role and leaves values out")
     void shouldNameOpenEnds() {
         final UseCaseView view = view(PLACE, UseCaseViewSettings.defaults());
 
-        assertThat(view.openEnds()).containsExactly(new OpenEnd(HELPER, OpenEndReason.UNASSIGNED_TYPE),
-            new OpenEnd(NOTIFIER, OpenEndReason.PORT_WITHOUT_ADAPTER));
+        assertThat(view.openEnds()).containsExactly(new OpenEnd(NOTIFIER, OpenEndReason.PORT_WITHOUT_ADAPTER));
         assertThat(view.participants()).extracting(Participant::type).contains(NOTIFIER).doesNotContain(HELPER);
     }
 
@@ -238,6 +244,49 @@ class UseCaseViewServiceTest {
         assertThat(UseCaseViewService.access("find", "deleteAll")).isEqualTo(AccessKind.READ);
     }
 
+    @Test
+    @DisplayName("runs through a helper, takes an interface without role as callback and finds an adapter through an "
+        + "extension of its port")
+    void shouldFollowHelpersCallbacksAndExtensions() {
+        final TypeRef useCase = type("application.ExportUseCase");
+        final TypeRef handler = type("application.ExportHandler");
+        final TypeRef state = type("application.ExportHandler$Run");
+        final TypeRef progress = type("application.Progress");
+        final TypeRef port = type("application.port.out.PagePort");
+        final TypeRef extension = type("spi.PageExtension");
+        final TypeRef adapter = type("adapter.out.HtmlPageAdapter");
+        final SortedMap<TypeRef, TypeInfo> types = new TreeMap<>();
+        types.put(useCase, new TypeInfo(useCase, TypeKind.INTERFACE, null, null, null,
+            List.of(method("execute", List.of())), null, null, null));
+        types.put(handler, new TypeInfo(handler, TypeKind.CLASS, new TreeSet<>(Set.of(useCase)), null, null,
+            List.of(method("execute", List.of(), new CallSite(state, "build"), new CallSite(progress, "step"))),
+            null, null, null));
+        types.put(state, new TypeInfo(state, TypeKind.CLASS, null, null, null,
+            List.of(method("build", List.of(), new CallSite(port, "write"))), null, null, null));
+        types.put(progress, TypeInfo.of(progress, TypeKind.INTERFACE));
+        types.put(port, TypeInfo.of(port, TypeKind.INTERFACE));
+        types.put(extension, new TypeInfo(extension, TypeKind.INTERFACE, new TreeSet<>(Set.of(port)), null, null,
+            List.of(), null, null, null));
+        types.put(adapter, new TypeInfo(adapter, TypeKind.CLASS, new TreeSet<>(Set.of(extension)), null, null,
+            List.of(method("write", List.of())), null, null, null));
+        final SortedMap<TypeRef, ResolvedRoles> roles = new TreeMap<>();
+        roles.put(useCase, ddd(useCase, Role.APPLICATION_SERVICE, null));
+        roles.put(handler, ddd(handler, Role.APPLICATION_SERVICE, null));
+        roles.put(port, new ResolvedRoles(null, new ResolvedRole(new RoleAssignment(port, Role.SECONDARY_PORT, null,
+            YAML), List.of())));
+        roles.put(adapter, new ResolvedRoles(null, new ResolvedRole(new RoleAssignment(adapter,
+            Role.SECONDARY_ADAPTER, null, YAML), List.of())));
+
+        final UseCaseView view = service.views(model(types, roles, new TreeMap<>()), new RimFacts(List.of(
+            new RimFacts.Caller(CONTROLLER, useCase, List.of())), List.of(), List.of()), null,
+            UseCaseViewSettings.defaults()).stream().filter(candidate -> candidate.entry().type().equals(useCase))
+            .findFirst().orElseThrow();
+
+        assertThat(view.openEnds()).isEmpty();
+        assertThat(view.participants()).extracting(Participant::type).contains(port, adapter)
+            .doesNotContain(state, progress);
+    }
+
     private UseCaseView view(final TypeRef entry, final UseCaseViewSettings settings) {
         return views(settings).stream().filter(view -> view.entry().type().equals(entry)).findFirst()
             .orElseThrow();
@@ -260,11 +309,14 @@ class UseCaseViewServiceTest {
         final SortedMap<TypeRef, TypeInfo> types = new TreeMap<>();
         types.put(PLACE, new TypeInfo(PLACE, TypeKind.INTERFACE, null, null, null,
             List.of(method("execute", List.of(PLACE_COMMAND))), null, null, null));
+        final MethodInfo execute = method("execute", List.of(PLACE_COMMAND), new CallSite(ORDER, "<init>"),
+            new CallSite(MONEY, "of"), new CallSite(STRATEGY, "apply"), new CallSite(ORDERS, "save"),
+            new CallSite(NOTIFIER, "notify"), new CallSite(HELPER, "run"),
+            new CallSite(TypeRef.of("java.util.List"), "of"));
         types.put(PLACE_HANDLER, new TypeInfo(PLACE_HANDLER, TypeKind.CLASS, new TreeSet<>(Set.of(PLACE)), null, null,
-            List.of(method("execute", List.of(PLACE_COMMAND), new CallSite(ORDER, "<init>"),
-                new CallSite(MONEY, "of"), new CallSite(STRATEGY, "apply"), new CallSite(ORDERS, "save"),
-                new CallSite(NOTIFIER, "notify"), new CallSite(HELPER, "run"),
-                new CallSite(TypeRef.of("java.util.List"), "of"))), null, null, null));
+            List.of(new MethodInfo(execute.name(), execute.parameterTypes(), execute.returnType(), execute.calls(),
+                execute.declaredReturnType(), execute.publicMethod(), Map.of(
+                    new CallSite(ORDER, "<init>"), 40, new CallSite(ORDERS, "save"), 42))), null, null, null));
         types.put(PLACE_COMMAND, TypeInfo.of(PLACE_COMMAND, TypeKind.RECORD));
         types.put(FIND, new TypeInfo(FIND, TypeKind.INTERFACE, null, null, null,
             List.of(method("execute", List.of(FIND_QUERY))), null, null, null));

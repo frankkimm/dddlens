@@ -48,16 +48,31 @@ package "Order" as F_Order <<Aggregate>> {
   class "OrderLine" as C_Order__OrderLine <<ValueObject>>
   C_Order__Order *-left- C_Order__OrderLine : lines 0..*
 }
+class "FindOrderQuery" as C_FindOrderQuery <<Query>>
 class "PlaceOrderCommand" as C_PlaceOrderCommand <<DomainCommand>>
+class "FindOrderUseCase" as C_FindOrderUseCase <<ApplicationService>> {
+  {field} + OrderSummary execute(FindOrderQuery)
+}
+class "OrderQueryPort" as C_OrderQueryPort <<OutboundService>> {
+  {field} + Optional<OrderSummary> find(OrderId)
+}
 class "OrderRepository" as C_OrderRepository <<Repository>> {
   {field} + void save(Order)
 }
 class "PlaceOrderUseCase" as C_PlaceOrderUseCase <<ApplicationService>> {
   {field} + OrderId execute(PlaceOrderCommand)
 }
+class "OrderSummary" as C_OrderSummary <<ReadModel>>
+C_OrderQueryPort <-- C_FindOrderUseCase
 C_OrderRepository <-- C_PlaceOrderUseCase
+C_FindOrderUseCase <.. C_FindOrderQuery : «is processed by» FindOrderHandler.execute
 C_PlaceOrderUseCase <.. C_PlaceOrderCommand : «is processed by» PlaceOrderHandler.execute
+C_OrderSummary <.. C_FindOrderUseCase : «provides» FindOrderHandler.execute
+C_OrderSummary <.. C_OrderQueryPort : «provides» OrderQueryPort.find
 C_Order__Order <.. C_PlaceOrderUseCase : «calls» Order.id, Order.place, Order.totalQuantity
 C_Order__Order <.. C_OrderRepository
+C_Order__Order <.. C_FindOrderQuery : «id-ref» FindOrderQuery.id
+C_Order__Order <.. C_OrderSummary : «projected from»
+C_Order__Order <.. C_OrderQueryPort : «reads from»
 ' Layout: aggregates one below the other in the left column, other boxes to the right
 @enduml

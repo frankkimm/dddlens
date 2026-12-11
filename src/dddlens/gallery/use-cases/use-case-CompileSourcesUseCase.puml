@@ -51,7 +51,9 @@ package "Use case" as F_Use_case <<Layer>> {
 }
 package "Application" as F_Application <<Layer>> {
   package "Workspace and system" as F_Workspace_and_system <<Part>> {
+    class "⟦app:app⟧ CodeFactsService" as C_Workspace_and_system__CodeFactsService <<ApplicationService>>
     class "⟦app:app⟧ CompileSourcesHandler" as C_Workspace_and_system__CompileSourcesHandler <<ApplicationService>>
+    class "⟦app:app⟧ ProjectInputService" as C_Workspace_and_system__ProjectInputService <<ApplicationService>>
   }
 }
 package "Outbound ports" as F_Outbound_ports <<Layer>> {
@@ -60,18 +62,20 @@ package "Outbound ports" as F_Outbound_ports <<Layer>> {
   }
 }
 package "Outbound adapters" as F_Outbound_adapters <<Layer>> {
-  class "⟦a.out:aos⟧ EcjSourceCompilationAdapter" as C_Outbound_adapters__EcjSourceCompilationAdapter <<Adapter>>
+  class "⟦a.out:jav⟧ EcjSourceCompilationAdapter" as C_Outbound_adapters__EcjSourceCompilationAdapter <<Adapter>>
 }
 C_Callers__AnalyzeMojo --> C_Workspace_and_system__CompileSourcesUseCase
 C_Callers__DiagramMojo --> C_Workspace_and_system__CompileSourcesUseCase
 C_Workspace_and_system__CompileSourcesUseCase --> C_Workspace_and_system__CompileSourcesHandler
 C_Workspace_and_system__SourceCompilationPort --> C_Outbound_adapters__EcjSourceCompilationAdapter
+C_Workspace_and_system__ProjectInputService --> C_Workspace_and_system__CodeFactsService
 C_Workspace_and_system__CompileSourcesHandler --> C_Workspace_and_system__SourceCompilationPort
+C_Workspace_and_system__CompileSourcesHandler --> C_Workspace_and_system__ProjectInputService
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |
-|<#EEE8D5> ApplicationService | app — Application | aos — dddlens-adapter-out-sources |
-|<#D5E8D4> PrimaryPort | in — Inbound port | app — dddlens-application |
+|<#EEE8D5> ApplicationService | app — Application | app — dddlens-application |
+|<#D5E8D4> PrimaryPort | in — Inbound port | jav — dddlens-java |
 |<#FFE6CC> SecondaryPort | out — Outbound port | mp — dddlens-maven-plugin |
 |<#D5E8D4> Controller | a.in — Inbound adapter |  |
 |<#F8CECC> Adapter | a.out — Outbound adapter |  |

@@ -1,10 +1,10 @@
 package de.kimmlingen.dddlens.adapter.out.maven;
 
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.ProjectModule;
-import de.kimmlingen.dddlens.application.model.ProjectStructure;
-import de.kimmlingen.dddlens.application.model.RepositorySettings;
-import de.kimmlingen.dddlens.application.port.out.ProjectStructurePort;
+import de.kimmlingen.dddlens.application.workspace.model.ProjectModule;
+import de.kimmlingen.dddlens.application.workspace.model.ProjectStructure;
+import de.kimmlingen.dddlens.application.workspace.model.RepositorySettings;
+import de.kimmlingen.dddlens.application.workspace.port.out.ProjectStructurePort;
 import de.kimmlingen.dddlens.domain.workspace.ArtifactCoordinate;
 import eu.maveniverse.maven.mima.context.Context;
 import eu.maveniverse.maven.mima.context.Runtime;
@@ -29,27 +29,25 @@ import org.apache.maven.model.Resource;
 import org.apache.maven.model.building.DefaultModelBuilderFactory;
 import org.apache.maven.model.building.DefaultModelBuildingRequest;
 import org.apache.maven.model.building.ModelBuilder;
-import org.apache.maven.model.building.ModelCache;
 import org.apache.maven.model.building.ModelBuildingException;
 import org.apache.maven.model.building.ModelBuildingRequest;
+import org.apache.maven.model.building.ModelCache;
 import org.codehaus.plexus.util.xml.Xpp3Dom;
 import org.eclipse.aether.RepositorySystem;
 import org.eclipse.aether.RepositorySystemSession;
 import org.eclipse.aether.artifact.Artifact;
 import org.eclipse.aether.artifact.DefaultArtifact;
-import org.eclipse.aether.collection.CollectRequest;
 import org.eclipse.aether.graph.Dependency;
 import org.eclipse.aether.graph.Exclusion;
 import org.eclipse.aether.repository.RemoteRepository;
-import org.eclipse.aether.resolution.ArtifactResult;
-import org.eclipse.aether.resolution.DependencyRequest;
-import org.eclipse.aether.resolution.DependencyResolutionException;
-import org.eclipse.aether.resolution.DependencyResult;
 
 /**
  * Reads the modules of a Maven project from the effective models of its POMs and resolves the dependencies outside
  * the project with the settings of the user, without building the project. Modules of the project are never taken
  * from a repository: they are left out of the resolution and come from the project directory.
+ *
+ * <p>A folder without {@code pom.xml} that holds a Gradle build is read by a {@link GradleProjectStructureReader}
+ * from the text of its build scripts, with the same settings of the user; Gradle itself never runs.
  */
 public class MavenProjectStructureAdapter implements ProjectStructurePort {
 
@@ -83,16 +81,17 @@ public class MavenProjectStructureAdapter implements ProjectStructurePort {
     public ProjectStructure read(final Path projectDirectory, final RepositorySettings repository) {
         final Path root = projectDirectory.toAbsolutePath().normalize();
         final Path pom = root.resolve("pom.xml");
-        if (!Files.isRegularFile(pom)) {
-            final boolean gradle = Files.exists(root.resolve("build.gradle"))
-                || Files.exists(root.resolve("build.gradle.kts"));
-            throw new DddlensException(DddlensException.INVALID_PROJECT, gradle
-                ? "project directory " + root + " holds a Gradle project; dddlens reads Maven projects only"
-                : "project directory " + root + " has no pom.xml");
+        final boolean gradle = !Files.isRegularFile(pom) && GradleProjectStructureReader.isGradleProject(root);
+        if (!Files.isRegularFile(pom) && !gradle) {
+            throw new DddlensException(DddlensException.INVALID_PROJECT,
+                "project directory " + root + " has neither a pom.xml nor a Gradle build");
         }
         try (Context context = runtime.get().create(MimaContexts.overrides(repository))) {
             final RepositorySystem system = context.repositorySystem();
             final RepositorySystemSession session = context.repositorySystemSession();
+            if (gradle) {
+                return new GradleProjectStructureReader(system, session, context.remoteRepositories()).read(root);
+            }
             final ProjectModelResolver resolver = new ProjectModelResolver(system, session,
                 context.remoteRepositories());
             final Map<Path, Model> models = new LinkedHashMap<>();
@@ -102,7 +101,7 @@ public class MavenProjectStructureAdapter implements ProjectStructurePort {
             models.forEach((file, model) -> modules.add(module(file.getParent(), model)));
             final Set<String> reactor = new LinkedHashSet<>();
             modules.forEach(module -> reactor.add(module.coordinate().key()));
-            final Dependencies dependencies = resolve(system, session, context.remoteRepositories(),
+            final ProjectDependencies dependencies = resolve(system, session, context.remoteRepositories(),
                 models.values(), reactor);
             return new ProjectStructure(root, modules, dependencies.files(), dependencies.unresolved());
         } catch (final DddlensException e) {
@@ -238,9 +237,9 @@ public class MavenProjectStructureAdapter implements ProjectStructurePort {
         }
     }
 
-    private static Dependencies resolve(final RepositorySystem system, final RepositorySystemSession session,
+    private static ProjectDependencies resolve(final RepositorySystem system, final RepositorySystemSession session,
             final List<RemoteRepository> remote, final Iterable<Model> models, final Set<String> reactor) {
-        final CollectRequest collect = new CollectRequest();
+        final List<Dependency> direct = new ArrayList<>();
         final Map<String, Dependency> managed = new LinkedHashMap<>();
         final List<RemoteRepository> repositories = new ArrayList<>(remote);
         final Set<String> added = new LinkedHashSet<>();
@@ -259,31 +258,11 @@ public class MavenProjectStructureAdapter implements ProjectStructurePort {
                     || dependency.getVersion() == null || !added.add(key(dependency))) {
                     continue;
                 }
-                collect.addDependency(dependency(dependency));
+                direct.add(dependency(dependency));
             }
         }
-        collect.setManagedDependencies(List.copyOf(managed.values()));
-        collect.setRepositories(system.newResolutionRepositories(session, repositories));
-        List<ArtifactResult> results;
-        try {
-            final DependencyResult result = system.resolveDependencies(session, new DependencyRequest(collect, null));
-            results = result.getArtifactResults();
-        } catch (final DependencyResolutionException e) {
-            results = e.getResult() == null ? List.of() : e.getResult().getArtifactResults();
-        }
-        final Set<Path> files = new LinkedHashSet<>();
-        final List<String> unresolved = new ArrayList<>();
-        for (final ArtifactResult result : results) {
-            final Artifact artifact = result.getArtifact();
-            if (artifact != null && artifact.getFile() != null) {
-                if (!"pom".equals(artifact.getExtension())) {
-                    files.add(artifact.getFile().toPath());
-                }
-            } else if (result.getRequest() != null) {
-                unresolved.add(result.getRequest().getArtifact().toString());
-            }
-        }
-        return new Dependencies(List.copyOf(files), unresolved);
+        return ProjectDependencies.resolve(system, session, repositories, direct, List.copyOf(managed.values()),
+            List.of());
     }
 
     private static Dependency dependency(final org.apache.maven.model.Dependency dependency) {
@@ -313,12 +292,6 @@ public class MavenProjectStructureAdapter implements ProjectStructurePort {
     }
 
     /**
-     * Resolved archives and coordinates that could not be resolved.
-     *
-     * @param files      archives
-     * @param unresolved coordinates
-     */
-    /**
      * Keeps the models the builder asks to keep, e.g. parents and imported BOMs, for the modules of one project.
      */
     private static final class SharedModelCache implements ModelCache {
@@ -335,8 +308,5 @@ public class MavenProjectStructureAdapter implements ProjectStructurePort {
         public Object get(final String groupId, final String artifactId, final String version, final String tag) {
             return entries.get(groupId + ':' + artifactId + ':' + version + ':' + tag);
         }
-    }
-
-    private record Dependencies(List<Path> files, List<String> unresolved) {
     }
 }

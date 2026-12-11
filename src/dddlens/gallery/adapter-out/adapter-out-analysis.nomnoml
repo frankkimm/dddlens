@@ -38,22 +38,22 @@ a.out — Outbound adapter
 ]
 [<LGS> Modules |
 aog — dddlens-adapter-out-git
-aoj — dddlens-adapter-out-json
-aop2 — dddlens-adapter-out-profiles
+aop3 — dddlens-adapter-out-profiles
 aor — dddlens-adapter-out-render
 aoy — dddlens-adapter-out-yaml
 app — dddlens-application
+out — dddlens-output
 ]
 ]
 
-[<AD> ⟦a.out:aop2⟧ HexagonalProfileAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aop3⟧ HexagonalProfileAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ ArchitectureProfilePort <<SecondaryPort>> |
 |
 + String name()
 + ProfileAssessment assess(TypeFacts)
 + ProfileProposal propose(TypeFacts)
 ]
-[<AD> ⟦a.out:aop2⟧ HexagonalApplicationProfileAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aop3⟧ HexagonalApplicationProfileAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aoy⟧ YamlConfigurationWriterAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ ConfigurationWriterPort <<SecondaryPort>> |
 |
@@ -66,7 +66,7 @@ app — dddlens-application
 + Document report(AnalysisOutcome)
 + Document page(Document, language: String)
 ]
-[<AD> ⟦a.out:aoj⟧ AnalysisExportAdapter <<Adapter>> ]
+[<AD> ⟦a.out:out⟧ AnalysisExportAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ AnalysisExportPort <<SecondaryPort>> |
 |
 + Document export(AnalysisOutcome)
@@ -95,11 +95,11 @@ app — dddlens-application
 + Optional<String> fileAt(Path, commit: String, path: String)
 ]
 
-[<SP>⟦out:app⟧ ArchitectureProfilePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aop2⟧ HexagonalProfileAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ ArchitectureProfilePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aop2⟧ HexagonalApplicationProfileAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ ArchitectureProfilePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aop3⟧ HexagonalProfileAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ ArchitectureProfilePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aop3⟧ HexagonalApplicationProfileAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ ConfigurationWriterPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aoy⟧ YamlConfigurationWriterAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ AnalysisReportPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ AnalysisReportAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ AnalysisExportPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aoj⟧ AnalysisExportAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ AnalysisExportPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:out⟧ AnalysisExportAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ DiffReportPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ DiffReportAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ TextFilePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ TextFileAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ WorkspaceRepositoryPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter <<Adapter>>]

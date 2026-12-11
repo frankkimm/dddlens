@@ -65,11 +65,6 @@ class "⟦in:app⟧ AnalyzeWorkspaceCommand" as C_AnalyzeWorkspaceCommand <<Doma
   {field} options: AnalysisOptions
   {field} progress: AnalysisProgress
 }
-class "⟦in:app⟧ BuildModelCommand" as C_BuildModelCommand <<DomainCommand>> {
-  {field} configFile: Path
-  {field} input: AnalysisInput
-  {field} strict: boolean
-}
 class "⟦in:app⟧ CompareCodeStatesCommand" as C_CompareCodeStatesCommand <<DomainCommand>> {
   {field} workspaceFile: Path
   {field} application: String
@@ -80,14 +75,24 @@ class "⟦in:app⟧ CompareCodeStatesCommand" as C_CompareCodeStatesCommand <<Do
   {field} output: DiffOutput
   {field} progress: WorkspaceProgress
 }
+class "⟦in:app⟧ Command" as C_Command <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} application: String
+}
+class "⟦in:app⟧ ShowEffectiveConfigurationCommand" as C_ShowEffectiveConfigurationCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} applications: Set<String>
+  {field} options: RunOptions
+}
 class "⟦in:app⟧ GenerateDiagramsCommand" as C_GenerateDiagramsCommand <<DomainCommand>> {
   {field} model: BuildModelResult
   {field} input: AnalysisInput
   {field} outputDirectory: Path
 }
-class "⟦in:app⟧ Command" as C_Command <<DomainCommand>> {
-  {field} workspaceFile: Path
-  {field} application: String
+class "⟦in:app⟧ BuildModelCommand" as C_BuildModelCommand <<DomainCommand>> {
+  {field} configFile: Path
+  {field} input: AnalysisInput
+  {field} strict: boolean
 }
 class "⟦in:app⟧ RunWorkspaceCommand" as C_RunWorkspaceCommand <<DomainCommand>> {
   {field} workspaceFile: Path
@@ -101,11 +106,9 @@ class "⟦in:app⟧ AnalyzeApplicationUseCase" as C_AnalyzeApplicationUseCase <<
 class "⟦in:app⟧ AnalyzeWorkspaceUseCase" as C_AnalyzeWorkspaceUseCase <<ApplicationService>> {
   {field} + WorkspaceAnalysisResult execute(AnalyzeWorkspaceCommand)
 }
-class "⟦in:app⟧ BuildArchitectureModelUseCase" as C_BuildArchitectureModelUseCase <<ApplicationService>> {
-  {field} + BuildModelResult execute(BuildModelCommand)
-}
-class "⟦in:app⟧ ChangeRulesUseCase" as C_ChangeRulesUseCase <<ApplicationService>> {
-  {field} + RuleChangeResult execute(RuleCommand)
+class "⟦app:app⟧ AnalysisService" as C_AnalysisService <<ApplicationService>> {
+  {field} + AnalysisService.Analysis analyze(AnalysisInput, Path, Path, AnalysisOptions)
+  {field} + List<String> profileNames()
 }
 class "⟦in:app⟧ CheckCodeStateUseCase" as C_CheckCodeStateUseCase <<ApplicationService>> {
   {field} + CodeStates.Check execute(CheckCodeStateUseCase.CheckStateQuery)
@@ -113,17 +116,20 @@ class "⟦in:app⟧ CheckCodeStateUseCase" as C_CheckCodeStateUseCase <<Applicat
 class "⟦in:app⟧ CompareCodeStatesUseCase" as C_CompareCodeStatesUseCase <<ApplicationService>> {
   {field} + CodeStatesDiff execute(CompareCodeStatesCommand)
 }
+class "⟦in:app⟧ LoadCodeStatesUseCase" as C_LoadCodeStatesUseCase <<ApplicationService>> {
+  {field} + CodeStates execute(LoadCodeStatesUseCase.CodeStatesQuery)
+}
+class "⟦app:app⟧ CodeStatesService" as C_CodeStatesService <<ApplicationService>> {
+  {field} + AnalysedState analyse(Application, Path, String, RunOptions, WorkspacePreparationService.PreparationProgress, Runnable)
+  {field} + Application application(Path, String)
+  {field} + Path repository(Application)
+  {field} + String resolve(Application, String)
+}
+class "⟦in:app⟧ ChangeRulesUseCase" as C_ChangeRulesUseCase <<ApplicationService>> {
+  {field} + RuleChangeResult execute(RuleCommand)
+}
 class "⟦in:app⟧ CorrectAssignmentUseCase" as C_CorrectAssignmentUseCase <<ApplicationService>> {
   {field} + CorrectionResult execute(CorrectionCommand)
-}
-class "⟦in:app⟧ GenerateConfigurationUseCase" as C_GenerateConfigurationUseCase <<ApplicationService>> {
-  {field} + Wizard.Analysis execute(String, String)
-}
-class "⟦in:app⟧ GenerateDiagramsUseCase" as C_GenerateDiagramsUseCase <<ApplicationService>> {
-  {field} + GenerationResult execute(GenerateDiagramsCommand)
-}
-class "⟦in:app⟧ InspectSourcesUseCase" as C_InspectSourcesUseCase <<ApplicationService>> {
-  {field} + Wizard.Inspection execute(Wizard.Sources)
 }
 class "⟦in:app⟧ LoadAccessOptionsUseCase" as C_LoadAccessOptionsUseCase <<ApplicationService>> {
   {field} + View.AccessOptions execute(String, String, String)
@@ -131,11 +137,11 @@ class "⟦in:app⟧ LoadAccessOptionsUseCase" as C_LoadAccessOptionsUseCase <<Ap
 class "⟦in:app⟧ LoadAnalysisViewUseCase" as C_LoadAnalysisViewUseCase <<ApplicationService>> {
   {field} + View.Analysis execute(String)
 }
-class "⟦in:app⟧ LoadCodeStatesUseCase" as C_LoadCodeStatesUseCase <<ApplicationService>> {
-  {field} + CodeStates execute(LoadCodeStatesUseCase.CodeStatesQuery)
-}
 class "⟦in:app⟧ LoadConfigurationViewUseCase" as C_LoadConfigurationViewUseCase <<ApplicationService>> {
   {field} + View.Configuration execute(String)
+}
+class "⟦in:app⟧ LoadEffectiveConfigurationUseCase" as C_LoadEffectiveConfigurationUseCase <<ApplicationService>> {
+  {field} + View.EffectiveConfiguration execute(String)
 }
 class "⟦in:app⟧ LoadFixOptionsUseCase" as C_LoadFixOptionsUseCase <<ApplicationService>> {
   {field} + View.FixOptions execute(String, String)
@@ -152,49 +158,45 @@ class "⟦in:app⟧ PreviewRuleChangeUseCase" as C_PreviewRuleChangeUseCase <<Ap
 class "⟦in:app⟧ QuickRunUseCase" as C_QuickRunUseCase <<ApplicationService>> {
   {field} + QuickRunUseCase.Result execute(QuickRunUseCase.Command)
 }
-class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationService>> {
-  {field} + WorkspaceResult execute(RunWorkspaceCommand)
-}
-class "⟦in:app⟧ SaveWorkspaceUseCase" as C_SaveWorkspaceUseCase <<ApplicationService>> {
-  {field} + Wizard.Saved execute(Wizard.Save)
-}
 class "⟦in:app⟧ SetAccessUseCase" as C_SetAccessUseCase <<ApplicationService>> {
   {field} + CorrectionResult execute(AccessCommand)
 }
+class "⟦in:app⟧ ShowEffectiveConfigurationUseCase" as C_ShowEffectiveConfigurationUseCase <<ApplicationService>> {
+  {field} + EffectiveConfigurationResult execute(ShowEffectiveConfigurationCommand)
+}
 class "⟦in:app⟧ StartAnalysisUseCase" as C_StartAnalysisUseCase <<ApplicationService>> {
   {field} + View.Analysis execute(String)
-}
-class "⟦in:app⟧ TestBuildCommandUseCase" as C_TestBuildCommandUseCase <<ApplicationService>> {
-  {field} + Wizard.BuildTest execute(String, String)
 }
 class "⟦app:app⟧ AccessCorrectionService" as C_AccessCorrectionService <<ApplicationService>> {
   {field} + View.AccessOptions options(String, String, String)
   {field} + CorrectionResult preview(AccessCommand)
   {field} + CorrectionResult save(AccessCommand)
 }
-class "⟦app:app⟧ AnalysisService" as C_AnalysisService <<ApplicationService>> {
-  {field} + AnalysisService.Analysis analyze(AnalysisInput, Path, Path, AnalysisOptions)
-  {field} + List<String> profileNames()
-}
 class "⟦app:app⟧ AnalysisViewService" as C_AnalysisViewService <<ApplicationService>> {
   {field} + Optional<View.Proposal> proposal(String, String)
   {field} + View.Analysis run(String)
   {field} + View.Analysis view(String)
-}
-class "⟦app:app⟧ CodeStatesService" as C_CodeStatesService <<ApplicationService>> {
-  {field} + AnalysedState analyse(Application, Path, String, RunOptions, WorkspacePreparationService.PreparationProgress, Runnable)
-  {field} + Application application(Path, String)
-  {field} + Path repository(Application)
-  {field} + String resolve(Application, String)
 }
 class "⟦app:app⟧ CorrectionService" as C_CorrectionService <<ApplicationService>> {
   {field} + View.FixOptions options(String, String)
   {field} + CorrectionResult preview(CorrectionCommand)
   {field} + CorrectionResult save(CorrectionCommand)
 }
+class "⟦app:app⟧ RulesService" as C_RulesService <<ApplicationService>> {
+  {field} + RulesService.Analysed analysed(String, DddlensConfiguration)
+  {field} + View.Configuration configuration(String)
+  {field} + View.EffectiveConfiguration effective(String)
+  {field} + Thread prepareInBackground()
+  {field} + RuleChangeResult preview(RuleCommand)
+  {field} + RuleChangeResult save(RuleCommand)
+}
+class "⟦in:app⟧ GenerateDiagramsUseCase" as C_GenerateDiagramsUseCase <<ApplicationService>> {
+  {field} + GenerationResult execute(GenerateDiagramsCommand)
+}
 class "⟦app:app⟧ DiagramRenderingService" as C_DiagramRenderingService <<ApplicationService>> {
   {field} + DiagramRenderingService.RenderingOutcome render(ArchitectureModel, RenderingEnvironment)
   {field} + List<Diagram> renderUseCases(ArchitectureModel, RenderingEnvironment, List)
+  {field} + boolean rendersAdaptersAgain(RenderingEnvironment)
   {field} + UseCaseKinds useCaseKinds(ArchitectureModel, RenderingEnvironment)
   {field} + List<UseCaseView> useCaseViews(ArchitectureModel, RenderingEnvironment)
 }
@@ -210,26 +212,38 @@ class "⟦app:app⟧ DocumentationService" as C_DocumentationService <<Applicati
   {field} + TypeInventory readTypes(AnalysisInput)
   {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List)
   {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput)
+  {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput, Map)
   {field} + UseCaseKinds useCaseKinds(BuiltModel, AnalysisInput, Path)
   {field} + List<UseCaseView> useCaseViews(BuiltModel, AnalysisInput, Path)
-}
-class "⟦app:app⟧ RulesService" as C_RulesService <<ApplicationService>> {
-  {field} + RulesService.Analysed analysed(String, DddlensConfiguration)
-  {field} + View.Configuration configuration(String)
-  {field} + Thread prepareInBackground()
-  {field} + RuleChangeResult preview(RuleCommand)
-  {field} + RuleChangeResult save(RuleCommand)
 }
 class "⟦app:app⟧ UseCaseViewsService" as C_UseCaseViewsService <<ApplicationService>> {
   {field} + UseCaseViewsService.PortMethods portMethods(ArchitectureModel, RenderingEnvironment, TypeRef)
   {field} + List<UseCaseView> views(ArchitectureModel, RenderingEnvironment)
   {field} + UseCaseViewsService.Views viewsWithFindings(ArchitectureModel, RenderingEnvironment)
 }
+class "⟦in:app⟧ BuildArchitectureModelUseCase" as C_BuildArchitectureModelUseCase <<ApplicationService>> {
+  {field} + BuildModelResult execute(BuildModelCommand)
+}
+class "⟦in:app⟧ GenerateConfigurationUseCase" as C_GenerateConfigurationUseCase <<ApplicationService>> {
+  {field} + Wizard.Analysis execute(String, String)
+}
+class "⟦in:app⟧ InspectSourcesUseCase" as C_InspectSourcesUseCase <<ApplicationService>> {
+  {field} + Wizard.Inspection execute(Wizard.Sources)
+}
+class "⟦in:app⟧ SaveWorkspaceUseCase" as C_SaveWorkspaceUseCase <<ApplicationService>> {
+  {field} + Wizard.Saved execute(Wizard.Save)
+}
+class "⟦in:app⟧ TestBuildCommandUseCase" as C_TestBuildCommandUseCase <<ApplicationService>> {
+  {field} + Wizard.BuildTest execute(String, String)
+}
 class "⟦app:app⟧ WizardService" as C_WizardService <<ApplicationService>> {
   {field} + Wizard.Analysis generate(String, String)
   {field} + Wizard.Inspection inspect(Wizard.Sources)
   {field} + Wizard.Saved save(Wizard.Save)
   {field} + Wizard.BuildTest testBuild(String, String)
+}
+class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationService>> {
+  {field} + WorkspaceResult execute(RunWorkspaceCommand)
 }
 class "⟦d:dom⟧ UseCaseViewService" as C_UseCaseViewService <<DomainService>> {
   {field} + AccessKind access(String, String)
@@ -238,48 +252,51 @@ class "⟦d:dom⟧ UseCaseViewService" as C_UseCaseViewService <<DomainService>>
   {field} + UseCaseViewService.Result viewsAndKinds(ArchitectureModel, RimFacts, List, UseCaseViewSettings)
   {field} + boolean writing(String)
 }
-C_AccessCorrectionService --> C_RulesService
-C_AccessCorrectionService --> C_UseCaseViewsService
 C_AnalysisService --> C_DocumentationService
-C_AnalysisViewService --> C_AnalysisService
-C_CodeStatesService --> C_DocumentationService
-C_CorrectionService --> C_AnalysisViewService
-C_DiagramRenderingService --> C_UseCaseViewsService
-C_DocumentationService --> C_DiagramRenderingService
-C_RulesService --> C_DocumentationService
-C_UseCaseViewsService --> C_UseCaseViewService
-C_WizardService --> C_AnalysisService
 C_AnalyzeApplicationUseCase --> C_AnalysisService
 C_AnalyzeApplicationCommand ..> C_AnalyzeApplicationUseCase : «is processed by» AnalyzeApplicationHandler.execute
 C_AnalyzeWorkspaceUseCase --> C_AnalysisService
 C_AnalyzeWorkspaceCommand ..> C_AnalyzeWorkspaceUseCase : «is processed by» AnalyzeWorkspaceHandler.execute
-C_BuildArchitectureModelUseCase --> C_DocumentationService
-C_BuildModelCommand ..> C_BuildArchitectureModelUseCase : «is processed by» BuildArchitectureModelHandler.execute
-C_ChangeRulesUseCase --> C_RulesService
+C_CodeStatesService --> C_DocumentationService
 C_CheckCodeStateUseCase --> C_CodeStatesService
 C_CompareCodeStatesUseCase --> C_CodeStatesService
 C_CompareCodeStatesCommand ..> C_CompareCodeStatesUseCase : «is processed by» CompareCodeStatesHandler.execute
+C_LoadCodeStatesUseCase --> C_CodeStatesService
+C_AccessCorrectionService --> C_RulesService
+C_AccessCorrectionService --> C_UseCaseViewsService
+C_AnalysisViewService --> C_AnalysisService
+C_CorrectionService --> C_AnalysisViewService
+C_RulesService --> C_DocumentationService
+C_ChangeRulesUseCase --> C_RulesService
 C_CorrectAssignmentUseCase --> C_CorrectionService
-C_GenerateConfigurationUseCase --> C_WizardService
-C_GenerateDiagramsUseCase --> C_DocumentationService
-C_GenerateDiagramsCommand ..> C_GenerateDiagramsUseCase : «is processed by» GenerateDiagramsHandler.execute
-C_InspectSourcesUseCase --> C_WizardService
 C_LoadAccessOptionsUseCase --> C_AccessCorrectionService
 C_LoadAnalysisViewUseCase --> C_AnalysisViewService
-C_LoadCodeStatesUseCase --> C_CodeStatesService
 C_LoadConfigurationViewUseCase --> C_RulesService
+C_LoadEffectiveConfigurationUseCase --> C_RulesService
 C_LoadFixOptionsUseCase --> C_CorrectionService
 C_PreviewAccessUseCase --> C_AccessCorrectionService
 C_PreviewCorrectionUseCase --> C_CorrectionService
 C_PreviewRuleChangeUseCase --> C_RulesService
 C_QuickRunUseCase --> C_DocumentationService
 C_Command ..> C_QuickRunUseCase : «is processed by» QuickRunHandler.execute
+C_SetAccessUseCase --> C_AccessCorrectionService
+C_ShowEffectiveConfigurationUseCase --> C_DocumentationService
+C_ShowEffectiveConfigurationCommand ..> C_ShowEffectiveConfigurationUseCase : «is processed by» ShowEffectiveConfigurationHandler.execute
+C_StartAnalysisUseCase --> C_AnalysisViewService
+C_DiagramRenderingService --> C_UseCaseViewsService
+C_DocumentationService --> C_DiagramRenderingService
+C_UseCaseViewsService --> C_UseCaseViewService
+C_GenerateDiagramsUseCase --> C_DocumentationService
+C_GenerateDiagramsCommand ..> C_GenerateDiagramsUseCase : «is processed by» GenerateDiagramsHandler.execute
+C_BuildArchitectureModelUseCase --> C_DocumentationService
+C_BuildModelCommand ..> C_BuildArchitectureModelUseCase : «is processed by» BuildArchitectureModelHandler.execute
+C_WizardService --> C_AnalysisService
+C_GenerateConfigurationUseCase --> C_WizardService
+C_InspectSourcesUseCase --> C_WizardService
+C_SaveWorkspaceUseCase --> C_WizardService
+C_TestBuildCommandUseCase --> C_WizardService
 C_RunWorkspaceUseCase --> C_DocumentationService
 C_RunWorkspaceCommand ..> C_RunWorkspaceUseCase : «is processed by» RunWorkspaceHandler.execute
-C_SaveWorkspaceUseCase --> C_WizardService
-C_SetAccessUseCase --> C_AccessCorrectionService
-C_StartAnalysisUseCase --> C_AnalysisViewService
-C_TestBuildCommandUseCase --> C_WizardService
 C_UseCaseViewService ..> C_UseCaseViewSettings__UseCaseViewSettings : «uses»
 legend top left
 <b>Legend</b>

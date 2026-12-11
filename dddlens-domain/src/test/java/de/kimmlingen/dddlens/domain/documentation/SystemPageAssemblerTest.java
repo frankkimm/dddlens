@@ -52,6 +52,27 @@ class SystemPageAssemblerTest {
     }
 
     @Test
+    @DisplayName("shows the diagrams of the contract channels and links a contract channel of a relation to its diagram")
+    void shouldShowContractChannels() {
+        final SystemModel base = model();
+        final SystemModel model = new SystemModel(base.participants(), base.interfaceRelations(), null,
+            base.findings(), null, List.of(new ChannelRelation("orders", "billing", "orderEvents",
+                new MessageChannel.Technology("JMS"), "Shop events#orderEvents", null,
+                ChannelRelation.Basis.CONTRACT)));
+        final Page page = assembler.assemble(new SystemPageInput("index", HEADER, model, List.of(), null, null, null,
+            null, java.util.Map.of("Shop events#orderEvents", "SYSTEM:contract-channel-shop-events-orderevents")));
+
+        assertThat(section(page, SectionId.CONTEXT).blocks()).singleElement().isEqualTo(new Block.DiagramRef(
+            "SYSTEM:contract-channel-shop-events-orderevents", Text.of(TextKey.CAPTION_CONTRACT_CHANNEL,
+                "orderEvents")));
+        final Cell contract = table(page, SectionId.RELATIONS).rows().get(1).get(3);
+        assertThat(contract.text().literal()).as("without a described channel its name").isEqualTo("orderEvents");
+        assertThat(contract.link()).isEqualTo("diagram:SYSTEM:contract-channel-shop-events-orderevents");
+        assertThat(de.kimmlingen.dddlens.domain.system.SystemContracts.diagramName("Shop events", "orderEvents"))
+            .isEqualTo("contract-channel-shop-events-orderevents");
+    }
+
+    @Test
     @DisplayName("leaves out empty and unselected sections")
     void shouldLeaveOutEmptySections() {
         final Page empty = assembler.assemble(new SystemPageInput("index", HEADER, new SystemModel(null, null, null,
@@ -76,7 +97,7 @@ class SystemPageAssemblerTest {
                 new InterfaceRelation.End("bank", null), new InterfaceRelation.Declared(null))), null,
             List.of(SystemFinding.of(SystemFinding.Category.INTERFACE_WITHOUT_CONSUMER, "orders", "OrdersQueryApi",
                 "orders offers OrdersQueryApi")), null,
-            List.of(new ChannelRelation("orders", "billing", "orders.placed", MessageChannel.Technology.JMS)));
+            List.of(new ChannelRelation("orders", "billing", "orders.placed", new MessageChannel.Technology("JMS"))));
     }
 
     private static Section section(final Page page, final SectionId id) {

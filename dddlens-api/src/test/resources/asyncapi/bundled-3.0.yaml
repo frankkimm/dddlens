@@ -1,0 +1,77 @@
+asyncapi: 3.0.0
+info:
+  title: Shop events
+  version: 1.0.0
+channels:
+  orderEvents:
+    address: shop.{region}.orders-{stage}.{major}
+    title: Order events
+    description: Orders placed and cancelled in the shop.
+    parameters:
+      region:
+        description: Region of the shop.
+      stage:
+        description: Stage, e.g. test.
+      major:
+        description: Major version.
+    messages:
+      OrderPlaced:
+        $ref: '#/components/messages/OrderPlaced'
+      OrderCancelled:
+        $ref: '#/components/messages/OrderCancelled'
+  invoices:
+    address: billing.invoices
+    messages:
+      InvoiceIssued:
+        $ref: '#/components/messages/InvoiceIssued'
+operations:
+  publishOrderEvent:
+    action: send
+    title: The shop publishes an order event
+    channel:
+      $ref: '#/channels/orderEvents'
+    messages:
+      - $ref: '#/channels/orderEvents/messages/OrderPlaced'
+      - $ref: '#/channels/orderEvents/messages/OrderCancelled'
+  receiveInvoice:
+    action: receive
+    channel:
+      $ref: '#/channels/invoices'
+components:
+  messages:
+    OrderPlaced:
+      name: OrderPlaced
+      title: An order was placed
+      headers:
+        $ref: '#/components/schemas/EventHeader'
+      payload:
+        $ref: '#/components/schemas/OrderPlaced'
+    OrderCancelled:
+      name: OrderCancelled
+      title: An order was cancelled
+      headers:
+        $ref: '#/components/schemas/EventHeader'
+      payload:
+        schemaFormat: application/vnd.aai.asyncapi+json;version=3.0.0
+        schema:
+          $ref: '#/components/schemas/OrderCancelled'
+    InvoiceIssued:
+      payload:
+        type: object
+        title: Invoice
+  schemas:
+    EventHeader:
+      type: object
+      properties:
+        message_type:
+          type: string
+    OrderPlaced:
+      type: object
+      properties:
+        orderId:
+          type: string
+    OrderCancelled:
+      type: object
+      properties:
+        orderId:
+          type: string

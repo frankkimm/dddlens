@@ -5,6 +5,7 @@
 #.notanalysed: fill=#F8CECC bold dashed
 #.frontend: fill=#DAE8FC bold
 #.partner: fill=#EAEAEA bold
+#.client: fill=#FFFFFF
 #.LG:fill=#FFFFFF italic
 [<LG> Legend |
 [<application> analysed application]
@@ -22,7 +23,9 @@
 [<application> payment]
 [payment] - [<lollipop> PaymentApi]
 [<frontend> shop-frontend]
-[order-adapters] PaymentRestClient -> [<lollipop> PaymentApi]
-[payment] BankRestClient --> [bank]
+[order-adapters] - [<client> PaymentRestClient]
+[<client> PaymentRestClient] -> [<lollipop> PaymentApi]
+[payment] - [<client> BankRestClient]
+[<client> BankRestClient] --> [bank]
 [shop-frontend] --> [<lollipop> OrdersApi]
-[order-adapters] JPA -> [order-adapters database]
+[order-adapters] -> JPA [order-adapters database]

@@ -40,6 +40,10 @@ skinparam class {
   BackgroundColor<<Table>> #FFF2CC
   BackgroundColor<<ValueObject>> #FFFFCC
 }
+package "Callers" as F_Callers <<Layer>> {
+  class "⟦a.in:ui⟧ CommandController" as C_Callers__CommandController <<Controller>>
+  class "⟦a.in:ui⟧ FullRuns" as C_Callers__FullRuns <<Controller>>
+}
 package "Use case" as F_Use_case <<Layer>> {
   package "Recording" as F_Recording <<Part>> {
     class "⟦in:app⟧ RecordStateUseCase" as C_Recording__RecordStateUseCase <<PrimaryPort>>
@@ -78,44 +82,46 @@ package "Outbound ports" as F_Outbound_ports <<Layer>> {
 package "Outbound adapters" as F_Outbound_adapters <<Layer>> {
   class "⟦a.out:aog⟧ GitRecordingAdapter" as C_Outbound_adapters__GitRecordingAdapter <<Adapter>>
   class "⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter" as C_Outbound_adapters__GitWorkspaceRepositoryAdapter <<Adapter>>
-  class "⟦a.out:aoj⟧ ModelExportReaderAdapter" as C_Outbound_adapters__ModelExportReaderAdapter <<Adapter>>
-  class "⟦a.out:aoj⟧ RunRecordAdapter" as C_Outbound_adapters__RunRecordAdapter <<Adapter>>
-  class "⟦a.out:aoj⟧ SystemExportReaderAdapter" as C_Outbound_adapters__SystemExportReaderAdapter <<Adapter>>
+  class "⟦a.out:out⟧ ModelExportReaderAdapter" as C_Outbound_adapters__ModelExportReaderAdapter <<Adapter>>
+  class "⟦a.out:out⟧ RunRecordAdapter" as C_Outbound_adapters__RunRecordAdapter <<Adapter>>
+  class "⟦a.out:out⟧ SystemExportReaderAdapter" as C_Outbound_adapters__SystemExportReaderAdapter <<Adapter>>
   class "⟦a.out:aor⟧ TextFileAdapter" as C_Outbound_adapters__TextFileAdapter <<Adapter>>
   class "⟦a.out:aoy⟧ YamlWorkspaceAdapter" as C_Outbound_adapters__YamlWorkspaceAdapter <<Adapter>>
   class "⟦a.out:aoy⟧ YamlWorkspaceEditAdapter" as C_Outbound_adapters__YamlWorkspaceEditAdapter <<Adapter>>
 }
-C_Recording__RecordStateUseCase ..> C_open__RecordStateUseCase___no_inbound_adapter
-C_Recording__RecordStateUseCase --> C_Recording__RecordStateHandler
+C_Callers__CommandController --> C_Recording__RecordStateUseCase
+C_Callers__FullRuns --> C_Recording__RecordStateUseCase
 C_Comparison__ModelExportReaderPort --> C_Outbound_adapters__ModelExportReaderAdapter
-C_Recording__RecordingPort --> C_Outbound_adapters__GitRecordingAdapter
-C_Workspace_and_system__RunRecordPort --> C_Outbound_adapters__RunRecordAdapter
 C_Comparison__SystemExportReaderPort --> C_Outbound_adapters__SystemExportReaderAdapter
 C_Comparison__TextFilePort --> C_Outbound_adapters__TextFileAdapter
-C_Recording__WorkspaceEditPort --> C_Outbound_adapters__YamlWorkspaceEditAdapter
-C_Workspace_and_system__WorkspacePort --> C_Outbound_adapters__YamlWorkspaceAdapter
 C_Comparison__WorkspaceRepositoryPort --> C_Outbound_adapters__GitWorkspaceRepositoryAdapter
-C_Recording__RecordingService --> C_Recording__RecordingPort
-C_Recording__RecordingService --> C_Recording__WorkspaceEditPort
-C_Recording__RecordingService --> C_Comparison__WorkspaceRepositoryPort
-C_Recording__RecordingService --> C_Exploration__WorkspaceSnapshotService
-C_Recording__RecordingService --> C_Recording__RecordingPolicy
 C_Exploration__WorkspaceSnapshotService --> C_Comparison__ModelExportReaderPort
-C_Exploration__WorkspaceSnapshotService --> C_Workspace_and_system__RunRecordPort
 C_Exploration__WorkspaceSnapshotService --> C_Comparison__SystemExportReaderPort
 C_Exploration__WorkspaceSnapshotService --> C_Comparison__TextFilePort
-C_Exploration__WorkspaceSnapshotService --> C_Workspace_and_system__WorkspacePort
 C_Exploration__WorkspaceSnapshotService --> C_Comparison__WorkspaceRepositoryPort
+C_Exploration__WorkspaceSnapshotService --> C_Workspace_and_system__RunRecordPort
+C_Exploration__WorkspaceSnapshotService --> C_Workspace_and_system__WorkspacePort
+C_Recording__RecordStateUseCase --> C_Recording__RecordStateHandler
+C_Recording__RecordingPort --> C_Outbound_adapters__GitRecordingAdapter
+C_Recording__WorkspaceEditPort --> C_Outbound_adapters__YamlWorkspaceEditAdapter
+C_Recording__RecordingService --> C_Comparison__WorkspaceRepositoryPort
+C_Recording__RecordingService --> C_Exploration__WorkspaceSnapshotService
+C_Recording__RecordingService --> C_Recording__RecordingPort
+C_Recording__RecordingService --> C_Recording__WorkspaceEditPort
+C_Recording__RecordingService --> C_Recording__RecordingPolicy
 C_Recording__RecordStateHandler --> C_Recording__RecordingService
+C_Workspace_and_system__RunRecordPort --> C_Outbound_adapters__RunRecordAdapter
+C_Workspace_and_system__WorkspacePort --> C_Outbound_adapters__YamlWorkspaceAdapter
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |
 |<#EEE8D5> ApplicationService | d — Domain | aog — dddlens-adapter-out-git |
-|<#E0E0E0> DomainService | app — Application | aoj — dddlens-adapter-out-json |
-|<#D5E8D4> PrimaryPort | in — Inbound port | aor — dddlens-adapter-out-render |
-|<#FFE6CC> SecondaryPort | out — Outbound port | aoy — dddlens-adapter-out-yaml |
-|<#F8CECC> Adapter | a.out — Outbound adapter | app — dddlens-application |
-|<#FFFFFF> open |  | dom — dddlens-domain |
+|<#E0E0E0> DomainService | app — Application | aor — dddlens-adapter-out-render |
+|<#D5E8D4> PrimaryPort | in — Inbound port | aoy — dddlens-adapter-out-yaml |
+|<#FFE6CC> SecondaryPort | out — Outbound port | app — dddlens-application |
+|<#D5E8D4> Controller | a.in — Inbound adapter | dom — dddlens-domain |
+|<#F8CECC> Adapter | a.out — Outbound adapter | out — dddlens-output |
+|  |  | ui — dddlens-ui |
 endlegend
 right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
 @enduml

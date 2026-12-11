@@ -57,7 +57,7 @@ class UseCaseDiagramAdapterTest {
         assertThat(boxes(frames(picture.items()).get(5).items())).extracting(Box::name, Box::stereotype)
             .containsExactly(org.assertj.core.groups.Tuple.tuple("orders (W)", "Table"),
                 org.assertj.core.groups.Tuple.tuple("PaymentClient → payment", "ExternalSystem"),
-                org.assertj.core.groups.Tuple.tuple("orders.placed", "Channel"));
+                org.assertj.core.groups.Tuple.tuple("orders.placed → Order events (OrderPlaced)", "Channel"));
         assertThat(boxes(picture.items())).extracting(Box::name).containsExactly(
             "open: Notifier – port without adapter");
         assertThat(edges(picture.items())).extracting(Edge::from, Edge::kind).contains(
@@ -96,7 +96,7 @@ class UseCaseDiagramAdapterTest {
                 new CallEdge(HANDLER.qualifiedName(), "TABLE:orders", false)),
             null, List.of(new Endpoint(EndpointKind.TABLE, "orders", null, AccessKind.WRITE),
                 new Endpoint(EndpointKind.EXTERNAL_SYSTEM, "PaymentClient", "payment", null),
-                new Endpoint(EndpointKind.CHANNEL, "orders.placed", "jms", null)),
+                new Endpoint(EndpointKind.CHANNEL, "orders.placed", "jms: OrderPlaced", null, false, "Order events")),
             List.of(new OpenEnd(NOTIFIER, OpenEndReason.PORT_WITHOUT_ADAPTER)), null);
     }
 

@@ -17,6 +17,11 @@ public enum DiagramKind {
     DOMAIN_MODEL,
     /** One area of the domain picture with the use cases leading to it, for applications without aggregates. */
     DOMAIN_AREA,
+    /**
+     * Overview of a large application without aggregates: its areas as boxes with their dependencies, grouped by
+     * part; it takes the place of the domain picture, which then becomes an additional file.
+     */
+    DOMAIN_AREAS,
     /** Overview of the primary adapters. */
     ADAPTER_IN_OVERVIEW,
     /** One primary adapter in detail. */

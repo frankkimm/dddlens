@@ -1,9 +1,9 @@
 package de.kimmlingen.dddlens.adapter.out.maven;
 
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.AnalysisInput;
-import de.kimmlingen.dddlens.application.model.RepositorySettings;
-import de.kimmlingen.dddlens.application.port.out.ArtifactResolutionPort;
+import de.kimmlingen.dddlens.application.rolemodel.model.AnalysisInput;
+import de.kimmlingen.dddlens.application.workspace.model.RepositorySettings;
+import de.kimmlingen.dddlens.application.workspace.port.out.ArtifactResolutionPort;
 import de.kimmlingen.dddlens.domain.workspace.ArtifactCoordinate;
 import eu.maveniverse.maven.mima.context.Context;
 
@@ -77,8 +77,12 @@ public class MimaArtifactResolutionAdapter implements ArtifactResolutionPort {
             final CollectRequest collect = new CollectRequest();
             final Map<String, Dependency> managed = new LinkedHashMap<>();
             final List<RemoteRepository> repositories = new ArrayList<>(context.remoteRepositories());
+            for (int index = 0; index < repository.remotes().size(); index++) {
+                repositories.add(new RemoteRepository.Builder("further-" + (index + 1), "default",
+                    repository.remotes().get(index)).build());
+            }
             for (final ArtifactCoordinate coordinate : all) {
-                final ArtifactDescriptorResult descriptor = descriptor(system, session, context, coordinate);
+                final ArtifactDescriptorResult descriptor = descriptor(system, session, repositories, coordinate);
                 descriptor.getManagedDependencies().forEach(dependency -> managed.putIfAbsent(key(dependency),
                     dependency));
                 repositories.addAll(descriptor.getRepositories());
@@ -101,10 +105,11 @@ public class MimaArtifactResolutionAdapter implements ArtifactResolutionPort {
     }
 
     private static ArtifactDescriptorResult descriptor(final RepositorySystem system,
-            final RepositorySystemSession session, final Context context, final ArtifactCoordinate coordinate) {
+            final RepositorySystemSession session, final List<RemoteRepository> repositories,
+            final ArtifactCoordinate coordinate) {
         try {
             return system.readArtifactDescriptor(session,
-                new ArtifactDescriptorRequest(artifact(coordinate), context.remoteRepositories(), null));
+                new ArtifactDescriptorRequest(artifact(coordinate), List.copyOf(repositories), null));
         } catch (final ArtifactDescriptorException e) {
             throw new DddlensException(DddlensException.UNRESOLVABLE_ARTIFACTS,
                 "Cannot resolve " + coordinate + ": " + rootMessage(e), e);

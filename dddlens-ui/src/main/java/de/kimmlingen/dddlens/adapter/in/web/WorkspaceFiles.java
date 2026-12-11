@@ -1,7 +1,7 @@
 package de.kimmlingen.dddlens.adapter.in.web;
 
-import de.kimmlingen.dddlens.application.model.view.View;
-import de.kimmlingen.dddlens.application.model.view.ViewQuery;
+import de.kimmlingen.dddlens.application.exploration.model.view.View;
+import de.kimmlingen.dddlens.application.exploration.model.view.ViewQuery;
 import io.javalin.http.Context;
 import io.javalin.http.NotFoundResponse;
 import java.io.IOException;

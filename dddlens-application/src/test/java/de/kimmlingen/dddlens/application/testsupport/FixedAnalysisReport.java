@@ -1,7 +1,7 @@
 package de.kimmlingen.dddlens.application.testsupport;
 
-import de.kimmlingen.dddlens.application.model.AnalysisOutcome;
-import de.kimmlingen.dddlens.application.port.out.AnalysisReportPort;
+import de.kimmlingen.dddlens.application.analysis.model.AnalysisOutcome;
+import de.kimmlingen.dddlens.application.analysis.port.out.AnalysisReportPort;
 import de.kimmlingen.dddlens.domain.output.Document;
 
 /**

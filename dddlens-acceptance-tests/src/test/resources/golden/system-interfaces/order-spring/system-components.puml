@@ -17,9 +17,15 @@ p4 -- i4
 interface "StatusResource" as i5
 p4 -- i5
 database "order-spring database" as p5 #FFF2CC
-p4 --> p1 : AuditClient
-p4 --> p2 : PaymentClient
-p4 --> p3 : RoutingClient
+component "AuditClient" <<client>> as c1
+p4 -- c1
+c1 --> p1
+component "PaymentClient" <<client>> as c2
+p4 -- c2
+c2 --> p2
+component "RoutingClient" <<client>> as c3
+p4 -- c3
+c3 --> p3
 p4 --> p5 : JPA, Spring Data
 queue "orders.placed" as q1
 p4 --> q1

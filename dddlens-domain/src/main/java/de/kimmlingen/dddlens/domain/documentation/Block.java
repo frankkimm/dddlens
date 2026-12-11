@@ -8,7 +8,31 @@ import java.util.Optional;
  * A block of a section.
  */
 public sealed interface Block permits Block.Paragraph, Block.Table, Block.DiagramRef, Block.BulletList,
-    Block.Notice {
+    Block.Notice, Block.Steps {
+
+    /**
+     * Numbered steps under a heading, e.g. a path from the use cases that start it to a channel. A step is a run of
+     * cells read as one line, each with its own link.
+     *
+     * @param title its heading
+     * @param steps the steps in order, each with at least one cell
+     */
+    record Steps(Text title, List<List<Cell>> steps) implements Block {
+
+        /**
+         * Validates the components and copies the steps.
+         *
+         * @param title heading; required
+         * @param steps steps; at least one, none empty
+         */
+        public Steps {
+            Objects.requireNonNull(title, "title");
+            steps = steps.stream().map(List::copyOf).toList();
+            if (steps.isEmpty() || steps.stream().anyMatch(List::isEmpty)) {
+                throw new IllegalArgumentException("Steps have cells");
+            }
+        }
+    }
 
     /**
      * A paragraph.

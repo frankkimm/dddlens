@@ -74,28 +74,6 @@ class "⟦in:app⟧ CompareModelsUseCase" as C_CompareModelsUseCase <<Applicatio
 class "⟦in:app⟧ CompareWorkspaceUseCase" as C_CompareWorkspaceUseCase <<ApplicationService>> {
   {field} + WorkspaceDiff execute(CompareWorkspaceCommand)
 }
-class "⟦in:app⟧ LoadCodeChangesUseCase" as C_LoadCodeChangesUseCase <<ApplicationService>> {
-  {field} + View.CodeChanges execute(String, String, String)
-}
-class "⟦in:app⟧ LoadCodeDiffUseCase" as C_LoadCodeDiffUseCase <<ApplicationService>> {
-  {field} + View.CodeDiff execute(String, String, String, String)
-}
-class "⟦in:app⟧ LoadComparisonUseCase" as C_LoadComparisonUseCase <<ApplicationService>> {
-  {field} + View.Comparison execute(String, String)
-}
-class "⟦in:app⟧ LoadHistoryUseCase" as C_LoadHistoryUseCase <<ApplicationService>> {
-  {field} + View.History execute(String, int, int)
-}
-class "⟦in:app⟧ LoadViewUseCase" as C_LoadViewUseCase <<ApplicationService>> {
-  {field} + View execute(ViewQuery)
-}
-class "⟦app:app⟧ CodeChangesService" as C_CodeChangesService <<ApplicationService>> {
-  {field} + View.CodeChanges changes(String, String, String)
-  {field} + View.CodeDiff diff(String, String, String, String)
-}
-class "⟦app:app⟧ ComparisonService" as C_ComparisonService <<ApplicationService>> {
-  {field} + View.Comparison compare(String, String)
-}
 class "⟦app:app⟧ DiffService" as C_DiffService <<ApplicationService>> {
   {field} + ModelDiff compare(ExportedModel, ExportedModel)
   {field} + SystemDiff compare(ExportedSystem, ExportedSystem)
@@ -109,8 +87,8 @@ class "⟦app:app⟧ DiffService" as C_DiffService <<ApplicationService>> {
   {field} + ExportedModel readModel(String, String)
   {field} + ExportedSystem readSystem(String, String)
 }
-class "⟦app:app⟧ HistoryService" as C_HistoryService <<ApplicationService>> {
-  {field} + View.History history(String, int, int)
+class "⟦in:app⟧ LoadViewUseCase" as C_LoadViewUseCase <<ApplicationService>> {
+  {field} + View execute(ViewQuery)
 }
 class "⟦app:app⟧ StateSnapshotService" as C_StateSnapshotService <<ApplicationService>> {
   {field} + WorkspaceSnapshot current()
@@ -122,23 +100,45 @@ class "⟦app:app⟧ StateSnapshotService" as C_StateSnapshotService <<Applicati
   {field} + StateSnapshotService.State state(String)
   {field} + String systemPath(Path)
 }
-C_CodeChangesService --> C_StateSnapshotService
-C_ComparisonService --> C_StateSnapshotService
-C_ComparisonService --> C_DiffService
+class "⟦in:app⟧ LoadCodeChangesUseCase" as C_LoadCodeChangesUseCase <<ApplicationService>> {
+  {field} + View.CodeChanges execute(String, String, String)
+}
+class "⟦in:app⟧ LoadCodeDiffUseCase" as C_LoadCodeDiffUseCase <<ApplicationService>> {
+  {field} + View.CodeDiff execute(String, String, String, String)
+}
+class "⟦in:app⟧ LoadComparisonUseCase" as C_LoadComparisonUseCase <<ApplicationService>> {
+  {field} + View.Comparison execute(String, String)
+}
+class "⟦in:app⟧ LoadHistoryUseCase" as C_LoadHistoryUseCase <<ApplicationService>> {
+  {field} + View.History execute(String, int, int)
+}
+class "⟦app:app⟧ CodeChangesService" as C_CodeChangesService <<ApplicationService>> {
+  {field} + View.CodeChanges changes(String, String, String)
+  {field} + View.CodeDiff diff(String, String, String, String)
+}
+class "⟦app:app⟧ ComparisonService" as C_ComparisonService <<ApplicationService>> {
+  {field} + View.Comparison compare(String, String)
+}
+class "⟦app:app⟧ HistoryService" as C_HistoryService <<ApplicationService>> {
+  {field} + View.History history(String, int, int)
+}
 C_DiffService ..> C_ModelSource__ModelSource : «uses»
-C_HistoryService --> C_StateSnapshotService
-C_StateSnapshotService --> C_DiffService
 C_CompareCodeStatesUseCase --> C_DiffService
 C_CompareCodeStatesCommand ..> C_CompareCodeStatesUseCase : «is processed by» CompareCodeStatesHandler.execute
 C_CompareModelsUseCase --> C_DiffService
 C_CompareModelsCommand ..> C_CompareModelsUseCase : «is processed by» CompareModelsHandler.execute
 C_CompareWorkspaceUseCase --> C_DiffService
 C_CompareWorkspaceCommand ..> C_CompareWorkspaceUseCase : «is processed by» CompareWorkspaceHandler.execute
+C_StateSnapshotService --> C_DiffService
+C_LoadViewUseCase --> C_StateSnapshotService
+C_CodeChangesService --> C_StateSnapshotService
+C_ComparisonService --> C_StateSnapshotService
+C_ComparisonService --> C_DiffService
+C_HistoryService --> C_StateSnapshotService
 C_LoadCodeChangesUseCase --> C_CodeChangesService
 C_LoadCodeDiffUseCase --> C_CodeChangesService
 C_LoadComparisonUseCase --> C_ComparisonService
 C_LoadHistoryUseCase --> C_HistoryService
-C_LoadViewUseCase --> C_StateSnapshotService
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |

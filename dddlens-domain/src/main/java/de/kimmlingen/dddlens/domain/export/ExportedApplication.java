@@ -1,5 +1,6 @@
 package de.kimmlingen.dddlens.domain.export;
 
+import de.kimmlingen.dddlens.domain.model.CodeFacts;
 import java.util.List;
 
 /**
@@ -11,9 +12,10 @@ import java.util.List;
  * @param ignoredPackages package patterns left out
  * @param revisionCommit  commit the export was made from; {@code null} if the export does not name one
  * @param revisionDirty   {@code true} if the working copy had uncommitted changes
+ * @param code            key figures of its code; {@code null} if the export names none
  */
 public record ExportedApplication(String basePackage, String version, List<String> scope,
-        List<String> ignoredPackages, String revisionCommit, boolean revisionDirty) {
+        List<String> ignoredPackages, String revisionCommit, boolean revisionDirty, CodeFacts code) {
 
     /**
      * Normalises the components.
@@ -24,6 +26,7 @@ public record ExportedApplication(String basePackage, String version, List<Strin
      * @param ignoredPackages patterns; {@code null} becomes empty
      * @param revisionCommit  commit; blank becomes {@code null}
      * @param revisionDirty   uncommitted changes
+     * @param code            figures or {@code null}
      */
     public ExportedApplication {
         basePackage = basePackage == null ? "" : basePackage;
@@ -31,6 +34,21 @@ public record ExportedApplication(String basePackage, String version, List<Strin
         scope = scope == null ? List.of() : List.copyOf(scope);
         ignoredPackages = ignoredPackages == null ? List.of() : List.copyOf(ignoredPackages);
         revisionCommit = revisionCommit == null || revisionCommit.isBlank() ? null : revisionCommit;
+    }
+
+    /**
+     * Creates an application whose export names no figures of its code.
+     *
+     * @param basePackage     base package
+     * @param version         version
+     * @param scope           patterns
+     * @param ignoredPackages patterns
+     * @param revisionCommit  commit
+     * @param revisionDirty   uncommitted changes
+     */
+    public ExportedApplication(final String basePackage, final String version, final List<String> scope,
+            final List<String> ignoredPackages, final String revisionCommit, final boolean revisionDirty) {
+        this(basePackage, version, scope, ignoredPackages, revisionCommit, revisionDirty, null);
     }
 
     /**

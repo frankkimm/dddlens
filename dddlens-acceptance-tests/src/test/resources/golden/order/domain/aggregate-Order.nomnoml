@@ -39,6 +39,10 @@ d — Domain
 app — Application
 ]
 ]
+// !!! com.example.order.application.FindOrdersQuery !!!
+[<DC> ⟦app⟧ FindOrdersQuery <<DomainCommand>> |
+customer: String
+]
 // !!! com.example.order.application.PlaceOrderCommand !!!
 [<DC> ⟦app⟧ PlaceOrderCommand <<DomainCommand>> |
 customer: String
@@ -107,9 +111,11 @@ quantity: int
 ]
 [<AS>⟦app⟧ OrderService <<ApplicationService>>]  -> [<R>⟦d⟧ OrderRepository <<Repository>>]
 [<AS>⟦app⟧ OrderService <<ApplicationService>>]  -> [<DS>⟦d⟧ PricingPolicy <<DomainService>>]
+[<DC>⟦app⟧ FindOrdersQuery <<DomainCommand>>]  --[<label> <<is processed by>> OrderService.findOrders] --> [<AS>⟦app⟧ OrderService <<ApplicationService>>]
 [<DC>⟦app⟧ PlaceOrderCommand <<DomainCommand>>]  --[<label> <<is processed by>> OrderService.placeOrder] --> [<AS>⟦app⟧ OrderService <<ApplicationService>>]
 [<AS>⟦app⟧ OrderService <<ApplicationService>>]  --[<label> <<provides>> OrderService.findOrders] --> [<RM>⟦app⟧ OrderSummary <<ReadModel>>]
 [<AS>⟦app⟧ OrderService <<ApplicationService>>]  --[<label> <<calls>> Order.id, Order.place] --> [<AF> Order <<Aggregate>>]
 [<DS>⟦d⟧ PricingPolicy <<DomainService>>]  --[<label> <<calls>> Order.total] --> [<AF> Order <<Aggregate>>]
 [<R>⟦d⟧ OrderRepository <<Repository>>]  --> [<AF> Order <<Aggregate>>]
 [<RM>⟦app⟧ OrderSummary <<ReadModel>>]  --[<label> <<id-ref>> OrderSummary.orderId] --> [<AF> Order <<Aggregate>>]
+[<RM>⟦app⟧ OrderSummary <<ReadModel>>]  --[<label> <<projected from>>] --> [<AF> Order <<Aggregate>>]

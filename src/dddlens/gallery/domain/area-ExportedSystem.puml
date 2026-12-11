@@ -47,6 +47,12 @@ package "ExportedSystem" as F_ExportedSystem <<Model>> {
     {field} interfaceRelations: List<ExportedSystem.InterfaceLink>
     {field} contextRelations: List<ExportedSystem.ContextLink>
     {field} conceptLinks: List<ExportedSystem.ConceptLink>
+    {field} frontends: List<AnalysedFrontend>
+    {field} channels: List<ExportedSystem.Channel>
+    {field} contractChannels: List<String>
+    {field} contractDetails: List<ExportedSystem.ContractChannelDetail>
+    {field} channelLinks: List<ExportedSystem.ChannelLink>
+    {field} findings: List<ExportedSystem.Finding>
   }
   class "⟦d:dom⟧ Participant" as C_ExportedSystem__Participant <<ValueObject>> {
     {field} name: String
@@ -72,10 +78,209 @@ package "ExportedSystem" as F_ExportedSystem <<Model>> {
     {field} to: String
     {field} concepts: String
   }
+  class "⟦d:dom⟧ AnalysedFrontend" as C_ExportedSystem__AnalysedFrontend <<ValueObject>> {
+    {field} name: String
+    {field} frontend: FrontendApplication
+    {field} specifications: Map<String, List<ApiSpecification>>
+    {field} match: ApiMatch
+    {field} problems: List<String>
+  }
+  class "Channel" as C_ExportedSystem__Channel <<ValueObject>> {
+    {field} application: String
+    {field} name: String
+    {field} technology: String
+    {field} direction: String
+    {field} adapter: String
+    {field} configKey: String
+    {field} values: Map<String, String>
+    {field} messageTypes: List<String>
+    {field} specification: String
+    {field} contractChannel: String
+    {field} basis: String
+    {field} candidates: List<String>
+    {field} distribution: List<String>
+    {field} subscriptions: List<String>
+  }
+  class "⟦d:dom⟧ ContractChannelDetail" as C_ExportedSystem__ContractChannelDetail <<ValueObject>> {
+    {field} specification: String
+    {field} name: String
+    {field} title: String
+    {field} description: String
+    {field} address: String
+    {field} messages: List<String>
+    {field} operations: List<String>
+    {field} drawing: ContractChannelDrawing
+  }
+  class "⟦d:dom⟧ ChannelLink" as C_ExportedSystem__ChannelLink <<ValueObject>> {
+    {field} from: String
+    {field} to: String
+    {field} channel: String
+    {field} technology: String
+    {field} contractChannel: String
+    {field} subscription: String
+    {field} basis: String
+  }
+  class "⟦d:dom⟧ Finding" as C_ExportedSystem__Finding <<ValueObject>> {
+    {field} severity: String
+    {field} category: String
+    {field} participant: String
+    {field} subject: String
+    {field} message: String
+  }
+  class "⟦d:dom⟧ FrontendApplication" as C_ExportedSystem__FrontendApplication <<ValueObject>> {
+    {field} name: String
+    {field} framework: String
+    {field} routes: List<Route>
+    {field} components: List<FrontendComponent>
+    {field} services: List<FrontendService>
+    {field} store: List<StoreElement>
+    {field} calls: List<ApiCall>
+    {field} missingPackages: List<String>
+    {field} shell: List<String>
+  }
+  class "⟦d:dom⟧ ApiMatch" as C_ExportedSystem__ApiMatch <<ValueObject>> {
+    {field} calls: List<ApiMatch.CallTarget>
+    {field} operations: List<ApiMatch.OperationTarget>
+    {field} findings: List<ApiFinding>
+  }
+  class "⟦d:dom⟧ ContractChannelDrawing" as C_ExportedSystem__ContractChannelDrawing <<ValueObject>> {
+    {field} specification: String
+    {field} channel: String
+    {field} title: String
+    {field} address: String
+    {field} messages: List<String>
+    {field} senders: List<ContractChannelDrawing.End>
+    {field} receivers: List<ContractChannelDrawing.End>
+    {field} steps: List<ContractChannelDrawing.Step>
+  }
+  class "⟦d:dom⟧ Route" as C_ExportedSystem__Route <<ValueObject>> {
+    {field} path: String
+    {field} component: String
+    {field} redirect: String
+    {field} lazy: boolean
+    {field} children: List<Route>
+    {field} source: SourceLocation
+  }
+  class "⟦d:dom⟧ FrontendComponent" as C_ExportedSystem__FrontendComponent <<ValueObject>> {
+    {field} name: String
+    {field} selector: String
+    {field} source: SourceLocation
+    {field} external: boolean
+    {field} packageName: String
+    {field} children: List<String>
+    {field} injected: List<String>
+    {field} calls: List<String>
+  }
+  class "⟦d:dom⟧ FrontendService" as C_ExportedSystem__FrontendService <<ValueObject>> {
+    {field} name: String
+    {field} source: SourceLocation
+    {field} injected: List<String>
+    {field} members: Map<String, List<String>>
+  }
+  class "⟦d:dom⟧ StoreElement" as C_ExportedSystem__StoreElement <<ValueObject>> {
+    {field} kind: StoreElement.Kind
+    {field} name: String
+    {field} source: SourceLocation
+    {field} triggers: List<String>
+    {field} calls: List<String>
+  }
+  class "⟦d:dom⟧ ApiCall" as C_ExportedSystem__ApiCall <<ValueObject>> {
+    {field} owner: String
+    {field} member: String
+    {field} verb: String
+    {field} path: String
+    {field} unresolved: String
+    {field} operation: String
+    {field} source: SourceLocation
+    {field} generated: boolean
+  }
+  class "⟦d:dom⟧ CallTarget" as C_ExportedSystem__CallTarget <<ValueObject>> {
+    {field} call: ApiCall
+    {field} application: String
+    {field} operation: ApiOperation
+    {field} endpoint: ApiEndpoint
+  }
+  class "⟦d:dom⟧ OperationTarget" as C_ExportedSystem__OperationTarget <<ValueObject>> {
+    {field} application: String
+    {field} operation: ApiOperation
+    {field} endpoint: ApiEndpoint
+    {field} callers: List<ApiCall>
+  }
+  class "⟦d:dom⟧ ApiFinding" as C_ExportedSystem__ApiFinding <<ValueObject>> {
+    {field} kind: ApiFinding.Kind
+    {field} element: String
+    {field} reason: String
+  }
+  class "End" as C_ExportedSystem__End <<ValueObject>> {
+    {field} participant: String
+    {field} external: boolean
+    {field} adapter: String
+    {field} details: List<String>
+  }
+  class "Step" as C_ExportedSystem__Step <<ValueObject>> {
+    {field} application: String
+    {field} from: String
+    {field} table: String
+    {field} to: String
+  }
+  class "⟦d:dom⟧ SourceLocation" as C_ExportedSystem__SourceLocation <<ValueObject>> {
+    {field} file: String
+    {field} line: int
+  }
+  class "Kind" as C_ExportedSystem__Kind <<Enum>> {
+    {field} ACTION
+    {field} EFFECT
+    {field} METHOD
+  }
+  class "⟦d:dom⟧ ApiEndpoint" as C_ExportedSystem__ApiEndpoint <<ValueObject>> {
+    {field} application: String
+    {field} verb: String
+    {field} path: String
+    {field} adapter: String
+    {field} method: String
+    {field} type: String
+  }
+  class "Kind" as C_ExportedSystem__Kind <<Enum>> {
+    {field} UNUSED_OPERATION
+    {field} NO_ENDPOINT
+    {field} UNRESOLVED_CALL
+    {field} UNREACHABLE_CALL
+    {field} AMBIGUOUS
+  }
   C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__Participant : participants 0..*
   C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__InterfaceLink : interfaceRelations 0..*
   C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__ContextLink : contextRelations 0..*
   C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__ConceptLink : conceptLinks 0..*
+  C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__AnalysedFrontend : frontends 0..*
+  C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__Channel : channels 0..*
+  C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__ContractChannelDetail : contractDetails 0..*
+  C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__ChannelLink : channelLinks 0..*
+  C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__Finding : findings 0..*
+  C_ExportedSystem__AnalysedFrontend *-- C_ExportedSystem__FrontendApplication : frontend
+  C_ExportedSystem__AnalysedFrontend *-- C_ExportedSystem__ApiMatch : match
+  C_ExportedSystem__ContractChannelDetail *-- C_ExportedSystem__ContractChannelDrawing : drawing
+  C_ExportedSystem__FrontendApplication *-- C_ExportedSystem__Route : routes 0..*
+  C_ExportedSystem__FrontendApplication *-- C_ExportedSystem__FrontendComponent : components 0..*
+  C_ExportedSystem__FrontendApplication *-- C_ExportedSystem__FrontendService : services 0..*
+  C_ExportedSystem__FrontendApplication *-- C_ExportedSystem__StoreElement : store 0..*
+  C_ExportedSystem__FrontendApplication *-- C_ExportedSystem__ApiCall : calls 0..*
+  C_ExportedSystem__ApiMatch *-- C_ExportedSystem__CallTarget : calls 0..*
+  C_ExportedSystem__ApiMatch *-- C_ExportedSystem__OperationTarget : operations 0..*
+  C_ExportedSystem__ApiMatch *-- C_ExportedSystem__ApiFinding : findings 0..*
+  C_ExportedSystem__ContractChannelDrawing *-- C_ExportedSystem__End : senders 0..*
+  C_ExportedSystem__ContractChannelDrawing *-- C_ExportedSystem__End : receivers 0..*
+  C_ExportedSystem__ContractChannelDrawing *-- C_ExportedSystem__Step : steps 0..*
+  C_ExportedSystem__Route *-- C_ExportedSystem__SourceLocation : source
+  C_ExportedSystem__FrontendComponent *-- C_ExportedSystem__SourceLocation : source
+  C_ExportedSystem__FrontendService *-- C_ExportedSystem__SourceLocation : source
+  C_ExportedSystem__StoreElement *-- C_ExportedSystem__Kind : kind
+  C_ExportedSystem__StoreElement *-- C_ExportedSystem__SourceLocation : source
+  C_ExportedSystem__ApiCall *-- C_ExportedSystem__SourceLocation : source
+  C_ExportedSystem__CallTarget *-- C_ExportedSystem__ApiCall : call
+  C_ExportedSystem__CallTarget *-- C_ExportedSystem__ApiEndpoint : endpoint
+  C_ExportedSystem__OperationTarget *-- C_ExportedSystem__ApiEndpoint : endpoint
+  C_ExportedSystem__OperationTarget *-- C_ExportedSystem__ApiCall : callers 0..*
+  C_ExportedSystem__ApiFinding *-- C_ExportedSystem__Kind : kind
 }
 class "⟦in:app⟧ CompareCodeStatesCommand" as C_CompareCodeStatesCommand <<DomainCommand>> {
   {field} workspaceFile: Path
@@ -106,14 +311,11 @@ class "⟦in:app⟧ Command" as C_Command <<DomainCommand>> {
   {field} type: String
   {field} ide: Ide
 }
-class "⟦in:app⟧ ChangeRulesUseCase" as C_ChangeRulesUseCase <<ApplicationService>> {
-  {field} + RuleChangeResult execute(RuleCommand)
-}
-class "⟦in:app⟧ ChangeSettingsUseCase" as C_ChangeSettingsUseCase <<ApplicationService>> {
-  {field} + View.Settings execute(SettingsCommand)
-}
-class "⟦in:app⟧ CommitChangesUseCase" as C_CommitChangesUseCase <<ApplicationService>> {
-  {field} + RecordResult execute(String, String, String)
+class "⟦in:app⟧ RunWorkspaceCommand" as C_RunWorkspaceCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} applications: Set<String>
+  {field} options: RunOptions
+  {field} progress: WorkspaceProgress
 }
 class "⟦in:app⟧ CompareCodeStatesUseCase" as C_CompareCodeStatesUseCase <<ApplicationService>> {
   {field} + CodeStatesDiff execute(CompareCodeStatesCommand)
@@ -124,108 +326,8 @@ class "⟦in:app⟧ CompareModelsUseCase" as C_CompareModelsUseCase <<Applicatio
 class "⟦in:app⟧ CompareWorkspaceUseCase" as C_CompareWorkspaceUseCase <<ApplicationService>> {
   {field} + WorkspaceDiff execute(CompareWorkspaceCommand)
 }
-class "⟦in:app⟧ CorrectAssignmentUseCase" as C_CorrectAssignmentUseCase <<ApplicationService>> {
-  {field} + CorrectionResult execute(CorrectionCommand)
-}
-class "⟦in:app⟧ DiscardChangesUseCase" as C_DiscardChangesUseCase <<ApplicationService>> {
-  {field} + View.PendingChanges execute(String, String)
-}
-class "⟦in:app⟧ GenerateConfigurationUseCase" as C_GenerateConfigurationUseCase <<ApplicationService>> {
-  {field} + Wizard.Analysis execute(String, String)
-}
-class "⟦in:app⟧ InspectSourcesUseCase" as C_InspectSourcesUseCase <<ApplicationService>> {
-  {field} + Wizard.Inspection execute(Wizard.Sources)
-}
-class "⟦in:app⟧ LoadAccessOptionsUseCase" as C_LoadAccessOptionsUseCase <<ApplicationService>> {
-  {field} + View.AccessOptions execute(String, String, String)
-}
-class "⟦in:app⟧ LoadAnalysisViewUseCase" as C_LoadAnalysisViewUseCase <<ApplicationService>> {
-  {field} + View.Analysis execute(String)
-}
-class "⟦in:app⟧ LoadCodeChangesUseCase" as C_LoadCodeChangesUseCase <<ApplicationService>> {
-  {field} + View.CodeChanges execute(String, String, String)
-}
-class "⟦in:app⟧ LoadCodeDiffUseCase" as C_LoadCodeDiffUseCase <<ApplicationService>> {
-  {field} + View.CodeDiff execute(String, String, String, String)
-}
-class "⟦in:app⟧ LoadComparisonUseCase" as C_LoadComparisonUseCase <<ApplicationService>> {
-  {field} + View.Comparison execute(String, String)
-}
-class "⟦in:app⟧ LoadConfigurationViewUseCase" as C_LoadConfigurationViewUseCase <<ApplicationService>> {
-  {field} + View.Configuration execute(String)
-}
-class "⟦in:app⟧ LoadFixOptionsUseCase" as C_LoadFixOptionsUseCase <<ApplicationService>> {
-  {field} + View.FixOptions execute(String, String)
-}
-class "⟦in:app⟧ LoadHistoryUseCase" as C_LoadHistoryUseCase <<ApplicationService>> {
-  {field} + View.History execute(String, int, int)
-}
-class "⟦in:app⟧ LoadPendingChangesUseCase" as C_LoadPendingChangesUseCase <<ApplicationService>> {
-  {field} + View.PendingChanges execute(String)
-}
-class "⟦in:app⟧ LoadSettingsUseCase" as C_LoadSettingsUseCase <<ApplicationService>> {
-  {field} + View.Settings execute()
-}
-class "⟦in:app⟧ LoadViewUseCase" as C_LoadViewUseCase <<ApplicationService>> {
-  {field} + View execute(ViewQuery)
-}
-class "⟦in:app⟧ OpenInIdeUseCase" as C_OpenInIdeUseCase <<ApplicationService>> {
-  {field} + OpenInIdeUseCase.Result execute(OpenInIdeUseCase.Command)
-}
-class "⟦in:app⟧ OpenWorkspaceUseCase" as C_OpenWorkspaceUseCase <<ApplicationService>> {
-  {field} + View.Status execute(Path)
-}
-class "⟦in:app⟧ PreviewAccessUseCase" as C_PreviewAccessUseCase <<ApplicationService>> {
-  {field} + CorrectionResult execute(AccessCommand)
-}
-class "⟦in:app⟧ PreviewCorrectionUseCase" as C_PreviewCorrectionUseCase <<ApplicationService>> {
-  {field} + CorrectionResult execute(CorrectionCommand)
-}
-class "⟦in:app⟧ PreviewRuleChangeUseCase" as C_PreviewRuleChangeUseCase <<ApplicationService>> {
-  {field} + RuleChangeResult execute(RuleCommand)
-}
-class "⟦in:app⟧ ReadSourceFileUseCase" as C_ReadSourceFileUseCase <<ApplicationService>> {
-  {field} + ReadSourceFileUseCase.Source execute(String, String)
-}
-class "⟦in:app⟧ RecordStateUseCase" as C_RecordStateUseCase <<ApplicationService>> {
-  {field} + RecordResult execute(Set, boolean, String)
-}
-class "⟦in:app⟧ SaveWorkspaceUseCase" as C_SaveWorkspaceUseCase <<ApplicationService>> {
-  {field} + Wizard.Saved execute(Wizard.Save)
-}
-class "⟦in:app⟧ SetAccessUseCase" as C_SetAccessUseCase <<ApplicationService>> {
-  {field} + CorrectionResult execute(AccessCommand)
-}
-class "⟦in:app⟧ StartAnalysisUseCase" as C_StartAnalysisUseCase <<ApplicationService>> {
-  {field} + View.Analysis execute(String)
-}
-class "⟦in:app⟧ TestBuildCommandUseCase" as C_TestBuildCommandUseCase <<ApplicationService>> {
-  {field} + Wizard.BuildTest execute(String, String)
-}
 class "⟦out:app⟧ SystemExportReaderPort" as C_SystemExportReaderPort <<SecondaryPort>> {
   {field} + ExportedSystem read(String, String)
-}
-class "⟦app:app⟧ AccessCorrectionService" as C_AccessCorrectionService <<ApplicationService>> {
-  {field} + View.AccessOptions options(String, String, String)
-  {field} + CorrectionResult preview(AccessCommand)
-  {field} + CorrectionResult save(AccessCommand)
-}
-class "⟦app:app⟧ AnalysisViewService" as C_AnalysisViewService <<ApplicationService>> {
-  {field} + Optional<View.Proposal> proposal(String, String)
-  {field} + View.Analysis run(String)
-  {field} + View.Analysis view(String)
-}
-class "⟦app:app⟧ CodeChangesService" as C_CodeChangesService <<ApplicationService>> {
-  {field} + View.CodeChanges changes(String, String, String)
-  {field} + View.CodeDiff diff(String, String, String, String)
-}
-class "⟦app:app⟧ ComparisonService" as C_ComparisonService <<ApplicationService>> {
-  {field} + View.Comparison compare(String, String)
-}
-class "⟦app:app⟧ CorrectionService" as C_CorrectionService <<ApplicationService>> {
-  {field} + View.FixOptions options(String, String)
-  {field} + CorrectionResult preview(CorrectionCommand)
-  {field} + CorrectionResult save(CorrectionCommand)
 }
 class "⟦app:app⟧ DiffService" as C_DiffService <<ApplicationService>> {
   {field} + ModelDiff compare(ExportedModel, ExportedModel)
@@ -240,29 +342,76 @@ class "⟦app:app⟧ DiffService" as C_DiffService <<ApplicationService>> {
   {field} + ExportedModel readModel(String, String)
   {field} + ExportedSystem readSystem(String, String)
 }
-class "⟦app:app⟧ HistoryService" as C_HistoryService <<ApplicationService>> {
-  {field} + View.History history(String, int, int)
+class "⟦in:app⟧ ChangeRulesUseCase" as C_ChangeRulesUseCase <<ApplicationService>> {
+  {field} + RuleChangeResult execute(RuleCommand)
 }
-class "⟦app:app⟧ PendingChangesService" as C_PendingChangesService <<ApplicationService>> {
-  {field} + View.PendingChanges changes(String)
-  {field} + RecordResult commit(String, String, String)
-  {field} + View.PendingChanges discard(String, String)
+class "⟦in:app⟧ CorrectAssignmentUseCase" as C_CorrectAssignmentUseCase <<ApplicationService>> {
+  {field} + CorrectionResult execute(CorrectionCommand)
 }
-class "⟦app:app⟧ RecordingService" as C_RecordingService <<ApplicationService>> {
-  {field} + RecordResult record(Set, boolean, String)
-  {field} + Optional<RecordingService.Repository> repository()
+class "⟦in:app⟧ LoadAccessOptionsUseCase" as C_LoadAccessOptionsUseCase <<ApplicationService>> {
+  {field} + View.AccessOptions execute(String, String, String)
+}
+class "⟦in:app⟧ LoadAnalysisViewUseCase" as C_LoadAnalysisViewUseCase <<ApplicationService>> {
+  {field} + View.Analysis execute(String)
+}
+class "⟦in:app⟧ LoadConfigurationViewUseCase" as C_LoadConfigurationViewUseCase <<ApplicationService>> {
+  {field} + View.Configuration execute(String)
+}
+class "⟦in:app⟧ LoadEffectiveConfigurationUseCase" as C_LoadEffectiveConfigurationUseCase <<ApplicationService>> {
+  {field} + View.EffectiveConfiguration execute(String)
+}
+class "⟦in:app⟧ LoadFixOptionsUseCase" as C_LoadFixOptionsUseCase <<ApplicationService>> {
+  {field} + View.FixOptions execute(String, String)
+}
+class "⟦in:app⟧ PreviewAccessUseCase" as C_PreviewAccessUseCase <<ApplicationService>> {
+  {field} + CorrectionResult execute(AccessCommand)
+}
+class "⟦in:app⟧ PreviewCorrectionUseCase" as C_PreviewCorrectionUseCase <<ApplicationService>> {
+  {field} + CorrectionResult execute(CorrectionCommand)
+}
+class "⟦in:app⟧ PreviewRuleChangeUseCase" as C_PreviewRuleChangeUseCase <<ApplicationService>> {
+  {field} + RuleChangeResult execute(RuleCommand)
+}
+class "⟦in:app⟧ SetAccessUseCase" as C_SetAccessUseCase <<ApplicationService>> {
+  {field} + CorrectionResult execute(AccessCommand)
+}
+class "⟦in:app⟧ StartAnalysisUseCase" as C_StartAnalysisUseCase <<ApplicationService>> {
+  {field} + View.Analysis execute(String)
+}
+class "⟦app:app⟧ AccessCorrectionService" as C_AccessCorrectionService <<ApplicationService>> {
+  {field} + View.AccessOptions options(String, String, String)
+  {field} + CorrectionResult preview(AccessCommand)
+  {field} + CorrectionResult save(AccessCommand)
+}
+class "⟦app:app⟧ AnalysisViewService" as C_AnalysisViewService <<ApplicationService>> {
+  {field} + Optional<View.Proposal> proposal(String, String)
+  {field} + View.Analysis run(String)
+  {field} + View.Analysis view(String)
+}
+class "⟦app:app⟧ CorrectionService" as C_CorrectionService <<ApplicationService>> {
+  {field} + View.FixOptions options(String, String)
+  {field} + CorrectionResult preview(CorrectionCommand)
+  {field} + CorrectionResult save(CorrectionCommand)
 }
 class "⟦app:app⟧ RulesService" as C_RulesService <<ApplicationService>> {
   {field} + RulesService.Analysed analysed(String, DddlensConfiguration)
   {field} + View.Configuration configuration(String)
+  {field} + View.EffectiveConfiguration effective(String)
   {field} + Thread prepareInBackground()
   {field} + RuleChangeResult preview(RuleCommand)
   {field} + RuleChangeResult save(RuleCommand)
 }
-class "⟦app:app⟧ SettingsService" as C_SettingsService <<ApplicationService>> {
-  {field} + View.Settings change(SettingsCommand)
-  {field} + boolean quickRun()
-  {field} + View.Settings settings()
+class "⟦in:app⟧ LoadViewUseCase" as C_LoadViewUseCase <<ApplicationService>> {
+  {field} + View execute(ViewQuery)
+}
+class "⟦in:app⟧ OpenInIdeUseCase" as C_OpenInIdeUseCase <<ApplicationService>> {
+  {field} + OpenInIdeUseCase.Result execute(OpenInIdeUseCase.Command)
+}
+class "⟦in:app⟧ OpenWorkspaceUseCase" as C_OpenWorkspaceUseCase <<ApplicationService>> {
+  {field} + View.Status execute(Path)
+}
+class "⟦in:app⟧ ReadSourceFileUseCase" as C_ReadSourceFileUseCase <<ApplicationService>> {
+  {field} + ReadSourceFileUseCase.Source execute(String, String)
 }
 class "⟦app:app⟧ StateSnapshotService" as C_StateSnapshotService <<ApplicationService>> {
   {field} + WorkspaceSnapshot current()
@@ -274,88 +423,212 @@ class "⟦app:app⟧ StateSnapshotService" as C_StateSnapshotService <<Applicati
   {field} + StateSnapshotService.State state(String)
   {field} + String systemPath(Path)
 }
+class "⟦app:app⟧ WorkspaceSnapshotService" as C_WorkspaceSnapshotService <<ApplicationService>> {
+  {field} + Optional<WorkspaceSnapshot> current()
+  {field} + Optional<WorkspaceIndex> index()
+  {field} + WorkspaceSnapshot open(Path)
+}
+class "⟦out:app⟧ FrontendSourcePort" as C_FrontendSourcePort <<SecondaryPort>> {
+  {field} + Optional<FrontendApplication> read(String, Path, List)
+}
+class "⟦app:app⟧ FrontendAnalysisService" as C_FrontendAnalysisService <<ApplicationService>> {
+  {field} + List<AnalysedFrontend> analyse(Workspace, Collection, RepositorySettings)
+  {field} + AnalysedFrontend analyse(Path, Frontend, Map, RepositorySettings)
+  {field} + Map<String, List<ApiSpecification>> contracts(Workspace, RepositorySettings)
+}
+class "⟦in:app⟧ LoadCodeChangesUseCase" as C_LoadCodeChangesUseCase <<ApplicationService>> {
+  {field} + View.CodeChanges execute(String, String, String)
+}
+class "⟦in:app⟧ LoadCodeDiffUseCase" as C_LoadCodeDiffUseCase <<ApplicationService>> {
+  {field} + View.CodeDiff execute(String, String, String, String)
+}
+class "⟦in:app⟧ LoadComparisonUseCase" as C_LoadComparisonUseCase <<ApplicationService>> {
+  {field} + View.Comparison execute(String, String)
+}
+class "⟦in:app⟧ LoadHistoryUseCase" as C_LoadHistoryUseCase <<ApplicationService>> {
+  {field} + View.History execute(String, int, int)
+}
+class "⟦app:app⟧ CodeChangesService" as C_CodeChangesService <<ApplicationService>> {
+  {field} + View.CodeChanges changes(String, String, String)
+  {field} + View.CodeDiff diff(String, String, String, String)
+}
+class "⟦app:app⟧ ComparisonService" as C_ComparisonService <<ApplicationService>> {
+  {field} + View.Comparison compare(String, String)
+}
+class "⟦app:app⟧ HistoryService" as C_HistoryService <<ApplicationService>> {
+  {field} + View.History history(String, int, int)
+}
+class "⟦in:app⟧ AssignChannelUseCase" as C_AssignChannelUseCase <<ApplicationService>> {
+  {field} + ChannelDeclarationResult execute(ChannelAssignmentCommand)
+}
+class "⟦in:app⟧ ChangeSettingsUseCase" as C_ChangeSettingsUseCase <<ApplicationService>> {
+  {field} + View.Settings execute(SettingsCommand)
+}
+class "⟦in:app⟧ CommitChangesUseCase" as C_CommitChangesUseCase <<ApplicationService>> {
+  {field} + RecordResult execute(String, String, String)
+}
+class "⟦in:app⟧ DeclareExternalChannelUseCase" as C_DeclareExternalChannelUseCase <<ApplicationService>> {
+  {field} + ChannelDeclarationResult execute(ExternalChannelCommand)
+}
+class "⟦in:app⟧ DiscardChangesUseCase" as C_DiscardChangesUseCase <<ApplicationService>> {
+  {field} + View.PendingChanges execute(String, String)
+}
+class "⟦in:app⟧ LoadPendingChangesUseCase" as C_LoadPendingChangesUseCase <<ApplicationService>> {
+  {field} + View.PendingChanges execute(String)
+}
+class "⟦in:app⟧ LoadSettingsUseCase" as C_LoadSettingsUseCase <<ApplicationService>> {
+  {field} + View.Settings execute()
+}
+class "⟦in:app⟧ RecordStateUseCase" as C_RecordStateUseCase <<ApplicationService>> {
+  {field} + RecordResult execute(Set, boolean, String)
+}
+class "⟦in:app⟧ SetPrefixUseCase" as C_SetPrefixUseCase <<ApplicationService>> {
+  {field} + PrefixResult execute(PrefixCommand)
+}
+class "⟦app:app⟧ ChannelDeclarationService" as C_ChannelDeclarationService <<ApplicationService>> {
+  {field} + ChannelDeclarationResult assign(ChannelAssignmentCommand)
+  {field} + ChannelDeclarationResult declareExternal(ExternalChannelCommand)
+}
+class "⟦app:app⟧ PendingChangesService" as C_PendingChangesService <<ApplicationService>> {
+  {field} + View.PendingChanges changes(String)
+  {field} + RecordResult commit(String, String, String)
+  {field} + View.PendingChanges discard(String, String)
+}
+class "⟦app:app⟧ PrefixService" as C_PrefixService <<ApplicationService>> {
+  {field} + PrefixResult set(PrefixCommand)
+}
+class "⟦app:app⟧ RecordingService" as C_RecordingService <<ApplicationService>> {
+  {field} + RecordResult record(Set, boolean, String)
+  {field} + Optional<RecordingService.Repository> repository()
+}
+class "⟦app:app⟧ SettingsService" as C_SettingsService <<ApplicationService>> {
+  {field} + View.Settings change(SettingsCommand)
+  {field} + boolean quickRun()
+  {field} + View.Settings settings()
+}
+class "⟦in:app⟧ GenerateConfigurationUseCase" as C_GenerateConfigurationUseCase <<ApplicationService>> {
+  {field} + Wizard.Analysis execute(String, String)
+}
+class "⟦in:app⟧ InspectSourcesUseCase" as C_InspectSourcesUseCase <<ApplicationService>> {
+  {field} + Wizard.Inspection execute(Wizard.Sources)
+}
+class "⟦in:app⟧ SaveWorkspaceUseCase" as C_SaveWorkspaceUseCase <<ApplicationService>> {
+  {field} + Wizard.Saved execute(Wizard.Save)
+}
+class "⟦in:app⟧ TestBuildCommandUseCase" as C_TestBuildCommandUseCase <<ApplicationService>> {
+  {field} + Wizard.BuildTest execute(String, String)
+}
 class "⟦app:app⟧ WizardService" as C_WizardService <<ApplicationService>> {
   {field} + Wizard.Analysis generate(String, String)
   {field} + Wizard.Inspection inspect(Wizard.Sources)
   {field} + Wizard.Saved save(Wizard.Save)
   {field} + Wizard.BuildTest testBuild(String, String)
 }
-class "⟦app:app⟧ WorkspaceSnapshotService" as C_WorkspaceSnapshotService <<ApplicationService>> {
-  {field} + Optional<WorkspaceSnapshot> current()
-  {field} + Optional<WorkspaceIndex> index()
-  {field} + WorkspaceSnapshot open(Path)
+class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationService>> {
+  {field} + WorkspaceResult execute(RunWorkspaceCommand)
+}
+class "⟦d:dom⟧ ApiMatchingService" as C_ApiMatchingService <<DomainService>> {
+  {field} + ApiMatch match(FrontendApplication, List, Map, Map)
+}
+class "⟦d:dom⟧ GeneratedEndpoints" as C_GeneratedEndpoints <<DomainService>> {
+  {field} + Map<String, List<ApiEndpoint>> complete(Map, List)
+  {field} + ArchitectureModel complete(ArchitectureModel, List)
 }
 class "⟦d:dom⟧ SystemDiffService" as C_SystemDiffService <<DomainService>> {
   {field} + SystemDiff compare(ExportedSystem, ExportedSystem)
 }
+class "⟦d:dom⟧ FrontendReach" as C_FrontendReach <<DomainService>> {
+  {field} + FrontendReach.Reached reach(FrontendApplication, Route)
+  {field} + List<ApiCall> unreachable(FrontendApplication)
+}
 C_SystemExportReaderPort ..> C_ExportedSystem__ExportedSystem : «provides» SystemExportReaderPort.read
-C_AccessCorrectionService --> C_WorkspaceSnapshotService
-C_AccessCorrectionService --> C_RulesService
-C_AnalysisViewService --> C_WorkspaceSnapshotService
-C_CodeChangesService --> C_StateSnapshotService
-C_ComparisonService --> C_StateSnapshotService
-C_ComparisonService --> C_DiffService
-C_CorrectionService --> C_WorkspaceSnapshotService
-C_CorrectionService --> C_AnalysisViewService
 C_DiffService --> C_SystemExportReaderPort
 C_DiffService --> C_SystemDiffService
 C_DiffService ..> C_ExportedSystem__ExportedSystem : «provides» DiffService.readSystem
 C_DiffService ..> C_ExportedSystem__ExportedSystem : «uses»
-C_HistoryService --> C_StateSnapshotService
-C_PendingChangesService --> C_WorkspaceSnapshotService
-C_RecordingService --> C_WorkspaceSnapshotService
-C_RulesService --> C_WorkspaceSnapshotService
-C_SettingsService --> C_WorkspaceSnapshotService
-C_SettingsService --> C_RecordingService
-C_StateSnapshotService --> C_WorkspaceSnapshotService
-C_StateSnapshotService --> C_DiffService
-C_WizardService --> C_WorkspaceSnapshotService
-C_WorkspaceSnapshotService --> C_SystemExportReaderPort
-C_ChangeRulesUseCase --> C_RulesService
-C_ChangeSettingsUseCase --> C_SettingsService
-C_CommitChangesUseCase --> C_PendingChangesService
 C_CompareCodeStatesUseCase --> C_DiffService
 C_CompareCodeStatesCommand ..> C_CompareCodeStatesUseCase : «is processed by» CompareCodeStatesHandler.execute
 C_CompareModelsUseCase --> C_DiffService
 C_CompareModelsCommand ..> C_CompareModelsUseCase : «is processed by» CompareModelsHandler.execute
 C_CompareWorkspaceUseCase --> C_DiffService
 C_CompareWorkspaceCommand ..> C_CompareWorkspaceUseCase : «is processed by» CompareWorkspaceHandler.execute
+C_AccessCorrectionService --> C_WorkspaceSnapshotService
+C_AccessCorrectionService --> C_RulesService
+C_AnalysisViewService --> C_WorkspaceSnapshotService
+C_CorrectionService --> C_WorkspaceSnapshotService
+C_CorrectionService --> C_AnalysisViewService
+C_RulesService --> C_WorkspaceSnapshotService
+C_ChangeRulesUseCase --> C_RulesService
 C_CorrectAssignmentUseCase --> C_CorrectionService
-C_DiscardChangesUseCase --> C_PendingChangesService
-C_GenerateConfigurationUseCase --> C_WizardService
-C_InspectSourcesUseCase --> C_WizardService
 C_LoadAccessOptionsUseCase --> C_AccessCorrectionService
 C_LoadAnalysisViewUseCase --> C_AnalysisViewService
-C_LoadCodeChangesUseCase --> C_CodeChangesService
-C_LoadCodeDiffUseCase --> C_CodeChangesService
-C_LoadComparisonUseCase --> C_ComparisonService
 C_LoadConfigurationViewUseCase --> C_RulesService
+C_LoadEffectiveConfigurationUseCase --> C_RulesService
 C_LoadFixOptionsUseCase --> C_CorrectionService
-C_LoadHistoryUseCase --> C_HistoryService
-C_LoadPendingChangesUseCase --> C_PendingChangesService
-C_LoadSettingsUseCase --> C_SettingsService
+C_PreviewAccessUseCase --> C_AccessCorrectionService
+C_PreviewCorrectionUseCase --> C_CorrectionService
+C_PreviewRuleChangeUseCase --> C_RulesService
+C_SetAccessUseCase --> C_AccessCorrectionService
+C_StartAnalysisUseCase --> C_AnalysisViewService
+C_StateSnapshotService --> C_WorkspaceSnapshotService
+C_StateSnapshotService --> C_DiffService
+C_WorkspaceSnapshotService --> C_SystemExportReaderPort
 C_LoadViewUseCase --> C_WorkspaceSnapshotService
 C_LoadViewUseCase --> C_StateSnapshotService
 C_OpenInIdeUseCase --> C_WorkspaceSnapshotService
 C_Command ..> C_OpenInIdeUseCase : «is processed by» OpenInIdeHandler.execute
 C_OpenWorkspaceUseCase --> C_WorkspaceSnapshotService
-C_PreviewAccessUseCase --> C_AccessCorrectionService
-C_PreviewCorrectionUseCase --> C_CorrectionService
-C_PreviewRuleChangeUseCase --> C_RulesService
 C_ReadSourceFileUseCase --> C_WorkspaceSnapshotService
+C_FrontendSourcePort ..> C_ExportedSystem__ExportedSystem : «provides» FrontendSourcePort.read FrontendApplication
+C_FrontendAnalysisService --> C_FrontendSourcePort
+C_FrontendAnalysisService --> C_ApiMatchingService
+C_FrontendAnalysisService ..> C_ExportedSystem__ExportedSystem : «provides» FrontendAnalysisService.analyse AnalysedFrontend
+C_CodeChangesService --> C_StateSnapshotService
+C_ComparisonService --> C_StateSnapshotService
+C_ComparisonService --> C_DiffService
+C_HistoryService --> C_StateSnapshotService
+C_LoadCodeChangesUseCase --> C_CodeChangesService
+C_LoadCodeDiffUseCase --> C_CodeChangesService
+C_LoadComparisonUseCase --> C_ComparisonService
+C_LoadHistoryUseCase --> C_HistoryService
+C_ChannelDeclarationService --> C_WorkspaceSnapshotService
+C_PendingChangesService --> C_WorkspaceSnapshotService
+C_PrefixService --> C_WorkspaceSnapshotService
+C_RecordingService --> C_WorkspaceSnapshotService
+C_SettingsService --> C_WorkspaceSnapshotService
+C_SettingsService --> C_RecordingService
+C_AssignChannelUseCase --> C_ChannelDeclarationService
+C_ChangeSettingsUseCase --> C_SettingsService
+C_CommitChangesUseCase --> C_PendingChangesService
+C_DeclareExternalChannelUseCase --> C_ChannelDeclarationService
+C_DiscardChangesUseCase --> C_PendingChangesService
+C_LoadPendingChangesUseCase --> C_PendingChangesService
+C_LoadSettingsUseCase --> C_SettingsService
 C_RecordStateUseCase --> C_RecordingService
+C_SetPrefixUseCase --> C_PrefixService
+C_WizardService --> C_WorkspaceSnapshotService
+C_GenerateConfigurationUseCase --> C_WizardService
+C_InspectSourcesUseCase --> C_WizardService
 C_SaveWorkspaceUseCase --> C_WizardService
-C_SetAccessUseCase --> C_AccessCorrectionService
-C_StartAnalysisUseCase --> C_AnalysisViewService
 C_TestBuildCommandUseCase --> C_WizardService
+C_RunWorkspaceUseCase --> C_FrontendAnalysisService
+C_RunWorkspaceCommand ..> C_RunWorkspaceUseCase : «is processed by» RunWorkspaceHandler.execute
+C_ApiMatchingService --> C_FrontendReach
+C_ApiMatchingService ..> C_ExportedSystem__ExportedSystem : «uses» FrontendApplication
+C_ApiMatchingService ..> C_ExportedSystem__ExportedSystem : «provides» ApiMatchingService.match ApiMatch
+C_GeneratedEndpoints ..> C_ExportedSystem__ExportedSystem : «provides» GeneratedEndpoints.complete ApiEndpoint
 C_SystemDiffService ..> C_ExportedSystem__ExportedSystem : «uses»
+C_FrontendReach ..> C_ExportedSystem__ExportedSystem : «uses» FrontendApplication
+C_FrontendReach ..> C_ExportedSystem__ExportedSystem : «uses» Route
+C_FrontendReach ..> C_ExportedSystem__ExportedSystem : «provides» FrontendReach.unreachable ApiCall
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |
 |<#FFFFCC> ValueObject | d — Domain | app — dddlens-application |
-|<#FFB266> DomainCommand | app — Application | dom — dddlens-domain |
-|<#EEE8D5> ApplicationService | in — Inbound port |  |
-|<#E0E0E0> DomainService | out — Outbound port |  |
+|<#FFFFCC> Enum | app — Application | dom — dddlens-domain |
+|<#FFB266> DomainCommand | in — Inbound port |  |
+|<#EEE8D5> ApplicationService | out — Outbound port |  |
+|<#E0E0E0> DomainService |  |  |
 |<#FFE6CC> SecondaryPort |  |  |
 endlegend
 right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}

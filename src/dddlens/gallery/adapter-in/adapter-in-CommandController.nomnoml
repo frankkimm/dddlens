@@ -21,6 +21,7 @@
 #.QH:fill=#C0C0C0 bold
 #.RM:fill=#FFCCE5 bold
 #.ND:fill=#EAEAEA
+#.APM:fill=#E1D5E7 bold
 #.PA:fill=#DAE8FC bold
 #.LG:fill=#FFFFFF italic
 #.LGS:fill=#FFFFFF
@@ -29,15 +30,323 @@
 #background: transparent
 [<LG> Legend |
 [<LGS> Roles |
+[<DC> DomainCommand]
+[<AS> ApplicationService]
+[<APM> ApplicationModel]
 [<PA> PrimaryAdapter]
 ]
 [<LGS> Layers |
+app — Application
+in — Inbound port
 a.in — Inbound adapter
 ]
 [<LGS> Modules |
+app — dddlens-application
 ui — dddlens-ui
 ]
 ]
 
 [<PA> ⟦a.in:ui⟧ CommandController <<PrimaryAdapter>> ]
+[<AS> ⟦in:app⟧ OpenWorkspaceUseCase <<ApplicationService>> |
+|
++ Status execute(Path)
+]
+[<APM> ⟦app:app⟧ Status <<ApplicationModel>> |
+open: boolean
+name: String
+file: String
+applications: List<ApplicationCard>
+outputs: List<String>
+frontends: List<String>
+]
+[<AS> ⟦in:app⟧ CorrectAssignmentUseCase <<ApplicationService>> |
+|
++ CorrectionResult execute(CorrectionCommand)
+]
+[<APM> ⟦app:app⟧ CorrectionCommand <<ApplicationModel>> |
+application: String
+kind: Kind
+type: String
+roles: List<String>
+details: Map<String, String>
+part: String
+fingerprint: String
+adopted: boolean
+]
+[<APM> ⟦app:app⟧ CorrectionResult <<ApplicationModel>> |
+file: String
+fingerprint: String
+rejection: String
+field: String
+excerpt: List<ExcerptLine>
+saved: boolean
+]
+[<AS> ⟦in:app⟧ StartAnalysisUseCase <<ApplicationService>> |
+|
++ Analysis execute(application: String)
+]
+[<APM> view.Analysis <<ApplicationModel>> |
+application: ElementRef
+run: boolean
+profile: String
+status: String
+agreement: Double
+deviations: List<Deviation>
+rules: List<ProposedRule>
+finished: Instant
+]
+[<AS> ⟦in:app⟧ ChangeRulesUseCase <<ApplicationService>> |
+|
++ RuleChangeResult execute(RuleCommand)
+]
+[<APM> ⟦app:app⟧ RuleCommand <<ApplicationModel>> |
+application: String
+kind: Kind
+index: int
+rule: Rule
+part: String
+newPart: Part
+fingerprint: String
+adopted: boolean
+]
+[<APM> ⟦app:app⟧ RuleChangeResult <<ApplicationModel>> |
+file: String
+fingerprint: String
+rejection: String
+field: String
+hits: List<ElementRef>
+changed: List<TypeChange>
+notApplied: List<NotApplied>
+excerpt: List<ExcerptLine>
+saved: boolean
+]
+[<AS> ⟦in:app⟧ RecordStateUseCase <<ApplicationService>> |
+|
++ RecordResult execute(Set<String>, successful: boolean, text: String)
+]
+[<APM> ⟦app:app⟧ RecordResult <<ApplicationModel>> |
+committed: boolean
+commit: String
+message: String
+files: List<String>
+reason: String
+detail: String
+]
+[<AS> ⟦in:app⟧ LoadSettingsUseCase <<ApplicationService>> |
+|
++ Settings execute()
+]
+[<APM> ⟦app:app⟧ Settings <<ApplicationModel>> |
+recording: boolean
+quickRun: boolean
+commitMessage: String
+repository: String
+branch: String
+blocked: String
+file: String
+fingerprint: String
+checkouts: String
+checkoutsSet: boolean
+graphvizDot: String
+graphvizUsed: String
+machineFile: String
+intellij: String
+intellijUsed: String
+vscode: String
+vscodeUsed: String
+]
+[<AS> ⟦in:app⟧ ChangeSettingsUseCase <<ApplicationService>> |
+|
++ Settings execute(SettingsCommand)
+]
+[<APM> ⟦app:app⟧ SettingsCommand <<ApplicationModel>> |
+recording: boolean
+quickRun: boolean
+commitMessage: String
+fingerprint: String
+checkouts: String
+graphvizDot: String
+intellij: String
+vscode: String
+]
+[<AS> ⟦in:app⟧ DiscardChangesUseCase <<ApplicationService>> |
+|
++ PendingChanges execute(application: String, fingerprint: String)
+]
+[<APM> ⟦app:app⟧ PendingChanges <<ApplicationModel>> |
+application: ElementRef
+file: String
+repository: String
+changed: boolean
+excerpt: List<ExcerptLine>
+fingerprint: String
+]
+[<AS> ⟦in:app⟧ CommitChangesUseCase <<ApplicationService>> |
+|
++ RecordResult execute(application: String, fingerprint: String, message: String)
+]
+[<AS> ⟦in:app⟧ TestBuildCommandUseCase <<ApplicationService>> |
+|
++ BuildTest execute(directory: String, command: String)
+]
+[<APM> ⟦app:app⟧ BuildTest <<ApplicationModel>> |
+success: boolean
+exitCode: int
+timedOut: boolean
+seconds: long
+tail: List<String>
+]
+[<AS> ⟦in:app⟧ SaveWorkspaceUseCase <<ApplicationService>> |
+|
++ Saved execute(Save)
+]
+[<APM> ⟦app:app⟧ Save <<ApplicationModel>> |
+documentation: String
+projects: List<Project>
+createRepository: boolean
+replace: List<String>
+frontends: List<FrontendEntry>
+]
+[<APM> ⟦app:app⟧ Saved <<ApplicationModel>> |
+workspaceFile: String
+applications: List<String>
+problems: List<Problem>
+repository: boolean
+]
+[<AS> ⟦in:app⟧ GenerateConfigurationUseCase <<ApplicationService>> |
+|
++ Analysis execute(application: String, profile: String)
+]
+[<APM> model.Analysis <<ApplicationModel>> |
+application: String
+success: boolean
+stage: String
+failure: String
+tail: List<String>
+profile: String
+forced: boolean
+assessments: List<Assessment>
+scopeTypes: int
+openTypes: int
+configFile: String
+report: String
+]
+[<AS> ⟦in:app⟧ SetAccessUseCase <<ApplicationService>> |
+|
++ CorrectionResult execute(AccessCommand)
+]
+[<APM> ⟦app:app⟧ AccessCommand <<ApplicationModel>> |
+application: String
+useCase: String
+method: String
+table: String
+access: String
+fingerprint: String
+]
+[<AS> ⟦in:app⟧ ChoosePathUseCase <<ApplicationService>> |
+|
++ Optional<Path> execute(ChoosePathQuery)
+]
+[<APM> ⟦in:app⟧ ChoosePathQuery <<ApplicationModel>> |
+kind: PathKind
+title: String
+start: Path
+]
+[<AS> ⟦in:app⟧ OpenInIdeUseCase <<ApplicationService>> |
+|
++ Result execute(Command)
+]
+[<DC> ⟦in:app⟧ Command <<DomainCommand>> |
+application: String
+type: String
+ide: Ide
+]
+[<APM> Result <<ApplicationModel>> |
+opened: boolean
+program: String
+file: String
+line: int
+]
+[<AS> ⟦in:app⟧ SetPrefixUseCase <<ApplicationService>> |
+|
++ PrefixResult execute(PrefixCommand)
+]
+[<APM> ⟦app:app⟧ PrefixCommand <<ApplicationModel>> |
+frontend: String
+prefix: String
+application: String
+rewrite: String
+]
+[<APM> ⟦app:app⟧ PrefixResult <<ApplicationModel>> |
+frontend: String
+prefixes: List<PrefixMapping>
+]
+[<AS> ⟦in:app⟧ AssignChannelUseCase <<ApplicationService>> |
+|
++ ChannelDeclarationResult execute(ChannelAssignmentCommand)
+]
+[<APM> ⟦app:app⟧ ChannelAssignmentCommand <<ApplicationModel>> |
+application: String
+key: String
+contract: String
+]
+[<APM> ⟦app:app⟧ ChannelDeclarationResult <<ApplicationModel>> |
+participant: String
+channels: List<String>
+]
+[<AS> ⟦in:app⟧ DeclareExternalChannelUseCase <<ApplicationService>> |
+|
++ ChannelDeclarationResult execute(ExternalChannelCommand)
+]
+[<APM> ⟦app:app⟧ ExternalChannelCommand <<ApplicationModel>> |
+system: String
+sends: boolean
+contract: String
+subscription: String
+]
 
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ OpenWorkspaceUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ OpenWorkspaceUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ Status <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ CorrectAssignmentUseCase <<ApplicationService>>]
+[<APM>⟦app:app⟧ CorrectionCommand <<ApplicationModel>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ CorrectAssignmentUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ CorrectAssignmentUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ CorrectionResult <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ StartAnalysisUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ StartAnalysisUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>view.Analysis <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ ChangeRulesUseCase <<ApplicationService>>]
+[<APM>⟦app:app⟧ RuleCommand <<ApplicationModel>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ ChangeRulesUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ ChangeRulesUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ RuleChangeResult <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ RecordStateUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ RecordStateUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ RecordResult <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ LoadSettingsUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadSettingsUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ Settings <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ ChangeSettingsUseCase <<ApplicationService>>]
+[<APM>⟦app:app⟧ SettingsCommand <<ApplicationModel>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ ChangeSettingsUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ ChangeSettingsUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ Settings <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ DiscardChangesUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ DiscardChangesUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ PendingChanges <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ CommitChangesUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ CommitChangesUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ RecordResult <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ TestBuildCommandUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ TestBuildCommandUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ BuildTest <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ SaveWorkspaceUseCase <<ApplicationService>>]
+[<APM>⟦app:app⟧ Save <<ApplicationModel>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ SaveWorkspaceUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ SaveWorkspaceUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ Saved <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ GenerateConfigurationUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ GenerateConfigurationUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>model.Analysis <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ SetAccessUseCase <<ApplicationService>>]
+[<APM>⟦app:app⟧ AccessCommand <<ApplicationModel>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ SetAccessUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ SetAccessUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ CorrectionResult <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ ChoosePathUseCase <<ApplicationService>>]
+[<APM>⟦in:app⟧ ChoosePathQuery <<ApplicationModel>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ ChoosePathUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ OpenInIdeUseCase <<ApplicationService>>]
+[<DC>⟦in:app⟧ Command <<DomainCommand>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ OpenInIdeUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ OpenInIdeUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>Result <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ SetPrefixUseCase <<ApplicationService>>]
+[<APM>⟦app:app⟧ PrefixCommand <<ApplicationModel>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ SetPrefixUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ SetPrefixUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ PrefixResult <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ AssignChannelUseCase <<ApplicationService>>]
+[<APM>⟦app:app⟧ ChannelAssignmentCommand <<ApplicationModel>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ AssignChannelUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ AssignChannelUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ ChannelDeclarationResult <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ DeclareExternalChannelUseCase <<ApplicationService>>]
+[<APM>⟦app:app⟧ ExternalChannelCommand <<ApplicationModel>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ DeclareExternalChannelUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ DeclareExternalChannelUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ ChannelDeclarationResult <<ApplicationModel>>]

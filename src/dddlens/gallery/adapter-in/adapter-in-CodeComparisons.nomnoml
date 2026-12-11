@@ -1,0 +1,86 @@
+// versions: dddlens ${dddlens.version} · dddlens ${dddlens.version}
+#.CT:fill=#D5E8D4 bold
+#.API:fill=#EEE8D5 bold
+#.AM:fill=#DAE8FC bold
+#.AD:fill=#F8CECC bold
+#.JR:fill=#C0C0C0 bold
+#.JE:fill=#FFE6CC bold
+#.JK:fill=#FFF2CC bold
+#.TB:fill=#FFF2CC bold
+#.AR:fill=#88FF88 bold
+#.E:fill=#88AAFF bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.RM:fill=#FFCCE5 bold
+#.ND:fill=#EAEAEA
+#.APM:fill=#E1D5E7 bold
+#.LG:fill=#FFFFFF italic
+#.LGS:fill=#FFFFFF
+#font: Helvetica
+#direction: down
+#background: transparent
+[<LG> Legend |
+[<LGS> Roles |
+[<DC> DomainCommand]
+[<AS> ApplicationService]
+[<APM> ApplicationModel]
+[<CT> Controller]
+]
+[<LGS> Layers |
+app — Application
+in — Inbound port
+a.in — Inbound adapter
+]
+[<LGS> Modules |
+app — dddlens-application
+ui — dddlens-ui
+]
+]
+
+[<CT> ⟦a.in:ui⟧ CodeComparisons <<Controller>> |
+|
++ void close()
+]
+[<AS> ⟦in:app⟧ LoadViewUseCase <<ApplicationService>> |
+|
++ View execute(ViewQuery)
+]
+[<APM> ⟦app:app⟧ ViewQuery <<ApplicationModel>> ]
+[<APM> ⟦app:app⟧ View <<ApplicationModel>> ]
+[<AS> ⟦in:app⟧ CompareCodeStatesUseCase <<ApplicationService>> |
+|
++ CodeStatesDiff execute(CompareCodeStatesCommand)
+]
+[<DC> ⟦in:app⟧ CompareCodeStatesCommand <<DomainCommand>> |
+workspaceFile: Path
+application: String
+from: String
+to: String
+options: RunOptions
+conditions: Set<DiffCondition>
+output: DiffOutput
+progress: WorkspaceProgress
+]
+[<APM> ⟦app:app⟧ CodeStatesDiff <<ApplicationModel>> |
+application: String
+fromState: String
+toState: String
+from: AnalysedState
+to: AnalysedState
+diff: ModelDiffResult
+]
+
+[<CT>⟦a.in:ui⟧ CodeComparisons <<Controller>>]  -> [<AS>⟦in:app⟧ LoadViewUseCase <<ApplicationService>>]
+[<APM>⟦app:app⟧ ViewQuery <<ApplicationModel>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ LoadViewUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadViewUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ View <<ApplicationModel>>]
+[<CT>⟦a.in:ui⟧ CodeComparisons <<Controller>>]  -> [<AS>⟦in:app⟧ CompareCodeStatesUseCase <<ApplicationService>>]
+[<DC>⟦in:app⟧ CompareCodeStatesCommand <<DomainCommand>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ CompareCodeStatesUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ CompareCodeStatesUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ CodeStatesDiff <<ApplicationModel>>]

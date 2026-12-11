@@ -1,7 +1,7 @@
 package de.kimmlingen.dddlens.adapter.out.yaml;
 
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.DddlensConfiguration;
+import de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration;
 import de.kimmlingen.dddlens.domain.diagram.DiagramFamily;
 import de.kimmlingen.dddlens.domain.diagram.DisplayProfile;
 import de.kimmlingen.dddlens.domain.diagram.DisplaySettings;

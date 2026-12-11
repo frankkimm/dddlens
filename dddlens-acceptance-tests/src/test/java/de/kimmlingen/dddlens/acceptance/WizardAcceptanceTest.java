@@ -2,7 +2,7 @@ package de.kimmlingen.dddlens.acceptance;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import de.kimmlingen.dddlens.application.model.Wizard;
+import de.kimmlingen.dddlens.application.wizard.model.Wizard;
 import de.kimmlingen.dddlens.bootstrap.DddlensRunner;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -90,6 +90,39 @@ class WizardAcceptanceTest {
         assertThat(analysis.scopeTypes()).isPositive();
         assertThat(documentation.resolve("orders.yaml")).exists();
         assertThat(hashes(project)).isEqualTo(before);
+    }
+
+    @Test
+    @DisplayName("proposes a frontend with its descriptions and prefixes and writes it into the workspace")
+    void shouldProposeAndWriteAFrontend() throws IOException {
+        // the order service listens on 8081, as the proxy of the web shop expects
+        Files.createDirectories(project.resolve("src/main/resources"));
+        Files.writeString(project.resolve("src/main/resources/application.properties"), "quarkus.http.port=8081\n",
+            StandardCharsets.UTF_8);
+        final Path shop = work.resolve("shop-web");
+        copy(EXAMPLES.resolve("shop-web"), shop);
+
+        final Wizard.Inspection inspection = runner.inspectSources().execute(new Wizard.Sources(
+            documentation.toString(), List.of(project.toString(), shop.toString())));
+
+        final Wizard.Found orders = inspection.projects().getFirst();
+        final Wizard.FrontendEntry web = inspection.projects().get(1).frontend();
+        assertThat(web).isNotNull();
+        assertThat(web.framework()).isEqualTo("angular");
+        assertThat(web.apis()).containsExactly("api/orders-api.yaml", "api/payment-api.yaml");
+        assertThat(web.prefixes()).extracting(Wizard.Prefix::prefix, Wizard.Prefix::application).containsExactly(
+            org.assertj.core.groups.Tuple.tuple("/api/orders-service", orders.proposal().name()),
+            org.assertj.core.groups.Tuple.tuple("/api/payment-service", null));
+
+        final Wizard.Saved saved = runner.saveWorkspace().execute(new Wizard.Save(documentation.toString(),
+            List.of(withKind(orders.proposal(), "SOURCES", orders.proposal().name())), false, List.of(),
+            List.of(web)));
+
+        assertThat(saved.problems()).isEmpty();
+        assertThat(Files.readString(documentation.resolve("dddlens-workspace.yaml"), StandardCharsets.UTF_8))
+            .contains("frontends:", "name: shop-web", "directory: ../shop-web", "- ../shop-web/api/orders-api.yaml",
+                "{ prefix: /api/orders-service, application: " + orders.proposal().name() + ", rewrite: \"\" }")
+            .doesNotContain("/api/payment-service");
     }
 
     @Test

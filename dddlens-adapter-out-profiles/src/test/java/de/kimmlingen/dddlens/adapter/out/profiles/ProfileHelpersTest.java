@@ -82,7 +82,7 @@ class ProfileHelpersTest {
             .type("api.OrdersApi", TypeKind.INTERFACE).annotate("api.OrdersApi", "jakarta.ws.rs.Path")
             .type("adapter.in.OrdersController", TypeKind.CLASS, "api.OrdersApi")
             .build();
-        final SignatureFacts signatures = new SignatureFacts(facts);
+        final SignatureFacts signatures = new SignatureFacts(facts, ProfileTestHints.JAVA);
 
         assertThat(signatures.facts()).isSameAs(facts);
         assertThat(signatures.stateless(facts.info(ref("domain.Policy")))).isTrue();

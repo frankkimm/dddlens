@@ -5,6 +5,8 @@ import de.kimmlingen.dddlens.domain.model.TypeRef;
 import de.kimmlingen.dddlens.domain.usecase.AccessKind;
 import de.kimmlingen.dddlens.domain.usecase.Endpoint;
 import de.kimmlingen.dddlens.domain.usecase.EndpointKind;
+import de.kimmlingen.dddlens.domain.usecase.EntryPoint;
+import de.kimmlingen.dddlens.domain.usecase.HandoverDerivation;
 import de.kimmlingen.dddlens.domain.usecase.Participant;
 import de.kimmlingen.dddlens.domain.usecase.Reach;
 import de.kimmlingen.dddlens.domain.usecase.ReverseIndex;
@@ -22,6 +24,42 @@ import java.util.stream.Collectors;
 final class UseCaseReport {
 
     private UseCaseReport() {
+    }
+
+    /**
+     * Appends the section about the paths of handovers over tables: per channel the triggers and the way to the use
+     * case that sends; nothing without paths.
+     *
+     * @param paths  the paths
+     * @param labels labels in the configured language
+     * @param out    lines of the report
+     */
+    static void renderHandovers(final List<HandoverDerivation.HandoverPath> paths, final Labels labels,
+            final List<String> out) {
+        if (paths.isEmpty()) {
+            return;
+        }
+        out.add("## " + labels.get("report.handovers"));
+        out.add("");
+        out.add(labels.get("report.handovers.intro"));
+        out.add("");
+        // the same steps as the pages and the web UI: triggers, each handover, the sender and its channel
+        for (final HandoverDerivation.HandoverPath path : paths) {
+            out.add("**" + labels.get("report.handovers.path", "`" + path.channel() + "`") + "**");
+            out.add("");
+            out.add("1. " + labels.get("report.handovers.triggers") + ": " + (path.triggers().isEmpty()
+                ? labels.get("report.handovers.withoutTrigger")
+                : String.join(", ", path.triggers().stream().map(EntryPoint::name).toList())));
+            int step = 2;
+            for (final HandoverDerivation.Handover handover : path.handovers().reversed()) {
+                out.add(step++ + ". " + handover.writer().name() + " → `" + handover.table() + "` → "
+                    + handover.reader().name());
+            }
+            out.add(step + ". " + path.sender().name() + " → `" + path.channel() + "`" + (path.messageTypes()
+                .isEmpty() ? "" : " (" + labels.get("report.handovers.serialized", String.join(", ", path
+                    .messageTypes().stream().map(type -> type.simpleName()).toList())) + ")"));
+            out.add("");
+        }
     }
 
     /**

@@ -1,0 +1,4 @@
+stock:
+  events:
+    address: stock.events
+    routing: ANYCAST

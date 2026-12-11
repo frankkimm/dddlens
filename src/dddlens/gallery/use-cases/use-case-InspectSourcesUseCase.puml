@@ -40,6 +40,9 @@ skinparam class {
   BackgroundColor<<Table>> #FFF2CC
   BackgroundColor<<ValueObject>> #FFFFCC
 }
+package "Callers" as F_Callers <<Layer>> {
+  class "⟦a.in:ui⟧ QueryController" as C_Callers__QueryController <<Controller>>
+}
 package "Use case" as F_Use_case <<Layer>> {
   package "Wizard" as F_Wizard <<Part>> {
     class "⟦in:app⟧ InspectSourcesUseCase" as C_Wizard__InspectSourcesUseCase <<PrimaryPort>>
@@ -52,44 +55,52 @@ package "Application" as F_Application <<Layer>> {
   }
 }
 package "Domain" as F_Domain <<Layer>> {
+  package "Frontends" as F_Frontends <<Part>> {
+    class "⟦d:dom⟧ FrontendDetection" as C_Frontends__FrontendDetection <<DomainService>>
+  }
   package "Wizard" as F_Wizard <<Part>> {
     class "⟦d:dom⟧ WizardPolicy" as C_Wizard__WizardPolicy <<DomainService>>
   }
 }
 package "Outbound ports" as F_Outbound_ports <<Layer>> {
+  package "Workspace and system" as F_Workspace_and_system <<Part>> {
+    class "⟦out:app⟧ FrontendFolderPort" as C_Workspace_and_system__FrontendFolderPort <<SecondaryPort>>
+    class "⟦out:app⟧ ProjectStructurePort" as C_Workspace_and_system__ProjectStructurePort <<SecondaryPort>>
+    class "⟦out:app⟧ WorkspacePort" as C_Workspace_and_system__WorkspacePort <<SecondaryPort>>
+  }
   package "Wizard" as F_Wizard <<Part>> {
     class "⟦out:app⟧ ProjectFolderPort" as C_Wizard__ProjectFolderPort <<SecondaryPort>>
     class "⟦out:app⟧ RemoteRepositoryPort" as C_Wizard__RemoteRepositoryPort <<SecondaryPort>>
-  }
-  package "Workspace and system" as F_Workspace_and_system <<Part>> {
-    class "⟦out:app⟧ ProjectStructurePort" as C_Workspace_and_system__ProjectStructurePort <<SecondaryPort>>
-    class "⟦out:app⟧ WorkspacePort" as C_Workspace_and_system__WorkspacePort <<SecondaryPort>>
   }
   package "Comparison" as F_Comparison <<Part>> {
     class "⟦out:app⟧ WorkspaceRepositoryPort" as C_Comparison__WorkspaceRepositoryPort <<SecondaryPort>>
   }
 }
 package "Outbound adapters" as F_Outbound_adapters <<Layer>> {
+  class "⟦a.out:api⟧ FrontendFolderAdapter" as C_Outbound_adapters__FrontendFolderAdapter <<Adapter>>
   class "⟦a.out:aog⟧ GitRemoteRepositoryAdapter" as C_Outbound_adapters__GitRemoteRepositoryAdapter <<Adapter>>
   class "⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter" as C_Outbound_adapters__GitWorkspaceRepositoryAdapter <<Adapter>>
   class "⟦a.out:aom⟧ MavenProjectStructureAdapter" as C_Outbound_adapters__MavenProjectStructureAdapter <<Adapter>>
   class "⟦a.out:aor⟧ ProjectFolderAdapter" as C_Outbound_adapters__ProjectFolderAdapter <<Adapter>>
   class "⟦a.out:aoy⟧ YamlWorkspaceAdapter" as C_Outbound_adapters__YamlWorkspaceAdapter <<Adapter>>
 }
-C_Wizard__InspectSourcesUseCase ..> C_open__InspectSourcesUseCase___no_inbound_adapter
+C_Callers__QueryController --> C_Wizard__InspectSourcesUseCase
+C_Comparison__WorkspaceRepositoryPort --> C_Outbound_adapters__GitWorkspaceRepositoryAdapter
+C_Workspace_and_system__FrontendFolderPort --> C_Outbound_adapters__FrontendFolderAdapter
 C_Wizard__InspectSourcesUseCase --> C_Wizard__InspectSourcesHandler
 C_Wizard__ProjectFolderPort --> C_Outbound_adapters__ProjectFolderAdapter
-C_Workspace_and_system__ProjectStructurePort --> C_Outbound_adapters__MavenProjectStructureAdapter
 C_Wizard__RemoteRepositoryPort --> C_Outbound_adapters__GitRemoteRepositoryAdapter
-C_Workspace_and_system__WorkspacePort --> C_Outbound_adapters__YamlWorkspaceAdapter
-C_Comparison__WorkspaceRepositoryPort --> C_Outbound_adapters__GitWorkspaceRepositoryAdapter
-C_Wizard__WizardService --> C_Wizard__ProjectFolderPort
-C_Wizard__WizardService --> C_Workspace_and_system__ProjectStructurePort
-C_Wizard__WizardService --> C_Wizard__RemoteRepositoryPort
-C_Wizard__WizardService --> C_Workspace_and_system__WorkspacePort
 C_Wizard__WizardService --> C_Comparison__WorkspaceRepositoryPort
+C_Wizard__WizardService --> C_Workspace_and_system__FrontendFolderPort
+C_Wizard__WizardService --> C_Wizard__ProjectFolderPort
+C_Wizard__WizardService --> C_Wizard__RemoteRepositoryPort
+C_Wizard__WizardService --> C_Workspace_and_system__ProjectStructurePort
+C_Wizard__WizardService --> C_Workspace_and_system__WorkspacePort
+C_Wizard__WizardService --> C_Frontends__FrontendDetection
 C_Wizard__WizardService --> C_Wizard__WizardPolicy
 C_Wizard__InspectSourcesHandler --> C_Wizard__WizardService
+C_Workspace_and_system__ProjectStructurePort --> C_Outbound_adapters__MavenProjectStructureAdapter
+C_Workspace_and_system__WorkspacePort --> C_Outbound_adapters__YamlWorkspaceAdapter
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |
@@ -97,8 +108,10 @@ legend top left
 |<#E0E0E0> DomainService | app — Application | aom — dddlens-adapter-out-maven |
 |<#D5E8D4> PrimaryPort | in — Inbound port | aor — dddlens-adapter-out-render |
 |<#FFE6CC> SecondaryPort | out — Outbound port | aoy — dddlens-adapter-out-yaml |
+|<#D5E8D4> Controller | a.in — Inbound adapter | api — dddlens-api |
 |<#F8CECC> Adapter | a.out — Outbound adapter | app — dddlens-application |
-|<#FFFFFF> open |  | dom — dddlens-domain |
+|  |  | dom — dddlens-domain |
+|  |  | ui — dddlens-ui |
 endlegend
 right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
 @enduml

@@ -1,14 +1,14 @@
 package de.kimmlingen.dddlens.acceptance;
 
+import de.kimmlingen.dddlens.application.correction.model.CorrectionCommand;
+import de.kimmlingen.dddlens.application.correction.port.in.QuickRunUseCase;
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.CorrectionCommand;
-import de.kimmlingen.dddlens.application.model.QuickRunOutputs;
-import de.kimmlingen.dddlens.application.model.RunOptions;
-import de.kimmlingen.dddlens.application.model.view.CorrectionResult;
-import de.kimmlingen.dddlens.application.model.view.View;
-import de.kimmlingen.dddlens.application.model.view.ViewQuery;
-import de.kimmlingen.dddlens.application.port.in.QuickRunUseCase;
-import de.kimmlingen.dddlens.application.port.in.RunWorkspaceCommand;
+import de.kimmlingen.dddlens.application.exploration.model.QuickRunOutputs;
+import de.kimmlingen.dddlens.application.exploration.model.view.CorrectionResult;
+import de.kimmlingen.dddlens.application.exploration.model.view.View;
+import de.kimmlingen.dddlens.application.exploration.model.view.ViewQuery;
+import de.kimmlingen.dddlens.application.workspace.model.RunOptions;
+import de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceCommand;
 import de.kimmlingen.dddlens.bootstrap.DddlensRunner;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

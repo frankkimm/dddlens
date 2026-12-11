@@ -28,9 +28,9 @@ import java.util.stream.Collectors;
  * <ul>
  * <li>Layer: the most specific configured rule whose package pattern matches; without one the most specific of the
  * default rules ({@code domain..}, {@code application..}, {@code application.port.in..},
- * {@code application.port.out..}, {@code adapter.in..}, {@code adapter.out..} below the base package); without one
- * the first package segment below the base package, as name and abbreviation. A type in or outside the base package
- * has no layer.</li>
+ * {@code application.port.out..}, the same ports below a part, {@code adapter.in..}, {@code adapter.out..} below the
+ * base package); without one the first package segment below the base package, as name and abbreviation. A type in
+ * or outside the base package has no layer.</li>
  * <li>Module: the archive a type was read from without version and extension, or the folder of the build module of a
  * class directory ({@code <module>/target/classes}); otherwise the last folder. Abbreviations are configured or
  * derived: the package segments ({@code -}) common to all modules are left out, the remaining segments give their
@@ -69,6 +69,9 @@ public class PlacementService {
             rule("application..", Layer.APPLICATION),
             rule("application.port.in..", Layer.INBOUND_PORT),
             rule("application.port.out..", Layer.OUTBOUND_PORT),
+            // ports below a part of the application (part before layer)
+            rule("application..port.in..", Layer.INBOUND_PORT),
+            rule("application..port.out..", Layer.OUTBOUND_PORT),
             rule("adapter.in..", Layer.INBOUND_ADAPTER),
             rule("adapter.out..", Layer.OUTBOUND_ADAPTER));
     }

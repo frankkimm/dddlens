@@ -39,25 +39,17 @@ out — Outbound port
 app — dddlens-application
 ]
 ]
-// !!! de.kimmlingen.dddlens.application.port.in.OpenInIdeUseCase$Command !!!
+// !!! de.kimmlingen.dddlens.application.exploration.port.in.OpenInIdeUseCase$Command !!!
 [<DC> ⟦in:app⟧ Command <<DomainCommand>> |
 application: String
 type: String
 ide: Ide
 ]
-// !!! de.kimmlingen.dddlens.application.port.in.ChangeSettingsUseCase !!!
-[<AS> ⟦in:app⟧ ChangeSettingsUseCase <<ApplicationService>> |
-+ View.Settings execute(SettingsCommand)
-]
-// !!! de.kimmlingen.dddlens.application.port.in.LoadSettingsUseCase !!!
-[<AS> ⟦in:app⟧ LoadSettingsUseCase <<ApplicationService>> |
-+ View.Settings execute()
-]
-// !!! de.kimmlingen.dddlens.application.port.in.OpenInIdeUseCase !!!
+// !!! de.kimmlingen.dddlens.application.exploration.port.in.OpenInIdeUseCase !!!
 [<AS> ⟦in:app⟧ OpenInIdeUseCase <<ApplicationService>> |
 + OpenInIdeUseCase.Result execute(OpenInIdeUseCase.Command)
 ]
-// !!! de.kimmlingen.dddlens.application.port.out.MachineSettingsPort !!!
+// !!! de.kimmlingen.dddlens.application.exploration.port.out.MachineSettingsPort !!!
 [<SP> ⟦out:app⟧ MachineSettingsPort <<SecondaryPort>> |
 + Optional<Path> graphvizDot()
 + Path location()
@@ -65,14 +57,22 @@ ide: Ide
 + MachineSettings read()
 + void write(MachineSettings)
 ]
-// !!! de.kimmlingen.dddlens.application.service.SettingsService !!!
+// !!! de.kimmlingen.dddlens.application.recording.port.in.ChangeSettingsUseCase !!!
+[<AS> ⟦in:app⟧ ChangeSettingsUseCase <<ApplicationService>> |
++ View.Settings execute(SettingsCommand)
+]
+// !!! de.kimmlingen.dddlens.application.recording.port.in.LoadSettingsUseCase !!!
+[<AS> ⟦in:app⟧ LoadSettingsUseCase <<ApplicationService>> |
++ View.Settings execute()
+]
+// !!! de.kimmlingen.dddlens.application.recording.service.SettingsService !!!
 [<AS> ⟦app:app⟧ SettingsService <<ApplicationService>> |
 + View.Settings change(SettingsCommand)
 + boolean quickRun()
 + View.Settings settings()
 ]
 [<AF> MachineSettings <<Model>>|
-// !!! de.kimmlingen.dddlens.application.model.MachineSettings !!!
+// !!! de.kimmlingen.dddlens.application.exploration.model.MachineSettings !!!
 [<APM> ⟦app:app⟧ MachineSettings <<ApplicationModel>> |
 graphvizDot: String
 intellij: String
@@ -81,8 +81,8 @@ vscode: String
 ]
 [<SP>⟦out:app⟧ MachineSettingsPort <<SecondaryPort>>]  --[<label> <<provides>> MachineSettingsPort.read] --> [<AF> MachineSettings <<Model>>]
 [<SP>⟦out:app⟧ MachineSettingsPort <<SecondaryPort>>]  --[<label> <<uses>>] --> [<AF> MachineSettings <<Model>>]
+[<AS>⟦in:app⟧ OpenInIdeUseCase <<ApplicationService>>]  -> [<SP>⟦out:app⟧ MachineSettingsPort <<SecondaryPort>>]
+[<DC>⟦in:app⟧ Command <<DomainCommand>>]  --[<label> <<is processed by>> OpenInIdeHandler.execute] --> [<AS>⟦in:app⟧ OpenInIdeUseCase <<ApplicationService>>]
 [<AS>⟦app:app⟧ SettingsService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ MachineSettingsPort <<SecondaryPort>>]
 [<AS>⟦in:app⟧ ChangeSettingsUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ SettingsService <<ApplicationService>>]
 [<AS>⟦in:app⟧ LoadSettingsUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ SettingsService <<ApplicationService>>]
-[<AS>⟦in:app⟧ OpenInIdeUseCase <<ApplicationService>>]  -> [<SP>⟦out:app⟧ MachineSettingsPort <<SecondaryPort>>]
-[<DC>⟦in:app⟧ Command <<DomainCommand>>]  --[<label> <<is processed by>> OpenInIdeHandler.execute] --> [<AS>⟦in:app⟧ OpenInIdeUseCase <<ApplicationService>>]

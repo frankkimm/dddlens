@@ -3,24 +3,15 @@
 # Rules marked "uncertain" rest on weak evidence; check them first.
 version: 1
 basePackage: com.example.shop
+profile: hexagonal
 
 scope:
   packages: [billing.application.., billing.domain.., catalog.application.., catalog.domain.., shared.domain.., shipping.application.., shipping.domain..]
 
 classes:
-  - { class: billing.application.CreateInvoiceService, role: APPLICATION_SERVICE }
-  - { class: billing.application.Invoices, role: SECONDARY_PORT }
   - { class: billing.domain.Invoice, role: AGGREGATE_ROOT, identity: id }
-  - { class: billing.domain.InvoiceId, role: IDENTITY }
-  - { class: catalog.application.FindProductService, role: APPLICATION_SERVICE }
-  - { class: catalog.application.Products, role: SECONDARY_PORT }
   - { class: catalog.domain.Product, role: AGGREGATE_ROOT, identity: id }
-  - { class: catalog.domain.ProductId, role: IDENTITY }
-  - { class: shared.domain.Money, role: VALUE_OBJECT }
-  - { class: shipping.application.ShipOrderService, role: APPLICATION_SERVICE }
-  - { class: shipping.application.Shipments, role: SECONDARY_PORT }
   - { class: shipping.domain.Shipment, role: AGGREGATE_ROOT, identity: id }
-  - { class: shipping.domain.ShipmentId, role: IDENTITY }
 
 partitionKind: bounded-context
 partitions:

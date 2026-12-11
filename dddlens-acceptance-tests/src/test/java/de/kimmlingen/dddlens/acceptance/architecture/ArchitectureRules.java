@@ -2,6 +2,7 @@ package de.kimmlingen.dddlens.acceptance.architecture;
 
 import com.tngtech.archunit.core.domain.JavaCall;
 import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.PackageMatcher;
 import com.tngtech.archunit.core.domain.properties.HasOwner;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
@@ -44,10 +45,10 @@ public final class ArchitectureRules {
     public ArchitectureRules(final String basePackage) {
         this.domain = basePackage + ".domain..";
         this.application = basePackage + ".application..";
-        this.portIn = basePackage + ".application.port.in..";
-        this.portOut = basePackage + ".application.port.out..";
-        this.usecase = basePackage + ".application.usecase..";
-        this.service = basePackage + ".application.service..";
+        this.portIn = basePackage + ".application..port.in..";
+        this.portOut = basePackage + ".application..port.out..";
+        this.usecase = basePackage + ".application..usecase..";
+        this.service = basePackage + ".application..service..";
         this.adapter = basePackage + ".adapter..";
         this.adapterIn = basePackage + ".adapter.in..";
         this.adapterOut = basePackage + ".adapter.out..";
@@ -212,17 +213,13 @@ public final class ArchitectureRules {
                 item.getDirectDependenciesFromSelf().stream()
                     .map(dependency -> dependency.getTargetClass())
                     .filter(target -> !target.equals(item) && !target.getName().startsWith(item.getName() + "$"))
-                    .filter(target -> target.getPackageName().startsWith(prefix(usecase))
+                    .filter(target -> PackageMatcher.of(usecase).matches(target.getPackageName())
                         || target.getSimpleName().endsWith("UseCase") && !item.isAssignableTo(target.getName()))
                     .map(JavaClass::getName).distinct().sorted()
                     .forEach(target -> events.add(SimpleConditionEvent.violated(item,
                         item.getName() + " depends on " + target)));
             }
         };
-    }
-
-    private static String prefix(final String packagePattern) {
-        return packagePattern.substring(0, packagePattern.length() - 2);
     }
 
     private static ArchCondition<JavaClass> haveSingleExecuteMethod() {

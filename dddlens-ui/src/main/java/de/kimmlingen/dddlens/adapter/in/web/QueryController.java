@@ -1,16 +1,16 @@
 package de.kimmlingen.dddlens.adapter.in.web;
 
+import de.kimmlingen.dddlens.application.comparison.port.in.CheckCodeStateUseCase;
+import de.kimmlingen.dddlens.application.comparison.port.in.LoadCodeStatesUseCase;
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.ApplicationFiles;
-import de.kimmlingen.dddlens.application.model.ClearedCopies;
-import de.kimmlingen.dddlens.application.model.Wizard;
-import de.kimmlingen.dddlens.application.model.view.ElementRef;
-import de.kimmlingen.dddlens.application.model.view.View;
-import de.kimmlingen.dddlens.application.model.view.ViewQuery;
-import de.kimmlingen.dddlens.application.port.in.CheckCodeStateUseCase;
-import de.kimmlingen.dddlens.application.port.in.ClearCopiesUseCase;
-import de.kimmlingen.dddlens.application.port.in.ReadApplicationFileUseCase;
-import de.kimmlingen.dddlens.application.port.in.LoadCodeStatesUseCase;
+import de.kimmlingen.dddlens.application.exploration.model.ApplicationFiles;
+import de.kimmlingen.dddlens.application.exploration.model.view.ElementRef;
+import de.kimmlingen.dddlens.application.exploration.model.view.View;
+import de.kimmlingen.dddlens.application.exploration.model.view.ViewQuery;
+import de.kimmlingen.dddlens.application.exploration.port.in.ReadApplicationFileUseCase;
+import de.kimmlingen.dddlens.application.wizard.model.Wizard;
+import de.kimmlingen.dddlens.application.workspace.model.ClearedCopies;
+import de.kimmlingen.dddlens.application.workspace.port.in.ClearCopiesUseCase;
 import io.javalin.config.RoutesConfig;
 import io.javalin.http.Context;
 import java.nio.file.Path;
@@ -72,6 +72,11 @@ final class QueryController {
         routes.get("/api/query/search", ctx -> view(ctx, new ViewQuery.Search(ctx.queryParam("q"),
             "true".equals(ctx.queryParam("all")))));
         routes.get("/api/query/apps/{app}", ctx -> view(ctx, new ViewQuery.Application(ctx.pathParam("app"))));
+        routes.get("/api/query/apps/{app}/channels", ctx -> view(ctx, new ViewQuery.Channels(
+            ctx.pathParam("app"))));
+        routes.get("/api/query/system/contract-channels", ctx -> view(ctx, new ViewQuery.ContractChannels()));
+        routes.get("/api/query/system/contract-channels/{name}", ctx -> view(ctx, new ViewQuery.ContractChannel(
+            ctx.pathParam("name"))));
         routes.get("/api/query/apps/{app}/types", ctx -> view(ctx, new ViewQuery.Types(ctx.pathParam("app"),
             ctx.queryParam("q"), ctx.queryParam("role"), ctx.queryParam("source"), ctx.queryParam("layer"),
             ctx.queryParam("part"), "true".equals(ctx.queryParam("noRole")))));
@@ -85,6 +90,16 @@ final class QueryController {
             ctx.pathParam("app"), ctx.pathParam("id"))));
         routes.get("/api/query/apps/{app}/interfaces/{id}", ctx -> view(ctx, new ViewQuery.Interface(
             ctx.pathParam("app"), ctx.pathParam("id"))));
+        routes.get("/api/query/frontends/{frontend}", ctx -> view(ctx, new ViewQuery.Frontend(
+            ctx.pathParam("frontend"))));
+        // the identifiers of routes and of operations may hold slashes, which the server takes unencoded only
+        routes.get("/api/query/frontends/{frontend}/routes/<id>", ctx -> view(ctx, new ViewQuery.Route(
+            ctx.pathParam("frontend"), ctx.pathParam("id"))));
+        routes.get("/api/query/frontends/{frontend}/elements/{id}", ctx -> view(ctx, new ViewQuery.FrontendElement(
+            ctx.pathParam("frontend"), ctx.pathParam("id"))));
+        routes.get("/api/query/operations/<id>", ctx -> view(ctx, new ViewQuery.Operation(ctx.pathParam("id"))));
+        routes.get("/api/query/specifications/<id>", ctx -> view(ctx, new ViewQuery.Specification(
+            ctx.pathParam("id"))));
         routes.get("/api/query/apps/{app}/types/{id}/fix", ctx -> ctx.json(useCases.loadFixOptions().execute(
             ctx.pathParam("app"), ctx.pathParam("id"))));
         routes.post("/api/query/apps/{app}/corrections/preview", ctx -> ctx.json(useCases.previewCorrection()
@@ -102,6 +117,13 @@ final class QueryController {
                 CommandController.AccessRequest.class)))));
         routes.get("/api/query/apps/{app}/configuration", ctx -> ctx.json(useCases.loadConfiguration().execute(
             ctx.pathParam("app"))));
+        routes.get("/api/query/apps/{app}/configuration/effective", ctx -> {
+            if (useCases.loadEffectiveConfiguration() == null) {
+                throw new DddlensException(DddlensException.INVALID_INPUT,
+                    "The effective configuration is not offered");
+            }
+            ctx.json(useCases.loadEffectiveConfiguration().execute(ctx.pathParam("app")));
+        });
         routes.post("/api/query/apps/{app}/rules/preview", ctx -> ctx.json(useCases.previewRuleChange().execute(
             CommandController.ruleCommand(ctx.pathParam("app"), ctx.bodyAsClass(CommandController.RuleRequest.class)))));
         routes.get("/api/query/code-comparisons/current", ctx -> {

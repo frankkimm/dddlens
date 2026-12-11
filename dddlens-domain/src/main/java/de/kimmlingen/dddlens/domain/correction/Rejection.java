@@ -27,6 +27,8 @@ public record Rejection(Code code, String field) {
         UNKNOWN_TYPE,
         /** The role of that family comes from the code, which takes precedence over the configuration. */
         CODE_ROLE,
+        /** The conventions give the type this role already; the file needs no entry for it. */
+        BY_CONVENTION,
         /** No role was chosen. */
         NO_ROLE,
         /** Two roles of the same family. */

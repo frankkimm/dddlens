@@ -14,7 +14,7 @@ import java.util.Objects;
  * @param classes      every module with sources has compiled classes already
  * @param name         name of the project, e.g. the artifact of the root; {@code null} if unknown
  * @param version      version of the project; {@code null} if unknown
- * @param modules      modules of a Maven project, in the order of the build
+ * @param modules      modules of a Maven or Gradle project, in the order of the build
  * @param configFile   path of a {@code dddlens.yaml} in the project relative to it; {@code null} if there is none
  * @param head         for a repository the commit its default branch points to; {@code null} otherwise
  * @param problem      why the project cannot be used as given; {@code null} if it can

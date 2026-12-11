@@ -41,12 +41,44 @@ skinparam class {
 }
 class "⟦a.in:cli⟧ AnalyzeCommand" as C_AnalyzeCommand <<PrimaryAdapter>> {
   --
+  {method} +PluginOptions pluginOptions()
+  {method} +Path pluginWorkspace()
   {method} +Integer call()
 }
+class "⟦a.in:cli⟧ UsesPlugins" as C_UsesPlugins <<Api>> {
+  --
+  {method} +PluginOptions pluginOptions()
+  {method} +Path pluginWorkspace()
+}
+class "⟦in:app⟧ AnalyzeWorkspaceUseCase" as C_AnalyzeWorkspaceUseCase <<ApplicationService>> {
+  --
+  {method} +WorkspaceAnalysisResult execute(AnalyzeWorkspaceCommand)
+}
+class "⟦in:app⟧ AnalyzeWorkspaceCommand" as C_AnalyzeWorkspaceCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} applications: Set<String>
+  {field} runOptions: RunOptions
+  {field} options: AnalysisOptions
+  {field} progress: AnalysisProgress
+}
+class "⟦in:app⟧ WorkspaceAnalysisResult" as C_WorkspaceAnalysisResult <<ApplicationModel>> {
+  {field} workspaceFile: Path
+  {field} applications: List<ApplicationAnalysis>
+  {field} frontends: List<FrontendProposal>
+  {field} contracts: List<ContractProposal>
+}
+C_UsesPlugins <|.. C_AnalyzeCommand
+C_AnalyzeCommand --> C_AnalyzeWorkspaceUseCase
+C_AnalyzeWorkspaceCommand ..> C_AnalyzeWorkspaceUseCase : «is processed by»
+C_AnalyzeWorkspaceUseCase ..> C_WorkspaceAnalysisResult : provides
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |
-|<#DAE8FC> PrimaryAdapter | a.in — Inbound adapter | cli — dddlens-cli |
+|<#FFB266> DomainCommand | in — Inbound port | app — dddlens-application |
+|<#EEE8D5> ApplicationService | a.in — Inbound adapter | cli — dddlens-cli |
+|<#FFFFFF> ApplicationModel |  |  |
+|<#DAE8FC> PrimaryAdapter |  |  |
+|<#EEE8D5> Api |  |  |
 endlegend
 right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
 @enduml

@@ -1,17 +1,19 @@
 package de.kimmlingen.dddlens.application.service;
 
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.AnalysisInput;
-import de.kimmlingen.dddlens.application.model.BasisKind;
-import de.kimmlingen.dddlens.application.model.BuildRun;
-import de.kimmlingen.dddlens.application.model.CheckedOutRepository;
-import de.kimmlingen.dddlens.application.model.CompiledSources;
-import de.kimmlingen.dddlens.application.model.ProjectModule;
-import de.kimmlingen.dddlens.application.model.ProjectStructure;
-import de.kimmlingen.dddlens.application.model.RunOptions;
-import de.kimmlingen.dddlens.application.model.SourceReport;
-import de.kimmlingen.dddlens.application.port.out.RepositoryCheckoutPort;
-import de.kimmlingen.dddlens.application.port.out.SourceCompilationPort;
+import de.kimmlingen.dddlens.application.rolemodel.model.AnalysisInput;
+import de.kimmlingen.dddlens.application.rolemodel.model.BasisKind;
+import de.kimmlingen.dddlens.application.rolemodel.model.SourceReport;
+import de.kimmlingen.dddlens.application.workspace.model.BuildRun;
+import de.kimmlingen.dddlens.application.workspace.model.CheckedOutRepository;
+import de.kimmlingen.dddlens.application.workspace.model.CompiledSources;
+import de.kimmlingen.dddlens.application.workspace.model.ProjectModule;
+import de.kimmlingen.dddlens.application.workspace.model.ProjectStructure;
+import de.kimmlingen.dddlens.application.workspace.model.RunOptions;
+import de.kimmlingen.dddlens.application.workspace.port.out.RepositoryCheckoutPort;
+import de.kimmlingen.dddlens.application.workspace.port.out.SourceCompilationPort;
+import de.kimmlingen.dddlens.application.workspace.service.ProjectInputService;
+import de.kimmlingen.dddlens.application.workspace.service.WorkspacePreparationService;
 import de.kimmlingen.dddlens.domain.workspace.Application;
 import de.kimmlingen.dddlens.domain.workspace.ArtifactCoordinate;
 import de.kimmlingen.dddlens.domain.workspace.Build;
@@ -86,7 +88,7 @@ class ProjectPreparationTest {
             application.outputDirectory());
         assertThat(prepared.input().basis().kind()).isEqualTo(BasisKind.CLASSES_PROJECT);
         assertThat(prepared.input().provenance().applicationVersion()).isEqualTo("1.0");
-        assertThat(prepared.temporaryFolder()).isNull();
+        assertThat(prepared.release()).isNull();
         assertThat(calls).containsExactly("build", "structure");
     }
 
@@ -103,9 +105,40 @@ class ProjectPreparationTest {
         assertThat(prepared.input().basis().sources().unresolvedDependencies()).containsExactly("g:missing:1");
         assertThat(prepared.input().classpath()).contains(domain.outputDirectory());
         assertThat(calls).contains("compile [shop-app] supporting [shop-domain] cp 1");
-        assertThat(prepared.temporaryFolder()).isEqualTo(compiledInto.get()).exists();
+        assertThat(prepared.input().analysisEntries().getFirst()).startsWithRaw(compiledInto.get());
         prepared.close();
-        assertThat(compiledInto.get()).doesNotExist();
+        assertThat(compiledInto.get()).exists();
+    }
+
+    @Test
+    @DisplayName("compiles the same sources once and again only after they changed; the old folder goes with its last reader")
+    void shouldCompileSameSourcesOnce() throws IOException {
+        classes(domain);
+        final WorkspacePreparationService service = service();
+        final Application app = app(List.of(c("shop-app")), project(null), null);
+        final Path source = application.sourceRoots().getFirst().resolve("Shop.java");
+        Files.createDirectories(source.getParent());
+        Files.writeString(source, "class Shop {}");
+
+        final var first = service.prepare(app, RunOptions.DEFAULT, WorkspacePreparationService.PreparationProgress.NONE);
+        final Path folder = compiledInto.get();
+        first.close();
+        first.close();
+        try (var again = service.prepare(app, RunOptions.DEFAULT,
+                WorkspacePreparationService.PreparationProgress.NONE)) {
+            assertThat(calls.stream().filter(call -> call.startsWith("compile"))).hasSize(1);
+            assertThat(again.input().analysisEntries().getFirst()).startsWithRaw(folder);
+
+            Files.writeString(source, "class Shop { int changed; }");
+            try (var changed = service.prepare(app, RunOptions.DEFAULT,
+                    WorkspacePreparationService.PreparationProgress.NONE)) {
+                assertThat(calls.stream().filter(call -> call.startsWith("compile"))).hasSize(2);
+                assertThat(compiledInto.get()).isNotEqualTo(folder);
+                assertThat(folder).as("still read by the preparation before").exists();
+            }
+        }
+        assertThat(folder).as("replaced and released").doesNotExist();
+        assertThat(compiledInto.get()).exists();
     }
 
     @Test

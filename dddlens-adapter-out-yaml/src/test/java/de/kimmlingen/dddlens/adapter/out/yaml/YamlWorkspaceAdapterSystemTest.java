@@ -4,11 +4,14 @@ import de.kimmlingen.dddlens.application.error.DddlensException;
 import de.kimmlingen.dddlens.domain.context.Classification;
 import de.kimmlingen.dddlens.domain.diagram.ImageLayout;
 import de.kimmlingen.dddlens.domain.diagram.PageSettings;
+import de.kimmlingen.dddlens.domain.system.ChannelUse;
 import de.kimmlingen.dddlens.domain.system.DeclaredRelation;
 import de.kimmlingen.dddlens.domain.system.ExternalSystem;
 import de.kimmlingen.dddlens.domain.system.RelationKind;
 import de.kimmlingen.dddlens.domain.system.SourceLocation;
 import de.kimmlingen.dddlens.domain.system.SystemStatus;
+import de.kimmlingen.dddlens.domain.workspace.ApiSource;
+import de.kimmlingen.dddlens.domain.workspace.ApplicationContracts;
 import de.kimmlingen.dddlens.domain.workspace.Workspace;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -236,6 +239,44 @@ class YamlWorkspaceAdapterSystemTest {
             .hasMessageContaining("unknown status 'someday'; known: active, planned");
         assertThatThrownBy(() -> adapter.load(write("version: 1\n" + APPLICATIONS.replace("pathPrefix: /api",
             "status: planned")))).isInstanceOf(DddlensException.class).hasMessageContaining("status");
+    }
+
+    @Test
+    @DisplayName("reads contracts and channels of applications and the channels of external systems")
+    void shouldReadContractsAndChannels() throws IOException {
+        final Workspace workspace = adapter.load(write("""
+            version: 1
+            applications:
+              - name: order
+                analysis: com.example:order:1.0
+                apis:
+                  - contracts/asyncapi.yaml
+                  - artifact: com.example:order-events:1.0
+                channels:
+                  - { key: events.address, contract: orderEvents }
+              - name: payment
+                analysis: com.example:payment:1.0
+            externalSystems:
+              - name: billing
+                kind: partner
+                receives:
+                  - { contract: orderEvents, subscription: billing }
+                sends: []
+            """));
+
+        final ApplicationContracts order = workspace.contracts("order");
+        assertThat(order.apis()).extracting(ApiSource::kind).containsExactly(ApiSource.Kind.FILE,
+            ApiSource.Kind.ARTIFACT);
+        assertThat(order.channels()).containsExactly(new ApplicationContracts.ChannelDeclaration("events.address",
+            "orderEvents"));
+        assertThat(workspace.contracts("payment").isEmpty()).isTrue();
+        assertThat(workspace.contracts()).hasSize(1);
+        assertThat(workspace.external("billing").receives()).containsExactly(new ChannelUse("orderEvents",
+            "billing"));
+        assertThat(workspace.external("billing").sends()).isEmpty();
+        assertThatThrownBy(() -> adapter.load(write("version: 1\n" + APPLICATIONS.replace("pathPrefix: /api",
+            "apis: [{ file: x.yaml }]")))).isInstanceOf(DddlensException.class)
+            .hasMessageContaining("applications[0]").hasMessageContaining("an entry of apis");
     }
 
     private Path write(final String content) throws IOException {

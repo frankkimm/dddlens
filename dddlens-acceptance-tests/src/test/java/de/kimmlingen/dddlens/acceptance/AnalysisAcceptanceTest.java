@@ -1,11 +1,11 @@
 package de.kimmlingen.dddlens.acceptance;
 
+import de.kimmlingen.dddlens.application.analysis.model.AnalysisOptions;
+import de.kimmlingen.dddlens.application.analysis.port.in.AnalysisResult;
+import de.kimmlingen.dddlens.application.analysis.port.in.AnalyzeApplicationCommand;
+import de.kimmlingen.dddlens.application.diagrams.port.in.GenerationResult;
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.AnalysisInput;
-import de.kimmlingen.dddlens.application.model.AnalysisOptions;
-import de.kimmlingen.dddlens.application.port.in.AnalysisResult;
-import de.kimmlingen.dddlens.application.port.in.AnalyzeApplicationCommand;
-import de.kimmlingen.dddlens.application.port.in.GenerationResult;
+import de.kimmlingen.dddlens.application.rolemodel.model.AnalysisInput;
 import de.kimmlingen.dddlens.bootstrap.DddlensRequest;
 import de.kimmlingen.dddlens.bootstrap.DddlensRunner;
 import de.kimmlingen.dddlens.domain.analysis.AnalysisStatus;
@@ -73,9 +73,10 @@ class AnalysisAcceptanceTest {
             Examples.output("analysis-compare/library-layered").resolve("analysis"), AnalysisOptions.DEFAULT);
 
         assertThat(compared.agreement()).as(report(compared)).isGreaterThanOrEqualTo(MINIMUM_AGREEMENT);
-        assertThat(Files.readString(output.resolve("dddlens.yaml"))).contains(
-            "{ class: model.Book, role: AGGREGATE_ROOT, identity: isbn }", "{ class: model.Copy, role: ENTITY, identity: id }",
-            "{ class: model.LoanId, role: IDENTITY }");
+        // the file names the profile; aggregates with their identity are more than the profile gives, so they stay
+        assertThat(Files.readString(output.resolve("dddlens.yaml"))).contains("\nprofile: layered\n",
+            "{ class: model.Book, role: AGGREGATE_ROOT, identity: isbn }",
+            "{ class: model.Copy, role: ENTITY, identity: id }");
         assertThat(output.resolve("run/domain")).isDirectoryContaining(path -> path.getFileName().toString()
             .startsWith("overview"));
     }
@@ -115,8 +116,7 @@ class AnalysisAcceptanceTest {
         final AnalysisResult result = analyzeFixture(output, runner, TestOnlyProfile.NAME);
 
         assertThat(result.selectedProfile()).isEqualTo(TestOnlyProfile.NAME);
-        assertThat(Files.readString(output.resolve("dddlens.yaml"))).contains("profile: test-only",
-            "role: APPLICATION_SERVICE");
+        assertThat(Files.readString(output.resolve("dddlens.yaml"))).contains("\nprofile: test-only\n");
     }
 
     /**
@@ -168,6 +168,18 @@ class AnalysisAcceptanceTest {
         assertThat(result.proposalFile()).isEqualTo(analysis.resolve("dddlens.proposed.yaml"));
         assertThat(analysis.resolve("dddlens.proposed.yaml")).exists();
         assertThat(result.agreement()).as(report(result)).isGreaterThanOrEqualTo(MINIMUM_AGREEMENT);
+    }
+
+    @Test
+    @DisplayName("names the entries of the hand-written configuration that a convention covers")
+    void shouldNameRedundantEntries() throws IOException {
+        final Path config = EXAMPLES.resolve("order-yaml").resolve("dddlens.yaml");
+        final Path analysis = Examples.output("analysis-redundant/order-yaml").resolve("analysis");
+
+        final AnalysisResult result = analyze("order-yaml", config, analysis, AnalysisOptions.DEFAULT);
+
+        assertThat(report(result)).contains("## Conventions", "### Entries that can be left out",
+            "| `classes` | `domain.Order` | `profileRules:hexagonal` |", "| `rules` | `identities` |");
     }
 
     /**

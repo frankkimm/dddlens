@@ -44,6 +44,9 @@ public final class UseCaseViewService {
 
     private static final Set<Role> OUTBOUND_PORTS = EnumSet.of(Role.SECONDARY_PORT, Role.REPOSITORY, Role.PORT);
 
+    /** Roles of the code that may call a use case inside the application. */
+    private static final Set<Role> SERVICES = EnumSet.of(Role.APPLICATION_SERVICE, Role.DOMAIN_SERVICE);
+
     /** Exceptions of the JDK an exception of an application extends. */
     private static final Set<String> EXCEPTIONS = Set.of("java.lang.Throwable", "java.lang.Exception",
         "java.lang.RuntimeException", "java.lang.Error", "java.lang.IllegalArgumentException",
@@ -214,6 +217,7 @@ public final class UseCaseViewService {
         private final SequenceEntries entries;
         private final Map<TypeRef, Participant> participants = new LinkedHashMap<>();
         private final Set<CallEdge> edges = new TreeSet<>();
+        private final Set<CallStep> callSteps = new TreeSet<>();
         private final Map<String, Endpoint> endpoints = new TreeMap<>();
         private final Map<TypeRef, AccessKind> aggregates = new TreeMap<>();
         private final Set<OpenEndKey> openEnds = new TreeSet<>();
@@ -241,7 +245,7 @@ public final class UseCaseViewService {
                 edges.add(new CallEdge(caller.adapter().qualifiedName(), entry.qualifiedName(), false));
                 operations.addAll(caller.operations());
             }
-            if (callers.isEmpty()) {
+            if (callers.isEmpty() && !calledInside(entry)) {
                 openEnds.add(new OpenEndKey(entry, OpenEndReason.NO_INBOUND_ADAPTER));
             }
             final TypeInfo info = model.types().get(entry);
@@ -269,7 +273,8 @@ public final class UseCaseViewService {
         UseCaseView receiver(final RimFacts.Receiver receiver) {
             add(receiver.adapter(), ViewLayer.INBOUND_ADAPTER, Reach.DIRECT);
             for (final CallSite call : receiver.calls()) {
-                call(receiver.adapter(), call);
+                // the calls of a receiver come from the facts of its adapter, without the method that makes them
+                call(receiver.adapter(), null, call);
             }
             run();
             return build(new EntryPoint(EntryKind.MESSAGE_RECEIVER, receiver.adapter(), receiver.channel(), null),
@@ -285,16 +290,25 @@ public final class UseCaseViewService {
                 }
                 for (final MethodInfo method : info.methods()) {
                     if (method.name().equals(visit.method())) {
-                        method.calls().forEach(call -> call(visit.type(), call));
+                        method.calls().forEach(call -> call(visit.type(), method, call));
                     }
                 }
             }
         }
 
         /**
+         * Notes the call that makes an edge from the calling type, with its method and line; without the calling
+         * method, e.g. of a receiver of messages, both stay unknown.
+         */
+        private void step(final TypeRef from, final MethodInfo caller, final CallSite call) {
+            callSteps.add(new CallStep(from.qualifiedName(), caller == null ? "" : caller.name(),
+                call.owner().qualifiedName(), call.method(), caller == null ? 0 : caller.lineOf(call).orElse(0)));
+        }
+
+        /**
          * Follows one call from a participant.
          */
-        private void call(final TypeRef from, final CallSite call) {
+        private void call(final TypeRef from, final MethodInfo caller, final CallSite call) {
             final TypeRef owner = call.owner();
             if (owner.equals(from)) {
                 enqueue(from, call.method());
@@ -310,17 +324,25 @@ public final class UseCaseViewService {
                 return;
             }
             if (OUTBOUND_PORTS.stream().anyMatch(roles::has) || !steps.isEmpty()) {
+                step(from, caller, call);
                 port(from, owner, call.method(), steps, roles);
                 return;
             }
             if (info.kind() == TypeKind.INTERFACE) {
                 final List<TypeRef> implementations = implementations(owner);
+                if (implementations.isEmpty() && roles.isEmpty()) {
+                    // an interface without role nobody implements in the code is a callback, e.g. an observer of the
+                    // progress the caller passes as lambda: no open end of the chain
+                    return;
+                }
                 if (implementations.isEmpty()) {
                     edge(from, owner, layer(roles), Reach.DIRECT, false);
+                    step(from, caller, call);
                     openEnds.add(new OpenEndKey(owner, OpenEndReason.NO_IMPLEMENTATION));
                     return;
                 }
                 edge(from, owner, layer(roles), Reach.DIRECT, false);
+                step(from, caller, call);
                 final boolean several = implementations.size() > 1;
                 for (final TypeRef implementation : implementations) {
                     edge(owner, implementation, layer(model.rolesOf(implementation)),
@@ -330,10 +352,13 @@ public final class UseCaseViewService {
                 return;
             }
             if (roles.isEmpty()) {
-                openEnds.add(new OpenEndKey(owner, OpenEndReason.UNASSIGNED_TYPE));
+                // a helper without role, e.g. the state of one derivation: the chain runs through it, its calls count
+                // for the use case, the helper itself is not drawn
+                enqueue(owner, call.method());
                 return;
             }
             edge(from, owner, layer(roles), Reach.DIRECT, false);
+            step(from, caller, call);
             if (roles.has(Role.AGGREGATE_ROOT)) {
                 aggregates.putIfAbsent(owner, AccessKind.READ);
             }
@@ -369,10 +394,14 @@ public final class UseCaseViewService {
                     }
                     final String source = step.persistence().size() == 1
                         ? step.persistence().getFirst().qualifiedName() : step.adapter().qualifiedName();
-                    for (final Endpoint endpoint : step.endpoints()) {
+                    for (final Endpoint reached : step.endpoints()) {
+                        // the name of the port method tells what the use case does with the entries of a table
+                        final Endpoint endpoint = reached.kind() == EndpointKind.TABLE
+                            ? reached.withUses(TableUse.of(step.method())) : reached;
                         endpoints.merge(endpoint.id(), endpoint, (known, other) -> new Endpoint(known.kind(),
                             known.name(), known.detail(), stronger(known.access(), other.access()),
-                            known.configured() || other.configured()));
+                            known.configured() || other.configured(), known.contractChannel())
+                            .withUses(other.uses()).withUses(known.uses()));
                         edges.add(new CallEdge(source, endpoint.id(), false));
                     }
                 }
@@ -432,9 +461,31 @@ public final class UseCaseViewService {
             return false;
         }
 
+        /**
+         * Tells whether a service of the application calls the entry, e.g. a handler that hands a decision on to
+         * another use case: such an entry is called inside, not left without caller. A caller without role, e.g. a
+         * controller the configuration does not know as adapter, does not count: that is the open end to show.
+         */
+        private boolean calledInside(final TypeRef entry) {
+            final Set<TypeRef> own = new HashSet<>(implementations(entry));
+            own.add(entry);
+            return model.types().values().stream().filter(type -> !own.contains(type.type()))
+                .filter(type -> SERVICES.stream().anyMatch(model.rolesOf(type.type())::has))
+                .flatMap(type -> type.methods().stream()).flatMap(method -> method.calls().stream())
+                .anyMatch(call -> call.owner().equals(entry));
+        }
+
+        /** The classes implementing a type, also through interfaces in between, e.g. an extension of a port. */
         private List<TypeRef> implementations(final TypeRef type) {
+            final Set<TypeRef> through = new HashSet<>(Set.of(type));
+            boolean grown = true;
+            while (grown) {
+                grown = model.types().values().stream().filter(candidate -> candidate.kind() == TypeKind.INTERFACE)
+                    .filter(candidate -> candidate.supertypes().stream().anyMatch(through::contains))
+                    .map(candidate -> through.add(candidate.type())).reduce(false, Boolean::logicalOr);
+            }
             return model.types().values().stream()
-                .filter(candidate -> candidate.supertypes().contains(type))
+                .filter(candidate -> candidate.supertypes().stream().anyMatch(through::contains))
                 .filter(candidate -> candidate.kind() == TypeKind.CLASS || candidate.kind() == TypeKind.RECORD)
                 .map(TypeInfo::type)
                 .sorted()
@@ -488,7 +539,7 @@ public final class UseCaseViewService {
                 .map(aggregate -> new AggregateAccess(aggregate.getKey(), aggregate.getValue())).toList();
             final List<OpenEnd> open = openEnds.stream().map(key -> new OpenEnd(key.at(), key.reason())).toList();
             return new UseCaseView(entry, input, kind, sorted, List.copyOf(edges), touched,
-                List.copyOf(endpoints.values().stream().sorted().toList()), open, null);
+                List.copyOf(endpoints.values().stream().sorted().toList()), open, null, List.copyOf(callSteps));
         }
     }
 

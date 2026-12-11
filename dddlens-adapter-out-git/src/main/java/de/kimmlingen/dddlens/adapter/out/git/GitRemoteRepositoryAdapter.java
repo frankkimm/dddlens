@@ -1,7 +1,7 @@
 package de.kimmlingen.dddlens.adapter.out.git;
 
 import de.kimmlingen.dddlens.adapter.out.git.GitCommands.Result;
-import de.kimmlingen.dddlens.application.port.out.RemoteRepositoryPort;
+import de.kimmlingen.dddlens.application.wizard.port.out.RemoteRepositoryPort;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Optional;

@@ -1,0 +1,647 @@
+{
+  "formatVersion": 1,
+  "generator": {
+    "dddlens": "0.1.0"
+  },
+  "language": "en",
+  "application": {
+    "basePackage": "com.example.shop",
+    "scope": [
+      "domain..",
+      "application.."
+    ],
+    "ignoredPackages": [],
+    "code": { "files": 12, "lines": 840, "largest": [ { "type": "com.example.shop.domain.Order", "lines": 120 } ] }
+  },
+  "types": [
+    {
+      "name": "com.example.shop.adapter.out.payment.PaymentClientAdapter",
+      "kind": "CLASS",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "OUTBOUND_SERVICE",
+          "source": {
+            "kind": "HEURISTIC",
+            "ref": "inheritRoleToSubtypes via PaymentPort",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Outbound adapter",
+          "abbreviation": "a.out"
+        },
+        "module": "order-adapters"
+      }
+    },
+    {
+      "name": "com.example.shop.adapter.out.persistence.OrderPersistenceAdapter",
+      "kind": "CLASS",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "OUTBOUND_SERVICE",
+          "source": {
+            "kind": "HEURISTIC",
+            "ref": "inheritRoleToSubtypes via OrderQueryPort",
+            "priority": 0
+          },
+          "details": {
+            "readsFrom": [
+              "com.example.shop.domain.Order"
+            ]
+          },
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Outbound adapter",
+          "abbreviation": "a.out"
+        },
+        "module": "order-adapters"
+      }
+    },
+    {
+      "name": "com.example.shop.application.model.OrderSummary",
+      "kind": "RECORD",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "READ_MODEL",
+          "source": {
+            "kind": "YAML_CLASS",
+            "ref": "classes[application.model.OrderSummary]",
+            "priority": 0
+          },
+          "details": {
+            "projectionOf": [
+              "com.example.shop.domain.Order"
+            ]
+          },
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Application",
+          "abbreviation": "app"
+        },
+        "module": "order-adapters"
+      }
+    },
+    {
+      "name": "com.example.shop.application.port.in.FindOrderQuery",
+      "kind": "RECORD",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "DOMAIN_COMMAND",
+          "source": {
+            "kind": "YAML_RULE",
+            "ref": "queries",
+            "priority": 0
+          },
+          "details": {
+            "query": true
+          },
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Inbound port",
+          "abbreviation": "in"
+        },
+        "module": "order-adapters"
+      }
+    },
+    {
+      "name": "com.example.shop.application.port.in.FindOrderUseCase",
+      "kind": "INTERFACE",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "APPLICATION_SERVICE",
+          "source": {
+            "kind": "YAML_RULE",
+            "ref": "use-cases",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Inbound port",
+          "abbreviation": "in"
+        },
+        "module": "order-adapters"
+      }
+    },
+    {
+      "name": "com.example.shop.application.port.in.PlaceOrderCommand",
+      "kind": "RECORD",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "DOMAIN_COMMAND",
+          "source": {
+            "kind": "YAML_RULE",
+            "ref": "commands",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Inbound port",
+          "abbreviation": "in"
+        },
+        "module": "order-adapters"
+      }
+    },
+    {
+      "name": "com.example.shop.application.port.in.PlaceOrderUseCase",
+      "kind": "INTERFACE",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "APPLICATION_SERVICE",
+          "source": {
+            "kind": "YAML_RULE",
+            "ref": "use-cases",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Inbound port",
+          "abbreviation": "in"
+        },
+        "module": "order-adapters"
+      }
+    },
+    {
+      "name": "com.example.shop.application.port.out.OrderQueryPort",
+      "kind": "INTERFACE",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "OUTBOUND_SERVICE",
+          "source": {
+            "kind": "YAML_CLASS",
+            "ref": "classes[application.port.out.OrderQueryPort]",
+            "priority": 0
+          },
+          "details": {
+            "readsFrom": [
+              "com.example.shop.domain.Order"
+            ]
+          },
+          "overruled": [
+            {
+              "role": "OUTBOUND_SERVICE",
+              "source": {
+                "kind": "YAML_RULE",
+                "ref": "ports",
+                "priority": 0
+              }
+            }
+          ]
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Outbound port",
+          "abbreviation": "out"
+        },
+        "module": "order-adapters"
+      }
+    },
+    {
+      "name": "com.example.shop.application.port.out.OrderRepository",
+      "kind": "INTERFACE",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "REPOSITORY",
+          "source": {
+            "kind": "YAML_CLASS",
+            "ref": "classes[application.port.out.OrderRepository]",
+            "priority": 0
+          },
+          "details": {
+            "aggregate": "com.example.shop.domain.Order"
+          },
+          "overruled": [
+            {
+              "role": "OUTBOUND_SERVICE",
+              "source": {
+                "kind": "YAML_RULE",
+                "ref": "ports",
+                "priority": 0
+              }
+            }
+          ]
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Outbound port",
+          "abbreviation": "out"
+        },
+        "module": "order-adapters"
+      }
+    },
+    {
+      "name": "com.example.shop.application.port.out.PaymentPort",
+      "kind": "INTERFACE",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "OUTBOUND_SERVICE",
+          "source": {
+            "kind": "YAML_RULE",
+            "ref": "ports",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Outbound port",
+          "abbreviation": "out"
+        },
+        "module": "order-adapters"
+      }
+    },
+    {
+      "name": "com.example.shop.application.usecase.FindOrderHandler",
+      "kind": "CLASS",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "APPLICATION_SERVICE",
+          "source": {
+            "kind": "HEURISTIC",
+            "ref": "inheritRoleToSubtypes via FindOrderUseCase",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Application",
+          "abbreviation": "app"
+        },
+        "module": "order-adapters"
+      }
+    },
+    {
+      "name": "com.example.shop.application.usecase.PlaceOrderHandler",
+      "kind": "CLASS",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "APPLICATION_SERVICE",
+          "source": {
+            "kind": "HEURISTIC",
+            "ref": "inheritRoleToSubtypes via PlaceOrderUseCase",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Application",
+          "abbreviation": "app"
+        },
+        "module": "order-adapters"
+      }
+    },
+    {
+      "name": "com.example.shop.domain.Order",
+      "kind": "CLASS",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "AGGREGATE_ROOT",
+          "source": {
+            "kind": "YAML_CLASS",
+            "ref": "classes[domain.Order]",
+            "priority": 0
+          },
+          "details": {
+            "identityField": "id"
+          },
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Domain",
+          "abbreviation": "d"
+        },
+        "module": "order-adapters"
+      }
+    },
+    {
+      "name": "com.example.shop.domain.OrderId",
+      "kind": "RECORD",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "IDENTITY",
+          "source": {
+            "kind": "YAML_RULE",
+            "ref": "identities",
+            "priority": 10
+          },
+          "details": {},
+          "overruled": [
+            {
+              "role": "VALUE_OBJECT",
+              "source": {
+                "kind": "YAML_RULE",
+                "ref": "values",
+                "priority": 0
+              }
+            }
+          ]
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Domain",
+          "abbreviation": "d"
+        },
+        "module": "order-adapters"
+      }
+    },
+    {
+      "name": "com.example.shop.domain.OrderLine",
+      "kind": "RECORD",
+      "roles": [
+        {
+          "family": "DDD",
+          "role": "VALUE_OBJECT",
+          "source": {
+            "kind": "YAML_RULE",
+            "ref": "values",
+            "priority": 0
+          },
+          "details": {},
+          "overruled": []
+        }
+      ],
+      "placement": {
+        "layer": {
+          "name": "Domain",
+          "abbreviation": "d"
+        },
+        "module": "order-adapters"
+      }
+    }
+  ],
+  "relations": [],
+  "findings": [],
+  "adapters": {
+    "inbound": [
+      {
+        "type": "com.example.shop.adapter.in.rest.OrdersController",
+        "apis": [
+          {
+            "type": "com.example.shop.api.rest.OrdersApi",
+            "operations": [
+              {
+                "name": "placeOrder",
+                "returnType": "OrderResponse",
+                "parameters": [
+                  {
+                    "name": "request",
+                    "type": "PlaceOrderRequest"
+                  }
+                ],
+                "http": {
+                  "method": "POST",
+                  "path": "/orders"
+                }
+              },
+              {
+                "name": "getOrder",
+                "returnType": "OrderResponse",
+                "parameters": [
+                  {
+                    "name": "id",
+                    "type": "String"
+                  }
+                ],
+                "http": {
+                  "method": "GET",
+                  "path": "/orders/{id}"
+                }
+              }
+            ]
+          }
+        ],
+        "services": [
+          "com.example.shop.application.port.in.PlaceOrderUseCase",
+          "com.example.shop.application.port.in.FindOrderUseCase"
+        ],
+        "requestModels": [
+          "com.example.shop.api.rest.model.PlaceOrderRequest"
+        ],
+        "mappers": [
+          "com.example.shop.adapter.in.rest.OrderRestMapper"
+        ]
+      }
+    ],
+    "outbound": [
+      {
+        "type": "com.example.shop.adapter.out.payment.PaymentClientAdapter",
+        "ports": [
+          "com.example.shop.application.port.out.PaymentPort"
+        ],
+        "clients": [
+          {
+            "type": "com.example.shop.adapter.out.payment.PaymentRestClient",
+            "operations": [
+              {
+                "name": "pay",
+                "returnType": "PaymentResponse",
+                "parameters": [
+                  {
+                    "name": "request",
+                    "type": "PaymentRequest"
+                  }
+                ],
+                "http": {
+                  "method": "POST",
+                  "path": "/payments"
+                }
+              }
+            ],
+            "requestModels": [
+              "com.example.shop.client.payment.model.PaymentRequest"
+            ],
+            "responseModels": [
+              "com.example.shop.client.payment.model.PaymentResponse"
+            ]
+          }
+        ],
+        "repositories": [],
+        "mappers": [
+          "com.example.shop.adapter.out.payment.PaymentMapper"
+        ],
+        "entities": []
+      },
+      {
+        "type": "com.example.shop.adapter.out.persistence.OrderPersistenceAdapter",
+        "ports": [
+          "com.example.shop.application.port.out.OrderRepository",
+          "com.example.shop.application.port.out.OrderQueryPort"
+        ],
+        "clients": [],
+        "repositories": [
+          {
+            "type": "com.example.shop.adapter.out.persistence.OrderJpaRepository",
+            "manages": null,
+            "uses": [
+              "com.example.shop.adapter.out.persistence.OrderEntity",
+              "com.example.shop.adapter.out.persistence.OrderLineEntity"
+            ]
+          }
+        ],
+        "mappers": [
+          "com.example.shop.adapter.out.persistence.OrderEntityMapper"
+        ],
+        "entities": [
+          "com.example.shop.adapter.out.persistence.OrderEntity"
+        ]
+      }
+    ],
+    "persistence": {
+      "entities": [
+        {
+          "type": "com.example.shop.adapter.out.persistence.OrderEntity",
+          "table": "orders",
+          "members": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "kind": "PRIMARY_KEY",
+              "column": "id"
+            },
+            {
+              "name": "customer",
+              "type": "String",
+              "kind": "COLUMN",
+              "column": "customer_name"
+            },
+            {
+              "name": "tags",
+              "type": "List<String>",
+              "kind": "COLLECTION",
+              "column": "order_tags"
+            }
+          ],
+          "embeddedKeys": [],
+          "collectionTables": [
+            {
+              "table": "order_tags",
+              "field": "tags",
+              "joinColumn": "order_id",
+              "elementColumn": "tag",
+              "elementType": "String"
+            }
+          ]
+        },
+        {
+          "type": "com.example.shop.adapter.out.persistence.OrderLineEntity",
+          "table": "order_line",
+          "members": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "kind": "PRIMARY_KEY",
+              "column": "id"
+            },
+            {
+              "name": "orderId",
+              "type": "UUID",
+              "kind": "COLUMN",
+              "column": "order_id"
+            },
+            {
+              "name": "product",
+              "type": "String",
+              "kind": "COLUMN",
+              "column": "product"
+            },
+            {
+              "name": "quantity",
+              "type": "int",
+              "kind": "COLUMN",
+              "column": "quantity"
+            }
+          ],
+          "embeddedKeys": [],
+          "collectionTables": []
+        }
+      ],
+      "foreignKeys": [
+        {
+          "name": "fk_order_line_order",
+          "baseTable": "order_line",
+          "baseColumns": "order_id",
+          "referencedTable": "orders",
+          "referencedColumns": "id"
+        }
+      ]
+    },
+    "mappings": [
+      {
+        "mapper": "com.example.shop.adapter.in.rest.OrderRestMapper",
+        "source": "com.example.shop.api.rest.model.PlaceOrderRequest",
+        "target": "com.example.shop.application.port.in.PlaceOrderCommand"
+      },
+      {
+        "mapper": "com.example.shop.adapter.in.rest.OrderRestMapper",
+        "source": "com.example.shop.application.model.OrderSummary",
+        "target": "com.example.shop.api.rest.model.OrderResponse"
+      },
+      {
+        "mapper": "com.example.shop.adapter.out.payment.PaymentMapper",
+        "source": "com.example.shop.domain.OrderId",
+        "target": "com.example.shop.client.payment.model.PaymentRequest"
+      },
+      {
+        "mapper": "com.example.shop.adapter.out.persistence.OrderEntityMapper",
+        "source": "com.example.shop.domain.Order",
+        "target": "com.example.shop.adapter.out.persistence.OrderEntity"
+      },
+      {
+        "mapper": "com.example.shop.adapter.out.persistence.OrderEntityMapper",
+        "source": "com.example.shop.adapter.out.persistence.OrderEntity",
+        "target": "com.example.shop.application.model.OrderSummary"
+      }
+    ]
+  }
+}

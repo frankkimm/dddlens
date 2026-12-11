@@ -37,9 +37,9 @@ out — Outbound port
 a.out — Outbound adapter
 ]
 [<LGS> Modules |
-aoj — dddlens-adapter-out-json
 aor — dddlens-adapter-out-render
 app — dddlens-application
+out — dddlens-output
 ]
 ]
 
@@ -70,11 +70,12 @@ app — dddlens-application
 |
 + List<Diagram> render(ArchitectureModel, RenderingEnvironment)
 ]
-[<AD> ⟦a.out:aoj⟧ ModelExportAdapter <<Adapter>> ]
+[<AD> ⟦a.out:out⟧ ModelExportAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ ModelExportPort <<SecondaryPort>> |
 |
 + Document export(ArchitectureModel, RenderingEnvironment)
 + Document export(ArchitectureModel, RenderingEnvironment, List<DiagramImages>)
++ List<Document> exports(ArchitectureModel, RenderingEnvironment, List<DiagramImages>)
 ]
 
 [<SP>⟦out:app⟧ DiagramRenderPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ RenderAdapter <<Adapter>>]
@@ -82,4 +83,4 @@ app — dddlens-application
 [<SP>⟦out:app⟧ AdapterDiagramPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ AdapterDiagramAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ OutputPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ FileOutputAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ ModelSequenceDiagramPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ ModelSequenceDiagramAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ ModelExportPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aoj⟧ ModelExportAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ ModelExportPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:out⟧ ModelExportAdapter <<Adapter>>]

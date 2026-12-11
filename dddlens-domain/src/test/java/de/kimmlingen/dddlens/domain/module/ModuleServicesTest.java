@@ -137,7 +137,9 @@ class ModuleServicesTest {
         @Test
         @DisplayName("know the groups of libraries by the longest prefix, also further ones")
         void shouldTellTheGroupsOfLibraries() {
-            final LibraryGroups groups = new LibraryGroups(Map.of("com.example.messaging", LibraryGroup.MESSAGING));
+            final LibraryGroups groups = new LibraryGroups(Map.of("org.springframework", LibraryGroup.FRAMEWORK,
+                "org.springframework:spring-web", LibraryGroup.WEB, "org.springframework.data", LibraryGroup.PERSISTENCE),
+                Map.of("com.example.messaging", LibraryGroup.MESSAGING));
 
             assertThat(groups.group("org.springframework", "spring-web")).isEqualTo(LibraryGroup.WEB);
             assertThat(groups.group("org.springframework", "spring-context")).isEqualTo(LibraryGroup.FRAMEWORK);

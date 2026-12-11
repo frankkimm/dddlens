@@ -1,8 +1,8 @@
 package de.kimmlingen.dddlens.adapter.out.git;
 
+import de.kimmlingen.dddlens.application.comparison.model.CodeStates;
+import de.kimmlingen.dddlens.application.comparison.model.CodeStates.CodeState;
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.CodeStates;
-import de.kimmlingen.dddlens.application.model.CodeStates.CodeState;
 import de.kimmlingen.dddlens.testsupport.TestFolders;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

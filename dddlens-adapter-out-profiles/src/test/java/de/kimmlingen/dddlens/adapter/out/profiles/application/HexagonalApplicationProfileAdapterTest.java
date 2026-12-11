@@ -1,6 +1,7 @@
 package de.kimmlingen.dddlens.adapter.out.profiles.application;
 
 import de.kimmlingen.dddlens.adapter.out.profiles.FactsBuilder;
+import de.kimmlingen.dddlens.adapter.out.profiles.ProfileTestHints;
 import de.kimmlingen.dddlens.domain.analysis.ProfileAssessment;
 import de.kimmlingen.dddlens.domain.analysis.ProfileCharacteristic;
 import de.kimmlingen.dddlens.domain.analysis.ProfileProposal;
@@ -21,7 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @DisplayName("HexagonalApplicationProfileAdapter")
 class HexagonalApplicationProfileAdapterTest {
 
-    private final HexagonalApplicationProfileAdapter profile = new HexagonalApplicationProfileAdapter();
+    private final HexagonalApplicationProfileAdapter profile = new HexagonalApplicationProfileAdapter(ProfileTestHints.JAVA);
 
     @Test
     @DisplayName("proposes primary ports, handlers, commands and secondary ports")

@@ -1,0 +1,22 @@
+asyncapi: 3.0.0
+info:
+  title: Shipping events
+  version: 1.0.0
+  description: Shipments announced by the shipping service.
+channels:
+  shipments:
+    address: shipments
+    messages:
+      ShipmentAnnounced:
+        $ref: '#/components/messages/ShipmentAnnounced'
+operations:
+  announceShipment:
+    action: send
+    channel:
+      $ref: '#/channels/shipments'
+components:
+  messages:
+    ShipmentAnnounced:
+      name: ShipmentAnnounced
+      payload:
+        type: string

@@ -1,0 +1,11 @@
+openapi: 3.0.3
+info:
+  title: Payment API
+  version: 1.0.0
+paths:
+  /payments:
+    post:
+      operationId: pay
+      responses:
+        '200':
+          description: the receipt

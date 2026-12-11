@@ -37,15 +37,15 @@ out — Outbound port
 a.out — Outbound adapter
 ]
 [<LGS> Modules |
-aod — dddlens-adapter-out-dlc
 app — dddlens-application
+jav — dddlens-java
 ]
 ]
 
-[<AD> ⟦a.out:aod⟧ DlcSequenceDiagramAdapter <<Adapter>> ]
+[<AD> ⟦a.out:jav⟧ DlcSequenceDiagramAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ WovenSequenceDiagramPort <<SecondaryPort>> |
 |
 + List<Diagram> render(ArchitectureModel, RenderingEnvironment)
 ]
 
-[<SP>⟦out:app⟧ WovenSequenceDiagramPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aod⟧ DlcSequenceDiagramAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ WovenSequenceDiagramPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:jav⟧ DlcSequenceDiagramAdapter <<Adapter>>]

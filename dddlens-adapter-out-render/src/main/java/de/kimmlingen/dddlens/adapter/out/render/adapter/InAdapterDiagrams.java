@@ -22,13 +22,28 @@ final class InAdapterDiagrams {
 
     private final String providesLabel;
 
+    private final ChannelNodes channels;
+
     /**
-     * Creates the builder.
+     * Creates the builder without contract channels and with English labels of the channels.
      *
      * @param nodes         boxes of the types
      * @param providesLabel label of the edge from a service to its result type
      */
     InAdapterDiagrams(final AdapterNodes nodes, final String providesLabel) {
+        this(nodes, providesLabel, new ChannelNodes(java.util.Map.of(), title -> "contract channel: " + title, "sends",
+            "receives"));
+    }
+
+    /**
+     * Creates the builder.
+     *
+     * @param nodes         boxes of the types
+     * @param providesLabel label of the edge from a service to its result type
+     * @param channels      the boxes of the channels a listener receives from
+     */
+    InAdapterDiagrams(final AdapterNodes nodes, final String providesLabel, final ChannelNodes channels) {
+        this.channels = channels;
         this.nodes = nodes;
         this.providesLabel = providesLabel;
     }
@@ -60,6 +75,7 @@ final class InAdapterDiagrams {
         final AdapterGraph graph = new AdapterGraph();
         final String id = adapter.type().qualifiedName();
         addAdapterWithApis(graph, adapter);
+        channels.addReceived(graph, id, adapter.received());
         for (final ServiceCall call : adapter.services()) {
             addService(graph, adapter, call);
             addServiceSignature(graph, call);

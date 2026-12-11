@@ -1,11 +1,9 @@
 package de.kimmlingen.dddlens.adapter.in.maven;
 
+import de.kimmlingen.dddlens.application.analysis.model.AnalysisOptions;
+import de.kimmlingen.dddlens.application.analysis.port.in.AnalysisResult;
+import de.kimmlingen.dddlens.application.analysis.port.in.AnalyzeApplicationCommand;
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.AnalysisOptions;
-import de.kimmlingen.dddlens.application.port.in.AnalysisResult;
-import de.kimmlingen.dddlens.application.port.in.AnalyzeApplicationCommand;
-import de.kimmlingen.dddlens.application.port.in.AnalyzeApplicationUseCase;
-import de.kimmlingen.dddlens.application.port.in.CompileSourcesUseCase;
 import de.kimmlingen.dddlens.bootstrap.DddlensRunner;
 import java.io.File;
 import java.util.List;
@@ -13,6 +11,7 @@ import java.util.Locale;
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
+import org.apache.maven.plugin.descriptor.PluginDescriptor;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.plugins.annotations.ResolutionScope;
@@ -25,8 +24,6 @@ import org.apache.maven.project.MavenProject;
  */
 @Mojo(name = "analyze", threadSafe = true, requiresDependencyResolution = ResolutionScope.TEST)
 public class AnalyzeMojo extends AbstractMojo {
-
-    private final AnalyzeApplicationUseCase analyzeApplication;
 
     @Parameter(defaultValue = "${project}", readonly = true, required = true)
     private MavenProject project;
@@ -59,18 +56,28 @@ public class AnalyzeMojo extends AbstractMojo {
     @Parameter(property = "dddlens.source", defaultValue = "auto")
     private String source;
 
-    private final CompileSourcesUseCase compileSources;
+    /** The running plugin; its {@code <dependencies>} in the POM of the project are extensions. */
+    @Parameter(defaultValue = "${plugin}", readonly = true)
+    private PluginDescriptor plugin;
+
+    /** Identifiers of extensions to switch off, e.g. {@code java-kafka}. */
+    @Parameter
+    private List<String> disabledPlugins;
+
+    private DddlensRunner wired;
 
     /**
-     * Creates the goal with the default wiring.
+     * Creates the goal; the use cases of the composition root are wired when it runs.
      */
     public AnalyzeMojo() {
-        this(new DddlensRunner());
+        // wired when the goal runs, with the extensions of the plugin
     }
 
-    private AnalyzeMojo(final DddlensRunner wiring) {
-        this.analyzeApplication = wiring.analyzeApplication();
-        this.compileSources = wiring.compileSources();
+    private DddlensRunner runner() {
+        if (wired == null) {
+            wired = new DddlensRunner(MojoPlugins.settings(plugin, disabledPlugins));
+        }
+        return wired;
     }
 
     /**
@@ -83,8 +90,8 @@ public class AnalyzeMojo extends AbstractMojo {
     public void execute() throws MojoExecutionException, MojoFailureException {
         final AnalysisResult result;
         try (ProjectEntries.GoalInput goal = ProjectEntries.prepare(project, classesDirectories, artifacts, source,
-                compileSources)) {
-            result = analyzeApplication.execute(new AnalyzeApplicationCommand(goal.input(), configFile.toPath(),
+                runner().compileSources(), runner().collectCodeFacts())) {
+            result = runner().analyzeApplication().execute(new AnalyzeApplicationCommand(goal.input(), configFile.toPath(),
                 outputDirectory.toPath().resolve("analysis"), new AnalysisOptions(profile, basePackage, language)));
         } catch (final DddlensException e) {
             throw new MojoExecutionException(e.getMessage(), e);

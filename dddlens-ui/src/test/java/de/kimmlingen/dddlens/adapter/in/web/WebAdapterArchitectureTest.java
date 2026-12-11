@@ -27,8 +27,8 @@ class WebAdapterArchitectureTest {
     void shouldReachTheApplicationThroughUseCasesOnly() {
         assertThat(classes).isNotEmpty();
         noClasses().that().resideInAPackage(BASE + ".adapter.in.web..")
-            .should().dependOnClassesThat().resideInAnyPackage(BASE + ".application.service..",
-                BASE + ".application.usecase..", BASE + ".application.port.out..", BASE + ".adapter.out..")
+            .should().dependOnClassesThat().resideInAnyPackage(BASE + ".application..service..",
+                BASE + ".application..usecase..", BASE + ".application..port.out..", BASE + ".adapter.out..")
             .check(classes);
     }
 }

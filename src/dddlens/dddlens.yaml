@@ -1,578 +1,162 @@
-# dddlens describes its own architecture. The build checks the areas and the overview image (SelfPartitions- and
-# SelfOverviewImageAcceptanceTest); the showcase (dddlens-showcase) renders all diagrams into its gallery/self/.
-#
-# dddlens has a domain module with the role model, but no aggregate with an identity of its own. It is therefore
-# drawn as one domain picture: the role model in frames around its roots, with the use cases, services and ports
-# that work on it. Adapters are shown in the adapter diagrams.
+# dddlens describes its own architecture; SelfPartitions- and SelfOverviewImageAcceptanceTest check it, the showcase
+# renders it into gallery/self/. The conventions give the roles of the profile, ignore technical packages and nested
+# helpers and switch on adapter and sequence diagrams; the file names only what they do not cover, each with a reason.
+# dddlens has no aggregate with an identity of its own: the role model is one domain picture with frames around its
+# roots and the use cases, services and ports that work on it.
 version: 1
 basePackage: de.kimmlingen.dddlens
 
 scope:
-  packages:
-    - application..
-    - adapter..
-    - bootstrap..
-    - domain..
-  # Errors: no role, never reported.
-  ignorePackages:
-    - application.error..
+  packages: [application.., adapter.., bootstrap.., domain..]   # without spi and the renderers, which hold no role
 
 rules:
-  # Inbound ports with their commands and results, and their implementations
-  - { id: use-cases, package: application.port.in, kind: interface, nameSuffix: UseCase,
-      role: [APPLICATION_SERVICE, PRIMARY_PORT] }
-  - { id: commands, package: application.port.in, nameSuffix: Command, role: DOMAIN_COMMAND }
-  - { id: results, package: application.port.in, nameSuffix: Result, role: APPLICATION_MODEL }
-  # inputs of reading use cases
-  - { id: queries, package: application.port.in, nameSuffix: Query, role: APPLICATION_MODEL }
-  # Data the use cases work with: configuration and inputs of the adapters
-  - { id: application-models, package: application.model, kind: record, role: APPLICATION_MODEL }
-  # Views for the web UI: records, their sealed families and the index across the applications
-  - { id: view-models, package: application.model.view, role: APPLICATION_MODEL }
-  - { id: source-results, package: application.port.in, kind: record, nameSuffix: Source, role: APPLICATION_MODEL }
-  - { id: handlers, package: application.usecase, nameSuffix: Handler, role: APPLICATION_SERVICE }
-
-  # Services of the application layer; the remaining classes there are helpers
-  - { id: services, package: application.service, nameSuffix: Service, role: APPLICATION_SERVICE, priority: 10 }
-  - { id: service-helpers, package: application.service, role: IGNORE }
-
-  # The role model: records are values (enums need no role); they form the data model diagram
+  # application layer: the profile takes commands, results and records of the models as data, too
+  - { id: commands, package: application..port.in, nameSuffix: Command, role: DOMAIN_COMMAND }   # use case input
+  - { id: results, package: application..port.in, nameSuffix: Result, role: APPLICATION_MODEL }  # use case output
+  - { id: queries, package: application..port.in, nameSuffix: Query, role: APPLICATION_MODEL }   # reading input
+  - { id: source-results, package: application..port.in, kind: record, nameSuffix: Source, role: APPLICATION_MODEL }
+  - { id: application-models, package: application..model, kind: record, role: APPLICATION_MODEL }  # data of use cases
+  - { id: model-enums, package: application..model, kind: enum, role: IGNORE }   # values of fields, no role
+  - { id: view-models, package: application..model.view, role: APPLICATION_MODEL }  # views of the web UI, also sealed
+  - { id: services, package: application..service, nameSuffix: Service, role: APPLICATION_SERVICE, priority: 10 }
+  - { id: service-helpers, package: application..service, role: IGNORE }   # the other classes there are helpers
+  # domain: records are values of the role model and form its data model diagram (enums need no role)
   - { id: domain-model, package: domain.., kind: record, role: VALUE_OBJECT, priority: 10 }
-  - { id: sequence, package: domain.diagram, nameSuffix: Sequence, kind: class, role: VALUE_OBJECT }
-  # Alternatives within the adapter model: sealed interfaces of values
-  - { id: adapter-model-parts, package: domain.adapter, kind: interface, role: VALUE_OBJECT }
-  # System overview: values, alternatives of values and the rules that assemble the system
-  - { id: system-model-parts, package: domain.system, kind: interface, role: VALUE_OBJECT }
-  - { id: system-rules, package: domain.system, kind: class, role: DOMAIN_SERVICE }
-  # Architecture diff: the comparisons are rules of the domain; the read exports are values
-  - { id: diff-services, package: domain.diff, kind: class, nameSuffix: Service, role: DOMAIN_SERVICE }
-  # Parts of an application: assignment and derivations are rules of the domain
-  - { id: partition-services, package: domain.context, kind: class, role: DOMAIN_SERVICE }
-  # Maven modules: layer, check and library groups are rules of the domain
-  - { id: module-services, package: domain.module, kind: class, role: DOMAIN_SERVICE }
-
-  # Rules of the role model
-  - { id: domain-services, package: domain.service, role: DOMAIN_SERVICE }
-  - { id: use-case-services, package: domain.usecase, kind: class, nameSuffix: Service, role: DOMAIN_SERVICE }
-  - { id: page-assemblers, package: domain.documentation, kind: class, nameSuffix: Assembler, role: DOMAIN_SERVICE }
-
-  # Outbound ports and the adapters implementing them
-  - { id: ports, package: application.port.out, kind: interface, nameSuffix: Port, role: SECONDARY_PORT }
-  - { id: adapters, package: adapter.out.., kind: class, nameSuffix: Adapter, role: SECONDARY_ADAPTER,
-      priority: 10 }
+  - { id: sequence, package: domain.diagram, nameSuffix: Sequence, kind: class, role: VALUE_OBJECT }   # a value
+  - { id: adapter-model-parts, package: domain.adapter, kind: interface, role: VALUE_OBJECT }   # sealed alternatives
+  - { id: system-model-parts, package: domain.system, kind: interface, role: VALUE_OBJECT }    # sealed alternatives
+  - { id: module-services, package: domain.module, kind: class, role: DOMAIN_SERVICE }   # layer, check, groups
+  # adapters: the profile would give helpers of the adapters a role, too
+  - { id: adapters, package: adapter.out.., kind: class, nameSuffix: Adapter, role: SECONDARY_ADAPTER, priority: 10 }
   - { id: adapter-helpers, package: adapter.., role: IGNORE }
-
-  # Maven integration: the goals are primary adapters
-  - { id: mojo, package: adapter.in.maven, nameSuffix: Mojo, role: PRIMARY_ADAPTER, priority: 20 }
-  # Command line: the command that runs a workspace is the primary adapter; the entry point only dispatches
+  - { id: mojo, package: adapter.in.maven, nameSuffix: Mojo, role: PRIMARY_ADAPTER, priority: 20 }   # Maven goals
+  # command line: the commands are primary adapters; the entry point only dispatches, clean only deletes
   - { id: cli, package: adapter.in.cli, nameSuffix: RunCommand, role: PRIMARY_ADAPTER, priority: 20 }
   - { id: cli-diff, package: adapter.in.cli, nameSuffix: DiffCommand, role: PRIMARY_ADAPTER, priority: 20 }
   - { id: cli-analyze, package: adapter.in.cli, nameSuffix: AnalyzeCommand, role: PRIMARY_ADAPTER, priority: 20 }
-  # Web UI: the controllers of queries and commands are the primary adapters; server, runs and guard are their
-  # technical frame
+  - { id: cli-config, package: adapter.in.cli, nameSuffix: ConfigCommand, role: PRIMARY_ADAPTER, priority: 20 }
+  # web UI: the controllers are primary adapters; server, runs and guard are their technical frame
   - { id: web, package: adapter.in.web, nameSuffix: Controller, role: PRIMARY_ADAPTER, priority: 20 }
-
-  # Composition root: wires use cases and adapters, has no role of its own
-  - { id: composition-root, package: bootstrap, role: IGNORE }
+  - { id: composition-root, package: bootstrap, role: IGNORE }   # wires use cases and adapters, no role of its own
 
 classes:
-  # Read access to the adapter code, no data
-  - { class: application.model.AdapterCode, role: IGNORE }
-  # Observer passed with the command of a workspace run, implemented by the accesses
-  - { class: application.port.in.WorkspaceProgress, role: IGNORE }
-  - { class: application.port.in.AnalysisProgress, role: IGNORE }
-  # Receiver of the counted progress of a step, reached by the work through a scoped value
-  - { class: application.model.WorkProgress, role: IGNORE }
-  # Wrapper of the result or the failure of one application of a workspace analysis
-  - { class: application.port.in.WorkspaceAnalysisResult.ApplicationAnalysis, role: IGNORE }
-  # Result of compiling the sources for a goal
-  - { class: application.port.in.CompiledInput, role: APPLICATION_MODEL }
-  # Source of a compared export: alternatives of values
-  - { class: application.model.ModelSource, role: APPLICATION_MODEL }
-  # Strategy for the kinds of relationships: rules of the domain
-  - { class: domain.system.RelationKindRule, role: DOMAIN_SERVICE }
-  - { class: domain.usecase.ReverseIndex, role: DOMAIN_SERVICE }
-  - { class: domain.usecase.UseCaseKinds, role: DOMAIN_SERVICE }
-  - { class: domain.documentation.ApplicationPageAssembler.Run, role: IGNORE }
-  - { class: domain.documentation.Block, role: VALUE_OBJECT }
+  # helpers and carriers without a concept of their own; most would otherwise get a role from the rules above
+  - { class: application.adaptermodel.model.AdapterCode, role: IGNORE }   # read access to the adapter code
+  - { class: application.workspace.port.in.WorkspaceProgress, role: IGNORE }   # observer of a workspace run
+  - { class: application.analysis.port.in.AnalysisProgress, role: IGNORE }    # observer of an analysis
+  - { class: application.workspace.model.WorkProgress, role: IGNORE }   # receiver of the progress of a step
+  - { class: application.analysis.port.in.WorkspaceAnalysisResult.ApplicationAnalysis, role: IGNORE }   # wrapper
+  - { class: domain.documentation.ApplicationPageAssembler.Run, role: IGNORE }   # state of one assembly
+  - { class: domain.system.PortSignatures, role: IGNORE }   # helper of the system rules
+  - { class: domain.system.SystemAssembler.Assembly, role: IGNORE }   # state of one assembly
+  - { class: domain.system.ApplicationInput, role: IGNORE }   # carries a model, would pull it into its frame
+  # carries the configuration of each application, would pull it into its frame
+  - { class: application.correction.port.in.EffectiveConfigurationResult, role: IGNORE }
+  - { class: domain.diagram.Choices, role: IGNORE }   # names of the display values
+  - { class: domain.model.RelationDerivation.Run, role: IGNORE }   # state of one derivation
+  - { class: domain.diagram.DiagramContent.Graph, role: IGNORE }   # graph of the flow rule
+  - { class: domain.diagram.DiagramContent.PictureFrames, role: IGNORE }     # part of the flow rule
+  - { class: domain.diagram.DiagramContent.PictureServices, role: IGNORE }   # part of the flow rule
+  - { class: domain.analysis.RuleGeneralizer.Run, role: IGNORE }   # state of one condensing
+  # rules of the domain that are classes outside the service packages
+  - { class: domain.system.RelationKindRule, role: DOMAIN_SERVICE }   # strategy for the kinds of relationships
+  - { class: domain.usecase.UseCaseKinds, role: DOMAIN_SERVICE }   # reading or writing use case
+  - { class: domain.diagram.DisplaySettings, role: DOMAIN_SERVICE }   # inheritance of the display options
+  - { class: domain.diagram.SequenceEntries, role: DOMAIN_SERVICE }   # which use cases get a sequence
+  - { class: domain.context.TypeUsages, role: VALUE_OBJECT }   # uses between types, computed from the model
+  # data handed to or returned by ports, nested in the port or outside the model packages
   - { class: domain.documentation.ApplicationPageInput, role: APPLICATION_MODEL }
   - { class: domain.documentation.SystemPageInput, role: APPLICATION_MODEL }
-  - { class: application.port.out.PageContext, role: APPLICATION_MODEL }
-  - { class: application.port.out.DiagramFiles, role: APPLICATION_MODEL }
-  - { class: application.port.out.PageWriteResult, role: APPLICATION_MODEL }
-  # Helpers of the system rules, no concept of their own
-  - { class: domain.system.PortSignatures, role: IGNORE }
-  - { class: domain.system.SystemAssembler.Assembly, role: IGNORE }
-  # Input bundle of the assembler: carries an architecture model, would otherwise pull it into its frame
-  - { class: domain.system.ApplicationInput, role: IGNORE }
-  # Display options: the inheritance over the levels is a rule of the domain; names of the values are a helper
-  - { class: domain.diagram.DisplaySettings, role: DOMAIN_SERVICE }
-  - { class: domain.diagram.Choices, role: IGNORE }
-  # Derivation of the relations of the model: a rule of the domain; its run is a helper
-  - { class: domain.model.RelationDerivation, role: DOMAIN_SERVICE }
-  - { class: domain.model.RelationDerivation.Run, role: IGNORE }
-  # Flow rule of the domain diagrams: a rule of the domain; its graph is a helper
-  - { class: domain.diagram.DiagramContent, role: DOMAIN_SERVICE }
-  - { class: domain.diagram.DiagramContent.Graph, role: IGNORE }
-  - { class: domain.diagram.DiagramContent.PictureFrames, role: IGNORE }
-  - { class: domain.diagram.DiagramContent.PictureServices, role: IGNORE }
-  # Which use cases get a sequence diagram: a rule of the domain
-  - { class: domain.diagram.SequenceEntries, role: DOMAIN_SERVICE }
-  # Uses between types: a value computed from the model
-  - { class: domain.context.TypeUsages, role: VALUE_OBJECT }
-  # Analysis: choice of the profile, condensing, confidence and comparison are rules of the domain; the run of the
-  # condensing is a helper
-  - { class: domain.analysis.ConfidenceRule, role: DOMAIN_SERVICE }
-  - { class: domain.analysis.ModuleEvidence, role: DOMAIN_SERVICE }
-  - { class: domain.analysis.PartitionRule, role: DOMAIN_SERVICE }
-  - { class: domain.analysis.ModulePartitionRule, role: DOMAIN_SERVICE }
-  - { class: domain.analysis.ProfileSelection, role: DOMAIN_SERVICE }
-  - { class: domain.analysis.ProposalComparison, role: DOMAIN_SERVICE }
-  - { class: domain.analysis.RuleGeneralizer, role: DOMAIN_SERVICE }
-  - { class: domain.analysis.RuleGeneralizer.Run, role: IGNORE }
-  # corrections from the web UI: the requests are values, the policy decides
-  - { class: domain.correction.Correction, role: VALUE_OBJECT }
-  - { class: domain.correction.ConfigurationChange, role: VALUE_OBJECT }
-  - { class: domain.correction.CorrectionPolicy, role: DOMAIN_SERVICE }
-  - { class: domain.correction.RuleChange, role: VALUE_OBJECT }
-  - { class: domain.correction.RulePolicy, role: DOMAIN_SERVICE }
-  - { class: domain.correction.RuleImpact, role: DOMAIN_SERVICE }
-  - { class: domain.correction.AccessPolicy, role: DOMAIN_SERVICE }
-  # recording runs of the web UI in Git
-  - { class: domain.recording.RecordingPolicy, role: DOMAIN_SERVICE }
-  # history of the workspace from Git
-  - { class: domain.history.MetricsCalculator, role: DOMAIN_SERVICE }
-  - { class: application.port.out.HistoryPort.Commit, role: APPLICATION_MODEL }
-  - { class: application.port.out.CodeChangesPort.Changes, role: APPLICATION_MODEL }
-  - { class: application.port.out.CodeChangesPort.FileChange, role: APPLICATION_MODEL }
-  # wizard of the web UI: the policy decides, the ports answer with values
-  - { class: domain.wizard.WizardPolicy, role: DOMAIN_SERVICE }
-  - { class: application.model.Wizard, role: APPLICATION_MODEL }
-  - { class: application.port.out.ProjectFolderPort.Folder, role: APPLICATION_MODEL }
-  - { class: application.port.out.RemoteRepositoryPort.State, role: APPLICATION_MODEL }
-  - { class: application.port.out.ProjectRevisionPort.Revision, role: APPLICATION_MODEL }
-  - { class: application.model.QuickRunOutputs, role: APPLICATION_MODEL }
+  - { class: application.history.port.out.HistoryPort.Commit, role: APPLICATION_MODEL }
+  - { class: application.history.port.out.CodeChangesPort.Changes, role: APPLICATION_MODEL }
+  - { class: application.history.port.out.CodeChangesPort.FileChange, role: APPLICATION_MODEL }
+  - { class: application.wizard.port.out.ProjectFolderPort.Folder, role: APPLICATION_MODEL }
+  - { class: application.wizard.port.out.RemoteRepositoryPort.State, role: APPLICATION_MODEL }
+  - { class: application.workspace.port.out.ProjectRevisionPort.Revision, role: APPLICATION_MODEL }
 
+# adapter.in.., adapter.out.. and the outbound ports below application..port.out.. hold by convention
 adapters:
-  in:
-    package: adapter.in..
   out:
-    package: adapter.out..
-    portPackage: application.port.out..
-    groups:
-      bytecode:
-        - adapter.out.bytecode.ClassFileInventoryAdapter
-        - adapter.out.bytecode.DlcMarkerRoleSourceAdapter
-        - adapter.out.bytecode.JMoleculesRoleSourceAdapter
-        - adapter.out.bytecode.EnhancementAdapter
-        - adapter.out.bytecode.adaptermodel.AdapterModelAdapter
-        - adapter.out.bytecode.adaptermodel.AdapterCodeAdapter
-      domainlifecycles:
-        - adapter.out.dlc.DlcSequenceDiagramAdapter
-      configuration:
-        - adapter.out.yaml.YamlConfigurationAdapter
-        - adapter.out.yaml.YamlRoleSourceAdapter
-        - adapter.out.liquibase.LiquibaseForeignKeysAdapter
-      workspace:
-        - adapter.out.yaml.YamlWorkspaceAdapter
-        - adapter.out.maven.MimaArtifactResolutionAdapter
-        - adapter.out.process.ProcessBuildAdapter
-        - adapter.out.render.WorkspaceIndexAdapter
-      output:
-        - adapter.out.render.RenderAdapter
-        - adapter.out.render.ReportAdapter
-        - adapter.out.render.adapter.AdapterDiagramAdapter
-        - adapter.out.render.FileOutputAdapter
-        - adapter.out.render.ModelSequenceDiagramAdapter
-        - adapter.out.json.ModelExportAdapter
-      images:                         # renderers loaded on demand and the page with the images
-        - adapter.out.maven.renderer.MimaRendererProvisionAdapter
-        - adapter.out.maven.renderer.RendererProcess
-        - adapter.out.renderer.plantuml.PlantUmlImageRenderAdapter
-        - adapter.out.renderer.nomnoml.NomnomlImageRenderAdapter
-        - adapter.out.render.MarkdownDiagramPageAdapter
-        - adapter.out.render.HtmlImagesPageAdapter
-      system:
-        - adapter.out.render.SystemDiagramAdapter
-        - adapter.out.render.SystemReportAdapter
-        - adapter.out.json.SystemExportAdapter
-      diff:
-        - adapter.out.json.ModelExportReaderAdapter
-        - adapter.out.json.SystemExportReaderAdapter
-        - adapter.out.json.DiffExportAdapter
-      analysis:                       # architecture profiles and the outputs of the analysis
-        - adapter.out.profiles.hexagonal.HexagonalProfileAdapter
-        - adapter.out.profiles.application.HexagonalApplicationProfileAdapter
-        - adapter.out.yaml.YamlConfigurationWriterAdapter
-        - adapter.out.render.analysis.AnalysisReportAdapter
-        - adapter.out.json.AnalysisExportAdapter
-        - adapter.out.render.diff.DiffReportAdapter
-        - adapter.out.render.TextFileAdapter
-        - adapter.out.git.GitWorkspaceRepositoryAdapter
+    groups:   # the outbound adapters by task, across the modules; one overview each
+      java: [adapter.out.java.ClassFileInventoryAdapter, adapter.out.java.EnhancementAdapter,
+        adapter.out.java.adaptermodel.AdapterModelAdapter, adapter.out.java.adaptermodel.AdapterCodeAdapter,
+        adapter.out.java.settings.ApplicationSettingsAdapter]
+      domainlifecycles: [adapter.out.java.dlc.DlcSequenceDiagramAdapter]
+      configuration: [adapter.out.yaml.YamlConfigurationAdapter, adapter.out.yaml.YamlRoleSourceAdapter,
+        adapter.out.java.liquibase.LiquibaseForeignKeysAdapter]
+      workspace: [adapter.out.yaml.YamlWorkspaceAdapter, adapter.out.maven.MimaArtifactResolutionAdapter,
+        adapter.out.process.ProcessBuildAdapter, adapter.out.render.WorkspaceIndexAdapter]
+      output: [adapter.out.render.RenderAdapter, adapter.out.render.ReportAdapter,
+        adapter.out.render.adapter.AdapterDiagramAdapter, adapter.out.render.FileOutputAdapter,
+        adapter.out.render.ModelSequenceDiagramAdapter, adapter.out.output.export.json.ModelExportAdapter]
+      images: [adapter.out.maven.renderer.MimaRendererProvisionAdapter, adapter.out.maven.renderer.RendererProcess,
+        adapter.out.renderer.plantuml.PlantUmlImageRenderAdapter,
+        adapter.out.renderer.nomnoml.NomnomlImageRenderAdapter, adapter.out.render.MarkdownDiagramPageAdapter,
+        adapter.out.render.HtmlImagesPageAdapter]
+      system: [adapter.out.render.SystemDiagramAdapter, adapter.out.render.SystemReportAdapter,
+        adapter.out.output.export.json.SystemExportAdapter]
+      frontends: [adapter.out.api.ApiTextAdapter, adapter.out.api.FrontendFolderAdapter]
+      diff: [adapter.out.output.export.json.ModelExportReaderAdapter,
+        adapter.out.output.export.json.SystemExportReaderAdapter, adapter.out.output.export.json.DiffExportAdapter]
+      analysis: [adapter.out.profiles.hexagonal.HexagonalProfileAdapter,
+        adapter.out.profiles.application.HexagonalApplicationProfileAdapter,
+        adapter.out.yaml.YamlConfigurationWriterAdapter, adapter.out.render.analysis.AnalysisReportAdapter,
+        adapter.out.output.export.json.AnalysisExportAdapter, adapter.out.render.diff.DiffReportAdapter,
+        adapter.out.render.TextFileAdapter, adapter.out.git.GitWorkspaceRepositoryAdapter]
 
-# Areas of dddlens. The domain is cut by topic, so its packages decide; the application layer is cut by layer, so
-# its use cases (each bringing its handler and command), services, ports and models are named one by one.
+# Areas of dddlens. The domain is cut by topic, so each part names its domain packages; the application layer is cut
+# by part before layer, so application.<part>.. holds its use cases, handlers, commands, services, ports and models.
 partitionKind: area
 partitions:
   - name: Role model
     description: Types, roles and their sources, relations and findings of one application
-    packages: [domain.model.., domain.role.., domain.finding.., domain.service.., domain.module..]
-    classes:
-      - application.model.ModulePom
-      - application.model.ModulePom.Dependency
-      - application.port.out.ModulePomPort
-      - application.service.ModuleFactsService
-      - application.port.in.BuildArchitectureModelUseCase
-      - application.port.in.BuildModelResult
-      - application.service.ModelAssemblyService
-      - application.port.out.ConfigurationPort
-      - application.port.out.EnhancementPort
-      - application.port.out.RelationSourcePort
-      - application.port.out.RoleSourcePort
-      - application.port.out.TypeInventoryPort
-      - application.model.AnalysisInput
-      - application.model.InputBasis
-      - application.model.RepositoryOrigin
-      - application.model.SourceReport
-      - application.model.LombokUse
-      - application.model.SkippedFile
-      - application.model.BuiltModel
-      - application.model.DddlensConfiguration
-      - application.model.DddlensConfiguration.AdaptersConfig
-      - application.model.DddlensConfiguration.UseCasesConfig
-      - application.model.DddlensConfiguration.AccessConfig
-      - application.model.DddlensConfiguration.ClassConfig
-      - application.model.DddlensConfiguration.DiagramsConfig
-      - application.model.DddlensConfiguration.HeuristicsConfig
-      - application.model.DddlensConfiguration.LayerConfig
-      - application.model.DddlensConfiguration.OutputConfig
-      - application.model.DddlensConfiguration.RuleConfig
-      - application.model.DddlensConfiguration.ScopeConfig
-      - application.model.DddlensConfiguration.SourcesConfig
-      - application.model.Provenance
-      - application.model.RoleSourceResult
-      - application.model.SourceContext
-      - application.model.TypeInventory
+    packages: [domain.model.., domain.role.., domain.finding.., domain.service.., domain.module.., domain.convention..,
+      application.rolemodel..]
   - name: Adapter model
     description: Inbound and outbound adapters with their interfaces, clients and tables
-    packages: [domain.adapter..]
-    classes:
-      - application.service.AdapterModelService
-      - application.port.out.AdapterCodePort
-      - application.port.out.AdapterSourcePort
-      - application.port.out.SchemaPort
-      - application.model.AdapterCode.Step
-      - application.model.AdapterCode.Call
+    packages: [domain.adapter.., application.adaptermodel..]
   - name: Parts
     description: Declared parts of an application, their relationships and foreign concepts
-    packages: [domain.context..]
-    classes:
-      - application.model.PartitionsConfig
-      - application.model.PartitionsConfig.ForeignConceptConfig
-      - application.model.PartitionsConfig.PartitionConfig
-      - application.model.PartitionsConfig.RelationConfig
+    packages: [domain.context.., application.parts..]
   - name: Diagrams
     description: Selection, display options and rendering of diagrams, report, export and documentation pages
-    packages: [domain.diagram.., domain.output.., domain.documentation..]
-    classes:
-      - application.service.DocumentationPagesService
-      - application.port.out.DocumentationPagePort
-      - application.port.out.PageOutputPort
-      - application.port.out.PageContext
-      - application.port.out.DiagramFiles
-      - application.port.out.PageWriteResult
-      - application.service.UseCaseViewsService
-      - application.port.out.UseCaseDiagramPort
-      - application.port.out.ModuleDiagramPort
-      - application.port.in.GenerateDiagramsUseCase
-      - application.port.in.GenerationResult
-      - application.service.DiagramRenderingService
-      - application.service.DiagramSelectionService
-      - application.service.DocumentationService
-      - application.port.out.AdapterDiagramPort
-      - application.port.out.DiagramRenderPort
-      - application.port.out.ImageRenderPort
-      - application.port.out.RendererProvisionPort
-      - application.service.ImageRenderingService
-      - application.model.DiagramText
-      - application.model.DiagramImages
-      - application.model.ImageRequest
-      - application.model.RenderedImage
-      - application.model.RendererCoordinates
-      - application.port.out.DiagramPagePort
-      - application.port.out.ImagesPagePort
-      - application.model.PageTexts
-      - application.service.DiagramPageService
-      - application.model.PageEntry
-      - application.port.out.ModelExportPort
-      - application.port.out.ModelSequenceDiagramPort
-      - application.port.out.OutputPort
-      - application.port.out.ReportPort
-      - application.port.out.WovenSequenceDiagramPort
-      - application.model.GeneratedOutput
-      - application.model.RenderingEnvironment
+    packages: [domain.diagram.., domain.output.., domain.documentation.., application.diagrams..]
   - name: Workspace and system
-    description: Documentation from outside and the system overview of several applications
-    packages: [domain.workspace.., domain.system..]
+    description: Documentation from outside, the system overview of several applications and the frontends read in a run
+    packages: [domain.workspace.., domain.system.., application.workspace.., application.frontend..]
+    # domain types that serve this part, although their package belongs to another one
     classes:
-      - application.port.in.RunWorkspaceUseCase
-      - application.port.in.ClearCopiesUseCase
-      - application.port.in.ClearCopiesUseCase.ClearCopiesCommand
-      - application.model.ClearedCopies
-      - application.port.out.StateCopiesPort
-      - application.model.StateCopy
-      - application.service.SystemOverviewService
-      - application.port.out.ArtifactResolutionPort
-      - application.port.out.BuildPort
-      - application.port.out.SystemDiagramPort
-      - application.port.out.SystemExportPort
-      - application.port.out.SystemReportPort
-      - application.port.out.WorkspaceIndexPort
-      - application.port.out.WorkspacePort
-      - application.port.out.RunRecordPort
-      - application.service.WorkspacePreparationService
-      - application.service.ProjectInputService
-      - application.port.out.ProjectStructurePort
-      - application.port.out.SourceCompilationPort
-      - application.port.out.RepositoryCheckoutPort
-      - application.port.out.ProjectRevisionPort
-      - application.port.out.ProjectRevisionPort.Revision
-      - application.port.in.CompileSourcesUseCase
-      - application.port.in.CompileSourcesCommand
-      - application.port.in.CompiledInput
-      - application.model.BuildRun
-      - application.model.RepositorySettings
-      - application.model.RunOptions
-      - application.model.ProjectModule
-      - application.model.ProjectStructure
-      - application.model.CompiledSources
-      - application.model.CheckedOutRepository
-      - application.model.DocumentedApplication
-      - application.service.WorkspacePagesService
       - domain.documentation.SystemPageAssembler
       - domain.documentation.SystemPageInput
       - domain.documentation.SystemPageInput.ApplicationEntry
       - domain.usecase.CrossApplicationViewService
+  - name: Frontends
+    description: Routes, components and calls of frontends, descriptions of interfaces and the match of calls with operations and endpoints
+    packages: [domain.frontend.., domain.api..]
   - name: Comparison
     description: Architecture diff of two exports or two states of a workspace
-    packages: [domain.diff.., domain.export..]
-    classes:
-      - application.port.in.CompareModelsUseCase
-      - application.port.in.CompareWorkspaceUseCase
-      - application.port.in.CompareCodeStatesUseCase
-      - application.port.in.CompareCodeStatesCommand
-      # the states of the code to choose from and the check of a typed one
-      - application.port.in.LoadCodeStatesUseCase
-      - application.port.in.LoadCodeStatesUseCase.CodeStatesQuery
-      - application.port.in.CheckCodeStateUseCase
-      - application.port.in.CheckCodeStateUseCase.CheckStateQuery
-      - application.model.CodeStates
-      - application.model.CodeStates.CodeState
-      - application.model.CodeStates.Check
-      - application.port.out.RepositoryStatesPort
-      - application.service.CodeStatesService
-      - application.model.AnalysedState
-      - application.model.CodeStatesDiff
-      - application.service.DiffService
-      - application.port.out.DiffExportPort
-      - application.port.out.DiffReportPort
-      - application.port.out.ModelExportReaderPort
-      - application.port.out.SystemExportReaderPort
-      - application.port.out.TextFilePort
-      - application.port.out.WorkspaceRepositoryPort
-      - application.port.out.WorkspaceTextPort
-      - application.model.ApplicationDiff
-      - application.model.DiffOutput
-      - application.model.ModelDiffResult
-      - application.model.ModelSource
-      - application.model.ModelSource.DirectorySource
-      - application.model.ModelSource.FileSource
-      - application.model.ModelSource.TextSource
-      - application.model.WorkspaceDiff
+    packages: [domain.diff.., domain.export.., application.comparison..]
   - name: Exploration
     description: Views of a workspace for the web UI, assembled from the outputs of its last runs, and the source
-    packages: [application.model.view..]
-    classes:
-      - application.port.in.LoadViewUseCase
-      - application.port.in.OpenWorkspaceUseCase
-      - application.port.in.ReadSourceFileUseCase
-      - application.port.in.ReadSourceFileUseCase.Source
-      # the settings of this computer, for all workspaces: the Graphviz program and the programs of the development
-      # environments
-      - application.model.MachineSettings
-      - application.model.Ide
-      - application.port.out.MachineSettingsPort
-      # the source of a type opened in a development environment of this computer
-      - application.port.in.OpenInIdeUseCase
-      - application.port.in.OpenInIdeUseCase.Command
-      - application.port.in.OpenInIdeUseCase.Result
-      - application.port.out.IdeLauncherPort
-      - application.usecase.OpenInIdeHandler
-      - application.service.ViewAssemblyService
-      - application.service.WorkspaceSnapshotService
-      # the workspace in a recorded state, so that every view can show it
-      - application.service.StateSnapshotService
-      - application.service.StateSnapshotService.State
-      - application.service.StateSnapshotService.Committed
-      - application.model.QuickRunOutputs
-      - application.port.out.SourceFilePort
-      # the files of an application to look at, read only
-      - application.port.in.LoadApplicationFilesUseCase
-      - application.port.in.ReadApplicationFileUseCase
-      - application.port.in.ReadApplicationFileUseCase.ReadFileQuery
-      - application.service.ApplicationFilesService
-      - application.model.ApplicationFiles
-      - application.model.ApplicationFiles.File
-      - application.model.ApplicationFiles.Kind
-      - application.model.ApplicationFiles.Content
+    packages: [application.exploration..]
   - name: Correction
     description: Corrections of single types, rules and parts from the web UI, written into the configuration as text, and quick runs
-    packages: [domain.correction..]
-    classes:
-      - application.model.CorrectionCommand
-      - application.model.EditableText
-      - application.port.in.PreviewCorrectionUseCase
-      - application.port.in.CorrectAssignmentUseCase
-      - application.port.in.LoadFixOptionsUseCase
-      - application.port.in.QuickRunUseCase
-      - application.port.in.QuickRunUseCase.Command
-      - application.port.in.QuickRunUseCase.Result
-      - application.port.in.StartAnalysisUseCase
-      - application.port.in.LoadAnalysisViewUseCase
-      - application.port.out.ConfigurationEditPort
-      - application.service.CorrectionService
-      - application.service.AnalysisViewService
-      - application.usecase.PreviewCorrectionHandler
-      - application.usecase.CorrectAssignmentHandler
-      - application.usecase.LoadFixOptionsHandler
-      - application.usecase.QuickRunHandler
-      - application.usecase.StartAnalysisHandler
-      - application.usecase.LoadAnalysisViewHandler
-      - application.model.RuleCommand
-      - application.model.RuleCommand.Rule
-      - application.model.RuleCommand.Part
-      - application.port.in.LoadConfigurationViewUseCase
-      - application.port.in.PreviewRuleChangeUseCase
-      - application.port.in.ChangeRulesUseCase
-      - application.service.RulesService
-      - application.usecase.LoadConfigurationViewHandler
-      - application.usecase.PreviewRuleChangeHandler
-      - application.usecase.ChangeRulesHandler
-      # access of port methods to tables, set from the use case view
-      - application.model.AccessCommand
-      - application.port.in.LoadAccessOptionsUseCase
-      - application.port.in.PreviewAccessUseCase
-      - application.port.in.SetAccessUseCase
-      - application.service.AccessCorrectionService
-      - application.usecase.LoadAccessOptionsHandler
-      - application.usecase.PreviewAccessHandler
-      - application.usecase.SetAccessHandler
+    packages: [domain.correction.., application.correction..]
   - name: Recording
     description: Full runs from the web UI recorded as one commit in the repository of the workspace, settings of the web UI and open changes of configurations
-    packages: [domain.recording..]
-    classes:
-      - application.model.SettingsCommand
-      - application.port.in.RecordStateUseCase
-      - application.port.in.LoadSettingsUseCase
-      - application.port.in.ChangeSettingsUseCase
-      - application.port.in.LoadPendingChangesUseCase
-      - application.port.in.DiscardChangesUseCase
-      - application.port.in.CommitChangesUseCase
-      - application.port.out.RecordingPort
-      - application.port.out.WorkspaceEditPort
-      - application.service.RecordingService
-      - application.service.RecordingService.Repository
-      - application.service.SettingsService
-      - application.service.PendingChangesService
-      - application.usecase.RecordStateHandler
-      - application.usecase.LoadSettingsHandler
-      - application.usecase.ChangeSettingsHandler
-      - application.usecase.LoadPendingChangesHandler
-      - application.usecase.DiscardChangesHandler
-      - application.usecase.CommitChangesHandler
+    packages: [domain.recording.., application.recording..]
   - name: History
     description: States of the workspace from its Git repository with key figures, and the comparison of two states in the views of the web UI
-    packages: [domain.history..]
-    classes:
-      - application.port.in.LoadHistoryUseCase
-      - application.port.in.LoadComparisonUseCase
-      - application.port.in.LoadCodeChangesUseCase
-      - application.port.in.LoadCodeDiffUseCase
-      - application.port.out.HistoryPort
-      - application.port.out.HistoryPort.Commit
-      - application.port.out.CodeChangesPort
-      - application.port.out.CodeChangesPort.Changes
-      - application.port.out.CodeChangesPort.FileChange
-      - application.service.HistoryService
-      - application.service.ComparisonService
-      - application.service.CodeChangesService
-      - application.usecase.LoadHistoryHandler
-      - application.usecase.LoadComparisonHandler
-      - application.usecase.LoadCodeChangesHandler
-      - application.usecase.LoadCodeDiffHandler
+    packages: [domain.history.., application.history..]
   - name: Wizard
     description: Builds a workspace from project folders and Git URLs without changing them, with a first configuration per project
-    packages: [domain.wizard..]
-    classes:
-      # the dialog of the system for paths, on the start page and in the wizard
-      - application.port.in.ChoosePathUseCase
-      - application.port.in.ChoosePathUseCase.ChoosePathQuery
-      - application.port.in.CheckPathDialogUseCase
-      - application.port.out.PathDialogPort
-      - application.model.PathKind
-      - application.model.Wizard
-      - application.model.Wizard.Sources
-      - application.model.Wizard.Inspection
-      - application.model.Wizard.Found
-      - application.model.Wizard.Module
-      - application.model.Wizard.Kind
-      - application.model.Wizard.Project
-      - application.model.Wizard.Save
-      - application.model.Wizard.Saved
-      - application.model.Wizard.Problem
-      - application.model.Wizard.BuildTest
-      - application.model.Wizard.Analysis
-      - application.model.Wizard.Assessment
-      - application.model.NewApplication
-      - application.port.in.InspectSourcesUseCase
-      - application.port.in.TestBuildCommandUseCase
-      - application.port.in.SaveWorkspaceUseCase
-      - application.port.in.GenerateConfigurationUseCase
-      - application.port.out.ProjectFolderPort
-      - application.port.out.ProjectFolderPort.Folder
-      - application.port.out.RemoteRepositoryPort
-      - application.port.out.RemoteRepositoryPort.State
-      - application.service.WizardService
-      - application.usecase.InspectSourcesHandler
-      - application.usecase.TestBuildCommandHandler
-      - application.usecase.SaveWorkspaceHandler
-      - application.usecase.GenerateConfigurationHandler
+    packages: [domain.wizard.., application.wizard..]
   - name: Use case views
     description: Everything a use case touches, from its callers to tables, external systems and channels
     packages: [domain.usecase..]
   - name: Analysis
     description: Proposal of the configuration from the classes of an application, by architecture profiles
-    packages: [domain.analysis..]
-    classes:
-      - application.port.in.AnalyzeApplicationUseCase
-      - application.port.in.AnalyzeApplicationCommand
-      - application.port.in.AnalysisResult
-      - application.service.AnalysisService
-      - application.port.out.ArchitectureProfilePort
-      - application.port.out.ConfigurationWriterPort
-      - application.port.out.AnalysisReportPort
-      - application.port.out.AnalysisExportPort
-      - application.model.AnalysisOptions
-      - application.model.AnalysisOutcome
-      - application.model.ConfigurationDraft
-      - application.port.in.AnalyzeWorkspaceUseCase
-      - application.port.in.AnalyzeWorkspaceCommand
-      - application.port.in.WorkspaceAnalysisResult
-      - application.port.in.AnalysisProgress
-
-diagrams:
-  adapters: true
-  sequences: true                 # one sequence per use case processing a command
+    packages: [domain.analysis.., application.analysis..]
 
 output:
   formats: [nomnoml, plantuml, html, svg]   # svg: images rendered by dddlens itself, shown on gallery/self/diagrams.md
@@ -582,7 +166,10 @@ output:
   language: en
   title: dddlens
 
-# Maven modules: the bootstrap module wires the application and holds no type with a role
 mavenModules:
   layers:
-    dddlens-bootstrap: configuration
+    dddlens-bootstrap: configuration        # wires the application and holds no type with a role
+    dddlens-spi: application                # the extension points are ports of the application
+    dddlens-adapter-out-plugins: outbound   # loads the extensions
+    dddlens-api: outbound                   # reads descriptions of interfaces, offers none
+    dddlens-typescript: outbound            # reads frontends; its entry point is an extension, no adapter

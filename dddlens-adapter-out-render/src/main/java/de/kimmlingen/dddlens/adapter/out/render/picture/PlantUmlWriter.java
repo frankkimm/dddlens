@@ -56,6 +56,15 @@ public final class PlantUmlWriter {
         Map.entry("CollectionTable", "#FFF2CC"),
         Map.entry("Table", "#FFF2CC"));
 
+    /** Colours of the diagrams of frontends; declared only in diagrams that use them. */
+    private static final Map<String, String> FRONTEND_COLORS = Map.of(
+        "Route", "#D5E8D4",
+        "Component", "#DAE8FC",
+        "FrontendService", "#EEE8D5",
+        "Store", "#FFCCE5",
+        "Operation", "#FFF2CC",
+        "Endpoint", "#F8CECC");
+
     /** Colours of the hexagonal stereotypes; declared only in diagrams that use them. */
     private static final Map<String, String> HEXAGONAL_COLORS = Map.of(
         "PrimaryPort", "#D5E8D4",
@@ -117,6 +126,11 @@ public final class PlantUmlWriter {
             diagram.boxes().forEach(box -> stereotypes.add(box.stereotype()));
             final Map<String, String> colors = new TreeMap<>(COLORS);
             HEXAGONAL_COLORS.forEach((stereotype, color) -> {
+                if (stereotypes.contains(stereotype)) {
+                    colors.put(stereotype, color);
+                }
+            });
+            FRONTEND_COLORS.forEach((stereotype, color) -> {
                 if (stereotypes.contains(stereotype)) {
                     colors.put(stereotype, color);
                 }

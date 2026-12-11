@@ -1,45 +1,40 @@
 package de.kimmlingen.dddlens.adapter.in.web;
 
-import de.kimmlingen.dddlens.application.model.PathKind;
-import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.AccessCommand;
-import de.kimmlingen.dddlens.application.model.AnalysedState;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import de.kimmlingen.dddlens.application.model.ApplicationFiles;
-import de.kimmlingen.dddlens.application.model.ClearedCopies;
-import de.kimmlingen.dddlens.application.model.CodeStates;
-import de.kimmlingen.dddlens.application.model.CodeStatesDiff;
-import de.kimmlingen.dddlens.application.model.CorrectionCommand;
-import de.kimmlingen.dddlens.application.model.RuleCommand;
-import de.kimmlingen.dddlens.application.model.SettingsCommand;
-import de.kimmlingen.dddlens.application.model.StateCopy;
-import de.kimmlingen.dddlens.application.model.Wizard;
-import de.kimmlingen.dddlens.application.model.view.ApplicationCard;
-import de.kimmlingen.dddlens.application.model.view.CorrectionResult;
-import de.kimmlingen.dddlens.application.model.view.ElementRef;
-import de.kimmlingen.dddlens.application.model.view.RecordResult;
-import de.kimmlingen.dddlens.application.model.view.RuleChangeResult;
-import de.kimmlingen.dddlens.application.model.view.View;
-import de.kimmlingen.dddlens.application.model.view.ViewQuery;
-import de.kimmlingen.dddlens.application.port.in.OpenInIdeUseCase;
-import de.kimmlingen.dddlens.application.port.in.CheckCodeStateUseCase;
-import de.kimmlingen.dddlens.application.port.in.ChoosePathUseCase;
-import de.kimmlingen.dddlens.application.port.in.ClearCopiesUseCase;
-import de.kimmlingen.dddlens.application.port.in.CompareCodeStatesCommand;
-import de.kimmlingen.dddlens.application.port.in.LoadCodeStatesUseCase;
-import de.kimmlingen.dddlens.application.port.in.QuickRunUseCase;
-import de.kimmlingen.dddlens.application.port.in.ReadSourceFileUseCase;
-import de.kimmlingen.dddlens.application.port.in.RunWorkspaceCommand;
-import de.kimmlingen.dddlens.application.port.in.WorkspaceProgress;
+import de.kimmlingen.dddlens.application.comparison.model.AnalysedState;
+import de.kimmlingen.dddlens.application.comparison.model.CodeStates;
+import de.kimmlingen.dddlens.application.comparison.model.CodeStatesDiff;
+import de.kimmlingen.dddlens.application.comparison.port.in.CheckCodeStateUseCase;
+import de.kimmlingen.dddlens.application.comparison.port.in.CompareCodeStatesCommand;
+import de.kimmlingen.dddlens.application.comparison.port.in.LoadCodeStatesUseCase;
+import de.kimmlingen.dddlens.application.correction.model.AccessCommand;
+import de.kimmlingen.dddlens.application.correction.model.CorrectionCommand;
+import de.kimmlingen.dddlens.application.correction.model.RuleCommand;
+import de.kimmlingen.dddlens.application.correction.port.in.QuickRunUseCase;
+import de.kimmlingen.dddlens.application.error.DddlensException;
+import de.kimmlingen.dddlens.application.exploration.model.ApplicationFiles;
+import de.kimmlingen.dddlens.application.exploration.model.view.ApplicationCard;
+import de.kimmlingen.dddlens.application.exploration.model.view.CorrectionResult;
+import de.kimmlingen.dddlens.application.exploration.model.view.ElementRef;
+import de.kimmlingen.dddlens.application.exploration.model.view.RecordResult;
+import de.kimmlingen.dddlens.application.exploration.model.view.RuleChangeResult;
+import de.kimmlingen.dddlens.application.exploration.model.view.View;
+import de.kimmlingen.dddlens.application.exploration.model.view.ViewQuery;
+import de.kimmlingen.dddlens.application.exploration.port.in.OpenInIdeUseCase;
+import de.kimmlingen.dddlens.application.exploration.port.in.ReadSourceFileUseCase;
+import de.kimmlingen.dddlens.application.recording.model.SettingsCommand;
+import de.kimmlingen.dddlens.application.wizard.model.PathKind;
+import de.kimmlingen.dddlens.application.wizard.model.Wizard;
+import de.kimmlingen.dddlens.application.wizard.port.in.ChoosePathUseCase;
+import de.kimmlingen.dddlens.application.workspace.model.ClearedCopies;
+import de.kimmlingen.dddlens.application.workspace.model.StateCopy;
+import de.kimmlingen.dddlens.application.workspace.port.in.ClearCopiesUseCase;
+import de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceCommand;
+import de.kimmlingen.dddlens.application.workspace.port.in.WorkspaceProgress;
 import de.kimmlingen.dddlens.domain.workspace.SourceSelection;
 import de.kimmlingen.dddlens.domain.workspace.SystemResult;
 import de.kimmlingen.dddlens.domain.workspace.WorkspaceResult;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -58,6 +53,11 @@ import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.function.BooleanSupplier;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -123,7 +123,7 @@ class UiApiTest {
         }, file -> {
             opened.add(file);
             return new View.Status(true, "ws", file.toString(), List.of(), List.of());
-        }, (application, type) -> new ReadSourceFileUseCase.Source("Order.java", "class Order {}"),
+        }, (application, type) -> new ReadSourceFileUseCase.Source("Order.java", "class Order {}", 1),
             (application, type) -> new View.FixOptions(ElementRef.type(application, type), List.of(),
                 List.of("ENTITY"), List.of(), List.of(new View.FieldRow("id", "java.lang.Long")), List.of(), List.of(),
                 false, null, "dddlens.yaml", "f1"),

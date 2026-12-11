@@ -22,3 +22,7 @@ classes:
 
 display:
   origin: layer
+
+# PricingPolicy shall lose its role; the role the profile would give it stays off.
+conventions:
+  profileRules: false

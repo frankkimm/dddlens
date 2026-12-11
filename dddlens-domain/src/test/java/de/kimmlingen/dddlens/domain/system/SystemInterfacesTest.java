@@ -43,7 +43,7 @@ class SystemInterfacesTest {
     private static final TypeRef LISTENER = TypeRef.of("com.example.billing.messaging.OrderListener");
     private static final TypeRef PUBLISHER = TypeRef.of("com.example.order.messaging.Publisher");
 
-    private static final DatabaseUse JPA = new DatabaseUse(new TreeSet<>(Set.of(Access.JPA, Access.SPRING_DATA)),
+    private static final DatabaseUse JPA = new DatabaseUse(new TreeSet<>(Set.of(new Access("JPA", "JPA", 10), new Access("SPRING_DATA", "Spring Data", 20))),
         List.of(TypeRef.of("com.example.order.OrderEntity")));
 
     private static Operation endpoint(final String name, final String method, final String path, final boolean page) {
@@ -61,8 +61,8 @@ class SystemInterfacesTest {
             new InboundAdapterInfo(PAGES, null, null, null, null, null, List.of(endpoint("form", "GET",
                 "/payments/form", true)), null, null),
             new InboundAdapterInfo(LISTENER, null, null, null, null, null, null, null, List.of(
-                new MessageChannel("orders.placed", Technology.JMS, Flow.IN, LISTENER, "placed")))),
-            null, null, null, null, null, List.of(new MessageChannel("payments.done", Technology.JMS, Flow.OUT,
+                new MessageChannel("orders.placed", new Technology("JMS"), Flow.IN, LISTENER, "placed")))),
+            null, null, null, null, null, List.of(new MessageChannel("payments.done", new Technology("JMS"), Flow.OUT,
                 LISTENER, "placed")), null));
     }
 
@@ -74,9 +74,9 @@ class SystemInterfacesTest {
             new ClientUse(ROUTING, List.of(endpoint("route", "GET", "/routes", false)), null,
                 "http://routing:8080/routes", "RoutingClient", ClientStyle.PROGRAMMATIC),
             new ClientUse(AUDIT, List.of(), null, null, "AuditClient", ClientStyle.PROGRAMMATIC)),
-            List.of(new MessageChannel("orders.placed", Technology.JMS, Flow.OUT, PUBLISHER, "placed"),
-                new MessageChannel(null, Technology.JMS, Flow.OUT, PUBLISHER, "forward"),
-                new MessageChannel("orders.placed", Technology.JMS, Flow.IN, PUBLISHER, "echo")), JPA));
+            List.of(new MessageChannel("orders.placed", new Technology("JMS"), Flow.OUT, PUBLISHER, "placed"),
+                new MessageChannel(null, new Technology("JMS"), Flow.OUT, PUBLISHER, "forward"),
+                new MessageChannel("orders.placed", new Technology("JMS"), Flow.IN, PUBLISHER, "echo")), JPA));
     }
 
     private static List<ApplicationInput> inputs() {
@@ -131,12 +131,68 @@ class SystemInterfacesTest {
             application("billing")), inputs());
 
         assertThat(system.channelRelations()).containsExactly(new ChannelRelation("order", "billing",
-            "orders.placed", Technology.JMS));
+            "orders.placed", new Technology("JMS")));
         assertThat(system.findings()).extracting(SystemFinding::category).contains(Category.CHANNEL_UNNAMED);
         assertThat(system.participants()).filteredOn(ApplicationParticipant.class::isInstance)
             .map(ApplicationParticipant.class::cast)
             .filteredOn(application -> application.name().equals("order")).singleElement()
             .satisfies(application -> assertThat(application.channels()).hasSize(3));
+    }
+
+    @Test
+    @DisplayName("assigns the channels of all applications to the contracts and reports unused contract channels")
+    void shouldAssignChannelsToContracts() {
+        final de.kimmlingen.dddlens.domain.api.ApiSpecification events =
+            new de.kimmlingen.dddlens.domain.api.ApiSpecification("Order events", "events.yaml", null, List.of(
+                new de.kimmlingen.dddlens.domain.api.ContractChannel("orderEvents",
+                    de.kimmlingen.dddlens.domain.api.AddressTemplate.of("orders.{kind}"), null, null, null),
+                new de.kimmlingen.dddlens.domain.api.ContractChannel("refunds",
+                    de.kimmlingen.dddlens.domain.api.AddressTemplate.of("refunds"), null, null, null)),
+                null, List.of(de.kimmlingen.dddlens.domain.finding.Finding.of(
+                    de.kimmlingen.dddlens.domain.finding.FindingCategory.REFERENCE_UNRESOLVED, null, "events.yaml",
+                    "./missing.yaml", "the document cannot be read")));
+
+        final SystemModel system = ASSEMBLER.assemble(workspace(List.of(), List.of(), application("order"),
+            application("billing")), inputs(), java.util.Map.of("order", List.of(events)));
+
+        assertThat(system.contracts().assignments()).extracting(ChannelAssignment::application,
+            ChannelAssignment::channel, ChannelAssignment::contractChannel, ChannelAssignment::basis).containsExactly(
+                org.assertj.core.groups.Tuple.tuple("billing", "orders.placed", "orderEvents",
+                    ChannelAssignment.Basis.ADDRESS),
+                org.assertj.core.groups.Tuple.tuple("order", "orders.placed", "orderEvents",
+                    ChannelAssignment.Basis.ADDRESS));
+        assertThat(system.contracts().distinct()).containsExactly(events);
+        assertThat(system.findings()).extracting(SystemFinding::category, SystemFinding::subject).contains(
+            org.assertj.core.groups.Tuple.tuple(Category.CONTRACT_CHANNEL_UNUSED, "Order events#refunds"),
+            org.assertj.core.groups.Tuple.tuple(Category.CONTRACT_PROBLEM, "events.yaml"));
+        // billing lists no contract: its channel without contract is no finding
+        assertThat(system.findings()).extracting(SystemFinding::category)
+            .doesNotContain(Category.CHANNEL_WITHOUT_CONTRACT);
+        assertThat(ASSEMBLER.assemble(workspace(List.of(), List.of(), application("order")), inputs()).contracts())
+            .isEqualTo(SystemContracts.NONE);
+    }
+
+    @Test
+    @DisplayName("assigns a channel by the type of its messages and reports messages of the contract no type carries")
+    void shouldAssignByMessageTypeAndReportUnusedMessages() {
+        final de.kimmlingen.dddlens.domain.api.ApiSpecification events =
+            new de.kimmlingen.dddlens.domain.api.ApiSpecification("Order events", "events.yaml", null, List.of(
+                new de.kimmlingen.dddlens.domain.api.ContractChannel("orderEvents", null, null, null, List.of(
+                    new de.kimmlingen.dddlens.domain.api.ContractMessage("OrderPlaced", null, null, null),
+                    new de.kimmlingen.dddlens.domain.api.ContractMessage("OrderCancelled", null, null, null)))),
+                null, null);
+        final ArchitectureModel typed = model(new AdapterModel(null, null, List.of(), null, null, null, null,
+            List.of(), List.of(new MessageChannel("orders.out", new Technology("JMS"), Flow.OUT, PUBLISHER, "placed")
+                .withMessageTypes(List.of(TypeRef.of("com.example.generated.events.OrderPlacedDto")))), JPA));
+
+        final SystemModel system = ASSEMBLER.assemble(workspace(List.of(), List.of(), application("order")),
+            List.of(ApplicationInput.analysed("order", typed)), java.util.Map.of("order", List.of(events)));
+
+        assertThat(system.contracts().assignments()).extracting(ChannelAssignment::channel,
+            ChannelAssignment::contractChannel, ChannelAssignment::basis).containsExactly(
+                org.assertj.core.groups.Tuple.tuple("orders.out", "orderEvents", ChannelAssignment.Basis.MESSAGE_TYPE));
+        assertThat(system.findings()).filteredOn(finding -> finding.category() == Category.CONTRACT_MESSAGE_UNUSED)
+            .extracting(SystemFinding::subject).containsExactly("Order events#orderEvents#OrderCancelled");
     }
 
     @Test
@@ -187,10 +243,10 @@ class SystemInterfacesTest {
     @Test
     @DisplayName("rejects a connection of an application over a channel with itself")
     void shouldRejectSelfConnection() {
-        assertThatThrownBy(() -> new ChannelRelation("order", "order", "a", Technology.KAFKA))
+        assertThatThrownBy(() -> new ChannelRelation("order", "order", "a", new Technology("KAFKA")))
             .isInstanceOf(IllegalArgumentException.class);
-        assertThat(new ChannelRelation("a", "b", "x", Technology.KAFKA))
-            .isLessThan(new ChannelRelation("a", "b", "y", Technology.KAFKA));
+        assertThat(new ChannelRelation("a", "b", "x", new Technology("KAFKA")))
+            .isLessThan(new ChannelRelation("a", "b", "y", new Technology("KAFKA")));
     }
 
     @Test

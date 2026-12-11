@@ -54,8 +54,11 @@ package "Application" as F_Application <<Layer>> {
   }
   package "Role model" as F_Role_model <<Part>> {
     class "⟦app:app⟧ BuildArchitectureModelHandler" as C_Role_model__BuildArchitectureModelHandler <<ApplicationService>>
+    class "⟦app:app⟧ ConventionReportService" as C_Role_model__ConventionReportService <<ApplicationService>>
+    class "⟦app:app⟧ ConventionService" as C_Role_model__ConventionService <<ApplicationService>>
     class "⟦app:app⟧ ModelAssemblyService" as C_Role_model__ModelAssemblyService <<ApplicationService>>
     class "⟦app:app⟧ ModuleFactsService" as C_Role_model__ModuleFactsService <<ApplicationService>>
+    class "⟦app:app⟧ ProfileConventionService" as C_Role_model__ProfileConventionService <<ApplicationService>>
   }
   package "Diagrams" as F_Diagrams <<Part>> {
     class "⟦app:app⟧ DocumentationService" as C_Diagrams__DocumentationService <<ApplicationService>>
@@ -64,10 +67,12 @@ package "Application" as F_Application <<Layer>> {
 package "Domain" as F_Domain <<Layer>> {
   package "Parts" as F_Parts <<Part>> {
     class "⟦d:dom⟧ ConceptualDependencyDerivation" as C_Parts__ConceptualDependencyDerivation <<DomainService>>
+    class "⟦d:dom⟧ MainSubject" as C_Parts__MainSubject <<DomainService>>
     class "⟦d:dom⟧ PartitionAssignmentService" as C_Parts__PartitionAssignmentService <<DomainService>>
     class "⟦d:dom⟧ PartitionRelationDerivation" as C_Parts__PartitionRelationDerivation <<DomainService>>
   }
   package "Role model" as F_Role_model <<Part>> {
+    class "⟦d:dom⟧ DataAccessDerivation" as C_Role_model__DataAccessDerivation <<DomainService>>
     class "⟦d:dom⟧ LibraryGroups" as C_Role_model__LibraryGroups <<DomainService>>
     class "⟦d:dom⟧ ModelValidator" as C_Role_model__ModelValidator <<DomainService>>
     class "⟦d:dom⟧ ModuleCutService" as C_Role_model__ModuleCutService <<DomainService>>
@@ -77,53 +82,69 @@ package "Domain" as F_Domain <<Layer>> {
     class "⟦d:dom⟧ PrecedenceRule" as C_Role_model__PrecedenceRule <<DomainService>>
     class "⟦d:dom⟧ RelationDerivation" as C_Role_model__RelationDerivation <<DomainService>>
   }
+  package "Analysis" as F_Analysis <<Part>> {
+    class "⟦d:dom⟧ ProfileSelection" as C_Analysis__ProfileSelection <<DomainService>>
+  }
 }
 package "Outbound ports" as F_Outbound_ports <<Layer>> {
   package "Adapter model" as F_Adapter_model <<Part>> {
     class "⟦out:app⟧ AdapterSourcePort" as C_Adapter_model__AdapterSourcePort <<SecondaryPort>>
+    class "⟦out:app⟧ ApplicationSettingsPort" as C_Adapter_model__ApplicationSettingsPort <<SecondaryPort>>
     class "⟦out:app⟧ SchemaPort" as C_Adapter_model__SchemaPort <<SecondaryPort>>
+  }
+  package "Analysis" as F_Analysis <<Part>> {
+    class "⟦out:app⟧ ArchitectureProfilePort" as C_Analysis__ArchitectureProfilePort <<SecondaryPort>>
   }
   package "Role model" as F_Role_model <<Part>> {
     class "⟦out:app⟧ ConfigurationPort" as C_Role_model__ConfigurationPort <<SecondaryPort>>
     class "⟦out:app⟧ ModulePomPort" as C_Role_model__ModulePomPort <<SecondaryPort>>
-    class "⟦out:app⟧ RelationSourcePort" as C_Role_model__RelationSourcePort <<SecondaryPort>>
     class "⟦out:app⟧ RoleSourcePort" as C_Role_model__RoleSourcePort <<SecondaryPort>>
     class "⟦out:app⟧ TypeInventoryPort" as C_Role_model__TypeInventoryPort <<SecondaryPort>>
   }
 }
 package "Outbound adapters" as F_Outbound_adapters <<Layer>> {
-  class "⟦a.out:aob⟧ AdapterModelAdapter" as C_Outbound_adapters__AdapterModelAdapter <<Adapter>>
-  class "⟦a.out:aob⟧ ClassFileInventoryAdapter" as C_Outbound_adapters__ClassFileInventoryAdapter <<Adapter>>
-  class "⟦a.out:aob⟧ DlcMarkerRoleSourceAdapter" as C_Outbound_adapters__DlcMarkerRoleSourceAdapter <<Adapter>>
-  class "⟦a.out:aob⟧ JMoleculesRoleSourceAdapter" as C_Outbound_adapters__JMoleculesRoleSourceAdapter <<Adapter>>
-  class "⟦a.out:aol⟧ LiquibaseForeignKeysAdapter" as C_Outbound_adapters__LiquibaseForeignKeysAdapter <<Adapter>>
+  class "⟦a.out:jav⟧ AdapterModelAdapter" as C_Outbound_adapters__AdapterModelAdapter <<Adapter>>
+  class "⟦a.out:jav⟧ ApplicationSettingsAdapter" as C_Outbound_adapters__ApplicationSettingsAdapter <<Adapter>>
+  class "⟦a.out:jav⟧ ClassFileInventoryAdapter" as C_Outbound_adapters__ClassFileInventoryAdapter <<Adapter>>
+  class "⟦a.out:aop3⟧ HexagonalApplicationProfileAdapter" as C_Outbound_adapters__HexagonalApplicationProfileAdapter <<Adapter>>
+  class "⟦a.out:aop3⟧ HexagonalProfileAdapter" as C_Outbound_adapters__HexagonalProfileAdapter <<Adapter>>
+  class "⟦a.out:aop3⟧ LayeredProfileAdapter" as C_Outbound_adapters__LayeredProfileAdapter <<Adapter>>
+  class "⟦a.out:jav⟧ LiquibaseForeignKeysAdapter" as C_Outbound_adapters__LiquibaseForeignKeysAdapter <<Adapter>>
   class "⟦a.out:aom⟧ MavenModulePomAdapter" as C_Outbound_adapters__MavenModulePomAdapter <<Adapter>>
   class "⟦a.out:aoy⟧ YamlConfigurationAdapter" as C_Outbound_adapters__YamlConfigurationAdapter <<Adapter>>
   class "⟦a.out:aoy⟧ YamlRoleSourceAdapter" as C_Outbound_adapters__YamlRoleSourceAdapter <<Adapter>>
 }
-C_Role_model__RelationSourcePort ..> C_open__RelationSourcePort___port_without_adapter
 C_Callers__DiagramMojo --> C_Role_model__BuildArchitectureModelUseCase
-C_Role_model__BuildArchitectureModelUseCase --> C_Role_model__BuildArchitectureModelHandler
 C_Adapter_model__AdapterSourcePort --> C_Outbound_adapters__AdapterModelAdapter
-C_Role_model__ConfigurationPort --> C_Outbound_adapters__YamlConfigurationAdapter
-C_Role_model__ModulePomPort --> C_Outbound_adapters__MavenModulePomAdapter
-C_Role_model__RoleSourcePort --> C_Outbound_adapters__DlcMarkerRoleSourceAdapter
-C_Role_model__RoleSourcePort --> C_Outbound_adapters__JMoleculesRoleSourceAdapter
-C_Role_model__RoleSourcePort --> C_Outbound_adapters__YamlRoleSourceAdapter
+C_Adapter_model__ApplicationSettingsPort --> C_Outbound_adapters__ApplicationSettingsAdapter
 C_Adapter_model__SchemaPort --> C_Outbound_adapters__LiquibaseForeignKeysAdapter
-C_Role_model__TypeInventoryPort --> C_Outbound_adapters__ClassFileInventoryAdapter
 C_Adapter_model__AdapterModelService --> C_Adapter_model__AdapterSourcePort
+C_Adapter_model__AdapterModelService --> C_Adapter_model__ApplicationSettingsPort
 C_Adapter_model__AdapterModelService --> C_Adapter_model__SchemaPort
+C_Analysis__ArchitectureProfilePort --> C_Outbound_adapters__HexagonalApplicationProfileAdapter
+C_Analysis__ArchitectureProfilePort --> C_Outbound_adapters__HexagonalProfileAdapter
+C_Analysis__ArchitectureProfilePort --> C_Outbound_adapters__LayeredProfileAdapter
+C_Diagrams__DocumentationService --> C_Adapter_model__AdapterModelService
 C_Diagrams__DocumentationService --> C_Role_model__ConfigurationPort
 C_Diagrams__DocumentationService --> C_Role_model__TypeInventoryPort
-C_Diagrams__DocumentationService --> C_Adapter_model__AdapterModelService
 C_Diagrams__DocumentationService --> C_Role_model__ModelAssemblyService
-C_Role_model__ModelAssemblyService --> C_Role_model__RelationSourcePort
+C_Role_model__BuildArchitectureModelUseCase --> C_Role_model__BuildArchitectureModelHandler
+C_Role_model__ConfigurationPort --> C_Outbound_adapters__YamlConfigurationAdapter
+C_Role_model__ModulePomPort --> C_Outbound_adapters__MavenModulePomAdapter
+C_Role_model__RoleSourcePort --> C_Outbound_adapters__YamlRoleSourceAdapter
+C_Role_model__TypeInventoryPort --> C_Outbound_adapters__ClassFileInventoryAdapter
+C_Role_model__ConventionReportService --> C_Role_model__ConventionService
+C_Role_model__ConventionReportService --> C_Role_model__ProfileConventionService
+C_Role_model__ConventionReportService --> C_Role_model__DataAccessDerivation
 C_Role_model__ModelAssemblyService --> C_Role_model__RoleSourcePort
+C_Role_model__ModelAssemblyService --> C_Role_model__ConventionReportService
+C_Role_model__ModelAssemblyService --> C_Role_model__ConventionService
 C_Role_model__ModelAssemblyService --> C_Role_model__ModuleFactsService
+C_Role_model__ModelAssemblyService --> C_Role_model__ProfileConventionService
 C_Role_model__ModelAssemblyService --> C_Parts__ConceptualDependencyDerivation
 C_Role_model__ModelAssemblyService --> C_Parts__PartitionAssignmentService
 C_Role_model__ModelAssemblyService --> C_Parts__PartitionRelationDerivation
+C_Role_model__ModelAssemblyService --> C_Role_model__DataAccessDerivation
 C_Role_model__ModelAssemblyService --> C_Role_model__RelationDerivation
 C_Role_model__ModelAssemblyService --> C_Role_model__ModelValidator
 C_Role_model__ModelAssemblyService --> C_Role_model__PlacementService
@@ -133,20 +154,23 @@ C_Role_model__ModuleFactsService --> C_Role_model__LibraryGroups
 C_Role_model__ModuleFactsService --> C_Role_model__ModuleLayerService
 C_Role_model__ModuleFactsService --> C_Role_model__ModuleRuleService
 C_Role_model__ModuleFactsService --> C_Role_model__PlacementService
+C_Role_model__ProfileConventionService --> C_Analysis__ArchitectureProfilePort
+C_Role_model__ProfileConventionService --> C_Analysis__ProfileSelection
 C_Role_model__BuildArchitectureModelHandler --> C_Diagrams__DocumentationService
+C_Parts__PartitionAssignmentService --> C_Parts__MainSubject
 C_Role_model__ModuleCutService --> C_Role_model__ModuleRuleService
 C_Role_model__ModuleLayerService --> C_Role_model__ModuleCutService
 C_Role_model__ModuleRuleService --> C_Role_model__LibraryGroups
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |
-|<#EEE8D5> ApplicationService | d — Domain | aob — dddlens-adapter-out-bytecode |
-|<#E0E0E0> DomainService | app — Application | aol — dddlens-adapter-out-liquibase |
-|<#D5E8D4> PrimaryPort | in — Inbound port | aom — dddlens-adapter-out-maven |
-|<#FFE6CC> SecondaryPort | out — Outbound port | aoy — dddlens-adapter-out-yaml |
-|<#D5E8D4> Controller | a.in — Inbound adapter | app — dddlens-application |
-|<#F8CECC> Adapter | a.out — Outbound adapter | dom — dddlens-domain |
-|<#FFFFFF> open |  | mp — dddlens-maven-plugin |
+|<#EEE8D5> ApplicationService | d — Domain | aom — dddlens-adapter-out-maven |
+|<#E0E0E0> DomainService | app — Application | aop3 — dddlens-adapter-out-profiles |
+|<#D5E8D4> PrimaryPort | in — Inbound port | aoy — dddlens-adapter-out-yaml |
+|<#FFE6CC> SecondaryPort | out — Outbound port | app — dddlens-application |
+|<#D5E8D4> Controller | a.in — Inbound adapter | dom — dddlens-domain |
+|<#F8CECC> Adapter | a.out — Outbound adapter | jav — dddlens-java |
+|  |  | mp — dddlens-maven-plugin |
 endlegend
 right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
 @enduml

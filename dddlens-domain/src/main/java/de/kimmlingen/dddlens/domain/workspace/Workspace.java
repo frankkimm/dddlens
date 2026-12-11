@@ -28,10 +28,13 @@ import java.util.Set;
  * @param checkouts       absolute folder for fetched repositories
  * @param documentation   settings of the documentation pages
  * @param ui              settings of the web UI
+ * @param frontends       frontends in the order of the file
+ * @param contracts       contracts of the applications, only for applications that declare some
  */
 public record Workspace(Path file, List<Application> applications, SystemSettings system,
         List<ExternalSystem> externalSystems, List<DeclaredRelation> relations, Path checkouts,
-        DocumentationSettings documentation, UiSettings ui) {
+        DocumentationSettings documentation, UiSettings ui, List<Frontend> frontends,
+        List<ApplicationContracts> contracts) {
 
     /** Default folder for fetched repositories, relative to the folder of the workspace file. */
     public static final Path DEFAULT_CHECKOUTS = Path.of(".dddlens", "repositories");
@@ -48,6 +51,8 @@ public record Workspace(Path file, List<Application> applications, SystemSetting
      *                        to the file, a relative folder is resolved against the folder of the file
      * @param documentation   settings of the pages; {@code null} becomes {@link DocumentationSettings#off()}
      * @param ui              settings of the web UI; {@code null} becomes {@link UiSettings#DEFAULT}
+     * @param frontends       frontends; {@code null} becomes empty
+     * @param contracts       contracts; {@code null} becomes empty, entries without content are left out
      */
     public Workspace {
         Objects.requireNonNull(file, "file");
@@ -66,6 +71,58 @@ public record Workspace(Path file, List<Application> applications, SystemSetting
         relations = relations == null ? List.of() : List.copyOf(relations);
         documentation = documentation == null ? DocumentationSettings.off() : documentation;
         ui = ui == null ? UiSettings.DEFAULT : ui;
+        frontends = frontends == null ? List.of() : List.copyOf(frontends);
+        contracts = contracts == null ? List.of()
+            : contracts.stream().filter(entry -> !entry.isEmpty()).toList();
+    }
+
+    /**
+     * Creates a workspace without contracts of the applications.
+     *
+     * @param file            see the components
+     * @param applications    see the components
+     * @param system          see the components
+     * @param externalSystems see the components
+     * @param relations       see the components
+     * @param checkouts       see the components
+     * @param documentation   see the components
+     * @param ui              see the components
+     * @param frontends       see the components
+     */
+    public Workspace(final Path file, final List<Application> applications, final SystemSettings system,
+            final List<ExternalSystem> externalSystems, final List<DeclaredRelation> relations,
+            final Path checkouts, final DocumentationSettings documentation, final UiSettings ui,
+            final List<Frontend> frontends) {
+        this(file, applications, system, externalSystems, relations, checkouts, documentation, ui, frontends, null);
+    }
+
+    /**
+     * The contracts the workspace declares for an application.
+     *
+     * @param application name of the application
+     * @return the contracts; empty if the workspace declares none
+     */
+    public ApplicationContracts contracts(final String application) {
+        return contracts.stream().filter(entry -> entry.application().equals(application)).findFirst()
+            .orElseGet(() -> new ApplicationContracts(application, null, null));
+    }
+
+    /**
+     * Creates a workspace without frontends.
+     *
+     * @param file            see the components
+     * @param applications    see the components
+     * @param system          see the components
+     * @param externalSystems see the components
+     * @param relations       see the components
+     * @param checkouts       see the components
+     * @param documentation   see the components
+     * @param ui              see the components
+     */
+    public Workspace(final Path file, final List<Application> applications, final SystemSettings system,
+            final List<ExternalSystem> externalSystems, final List<DeclaredRelation> relations,
+            final Path checkouts, final DocumentationSettings documentation, final UiSettings ui) {
+        this(file, applications, system, externalSystems, relations, checkouts, documentation, ui, null);
     }
 
     /**
@@ -133,6 +190,21 @@ public record Workspace(Path file, List<Application> applications, SystemSetting
      */
     public Optional<Path> projectDirectory(final Application application) {
         return application.projectDirectory(checkouts);
+    }
+
+    /**
+     * Folders in which the sources of the analysed state of an application are looked for, in this order: the copy
+     * of a fixed state, which a run analyses whenever the project directory stands at another state, then the
+     * project directory.
+     *
+     * @param application application of this workspace
+     * @return the folders, empty when the artifacts come from the repository
+     */
+    public List<Path> sourceDirectories(final Application application) {
+        final List<Path> folders = new ArrayList<>();
+        application.project().fixedCopy(checkouts).ifPresent(folders::add);
+        projectDirectory(application).ifPresent(folders::add);
+        return List.copyOf(folders);
     }
 
     /**
@@ -212,6 +284,12 @@ public record Workspace(Path file, List<Application> applications, SystemSetting
             }
         }
         validateRelations(violations);
+        for (final ApplicationContracts entry : contracts) {
+            if (application(entry.application()) == null) {
+                violations.add(new WorkspaceViolation(null, "contracts of unknown application "
+                    + entry.application()));
+            }
+        }
         return List.copyOf(violations);
     }
 
@@ -302,6 +380,7 @@ public record Workspace(Path file, List<Application> applications, SystemSetting
         }
         return new Workspace(file,
             applications.stream().filter(application -> names.contains(application.name())).toList(), system,
-            externalSystems, relations, checkouts);
+            externalSystems, relations, checkouts, null, null, frontends, contracts.stream()
+                .filter(entry -> names.contains(entry.application())).toList());
     }
 }

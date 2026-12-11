@@ -3,7 +3,7 @@ package de.kimmlingen.dddlens.adapter.out.profiles.application;
 import de.kimmlingen.dddlens.adapter.out.profiles.HexagonalCandidates;
 import de.kimmlingen.dddlens.adapter.out.profiles.ProfileSupport;
 import de.kimmlingen.dddlens.adapter.out.profiles.SignatureFacts;
-import de.kimmlingen.dddlens.application.port.out.ArchitectureProfilePort;
+import de.kimmlingen.dddlens.application.analysis.port.out.ArchitectureProfilePort;
 import de.kimmlingen.dddlens.domain.analysis.Evidence;
 import de.kimmlingen.dddlens.domain.analysis.EvidenceKind;
 import de.kimmlingen.dddlens.domain.analysis.ProfileAssessment;
@@ -15,6 +15,7 @@ import de.kimmlingen.dddlens.domain.analysis.TypeFacts;
 import de.kimmlingen.dddlens.domain.model.TypeInfo;
 import de.kimmlingen.dddlens.domain.model.TypeKind;
 import de.kimmlingen.dddlens.domain.model.TypeRef;
+import de.kimmlingen.dddlens.domain.module.TechnologyHints;
 import de.kimmlingen.dddlens.domain.role.Role;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -29,6 +30,24 @@ import java.util.TreeSet;
  * whole: all its types are application models, except identities, commands and helpers.
  */
 public class HexagonalApplicationProfileAdapter implements ArchitectureProfilePort {
+
+    private final TechnologyHints hints;
+
+    /**
+     * Creates the profile without hints of technologies.
+     */
+    public HexagonalApplicationProfileAdapter() {
+        this(TechnologyHints.NONE);
+    }
+
+    /**
+     * Creates the profile with what the technologies of the run name.
+     *
+     * @param hints what the technologies name
+     */
+    public HexagonalApplicationProfileAdapter(final TechnologyHints hints) {
+        this.hints = hints == null ? TechnologyHints.NONE : hints;
+    }
 
     /** Name of the profile. */
     public static final String NAME = "hexagonal-application";
@@ -46,7 +65,7 @@ public class HexagonalApplicationProfileAdapter implements ArchitectureProfilePo
      */
     @Override
     public ProfileAssessment assess(final TypeFacts facts) {
-        final HexagonalCandidates building = new HexagonalCandidates(facts);
+        final HexagonalCandidates building = new HexagonalCandidates(facts, hints);
         final Map<TypeRef, RoleCandidate> candidates = candidates(building);
         final boolean ports = !building.inboundPorts().isEmpty()
             && building.outboundPorts().size() + building.repositories().size() > 0;
@@ -66,7 +85,7 @@ public class HexagonalApplicationProfileAdapter implements ArchitectureProfilePo
      */
     @Override
     public ProfileProposal propose(final TypeFacts facts) {
-        final HexagonalCandidates building = new HexagonalCandidates(facts);
+        final HexagonalCandidates building = new HexagonalCandidates(facts, hints);
         return new ProfileProposal(ProfileSupport.withoutCodeRoles(facts, candidates(building)),
             new StructureProposal(scope(building), List.of(), false, building.adapterStructure()));
     }

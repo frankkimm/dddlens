@@ -2,8 +2,8 @@ package de.kimmlingen.dddlens.adapter.out.git;
 
 import de.kimmlingen.dddlens.adapter.out.git.GitCommands.Result;
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.port.out.CodeChangesPort;
-import de.kimmlingen.dddlens.application.port.out.HistoryPort;
+import de.kimmlingen.dddlens.application.history.port.out.CodeChangesPort;
+import de.kimmlingen.dddlens.application.history.port.out.HistoryPort;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;

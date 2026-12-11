@@ -1,7 +1,7 @@
 package de.kimmlingen.dddlens.adapter.out.maven;
 
-import de.kimmlingen.dddlens.application.model.ModulePom;
-import de.kimmlingen.dddlens.application.port.out.ModulePomPort;
+import de.kimmlingen.dddlens.application.rolemodel.model.ModulePom;
+import de.kimmlingen.dddlens.application.rolemodel.port.out.ModulePomPort;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;

@@ -7,10 +7,10 @@ import de.kimmlingen.dddlens.adapter.out.render.picture.Edge;
 import de.kimmlingen.dddlens.adapter.out.render.picture.Frame;
 import de.kimmlingen.dddlens.adapter.out.render.picture.Item;
 import de.kimmlingen.dddlens.adapter.out.render.picture.Layout;
-import de.kimmlingen.dddlens.application.model.DddlensConfiguration;
-import de.kimmlingen.dddlens.application.model.RenderingEnvironment;
-import de.kimmlingen.dddlens.application.port.out.UseCaseDiagramPort;
-import de.kimmlingen.dddlens.application.service.DiagramNaming;
+import de.kimmlingen.dddlens.application.diagrams.model.RenderingEnvironment;
+import de.kimmlingen.dddlens.application.diagrams.port.out.UseCaseDiagramPort;
+import de.kimmlingen.dddlens.application.diagrams.service.DiagramNaming;
+import de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration;
 import de.kimmlingen.dddlens.application.service.Labels;
 import de.kimmlingen.dddlens.domain.diagram.Diagram;
 import de.kimmlingen.dddlens.domain.diagram.DiagramKind;
@@ -222,6 +222,17 @@ public class UseCaseDiagramAdapter implements UseCaseDiagramPort {
         };
     }
 
+    /**
+     * The label of a channel: its name, the contract channel it is assigned to and the types of its messages, which
+     * its detail names after the technology and a colon, e.g. {@code orders.placed → Order events (OrderPlaced)}.
+     */
+    private static String channelLabel(final Endpoint endpoint) {
+        final String detail = endpoint.detail();
+        return endpoint.name() + (endpoint.contractChannel() == null ? "" : " → " + endpoint.contractChannel())
+            + (detail == null || !detail.contains(": ") ? "" : " (" + detail.substring(detail.indexOf(": ") + 2)
+                + ")");
+    }
+
     private static Box endpoint(final Endpoint endpoint, final Labels labels) {
         final String letter = endpoint.access() == AccessKind.WRITE ? "W"
             : endpoint.access() == AccessKind.READ ? "R" : null;
@@ -232,7 +243,7 @@ public class UseCaseDiagramAdapter implements UseCaseDiagramPort {
             case DATABASE -> new Box(endpoint.id(), endpoint.name(), "TB", "Database", null, null, null);
             case EXTERNAL_SYSTEM -> new Box(endpoint.id(), endpoint.detail() == null ? endpoint.name()
                 : endpoint.name() + " → " + endpoint.detail(), "RC", "ExternalSystem", null, null, null);
-            case CHANNEL -> new Box(endpoint.id(), endpoint.name(), "AM", "Channel", null, null, null);
+            case CHANNEL -> new Box(endpoint.id(), channelLabel(endpoint), "AM", "Channel", null, null, null);
             case UNANALYSED_APPLICATION -> new Box(endpoint.id(), endpoint.name(), "ND", "Application", null,
                 null, null);
         };

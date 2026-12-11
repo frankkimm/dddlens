@@ -1,0 +1,10 @@
+{
+  "/api/orders-service": {
+    "target": "http://localhost:8081",
+    "pathRewrite": { "^/api/orders-service": "" }
+  },
+  "/api/payment-service": {
+    "target": "http://localhost:8082",
+    "pathRewrite": { "^/api/payment-service": "" }
+  }
+}

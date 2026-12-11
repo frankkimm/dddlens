@@ -16,7 +16,7 @@ order-modules-violations 1.0.0 · dddlens ${dddlens.version}
 | Inbound / outbound ports | 1 / 1 |
 | Inbound / outbound adapters | 1 / 0 |
 | Types / with role | 11 / 6 |
-| Findings (error / warning / info) | 0 / 3 / 3 |
+| Findings (error / warning / info) | 0 / 3 / 0 |
 
 <a id="modules"></a>
 
@@ -115,6 +115,3 @@ order-modules-violations 1.0.0 · dddlens ${dddlens.version}
 | warning | `DDDLENS-126` |  | Module order-domain depends on order-adapter-mail (outward). |
 | warning | `DDDLENS-127` |  | Adapter modules order-adapter-persistence and order-adapter-web depend on each other. |
 | warning | `DDDLENS-128` |  | Domain module order-domain uses org.springframework:spring-context (FRAMEWORK). |
-| info | `DDDLENS-117` | `PlaceOrder` | Use case PlaceOrder: the chain ends at MailSender (unassigned type). |
-| info | `DDDLENS-117` | `PlaceOrder` | Use case PlaceOrder: the chain ends at OrderEntity (unassigned type). |
-| info | `DDDLENS-117` | `PlaceOrder` | Use case PlaceOrder: the chain ends at OrderJpaRepository (no implementation). |

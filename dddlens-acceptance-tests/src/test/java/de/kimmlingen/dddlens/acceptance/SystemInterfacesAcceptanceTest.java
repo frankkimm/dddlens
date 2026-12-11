@@ -2,7 +2,7 @@ package de.kimmlingen.dddlens.acceptance;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import de.kimmlingen.dddlens.application.port.in.RunWorkspaceCommand;
+import de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceCommand;
 import de.kimmlingen.dddlens.bootstrap.DddlensRunner;
 import de.kimmlingen.dddlens.domain.workspace.WorkspaceResult;
 import java.io.IOException;
@@ -86,9 +86,9 @@ class SystemInterfacesAcceptanceTest {
             .contains("\"participant\":\"billing\",\"interface\":\"com.example.billing.web.PaymentController\"");
         assertThat(system.path("channelRelations").toString())
             .contains("{\"from\":\"order-spring\",\"to\":\"billing\",\"channel\":\"orders.placed\","
-                + "\"technology\":\"jms\"}")
+                + "\"technology\":\"jms\",\"basis\":\"code-name\"}")
             .contains("{\"from\":\"billing\",\"to\":\"order-spring\",\"channel\":\"payments.completed\","
-                + "\"technology\":\"jms\"}");
+                + "\"technology\":\"jms\",\"basis\":\"code-name\"}");
         GoldenFiles.assertMatches(output, "system-interfaces/workspace", OUTPUTS);
 
         // The view of placing an order continues into billing: through REST to the use case behind the called

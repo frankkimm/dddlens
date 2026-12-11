@@ -1,15 +1,15 @@
 package de.kimmlingen.dddlens.application.testsupport;
 
+import de.kimmlingen.dddlens.application.adaptermodel.service.AdapterModelService;
+import de.kimmlingen.dddlens.application.analysis.model.ConfigurationDraft;
+import de.kimmlingen.dddlens.application.analysis.port.out.ArchitectureProfilePort;
+import de.kimmlingen.dddlens.application.analysis.port.out.ConfigurationWriterPort;
+import de.kimmlingen.dddlens.application.analysis.service.AnalysisService;
+import de.kimmlingen.dddlens.application.comparison.port.out.TextFilePort;
+import de.kimmlingen.dddlens.application.diagrams.service.DocumentationService;
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.ConfigurationDraft;
-import de.kimmlingen.dddlens.application.model.TypeInventory;
-import de.kimmlingen.dddlens.application.port.out.ArchitectureProfilePort;
-import de.kimmlingen.dddlens.application.port.out.ConfigurationWriterPort;
-import de.kimmlingen.dddlens.application.port.out.TextFilePort;
-import de.kimmlingen.dddlens.application.service.AdapterModelService;
-import de.kimmlingen.dddlens.application.service.AnalysisService;
-import de.kimmlingen.dddlens.application.service.DocumentationService;
-import de.kimmlingen.dddlens.application.service.ModelAssemblyService;
+import de.kimmlingen.dddlens.application.rolemodel.model.TypeInventory;
+import de.kimmlingen.dddlens.application.rolemodel.service.ModelAssemblyService;
 import de.kimmlingen.dddlens.domain.adapter.AdapterModel;
 import de.kimmlingen.dddlens.domain.analysis.Evidence;
 import de.kimmlingen.dddlens.domain.analysis.EvidenceKind;
@@ -101,7 +101,7 @@ public final class AnalysisFixture {
         }
         final DocumentationService documentation = new DocumentationService(file -> {
             throw new DddlensException(DddlensException.INVALID_CONFIGURATION, "not readable");
-        }, input -> new TypeInventory(types), new ModelAssemblyService(List.of(), List.of()), new AdapterModelService(
+        }, input -> new TypeInventory(types), new ModelAssemblyService(List.of()), new AdapterModelService(
             (model, configuration, input) -> AdapterModel.empty(), (input, directory) -> List.of()),
             new RenderingFixture().service(), (model, environment) -> null, (model, environment) -> null,
             (directory, diagrams, docs, obsolete, environment) -> List.of());

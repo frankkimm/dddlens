@@ -1,0 +1,16 @@
+{
+  "asyncapi": "2.0.0",
+  "info": {"title": "Billing events", "version": "1.0.0"},
+  "channels": {
+    "billing.invoices": {
+      "subscribe": {
+        "message": {"$ref": "#/components/messages/InvoiceIssued"}
+      }
+    }
+  },
+  "components": {
+    "messages": {
+      "InvoiceIssued": {"payload": {"type": "object", "title": "Invoice"}}
+    }
+  }
+}

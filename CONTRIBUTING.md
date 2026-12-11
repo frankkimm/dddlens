@@ -22,8 +22,10 @@ bash scripts/check-coverage.sh 80
 parent POMs and modules of this build from the local Maven repository.
 
 The library is a hexagonal multi-module build: `dddlens-domain` (role model, no dependencies), `dddlens-application`
-(use cases, services and ports), one `dddlens-adapter-out-*` module per technology, `dddlens-bootstrap` as
-composition root and the entry points `dddlens-maven-plugin`, `dddlens-cli` and `dddlens-ui`. Dependencies point
+(use cases, services and ports), `dddlens-spi` (extension points), one module per language (`dddlens-java`) and one
+for the output formats (`dddlens-output`), further `dddlens-adapter-out-*` modules, `dddlens-bootstrap` as
+composition root and the entry points `dddlens-maven-plugin`, `dddlens-cli` and `dddlens-ui`. Every technology and
+format is a package and an extension of its own ([docs/extensions.md](docs/extensions.md)). Dependencies point
 inwards; ArchUnit tests in `dddlens-acceptance-tests` fail the build otherwise. Outputs are deterministic: two runs
 produce byte-identical files.
 

@@ -1,0 +1,23 @@
+{
+  "name": "shop-web",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "ng serve --proxy-config proxy.conf.json",
+    "generate:api": "openapi-typescript api/orders-api.yaml -o src/app/generated/orders-api.d.ts && openapi-typescript api/payment-api.yaml -o src/app/generated/payment-api.d.ts",
+    "build": "ng build"
+  },
+  "dependencies": {
+    "@acme/design-system": "^3.0.0",
+    "@angular/common": "^20.0.0",
+    "@angular/core": "^20.0.0",
+    "@angular/router": "^20.0.0",
+    "@ngrx/effects": "^20.0.0",
+    "@ngrx/signals": "^20.0.0",
+    "@ngrx/store": "^20.0.0",
+    "rxjs": "^7.8.0"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.0.0"
+  }
+}

@@ -75,6 +75,9 @@ package "Order" as F_Order <<Aggregate>> {
   C_Order__Order *-- C_Order__Address : shippingAddress
   C_Order__OrderLine *-- C_Order__Money : price
 }
+class "⟦app⟧ FindOrdersQuery" as C_FindOrdersQuery <<DomainCommand>> {
+  {field} customer: String
+}
 class "⟦app⟧ PlaceOrderCommand" as C_PlaceOrderCommand <<DomainCommand>> {
   {field} customer: String
   {field} products: List<String>
@@ -97,12 +100,14 @@ class "⟦app⟧ OrderSummary" as C_OrderSummary <<ReadModel>> {
 }
 C_OrderService --> C_OrderRepository
 C_OrderService --> C_PricingPolicy
+C_FindOrdersQuery ..> C_OrderService : «is processed by» OrderService.findOrders
 C_PlaceOrderCommand ..> C_OrderService : «is processed by» OrderService.placeOrder
 C_OrderService ..> C_OrderSummary : «provides» OrderService.findOrders
 C_OrderService ..> C_Order__Order : «calls» Order.id, Order.place
 C_PricingPolicy ..> C_Order__Order : «calls» Order.total
 C_OrderRepository ..> C_Order__Order
 C_OrderSummary ..> C_Order__Order : «id-ref» OrderSummary.orderId
+C_OrderSummary ..> C_Order__Order : «projected from»
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |

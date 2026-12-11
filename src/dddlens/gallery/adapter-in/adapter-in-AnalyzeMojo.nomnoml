@@ -30,17 +30,20 @@
 #background: transparent
 [<LG> Legend |
 [<LGS> Roles |
+[<VO> ValueObject]
 [<DC> DomainCommand]
 [<AS> ApplicationService]
 [<APM> ApplicationModel]
 [<PA> PrimaryAdapter]
 ]
 [<LGS> Layers |
+d — Domain
 in — Inbound port
 a.in — Inbound adapter
 ]
 [<LGS> Modules |
 app — dddlens-application
+dom — dddlens-domain
 mp — dddlens-maven-plugin
 ]
 ]
@@ -48,6 +51,34 @@ mp — dddlens-maven-plugin
 [<PA> ⟦a.in:mp⟧ AnalyzeMojo <<PrimaryAdapter>> |
 |
 + void execute()
+]
+[<AS> ⟦in:app⟧ CompileSourcesUseCase <<ApplicationService>> |
+|
++ CompiledInput execute(CompileSourcesCommand)
+]
+[<DC> ⟦in:app⟧ CompileSourcesCommand <<DomainCommand>> |
+analysed: List<ProjectModule>
+analysedEntries: List<Path>
+classpath: List<Path>
+name: String
+version: String
+reason: String
+]
+[<APM> ⟦in:app⟧ CompiledInput <<ApplicationModel>> |
+input: AnalysisInput
+temporaryFolder: Path
+]
+[<AS> ⟦in:app⟧ CollectCodeFactsUseCase <<ApplicationService>> |
+|
++ CodeFacts execute(CollectCodeFactsCommand)
+]
+[<DC> ⟦in:app⟧ CollectCodeFactsCommand <<DomainCommand>> |
+analysed: List<ProjectModule>
+]
+[<VO> ⟦d:dom⟧ CodeFacts <<ValueObject>> |
+files: int
+lines: long
+largest: List<SourceFile>
 ]
 [<AS> ⟦in:app⟧ AnalyzeApplicationUseCase <<ApplicationService>> |
 |
@@ -74,26 +105,13 @@ typesWithRole: int
 openTypes: int
 existingProblem: String
 ]
-[<AS> ⟦in:app⟧ CompileSourcesUseCase <<ApplicationService>> |
-|
-+ CompiledInput execute(CompileSourcesCommand)
-]
-[<DC> ⟦in:app⟧ CompileSourcesCommand <<DomainCommand>> |
-analysed: List<ProjectModule>
-analysedEntries: List<Path>
-classpath: List<Path>
-name: String
-version: String
-reason: String
-]
-[<APM> ⟦in:app⟧ CompiledInput <<ApplicationModel>> |
-input: AnalysisInput
-temporaryFolder: Path
-]
 
-[<PA>⟦a.in:mp⟧ AnalyzeMojo <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ AnalyzeApplicationUseCase <<ApplicationService>>]
-[<DC>⟦in:app⟧ AnalyzeApplicationCommand <<DomainCommand>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ AnalyzeApplicationUseCase <<ApplicationService>>]
-[<AS>⟦in:app⟧ AnalyzeApplicationUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦in:app⟧ AnalysisResult <<ApplicationModel>>]
 [<PA>⟦a.in:mp⟧ AnalyzeMojo <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ CompileSourcesUseCase <<ApplicationService>>]
 [<DC>⟦in:app⟧ CompileSourcesCommand <<DomainCommand>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ CompileSourcesUseCase <<ApplicationService>>]
 [<AS>⟦in:app⟧ CompileSourcesUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦in:app⟧ CompiledInput <<ApplicationModel>>]
+[<PA>⟦a.in:mp⟧ AnalyzeMojo <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ CollectCodeFactsUseCase <<ApplicationService>>]
+[<DC>⟦in:app⟧ CollectCodeFactsCommand <<DomainCommand>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ CollectCodeFactsUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ CollectCodeFactsUseCase <<ApplicationService>>]  --[<label> provides] --> [<VO>⟦d:dom⟧ CodeFacts <<ValueObject>>]
+[<PA>⟦a.in:mp⟧ AnalyzeMojo <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ AnalyzeApplicationUseCase <<ApplicationService>>]
+[<DC>⟦in:app⟧ AnalyzeApplicationCommand <<DomainCommand>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ AnalyzeApplicationUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ AnalyzeApplicationUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦in:app⟧ AnalysisResult <<ApplicationModel>>]

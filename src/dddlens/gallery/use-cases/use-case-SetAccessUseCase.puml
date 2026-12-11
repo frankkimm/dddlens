@@ -40,6 +40,9 @@ skinparam class {
   BackgroundColor<<Table>> #FFF2CC
   BackgroundColor<<ValueObject>> #FFFFCC
 }
+package "Callers" as F_Callers <<Layer>> {
+  class "⟦a.in:ui⟧ CommandController" as C_Callers__CommandController <<Controller>>
+}
 package "Use case" as F_Use_case <<Layer>> {
   package "Correction" as F_Correction <<Part>> {
     class "⟦in:app⟧ SetAccessUseCase" as C_Correction__SetAccessUseCase <<PrimaryPort>>
@@ -47,30 +50,29 @@ package "Use case" as F_Use_case <<Layer>> {
 }
 package "Application" as F_Application <<Layer>> {
   class "⟦app:app⟧ AdapterCode" as C_Application__AdapterCode <<ApplicationService>>
-  class "⟦a.out:aob⟧ AdapterCodeAdapter.ClassFileAdapterCode" as C_Application__AdapterCodeAdapter_ClassFileAdapterCode <<ApplicationService>>
-  class "⟦app:app⟧ WorkspacePreparationService.PreparationProgress" as C_Application__WorkspacePreparationService_PreparationProgress <<ApplicationService>>
+  class "⟦a.out:jav⟧ AdapterCodeAdapter.ClassFileAdapterCode" as C_Application__AdapterCodeAdapter_ClassFileAdapterCode <<ApplicationService>>
+  class "⟦a.out:jav⟧ BytecodeCode" as C_Application__BytecodeCode <<ApplicationService>>
+  class "⟦a.out:jav⟧ BytecodeModel.Annotation" as C_Application__BytecodeModel_Annotation <<ApplicationService>>
+  class "⟦a.out:jav⟧ BytecodeModel.Field" as C_Application__BytecodeModel_Field <<ApplicationService>>
+  class "⟦a.out:jav⟧ BytecodeModel.Ref" as C_Application__BytecodeModel_Ref <<ApplicationService>>
+  class "⟦a.out:jav⟧ BytecodeModel.Type" as C_Application__BytecodeModel_Type <<ApplicationService>>
+  class "⟦a.out:jav⟧ FeignTechnology" as C_Application__FeignTechnology <<ApplicationService>>
+  class "⟦a.out:jav⟧ JavaAnnotation" as C_Application__JavaAnnotation <<ApplicationService>>
   package "Correction" as F_Correction <<Part>> {
     class "⟦app:app⟧ AccessCorrectionService" as C_Correction__AccessCorrectionService <<ApplicationService>>
-    class "⟦app:app⟧ RulesService" as C_Correction__RulesService <<ApplicationService>>
-    class "⟦app:app⟧ SetAccessHandler" as C_Correction__SetAccessHandler <<ApplicationService>>
   }
   package "Adapter model" as F_Adapter_model <<Part>> {
     class "⟦app:app⟧ AdapterModelService" as C_Adapter_model__AdapterModelService <<ApplicationService>>
   }
-  package "Diagrams" as F_Diagrams <<Part>> {
-    class "⟦app:app⟧ DocumentationService" as C_Diagrams__DocumentationService <<ApplicationService>>
-    class "⟦app:app⟧ UseCaseViewsService" as C_Diagrams__UseCaseViewsService <<ApplicationService>>
+  package "Workspace and system" as F_Workspace_and_system <<Part>> {
+    class "⟦app:app⟧ CodeFactsService" as C_Workspace_and_system__CodeFactsService <<ApplicationService>>
   }
   package "Role model" as F_Role_model <<Part>> {
-    class "⟦app:app⟧ ModelAssemblyService" as C_Role_model__ModelAssemblyService <<ApplicationService>>
-    class "⟦app:app⟧ ModuleFactsService" as C_Role_model__ModuleFactsService <<ApplicationService>>
+    class "⟦app:app⟧ ConventionReportService" as C_Role_model__ConventionReportService <<ApplicationService>>
+    class "⟦app:app⟧ ConventionService" as C_Role_model__ConventionService <<ApplicationService>>
   }
-  package "Workspace and system" as F_Workspace_and_system <<Part>> {
-    class "⟦app:app⟧ ProjectInputService" as C_Workspace_and_system__ProjectInputService <<ApplicationService>>
-    class "⟦app:app⟧ WorkspacePreparationService" as C_Workspace_and_system__WorkspacePreparationService <<ApplicationService>>
-  }
-  package "Exploration" as F_Exploration <<Part>> {
-    class "⟦app:app⟧ WorkspaceSnapshotService" as C_Exploration__WorkspaceSnapshotService <<ApplicationService>>
+  package "Diagrams" as F_Diagrams <<Part>> {
+    class "⟦app:app⟧ DocumentationService" as C_Diagrams__DocumentationService <<ApplicationService>>
   }
 }
 package "Domain" as F_Domain <<Layer>> {
@@ -79,10 +81,12 @@ package "Domain" as F_Domain <<Layer>> {
   }
   package "Parts" as F_Parts <<Part>> {
     class "⟦d:dom⟧ ConceptualDependencyDerivation" as C_Parts__ConceptualDependencyDerivation <<DomainService>>
+    class "⟦d:dom⟧ MainSubject" as C_Parts__MainSubject <<DomainService>>
     class "⟦d:dom⟧ PartitionAssignmentService" as C_Parts__PartitionAssignmentService <<DomainService>>
     class "⟦d:dom⟧ PartitionRelationDerivation" as C_Parts__PartitionRelationDerivation <<DomainService>>
   }
   package "Role model" as F_Role_model <<Part>> {
+    class "⟦d:dom⟧ DataAccessDerivation" as C_Role_model__DataAccessDerivation <<DomainService>>
     class "⟦d:dom⟧ LibraryGroups" as C_Role_model__LibraryGroups <<DomainService>>
     class "⟦d:dom⟧ ModelValidator" as C_Role_model__ModelValidator <<DomainService>>
     class "⟦d:dom⟧ ModuleCutService" as C_Role_model__ModuleCutService <<DomainService>>
@@ -91,18 +95,19 @@ package "Domain" as F_Domain <<Layer>> {
     class "⟦d:dom⟧ PlacementService" as C_Role_model__PlacementService <<DomainService>>
     class "⟦d:dom⟧ PrecedenceRule" as C_Role_model__PrecedenceRule <<DomainService>>
     class "⟦d:dom⟧ RelationDerivation" as C_Role_model__RelationDerivation <<DomainService>>
-    class "⟦d:dom⟧ SequenceEntries" as C_Role_model__SequenceEntries <<DomainService>>
   }
-  package "Use case views" as F_Use_case_views <<Part>> {
-    class "⟦d:dom⟧ UseCaseKinds" as C_Use_case_views__UseCaseKinds <<DomainService>>
-    class "⟦d:dom⟧ UseCaseViewService" as C_Use_case_views__UseCaseViewService <<DomainService>>
+  package "Analysis" as F_Analysis <<Part>> {
+    class "⟦d:dom⟧ ProfileSelection" as C_Analysis__ProfileSelection <<DomainService>>
   }
 }
 package "Outbound ports" as F_Outbound_ports <<Layer>> {
   package "Adapter model" as F_Adapter_model <<Part>> {
     class "⟦out:app⟧ AdapterCodePort" as C_Adapter_model__AdapterCodePort <<SecondaryPort>>
     class "⟦out:app⟧ AdapterSourcePort" as C_Adapter_model__AdapterSourcePort <<SecondaryPort>>
-    class "⟦out:app⟧ SchemaPort" as C_Adapter_model__SchemaPort <<SecondaryPort>>
+    class "⟦out:app⟧ ApplicationSettingsPort" as C_Adapter_model__ApplicationSettingsPort <<SecondaryPort>>
+  }
+  package "Analysis" as F_Analysis <<Part>> {
+    class "⟦out:app⟧ ArchitectureProfilePort" as C_Analysis__ArchitectureProfilePort <<SecondaryPort>>
   }
   package "Workspace and system" as F_Workspace_and_system <<Part>> {
     class "⟦out:app⟧ ArtifactResolutionPort" as C_Workspace_and_system__ArtifactResolutionPort <<SecondaryPort>>
@@ -118,7 +123,6 @@ package "Outbound ports" as F_Outbound_ports <<Layer>> {
   package "Role model" as F_Role_model <<Part>> {
     class "⟦out:app⟧ ConfigurationPort" as C_Role_model__ConfigurationPort <<SecondaryPort>>
     class "⟦out:app⟧ ModulePomPort" as C_Role_model__ModulePomPort <<SecondaryPort>>
-    class "⟦out:app⟧ RelationSourcePort" as C_Role_model__RelationSourcePort <<SecondaryPort>>
     class "⟦out:app⟧ RoleSourcePort" as C_Role_model__RoleSourcePort <<SecondaryPort>>
   }
   package "Comparison" as F_Comparison <<Part>> {
@@ -126,97 +130,57 @@ package "Outbound ports" as F_Outbound_ports <<Layer>> {
   }
 }
 package "Outbound adapters" as F_Outbound_adapters <<Layer>> {
-  class "⟦a.out:aob⟧ AdapterCodeAdapter" as C_Outbound_adapters__AdapterCodeAdapter <<Adapter>>
-  class "⟦a.out:aob⟧ AdapterModelAdapter" as C_Outbound_adapters__AdapterModelAdapter <<Adapter>>
-  class "⟦a.out:aob⟧ ClassFileInventoryAdapter" as C_Outbound_adapters__ClassFileInventoryAdapter <<Adapter>>
-  class "⟦a.out:aob⟧ DlcMarkerRoleSourceAdapter" as C_Outbound_adapters__DlcMarkerRoleSourceAdapter <<Adapter>>
-  class "⟦a.out:aos⟧ EcjSourceCompilationAdapter" as C_Outbound_adapters__EcjSourceCompilationAdapter <<Adapter>>
+  class "⟦a.out:jav⟧ AdapterCodeAdapter" as C_Outbound_adapters__AdapterCodeAdapter <<Adapter>>
+  class "⟦a.out:jav⟧ AdapterModelAdapter" as C_Outbound_adapters__AdapterModelAdapter <<Adapter>>
+  class "⟦a.out:jav⟧ ApplicationSettingsAdapter" as C_Outbound_adapters__ApplicationSettingsAdapter <<Adapter>>
+  class "⟦a.out:jav⟧ ClassFileInventoryAdapter" as C_Outbound_adapters__ClassFileInventoryAdapter <<Adapter>>
+  class "⟦a.out:jav⟧ EcjSourceCompilationAdapter" as C_Outbound_adapters__EcjSourceCompilationAdapter <<Adapter>>
   class "⟦a.out:aog⟧ GitCheckoutAdapter" as C_Outbound_adapters__GitCheckoutAdapter <<Adapter>>
   class "⟦a.out:aog⟧ GitProjectRevisionAdapter" as C_Outbound_adapters__GitProjectRevisionAdapter <<Adapter>>
   class "⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter" as C_Outbound_adapters__GitWorkspaceRepositoryAdapter <<Adapter>>
-  class "⟦a.out:aob⟧ JMoleculesRoleSourceAdapter" as C_Outbound_adapters__JMoleculesRoleSourceAdapter <<Adapter>>
-  class "⟦a.out:aol⟧ LiquibaseForeignKeysAdapter" as C_Outbound_adapters__LiquibaseForeignKeysAdapter <<Adapter>>
+  class "⟦a.out:aop3⟧ HexagonalApplicationProfileAdapter" as C_Outbound_adapters__HexagonalApplicationProfileAdapter <<Adapter>>
+  class "⟦a.out:aop3⟧ HexagonalProfileAdapter" as C_Outbound_adapters__HexagonalProfileAdapter <<Adapter>>
+  class "⟦a.out:jav⟧ JMoleculesRoleSourceAdapter" as C_Outbound_adapters__JMoleculesRoleSourceAdapter <<Adapter>>
+  class "⟦a.out:aop3⟧ LayeredProfileAdapter" as C_Outbound_adapters__LayeredProfileAdapter <<Adapter>>
+  class "⟦a.out:jav⟧ LiquibaseForeignKeysAdapter" as C_Outbound_adapters__LiquibaseForeignKeysAdapter <<Adapter>>
   class "⟦a.out:aom⟧ MavenModulePomAdapter" as C_Outbound_adapters__MavenModulePomAdapter <<Adapter>>
   class "⟦a.out:aom⟧ MavenProjectStructureAdapter" as C_Outbound_adapters__MavenProjectStructureAdapter <<Adapter>>
-  class "⟦a.out:aom⟧ MimaArtifactResolutionAdapter" as C_Outbound_adapters__MimaArtifactResolutionAdapter <<Adapter>>
-  class "⟦a.out:aoj⟧ ModelExportReaderAdapter" as C_Outbound_adapters__ModelExportReaderAdapter <<Adapter>>
-  class "⟦a.out:aop⟧ ProcessBuildAdapter" as C_Outbound_adapters__ProcessBuildAdapter <<Adapter>>
 }
-C_Correction__SetAccessUseCase ..> C_open__SetAccessUseCase___no_inbound_adapter
-C_Role_model__RelationSourcePort ..> C_open__RelationSourcePort___port_without_adapter
-C_Application__WorkspacePreparationService_PreparationProgress ..> C_open__WorkspacePreparationService_PreparationProgress___no_implementation
+C_Callers__CommandController --> C_Correction__SetAccessUseCase
+C_Application__JavaAnnotation --> C_Application__BytecodeModel_Annotation
 C_Application__AdapterCode --> C_Application__AdapterCodeAdapter_ClassFileAdapterCode
-C_Correction__SetAccessUseCase --> C_Correction__SetAccessHandler
 C_Adapter_model__AdapterCodePort --> C_Outbound_adapters__AdapterCodeAdapter
 C_Adapter_model__AdapterSourcePort --> C_Outbound_adapters__AdapterModelAdapter
-C_Workspace_and_system__ArtifactResolutionPort --> C_Outbound_adapters__MimaArtifactResolutionAdapter
-C_Workspace_and_system__BuildPort --> C_Outbound_adapters__ProcessBuildAdapter
-C_Comparison__ModelExportReaderPort --> C_Outbound_adapters__ModelExportReaderAdapter
+C_Adapter_model__ApplicationSettingsPort --> C_Outbound_adapters__ApplicationSettingsAdapter
+C_Adapter_model__AdapterModelService --> C_Adapter_model__AdapterSourcePort
+C_Adapter_model__AdapterModelService --> C_Adapter_model__ApplicationSettingsPort
+C_Analysis__ArchitectureProfilePort --> C_Outbound_adapters__HexagonalApplicationProfileAdapter
+C_Analysis__ArchitectureProfilePort --> C_Outbound_adapters__HexagonalProfileAdapter
+C_Analysis__ArchitectureProfilePort --> C_Outbound_adapters__LayeredProfileAdapter
+C_Correction__AccessCorrectionService --> C_Correction__ConfigurationEditPort
+C_Correction__AccessCorrectionService --> C_Correction__AccessPolicy
+C_Diagrams__DocumentationService --> C_Adapter_model__AdapterModelService
+C_Diagrams__DocumentationService --> C_Role_model__ConfigurationPort
 C_Role_model__ModulePomPort --> C_Outbound_adapters__MavenModulePomAdapter
+C_Role_model__ConventionReportService --> C_Role_model__ConventionService
+C_Role_model__ConventionReportService --> C_Role_model__DataAccessDerivation
 C_Workspace_and_system__ProjectRevisionPort --> C_Outbound_adapters__GitProjectRevisionAdapter
 C_Workspace_and_system__ProjectStructurePort --> C_Outbound_adapters__MavenProjectStructureAdapter
 C_Workspace_and_system__RepositoryCheckoutPort --> C_Outbound_adapters__GitCheckoutAdapter
-C_Role_model__RoleSourcePort --> C_Outbound_adapters__DlcMarkerRoleSourceAdapter
-C_Role_model__RoleSourcePort --> C_Outbound_adapters__JMoleculesRoleSourceAdapter
-C_Adapter_model__SchemaPort --> C_Outbound_adapters__LiquibaseForeignKeysAdapter
-C_Correction__AccessCorrectionService --> C_Correction__ConfigurationEditPort
-C_Correction__AccessCorrectionService --> C_Correction__RulesService
-C_Correction__AccessCorrectionService --> C_Diagrams__UseCaseViewsService
-C_Correction__AccessCorrectionService --> C_Exploration__WorkspaceSnapshotService
-C_Correction__AccessCorrectionService --> C_Correction__AccessPolicy
-C_Adapter_model__AdapterModelService --> C_Adapter_model__AdapterSourcePort
-C_Adapter_model__AdapterModelService --> C_Adapter_model__SchemaPort
-C_Diagrams__DocumentationService --> C_Role_model__ConfigurationPort
-C_Diagrams__DocumentationService --> C_Adapter_model__AdapterModelService
-C_Diagrams__DocumentationService --> C_Role_model__ModelAssemblyService
-C_Role_model__ModelAssemblyService --> C_Role_model__RelationSourcePort
-C_Role_model__ModelAssemblyService --> C_Role_model__RoleSourcePort
-C_Role_model__ModelAssemblyService --> C_Role_model__ModuleFactsService
-C_Role_model__ModelAssemblyService --> C_Parts__ConceptualDependencyDerivation
-C_Role_model__ModelAssemblyService --> C_Parts__PartitionAssignmentService
-C_Role_model__ModelAssemblyService --> C_Parts__PartitionRelationDerivation
-C_Role_model__ModelAssemblyService --> C_Role_model__RelationDerivation
-C_Role_model__ModelAssemblyService --> C_Role_model__ModelValidator
-C_Role_model__ModelAssemblyService --> C_Role_model__PlacementService
-C_Role_model__ModelAssemblyService --> C_Role_model__PrecedenceRule
-C_Role_model__ModuleFactsService --> C_Role_model__ModulePomPort
-C_Role_model__ModuleFactsService --> C_Role_model__LibraryGroups
-C_Role_model__ModuleFactsService --> C_Role_model__ModuleLayerService
-C_Role_model__ModuleFactsService --> C_Role_model__ModuleRuleService
-C_Role_model__ModuleFactsService --> C_Role_model__PlacementService
-C_Workspace_and_system__ProjectInputService --> C_Workspace_and_system__ArtifactResolutionPort
-C_Workspace_and_system__ProjectInputService --> C_Workspace_and_system__ProjectStructurePort
-C_Correction__RulesService --> C_Diagrams__DocumentationService
-C_Correction__RulesService --> C_Workspace_and_system__WorkspacePreparationService
-C_Correction__RulesService --> C_Exploration__WorkspaceSnapshotService
-C_Diagrams__UseCaseViewsService --> C_Application__AdapterCode
-C_Diagrams__UseCaseViewsService --> C_Adapter_model__AdapterCodePort
-C_Diagrams__UseCaseViewsService --> C_Use_case_views__UseCaseKinds
-C_Diagrams__UseCaseViewsService --> C_Use_case_views__UseCaseViewService
-C_Workspace_and_system__WorkspacePreparationService --> C_Workspace_and_system__ArtifactResolutionPort
-C_Workspace_and_system__WorkspacePreparationService --> C_Workspace_and_system__BuildPort
-C_Workspace_and_system__WorkspacePreparationService --> C_Workspace_and_system__ProjectRevisionPort
-C_Workspace_and_system__WorkspacePreparationService --> C_Workspace_and_system__RepositoryCheckoutPort
-C_Workspace_and_system__WorkspacePreparationService --> C_Workspace_and_system__ProjectInputService
-C_Workspace_and_system__WorkspacePreparationService --> C_Application__WorkspacePreparationService_PreparationProgress
-C_Exploration__WorkspaceSnapshotService --> C_Comparison__ModelExportReaderPort
-C_Exploration__WorkspaceSnapshotService --> C_Workspace_and_system__RunRecordPort
-C_Correction__SetAccessHandler --> C_Correction__AccessCorrectionService
+C_Parts__PartitionAssignmentService --> C_Parts__MainSubject
 C_Role_model__ModuleCutService --> C_Role_model__ModuleRuleService
 C_Role_model__ModuleLayerService --> C_Role_model__ModuleCutService
 C_Role_model__ModuleRuleService --> C_Role_model__LibraryGroups
-C_Use_case_views__UseCaseViewService --> C_Role_model__SequenceEntries
 legend top left
 <b>Legend</b>
-|= Roles |= Layers |= Modules |= Modules |
-|<#EEE8D5> ApplicationService | d — Domain | aob — dddlens-adapter-out-bytecode | dom — dddlens-domain |
-|<#E0E0E0> DomainService | app — Application | aog — dddlens-adapter-out-git |  |
-|<#D5E8D4> PrimaryPort | in — Inbound port | aoj — dddlens-adapter-out-json |  |
-|<#FFE6CC> SecondaryPort | out — Outbound port | aol — dddlens-adapter-out-liquibase |  |
-|<#F8CECC> Adapter | a.out — Outbound adapter | aom — dddlens-adapter-out-maven |  |
-|<#FFFFFF> More |  | aop — dddlens-adapter-out-process |  |
-|<#FFFFFF> open |  | aos — dddlens-adapter-out-sources |  |
-|  |  | app — dddlens-application |  |
+|= Roles |= Layers |= Modules |
+|<#EEE8D5> ApplicationService | d — Domain | aog — dddlens-adapter-out-git |
+|<#E0E0E0> DomainService | app — Application | aom — dddlens-adapter-out-maven |
+|<#D5E8D4> PrimaryPort | in — Inbound port | aop3 — dddlens-adapter-out-profiles |
+|<#FFE6CC> SecondaryPort | out — Outbound port | app — dddlens-application |
+|<#D5E8D4> Controller | a.in — Inbound adapter | dom — dddlens-domain |
+|<#F8CECC> Adapter | a.out — Outbound adapter | jav — dddlens-java |
+|<#FFFFFF> More |  | ui — dddlens-ui |
 endlegend
 right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
 @enduml

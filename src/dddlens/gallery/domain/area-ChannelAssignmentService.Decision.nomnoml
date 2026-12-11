@@ -1,0 +1,157 @@
+// versions: dddlens ${dddlens.version} · dddlens ${dddlens.version}
+#.AF:visual=frame align=left
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.PP:fill=#D5E8D4 bold
+#.SP:fill=#FFE6CC bold
+#.PT:fill=#FFF2CC bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.E:fill=#88AAFF bold
+#.RM:fill=#FFCCE5 bold
+#.APM:fill=#E1D5E7 bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.LG:fill=#FFFFFF italic
+#.LGS:fill=#FFFFFF
+#font:Helvetica
+#direction:down
+#acycler: greedy
+#ranker: network-simplex
+#background: transparent
+[<LG> Legend |
+[<LGS> Roles |
+[<VO> ValueObject]
+[<V> Enum]
+[<DC> DomainCommand]
+[<AS> ApplicationService]
+[<DS> DomainService]
+[<SP> SecondaryPort]
+]
+[<LGS> Layers |
+d — Domain
+app — Application
+in — Inbound port
+out — Outbound port
+]
+[<LGS> Modules |
+app — dddlens-application
+dom — dddlens-domain
+]
+]
+// !!! de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceCommand !!!
+[<DC> ⟦in:app⟧ RunWorkspaceCommand <<DomainCommand>> |
+workspaceFile: Path
+applications: Set<String>
+options: RunOptions
+progress: WorkspaceProgress
+]
+// !!! de.kimmlingen.dddlens.application.frontend.port.out.ApiDescriptionPort !!!
+[<SP> ⟦out:app⟧ ApiDescriptionPort <<SecondaryPort>> |
++ Optional<ApiSpecification> read(String, String, String)
++ Optional<ApiSpecification> read(String, String, String, ApiDescriptionPort.References)
+]
+// !!! de.kimmlingen.dddlens.application.frontend.service.FrontendAnalysisService !!!
+[<AS> ⟦app:app⟧ FrontendAnalysisService <<ApplicationService>> |
++ List<AnalysedFrontend> analyse(Workspace, Collection, RepositorySettings)
++ AnalysedFrontend analyse(Path, Frontend, Map, RepositorySettings)
++ Map<String, List<ApiSpecification>> contracts(Workspace, RepositorySettings)
+]
+// !!! de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceUseCase !!!
+[<AS> ⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>> |
++ WorkspaceResult execute(RunWorkspaceCommand)
+]
+// !!! de.kimmlingen.dddlens.domain.api.SpecificationOwners !!!
+[<DS> ⟦d:dom⟧ SpecificationOwners <<DomainService>> |
++ Map<String, List<ApiSpecification>> assign(List, Map, List)
+]
+[<AF> ChannelAssignmentService.Decision <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.system.ChannelAssignmentService$Decision !!!
+[<VO> ⟦d:dom⟧ Decision <<ValueObject>> |
+chosen: ChannelAssignmentService.Candidate
+basis: ChannelAssignment.Basis
+fitting: List<ChannelAssignmentService.Candidate>
+declaredMissing: String
+]
+// !!! de.kimmlingen.dddlens.domain.system.ChannelAssignmentService$Candidate !!!
+[<VO> ⟦d:dom⟧ Candidate <<ValueObject>> |
+owners: Set<String>
+specification: ApiSpecification
+channel: ContractChannel
+]
+// !!! de.kimmlingen.dddlens.domain.system.ChannelAssignment$Basis !!!
+[<V> ⟦d:dom⟧ Basis <<Enum>> |
+WORKSPACE
+MESSAGE_TYPE
+ADDRESS
+]
+// !!! de.kimmlingen.dddlens.domain.api.ApiSpecification !!!
+[<VO> ⟦d:dom⟧ ApiSpecification <<ValueObject>> |
+name: String
+source: String
+operations: List<ApiOperation>
+channels: List<ContractChannel>
+messageOperations: List<MessageOperation>
+findings: List<Finding>
+]
+// !!! de.kimmlingen.dddlens.domain.api.ContractChannel !!!
+[<VO> ⟦d:dom⟧ ContractChannel <<ValueObject>> |
+name: String
+address: AddressTemplate
+title: String
+description: String
+messages: List<ContractMessage>
+]
+// !!! de.kimmlingen.dddlens.domain.api.ApiOperation !!!
+[<VO> ⟦d:dom⟧ ApiOperation <<ValueObject>> |
+specification: String
+operationId: String
+verb: String
+path: String
+]
+// !!! de.kimmlingen.dddlens.domain.api.MessageOperation !!!
+[<VO> ⟦d:dom⟧ MessageOperation <<ValueObject>> |
+name: String
+direction: MessageOperation.Direction
+channel: String
+messages: List<String>
+]
+// !!! de.kimmlingen.dddlens.domain.api.AddressTemplate !!!
+[<VO> ⟦d:dom⟧ AddressTemplate <<ValueObject>> |
+text: String
+parameters: List<String>
+]
+// !!! de.kimmlingen.dddlens.domain.api.ContractMessage !!!
+[<VO> ⟦d:dom⟧ ContractMessage <<ValueObject>> |
+name: String
+title: String
+payloadSchema: String
+headerSchema: String
+]
+// !!! de.kimmlingen.dddlens.domain.api.MessageOperation$Direction !!!
+[<V> ⟦d:dom⟧ Direction <<Enum>> |
+SEND
+RECEIVE
+]
+[<VO>⟦d:dom⟧ Decision <<ValueObject>>]  +-[<label> chosen] - [<VO>⟦d:dom⟧ Candidate <<ValueObject>>]
+[<VO>⟦d:dom⟧ Decision <<ValueObject>>]  +-[<label> basis] - [<V>⟦d:dom⟧ Basis <<Enum>>]
+[<VO>⟦d:dom⟧ Decision <<ValueObject>>]  +-[<label> fitting 0..*] - [<VO>⟦d:dom⟧ Candidate <<ValueObject>>]
+[<VO>⟦d:dom⟧ Candidate <<ValueObject>>]  +-[<label> specification] - [<VO>⟦d:dom⟧ ApiSpecification <<ValueObject>>]
+[<VO>⟦d:dom⟧ Candidate <<ValueObject>>]  +-[<label> channel] - [<VO>⟦d:dom⟧ ContractChannel <<ValueObject>>]
+[<VO>⟦d:dom⟧ ApiSpecification <<ValueObject>>]  +-[<label> operations 0..*] - [<VO>⟦d:dom⟧ ApiOperation <<ValueObject>>]
+[<VO>⟦d:dom⟧ ApiSpecification <<ValueObject>>]  +-[<label> channels 0..*] - [<VO>⟦d:dom⟧ ContractChannel <<ValueObject>>]
+[<VO>⟦d:dom⟧ ApiSpecification <<ValueObject>>]  +-[<label> messageOperations 0..*] - [<VO>⟦d:dom⟧ MessageOperation <<ValueObject>>]
+[<VO>⟦d:dom⟧ ContractChannel <<ValueObject>>]  +-[<label> address] - [<VO>⟦d:dom⟧ AddressTemplate <<ValueObject>>]
+[<VO>⟦d:dom⟧ ContractChannel <<ValueObject>>]  +-[<label> messages 0..*] - [<VO>⟦d:dom⟧ ContractMessage <<ValueObject>>]
+[<VO>⟦d:dom⟧ MessageOperation <<ValueObject>>]  +-[<label> direction] - [<V>⟦d:dom⟧ Direction <<Enum>>]
+]
+[<SP>⟦out:app⟧ ApiDescriptionPort <<SecondaryPort>>]  --[<label> <<provides>> ApiDescriptionPort.read ApiSpecification] --> [<AF> ChannelAssignmentService.Decision <<Model>>]
+[<AS>⟦app:app⟧ FrontendAnalysisService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ApiDescriptionPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ FrontendAnalysisService <<ApplicationService>>]  --[<label> <<provides>> FrontendAnalysisService.contracts ApiSpecification] --> [<AF> ChannelAssignmentService.Decision <<Model>>]
+[<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ FrontendAnalysisService <<ApplicationService>>]
+[<DC>⟦in:app⟧ RunWorkspaceCommand <<DomainCommand>>]  --[<label> <<is processed by>> RunWorkspaceHandler.execute] --> [<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]
+[<DS>⟦d:dom⟧ SpecificationOwners <<DomainService>>]  --[<label> <<provides>> SpecificationOwners.assign ApiSpecification] --> [<AF> ChannelAssignmentService.Decision <<Model>>]

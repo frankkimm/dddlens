@@ -14,6 +14,7 @@ import de.kimmlingen.dddlens.domain.diagram.DiagramSpec;
 import de.kimmlingen.dddlens.domain.finding.Finding;
 import de.kimmlingen.dddlens.domain.finding.FindingCategory;
 import de.kimmlingen.dddlens.domain.model.ArchitectureModel;
+import de.kimmlingen.dddlens.domain.model.CodeFacts;
 import de.kimmlingen.dddlens.domain.model.MethodInfo;
 import de.kimmlingen.dddlens.domain.model.Relation;
 import de.kimmlingen.dddlens.domain.model.RelationKind;
@@ -54,6 +55,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 @DisplayName("ApplicationPageAssembler")
 class ApplicationPageAssemblerTest {
@@ -94,6 +96,24 @@ class ApplicationPageAssemblerTest {
                 .containsExactly("order-service 1.0.0 (5f3e9a1)", "0.1.0");
             assertThat(table(overview, 0).rows()).extracting(row -> row.get(1).text().literal())
                 .containsExactly("1", "1", "1 / 3", "1 / 2", "14 / 12", "0 / 1 / 0");
+        }
+
+        @Test
+        @DisplayName("names files, lines and the largest classes when the sources were read")
+        void shouldNameTheFiguresOfTheCode() {
+            final ApplicationPageInput plain = input();
+            final ApplicationPageInput withCode = new ApplicationPageInput(plain.model().withCode(
+                new CodeFacts(12, 840, List.of(
+                    new CodeFacts.SourceFile("com.example.order.Order", 120),
+                    new CodeFacts.SourceFile("com.example.order.Line", 40)))),
+                plain.header(), plain.basePackage(), plain.diagrams(), plain.useCaseViews(), plain.unused(),
+                plain.sections(), plain.handovers());
+
+            final Block.Table figures = table(section(page(withCode), SectionId.OVERVIEW), 0);
+
+            assertThat(figures.rows()).extracting(row -> row.get(0).text().key(), row -> row.get(1).text().literal())
+                .endsWith(tuple(TextKey.METRIC_FILES, "12"), tuple(TextKey.METRIC_LINES, "840"),
+                    tuple(TextKey.METRIC_LARGEST, "Order (120), Line (40)"));
         }
     }
 
@@ -147,6 +167,33 @@ class ApplicationPageAssemblerTest {
             assertThat(table(useCases, 0).rows().get(0).get(2).text().key()).isEqualTo(TextKey.KIND_WRITING);
             assertThat(table(useCases, 0).rows().get(0).get(6).link()).isEqualTo("diagram:SEQUENCE:sequence-Place");
             assertThat(useCases.subsections()).extracting(Section::anchor).containsExactly("use-case-placeorderusecase");
+        }
+
+        @Test
+        @DisplayName("list the handovers of the paths to the channels, the use cases linked to their pictures")
+        void shouldListHandoverPaths() {
+            final ApplicationPageInput full = input();
+            final de.kimmlingen.dddlens.domain.usecase.EntryPoint writer = full.useCaseViews().get(0).entry();
+            final de.kimmlingen.dddlens.domain.usecase.EntryPoint sender = new de.kimmlingen.dddlens.domain.usecase
+                .EntryPoint(EntryKind.USE_CASE, type("application.SendEventsUseCase"), null, List.of());
+            final Section useCases = section(page(new ApplicationPageInput(full.model(), full.header(),
+                full.basePackage(), full.diagrams(), full.useCaseViews(), null, null, List.of(
+                    new de.kimmlingen.dddlens.domain.usecase.HandoverDerivation.HandoverPath("orders.placed", sender,
+                        List.of(new de.kimmlingen.dddlens.domain.usecase.HandoverDerivation.Handover("outbox", writer,
+                            sender)), List.of(writer))))), SectionId.USE_CASES);
+
+            assertThat(useCases.subsections()).extracting(Section::anchor)
+                .containsExactly("handovers", "use-case-placeorderusecase");
+            final List<Block> blocks = useCases.subsections().get(0).blocks();
+            assertThat(blocks.get(0)).isEqualTo(new Block.Paragraph(Text.of(TextKey.HANDOVERS_INTRO)));
+            final Block.Steps path = (Block.Steps) blocks.get(1);
+            assertThat(path.title()).isEqualTo(Text.of(TextKey.HANDOVER_PATH, "orders.placed"));
+            assertThat(path.steps().get(0).get(0).text().key()).isEqualTo(TextKey.HANDOVER_TRIGGERS);
+            assertThat(path.steps().get(0).get(1).link()).isEqualTo("#use-case-placeorderusecase");
+            assertThat(cells(path.steps().get(1))).containsExactly("application.PlaceOrderUseCase", " → ", "outbox",
+                " → ", "application.SendEventsUseCase");
+            assertThat(cells(path.steps().get(2))).containsExactly("application.SendEventsUseCase", " → ",
+                "orders.placed");
         }
 
         @Test
@@ -236,7 +283,7 @@ class ApplicationPageAssemblerTest {
         @DisplayName("names a database whose tables are unknown")
         void shouldNameDatabaseWithoutTables() {
             final AdapterModel adapters = new AdapterModel(new TreeSet<>(), List.of(), List.of(), List.of(), List.of(),
-                List.of(), List.of(), null, null, new DatabaseUse(new TreeSet<>(Set.of(DatabaseUse.Access.JPA)),
+                List.of(), List.of(), null, null, new DatabaseUse(new TreeSet<>(Set.of(new DatabaseUse.Access("JPA", "JPA", 10))),
                     List.of(JPA_ADAPTER)));
             final ArchitectureModel model = new ArchitectureModel(new TreeMap<>(), new TreeMap<>(), null, null, null,
                 adapters);
@@ -367,7 +414,7 @@ class ApplicationPageAssemblerTest {
         final AdapterModel adapters = new AdapterModel(new TreeSet<>(), List.of(), List.of(resource),
             List.of(jpa, payment), List.of(new PersistenceEntity(ENTITY, "OrderEntity", "orders", true, List.of(),
                 List.of())), List.of(), List.of(), null, List.of(new MessageChannel("orders.placed",
-                    MessageChannel.Technology.JMS, MessageChannel.Flow.OUT, PAYMENT_ADAPTER, "send")), null);
+                    new MessageChannel.Technology("JMS"), MessageChannel.Flow.OUT, PAYMENT_ADAPTER, "send")), null);
         final ArchitectureModel model = new ArchitectureModel(types, roles, relations, findings, null, adapters);
         final UseCaseView view = new UseCaseView(new EntryPoint(EntryKind.USE_CASE, PLACE, null, List.of("placeOrder")),
             COMMAND, AccessKind.WRITE, List.of(new Participant(HANDLER, ViewLayer.APPLICATION, null, Reach.DIRECT),

@@ -37,9 +37,9 @@ out — Outbound port
 a.out — Outbound adapter
 ]
 [<LGS> Modules |
-aol — dddlens-adapter-out-liquibase
 aoy — dddlens-adapter-out-yaml
 app — dddlens-application
+jav — dddlens-java
 ]
 ]
 
@@ -54,7 +54,7 @@ app — dddlens-application
 + RoleSourceKind kind()
 + RoleSourceResult contribute(SourceContext)
 ]
-[<AD> ⟦a.out:aol⟧ LiquibaseForeignKeysAdapter <<Adapter>> ]
+[<AD> ⟦a.out:jav⟧ LiquibaseForeignKeysAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ SchemaPort <<SecondaryPort>> |
 |
 + List<ForeignKey> foreignKeys(AnalysisInput, directory: String)
@@ -62,4 +62,4 @@ app — dddlens-application
 
 [<SP>⟦out:app⟧ ConfigurationPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aoy⟧ YamlConfigurationAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ RoleSourcePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aoy⟧ YamlRoleSourceAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ SchemaPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aol⟧ LiquibaseForeignKeysAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ SchemaPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:jav⟧ LiquibaseForeignKeysAdapter <<Adapter>>]

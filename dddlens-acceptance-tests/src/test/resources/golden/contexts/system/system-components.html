@@ -14,7 +14,7 @@
 </style>
 </head>
 <body>
-<header><h1>System – components</h1><a href="index.html">Back to the report</a></header>
+<header><h1>System – components</h1><a href="index.html">Back to the report</a> · <a id="plantuml" href="system-components.puml" data-image="system-components.plantuml.svg">PlantUML</a><script>(function () { var link = document.getElementById('plantuml'); fetch(link.dataset.image, { method: 'HEAD' }).then(function (response) { if (response.ok) { link.href = link.dataset.image; } }).catch(function () {}); })();</script></header>
 <div id="diagram">Drawing the diagram …</div>
 <script type="text/plain" id="source">#direction: right
 #spacing: 120
@@ -23,6 +23,7 @@
 #.notanalysed: fill=#F8CECC bold dashed
 #.frontend: fill=#DAE8FC bold
 #.partner: fill=#EAEAEA bold
+#.client: fill=#FFFFFF
 #.planned: fill=#F5F5F5 stroke=#9E9E9E dashed
 #.LG:fill=#FFFFFF italic
 [<LG> Legend |
@@ -38,8 +39,10 @@ X? — client without matching interface
 [<planned> registry | (planned)]
 [<application> shop]
 [registry] --> [shop]
-[shop] PaymentRestClient -> [<lollipop> PaymentApi]
-[payment] BankRestClient -> [<socket> BankRestClient?]
+[shop] - [<client> PaymentRestClient]
+[<client> PaymentRestClient] -> [<lollipop> PaymentApi]
+[payment] - [<client> BankRestClient]
+[<client> BankRestClient] -> [<socket> BankRestClient?]
 </script>
 <script src="https://cdn.jsdelivr.net/npm/graphre@0.1.3/dist/graphre.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/nomnoml@1.7.0/dist/nomnoml.js"></script>

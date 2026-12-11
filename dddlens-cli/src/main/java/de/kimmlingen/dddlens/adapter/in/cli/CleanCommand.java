@@ -1,10 +1,10 @@
 package de.kimmlingen.dddlens.adapter.in.cli;
 
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.ClearedCopies;
-import de.kimmlingen.dddlens.application.model.StateCopy;
-import de.kimmlingen.dddlens.application.port.in.ClearCopiesUseCase;
-import de.kimmlingen.dddlens.application.port.in.ClearCopiesUseCase.ClearCopiesCommand;
+import de.kimmlingen.dddlens.application.workspace.model.ClearedCopies;
+import de.kimmlingen.dddlens.application.workspace.model.StateCopy;
+import de.kimmlingen.dddlens.application.workspace.port.in.ClearCopiesUseCase;
+import de.kimmlingen.dddlens.application.workspace.port.in.ClearCopiesUseCase.ClearCopiesCommand;
 import java.io.PrintWriter;
 import java.nio.file.Path;
 import java.time.Duration;

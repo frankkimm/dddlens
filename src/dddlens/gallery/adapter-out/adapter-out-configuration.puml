@@ -50,7 +50,7 @@ class "⟦out:app⟧ RoleSourcePort" as C_RoleSourcePort <<SecondaryPort>> {
   {method} +RoleSourceKind kind()
   {method} +RoleSourceResult contribute(SourceContext)
 }
-class "⟦a.out:aol⟧ LiquibaseForeignKeysAdapter" as C_LiquibaseForeignKeysAdapter <<Adapter>>
+class "⟦a.out:jav⟧ LiquibaseForeignKeysAdapter" as C_LiquibaseForeignKeysAdapter <<Adapter>>
 class "⟦out:app⟧ SchemaPort" as C_SchemaPort <<SecondaryPort>> {
   --
   {method} +List<ForeignKey> foreignKeys(AnalysisInput, directory: String)
@@ -61,9 +61,9 @@ C_SchemaPort <|.. C_LiquibaseForeignKeysAdapter
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |
-|<#FFE6CC> SecondaryPort | out — Outbound port | aol — dddlens-adapter-out-liquibase |
-|<#F8CECC> Adapter | a.out — Outbound adapter | aoy — dddlens-adapter-out-yaml |
-|  |  | app — dddlens-application |
+|<#FFE6CC> SecondaryPort | out — Outbound port | aoy — dddlens-adapter-out-yaml |
+|<#F8CECC> Adapter | a.out — Outbound adapter | app — dddlens-application |
+|  |  | jav — dddlens-java |
 endlegend
 right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
 @enduml

@@ -50,8 +50,13 @@ package "Use case" as F_Use_case <<Layer>> {
 }
 package "Application" as F_Application <<Layer>> {
   class "⟦app:app⟧ AdapterCode" as C_Application__AdapterCode <<ApplicationService>>
-  class "⟦a.out:aob⟧ AdapterCodeAdapter.ClassFileAdapterCode" as C_Application__AdapterCodeAdapter_ClassFileAdapterCode <<ApplicationService>>
-  class "⟦app:app⟧ WorkProgress" as C_Application__WorkProgress <<ApplicationService>>
+  class "⟦a.out:jav⟧ AdapterCodeAdapter.ClassFileAdapterCode" as C_Application__AdapterCodeAdapter_ClassFileAdapterCode <<ApplicationService>>
+  class "⟦a.out:jav⟧ BytecodeCode" as C_Application__BytecodeCode <<ApplicationService>>
+  class "⟦a.out:jav⟧ BytecodeModel.Annotation" as C_Application__BytecodeModel_Annotation <<ApplicationService>>
+  class "⟦a.out:jav⟧ BytecodeModel.Field" as C_Application__BytecodeModel_Field <<ApplicationService>>
+  class "⟦a.out:jav⟧ BytecodeModel.Ref" as C_Application__BytecodeModel_Ref <<ApplicationService>>
+  class "⟦a.out:jav⟧ BytecodeModel.Type" as C_Application__BytecodeModel_Type <<ApplicationService>>
+  class "⟦a.out:jav⟧ FeignTechnology" as C_Application__FeignTechnology <<ApplicationService>>
   package "Diagrams" as F_Diagrams <<Part>> {
     class "⟦app:app⟧ DiagramPageService" as C_Diagrams__DiagramPageService <<ApplicationService>>
     class "⟦app:app⟧ DiagramRenderingService" as C_Diagrams__DiagramRenderingService <<ApplicationService>>
@@ -60,7 +65,6 @@ package "Application" as F_Application <<Layer>> {
     class "⟦app:app⟧ DocumentationService" as C_Diagrams__DocumentationService <<ApplicationService>>
     class "⟦app:app⟧ GenerateDiagramsHandler" as C_Diagrams__GenerateDiagramsHandler <<ApplicationService>>
     class "⟦app:app⟧ ImageRenderingService" as C_Diagrams__ImageRenderingService <<ApplicationService>>
-    class "⟦app:app⟧ UseCaseViewsService" as C_Diagrams__UseCaseViewsService <<ApplicationService>>
   }
 }
 package "Domain" as F_Domain <<Layer>> {
@@ -103,37 +107,34 @@ package "Outbound ports" as F_Outbound_ports <<Layer>> {
   }
 }
 package "Outbound adapters" as F_Outbound_adapters <<Layer>> {
-  class "⟦a.out:aob⟧ AdapterCodeAdapter" as C_Outbound_adapters__AdapterCodeAdapter <<Adapter>>
+  class "⟦a.out:jav⟧ AdapterCodeAdapter" as C_Outbound_adapters__AdapterCodeAdapter <<Adapter>>
   class "⟦a.out:aor⟧ AdapterDiagramAdapter" as C_Outbound_adapters__AdapterDiagramAdapter <<Adapter>>
-  class "⟦a.out:aor⟧ AsciiDocPageAdapter" as C_Outbound_adapters__AsciiDocPageAdapter <<Adapter>>
-  class "⟦a.out:aod⟧ DlcSequenceDiagramAdapter" as C_Outbound_adapters__DlcSequenceDiagramAdapter <<Adapter>>
-  class "⟦a.out:aob⟧ EnhancementAdapter" as C_Outbound_adapters__EnhancementAdapter <<Adapter>>
+  class "⟦a.out:out⟧ AsciiDocPageAdapter" as C_Outbound_adapters__AsciiDocPageAdapter <<Adapter>>
+  class "⟦a.out:jav⟧ DlcSequenceDiagramAdapter" as C_Outbound_adapters__DlcSequenceDiagramAdapter <<Adapter>>
+  class "⟦a.out:jav⟧ EnhancementAdapter" as C_Outbound_adapters__EnhancementAdapter <<Adapter>>
   class "⟦a.out:aor⟧ FileOutputAdapter" as C_Outbound_adapters__FileOutputAdapter <<Adapter>>
   class "⟦a.out:aor⟧ GeneratedPagesOutputAdapter" as C_Outbound_adapters__GeneratedPagesOutputAdapter <<Adapter>>
   class "⟦a.out:aor⟧ HtmlImagesPageAdapter" as C_Outbound_adapters__HtmlImagesPageAdapter <<Adapter>>
-  class "⟦a.out:aor⟧ HtmlPageAdapter" as C_Outbound_adapters__HtmlPageAdapter <<Adapter>>
+  class "⟦a.out:out⟧ HtmlPageAdapter" as C_Outbound_adapters__HtmlPageAdapter <<Adapter>>
+  class "⟦a.out:jav⟧ JMoleculesRoleSourceAdapter" as C_Outbound_adapters__JMoleculesRoleSourceAdapter <<Adapter>>
   class "⟦a.out:aor⟧ MarkdownDiagramPageAdapter" as C_Outbound_adapters__MarkdownDiagramPageAdapter <<Adapter>>
-  class "⟦a.out:aor⟧ MarkdownPageAdapter" as C_Outbound_adapters__MarkdownPageAdapter <<Adapter>>
+  class "⟦a.out:out⟧ MarkdownPageAdapter" as C_Outbound_adapters__MarkdownPageAdapter <<Adapter>>
   class "⟦a.out:aom⟧ MimaRendererProvisionAdapter" as C_Outbound_adapters__MimaRendererProvisionAdapter <<Adapter>>
-  class "⟦a.out:aoj⟧ ModelExportAdapter" as C_Outbound_adapters__ModelExportAdapter <<Adapter>>
+  class "⟦a.out:out⟧ ModelExportAdapter" as C_Outbound_adapters__ModelExportAdapter <<Adapter>>
   class "⟦a.out:aor⟧ ModelSequenceDiagramAdapter" as C_Outbound_adapters__ModelSequenceDiagramAdapter <<Adapter>>
-  class "⟦a.out:aor⟧ ModuleDiagramAdapter" as C_Outbound_adapters__ModuleDiagramAdapter <<Adapter>>
 }
-C_Application__WorkProgress ..> C_open__WorkProgress___no_implementation
 C_Callers__DiagramMojo --> C_Diagrams__GenerateDiagramsUseCase
 C_Application__AdapterCode --> C_Application__AdapterCodeAdapter_ClassFileAdapterCode
-C_Diagrams__GenerateDiagramsUseCase --> C_Diagrams__GenerateDiagramsHandler
 C_Adapter_model__AdapterCodePort --> C_Outbound_adapters__AdapterCodeAdapter
+C_Diagrams__GenerateDiagramsUseCase --> C_Diagrams__GenerateDiagramsHandler
 C_Diagrams__AdapterDiagramPort --> C_Outbound_adapters__AdapterDiagramAdapter
 C_Diagrams__DiagramPagePort --> C_Outbound_adapters__MarkdownDiagramPageAdapter
 C_Diagrams__DocumentationPagePort --> C_Outbound_adapters__AsciiDocPageAdapter
 C_Diagrams__DocumentationPagePort --> C_Outbound_adapters__HtmlPageAdapter
 C_Diagrams__DocumentationPagePort --> C_Outbound_adapters__MarkdownPageAdapter
-C_Role_model__EnhancementPort --> C_Outbound_adapters__EnhancementAdapter
 C_Diagrams__ImagesPagePort --> C_Outbound_adapters__HtmlImagesPageAdapter
 C_Diagrams__ModelExportPort --> C_Outbound_adapters__ModelExportAdapter
 C_Diagrams__ModelSequenceDiagramPort --> C_Outbound_adapters__ModelSequenceDiagramAdapter
-C_Diagrams__ModuleDiagramPort --> C_Outbound_adapters__ModuleDiagramAdapter
 C_Diagrams__OutputPort --> C_Outbound_adapters__FileOutputAdapter
 C_Diagrams__PageOutputPort --> C_Outbound_adapters__GeneratedPagesOutputAdapter
 C_Diagrams__RendererProvisionPort --> C_Outbound_adapters__MimaRendererProvisionAdapter
@@ -141,11 +142,10 @@ C_Diagrams__DiagramPageService --> C_Diagrams__DiagramPagePort
 C_Diagrams__DiagramPageService --> C_Diagrams__ImagesPagePort
 C_Diagrams__DiagramRenderingService --> C_Diagrams__AdapterDiagramPort
 C_Diagrams__DiagramRenderingService --> C_Diagrams__DiagramRenderPort
-C_Diagrams__DiagramRenderingService --> C_Role_model__EnhancementPort
 C_Diagrams__DiagramRenderingService --> C_Diagrams__ModelSequenceDiagramPort
 C_Diagrams__DiagramRenderingService --> C_Diagrams__ModuleDiagramPort
 C_Diagrams__DiagramRenderingService --> C_Diagrams__DiagramSelectionService
-C_Diagrams__DiagramRenderingService --> C_Diagrams__UseCaseViewsService
+C_Diagrams__DiagramRenderingService --> C_Role_model__EnhancementPort
 C_Diagrams__DiagramRenderingService --> C_Diagrams__DisplaySettings
 C_Diagrams__DiagramRenderingService --> C_Role_model__FailureChain
 C_Diagrams__DiagramRenderingService --> C_Use_case_views__UseCaseKinds
@@ -161,28 +161,23 @@ C_Diagrams__DocumentationService --> C_Diagrams__DiagramPageService
 C_Diagrams__DocumentationService --> C_Diagrams__DiagramRenderingService
 C_Diagrams__DocumentationService --> C_Diagrams__DocumentationPagesService
 C_Diagrams__DocumentationService --> C_Diagrams__ImageRenderingService
-C_Diagrams__ImageRenderingService --> C_Application__WorkProgress
 C_Diagrams__ImageRenderingService --> C_Diagrams__ImageRenderPort
 C_Diagrams__ImageRenderingService --> C_Diagrams__RendererProvisionPort
-C_Diagrams__UseCaseViewsService --> C_Application__AdapterCode
-C_Diagrams__UseCaseViewsService --> C_Adapter_model__AdapterCodePort
-C_Diagrams__UseCaseViewsService --> C_Use_case_views__AccessOverrideService
-C_Diagrams__UseCaseViewsService --> C_Use_case_views__UseCaseKinds
-C_Diagrams__UseCaseViewsService --> C_Use_case_views__UseCaseViewService
 C_Diagrams__GenerateDiagramsHandler --> C_Diagrams__DocumentationService
+C_Role_model__EnhancementPort --> C_Outbound_adapters__EnhancementAdapter
+C_Use_case_views__UseCaseKinds --> C_Use_case_views__UseCaseViewService
 C_Use_case_views__UseCaseViewService --> C_Role_model__SequenceEntries
 C_Use_case_views__UseCaseViewService --> C_Use_case_views__UseCaseKinds
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |
-|<#EEE8D5> ApplicationService | d — Domain | aob — dddlens-adapter-out-bytecode |
-|<#E0E0E0> DomainService | app — Application | aod — dddlens-adapter-out-dlc |
-|<#D5E8D4> PrimaryPort | in — Inbound port | aoj — dddlens-adapter-out-json |
-|<#FFE6CC> SecondaryPort | out — Outbound port | aom — dddlens-adapter-out-maven |
-|<#D5E8D4> Controller | a.in — Inbound adapter | aor — dddlens-adapter-out-render |
-|<#F8CECC> Adapter | a.out — Outbound adapter | app — dddlens-application |
-|<#FFFFFF> More |  | dom — dddlens-domain |
-|<#FFFFFF> open |  | mp — dddlens-maven-plugin |
+|<#EEE8D5> ApplicationService | d — Domain | aom — dddlens-adapter-out-maven |
+|<#E0E0E0> DomainService | app — Application | aor — dddlens-adapter-out-render |
+|<#D5E8D4> PrimaryPort | in — Inbound port | app — dddlens-application |
+|<#FFE6CC> SecondaryPort | out — Outbound port | dom — dddlens-domain |
+|<#D5E8D4> Controller | a.in — Inbound adapter | jav — dddlens-java |
+|<#F8CECC> Adapter | a.out — Outbound adapter | mp — dddlens-maven-plugin |
+|<#FFFFFF> More |  | out — dddlens-output |
 endlegend
 right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
 @enduml

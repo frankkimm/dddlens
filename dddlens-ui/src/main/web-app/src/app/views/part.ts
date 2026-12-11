@@ -6,13 +6,14 @@ import { load } from '../core/load';
 import { Page, appCrumbs } from '../core/page';
 import { NamePipe } from '../ui/format';
 import { ProblemNote } from '../ui/problem-note';
+import { Diagrams } from '../ui/diagrams';
 import { Graph } from '../ui/graph';
 import { RefLink } from '../ui/ref-link';
 
 /** A part drawn with its aggregates, use cases and neighbours; every box leads to its view. */
 @Component({
   selector: 'dl-part',
-  imports: [RouterLink, RefLink, ProblemNote, NamePipe, Graph],
+  imports: [RouterLink, RefLink, ProblemNote, NamePipe, Graph, Diagrams],
   template: `
     @if (view.problem(); as problem) {
       <dl-problem [problem]="problem" />
@@ -30,6 +31,7 @@ import { RefLink } from '../ui/ref-link';
         <section class="card">
           <dl-graph [nodes]="v.nodes" [edges]="v.edges" [label]="v.ref.label" />
         </section>
+        <dl-diagrams [files]="v.files" />
         <div class="grid2">
           <section class="card">
             <h2 class="h3">{{ i18n.t('useCases') }}</h2>

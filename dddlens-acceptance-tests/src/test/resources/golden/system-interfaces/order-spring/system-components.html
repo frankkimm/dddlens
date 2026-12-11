@@ -14,7 +14,7 @@
 </style>
 </head>
 <body>
-<header><h1>System – components</h1><a href="index.html">Back to the report</a></header>
+<header><h1>System – components</h1><a href="index.html">Back to the report</a> · <a id="plantuml" href="system-components.puml" data-image="system-components.plantuml.svg">PlantUML</a><script>(function () { var link = document.getElementById('plantuml'); fetch(link.dataset.image, { method: 'HEAD' }).then(function (response) { if (response.ok) { link.href = link.dataset.image; } }).catch(function () {}); })();</script></header>
 <div id="diagram">Drawing the diagram …</div>
 <script type="text/plain" id="source">#direction: right
 #spacing: 120
@@ -23,6 +23,7 @@
 #.notanalysed: fill=#F8CECC bold dashed
 #.frontend: fill=#DAE8FC bold
 #.partner: fill=#EAEAEA bold
+#.client: fill=#FFFFFF
 #.LG:fill=#FFFFFF italic
 [<LG> Legend |
 [<application> analysed application]
@@ -43,10 +44,13 @@ message channel: sender -> channel -> receiver
 [order-spring] - [<lollipop> OrderRestController]
 [order-spring] - [<lollipop> StatusResource]
 [<database> order-spring database]
-[order-spring] AuditClient -> [AuditClient]
-[order-spring] PaymentClient -> [billing]
-[order-spring] RoutingClient -> [http://routing.example.com:8080]
-[order-spring] JPA, Spring Data -> [order-spring database]
+[order-spring] - [<client> AuditClient]
+[<client> AuditClient] -> [AuditClient]
+[order-spring] - [<client> PaymentClient]
+[<client> PaymentClient] -> [billing]
+[order-spring] - [<client> RoutingClient]
+[<client> RoutingClient] -> [http://routing.example.com:8080]
+[order-spring] -> JPA, Spring Data [order-spring database]
 [<pipe> orders.placed]
 [order-spring] -> [<pipe> orders.placed]
 [<pipe> payments.completed]

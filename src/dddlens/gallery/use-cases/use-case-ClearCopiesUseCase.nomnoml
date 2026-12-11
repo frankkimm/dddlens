@@ -34,20 +34,27 @@
 [<AS> ApplicationService]
 [<PP> PrimaryPort]
 [<SP> SecondaryPort]
+[<CT> Controller]
 [<AD> Adapter]
-[<ND> open]
 ]
 [<LGS> Layers |
 app — Application
 in — Inbound port
 out — Outbound port
+a.in — Inbound adapter
 a.out — Outbound adapter
 ]
 [<LGS> Modules |
 aog — dddlens-adapter-out-git
 aoy — dddlens-adapter-out-yaml
 app — dddlens-application
+cli — dddlens-cli
+ui — dddlens-ui
 ]
+]
+[<AF> Callers <<Layer>>|
+[<CT> ⟦a.in:cli⟧ CleanCommand <<Controller>> ]
+[<CT> ⟦a.in:ui⟧ QueryController <<Controller>> ]
 ]
 [<AF> Use case <<Layer>>|
 [<AF> Workspace and system <<Part>>|
@@ -70,8 +77,8 @@ app — dddlens-application
 [<AD> ⟦a.out:aog⟧ GitStateCopiesAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aoy⟧ YamlWorkspaceAdapter <<Adapter>> ]
 ]
-[<ND> open: ClearCopiesUseCase – no inbound adapter <<open>> ]
-[<PP>⟦in:app⟧ ClearCopiesUseCase <<PrimaryPort>>]  --> [<ND>open: ClearCopiesUseCase – no inbound adapter <<open>>]
+[<CT>⟦a.in:cli⟧ CleanCommand <<Controller>>]  -> [<PP>⟦in:app⟧ ClearCopiesUseCase <<PrimaryPort>>]
+[<CT>⟦a.in:ui⟧ QueryController <<Controller>>]  -> [<PP>⟦in:app⟧ ClearCopiesUseCase <<PrimaryPort>>]
 [<PP>⟦in:app⟧ ClearCopiesUseCase <<PrimaryPort>>]  -> [<AS>⟦app:app⟧ ClearCopiesHandler <<ApplicationService>>]
 [<SP>⟦out:app⟧ StateCopiesPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aog⟧ GitStateCopiesAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ WorkspacePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aoy⟧ YamlWorkspaceAdapter <<Adapter>>]

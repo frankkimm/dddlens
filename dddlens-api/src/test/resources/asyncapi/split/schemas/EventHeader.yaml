@@ -1,0 +1,4 @@
+type: object
+properties:
+  message_type:
+    type: string

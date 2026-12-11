@@ -1,0 +1,27 @@
+asyncapi: 3.0.0
+info:
+  title: Order events
+  version: 1.0.0
+  description: Orders placed in the shop.
+channels:
+  orderEvents:
+    address: shop.orders
+    messages:
+      OrderPlaced:
+        $ref: '#/components/messages/OrderPlaced'
+operations:
+  announceOrder:
+    action: send
+    channel:
+      $ref: '#/channels/orderEvents'
+    messages:
+      - $ref: '#/channels/orderEvents/messages/OrderPlaced'
+components:
+  messages:
+    OrderPlaced:
+      name: OrderPlaced
+      title: An order was placed
+      payload:
+        type: object
+        properties:
+          order: { type: string }

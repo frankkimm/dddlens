@@ -2,6 +2,7 @@ package de.kimmlingen.dddlens.domain.system;
 
 import de.kimmlingen.dddlens.domain.context.Classification;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
@@ -14,9 +15,11 @@ import java.util.Optional;
  * @param description    description for the report, or {@code null}
  * @param classification declared classification, or {@code null}
  * @param status         whether the system exists or is planned
+ * @param sends          contract channels the system sends to
+ * @param receives       contract channels the system receives from
  */
 public record ExternalSystem(String name, Kind kind, String description, Classification classification,
-        SystemStatus status) {
+        SystemStatus status, List<ChannelUse> sends, List<ChannelUse> receives) {
 
     /**
      * Validates the components.
@@ -26,6 +29,8 @@ public record ExternalSystem(String name, Kind kind, String description, Classif
      * @param description    description or {@code null}; blank becomes {@code null}
      * @param classification classification or {@code null}
      * @param status         status; {@code null} becomes {@link SystemStatus#ACTIVE}
+     * @param sends          sent channels; {@code null} becomes empty
+     * @param receives       received channels; {@code null} becomes empty
      */
     public ExternalSystem {
         if (name == null || name.isBlank()) {
@@ -35,6 +40,33 @@ public record ExternalSystem(String name, Kind kind, String description, Classif
         Objects.requireNonNull(kind, "kind");
         description = description == null || description.isBlank() ? null : description.strip();
         status = status == null ? SystemStatus.ACTIVE : status;
+        sends = sends == null ? List.of() : List.copyOf(sends);
+        receives = receives == null ? List.of() : List.copyOf(receives);
+    }
+
+    /**
+     * Creates an external system that uses no message channels.
+     *
+     * @param name           name, not blank
+     * @param kind           kind
+     * @param description    description or {@code null}
+     * @param classification classification or {@code null}
+     * @param status         status or {@code null}
+     */
+    public ExternalSystem(final String name, final Kind kind, final String description,
+            final Classification classification, final SystemStatus status) {
+        this(name, kind, description, classification, status, null, null);
+    }
+
+    /**
+     * Returns this system with the contract channels it sends to and receives from.
+     *
+     * @param sent     sent channels
+     * @param received received channels
+     * @return the system with the channels
+     */
+    public ExternalSystem withChannels(final List<ChannelUse> sent, final List<ChannelUse> received) {
+        return new ExternalSystem(name, kind, description, classification, status, sent, received);
     }
 
     /**

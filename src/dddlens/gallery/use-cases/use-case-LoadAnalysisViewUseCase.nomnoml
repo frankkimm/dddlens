@@ -32,15 +32,20 @@
 [<LGS> Roles |
 [<AS> ApplicationService]
 [<PP> PrimaryPort]
-[<ND> open]
+[<CT> Controller]
 ]
 [<LGS> Layers |
 app — Application
 in — Inbound port
+a.in — Inbound adapter
 ]
 [<LGS> Modules |
 app — dddlens-application
+ui — dddlens-ui
 ]
+]
+[<AF> Callers <<Layer>>|
+[<CT> ⟦a.in:ui⟧ QueryController <<Controller>> ]
 ]
 [<AF> Use case <<Layer>>|
 [<AF> Correction <<Part>>|
@@ -53,7 +58,6 @@ app — dddlens-application
 [<AS> ⟦app:app⟧ LoadAnalysisViewHandler <<ApplicationService>> ]
 ]
 ]
-[<ND> open: LoadAnalysisViewUseCase – no inbound adapter <<open>> ]
-[<PP>⟦in:app⟧ LoadAnalysisViewUseCase <<PrimaryPort>>]  --> [<ND>open: LoadAnalysisViewUseCase – no inbound adapter <<open>>]
+[<CT>⟦a.in:ui⟧ QueryController <<Controller>>]  -> [<PP>⟦in:app⟧ LoadAnalysisViewUseCase <<PrimaryPort>>]
 [<PP>⟦in:app⟧ LoadAnalysisViewUseCase <<PrimaryPort>>]  -> [<AS>⟦app:app⟧ LoadAnalysisViewHandler <<ApplicationService>>]
 [<AS>⟦app:app⟧ LoadAnalysisViewHandler <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisViewService <<ApplicationService>>]

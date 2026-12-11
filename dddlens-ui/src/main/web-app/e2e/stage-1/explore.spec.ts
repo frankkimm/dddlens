@@ -82,6 +82,18 @@ test('eine Rolle aus dem Code ist als solche erklärt', async ({ page }) => {
   await expect(main(page).getByText(/Code gilt vor der Konfiguration/)).toBeVisible();
 });
 
+test('ein Anwendungsfall zeigt Linien zwischen den Kästen und den Code an einem Aufruf', async ({ page }) => {
+  await page.goto(`/#/app/order/usecase/${ORDER_SERVICE}`);
+
+  await expect(main(page).locator('svg.links path.line').first()).toBeAttached();
+  const calls = main(page).locator('section', { has: page.getByRole('heading', { name: 'Aufrufe' }) });
+  await expect(calls.getByRole('row').nth(1)).toContainText('→');
+  await calls.getByRole('button', { name: 'Code' }).first().click();
+  const excerpt = calls.locator('dl-source-code');
+  await expect(excerpt.locator('.line.mark')).toHaveCount(1);
+  await expect(excerpt.getByRole('button', { name: 'In IDE öffnen' })).toBeVisible();
+});
+
 test('seitwärts in die aufgerufene Anwendung und auf dem Weg zurück', async ({ page }) => {
   await page.goto(`/#/app/order/usecase/${ORDER_SERVICE}`);
   const started = main(page).locator('section', { hasText: 'Startet in anderen Anwendungen' });
@@ -201,6 +213,8 @@ test('ein Teil ist gezeichnet und jeder Kasten führt weiter', async ({ page }) 
 
   await boxes.filter({ hasText: 'AGGREGATE_ROOT' }).first().click();
   await expect(page).toHaveURL(/\/app\/shop\/type\//);
+  // the type names its part and on what the part rests
+  await expect(main(page).getByText(/über das Aggregat|als Klasse genannt|über das Paket|abgeleitet/)).toBeVisible();
 });
 
 test('gescheiterte und noch nie gelaufene Anwendungen nennen ihren Zustand', async ({ page }) => {

@@ -1,8 +1,8 @@
 package de.kimmlingen.dddlens.adapter.out.render;
 
-import de.kimmlingen.dddlens.application.model.PageEntry;
-import de.kimmlingen.dddlens.application.model.PageTexts;
-import de.kimmlingen.dddlens.application.port.out.ImagesPagePort;
+import de.kimmlingen.dddlens.application.diagrams.model.PageEntry;
+import de.kimmlingen.dddlens.application.diagrams.model.PageTexts;
+import de.kimmlingen.dddlens.application.diagrams.port.out.ImagesPagePort;
 import de.kimmlingen.dddlens.domain.output.Document;
 import java.util.List;
 

@@ -48,68 +48,81 @@ package "Inbound adapters" as F_Inbound_adapters <<Layer>> {
 }
 package "Application" as F_Application <<Layer>> {
   class "dddlens-application" as C_Application__dddlens_application <<Module>>
+  class "dddlens-spi" as C_Application__dddlens_spi <<Module>>
 }
 package "Domain" as F_Domain <<Layer>> {
   class "dddlens-domain" as C_Domain__dddlens_domain <<Module>>
 }
 package "Outbound adapters" as F_Outbound_adapters <<Layer>> {
-  class "dddlens-adapter-out-bytecode" as C_Outbound_adapters__dddlens_adapter_out_bytecode <<Module>>
-  class "dddlens-adapter-out-dlc" as C_Outbound_adapters__dddlens_adapter_out_dlc <<Module>>
   class "dddlens-adapter-out-git" as C_Outbound_adapters__dddlens_adapter_out_git <<Module>>
-  class "dddlens-adapter-out-json" as C_Outbound_adapters__dddlens_adapter_out_json <<Module>> {
-    --
-    {method} SERIALIZATION
-  }
-  class "dddlens-adapter-out-liquibase" as C_Outbound_adapters__dddlens_adapter_out_liquibase <<Module>> {
-    --
-    {method} SERIALIZATION
-  }
   class "dddlens-adapter-out-maven" as C_Outbound_adapters__dddlens_adapter_out_maven <<Module>>
+  class "dddlens-adapter-out-plugins" as C_Outbound_adapters__dddlens_adapter_out_plugins <<Module>>
   class "dddlens-adapter-out-process" as C_Outbound_adapters__dddlens_adapter_out_process <<Module>>
   class "dddlens-adapter-out-profiles" as C_Outbound_adapters__dddlens_adapter_out_profiles <<Module>>
   class "dddlens-adapter-out-render" as C_Outbound_adapters__dddlens_adapter_out_render <<Module>>
-  class "dddlens-adapter-out-sources" as C_Outbound_adapters__dddlens_adapter_out_sources <<Module>>
   class "dddlens-adapter-out-yaml" as C_Outbound_adapters__dddlens_adapter_out_yaml <<Module>> {
+    --
+    {method} SERIALIZATION
+  }
+  class "dddlens-api" as C_Outbound_adapters__dddlens_api <<Module>> {
+    --
+    {method} SERIALIZATION
+  }
+  class "dddlens-java" as C_Outbound_adapters__dddlens_java <<Module>> {
+    --
+    {method} SERIALIZATION
+  }
+  class "dddlens-output" as C_Outbound_adapters__dddlens_output <<Module>> {
     --
     {method} SERIALIZATION
   }
   class "dddlens-renderer-nomnoml" as C_Outbound_adapters__dddlens_renderer_nomnoml <<Module>>
   class "dddlens-renderer-plantuml" as C_Outbound_adapters__dddlens_renderer_plantuml <<Module>>
+  class "dddlens-typescript" as C_Outbound_adapters__dddlens_typescript <<Module>> {
+    --
+    {method} SERIALIZATION
+  }
 }
 package "Configuration" as F_Configuration <<Layer>> {
   class "dddlens-bootstrap" as C_Configuration__dddlens_bootstrap <<Module>>
 }
 package "Not analysed" as F_Not_analysed <<Layer>> {
   class "dddlens-test-support" as C_Not_analysed__dddlens_test_support <<Module>>
+  class "dddlens-typescript-runtime" as C_Not_analysed__dddlens_typescript_runtime <<Module>>
 }
-C_Outbound_adapters__dddlens_adapter_out_bytecode --> C_Application__dddlens_application
-C_Outbound_adapters__dddlens_adapter_out_dlc --> C_Application__dddlens_application
 C_Outbound_adapters__dddlens_adapter_out_git --> C_Application__dddlens_application
-C_Outbound_adapters__dddlens_adapter_out_json --> C_Application__dddlens_application
-C_Outbound_adapters__dddlens_adapter_out_liquibase --> C_Application__dddlens_application
 C_Outbound_adapters__dddlens_adapter_out_maven --> C_Application__dddlens_application
+C_Outbound_adapters__dddlens_adapter_out_plugins --> C_Application__dddlens_spi
 C_Outbound_adapters__dddlens_adapter_out_process --> C_Application__dddlens_application
 C_Outbound_adapters__dddlens_adapter_out_profiles --> C_Application__dddlens_application
 C_Outbound_adapters__dddlens_adapter_out_render --> C_Application__dddlens_application
-C_Outbound_adapters__dddlens_adapter_out_sources --> C_Application__dddlens_application
 C_Outbound_adapters__dddlens_adapter_out_yaml --> C_Application__dddlens_application
+C_Outbound_adapters__dddlens_api --> C_Application__dddlens_application
+C_Outbound_adapters__dddlens_api --> C_Application__dddlens_spi
 C_Application__dddlens_application --> C_Domain__dddlens_domain
-C_Configuration__dddlens_bootstrap --> C_Outbound_adapters__dddlens_adapter_out_bytecode
-C_Configuration__dddlens_bootstrap --> C_Outbound_adapters__dddlens_adapter_out_dlc
 C_Configuration__dddlens_bootstrap --> C_Outbound_adapters__dddlens_adapter_out_git
-C_Configuration__dddlens_bootstrap --> C_Outbound_adapters__dddlens_adapter_out_json
-C_Configuration__dddlens_bootstrap --> C_Outbound_adapters__dddlens_adapter_out_liquibase
 C_Configuration__dddlens_bootstrap --> C_Outbound_adapters__dddlens_adapter_out_maven
+C_Configuration__dddlens_bootstrap --> C_Outbound_adapters__dddlens_adapter_out_plugins
 C_Configuration__dddlens_bootstrap --> C_Outbound_adapters__dddlens_adapter_out_process
 C_Configuration__dddlens_bootstrap --> C_Outbound_adapters__dddlens_adapter_out_profiles
 C_Configuration__dddlens_bootstrap --> C_Outbound_adapters__dddlens_adapter_out_render
-C_Configuration__dddlens_bootstrap --> C_Outbound_adapters__dddlens_adapter_out_sources
 C_Configuration__dddlens_bootstrap --> C_Outbound_adapters__dddlens_adapter_out_yaml
+C_Configuration__dddlens_bootstrap --> C_Outbound_adapters__dddlens_api
 C_Configuration__dddlens_bootstrap --> C_Application__dddlens_application
+C_Configuration__dddlens_bootstrap --> C_Outbound_adapters__dddlens_java
+C_Configuration__dddlens_bootstrap --> C_Outbound_adapters__dddlens_output
+C_Configuration__dddlens_bootstrap --> C_Outbound_adapters__dddlens_typescript
 C_Inbound_adapters__dddlens_cli --> C_Configuration__dddlens_bootstrap
+C_Outbound_adapters__dddlens_java --> C_Application__dddlens_spi
 C_Inbound_adapters__dddlens_maven_plugin --> C_Configuration__dddlens_bootstrap
+C_Outbound_adapters__dddlens_output --> C_Application__dddlens_application
+C_Outbound_adapters__dddlens_output --> C_Application__dddlens_spi
 C_Outbound_adapters__dddlens_renderer_nomnoml --> C_Application__dddlens_application
 C_Outbound_adapters__dddlens_renderer_plantuml --> C_Application__dddlens_application
+C_Application__dddlens_spi --> C_Application__dddlens_application
+C_Outbound_adapters__dddlens_typescript --> C_Application__dddlens_application
+C_Outbound_adapters__dddlens_typescript --> C_Application__dddlens_spi
+C_Outbound_adapters__dddlens_typescript --> C_Not_analysed__dddlens_typescript_runtime
 C_Inbound_adapters__dddlens_ui --> C_Configuration__dddlens_bootstrap
 C_Inbound_adapters__dddlens_ui --> C_Not_analysed__dddlens_test_support
 legend top left

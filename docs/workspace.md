@@ -51,12 +51,14 @@ applications:
 | `applications[].build.command` | if `build` | text | command, run by the system shell |
 | `applications[].build.timeout` | no | duration (`90s`, `20m`, `1h`, `1h30m`) | time limit of the build |
 | `applications[].strict` | no | boolean | as the plugin parameter `strict` |
-| `applications[].directory` | no | path | project directory with the root `pom.xml`; with `repository` a folder inside the copy ([sources.md](sources.md)) |
+| `applications[].directory` | no | path | project directory with the root `pom.xml` or a Gradle build or project; with `repository` a folder inside the copy ([sources.md](sources.md#gradle-projects)) |
 | `applications[].source` | no | `auto`, `classes`, `sources` | classes of the build or sources of the project; default `auto` ([sources.md](sources.md)) |
 | `applications[].repository` | no | `url` and `commit` (full hash) or `tag` | repository that dddlens fetches at this state ([sources.md](sources.md)) |
 | `applications[].commit`, `applications[].tag` | no | full hash or tag | with `directory`: the fixed state that every run analyses, in a copy of its own below `checkouts`; the project directory stays as it is. A project directory at that commit without local changes is taken itself, with its classes. The directory must be the root of a git repository. Recording a run writes the analysed commit here (a tag stays); `--current` analyses what the directory has checked out |
 | `applications[].basePackage` | no | package name | base package the analysis takes instead of determining it, e.g. when the repository also holds libraries of its own; a `--base-package` given on the command line wins |
 | `applications[].excludeModules` | no | list of artifacts | modules of the project (`directory` or `repository`) that are neither analysed nor on the class path and do not appear among the modules, e.g. a module for local experiments; an excluded module that collects others excludes them too |
+| `applications[].apis` | no | list of paths, URLs or `artifact:` coordinates | OpenAPI and AsyncAPI descriptions the application carries out or uses, recognised by their content; a jar with `META-INF/openapi.yaml` or `META-INF/asyncapi.yaml` ([events.md](events.md#asyncapi-as-contract)) |
+| `applications[].channels` | no | list of `key` and `contract` | assigns a channel of the code (configuration key or name) to a contract channel, where message type and address do not decide; written by _Fix …_ in the web UI ([events.md](events.md#assigning-channels)) |
 | `checkouts` | no | path | folder for fetched repositories; default `.dddlens/repositories` |
 | `ui.recording` | no | `true`, `false` | web UI only: record a full run as one commit; default `true` |
 | `ui.quickRun` | no | `true`, `false` | web UI only: run an application quickly after a correction; default `true` |
@@ -156,6 +158,22 @@ and analyses, so that they are used again. `dddlens clean` lists them with size 
 A build in a copy runs the build command of the application, e.g. `mvn clean install`; an `install` puts the
 artifacts of that state into the local Maven repository, as a build in the project directory does.
 
+### Effective configuration
+
+`dddlens config --effective [<workspace-file>] [<application>...]` builds the model of each application as a run does
+and prints the configuration of the run: each entry with its origin (`file`, `convention:<id>`, the profile), the
+conventions with switch and effect, and the entries of the file a convention covers
+([configuration.md](configuration.md#conventions)).
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--format <yaml\|json>` | `yaml` | YAML with the origin as comment, or JSON with `value` and `origin` per entry |
+| `--no-build` | off | use the existing artifacts |
+| `--current` | off | what the project directories have checked out, also where the workspace file fixes a commit |
+| `--source <auto\|classes\|sources>` | as in the workspace file | read classes or sources |
+
+Exit code `0` if every configuration was shown, `1` if one could not be built, `2` on invalid input.
+
 ## Maven goal
 
 ```text
@@ -215,8 +233,8 @@ dddlens finds the interfaces an application carries in its code, from classes an
 | Offered HTTP endpoints | Spring MVC (`@RestController`, `@Controller`, `@RequestMapping`, `@GetMapping` …) and Jakarta REST (`@Path`, `@GET` …) on the class, its methods and what they inherit; controllers and resources are found by their annotation, also outside `adapters.in.package` | one lollipop per controller or resource; method and full path of each endpoint in report and export. A mapping without HTTP method answers every method (`ANY`); placeholders such as `${api.prefix}` stay. Endpoints already offered through an implemented interface are not repeated |
 | Web user interface | a `@Controller` method without `@ResponseBody` that returns a view name, a view or nothing | marked `(web)`; kind `web` in the export. Pages take no part in matching calls; a controller with one endpoint for programs counts as `rest` |
 | Used systems over HTTP | Feign clients (`name`, `url`, `path`, operations), MicroProfile REST clients as before, classes calling `RestTemplate`, `WebClient`, `RestClient` or the Jakarta REST client | connection to the matching REST endpoints of another application; otherwise a partner system named after the address from the code (scheme, host, port), the configuration key (`${routing.url}`) or the client, with `target-unknown` under Open when no address is in the code |
-| Message channels | `@JmsListener`, `@KafkaListener`, `@RabbitListener`, message driven beans; sending methods of the JMS, Kafka and RabbitMQ templates and producers | a channel between sender and receiver; sender and receiver of the same named channel in two applications are connected (`channelRelations` in the export). A channel whose name is only known at run time is listed under Open (`channel-unnamed`) and connects nothing |
-| Database | JPA entities, Spring Data and Panache repositories, MyBatis mappers (annotations or XML mappers among the resources) | one database per application, labelled with the kinds of access; left out when the workspace declares a database (`kind: database`) related to the application. Not shown in the context map |
+| Message channels | `@JmsListener`, `@KafkaListener`, `@RabbitListener`, message driven beans, `@Incoming`; sending methods of the JMS, Kafka and RabbitMQ templates and producers, `@Outgoing`, SmallRye emitters | a channel between sender and receiver, with contract channel, target, distribution and message types ([events.md](events.md)); sender and receiver of the same named channel in two applications are connected (`channelRelations` in the export). A destination read from the configuration (`@ConfigProperty` or Spring `@Value` on a field or constructor parameter, a placeholder `${key}` in a listener) names the channel by its key; the report shows the key with its values per profile from `application.{properties,yaml,yml}` and `application-<profile>.*`, environment variables as such. A channel whose name is only known at run time is listed under Open (`channel-unnamed`) and connects nothing |
+| Database | JPA entities, Spring Data and Panache repositories, MyBatis mappers (annotations or XML mappers among the resources), classes using the JDBC support of Spring (a field of `JdbcTemplate`, `NamedParameterJdbcTemplate` …, or a subclass of `JdbcDaoSupport`) | one database per application, labelled with the kinds of access; left out when the workspace declares a database (`kind: database`) related to the application. Not shown in the context map |
 
 Names come from constants only: string constants and `static final` fields in the code, annotation values,
 `@Resource(lookup)` of injected destinations, a base address given to a client builder, a configuration key injected
@@ -298,6 +316,9 @@ relations:
   the one of the application.
 - `status: planned` marks an external system that does not exist yet. The context map draws it dashed and its
   connections pale; each connection to it is noted (`planned-system-connected`).
+- `receives` and `sends` of an external system name the contract channels of AsyncAPI descriptions it reads from or
+  writes to, with the `subscription` it reads through if it has one of its own; the system is then connected over the
+  contract channel ([events.md](events.md#external-systems)).
 - An application with several declared bounded contexts (`partitionKind: bounded-context` in its `dddlens.yaml`) is
   drawn as a frame with its bounded contexts, and its declared foreign concepts become `uses concepts` edges; an owner
   that is no system of the workspace is a warning (`foreign-concept-owner-unknown`). See
@@ -317,6 +338,13 @@ Kinds follow strategic DDD: `partnership`, `shared-kernel`, `customer-supplier`,
 Suggestions are marked as such in the context map, the report and the export. If the clients of one pair suggest
 different kinds, the pair gets none and a finding (`conflicting-suggestions`). A pair without declared or suggested
 kind is noted (`relation-without-kind`).
+
+## Frontends
+
+The section `frontends` names the frontends that call the applications: their project, the descriptions of the
+interfaces they call and which application serves which prefix of their addresses. dddlens reads their sources and
+puts them into the system overview with the connections their code proves; an external system of kind `frontend`
+with the same name is replaced. See [frontends.md](frontends.md).
 
 ## Security
 

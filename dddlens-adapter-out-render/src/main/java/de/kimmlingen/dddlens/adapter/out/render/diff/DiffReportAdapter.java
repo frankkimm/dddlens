@@ -1,9 +1,9 @@
 package de.kimmlingen.dddlens.adapter.out.render.diff;
 
-import de.kimmlingen.dddlens.application.model.ApplicationDiff;
-import de.kimmlingen.dddlens.application.model.DiffOutput;
-import de.kimmlingen.dddlens.application.model.WorkspaceDiff;
-import de.kimmlingen.dddlens.application.port.out.DiffReportPort;
+import de.kimmlingen.dddlens.application.comparison.model.ApplicationDiff;
+import de.kimmlingen.dddlens.application.comparison.model.DiffOutput;
+import de.kimmlingen.dddlens.application.comparison.model.WorkspaceDiff;
+import de.kimmlingen.dddlens.application.comparison.port.out.DiffReportPort;
 import de.kimmlingen.dddlens.application.service.Labels;
 import de.kimmlingen.dddlens.domain.diff.ChangeKind;
 import de.kimmlingen.dddlens.domain.diff.DiffCondition;

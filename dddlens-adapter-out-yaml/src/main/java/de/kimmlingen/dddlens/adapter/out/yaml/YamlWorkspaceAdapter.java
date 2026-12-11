@@ -4,24 +4,33 @@ import com.fasterxml.jackson.core.JsonLocation;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
+import de.kimmlingen.dddlens.application.comparison.port.out.WorkspaceTextPort;
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.port.out.WorkspacePort;
-import de.kimmlingen.dddlens.application.port.out.WorkspaceTextPort;
+import de.kimmlingen.dddlens.application.rolemodel.model.ExtensionOrigin;
+import de.kimmlingen.dddlens.application.rolemodel.model.PluginSettings;
+import de.kimmlingen.dddlens.application.workspace.port.out.WorkspacePort;
+import de.kimmlingen.dddlens.domain.api.PrefixMapping;
 import de.kimmlingen.dddlens.domain.context.Classification;
-import de.kimmlingen.dddlens.domain.system.DeclaredRelation;
 import de.kimmlingen.dddlens.domain.diagram.ImageSettings;
+import de.kimmlingen.dddlens.domain.system.ChannelUse;
+import de.kimmlingen.dddlens.domain.system.DeclaredRelation;
 import de.kimmlingen.dddlens.domain.system.ExternalSystem;
 import de.kimmlingen.dddlens.domain.system.RelationKind;
 import de.kimmlingen.dddlens.domain.system.SourceLocation;
 import de.kimmlingen.dddlens.domain.system.SystemSettings;
 import de.kimmlingen.dddlens.domain.system.SystemStatus;
+import de.kimmlingen.dddlens.domain.workspace.ApiSource;
 import de.kimmlingen.dddlens.domain.workspace.Application;
+import de.kimmlingen.dddlens.domain.workspace.ApplicationContracts;
 import de.kimmlingen.dddlens.domain.workspace.ArtifactCoordinate;
 import de.kimmlingen.dddlens.domain.workspace.Build;
 import de.kimmlingen.dddlens.domain.workspace.FixedState;
+import de.kimmlingen.dddlens.domain.workspace.Frontend;
+import de.kimmlingen.dddlens.domain.workspace.HttpWrapper;
 import de.kimmlingen.dddlens.domain.workspace.OutputLocation;
 import de.kimmlingen.dddlens.domain.workspace.ProjectSource;
 import de.kimmlingen.dddlens.domain.workspace.RepositorySource;
@@ -37,7 +46,9 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -93,10 +104,14 @@ public class YamlWorkspaceAdapter implements WorkspacePort, WorkspaceTextPort {
         final List<JsonLocation> locations = locations(text, "applications");
         final Path directory = absolute.getParent();
         final List<Application> applications = new ArrayList<>();
+        final List<ApplicationContracts> contracts = new ArrayList<>();
         for (int index = 0; index < document.applications().size(); index++) {
             final WorkspaceDocument.ApplicationDocument entry = document.applications().get(index);
             try {
                 applications.add(toApplication(directory, entry));
+                contracts.add(new ApplicationContracts(entry.name(), apiSources(entry.apis()),
+                    entry.channels() == null ? null : entry.channels().stream().map(channel ->
+                        new ApplicationContracts.ChannelDeclaration(channel.key(), channel.contract())).toList()));
             } catch (final IllegalArgumentException e) {
                 throw invalid(absolute.getFileName() + at(locations, index) + " (applications[" + index + "]): "
                     + e.getMessage(), e);
@@ -110,7 +125,8 @@ public class YamlWorkspaceAdapter implements WorkspacePort, WorkspaceTextPort {
             workspace = new Workspace(absolute, applications, system, externals, relations,
                 document.checkouts() == null ? null : path(directory, document.checkouts()),
                 new DocumentationSettingsReader(mapper, absolute.getFileName().toString(), text, true)
-                    .read(document.documentation()).resolvedAgainst(directory), ui(document.ui()));
+                    .read(document.documentation()).resolvedAgainst(directory), ui(document.ui()),
+                frontends(absolute, directory, document.frontends()), contracts);
         } catch (final IllegalArgumentException e) {
             throw invalid(absolute.getFileName() + ": " + e.getMessage(), e);
         }
@@ -224,7 +240,8 @@ public class YamlWorkspaceAdapter implements WorkspacePort, WorkspaceTextPort {
                     + SystemStatus.fileNames(), null));
             try {
                 result.add(new ExternalSystem(doc.name(), kind, doc.description(),
-                    classification(doc.classification()), status));
+                    classification(doc.classification()), status, channelUses(doc.sends()),
+                    channelUses(doc.receives())));
             } catch (final IllegalArgumentException e) {
                 throw invalid(position + e.getMessage(), e);
             }
@@ -288,6 +305,118 @@ public class YamlWorkspaceAdapter implements WorkspacePort, WorkspaceTextPort {
      */
     private List<JsonLocation> locations(final String text, final String key) {
         return YamlLocations.entries(mapper, text, key);
+    }
+
+    /**
+     * Reads the section {@code plugins} of a workspace file: the extensions to load and those to switch off. Jars are
+     * named relative to the folder of the file.
+     *
+     * @param file the workspace file
+     * @return the settings; {@link PluginSettings#NONE} without the section
+     * @throws DddlensException if the file cannot be read
+     */
+    public PluginSettings plugins(final Path file) {
+        final Path absolute = file.toAbsolutePath().normalize();
+        final String text;
+        try {
+            text = Files.readString(absolute, StandardCharsets.UTF_8);
+        } catch (final IOException e) {
+            throw invalid("Cannot read " + absolute + ": " + e.getMessage(), e);
+        }
+        final WorkspaceDocument document;
+        try {
+            document = mapper.readValue(text, WorkspaceDocument.class);
+        } catch (final JsonProcessingException e) {
+            throw invalid(describe(absolute, e), e);
+        }
+        if (document.plugins() == null) {
+            return PluginSettings.NONE;
+        }
+        final Path directory = absolute.getParent();
+        final List<PluginSettings.Plugin> load = new ArrayList<>();
+        if (document.plugins().load() != null) {
+            for (final PluginsDocument.Entry entry : document.plugins().load()) {
+                if (entry == null || entry.artifact() == null || entry.artifact().isBlank()) {
+                    throw invalid(absolute.getFileName() + " (plugins.load): an entry needs an artifact", null);
+                }
+                final String artifact = entry.artifact().trim();
+                final boolean jar = artifact.toLowerCase(Locale.ROOT).endsWith(".jar");
+                load.add(new PluginSettings.Plugin(jar ? directory.resolve(artifact).normalize().toString() : artifact,
+                    entry.repository(), ExtensionOrigin.WORKSPACE));
+            }
+        }
+        return new PluginSettings(load, document.plugins().disable() == null ? null
+            : new LinkedHashSet<>(document.plugins().disable()));
+    }
+
+    /**
+     * Reads descriptions of interfaces: each a path relative to the workspace file or a map with {@code artifact} or
+     * {@code url}.
+     */
+    private static List<ApiSource> apiSources(final List<JsonNode> entries) {
+        final List<ApiSource> apis = new ArrayList<>();
+        for (final JsonNode api : entries == null ? List.<JsonNode>of() : entries) {
+            if (api.isTextual()) {
+                apis.add(new ApiSource(ApiSource.Kind.FILE, api.asText()));
+            } else if (api.isObject() && api.size() == 1 && api.path("artifact").isTextual()) {
+                apis.add(new ApiSource(ApiSource.Kind.ARTIFACT, api.path("artifact").asText()));
+            } else if (api.isObject() && api.size() == 1 && api.path("url").isTextual()) {
+                apis.add(new ApiSource(ApiSource.Kind.URL, api.path("url").asText()));
+            } else {
+                throw new IllegalArgumentException("an entry of apis is a path or a map with artifact or url: " + api);
+            }
+        }
+        return apis;
+    }
+
+    private static List<ChannelUse> channelUses(final List<WorkspaceDocument.ChannelUseDocument> entries) {
+        return entries == null ? List.of() : entries.stream()
+            .map(entry -> new ChannelUse(entry.contract(), entry.subscription())).toList();
+    }
+
+    /**
+     * Reads the frontends: directories relative to the workspace file, descriptions of interfaces as a path or as a
+     * map with {@code artifact} or {@code url}.
+     */
+    private static List<Frontend> frontends(final Path file, final Path directory,
+            final List<WorkspaceDocument.FrontendDocument> documents) {
+        final List<Frontend> frontends = new ArrayList<>();
+        if (documents == null) {
+            return frontends;
+        }
+        for (int index = 0; index < documents.size(); index++) {
+            final WorkspaceDocument.FrontendDocument document = documents.get(index);
+            final String at = file.getFileName() + " (frontends[" + index + "]): ";
+            final List<ApiSource> apis;
+            try {
+                apis = apiSources(document.apis());
+            } catch (final IllegalArgumentException e) {
+                throw invalid(at + e.getMessage(), e);
+            }
+            final List<PrefixMapping> prefixes = document.prefixes() == null ? List.of() : document.prefixes()
+                .stream().map(prefix -> new PrefixMapping(prefix.prefix(), prefix.application(), prefix.rewrite()))
+                .toList();
+            final List<HttpWrapper> wrappers = document.httpWrappers() == null ? List.of() : document.httpWrappers()
+                .stream().map(wrapper -> new HttpWrapper(wrapper.className(), wrapper.method(), wrapper.verb(),
+                    wrapper.url() == null ? 0 : wrapper.url())).toList();
+            try {
+                if (document.repository() != null) {
+                    // the folder of the frontend inside the copy of its repository; the root without directory
+                    frontends.add(new Frontend(document.name(), Path.of(document.directory() == null ? ""
+                        : document.directory().strip()), apis, prefixes, wrappers, new RepositorySource(
+                            document.repository().url(), document.repository().commit(),
+                            document.repository().tag())));
+                } else if (document.directory() == null) {
+                    throw new IllegalArgumentException("a frontend needs a directory or a repository");
+                } else {
+                    frontends.add(new Frontend(document.name(), path(directory, document.directory()), apis,
+                        prefixes, wrappers));
+                }
+            } catch (final IllegalArgumentException e) {
+                throw invalid(at + e.getMessage(), e);
+            }
+        }
+        return frontends;
     }
 
     private static UiSettings ui(final WorkspaceDocument.UiDocument ui) {

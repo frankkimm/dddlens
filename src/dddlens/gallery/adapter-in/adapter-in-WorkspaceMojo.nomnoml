@@ -29,12 +29,19 @@
 #background: transparent
 [<LG> Legend |
 [<LGS> Roles |
+[<VO> ValueObject]
+[<DC> DomainCommand]
+[<AS> ApplicationService]
 [<PA> PrimaryAdapter]
 ]
 [<LGS> Layers |
+d — Domain
+in — Inbound port
 a.in — Inbound adapter
 ]
 [<LGS> Modules |
+app — dddlens-application
+dom — dddlens-domain
 mp — dddlens-maven-plugin
 ]
 ]
@@ -43,4 +50,24 @@ mp — dddlens-maven-plugin
 |
 + void execute()
 ]
+[<AS> ⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>> |
+|
++ WorkspaceResult execute(RunWorkspaceCommand)
+]
+[<DC> ⟦in:app⟧ RunWorkspaceCommand <<DomainCommand>> |
+workspaceFile: Path
+applications: Set<String>
+options: RunOptions
+progress: WorkspaceProgress
+]
+[<VO> ⟦d:dom⟧ WorkspaceResult <<ValueObject>> |
+workspaceFile: Path
+applications: List<ApplicationResult>
+index: Path
+system: SystemResult
+frontends: List<AnalysedFrontend>
+]
 
+[<PA>⟦a.in:mp⟧ WorkspaceMojo <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]
+[<DC>⟦in:app⟧ RunWorkspaceCommand <<DomainCommand>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]  --[<label> provides] --> [<VO>⟦d:dom⟧ WorkspaceResult <<ValueObject>>]

@@ -54,11 +54,11 @@ class SystemInterfacesOutputTest {
             new OfferedInterface("order", WEB, WEB, List.of(new Operation("home", "String", List.of(),
                 new HttpEndpoint("GET", "", "/", true))), InterfaceKind.WEB)),
             List.of(new UsedInterface("order", CLIENT, CLIENT, null, null, null, "AuditClient")), null, null, null,
-            List.of(new MessageChannel("orders|placed", Technology.KAFKA, Flow.OUT, REST, "place"),
-                new MessageChannel(null, Technology.JMS, Flow.OUT, REST, "forward")),
-            new DatabaseUse(new TreeSet<>(Set.of(Access.JPA)), List.of(TypeRef.of("com.example.order.Row"))));
+            List.of(new MessageChannel("orders|placed", new Technology("KAFKA"), Flow.OUT, REST, "place"),
+                new MessageChannel(null, new Technology("JMS"), Flow.OUT, REST, "forward")),
+            new DatabaseUse(new TreeSet<>(Set.of(new Access("JPA", "JPA", 10))), List.of(TypeRef.of("com.example.order.Row"))));
         final ApplicationParticipant billing = new ApplicationParticipant("billing", null, null, null, null, null,
-            null, List.of(new MessageChannel("orders|placed", Technology.KAFKA, Flow.IN, REST, "on")), null);
+            null, List.of(new MessageChannel("orders|placed", new Technology("KAFKA"), Flow.IN, REST, "on")), null);
         final List<SystemParticipant> participants = List.of(order, billing,
             new ExternalParticipant(new ExternalSystem("order database", ExternalSystem.Kind.DATABASE, "JPA")),
             new ExternalParticipant(new ExternalSystem("ledger", ExternalSystem.Kind.DATABASE, "shared")),
@@ -68,7 +68,7 @@ class SystemInterfacesOutputTest {
             new End("AuditClient", null), new InterfaceRelation.Derived(List.of()))), null,
             List.of(SystemFinding.of(Category.TARGET_UNKNOWN, "order", CLIENT.qualifiedName(), "unknown target"),
                 SystemFinding.of(Category.CHANNEL_UNNAMED, "order", REST.qualifiedName() + "#forward", "no name")),
-            null, List.of(new ChannelRelation("order", "billing", "orders|placed", Technology.KAFKA)));
+            null, List.of(new ChannelRelation("order", "billing", "orders|placed", new Technology("KAFKA"))));
     }
 
     @Test
@@ -78,7 +78,7 @@ class SystemInterfacesOutputTest {
 
         final String nomnoml = read("system-components.nomnoml");
         assertThat(nomnoml).contains("[order] - [<lollipop> PagesController (web)]",
-            "[<database> order database]", "[order] JPA -> [order database]", "[<pipe> orders_placed]",
+            "[<database> order database]", "[order] -> JPA [order database]", "[<pipe> orders_placed]",
             "[order] -> [<pipe> orders_placed]", "[<pipe> orders_placed] -> [billing]",
             "[<database> database (found in the code: kind of access on the connection)]",
             "(web) — web user interface", "message channel: sender -> channel -> receiver");
@@ -89,6 +89,60 @@ class SystemInterfacesOutputTest {
         assertThat(map).doesNotContain("order database").contains("[<database> ledger]");
         assertThat(read("system-context-map.puml")).doesNotContain("order database")
             .contains("<<database>>");
+    }
+
+    @Test
+    @DisplayName("draws a channel as its contract channel, with external receivers, queues and the distribution")
+    void shouldDrawContractChannels() throws IOException {
+        final de.kimmlingen.dddlens.domain.api.ApiSpecification events =
+            new de.kimmlingen.dddlens.domain.api.ApiSpecification("Shop events", "events.yaml", null, List.of(
+                new de.kimmlingen.dddlens.domain.api.ContractChannel("orderEvents",
+                    de.kimmlingen.dddlens.domain.api.AddressTemplate.of("shop.events"), "Order events", null,
+                    List.of())), List.of());
+        final de.kimmlingen.dddlens.domain.adapter.MessageChannel.Technology jms =
+            de.kimmlingen.dddlens.domain.adapter.MessageChannel.Technology.ofLabel("jms");
+        final de.kimmlingen.dddlens.domain.adapter.MessageChannel sent =
+            new de.kimmlingen.dddlens.domain.adapter.MessageChannel("shop.events", jms,
+                de.kimmlingen.dddlens.domain.adapter.MessageChannel.Flow.OUT,
+                de.kimmlingen.dddlens.domain.model.TypeRef.of("com.example.Sender"), "send")
+                .withDestination(de.kimmlingen.dddlens.domain.adapter.Destination.of(null,
+                    de.kimmlingen.dddlens.domain.adapter.Destination.Distribution.PUBLISH_SUBSCRIBE));
+        final de.kimmlingen.dddlens.domain.system.ExternalSystem audit =
+            new de.kimmlingen.dddlens.domain.system.ExternalSystem("audit",
+                de.kimmlingen.dddlens.domain.system.ExternalSystem.Kind.PARTNER, null);
+        final de.kimmlingen.dddlens.domain.usecase.EntryPoint place = useCase("PlaceOrder");
+        final de.kimmlingen.dddlens.domain.usecase.EntryPoint dispatch = useCase("DispatchEvents");
+        final SystemModel system = new SystemModel(List.of(new ApplicationParticipant("shop", null, null, null,
+            null, null, null, List.of(sent), null).withHandoverPaths(List.of(
+                new de.kimmlingen.dddlens.domain.usecase.HandoverDerivation.HandoverPath("shop.events", dispatch,
+                    List.of(new de.kimmlingen.dddlens.domain.usecase.HandoverDerivation.Handover("outbox", place,
+                        dispatch)), List.of(place)))),
+            new de.kimmlingen.dddlens.domain.system.SystemParticipant.ExternalParticipant(audit)), null, null, null,
+            null, List.of(new de.kimmlingen.dddlens.domain.system.ChannelRelation("shop", "audit", "orderEvents", jms,
+                "Shop events#orderEvents", "audit-queue",
+                de.kimmlingen.dddlens.domain.system.ChannelRelation.Basis.WORKSPACE)), null,
+            new de.kimmlingen.dddlens.domain.system.SystemContracts(java.util.Map.of("shop", List.of(events)),
+                List.of(new de.kimmlingen.dddlens.domain.system.ChannelAssignment("shop", "shop.events",
+                    "Shop events", "orderEvents", de.kimmlingen.dddlens.domain.system.ChannelAssignment.Basis.ADDRESS)),
+                null));
+
+        new SystemDiagramAdapter().write(system, settings("en"));
+
+        assertThat(read("system-components.nomnoml")).contains("[<pipe> Order events]",
+            "[shop] -> [<pipe> Order events]", "[<pipe> Order events] -> audit-queue [audit]",
+            "Order events: publish-subscribe");
+        assertThat(read("system-components.puml")).contains("queue \"Order events\" as q1", " : audit-queue");
+        assertThat(read("contract-channel-shop-events-orderevents.nomnoml")).contains("[<pipe> Order events]",
+            "[<note> Address: shop.events] -- [<pipe> Order events]",
+            "[<participant> shop|Sender] publish-subscribe -> [<pipe> Order events]",
+            "[<pipe> Order events] -> audit-queue [<participant> audit]",
+            "[<usecase> PlaceOrder] outbox -> [<usecase> DispatchEvents]",
+            "[<usecase> DispatchEvents] -> [<participant> shop|Sender]");
+        assertThat(read("contract-channel-shop-events-orderevents.puml")).contains("queue \"Order events\" as channel",
+            "component \"shop\\nSender\" as p1", "component \"audit\" as p2", "p1 --> channel : publish-subscribe",
+            "channel --> p2 : audit-queue",
+            "usecase \"PlaceOrder\" as u1", "u1 --> u2 : outbox", "u2 --> p1");
+        assertThat(read("contract-channel-shop-events-orderevents.html")).contains("Contract channel – Order events");
     }
 
     @Test
@@ -109,7 +163,38 @@ class SystemInterfacesOutputTest {
             new ApplicationParticipant("order", null, null, null)), null, null, null), settings("en")),
             StandardCharsets.UTF_8);
 
-        assertThat(report).doesNotContain("Offered HTTP interfaces", "Message channels", "Databases", ">Open<");
+        assertThat(report).doesNotContain("Offered HTTP interfaces", "Message channels", "Databases", ">Open<",
+            "Contracts");
+    }
+
+    @Test
+    @DisplayName("lists the contract channels with messages, operations and the channels assigned to them")
+    void shouldReportContracts() throws IOException {
+        final de.kimmlingen.dddlens.domain.api.ApiSpecification events =
+            new de.kimmlingen.dddlens.domain.api.ApiSpecification("Shop events", "events.yaml", null, List.of(
+                new de.kimmlingen.dddlens.domain.api.ContractChannel("orderEvents",
+                    de.kimmlingen.dddlens.domain.api.AddressTemplate.of("shop.{region}.orders"), null, null,
+                    List.of(new de.kimmlingen.dddlens.domain.api.ContractMessage("OrderPlaced", null,
+                        "OrderPlacedPayload", null)))),
+                List.of(new de.kimmlingen.dddlens.domain.api.MessageOperation("publish",
+                    de.kimmlingen.dddlens.domain.api.MessageOperation.Direction.SEND, "orderEvents", null)));
+        final de.kimmlingen.dddlens.domain.adapter.MessageChannel sent =
+            new de.kimmlingen.dddlens.domain.adapter.MessageChannel("shop.eu.orders",
+                de.kimmlingen.dddlens.domain.adapter.MessageChannel.Technology.ofLabel("jms"),
+                de.kimmlingen.dddlens.domain.adapter.MessageChannel.Flow.OUT,
+                de.kimmlingen.dddlens.domain.model.TypeRef.of("com.example.Sender"), "send");
+        final SystemModel system = new SystemModel(List.of(new ApplicationParticipant("shop", null, null, null,
+            null, null, null, List.of(sent), null)), null, null, null, null, null, null,
+            new de.kimmlingen.dddlens.domain.system.SystemContracts(java.util.Map.of("shop", List.of(events)),
+                List.of(new de.kimmlingen.dddlens.domain.system.ChannelAssignment("shop", "shop.eu.orders",
+                    "Shop events", "orderEvents", de.kimmlingen.dddlens.domain.system.ChannelAssignment.Basis.ADDRESS)),
+                null));
+
+        final String report = Files.readString(new SystemReportAdapter().write(system, settings("de")),
+            StandardCharsets.UTF_8);
+
+        assertThat(report).contains("Verträge", "Vertragskanal", "orderEvents (Adresse)", "shop.{region}.orders",
+            "OrderPlaced (OrderPlacedPayload)", "publish: sendet", "shop: shop.eu.orders (Adresse)");
     }
 
     private String read(final String name) throws IOException {
@@ -118,5 +203,10 @@ class SystemInterfacesOutputTest {
 
     private SystemSettings settings(final String language) {
         return new SystemSettings(dir.resolve("system"), false, language, false);
+    }
+
+    private static de.kimmlingen.dddlens.domain.usecase.EntryPoint useCase(final String name) {
+        return new de.kimmlingen.dddlens.domain.usecase.EntryPoint(de.kimmlingen.dddlens.domain.usecase.EntryKind.USE_CASE,
+            de.kimmlingen.dddlens.domain.model.TypeRef.of("com.example.application." + name), null, null);
     }
 }

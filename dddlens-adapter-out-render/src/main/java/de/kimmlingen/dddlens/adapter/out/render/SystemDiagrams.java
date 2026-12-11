@@ -2,10 +2,12 @@ package de.kimmlingen.dddlens.adapter.out.render;
 
 import de.kimmlingen.dddlens.domain.adapter.InterfaceKind;
 import de.kimmlingen.dddlens.domain.adapter.MessageChannel;
+import de.kimmlingen.dddlens.domain.api.ContractChannel;
 import de.kimmlingen.dddlens.domain.context.BoundedContext;
 import de.kimmlingen.dddlens.domain.context.Classification;
 import de.kimmlingen.dddlens.domain.context.InternalPartitionRelation;
 import de.kimmlingen.dddlens.domain.model.TypeRef;
+import de.kimmlingen.dddlens.domain.system.ChannelAssignment;
 import de.kimmlingen.dddlens.domain.system.ConceptualRelation;
 import de.kimmlingen.dddlens.domain.system.ContextRelation;
 import de.kimmlingen.dddlens.domain.system.ContextRelation.Origin;
@@ -18,10 +20,13 @@ import de.kimmlingen.dddlens.domain.system.SystemParticipant.ApplicationParticip
 import de.kimmlingen.dddlens.domain.system.SystemParticipant.ExternalParticipant;
 import de.kimmlingen.dddlens.domain.system.UsedInterface;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 
 /**
@@ -52,6 +57,9 @@ final class SystemDiagrams {
 
     private static final String PLANNED_STYLE = "#.planned: fill=#F5F5F5 stroke=#9E9E9E dashed";
 
+    /** Clients: the classes of an application that call interfaces of others. */
+    private static final String CLIENT_STYLE = "#.client: fill=#FFFFFF";
+
     private static final String CORE_COLOR = "#A9D18E";
 
     private static final String SHARED_COLOR = "#FFF2CC";
@@ -77,29 +85,71 @@ final class SystemDiagrams {
                     .forEach(offered -> web.add(offered.type()));
                 application.clients().forEach(client -> types.add(client.client()));
                 application.databaseName().ifPresent(foundDatabases::add);
-                application.channels().stream().filter(MessageChannel::named).forEach(channel -> channels
-                    .computeIfAbsent(channel.technology() + " " + channel.name(), key -> new Channel(channel.name(),
-                        new TreeSet<>(), new TreeSet<>()))
-                    .add(channel.flow(), application.name()));
+                application.channels().stream().filter(MessageChannel::named).forEach(channel -> channel(
+                    application.name(), channel).add(channel, application.name()));
             }
         }
+        // external systems meet the applications at the contract channels the workspace lets them use
+        system.channelRelations().stream().filter(relation -> relation.contractChannel() != null)
+            .forEach(relation -> {
+                final Channel channel = channels.get(CONTRACT + relation.contractChannel());
+                if (channel != null) {
+                    channel.senders().add(relation.from());
+                    channel.receivers().computeIfAbsent(relation.to(), key -> new TreeSet<>());
+                    if (relation.subscription() != null) {
+                        channel.receivers().get(relation.to()).add(relation.subscription());
+                    }
+                }
+            });
         final Map<TypeRef, String> shortNames = new LinkedHashMap<>(SystemTexts.shortNames(types));
         web.forEach(type -> shortNames.computeIfPresent(type, (key, name) -> name + " (web)"));
         this.names = shortNames;
         system.participants().forEach(participant -> alias(participant.name()));
     }
 
-    /**
-     * A named message channel of the component diagram with the applications that send to it and receive from it.
-     *
-     * @param name      name of the channel
-     * @param senders   sending applications
-     * @param receivers receiving applications
-     */
-    private record Channel(String name, Set<String> senders, Set<String> receivers) {
+    /** Start of the key of a channel drawn as its contract channel. */
+    private static final String CONTRACT = "contract ";
 
-        void add(final MessageChannel.Flow flow, final String application) {
-            (flow == MessageChannel.Flow.OUT ? senders : receivers).add(application);
+    /**
+     * The node a channel of an application is drawn as: its contract channel, labelled with the title of that, or
+     * else its own name.
+     */
+    private Channel channel(final String application, final MessageChannel code) {
+        final Optional<ChannelAssignment> assignment = system.contracts().assignment(application, code.name());
+        if (assignment.isEmpty()) {
+            return channels.computeIfAbsent(code.technology() + " " + code.name(), key -> new Channel(code.name(),
+                new TreeSet<>(), new TreeMap<>(), new TreeSet<>()));
+        }
+        final String key = assignment.get().specification() + "#" + assignment.get().contractChannel();
+        final String title = system.contracts().channel(assignment.get().specification(),
+            assignment.get().contractChannel()).map(ContractChannel::title).filter(text -> text != null
+                && !text.isBlank()).orElse(assignment.get().contractChannel());
+        return channels.computeIfAbsent(CONTRACT + key, ignored -> new Channel(title, new TreeSet<>(),
+            new TreeMap<>(), new TreeSet<>()));
+    }
+
+    /**
+     * A named message channel of the component diagram with the participants that send to it and receive from it.
+     *
+     * @param name          name of the channel, or the title of its contract channel
+     * @param senders       sending participants
+     * @param receivers     receiving participants with the queues or subscriptions they read through
+     * @param distributions how the senders hand messages on, per profile where it differs
+     */
+    private record Channel(String name, Set<String> senders, Map<String, Set<String>> receivers,
+            Set<String> distributions) {
+
+        void add(final MessageChannel channel, final String application) {
+            if (channel.flow() == MessageChannel.Flow.OUT) {
+                senders.add(application);
+                if (channel.destination() != null) {
+                    channel.destination().distribution().forEach((profile, kind) -> distributions.add(
+                        (profile.isEmpty() ? "" : profile + ": ") + kind.name().toLowerCase(java.util.Locale.ROOT)
+                            .replace('_', '-')));
+                }
+            } else {
+                receivers.computeIfAbsent(application, key -> new TreeSet<>()).addAll(channel.subscriptions());
+            }
         }
 
         /**
@@ -117,15 +167,17 @@ final class SystemDiagrams {
         final List<String> lines = new ArrayList<>();
         for (final SystemParticipant participant : system.participants()) {
             if (participant instanceof ApplicationParticipant application && application.database() != null) {
-                application.databaseName().ifPresent(database -> lines.add("[" + application.name() + "] "
-                    + application.database().accessText() + " -> [" + database + "]"));
+                // the technology stands at the database, where only this line ends, not at the application
+                application.databaseName().ifPresent(database -> lines.add("[" + application.name() + "] -> "
+                    + application.database().accessText() + " [" + database + "]"));
             }
         }
         for (final Channel channel : channels.values()) {
             lines.add("[<pipe> " + channel.label() + "]");
             channel.senders().forEach(sender -> lines.add("[" + sender + "] -> [<pipe> " + channel.label() + "]"));
-            channel.receivers().forEach(receiver -> lines.add("[<pipe> " + channel.label() + "] -> [" + receiver
-                + "]"));
+            channel.receivers().forEach((receiver, queues) -> lines.add("[<pipe> " + channel.label() + "] -> "
+                + (queues.isEmpty() ? "" : String.join(", ", queues).replaceAll("[\\[\\]|;#]", "_") + " ") + "["
+                + receiver + "]"));
         }
         return lines;
     }
@@ -147,7 +199,8 @@ final class SystemDiagrams {
             final String alias = "q" + index;
             lines.add("queue \"" + channel.name() + "\" as " + alias);
             channel.senders().forEach(sender -> lines.add(alias(sender) + " --> " + alias));
-            channel.receivers().forEach(receiver -> lines.add(alias + " --> " + alias(receiver)));
+            channel.receivers().forEach((receiver, queues) -> lines.add(alias + " --> " + alias(receiver)
+                + (queues.isEmpty() ? "" : " : " + String.join(", ", queues))));
         }
         return lines;
     }
@@ -157,7 +210,7 @@ final class SystemDiagrams {
     String componentsNomnoml() {
         final List<String> lines = new ArrayList<>(List.of("#direction: right", "#spacing: 120", "#padding: 16",
             "#.application: fill=#D5E8D4 bold", "#.notanalysed: fill=#F8CECC bold dashed",
-            "#.frontend: fill=#DAE8FC bold", "#.partner: fill=#EAEAEA bold", LEGEND_STYLE));
+            "#.frontend: fill=#DAE8FC bold", "#.partner: fill=#EAEAEA bold", CLIENT_STYLE, LEGEND_STYLE));
         if (planned()) {
             lines.add(lines.size() - 1, PLANNED_STYLE);
         }
@@ -170,23 +223,49 @@ final class SystemDiagrams {
                 }
             }
         }
+        // The clients are boxes of their own between their application and the interfaces they use: a label at the
+        // start of the edge would lie under the lines of the other clients of the same application.
+        final Set<String> offeredNames = new HashSet<>();
+        system.participants().stream().filter(ApplicationParticipant.class::isInstance)
+            .forEach(participant -> offeredTypes((ApplicationParticipant) participant)
+                .forEach(offered -> offeredNames.add(shortName(offered))));
+        final Set<String> clients = new TreeSet<>();
         final Set<String> connected = new TreeSet<>();
         for (final InterfaceRelation relation : system.interfaceRelations()) {
             final String arrow = relation.declared() ? "-->" : "->";
-            final String label = relation.from().type() == null ? "" : names.get(relation.from().type()) + " ";
             final String target = relation.to().type() == null ? "[" + relation.to().participant() + "]"
                 : "[<lollipop> " + names.get(relation.to().type()) + "]";
-            lines.add("[" + relation.from().participant() + "] " + label + arrow + " " + target);
-            if (relation.from().type() != null) {
+            if (relation.from().type() == null) {
+                lines.add("[" + relation.from().participant() + "] " + arrow + " " + target);
+            } else {
+                final String client = clientNode(relation.from().type(), offeredNames);
+                if (clients.add(relation.from().participant() + "\n" + client)) {
+                    lines.add("[" + relation.from().participant() + "] - " + client);
+                }
+                lines.add(client + " " + arrow + " " + target);
                 connected.add(relation.from().participant() + "\n" + relation.from().type().qualifiedName());
             }
         }
         for (final UsedInterface client : unresolved(connected)) {
-            lines.add("[" + client.application() + "] " + names.get(client.client()) + " -> [<socket> "
-                + names.get(client.client()) + "?]");
+            final String node = clientNode(client.client(), offeredNames);
+            if (clients.add(client.application() + "\n" + node)) {
+                lines.add("[" + client.application() + "] - " + node);
+            }
+            lines.add(node + " -> [<socket> " + names.get(client.client()) + "?]");
         }
         lines.addAll(databaseAndChannelsNomnoml());
         return String.join("\n", lines) + "\n";
+    }
+
+    /** The box of a client in the component diagram; named apart from an offered interface of the same name. */
+    private String clientNode(final TypeRef client, final Set<String> offeredNames) {
+        final String name = shortName(client);
+        return "[<client> " + (offeredNames.contains(name) ? name + " (client)" : name) + "]";
+    }
+
+    /** The short name of a type; its simple name if the system gave it none, e.g. a service of a frontend. */
+    private String shortName(final TypeRef type) {
+        return names.getOrDefault(type, type.simpleName());
     }
 
     String contextMapNomnoml() {
@@ -314,6 +393,8 @@ final class SystemDiagrams {
         }
         if (!channels.isEmpty()) {
             texts.add(this.texts.get("legend.channel"));
+            channels.values().stream().filter(channel -> !channel.distributions().isEmpty())
+                .forEach(channel -> texts.add(channel.name() + ": " + String.join(", ", channel.distributions())));
         }
         return texts;
     }
@@ -420,13 +501,17 @@ final class SystemDiagrams {
                 }
             }
         }
+        // the clients are components of their own between their application and the interfaces they use, as in the
+        // nomnoml form: labels on the lines of one application would lie on top of each other
+        final Map<String, String> clientAliases = new LinkedHashMap<>();
         final Set<String> connected = new TreeSet<>();
         for (final InterfaceRelation relation : system.interfaceRelations()) {
             final String target = relation.to().type() == null ? alias(relation.to().participant())
                 : interfaceAliases.getOrDefault(relation.to().type(), alias(relation.to().participant()));
-            final String label = relation.from().type() == null ? "" : " : " + names.get(relation.from().type());
-            lines.add(alias(relation.from().participant()) + " " + arrow(relation.declared() ? "..>" : "-->",
-                relation.from().participant(), relation.to().participant()) + " " + target + label);
+            final String from = relation.from().type() == null ? alias(relation.from().participant())
+                : clientAlias(relation.from().participant(), relation.from().type(), clientAliases, lines);
+            lines.add(from + " " + arrow(relation.declared() ? "..>" : "-->", relation.from().participant(),
+                relation.to().participant()) + " " + target);
             if (relation.from().type() != null) {
                 connected.add(relation.from().participant() + "\n" + relation.from().type().qualifiedName());
             }
@@ -434,13 +519,28 @@ final class SystemDiagrams {
         int open = 0;
         for (final UsedInterface client : unresolved(connected)) {
             open++;
-            lines.add("interface \"" + names.get(client.client()) + "?\" <<unresolved>> as u" + open);
-            lines.add(alias(client.application()) + " --> u" + open);
+            lines.add("interface \"" + shortName(client.client()) + "?\" <<unresolved>> as u" + open);
+            lines.add(clientAlias(client.application(), client.client(), clientAliases, lines) + " --> u" + open);
         }
         lines.addAll(databaseAndChannelsPlantUml());
         lines.addAll(plantUmlLegend("legend.application", componentsLegendTexts()));
         lines.add("@enduml");
         return String.join("\n", lines) + "\n";
+    }
+
+    /** The component of a client in PlantUML, declared and tied to its application at first use. */
+    private String clientAlias(final String application, final TypeRef client, final Map<String, String> aliases,
+            final List<String> lines) {
+        final String key = application + "\n" + client.qualifiedName();
+        final String known = aliases.get(key);
+        if (known != null) {
+            return known;
+        }
+        final String alias = "c" + (aliases.size() + 1);
+        aliases.put(key, alias);
+        lines.add("component \"" + shortName(client) + "\" <<client>> as " + alias);
+        lines.add(alias(application) + " -- " + alias);
+        return alias;
     }
 
     String contextMapPlantUml() {

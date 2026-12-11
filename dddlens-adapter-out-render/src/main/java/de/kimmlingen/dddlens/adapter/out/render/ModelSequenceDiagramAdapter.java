@@ -1,11 +1,11 @@
 package de.kimmlingen.dddlens.adapter.out.render;
 
-import de.kimmlingen.dddlens.application.model.AdapterCode;
-import de.kimmlingen.dddlens.application.model.DddlensConfiguration;
-import de.kimmlingen.dddlens.application.model.RenderingEnvironment;
-import de.kimmlingen.dddlens.application.port.out.AdapterCodePort;
-import de.kimmlingen.dddlens.application.port.out.ModelSequenceDiagramPort;
-import de.kimmlingen.dddlens.application.service.DiagramNaming;
+import de.kimmlingen.dddlens.application.adaptermodel.model.AdapterCode;
+import de.kimmlingen.dddlens.application.adaptermodel.port.out.AdapterCodePort;
+import de.kimmlingen.dddlens.application.diagrams.model.RenderingEnvironment;
+import de.kimmlingen.dddlens.application.diagrams.port.out.ModelSequenceDiagramPort;
+import de.kimmlingen.dddlens.application.diagrams.service.DiagramNaming;
+import de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration;
 import de.kimmlingen.dddlens.application.service.Labels;
 import de.kimmlingen.dddlens.domain.diagram.Diagram;
 import de.kimmlingen.dddlens.domain.diagram.DiagramKind;

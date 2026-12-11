@@ -91,6 +91,11 @@ public final class CorrectionPolicy {
                 return reject(Code.UNKNOWN_AGGREGATE, AGGREGATE);
             }
         }
+        // the file names only what the conventions do not give: a role they give already needs no entry
+        if (assign.details().isEmpty() && !facts.singleEntry() && !facts.conventionRoles().isEmpty()
+            && Set.copyOf(assign.roles()).equals(Set.copyOf(facts.conventionRoles()))) {
+            return reject(Code.BY_CONVENTION, "role");
+        }
         return accept(new UpsertClassEntry(assign.type(), assign.roles(), false, assign.details(), null));
     }
 

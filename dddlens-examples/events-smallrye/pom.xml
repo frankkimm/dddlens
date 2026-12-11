@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>de.kimmlingen.dddlens</groupId>
+        <artifactId>dddlens-examples</artifactId>
+        <version>0.2.0</version>
+    </parent>
+
+    <artifactId>example-events-smallrye</artifactId>
+    <name>example-events-smallrye</name>
+    <description>Message channels of SmallRye Reactive Messaging: a method that receives, one that receives and sends,
+        senders through an Emitter field and a MutinyEmitter given to the constructor, addresses and connectors from
+        mp.messaging.*, and a channel the application connects with itself without connector. Nothing runs.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.smallrye.reactive</groupId>
+            <artifactId>smallrye-reactive-messaging-api</artifactId>
+        </dependency>
+    </dependencies>
+</project>

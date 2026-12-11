@@ -1,0 +1,37 @@
+asyncapi: 2.6.0
+info:
+  title: Shop events
+  version: 1.0.0
+channels:
+  shop.orders:
+    description: Orders placed in the shop.
+    subscribe:
+      operationId: publishOrderEvent
+      message:
+        oneOf:
+          - $ref: '#/components/messages/OrderPlaced'
+          - $ref: '#/components/messages/OrderCancelled'
+  billing.invoices:
+    publish:
+      operationId: receiveInvoice
+      message:
+        $ref: '#/components/messages/InvoiceIssued'
+components:
+  messages:
+    OrderPlaced:
+      name: OrderPlaced
+      title: An order was placed
+      payload:
+        $ref: '#/components/schemas/OrderPlaced'
+    OrderCancelled:
+      name: OrderCancelled
+      payload:
+        $ref: '#/components/schemas/OrderCancelled'
+    InvoiceIssued:
+      payload:
+        type: object
+  schemas:
+    OrderPlaced:
+      type: object
+    OrderCancelled:
+      type: object

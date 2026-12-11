@@ -104,6 +104,16 @@ public record InboundAdapterInfo(TypeRef type, List<TypeRef> apis, List<ServiceC
     }
 
     /**
+     * The same adapter with other own endpoints; the kind stays.
+     *
+     * @param own the own endpoints
+     * @return the adapter with them
+     */
+    public InboundAdapterInfo withEndpoints(final List<Operation> own) {
+        return new InboundAdapterInfo(type, apis, services, requestModels, mappers, typePath, own, kind, received);
+    }
+
+    /**
      * Service called by an inbound adapter.
      *
      * @param service   the service or inbound port

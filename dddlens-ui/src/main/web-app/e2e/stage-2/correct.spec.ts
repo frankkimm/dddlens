@@ -153,10 +153,12 @@ test('Vorschläge der Analyse: ignorieren, wieder zeigen und übernehmen', async
 
   await summary.getByRole('button', { name: 'Übernehmen …' }).click();
   await expect(panel(page).getByRole('radio', { name: /Vorschlag der Analyse übernehmen/ })).toBeChecked();
-  await expect(panel(page).locator('.diff')).toContainText('# adopted from analysis');
+  // the entry with the other role is replaced in place
+  await expect(panel(page).locator('.diff')).toContainText('{ class: application.model.OrderSummary, role: READ_MODEL }');
   await panel(page).getByRole('button', { name: 'Speichern' }).click();
   await expect(status(page)).toContainText('Übernommen', { timeout: 30_000 });
-  expect(file('adapters.yaml')).toContain('{ class: application.model.OrderSummary, role: READ_MODEL }  # adopted from analysis');
+  expect(file('adapters.yaml')).toContain('{ class: application.model.OrderSummary, role: READ_MODEL }');
+  expect(file('adapters.yaml')).not.toContain('OrderSummary, role: VALUE_OBJECT');
 });
 
 for (const scheme of ['light', 'dark'] as const) {

@@ -1,10 +1,10 @@
 package de.kimmlingen.dddlens.adapter.out.git;
 
 import de.kimmlingen.dddlens.adapter.out.git.GitCommands.Result;
+import de.kimmlingen.dddlens.application.comparison.model.CodeStates;
+import de.kimmlingen.dddlens.application.comparison.model.CodeStates.CodeState;
+import de.kimmlingen.dddlens.application.comparison.port.out.RepositoryStatesPort;
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.CodeStates;
-import de.kimmlingen.dddlens.application.model.CodeStates.CodeState;
-import de.kimmlingen.dddlens.application.port.out.RepositoryStatesPort;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.time.OffsetDateTime;

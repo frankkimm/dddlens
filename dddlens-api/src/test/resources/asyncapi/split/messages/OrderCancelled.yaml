@@ -1,0 +1,8 @@
+name: OrderCancelled
+title: An order was cancelled
+headers:
+  $ref: ../schemas/EventHeader.yaml
+payload:
+  schemaFormat: application/vnd.aai.asyncapi+json;version=3.0.0
+  schema:
+    $ref: ../schemas/OrderCancelled.yaml

@@ -1,0 +1,6 @@
+type: object
+properties:
+  article:
+    type: string
+  quantity:
+    type: integer

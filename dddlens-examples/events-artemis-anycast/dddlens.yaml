@@ -1,0 +1,18 @@
+# Stock service that announces changes of the stock at an address of the broker.
+version: 1
+basePackage: com.example.events.artemis
+scope:
+  packages: [domain.., application..]
+
+classes:
+  - { class: domain.StockLevel, role: VALUE_OBJECT }
+  - { class: application.StockService, role: APPLICATION_SERVICE }
+  - { class: application.StockEvents, role: SECONDARY_PORT }
+
+adapters:
+  out:
+    package: messaging..
+    portPackage: application
+
+conventions:
+  diagramDefaults: false

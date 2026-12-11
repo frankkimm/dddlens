@@ -1,4 +1,4 @@
-<svg version="1.1" baseProfile="full" width="1833.0" height="1169.5" viewBox="0 0 1833 1169.5" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:ev="http://www.w3.org/2001/xml-events">
+<svg version="1.1" baseProfile="full" width="2297.0" height="1181.0" viewBox="0 0 2297 1181" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:ev="http://www.w3.org/2001/xml-events">
 	<desc >#direction: right
 	#spacing: 120
 	#padding: 16
@@ -6,6 +6,7 @@
 	#.notanalysed: fill=#F8CECC bold dashed
 	#.frontend: fill=#DAE8FC bold
 	#.partner: fill=#EAEAEA bold
+	#.client: fill=#FFFFFF
 	#.LG:fill=#FFFFFF italic
 	[&lt;LG&gt; Legend |
 	[&lt;application&gt; analysed application]
@@ -23,37 +24,39 @@
 	[&lt;application&gt; payment]
 	[payment] - [&lt;lollipop&gt; PaymentApi]
 	[&lt;frontend&gt; shop-frontend]
-	[order-adapters] PaymentRestClient -&gt; [&lt;lollipop&gt; PaymentApi]
-	[payment] BankRestClient --&gt; [bank]
+	[order-adapters] - [&lt;client&gt; PaymentRestClient]
+	[&lt;client&gt; PaymentRestClient] -&gt; [&lt;lollipop&gt; PaymentApi]
+	[payment] - [&lt;client&gt; BankRestClient]
+	[&lt;client&gt; BankRestClient] --&gt; [bank]
 	[shop-frontend] --&gt; [&lt;lollipop&gt; OrdersApi]
-	[order-adapters] JPA -&gt; [order-adapters database]
+	[order-adapters] -&gt; JPA [order-adapters database]
 	
 	#background: #ffffff
 	</desc>
 	<g stroke-width="1.0" text-align="left" font="12pt Helvetica, Arial, sans-serif" font-size="12pt" font-family="Helvetica" font-weight="bold" font-style="normal">
 		<g font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round" stroke="#33322E">
 			<g stroke="transparent" fill="#ffffff">
-				<rect x="0.0" y="0.0" height="1169.5" width="1833.0" stroke="none"></rect>
+				<rect x="0.0" y="0.0" height="1181.0" width="2297.0" stroke="none"></rect>
 			</g>
 			<g transform="translate(16, 16)" fill="#33322E">
 				<g transform="translate(20, 20)" fill="#33322E" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal">
-					<path d="M781.0 658.4 L1472 528 L1637.5 471.0945558739255 L1637.5 471.1 " fill="none"></path>
-					<path d="M756.0 1030.9 L1472 937 L1637.5 902.8567335243553 L1637.5 902.9 " fill="none"></path>
-					<text x="615.0" y="714.6" stroke="none">PaymentRestClient</text>
-					<path d="M781.0 686.6 L1472 817 L1619.4792191648176 887.9928619475339 L1619.5 888.0 " fill="none"></path>
-					<path d="M1594.5 893.7 L1619.5 888.0 L1608.4 864.9 L1637.5 896.7 Z"></path>
-					<text x="619.0" y="1067.8" stroke="none">BankRestClient</text>
+					<path d="M781.0 666.0 L1472 528 L1637.5 471.0945558739255 L1637.5 471.1 " fill="none"></path>
+					<path d="M1696.5 863.1 L1821 808.5 L1948.5 737.0439560439561 L1948.5 737.0 " fill="none"></path>
+					<path d="M781.0 679.4 L1472 664.5 L1555.5 664.5 L1555.5 664.5 " fill="none"></path>
+					<path d="M1737.5 664.5 L1821 664.5 L1930.5722280583402 718.6840688200583 L1930.6 718.7 " fill="none"></path>
+					<path d="M1905.6 724.2 L1930.6 718.7 L1919.7 695.5 L1948.5 727.5 Z"></path>
+					<path d="M1696.5 902.2 L1821 945 L1881 945 L1881.0 945.0 " fill="none"></path>
 					<g stroke-dasharray="6 6">
-						<path d="M756.0 1039.8 L1472 1073.5 L1591 1073.5 L1591.0 1073.5 " fill="none"></path>
+						<path d="M2034.0 945.0 L2094 945 L2134 945 L2134.0 945.0 " fill="none"></path>
 					</g>
-					<path d="M1571.0 1089.5 L1591.0 1073.5 L1571.0 1057.5 L1611.0 1073.5 Z"></path>
+					<path d="M2114.0 961.0 L2134.0 945.0 L2114.0 929.0 L2154.0 945.0 Z"></path>
 					<g stroke-dasharray="6 6">
 						<path d="M777.5 408.0 L1472 408 L1618.5867887019733 458.4023342241742 L1618.6 458.4 " fill="none"></path>
 					</g>
 					<path d="M1594.5 467.0 L1618.6 458.4 L1604.9 436.8 L1637.5 464.9 Z"></path>
-					<text x="734.0" y="701.3" stroke="none">JPA</text>
-					<path d="M781.0 673.3 L1472 680.5 L1512 680.5 L1512.0 680.5 " fill="none"></path>
-					<path d="M1492.0 696.5 L1512.0 680.5 L1492.0 664.5 L1532.0 680.5 Z"></path>
+					<text x="1485.0" y="1097.0" stroke="none">JPA</text>
+					<path d="M753.4 705.0 L1472 1069 L1512 1069 L1512.0 1069.0 " fill="none"></path>
+					<path d="M1492.0 1085.0 L1512.0 1069.0 L1492.0 1053.0 L1532.0 1069.0 Z"></path>
 					<g data-name="Legend">
 						<g fill="#FFFFFF" stroke="#33322E" data-name="Legend">
 							<rect x="0.0" y="0.0" height="264.0" width="1412.0" data-name="Legend"></rect>
@@ -130,9 +133,9 @@
 					</g>
 					<g data-name="bank">
 						<g fill="#EAEAEA" stroke="#33322E" data-name="bank">
-							<rect x="1611.0" y="1049.5" height="48.0" width="71.0" data-name="bank"></rect>
+							<rect x="2154.0" y="921.0" height="48.0" width="71.0" data-name="bank"></rect>
 						</g>
-						<g transform="translate(1611, 1049.5)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="bank" data-compartment="0">
+						<g transform="translate(2154, 921)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="bank" data-compartment="0">
 							<g transform="translate(16, 16)" fill="#33322E" text-align="center" data-name="bank" data-compartment="0">
 								<text x="19.5" y="14.1" stroke="none" text-anchor="middle" data-name="bank" data-compartment="0">bank</text>
 								
@@ -141,9 +144,9 @@
 					</g>
 					<g data-name="order-adapters">
 						<g fill="#D5E8D4" stroke="#33322E" data-name="order-adapters">
-							<rect x="631.0" y="648.5" height="48.0" width="150.0" data-name="order-adapters"></rect>
+							<rect x="631.0" y="657.0" height="48.0" width="150.0" data-name="order-adapters"></rect>
 						</g>
-						<g transform="translate(631, 648.5)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="order-adapters" data-compartment="0">
+						<g transform="translate(631, 657)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="order-adapters" data-compartment="0">
 							<g transform="translate(16, 16)" fill="#33322E" text-align="center" data-name="order-adapters" data-compartment="0">
 								<text x="59.0" y="14.1" stroke="none" text-anchor="middle" data-name="order-adapters" data-compartment="0">order-adapters</text>
 								
@@ -163,13 +166,13 @@
 					</g>
 					<g data-name="order-adapters database">
 						<g fill="#eee8d5" stroke="#33322E" data-name="order-adapters database">
-							<rect x="1532.0" y="656.5" height="48.0" width="229.0" stroke="none" data-name="order-adapters database"></rect>
-							<path d="M1532.0 656.5 L1532.0 704.5" fill="none" data-name="order-adapters database"></path>
-							<path d="M1761.0 656.5 L1761.0 704.5" fill="none" data-name="order-adapters database"></path>
-							<ellipse cx="1646.5" cy="656.5" rx="114.5" ry="12.0" data-name="order-adapters database"></ellipse>
-							<path d="M1761.0 704.5 L1760.9 705.1 L1760.4 705.7 L1759.7 706.3 L1758.7 706.9 L1757.5 707.5 L1755.9 708.0 L1754.1 708.6 L1752.0 709.2 L1749.7 709.7 L1747.1 710.2 L1744.2 710.8 L1741.1 711.3 L1737.8 711.7 L1734.2 712.2 L1730.4 712.7 L1726.4 713.1 L1722.3 713.5 L1717.9 713.9 L1713.3 714.2 L1708.6 714.6 L1703.7 714.9 L1698.7 715.2 L1693.6 715.4 L1688.3 715.7 L1683.0 715.9 L1677.5 716.1 L1672.0 716.2 L1666.4 716.3 L1660.7 716.4 L1655.1 716.5 L1649.4 716.5 L1643.6 716.5 L1637.9 716.5 L1632.3 716.4 L1626.6 716.3 L1621.0 716.2 L1615.5 716.1 L1610.0 715.9 L1604.7 715.7 L1599.4 715.4 L1594.3 715.2 L1589.2 714.9 L1584.4 714.6 L1579.7 714.2 L1575.1 713.9 L1570.7 713.5 L1566.6 713.1 L1562.6 712.7 L1558.8 712.2 L1555.2 711.7 L1551.9 711.3 L1548.8 710.8 L1545.9 710.2 L1543.3 709.7 L1541.0 709.2 L1538.9 708.6 L1537.1 708.0 L1535.5 707.5 L1534.3 706.9 L1533.3 706.3 L1532.6 705.7 L1532.1 705.1 L1532.0 704.5" data-name="order-adapters database"></path>
+							<rect x="1532.0" y="1045.0" height="48.0" width="229.0" stroke="none" data-name="order-adapters database"></rect>
+							<path d="M1532.0 1045.0 L1532.0 1093.0" fill="none" data-name="order-adapters database"></path>
+							<path d="M1761.0 1045.0 L1761.0 1093.0" fill="none" data-name="order-adapters database"></path>
+							<ellipse cx="1646.5" cy="1045.0" rx="114.5" ry="12.0" data-name="order-adapters database"></ellipse>
+							<path d="M1761.0 1093.0 L1760.9 1093.6 L1760.4 1094.2 L1759.7 1094.8 L1758.7 1095.4 L1757.5 1096.0 L1755.9 1096.5 L1754.1 1097.1 L1752.0 1097.7 L1749.7 1098.2 L1747.1 1098.7 L1744.2 1099.3 L1741.1 1099.8 L1737.8 1100.2 L1734.2 1100.7 L1730.4 1101.2 L1726.4 1101.6 L1722.3 1102.0 L1717.9 1102.4 L1713.3 1102.7 L1708.6 1103.1 L1703.7 1103.4 L1698.7 1103.7 L1693.6 1103.9 L1688.3 1104.2 L1683.0 1104.4 L1677.5 1104.6 L1672.0 1104.7 L1666.4 1104.8 L1660.7 1104.9 L1655.1 1105.0 L1649.4 1105.0 L1643.6 1105.0 L1637.9 1105.0 L1632.3 1104.9 L1626.6 1104.8 L1621.0 1104.7 L1615.5 1104.6 L1610.0 1104.4 L1604.7 1104.2 L1599.4 1103.9 L1594.3 1103.7 L1589.2 1103.4 L1584.4 1103.1 L1579.7 1102.7 L1575.1 1102.4 L1570.7 1102.0 L1566.6 1101.6 L1562.6 1101.2 L1558.8 1100.7 L1555.2 1100.2 L1551.9 1099.8 L1548.8 1099.3 L1545.9 1098.7 L1543.3 1098.2 L1541.0 1097.7 L1538.9 1097.1 L1537.1 1096.5 L1535.5 1096.0 L1534.3 1095.4 L1533.3 1094.8 L1532.6 1094.2 L1532.1 1093.6 L1532.0 1093.0" data-name="order-adapters database"></path>
 						</g>
-						<g transform="translate(1532, 664.5)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="order-adapters database" data-compartment="0">
+						<g transform="translate(1532, 1053)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="order-adapters database" data-compartment="0">
 							<g transform="translate(16, 16)" fill="#33322E" text-align="center" data-name="order-adapters database" data-compartment="0">
 								<text x="98.5" y="14.1" stroke="none" text-anchor="middle" data-name="order-adapters database" data-compartment="0">order-adapters database</text>
 								
@@ -178,9 +181,9 @@
 					</g>
 					<g data-name="payment">
 						<g fill="#D5E8D4" stroke="#33322E" data-name="payment">
-							<rect x="656.0" y="1013.5" height="48.0" width="100.0" data-name="payment"></rect>
+							<rect x="1596.5" y="861.0" height="48.0" width="100.0" data-name="payment"></rect>
 						</g>
-						<g transform="translate(656, 1013.5)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="payment" data-compartment="0">
+						<g transform="translate(1596.5, 861)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="payment" data-compartment="0">
 							<g transform="translate(16, 16)" fill="#33322E" text-align="center" data-name="payment" data-compartment="0">
 								<text x="34.0" y="14.1" stroke="none" text-anchor="middle" data-name="payment" data-compartment="0">payment</text>
 								
@@ -189,9 +192,9 @@
 					</g>
 					<g data-name="PaymentApi">
 						<g fill="#eee8d5" stroke="#33322E" data-name="PaymentApi">
-							<circle r="7.2" cx="1646.5" cy="901.0" data-name="PaymentApi"></circle>
+							<circle r="7.2" cx="1957.5" cy="732.0" data-name="PaymentApi"></circle>
 						</g>
-						<g transform="translate(1583.5, 894)" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal" data-name="PaymentApi" data-compartment="0">
+						<g transform="translate(1894.5, 725)" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal" data-name="PaymentApi" data-compartment="0">
 							<g transform="translate(16, 16)" fill="#33322E" text-align="center" data-name="PaymentApi" data-compartment="0">
 								<text x="47.0" y="14.1" stroke="none" text-anchor="middle" data-name="PaymentApi" data-compartment="0">PaymentApi</text>
 								
@@ -205,6 +208,28 @@
 						<g transform="translate(634.5, 384)" font-family="Helvetica" font-size="12pt" font-weight="bold" font-style="normal" data-name="shop-frontend" data-compartment="0">
 							<g transform="translate(16, 16)" fill="#33322E" text-align="center" data-name="shop-frontend" data-compartment="0">
 								<text x="55.5" y="14.1" stroke="none" text-anchor="middle" data-name="shop-frontend" data-compartment="0">shop-frontend</text>
+								
+							</g>
+						</g>
+					</g>
+					<g data-name="PaymentRestClient">
+						<g fill="#FFFFFF" stroke="#33322E" data-name="PaymentRestClient">
+							<rect x="1555.5" y="640.5" height="48.0" width="182.0" data-name="PaymentRestClient"></rect>
+						</g>
+						<g transform="translate(1555.5, 640.5)" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal" data-name="PaymentRestClient" data-compartment="0">
+							<g transform="translate(16, 16)" fill="#33322E" text-align="center" data-name="PaymentRestClient" data-compartment="0">
+								<text x="75.0" y="14.1" stroke="none" text-anchor="middle" data-name="PaymentRestClient" data-compartment="0">PaymentRestClient</text>
+								
+							</g>
+						</g>
+					</g>
+					<g data-name="BankRestClient">
+						<g fill="#FFFFFF" stroke="#33322E" data-name="BankRestClient">
+							<rect x="1881.0" y="921.0" height="48.0" width="153.0" data-name="BankRestClient"></rect>
+						</g>
+						<g transform="translate(1881, 921)" font-family="Helvetica" font-size="12pt" font-weight="normal" font-style="normal" data-name="BankRestClient" data-compartment="0">
+							<g transform="translate(16, 16)" fill="#33322E" text-align="center" data-name="BankRestClient" data-compartment="0">
+								<text x="60.5" y="14.1" stroke="none" text-anchor="middle" data-name="BankRestClient" data-compartment="0">BankRestClient</text>
 								
 							</g>
 						</g>

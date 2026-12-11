@@ -78,6 +78,34 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SystemView' }
         '422': { $ref: '#/components/responses/Problem' }
+  /api/query/system/contract-channels:
+    get:
+      tags: [query]
+      operationId: getContractChannels
+      summary: The contract channels of the workspace with their senders and receivers
+      parameters:
+        - $ref: '#/components/parameters/State'
+      responses:
+        '200':
+          description: The contract channels
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ContractChannelsView' }
+  /api/query/system/contract-channels/{name}:
+    get:
+      tags: [query]
+      operationId: getContractChannel
+      summary: One contract channel with description, address, messages, senders and receivers with queue and distribution, and findings
+      parameters:
+        - $ref: '#/components/parameters/State'
+        - { name: name, in: path, required: true, schema: { type: string }, description: 'the contract channel, specification#channel' }
+      responses:
+        '200':
+          description: The contract channel
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ContractChannelView' }
+        '404': { $ref: '#/components/responses/Problem' }
   /api/query/search:
     get:
       tags: [query]
@@ -191,6 +219,21 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ApplicationView' }
         '404': { $ref: '#/components/responses/Problem' }
+  /api/query/apps/{app}/channels:
+    get:
+      tags: [query]
+      operationId: getChannels
+      summary: The message channels of an application with key, values per profile, message types and the contract channel they are assigned to
+      parameters:
+        - $ref: '#/components/parameters/State'
+        - $ref: '#/components/parameters/App'
+      responses:
+        '200':
+          description: The channels
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChannelsView' }
+        '404': { $ref: '#/components/responses/Problem' }
   /api/query/apps/{app}/types:
     get:
       tags: [query]
@@ -291,6 +334,99 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/InterfaceView' }
         '404': { $ref: '#/components/responses/Problem' }
+  /api/query/frontends/{frontend}:
+    get:
+      tags: [query]
+      operationId: getFrontend
+      summary: A frontend with its routes, the operations it uses and the findings of the match
+      parameters:
+        - $ref: '#/components/parameters/State'
+        - $ref: '#/components/parameters/Frontend'
+      responses:
+        '200':
+          description: The frontend view
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FrontendView' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/query/frontends/{frontend}/routes/{id}:
+    get:
+      tags: [query]
+      operationId: getRoute
+      summary: A route of a frontend down to the operations, endpoints and use cases it reaches
+      parameters:
+        - $ref: '#/components/parameters/State'
+        - $ref: '#/components/parameters/Frontend'
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+          description: the path of the route, '/' for the empty one; its slashes are sent unencoded
+      responses:
+        '200':
+          description: The route view
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RouteView' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/query/frontends/{frontend}/elements/{id}:
+    get:
+      tags: [query]
+      operationId: getFrontendElement
+      summary: A component or service of a frontend with its routes, what it uses and its calls
+      parameters:
+        - $ref: '#/components/parameters/State'
+        - $ref: '#/components/parameters/Frontend'
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+          description: the class name of the component or service
+      responses:
+        '200':
+          description: The view of the component or service
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FrontendElementView' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/query/operations/{id}:
+    get:
+      tags: [query]
+      operationId: getOperation
+      summary: An operation of a description of interfaces with the calls and routes of the frontends that use it
+      parameters:
+        - $ref: '#/components/parameters/State'
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+          description: description and operation, e.g. 'Orders API#getOrder'; its slashes are sent unencoded
+      responses:
+        '200':
+          description: The operation view
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OperationView' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/query/specifications/{id}:
+    get:
+      tags: [query]
+      operationId: getSpecification
+      summary: A description of interfaces with its backend, its operations and the frontends that use it
+      parameters:
+        - $ref: '#/components/parameters/State'
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+          description: the name of the description; its slashes are sent unencoded
+      responses:
+        '200':
+          description: The view of the description
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SpecificationView' }
+        '404': { $ref: '#/components/responses/Problem' }
   /api/query/apps/{app}/types/{id}/fix:
     get:
       tags: [query]
@@ -389,6 +525,22 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ConfigurationView' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/query/apps/{app}/configuration/effective:
+    get:
+      tags: [query]
+      operationId: getEffectiveConfiguration
+      summary: What holds in a run of an application besides its file - conventions with switch and effect, the entries they add and the entries of the file they cover
+      parameters:
+        - $ref: '#/components/parameters/App'
+      responses:
+        '200':
+          description: The effective configuration
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EffectiveConfigurationView' }
         '400': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
@@ -696,6 +848,93 @@ paths:
         '404': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
+  /api/command/frontends/{frontend}/prefixes:
+    post:
+      tags: [command]
+      operationId: setPrefix
+      summary: Sets which application serves a prefix of the addresses of a frontend, in the workspace file; the next full run uses it
+      parameters:
+        - $ref: '#/components/parameters/Frontend'
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PrefixRequest' }
+      responses:
+        '200':
+          description: The prefixes of the frontend now
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PrefixResult' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/command/workspace/channel-assignments:
+    post:
+      tags: [command]
+      operationId: assignChannel
+      summary: Assigns a channel of the code of an application to a contract channel, in the workspace file; the next full run uses it
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ChannelAssignmentRequest' }
+      responses:
+        '200':
+          description: The channels the workspace now assigns for the application
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChannelDeclarationResult' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/command/workspace/external-systems/{name}/receives:
+    post:
+      tags: [command]
+      operationId: declareExternalReceive
+      summary: Declares that an external system receives from a contract channel, in the workspace file
+      parameters:
+        - $ref: '#/components/parameters/ExternalName'
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExternalChannelRequest' }
+      responses:
+        '200':
+          description: The channels the workspace now declares for the system
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChannelDeclarationResult' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/command/workspace/external-systems/{name}/sends:
+    post:
+      tags: [command]
+      operationId: declareExternalSend
+      summary: Declares that an external system sends to a contract channel, in the workspace file
+      parameters:
+        - $ref: '#/components/parameters/ExternalName'
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ExternalChannelRequest' }
+      responses:
+        '200':
+          description: The channels the workspace now declares for the system
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChannelDeclarationResult' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
   /api/command/apps/{app}/rules:
     post:
       tags: [command]
@@ -1056,6 +1295,18 @@ components:
       required: true
       schema: { type: string }
       description: name of the application
+    Frontend:
+      name: frontend
+      in: path
+      required: true
+      schema: { type: string }
+      description: name of the frontend in the workspace
+    ExternalName:
+      name: name
+      in: path
+      required: true
+      schema: { type: string }
+      description: the external system
     Id:
       name: id
       in: path
@@ -1095,7 +1346,8 @@ components:
         path: { type: string, description: path of the workspace file on this computer }
     ElementKind:
       type: string
-      enum: [SYSTEM, APPLICATION, PART, MODULE, USE_CASE, TYPE, TABLE, EXTERNAL, CHANNEL, INTERFACE]
+      enum: [SYSTEM, APPLICATION, PART, MODULE, USE_CASE, TYPE, TABLE, EXTERNAL, CHANNEL, INTERFACE, FRONTEND, ROUTE,
+        OPERATION, SPECIFICATION, FRONTEND_ELEMENT, CONTRACT_CHANNEL]
     ElementRef:
       type: object
       required: [kind, application, id, label]
@@ -1109,7 +1361,7 @@ components:
       enum: [OK, RUN_FAILED, NEVER_RUN, EXPORT_MISSING]
     Metrics:
       type: object
-      required: [types, withoutRole, findings, errors, warnings, useCases]
+      required: [types, withoutRole, findings, errors, warnings, useCases, files, lines, largest]
       properties:
         types: { type: integer }
         withoutRole: { type: integer }
@@ -1117,6 +1369,15 @@ components:
         errors: { type: integer }
         warnings: { type: integer }
         useCases: { type: integer }
+        files: { type: [integer, 'null'], description: source files; null without figures of the code }
+        lines: { type: [integer, 'null'], description: lines of code without blank lines; null without figures of the code }
+        largest: { type: array, items: { $ref: '#/components/schemas/LargeType' }, description: the largest classes by lines, largest first }
+    LargeType:
+      type: object
+      required: [ref, lines]
+      properties:
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        lines: { type: integer }
     ApplicationCard:
       type: object
       required: [ref, version, revision, lastRun, state, failureStage, failureMessage, metrics, quick, pending]
@@ -1154,7 +1415,7 @@ components:
         plantUml: { type: [string, 'null'], description: image from PlantUML below the folder of the workspace; null for a page }
     StatusView:
       type: object
-      required: [open, name, file, applications, outputs]
+      required: [open, name, file, applications, outputs, frontends]
       properties:
         open: { type: boolean }
         name: { type: [string, 'null'] }
@@ -1162,6 +1423,10 @@ components:
         applications: { type: array, items: { $ref: '#/components/schemas/ApplicationCard' } }
         outputs:
           description: absolute folders a run writes to; their files are served by /api/files, also outside the folder of the workspace
+          type: array
+          items: { type: string }
+        frontends:
+          description: names of the frontends of the workspace in the order of the file; the side bar lists them with the applications
           type: array
           items: { type: string }
     ExternalRow:
@@ -1173,15 +1438,16 @@ components:
         planned: { type: boolean }
     RelationRow:
       type: object
-      required: [from, to, via, source]
+      required: [from, to, via, source, contractChannel]
       properties:
         from: { $ref: '#/components/schemas/ElementRef' }
         to: { $ref: '#/components/schemas/ElementRef' }
         via: { type: [string, 'null'] }
         source: { type: [string, 'null'] }
+        contractChannel: { description: the contract channel a connection over a channel rests on, oneOf: [{ $ref: '#/components/schemas/ElementRef' }, { type: 'null' }] }
     SystemView:
       type: object
-      required: [name, callers, applications, externals, relations, nodes, edges, files]
+      required: [name, callers, applications, externals, relations, nodes, edges, files, specifications]
       properties:
         name: { type: string }
         callers: { type: array, items: { $ref: '#/components/schemas/ExternalRow' } }
@@ -1191,6 +1457,18 @@ components:
         nodes: { type: array, items: { $ref: '#/components/schemas/Node' } }
         edges: { type: array, items: { $ref: '#/components/schemas/Edge' } }
         files: { type: array, items: { $ref: '#/components/schemas/FileLink' } }
+        specifications:
+          description: the descriptions of interfaces the frontends read
+          type: array
+          items: { $ref: '#/components/schemas/SpecificationRow' }
+    SpecificationRow:
+      type: object
+      required: [ref, provider, operations, consumers]
+      properties:
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        provider: { oneOf: [{ $ref: '#/components/schemas/ElementRef' }, { type: 'null' }] }
+        operations: { type: integer }
+        consumers: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
     PartRow:
       type: object
       required: [ref, kind, classification, types, useCases]
@@ -1263,7 +1541,7 @@ components:
     ApplicationView:
       type: object
       required: [card, aggregates, aggregateNodes, aggregateEdges, parts, modules, useCases, interfaces, tables,
-        findings, files]
+        findings, files, specifications]
       properties:
         card: { $ref: '#/components/schemas/ApplicationCard' }
         aggregates: { type: array, items: { $ref: '#/components/schemas/AggregateRow' } }
@@ -1276,6 +1554,10 @@ components:
         tables: { type: array, items: { $ref: '#/components/schemas/TableRow' } }
         findings: { type: array, items: { $ref: '#/components/schemas/Finding' } }
         files: { type: array, items: { $ref: '#/components/schemas/FileLink' } }
+        specifications:
+          description: the descriptions of interfaces the frontends read that belong to the application
+          type: array
+          items: { $ref: '#/components/schemas/SpecificationRow' }
     TypeRow:
       type: object
       required: [ref, roles, source, layer, module, part]
@@ -1372,7 +1654,7 @@ components:
         useCases: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
     UseCaseView:
       type: object
-      required: [ref, part, kind, input, columns, openEnds, continuations, startedBy, files]
+      required: [ref, part, kind, input, columns, openEnds, continuations, startedBy, files, links, calls, ways]
       properties:
         ref: { $ref: '#/components/schemas/ElementRef' }
         part:
@@ -1389,6 +1671,51 @@ components:
         continuations: { type: array, items: { $ref: '#/components/schemas/Continuation' } }
         startedBy: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
         files: { type: array, items: { $ref: '#/components/schemas/FileLink' } }
+        links:
+          description: calls between the boxes of the columns, drawn as lines
+          type: array
+          items: { $ref: '#/components/schemas/UseCaseLink' }
+        calls:
+          description: the calls that make the links, with the calling method and the line of the call
+          type: array
+          items: { $ref: '#/components/schemas/UseCaseCall' }
+        ways:
+          description: the paths of handovers over tables the use case is part of, up to the channel at their end
+          type: array
+          items: { $ref: '#/components/schemas/HandoverWay' }
+    HandoverWay:
+      type: object
+      required: [application, channel, sender, triggers, handovers, messageTypes]
+      properties:
+        application: { $ref: '#/components/schemas/ElementRef' }
+        channel: { $ref: '#/components/schemas/ElementRef' }
+        sender: { $ref: '#/components/schemas/ElementRef' }
+        triggers: { type: array, items: { $ref: '#/components/schemas/ElementRef' }, description: the use cases the path starts at }
+        handovers: { type: array, items: { $ref: '#/components/schemas/HandoverStep' }, description: from the triggers to the sender }
+        messageTypes: { type: array, items: { $ref: '#/components/schemas/ElementRef' }, description: the types the writers serialise }
+    HandoverStep:
+      type: object
+      required: [table, writer, reader]
+      properties:
+        table: { $ref: '#/components/schemas/ElementRef' }
+        writer: { $ref: '#/components/schemas/ElementRef' }
+        reader: { $ref: '#/components/schemas/ElementRef' }
+    UseCaseLink:
+      type: object
+      required: [from, to, viaInterface]
+      properties:
+        from: { $ref: '#/components/schemas/ElementRef' }
+        to: { $ref: '#/components/schemas/ElementRef' }
+        viaInterface: { type: boolean, description: reaches one of several implementations of an interface }
+    UseCaseCall:
+      type: object
+      required: [from, method, to, called, line]
+      properties:
+        from: { $ref: '#/components/schemas/ElementRef' }
+        method: { type: string, description: the calling method; empty if unknown }
+        to: { $ref: '#/components/schemas/ElementRef' }
+        called: { type: string }
+        line: { type: integer, minimum: 0, description: line of the call in the source of the caller; 0 if unknown }
     RoleRow:
       type: object
       required: [family, role, sourceKind, sourceRef, details, overruled]
@@ -1422,7 +1749,7 @@ components:
         reason: { type: [string, 'null'], enum: [NO_PROJECT, NOT_FOUND, null] }
     TypeView:
       type: object
-      required: [ref, kind, roles, editable, layer, module, part, useCases, relations, findings, source, files]
+      required: [ref, kind, roles, editable, layer, module, part, partBasis, useCases, relations, findings, source, files]
       properties:
         ref: { $ref: '#/components/schemas/ElementRef' }
         kind: { type: string }
@@ -1434,6 +1761,7 @@ components:
           oneOf:
             - $ref: '#/components/schemas/ElementRef'
             - type: 'null'
+        partBasis: { type: [string, 'null'], description: "on what the part rests: CLASS, AGGREGATE, MODULE, PACKAGE, DERIVED, RETURN, NAME or another basis; null without part or if unknown" }
         useCases: { type: array, items: { $ref: '#/components/schemas/Occurrence' } }
         relations: { type: array, items: { $ref: '#/components/schemas/RelationOfType' } }
         findings: { type: array, items: { $ref: '#/components/schemas/Finding' } }
@@ -1441,10 +1769,11 @@ components:
         files: { type: array, items: { $ref: '#/components/schemas/FileLink' } }
     Source:
       type: object
-      required: [path, text]
+      required: [path, text, line]
       properties:
         path: { type: string }
         text: { type: string }
+        line: { type: integer, description: the line of the declaration, from 1 }
     ReachRow:
       type: object
       required: [application, useCase, access, via]
@@ -1489,6 +1818,142 @@ components:
           description: for an offered interface the images of the diagrams of the inbound adapters implementing it
           type: array
           items: { $ref: '#/components/schemas/FileLink' }
+    FrontendView:
+      type: object
+      required: [ref, framework, routes, specifications, operations, findings, missingPackages, problems, files,
+        prefixes, applications, nodes, edges]
+      properties:
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        framework: { type: [string, 'null'] }
+        routes: { type: array, items: { $ref: '#/components/schemas/RouteRow' } }
+        specifications:
+          description: the descriptions of interfaces; the application of each is the one serving it, empty if none fits
+          type: array
+          items: { $ref: '#/components/schemas/ElementRef' }
+        operations: { type: array, items: { $ref: '#/components/schemas/OperationRow' } }
+        findings: { type: array, items: { $ref: '#/components/schemas/FrontendFinding' } }
+        missingPackages: { type: array, items: { type: string } }
+        problems: { type: array, items: { type: string } }
+        files: { type: array, items: { $ref: '#/components/schemas/FileLink' } }
+        prefixes: { type: array, items: { $ref: '#/components/schemas/PrefixMapping' } }
+        applications: { type: array, items: { type: string }, description: to choose for a prefix }
+        nodes:
+          description: boxes of the drawn frontend, its routes and services in one group, the backends
+          type: array
+          items: { $ref: '#/components/schemas/Node' }
+        edges: { type: array, items: { $ref: '#/components/schemas/Edge' } }
+    RouteRow:
+      type: object
+      required: [ref, depth, component, redirect, lazy, calls, findings]
+      properties:
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        depth: { type: integer }
+        component: { type: [string, 'null'] }
+        redirect: { type: [string, 'null'] }
+        lazy: { type: boolean }
+        calls: { type: integer }
+        findings: { type: integer }
+    OperationRow:
+      type: object
+      required: [ref, application, method, path, endpoint, handler, useCase, callers]
+      properties:
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        application:
+          oneOf:
+            - $ref: '#/components/schemas/ElementRef'
+            - type: 'null'
+        method: { type: string }
+        path: { type: string }
+        endpoint:
+          oneOf:
+            - $ref: '#/components/schemas/ElementRef'
+            - type: 'null'
+        handler: { type: [string, 'null'] }
+        useCase:
+          oneOf:
+            - $ref: '#/components/schemas/ElementRef'
+            - type: 'null'
+        callers: { type: integer }
+    FrontendFinding:
+      type: object
+      required: [kind, element, reason]
+      properties:
+        kind: { type: string }
+        element: { type: string }
+        reason: { type: string }
+    CallRow:
+      type: object
+      required: [owner, member, method, path, location, operation]
+      properties:
+        owner: { type: string }
+        member: { type: string }
+        method: { type: string }
+        path: { type: [string, 'null'] }
+        location: { type: string }
+        operation:
+          oneOf:
+            - $ref: '#/components/schemas/ElementRef'
+            - type: 'null'
+    RouteView:
+      type: object
+      required: [ref, frontend, component, components, services, calls, operations, findings, files, nodes, edges]
+      properties:
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        frontend: { $ref: '#/components/schemas/ElementRef' }
+        component: { type: [string, 'null'] }
+        components: { type: array, items: { type: string } }
+        services: { type: array, items: { type: string } }
+        calls: { type: array, items: { $ref: '#/components/schemas/CallRow' } }
+        operations: { type: array, items: { $ref: '#/components/schemas/OperationRow' } }
+        findings: { type: array, items: { $ref: '#/components/schemas/FrontendFinding' } }
+        files: { type: array, items: { $ref: '#/components/schemas/FileLink' } }
+        nodes:
+          description: boxes of the drawn route, the route, its own components and services in one group, the backends
+          type: array
+          items: { $ref: '#/components/schemas/Node' }
+        edges: { type: array, items: { $ref: '#/components/schemas/Edge' } }
+    FrontendElementView:
+      type: object
+      required: [ref, frontend, kind, selector, location, routes, uses, usedBy, calls, operations, nodes, edges]
+      properties:
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        frontend: { $ref: '#/components/schemas/ElementRef' }
+        kind: { type: string, enum: [COMPONENT, SERVICE] }
+        selector: { type: [string, 'null'], description: the element name of a component in templates }
+        location: { type: [string, 'null'], description: 'file and line of the declaration, e.g. src/app/x.ts:12' }
+        routes: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
+        uses: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
+        usedBy: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
+        calls: { type: array, items: { $ref: '#/components/schemas/CallRow' } }
+        operations: { type: array, items: { $ref: '#/components/schemas/OperationRow' } }
+        nodes:
+          description: boxes of the drawing, it, what uses it, what it uses, the backends of its calls
+          type: array
+          items: { $ref: '#/components/schemas/Node' }
+        edges: { type: array, items: { $ref: '#/components/schemas/Edge' } }
+    OperationView:
+      type: object
+      required: [ref, row, specification, calls, routes, frontend]
+      properties:
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        row: { $ref: '#/components/schemas/OperationRow' }
+        specification: { type: string }
+        calls: { type: array, items: { $ref: '#/components/schemas/CallRow' } }
+        routes: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
+        frontend: { $ref: '#/components/schemas/ElementRef' }
+    SpecificationView:
+      type: object
+      required: [ref, source, file, provider, operations, consumers, routes, unmatched, findings]
+      properties:
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        source: { type: string, description: 'where it was read from: a file, an artifact or an address' }
+        file: { type: [string, 'null'], description: the file in the folder of the workspace for the view of the files }
+        provider: { oneOf: [{ $ref: '#/components/schemas/ElementRef' }, { type: 'null' }] }
+        operations: { type: array, items: { $ref: '#/components/schemas/OperationRow' } }
+        consumers: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
+        routes: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
+        unmatched: { type: array, items: { $ref: '#/components/schemas/CallRow' } }
+        findings: { type: array, items: { $ref: '#/components/schemas/FrontendFinding' } }
     SearchView:
       type: object
       required: [query, groups]
@@ -1543,7 +2008,7 @@ components:
       properties:
         file: { type: string }
         fingerprint: { type: string }
-        rejection: { type: [string, 'null'], description: e.g. CODE_ROLE, MISSING_IDENTITY }
+        rejection: { type: [string, 'null'], description: "e.g. CODE_ROLE, MISSING_IDENTITY, BY_CONVENTION" }
         field: { type: [string, 'null'] }
         excerpt: { type: array, items: { $ref: '#/components/schemas/ExcerptLine' } }
         saved: { type: boolean }
@@ -1775,6 +2240,42 @@ components:
           type: array
           items: { $ref: '#/components/schemas/ModuleProposal' }
           description: parts the Maven modules propose when they are cut by subject, without those declared already
+    EffectiveConfigurationView:
+      type: object
+      required: [application, file, fingerprint, profile, profileNamed, profileRoles, conventions, added, redundant]
+      properties:
+        application: { $ref: '#/components/schemas/ElementRef' }
+        file: { type: string }
+        fingerprint: { type: string, description: fingerprint of the configuration file as read, for removing an entry }
+        profile: { type: [string, 'null'], description: architecture profile whose rules hold; null for none }
+        profileNamed: { type: boolean, description: the file names the profile; false if it was recognised }
+        profileRoles: { type: integer, description: number of types that got their role from the rules of the profile }
+        conventions: { type: array, items: { $ref: '#/components/schemas/ConventionRow' } }
+        added: { type: array, items: { $ref: '#/components/schemas/AddedEntry' } }
+        redundant: { type: array, items: { $ref: '#/components/schemas/RedundantRow' } }
+    ConventionRow:
+      type: object
+      required: [id, holds, decided, examples]
+      properties:
+        id: { type: string, description: identifier as in the section conventions of the file }
+        holds: { type: boolean, description: false if the file switches it off }
+        decided: { type: integer, description: number of types or entries it decided }
+        examples: { type: array, items: { type: string } }
+    AddedEntry:
+      type: object
+      required: [convention, section, entry]
+      properties:
+        convention: { type: string }
+        section: { type: string, description: section of the configuration, e.g. scope.ignorePackages }
+        entry: { type: string }
+    RedundantRow:
+      type: object
+      required: [section, entry, coveredBy, type]
+      properties:
+        section: { type: string, description: section of the file, e.g. rules }
+        entry: { type: string, description: identifier of a rule, class of a single assignment or a pattern }
+        coveredBy: { type: string, description: what covers it, e.g. profileRules:hexagonal }
+        type: { type: [string, 'null'], description: qualified name of the type of a single assignment, to remove it; null otherwise }
     CodeChanges:
       type: object
       required: [from, to, projects]
@@ -2067,6 +2568,111 @@ components:
         intellijUsed: { type: [string, 'null'], description: the program that opens files in IntelliJ IDEA now }
         vscode: { type: [string, 'null'], description: path of the program of VS Code set for this computer }
         vscodeUsed: { type: [string, 'null'], description: the program that opens files in VS Code now }
+    PrefixRequest:
+      type: object
+      required: [prefix, application, rewrite]
+      properties:
+        prefix: { type: string }
+        application: { type: [string, 'null'], description: null or empty removes the prefix }
+        rewrite: { type: [string, 'null'], description: what the prefix becomes; null keeps it }
+    PrefixMapping:
+      type: object
+      required: [prefix, application, rewrite]
+      properties:
+        prefix: { type: string }
+        application: { type: string }
+        rewrite: { type: [string, 'null'] }
+    PrefixResult:
+      type: object
+      required: [frontend, prefixes]
+      properties:
+        frontend: { type: string }
+        prefixes: { type: array, items: { $ref: '#/components/schemas/PrefixMapping' } }
+    ChannelsView:
+      type: object
+      required: [application, channels, contractChannels]
+      properties:
+        application: { $ref: '#/components/schemas/ElementRef' }
+        channels: { type: array, items: { $ref: '#/components/schemas/ChannelRow' } }
+        contractChannels: { type: array, items: { type: string }, description: 'all contract channels of the workspace as specification#channel' }
+    ChannelRow:
+      type: object
+      required: [name, technology, direction, adapter, configKey, values, messageTypes, contractChannel, basis, candidates, contractTitle]
+      properties:
+        name: { type: string, description: name or configuration key }
+        technology: { type: [string, 'null'] }
+        direction: { type: [string, 'null'], description: in or out }
+        adapter: { oneOf: [{ $ref: '#/components/schemas/ElementRef' }, { type: 'null' }] }
+        configKey: { type: [string, 'null'] }
+        values: { type: array, items: { type: string }, description: 'values per profile, e.g. "prod: orders"' }
+        messageTypes: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
+        contractChannel: { type: [string, 'null'], description: 'the assigned contract channel as specification#channel' }
+        basis: { type: [string, 'null'], description: 'what the assignment rests on: workspace, message-type or address' }
+        candidates: { type: array, items: { type: string }, description: contract channels to choose from }
+        contractTitle: { type: [string, 'null'], description: title of the assigned contract channel, else its name }
+    ContractChannelsView:
+      type: object
+      required: [channels]
+      properties:
+        channels: { type: array, items: { $ref: '#/components/schemas/ContractChannelRow' } }
+    ContractChannelRow:
+      type: object
+      required: [key, title, address, messages, senders, receivers]
+      properties:
+        key: { type: string, description: 'specification#channel' }
+        title: { type: string }
+        address: { type: [string, 'null'] }
+        messages: { type: integer }
+        senders: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
+        receivers: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
+    ContractChannelView:
+      type: object
+      required: [key, title, description, address, messages, operations, senders, receivers, findings, ways, files, nodes, edges]
+      properties:
+        key: { type: string }
+        title: { type: string }
+        description: { type: [string, 'null'] }
+        address: { type: [string, 'null'] }
+        messages: { type: array, items: { type: string } }
+        operations: { type: array, items: { type: string } }
+        senders: { type: array, items: { $ref: '#/components/schemas/ChannelEnd' } }
+        receivers: { type: array, items: { $ref: '#/components/schemas/ChannelEnd' } }
+        findings: { type: array, items: { type: string } }
+        ways:
+          description: the paths of handovers over tables that lead to its sending ends
+          type: array
+          items: { $ref: '#/components/schemas/HandoverWay' }
+        files: { description: the images of its diagram, type: array, items: { $ref: '#/components/schemas/FileLink' } }
+        nodes: { description: 'the boxes of its drawing: sending adapters, channel, receiving adapters', type: array, items: { $ref: '#/components/schemas/Node' } }
+        edges: { type: array, items: { $ref: '#/components/schemas/Edge' } }
+    ChannelEnd:
+      type: object
+      required: [participant, channel, detail, basis, adapter]
+      properties:
+        participant: { $ref: '#/components/schemas/ElementRef' }
+        channel: { $ref: '#/components/schemas/ElementRef' }
+        detail: { type: [string, 'null'], description: the distribution of a sender per profile, or the queue of a receiver }
+        basis: { type: [string, 'null'] }
+        adapter: { description: the class that sends or receives on the channel; null for an external system, oneOf: [{ $ref: '#/components/schemas/ElementRef' }, { type: 'null' }] }
+    ChannelAssignmentRequest:
+      type: object
+      required: [application, key, contract]
+      properties:
+        application: { type: string }
+        key: { type: string, description: configuration key or constant name of the channel }
+        contract: { type: string, description: 'channel or specification#channel' }
+    ExternalChannelRequest:
+      type: object
+      required: [contract, subscription]
+      properties:
+        contract: { type: string, description: 'channel or specification#channel' }
+        subscription: { type: [string, 'null'], description: the queue or subscription the system reads through }
+    ChannelDeclarationResult:
+      type: object
+      required: [participant, channels]
+      properties:
+        participant: { type: string }
+        channels: { type: array, items: { type: string } }
     WizardSources:
       type: object
       required: [documentation, locations]
@@ -2087,7 +2693,7 @@ components:
         projects: { type: array, items: { $ref: '#/components/schemas/WizardFound' } }
     WizardFound:
       type: object
-      required: [location, remote, reachable, problem, maven, modules, configFile, kinds, proposal]
+      required: [location, remote, reachable, problem, maven, modules, configFile, kinds, proposal, frontend]
       properties:
         location: { type: string }
         remote: { type: boolean }
@@ -2101,6 +2707,28 @@ components:
           oneOf:
             - { $ref: '#/components/schemas/WizardProject' }
             - { type: 'null' }
+        frontend:
+          description: the proposed entry when the folder holds a frontend
+          oneOf:
+            - { $ref: '#/components/schemas/WizardFrontend' }
+            - { type: 'null' }
+    WizardFrontend:
+      type: object
+      required: [location, name, framework, apis, prefixes]
+      properties:
+        location: { type: string }
+        name: { type: string }
+        framework: { type: [string, 'null'] }
+        apis: { type: array, items: { type: string }, description: relative to the folder of the frontend }
+        prefixes: { type: array, items: { $ref: '#/components/schemas/WizardPrefix' } }
+    WizardPrefix:
+      type: object
+      required: [prefix, application, rewrite, target]
+      properties:
+        prefix: { type: string }
+        application: { type: [string, 'null'], description: null until the user chooses one }
+        rewrite: { type: [string, 'null'] }
+        target: { type: [string, 'null'] }
     WizardModule:
       type: object
       required: [coordinate, sources, packaging]
@@ -2136,6 +2764,7 @@ components:
         projects: { type: array, items: { $ref: '#/components/schemas/WizardProject' } }
         createRepository: { type: boolean }
         replace: { type: array, items: { type: string }, description: names of applications this wizard added before and the projects now correct }
+        frontends: { type: array, items: { $ref: '#/components/schemas/WizardFrontend' } }
     WizardSaved:
       type: object
       required: [workspaceFile, applications, problems, repository]

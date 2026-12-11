@@ -38,12 +38,12 @@ skinparam class {
   BackgroundColor<<Table>> #FFF2CC
   BackgroundColor<<ValueObject>> #FFFFCC
 }
-package "Applied" as F_Applied <<Model>> {
-  class "⟦d:dom⟧ Applied" as C_Applied__Applied <<ValueObject>> {
+package "AccessOverrideService.Applied" as F_AccessOverrideService_Applied <<Model>> {
+  class "⟦d:dom⟧ Applied" as C_AccessOverrideService_Applied__Applied <<ValueObject>> {
     {field} steps: List<RimFacts.PortStep>
     {field} findings: List<Finding>
   }
-  class "⟦d:dom⟧ PortStep" as C_Applied__PortStep <<ValueObject>> {
+  class "⟦d:dom⟧ PortStep" as C_AccessOverrideService_Applied__PortStep <<ValueObject>> {
     {field} port: TypeRef
     {field} method: String
     {field} adapter: TypeRef
@@ -51,25 +51,27 @@ package "Applied" as F_Applied <<Model>> {
     {field} endpoints: List<Endpoint>
     {field} calls: AccessKind
   }
-  class "⟦d:dom⟧ Finding" as C_Applied__Finding <<ValueObject>> {
+  class "⟦d:dom⟧ Finding" as C_AccessOverrideService_Applied__Finding <<ValueObject>> {
     {field} category: FindingCategory
     {field} severity: Severity
     {field} type: TypeRef
     {field} arguments: List<String>
   }
-  class "⟦d:dom⟧ Endpoint" as C_Applied__Endpoint <<ValueObject>> {
+  class "⟦d:dom⟧ Endpoint" as C_AccessOverrideService_Applied__Endpoint <<ValueObject>> {
     {field} kind: EndpointKind
     {field} name: String
     {field} detail: String
     {field} access: AccessKind
     {field} configured: boolean
+    {field} contractChannel: String
+    {field} uses: Set<TableUse>
   }
-  class "⟦d:dom⟧ AccessKind" as C_Applied__AccessKind <<Enum>> {
+  class "⟦d:dom⟧ AccessKind" as C_AccessOverrideService_Applied__AccessKind <<Enum>> {
     {field} READ
     {field} WRITE
     {field} UNKNOWN
   }
-  class "⟦d:dom⟧ FindingCategory" as C_Applied__FindingCategory <<Enum>> {
+  class "⟦d:dom⟧ FindingCategory" as C_AccessOverrideService_Applied__FindingCategory <<Enum>> {
     {field} CONFLICT_CODE_YAML
     {field} AMBIGUOUS_RULES
     {field} UNASSIGNED_IN_SCOPE
@@ -100,27 +102,38 @@ package "Applied" as F_Applied <<Model>> {
     {field} ACCESS_WITHOUT_TABLE
     {field} USE_CASE_KIND_CONFLICT
     {field} CONFIGURATION_TYPE_MISSING
+    {field} FACT_CONFLICT
+    {field} LIBRARY_WITHOUT_EXTENSION
+    {field} HANDOVER_CYCLE
+    {field} ASYNCAPI_VERSION_UNSUPPORTED
+    {field} REFERENCE_UNRESOLVED
   }
-  class "⟦d:dom⟧ Severity" as C_Applied__Severity <<Enum>> {
+  class "⟦d:dom⟧ Severity" as C_AccessOverrideService_Applied__Severity <<Enum>> {
     {field} ERROR
     {field} WARNING
     {field} INFO
   }
-  class "⟦d:dom⟧ EndpointKind" as C_Applied__EndpointKind <<Enum>> {
+  class "⟦d:dom⟧ EndpointKind" as C_AccessOverrideService_Applied__EndpointKind <<Enum>> {
     {field} TABLE
     {field} DATABASE
     {field} EXTERNAL_SYSTEM
     {field} CHANNEL
     {field} UNANALYSED_APPLICATION
   }
-  C_Applied__Applied *-- C_Applied__PortStep : steps 0..*
-  C_Applied__Applied *-- C_Applied__Finding : findings 0..*
-  C_Applied__PortStep *-- C_Applied__Endpoint : endpoints 0..*
-  C_Applied__PortStep *-- C_Applied__AccessKind : calls
-  C_Applied__Finding *-- C_Applied__FindingCategory : category
-  C_Applied__Finding *-- C_Applied__Severity : severity
-  C_Applied__Endpoint *-- C_Applied__EndpointKind : kind
-  C_Applied__Endpoint *-- C_Applied__AccessKind : access
+  class "⟦d:dom⟧ TableUse" as C_AccessOverrideService_Applied__TableUse <<Enum>> {
+    {field} INSERTS
+    {field} READS_ENTRIES
+    {field} CONSUMES
+  }
+  C_AccessOverrideService_Applied__Applied *-- C_AccessOverrideService_Applied__PortStep : steps 0..*
+  C_AccessOverrideService_Applied__Applied *-- C_AccessOverrideService_Applied__Finding : findings 0..*
+  C_AccessOverrideService_Applied__PortStep *-- C_AccessOverrideService_Applied__Endpoint : endpoints 0..*
+  C_AccessOverrideService_Applied__PortStep *-- C_AccessOverrideService_Applied__AccessKind : calls
+  C_AccessOverrideService_Applied__Finding *-- C_AccessOverrideService_Applied__FindingCategory : category
+  C_AccessOverrideService_Applied__Finding *-- C_AccessOverrideService_Applied__Severity : severity
+  C_AccessOverrideService_Applied__Endpoint *-- C_AccessOverrideService_Applied__EndpointKind : kind
+  C_AccessOverrideService_Applied__Endpoint *-- C_AccessOverrideService_Applied__AccessKind : access
+  C_AccessOverrideService_Applied__Endpoint *-- C_AccessOverrideService_Applied__TableUse : uses 0..*
 }
 class "⟦in:app⟧ AnalyzeApplicationCommand" as C_AnalyzeApplicationCommand <<DomainCommand>> {
   {field} input: AnalysisInput
@@ -135,11 +148,6 @@ class "⟦in:app⟧ AnalyzeWorkspaceCommand" as C_AnalyzeWorkspaceCommand <<Doma
   {field} options: AnalysisOptions
   {field} progress: AnalysisProgress
 }
-class "⟦in:app⟧ BuildModelCommand" as C_BuildModelCommand <<DomainCommand>> {
-  {field} configFile: Path
-  {field} input: AnalysisInput
-  {field} strict: boolean
-}
 class "⟦in:app⟧ CompareCodeStatesCommand" as C_CompareCodeStatesCommand <<DomainCommand>> {
   {field} workspaceFile: Path
   {field} application: String
@@ -150,14 +158,24 @@ class "⟦in:app⟧ CompareCodeStatesCommand" as C_CompareCodeStatesCommand <<Do
   {field} output: DiffOutput
   {field} progress: WorkspaceProgress
 }
+class "⟦in:app⟧ Command" as C_Command <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} application: String
+}
+class "⟦in:app⟧ ShowEffectiveConfigurationCommand" as C_ShowEffectiveConfigurationCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} applications: Set<String>
+  {field} options: RunOptions
+}
 class "⟦in:app⟧ GenerateDiagramsCommand" as C_GenerateDiagramsCommand <<DomainCommand>> {
   {field} model: BuildModelResult
   {field} input: AnalysisInput
   {field} outputDirectory: Path
 }
-class "⟦in:app⟧ Command" as C_Command <<DomainCommand>> {
-  {field} workspaceFile: Path
-  {field} application: String
+class "⟦in:app⟧ BuildModelCommand" as C_BuildModelCommand <<DomainCommand>> {
+  {field} configFile: Path
+  {field} input: AnalysisInput
+  {field} strict: boolean
 }
 class "⟦in:app⟧ RunWorkspaceCommand" as C_RunWorkspaceCommand <<DomainCommand>> {
   {field} workspaceFile: Path
@@ -171,11 +189,9 @@ class "⟦in:app⟧ AnalyzeApplicationUseCase" as C_AnalyzeApplicationUseCase <<
 class "⟦in:app⟧ AnalyzeWorkspaceUseCase" as C_AnalyzeWorkspaceUseCase <<ApplicationService>> {
   {field} + WorkspaceAnalysisResult execute(AnalyzeWorkspaceCommand)
 }
-class "⟦in:app⟧ BuildArchitectureModelUseCase" as C_BuildArchitectureModelUseCase <<ApplicationService>> {
-  {field} + BuildModelResult execute(BuildModelCommand)
-}
-class "⟦in:app⟧ ChangeRulesUseCase" as C_ChangeRulesUseCase <<ApplicationService>> {
-  {field} + RuleChangeResult execute(RuleCommand)
+class "⟦app:app⟧ AnalysisService" as C_AnalysisService <<ApplicationService>> {
+  {field} + AnalysisService.Analysis analyze(AnalysisInput, Path, Path, AnalysisOptions)
+  {field} + List<String> profileNames()
 }
 class "⟦in:app⟧ CheckCodeStateUseCase" as C_CheckCodeStateUseCase <<ApplicationService>> {
   {field} + CodeStates.Check execute(CheckCodeStateUseCase.CheckStateQuery)
@@ -183,17 +199,20 @@ class "⟦in:app⟧ CheckCodeStateUseCase" as C_CheckCodeStateUseCase <<Applicat
 class "⟦in:app⟧ CompareCodeStatesUseCase" as C_CompareCodeStatesUseCase <<ApplicationService>> {
   {field} + CodeStatesDiff execute(CompareCodeStatesCommand)
 }
+class "⟦in:app⟧ LoadCodeStatesUseCase" as C_LoadCodeStatesUseCase <<ApplicationService>> {
+  {field} + CodeStates execute(LoadCodeStatesUseCase.CodeStatesQuery)
+}
+class "⟦app:app⟧ CodeStatesService" as C_CodeStatesService <<ApplicationService>> {
+  {field} + AnalysedState analyse(Application, Path, String, RunOptions, WorkspacePreparationService.PreparationProgress, Runnable)
+  {field} + Application application(Path, String)
+  {field} + Path repository(Application)
+  {field} + String resolve(Application, String)
+}
+class "⟦in:app⟧ ChangeRulesUseCase" as C_ChangeRulesUseCase <<ApplicationService>> {
+  {field} + RuleChangeResult execute(RuleCommand)
+}
 class "⟦in:app⟧ CorrectAssignmentUseCase" as C_CorrectAssignmentUseCase <<ApplicationService>> {
   {field} + CorrectionResult execute(CorrectionCommand)
-}
-class "⟦in:app⟧ GenerateConfigurationUseCase" as C_GenerateConfigurationUseCase <<ApplicationService>> {
-  {field} + Wizard.Analysis execute(String, String)
-}
-class "⟦in:app⟧ GenerateDiagramsUseCase" as C_GenerateDiagramsUseCase <<ApplicationService>> {
-  {field} + GenerationResult execute(GenerateDiagramsCommand)
-}
-class "⟦in:app⟧ InspectSourcesUseCase" as C_InspectSourcesUseCase <<ApplicationService>> {
-  {field} + Wizard.Inspection execute(Wizard.Sources)
 }
 class "⟦in:app⟧ LoadAccessOptionsUseCase" as C_LoadAccessOptionsUseCase <<ApplicationService>> {
   {field} + View.AccessOptions execute(String, String, String)
@@ -201,11 +220,11 @@ class "⟦in:app⟧ LoadAccessOptionsUseCase" as C_LoadAccessOptionsUseCase <<Ap
 class "⟦in:app⟧ LoadAnalysisViewUseCase" as C_LoadAnalysisViewUseCase <<ApplicationService>> {
   {field} + View.Analysis execute(String)
 }
-class "⟦in:app⟧ LoadCodeStatesUseCase" as C_LoadCodeStatesUseCase <<ApplicationService>> {
-  {field} + CodeStates execute(LoadCodeStatesUseCase.CodeStatesQuery)
-}
 class "⟦in:app⟧ LoadConfigurationViewUseCase" as C_LoadConfigurationViewUseCase <<ApplicationService>> {
   {field} + View.Configuration execute(String)
+}
+class "⟦in:app⟧ LoadEffectiveConfigurationUseCase" as C_LoadEffectiveConfigurationUseCase <<ApplicationService>> {
+  {field} + View.EffectiveConfiguration execute(String)
 }
 class "⟦in:app⟧ LoadFixOptionsUseCase" as C_LoadFixOptionsUseCase <<ApplicationService>> {
   {field} + View.FixOptions execute(String, String)
@@ -222,55 +241,52 @@ class "⟦in:app⟧ PreviewRuleChangeUseCase" as C_PreviewRuleChangeUseCase <<Ap
 class "⟦in:app⟧ QuickRunUseCase" as C_QuickRunUseCase <<ApplicationService>> {
   {field} + QuickRunUseCase.Result execute(QuickRunUseCase.Command)
 }
-class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationService>> {
-  {field} + WorkspaceResult execute(RunWorkspaceCommand)
-}
-class "⟦in:app⟧ SaveWorkspaceUseCase" as C_SaveWorkspaceUseCase <<ApplicationService>> {
-  {field} + Wizard.Saved execute(Wizard.Save)
-}
 class "⟦in:app⟧ SetAccessUseCase" as C_SetAccessUseCase <<ApplicationService>> {
   {field} + CorrectionResult execute(AccessCommand)
 }
+class "⟦in:app⟧ ShowEffectiveConfigurationUseCase" as C_ShowEffectiveConfigurationUseCase <<ApplicationService>> {
+  {field} + EffectiveConfigurationResult execute(ShowEffectiveConfigurationCommand)
+}
 class "⟦in:app⟧ StartAnalysisUseCase" as C_StartAnalysisUseCase <<ApplicationService>> {
   {field} + View.Analysis execute(String)
-}
-class "⟦in:app⟧ TestBuildCommandUseCase" as C_TestBuildCommandUseCase <<ApplicationService>> {
-  {field} + Wizard.BuildTest execute(String, String)
 }
 class "⟦app:app⟧ AccessCorrectionService" as C_AccessCorrectionService <<ApplicationService>> {
   {field} + View.AccessOptions options(String, String, String)
   {field} + CorrectionResult preview(AccessCommand)
   {field} + CorrectionResult save(AccessCommand)
 }
-class "⟦app:app⟧ AnalysisService" as C_AnalysisService <<ApplicationService>> {
-  {field} + AnalysisService.Analysis analyze(AnalysisInput, Path, Path, AnalysisOptions)
-  {field} + List<String> profileNames()
-}
 class "⟦app:app⟧ AnalysisViewService" as C_AnalysisViewService <<ApplicationService>> {
   {field} + Optional<View.Proposal> proposal(String, String)
   {field} + View.Analysis run(String)
   {field} + View.Analysis view(String)
-}
-class "⟦app:app⟧ CodeStatesService" as C_CodeStatesService <<ApplicationService>> {
-  {field} + AnalysedState analyse(Application, Path, String, RunOptions, WorkspacePreparationService.PreparationProgress, Runnable)
-  {field} + Application application(Path, String)
-  {field} + Path repository(Application)
-  {field} + String resolve(Application, String)
 }
 class "⟦app:app⟧ CorrectionService" as C_CorrectionService <<ApplicationService>> {
   {field} + View.FixOptions options(String, String)
   {field} + CorrectionResult preview(CorrectionCommand)
   {field} + CorrectionResult save(CorrectionCommand)
 }
+class "⟦app:app⟧ RulesService" as C_RulesService <<ApplicationService>> {
+  {field} + RulesService.Analysed analysed(String, DddlensConfiguration)
+  {field} + View.Configuration configuration(String)
+  {field} + View.EffectiveConfiguration effective(String)
+  {field} + Thread prepareInBackground()
+  {field} + RuleChangeResult preview(RuleCommand)
+  {field} + RuleChangeResult save(RuleCommand)
+}
+class "⟦in:app⟧ GenerateDiagramsUseCase" as C_GenerateDiagramsUseCase <<ApplicationService>> {
+  {field} + GenerationResult execute(GenerateDiagramsCommand)
+}
 class "⟦app:app⟧ DiagramRenderingService" as C_DiagramRenderingService <<ApplicationService>> {
   {field} + DiagramRenderingService.RenderingOutcome render(ArchitectureModel, RenderingEnvironment)
   {field} + List<Diagram> renderUseCases(ArchitectureModel, RenderingEnvironment, List)
+  {field} + boolean rendersAdaptersAgain(RenderingEnvironment)
   {field} + UseCaseKinds useCaseKinds(ArchitectureModel, RenderingEnvironment)
   {field} + List<UseCaseView> useCaseViews(ArchitectureModel, RenderingEnvironment)
 }
 class "⟦app:app⟧ DocumentationPagesService" as C_DocumentationPagesService <<ApplicationService>> {
   {field} + Page applicationPage(BuiltModel, GeneratedOutput, Provenance, List, DocumentationSettings)
   {field} + Document architecturePage(BuiltModel, GeneratedOutput, Provenance, Path)
+  {field} + String relative(Path, Path)
   {field} + Document render(Page, DocumentationSettings, String, Path, Path, GeneratedOutput, DiagramNaming, Map)
   {field} + Document render(Page, DocumentationSettings, String, Map, Map)
   {field} + List<Finding> write(Path, List, Set)
@@ -289,26 +305,38 @@ class "⟦app:app⟧ DocumentationService" as C_DocumentationService <<Applicati
   {field} + TypeInventory readTypes(AnalysisInput)
   {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List)
   {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput)
+  {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput, Map)
   {field} + UseCaseKinds useCaseKinds(BuiltModel, AnalysisInput, Path)
   {field} + List<UseCaseView> useCaseViews(BuiltModel, AnalysisInput, Path)
-}
-class "⟦app:app⟧ RulesService" as C_RulesService <<ApplicationService>> {
-  {field} + RulesService.Analysed analysed(String, DddlensConfiguration)
-  {field} + View.Configuration configuration(String)
-  {field} + Thread prepareInBackground()
-  {field} + RuleChangeResult preview(RuleCommand)
-  {field} + RuleChangeResult save(RuleCommand)
 }
 class "⟦app:app⟧ UseCaseViewsService" as C_UseCaseViewsService <<ApplicationService>> {
   {field} + UseCaseViewsService.PortMethods portMethods(ArchitectureModel, RenderingEnvironment, TypeRef)
   {field} + List<UseCaseView> views(ArchitectureModel, RenderingEnvironment)
   {field} + UseCaseViewsService.Views viewsWithFindings(ArchitectureModel, RenderingEnvironment)
 }
+class "⟦in:app⟧ BuildArchitectureModelUseCase" as C_BuildArchitectureModelUseCase <<ApplicationService>> {
+  {field} + BuildModelResult execute(BuildModelCommand)
+}
+class "⟦in:app⟧ GenerateConfigurationUseCase" as C_GenerateConfigurationUseCase <<ApplicationService>> {
+  {field} + Wizard.Analysis execute(String, String)
+}
+class "⟦in:app⟧ InspectSourcesUseCase" as C_InspectSourcesUseCase <<ApplicationService>> {
+  {field} + Wizard.Inspection execute(Wizard.Sources)
+}
+class "⟦in:app⟧ SaveWorkspaceUseCase" as C_SaveWorkspaceUseCase <<ApplicationService>> {
+  {field} + Wizard.Saved execute(Wizard.Save)
+}
+class "⟦in:app⟧ TestBuildCommandUseCase" as C_TestBuildCommandUseCase <<ApplicationService>> {
+  {field} + Wizard.BuildTest execute(String, String)
+}
 class "⟦app:app⟧ WizardService" as C_WizardService <<ApplicationService>> {
   {field} + Wizard.Analysis generate(String, String)
   {field} + Wizard.Inspection inspect(Wizard.Sources)
   {field} + Wizard.Saved save(Wizard.Save)
   {field} + Wizard.BuildTest testBuild(String, String)
+}
+class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationService>> {
+  {field} + WorkspaceResult execute(RunWorkspaceCommand)
 }
 class "⟦app:app⟧ WorkspacePagesService" as C_WorkspacePagesService <<ApplicationService>> {
   {field} + Map<String, List<Finding>> write(Workspace, List, Map, Map, Optional, String)
@@ -340,64 +368,67 @@ class "⟦d:dom⟧ UseCaseViewService" as C_UseCaseViewService <<DomainService>>
   {field} + UseCaseViewService.Result viewsAndKinds(ArchitectureModel, RimFacts, List, UseCaseViewSettings)
   {field} + boolean writing(String)
 }
-C_AccessCorrectionService --> C_RulesService
-C_AccessCorrectionService --> C_UseCaseViewsService
 C_AnalysisService --> C_DocumentationService
-C_AnalysisViewService --> C_AnalysisService
-C_CodeStatesService --> C_DocumentationService
-C_CorrectionService --> C_AnalysisViewService
-C_DiagramRenderingService --> C_UseCaseViewsService
-C_DocumentationPagesService ..> C_Applied__Applied : «provides» DocumentationPagesService.write Finding
-C_DocumentationPagesService ..> C_Applied__Applied : «provides» DocumentationPagesService.writeApplication Finding
-C_DocumentationService --> C_DiagramRenderingService
-C_DocumentationService --> C_DocumentationPagesService
-C_RulesService --> C_DocumentationService
-C_UseCaseViewsService --> C_UseCaseViewService
-C_WizardService --> C_AnalysisService
-C_WorkspacePagesService --> C_DocumentationPagesService
-C_WorkspacePagesService ..> C_Applied__Applied : «provides» WorkspacePagesService.write Finding
 C_AnalyzeApplicationUseCase --> C_AnalysisService
 C_AnalyzeApplicationCommand ..> C_AnalyzeApplicationUseCase : «is processed by» AnalyzeApplicationHandler.execute
 C_AnalyzeWorkspaceUseCase --> C_AnalysisService
 C_AnalyzeWorkspaceCommand ..> C_AnalyzeWorkspaceUseCase : «is processed by» AnalyzeWorkspaceHandler.execute
-C_BuildArchitectureModelUseCase --> C_DocumentationService
-C_BuildModelCommand ..> C_BuildArchitectureModelUseCase : «is processed by» BuildArchitectureModelHandler.execute
-C_ChangeRulesUseCase --> C_RulesService
+C_CodeStatesService --> C_DocumentationService
 C_CheckCodeStateUseCase --> C_CodeStatesService
 C_CompareCodeStatesUseCase --> C_CodeStatesService
 C_CompareCodeStatesCommand ..> C_CompareCodeStatesUseCase : «is processed by» CompareCodeStatesHandler.execute
+C_LoadCodeStatesUseCase --> C_CodeStatesService
+C_AccessCorrectionService --> C_RulesService
+C_AccessCorrectionService --> C_UseCaseViewsService
+C_AnalysisViewService --> C_AnalysisService
+C_CorrectionService --> C_AnalysisViewService
+C_RulesService --> C_DocumentationService
+C_ChangeRulesUseCase --> C_RulesService
 C_CorrectAssignmentUseCase --> C_CorrectionService
-C_GenerateConfigurationUseCase --> C_WizardService
-C_GenerateDiagramsUseCase --> C_DocumentationService
-C_GenerateDiagramsCommand ..> C_GenerateDiagramsUseCase : «is processed by» GenerateDiagramsHandler.execute
-C_InspectSourcesUseCase --> C_WizardService
 C_LoadAccessOptionsUseCase --> C_AccessCorrectionService
 C_LoadAnalysisViewUseCase --> C_AnalysisViewService
-C_LoadCodeStatesUseCase --> C_CodeStatesService
 C_LoadConfigurationViewUseCase --> C_RulesService
+C_LoadEffectiveConfigurationUseCase --> C_RulesService
 C_LoadFixOptionsUseCase --> C_CorrectionService
 C_PreviewAccessUseCase --> C_AccessCorrectionService
 C_PreviewCorrectionUseCase --> C_CorrectionService
 C_PreviewRuleChangeUseCase --> C_RulesService
 C_QuickRunUseCase --> C_DocumentationService
 C_Command ..> C_QuickRunUseCase : «is processed by» QuickRunHandler.execute
+C_SetAccessUseCase --> C_AccessCorrectionService
+C_ShowEffectiveConfigurationUseCase --> C_DocumentationService
+C_ShowEffectiveConfigurationCommand ..> C_ShowEffectiveConfigurationUseCase : «is processed by» ShowEffectiveConfigurationHandler.execute
+C_StartAnalysisUseCase --> C_AnalysisViewService
+C_DiagramRenderingService --> C_UseCaseViewsService
+C_DocumentationPagesService ..> F_AccessOverrideService_Applied : «provides» DocumentationPagesService.write Finding
+C_DocumentationPagesService ..> F_AccessOverrideService_Applied : «provides» DocumentationPagesService.writeApplication Finding
+C_DocumentationService --> C_DiagramRenderingService
+C_DocumentationService --> C_DocumentationPagesService
+C_UseCaseViewsService --> C_UseCaseViewService
+C_GenerateDiagramsUseCase --> C_DocumentationService
+C_GenerateDiagramsCommand ..> C_GenerateDiagramsUseCase : «is processed by» GenerateDiagramsHandler.execute
+C_BuildArchitectureModelUseCase --> C_DocumentationService
+C_BuildModelCommand ..> C_BuildArchitectureModelUseCase : «is processed by» BuildArchitectureModelHandler.execute
+C_WizardService --> C_AnalysisService
+C_GenerateConfigurationUseCase --> C_WizardService
+C_InspectSourcesUseCase --> C_WizardService
+C_SaveWorkspaceUseCase --> C_WizardService
+C_TestBuildCommandUseCase --> C_WizardService
+C_WorkspacePagesService --> C_DocumentationPagesService
+C_WorkspacePagesService ..> F_AccessOverrideService_Applied : «provides» WorkspacePagesService.write Finding
 C_RunWorkspaceUseCase --> C_DocumentationService
 C_RunWorkspaceUseCase --> C_WorkspacePagesService
 C_RunWorkspaceCommand ..> C_RunWorkspaceUseCase : «is processed by» RunWorkspaceHandler.execute
-C_SaveWorkspaceUseCase --> C_WizardService
-C_SetAccessUseCase --> C_AccessCorrectionService
-C_StartAnalysisUseCase --> C_AnalysisViewService
-C_TestBuildCommandUseCase --> C_WizardService
-C_AccessOverrideService ..> C_Applied__Applied : «provides» AccessOverrideService.apply
-C_ReverseIndex ..> C_Applied__Applied : «uses» EndpointKind
-C_ReverseIndex ..> C_Applied__Applied : «provides» ReverseIndex.all EndpointKind
-C_UseCaseKinds ..> C_Applied__Applied : «provides» UseCaseKinds.ofPortMethod AccessKind
-C_UseCaseKinds ..> C_Applied__Applied : «provides» UseCaseKinds.ofHttpMethod AccessKind
-C_UseCaseKinds ..> C_Applied__Applied : «uses» AccessKind
-C_UseCaseKinds ..> C_Applied__Applied : «provides» UseCaseKinds.stronger AccessKind
-C_UseCaseKinds ..> C_Applied__Applied : «uses» PortStep
-C_UseCaseViewService ..> C_Applied__Applied : «provides» UseCaseViewService.access AccessKind
-C_UseCaseViewService ..> C_Applied__Applied : «provides» UseCaseViewService.reachedSteps PortStep
+C_AccessOverrideService ..> F_AccessOverrideService_Applied : «provides» AccessOverrideService.apply
+C_ReverseIndex ..> F_AccessOverrideService_Applied : «uses» EndpointKind
+C_ReverseIndex ..> F_AccessOverrideService_Applied : «provides» ReverseIndex.all EndpointKind
+C_UseCaseKinds ..> F_AccessOverrideService_Applied : «provides» UseCaseKinds.ofPortMethod AccessKind
+C_UseCaseKinds ..> F_AccessOverrideService_Applied : «provides» UseCaseKinds.ofHttpMethod AccessKind
+C_UseCaseKinds ..> F_AccessOverrideService_Applied : «uses» AccessKind
+C_UseCaseKinds ..> F_AccessOverrideService_Applied : «provides» UseCaseKinds.stronger AccessKind
+C_UseCaseKinds ..> F_AccessOverrideService_Applied : «uses» PortStep
+C_UseCaseViewService ..> F_AccessOverrideService_Applied : «provides» UseCaseViewService.access AccessKind
+C_UseCaseViewService ..> F_AccessOverrideService_Applied : «provides» UseCaseViewService.reachedSteps PortStep
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |

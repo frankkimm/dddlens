@@ -1,12 +1,12 @@
 package de.kimmlingen.dddlens.adapter.out.yaml;
 
+import de.kimmlingen.dddlens.application.analysis.model.ConfigurationDraft;
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.ConfigurationDraft;
-import de.kimmlingen.dddlens.application.model.DddlensConfiguration;
-import de.kimmlingen.dddlens.application.model.DddlensConfiguration.AdaptersConfig;
-import de.kimmlingen.dddlens.application.model.DddlensConfiguration.ClassConfig;
-import de.kimmlingen.dddlens.application.model.DddlensConfiguration.RuleConfig;
-import de.kimmlingen.dddlens.application.model.PartitionsConfig;
+import de.kimmlingen.dddlens.application.parts.model.PartitionsConfig;
+import de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration;
+import de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration.AdaptersConfig;
+import de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration.ClassConfig;
+import de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration.RuleConfig;
 import de.kimmlingen.dddlens.domain.analysis.PartitionProposal;
 import de.kimmlingen.dddlens.domain.context.PartitionKind;
 import de.kimmlingen.dddlens.domain.documentation.DocumentationSettings;
@@ -74,11 +74,7 @@ class YamlConfigurationWriterAdapterTest {
 
             adapters:
               apiModelPackage: api.rest.model
-              in:
-                package: adapter.in..
               out:
-                package: adapter.out..
-                portPackage: application.port.out..
                 schema:
                   liquibaseChangelogs: db/changelog
             """);

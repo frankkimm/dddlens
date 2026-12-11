@@ -11,6 +11,7 @@ import de.kimmlingen.dddlens.domain.model.MethodInfo;
 import de.kimmlingen.dddlens.domain.model.TypeInfo;
 import de.kimmlingen.dddlens.domain.model.TypeKind;
 import de.kimmlingen.dddlens.domain.model.TypeRef;
+import de.kimmlingen.dddlens.domain.module.TechnologyHints;
 import de.kimmlingen.dddlens.domain.role.Role;
 import de.kimmlingen.dddlens.domain.role.RoleDetails;
 import java.util.ArrayList;
@@ -57,6 +58,7 @@ public final class HexagonalCandidates {
     private final SortedMap<TypeRef, TypeRef> persistedBy = new TreeMap<>();
     private final SortedSet<TypeRef> inboundPorts = new TreeSet<>();
     private final SortedSet<TypeRef> outboundPorts = new TreeSet<>();
+    private final TechnologyHints hints;
     private final SortedSet<TypeRef> useCaseImplementations = new TreeSet<>();
     private final SortedMap<TypeRef, Boolean> commands = new TreeMap<>();
     private final SortedSet<TypeRef> applicationServices = new TreeSet<>();
@@ -69,8 +71,19 @@ public final class HexagonalCandidates {
      * @param facts the types of the application
      */
     public HexagonalCandidates(final TypeFacts facts) {
+        this(facts, TechnologyHints.NONE);
+    }
+
+    /**
+     * Recognises the building blocks with what the technologies of the run name.
+     *
+     * @param facts the types of the application
+     * @param hints what the technologies name
+     */
+    public HexagonalCandidates(final TypeFacts facts, final TechnologyHints hints) {
         this.facts = facts;
-        this.signatures = new SignatureFacts(facts);
+        this.hints = hints == null ? TechnologyHints.NONE : hints;
+        this.signatures = new SignatureFacts(facts, this.hints);
         facts.types().keySet().stream().filter(facts::inBase).forEach(type -> {
             final String relative = facts.relativePackage(type);
             packages.put(type, relative);
@@ -89,7 +102,7 @@ public final class HexagonalCandidates {
                     // Packages named after business concepts only (order, customer) hold the domain if their types
                     // carry DDD markers or roles from the code; otherwise the Maven module of the type may tell the
                     // layer.
-                    if (OwnMarkers.of(facts, type).isPresent() || facts.codeRoles().contains(type)) {
+                    if (OwnMarkers.of(facts, hints, type).isPresent() || facts.codeRoles().contains(type)) {
                         domain.add(type);
                     } else {
                         facts.moduleLayer(type).ifPresent(layer -> {
@@ -121,7 +134,7 @@ public final class HexagonalCandidates {
         final TypeInfo info = facts.info(type);
         final String name = simpleName(type);
         if (info.kind() == TypeKind.ANNOTATION || exception(type) || name.endsWith("Mapper")
-            || name.endsWith("MapperImpl") || OwnMarkers.isMarker(facts, type)) {
+            || name.endsWith("MapperImpl") || OwnMarkers.isMarker(facts, hints, type)) {
             return true;
         }
         return PackageSegments.has(relative, PackageSegments.TECHNICAL) && !name.endsWith("Command")
@@ -149,7 +162,7 @@ public final class HexagonalCandidates {
         // aggregate.
         final SortedSet<TypeRef> markedEntities = new TreeSet<>();
         for (final TypeRef type : domain) {
-            OwnMarkers.of(facts, type).ifPresent(marker -> {
+            OwnMarkers.of(facts, hints, type).ifPresent(marker -> {
                 if (marker.role() == Role.AGGREGATE_ROOT) {
                     entities.remove(type);
                     aggregates.add(type);
@@ -404,7 +417,7 @@ public final class HexagonalCandidates {
         for (final TypeRef type : domain) {
             final TypeInfo info = facts.info(type);
             final List<Evidence> evidence = new ArrayList<>(List.of(packageEvidence(type)));
-            final Optional<OwnMarkers.Marker> marker = OwnMarkers.of(facts, type);
+            final Optional<OwnMarkers.Marker> marker = OwnMarkers.of(facts, hints, type);
             marker.ifPresent(found -> evidence.add(found.evidence()));
             final FieldInfo identityField = identityFields.get(type);
             if (marker.isPresent() && (aggregates.contains(type) || entities.contains(type))
@@ -509,7 +522,7 @@ public final class HexagonalCandidates {
         if (info.kind() == TypeKind.ANNOTATION) {
             return kindEvidence(info);
         }
-        if (OwnMarkers.isMarker(facts, type)) {
+        if (OwnMarkers.isMarker(facts, hints, type)) {
             return Evidence.of(EvidenceKind.NAME_SUFFIX, "DDD marker");
         }
         if (exception(type)) {

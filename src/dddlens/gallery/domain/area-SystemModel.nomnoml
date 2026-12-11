@@ -43,43 +43,56 @@ app — dddlens-application
 dom — dddlens-domain
 ]
 ]
-// !!! de.kimmlingen.dddlens.application.port.in.RunWorkspaceCommand !!!
+// !!! de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceCommand !!!
 [<DC> ⟦in:app⟧ RunWorkspaceCommand <<DomainCommand>> |
 workspaceFile: Path
 applications: Set<String>
 options: RunOptions
 progress: WorkspaceProgress
 ]
-// !!! de.kimmlingen.dddlens.application.port.in.RunWorkspaceUseCase !!!
+// !!! de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceUseCase !!!
 [<AS> ⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>> |
 + WorkspaceResult execute(RunWorkspaceCommand)
 ]
-// !!! de.kimmlingen.dddlens.application.port.out.SystemDiagramPort !!!
+// !!! de.kimmlingen.dddlens.application.workspace.port.out.SystemDiagramPort !!!
 [<SP> ⟦out:app⟧ SystemDiagramPort <<SecondaryPort>> |
 + List<DiagramText> texts(SystemModel, SystemSettings)
 + List<Path> write(SystemModel, SystemSettings)
 + List<Path> writeImages(List, Set, SystemSettings)
 ]
-// !!! de.kimmlingen.dddlens.application.port.out.SystemExportPort !!!
+// !!! de.kimmlingen.dddlens.application.workspace.port.out.SystemExportPort !!!
 [<SP> ⟦out:app⟧ SystemExportPort <<SecondaryPort>> |
 + Path write(SystemModel, SystemSettings)
 ]
-// !!! de.kimmlingen.dddlens.application.port.out.SystemReportPort !!!
+// !!! de.kimmlingen.dddlens.application.workspace.port.out.SystemReportPort !!!
 [<SP> ⟦out:app⟧ SystemReportPort <<SecondaryPort>> |
 + Path write(SystemModel, SystemSettings)
 ]
-// !!! de.kimmlingen.dddlens.application.service.SystemOverviewService !!!
+// !!! de.kimmlingen.dddlens.application.workspace.service.SystemOverviewService !!!
 [<AS> ⟦app:app⟧ SystemOverviewService <<ApplicationService>> |
 + SystemResult create(Workspace, Collection)
++ SystemResult create(Workspace, Collection, List)
++ SystemResult create(Workspace, Collection, List, Map)
 + Optional<SystemModel> model(Workspace, Collection)
++ Optional<SystemModel> model(Workspace, Collection, List)
++ Optional<SystemModel> model(Workspace, Collection, List, Map)
 ]
 // !!! de.kimmlingen.dddlens.domain.system.AnticorruptionLayerRule !!!
 [<DS> ⟦d:dom⟧ AnticorruptionLayerRule <<DomainService>> |
 + Optional<KindSuggestion> suggest(UsedInterface, ArchitectureModel)
 ]
+// !!! de.kimmlingen.dddlens.domain.system.ChannelRelations !!!
+[<DS> ⟦d:dom⟧ ChannelRelations <<DomainService>> |
++ ChannelRelations.Result connect(Map, SystemContracts, List, BiPredicate)
+]
 // !!! de.kimmlingen.dddlens.domain.system.ConformistRule !!!
 [<DS> ⟦d:dom⟧ ConformistRule <<DomainService>> |
 + Optional<KindSuggestion> suggest(UsedInterface, ArchitectureModel)
+]
+// !!! de.kimmlingen.dddlens.domain.system.FrontendContribution !!!
+[<DS> ⟦d:dom⟧ FrontendContribution <<DomainService>> |
++ SystemModel apply(SystemModel, List)
++ SystemModel apply(SystemModel, List, List)
 ]
 // !!! de.kimmlingen.dddlens.domain.system.RelationKindRule !!!
 [<DS> ⟦d:dom⟧ RelationKindRule <<DomainService>> |
@@ -88,6 +101,7 @@ progress: WorkspaceProgress
 // !!! de.kimmlingen.dddlens.domain.system.SystemAssembler !!!
 [<DS> ⟦d:dom⟧ SystemAssembler <<DomainService>> |
 + SystemModel assemble(Workspace, Collection)
++ SystemModel assemble(Workspace, Collection, Map)
 ]
 // !!! de.kimmlingen.dddlens.domain.system.UnusedInterfaces !!!
 [<DS> ⟦d:dom⟧ UnusedInterfaces <<DomainService>> |
@@ -97,6 +111,7 @@ progress: WorkspaceProgress
 // !!! de.kimmlingen.dddlens.domain.usecase.CrossApplicationViewService !!!
 [<DS> ⟦d:dom⟧ CrossApplicationViewService <<DomainService>> |
 + Map<String, List<UseCaseView>> extend(Map, SystemModel, int)
++ Map<String, List<UseCaseView>> withContractChannels(Map, SystemModel)
 ]
 [<AF> SystemModel <<Model>>|
 // !!! de.kimmlingen.dddlens.domain.system.SystemModel !!!
@@ -107,6 +122,8 @@ contextRelations: List<ContextRelation>
 findings: List<SystemFinding>
 conceptualRelations: List<ConceptualRelation>
 channelRelations: List<ChannelRelation>
+frontends: List<AnalysedFrontend>
+contracts: SystemContracts
 ]
 // !!! de.kimmlingen.dddlens.domain.system.SystemParticipant !!!
 [<VO> ⟦d:dom⟧ SystemParticipant <<ValueObject>> ]
@@ -125,14 +142,6 @@ origin: ContextRelation.Origin
 evidence: List<String>
 overridden: List<KindSuggestion>
 ]
-// !!! de.kimmlingen.dddlens.domain.system.SystemFinding !!!
-[<VO> ⟦d:dom⟧ SystemFinding <<ValueObject>> |
-severity: Severity
-category: SystemFinding.Category
-participant: String
-subject: String
-message: String
-]
 // !!! de.kimmlingen.dddlens.domain.system.ConceptualRelation !!!
 [<VO> ⟦d:dom⟧ ConceptualRelation <<ValueObject>> |
 from: String
@@ -141,12 +150,11 @@ to: String
 concepts: SortedSet<TypeRef>
 usedBy: SortedSet<TypeRef>
 ]
-// !!! de.kimmlingen.dddlens.domain.system.ChannelRelation !!!
-[<VO> ⟦d:dom⟧ ChannelRelation <<ValueObject>> |
-from: String
-to: String
-channel: String
-technology: MessageChannel.Technology
+// !!! de.kimmlingen.dddlens.domain.system.SystemContracts !!!
+[<VO> ⟦d:dom⟧ SystemContracts <<ValueObject>> |
+specifications: Map<String, List<ApiSpecification>>
+assignments: List<ChannelAssignment>
+choices: List<ChannelChoice>
 ]
 // !!! de.kimmlingen.dddlens.domain.system.InterfaceRelation$End !!!
 [<VO> End <<ValueObject>> |
@@ -167,7 +175,7 @@ OPEN_HOST_SERVICE
 PUBLISHED_LANGUAGE
 ]
 // !!! de.kimmlingen.dddlens.domain.system.ContextRelation$Origin !!!
-[<V> ⟦d:dom⟧ Origin <<Enum>> |
+[<V> Origin <<Enum>> |
 DECLARED
 SUGGESTED
 NONE
@@ -178,53 +186,17 @@ kind: RelationKind
 rule: String
 evidence: List<String>
 ]
-// !!! de.kimmlingen.dddlens.domain.finding.Severity !!!
-[<V> ⟦d:dom⟧ Severity <<Enum>> |
-ERROR
-WARNING
-INFO
-]
-// !!! de.kimmlingen.dddlens.domain.system.SystemFinding$Category !!!
-[<V> ⟦d:dom⟧ Category <<Enum>> |
-UNMATCHED_CLIENT
-IMAGE_NOT_RENDERED
-AMBIGUOUS_CLIENT
-UNMATCHED_OPERATION
-NO_HTTP_ENDPOINTS
-CONFLICTING_SUGGESTIONS
-TARGET_NOT_ANALYSED
-UNKNOWN_REFERENCE
-SELF_CALL
-OVERRIDDEN_DERIVATION
-INTERFACE_WITHOUT_CONSUMER
-RELATION_WITHOUT_KIND
-FOREIGN_CONCEPT_OWNER_UNKNOWN
-PLANNED_SYSTEM_CONNECTED
-TARGET_UNKNOWN
-CHANNEL_UNNAMED
-INTERFACE_UNRESOLVED
-]
-// !!! de.kimmlingen.dddlens.domain.adapter.MessageChannel$Technology !!!
-[<V> ⟦d:dom⟧ Technology <<Enum>> |
-JMS
-KAFKA
-RABBIT
-]
 [<VO>⟦d:dom⟧ SystemModel <<ValueObject>>]  +-[<label> participants 0..*] - [<VO>⟦d:dom⟧ SystemParticipant <<ValueObject>>]
 [<VO>⟦d:dom⟧ SystemModel <<ValueObject>>]  +-[<label> interfaceRelations 0..*] - [<VO>⟦d:dom⟧ InterfaceRelation <<ValueObject>>]
 [<VO>⟦d:dom⟧ SystemModel <<ValueObject>>]  +-[<label> contextRelations 0..*] - [<VO>⟦d:dom⟧ ContextRelation <<ValueObject>>]
-[<VO>⟦d:dom⟧ SystemModel <<ValueObject>>]  +-[<label> findings 0..*] - [<VO>⟦d:dom⟧ SystemFinding <<ValueObject>>]
 [<VO>⟦d:dom⟧ SystemModel <<ValueObject>>]  +-[<label> conceptualRelations 0..*] - [<VO>⟦d:dom⟧ ConceptualRelation <<ValueObject>>]
-[<VO>⟦d:dom⟧ SystemModel <<ValueObject>>]  +-[<label> channelRelations 0..*] - [<VO>⟦d:dom⟧ ChannelRelation <<ValueObject>>]
+[<VO>⟦d:dom⟧ SystemModel <<ValueObject>>]  +-[<label> contracts] - [<VO>⟦d:dom⟧ SystemContracts <<ValueObject>>]
 [<VO>⟦d:dom⟧ InterfaceRelation <<ValueObject>>]  +-[<label> from] - [<VO>End <<ValueObject>>]
 [<VO>⟦d:dom⟧ InterfaceRelation <<ValueObject>>]  +-[<label> to] - [<VO>End <<ValueObject>>]
 [<VO>⟦d:dom⟧ InterfaceRelation <<ValueObject>>]  +-[<label> source] - [<VO>Source <<ValueObject>>]
 [<VO>⟦d:dom⟧ ContextRelation <<ValueObject>>]  +-[<label> kind] - [<V>⟦d:dom⟧ RelationKind <<Enum>>]
-[<VO>⟦d:dom⟧ ContextRelation <<ValueObject>>]  +-[<label> origin] - [<V>⟦d:dom⟧ Origin <<Enum>>]
+[<VO>⟦d:dom⟧ ContextRelation <<ValueObject>>]  +-[<label> origin] - [<V>Origin <<Enum>>]
 [<VO>⟦d:dom⟧ ContextRelation <<ValueObject>>]  +-[<label> overridden 0..*] - [<VO>⟦d:dom⟧ KindSuggestion <<ValueObject>>]
-[<VO>⟦d:dom⟧ SystemFinding <<ValueObject>>]  +-[<label> severity] - [<V>⟦d:dom⟧ Severity <<Enum>>]
-[<VO>⟦d:dom⟧ SystemFinding <<ValueObject>>]  +-[<label> category] - [<V>⟦d:dom⟧ Category <<Enum>>]
-[<VO>⟦d:dom⟧ ChannelRelation <<ValueObject>>]  +-[<label> technology] - [<V>⟦d:dom⟧ Technology <<Enum>>]
 [<VO>⟦d:dom⟧ KindSuggestion <<ValueObject>>]  +-[<label> kind] - [<V>⟦d:dom⟧ RelationKind <<Enum>>]
 ]
 [<SP>⟦out:app⟧ SystemDiagramPort <<SecondaryPort>>]  --[<label> <<uses>>] --> [<AF> SystemModel <<Model>>]
@@ -234,11 +206,15 @@ RABBIT
 [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ SystemDiagramPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ SystemReportPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ SystemExportPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ FrontendContribution <<DomainService>>]
 [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  --[<label> <<provides>> SystemOverviewService.model] --> [<AF> SystemModel <<Model>>]
 [<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]
 [<DC>⟦in:app⟧ RunWorkspaceCommand <<DomainCommand>>]  --[<label> <<is processed by>> RunWorkspaceHandler.execute] --> [<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]
 [<DS>⟦d:dom⟧ AnticorruptionLayerRule <<DomainService>>]  --:> [<DS>⟦d:dom⟧ RelationKindRule <<DomainService>>]
+[<DS>⟦d:dom⟧ ChannelRelations <<DomainService>>]  --[<label> <<uses>> SystemContracts] --> [<AF> SystemModel <<Model>>]
 [<DS>⟦d:dom⟧ ConformistRule <<DomainService>>]  --:> [<DS>⟦d:dom⟧ RelationKindRule <<DomainService>>]
+[<DS>⟦d:dom⟧ FrontendContribution <<DomainService>>]  --[<label> <<uses>>] --> [<AF> SystemModel <<Model>>]
+[<DS>⟦d:dom⟧ FrontendContribution <<DomainService>>]  --[<label> <<provides>> FrontendContribution.apply] --> [<AF> SystemModel <<Model>>]
 [<DS>⟦d:dom⟧ RelationKindRule <<DomainService>>]  --[<label> <<provides>> RelationKindRule.suggest KindSuggestion] --> [<AF> SystemModel <<Model>>]
 [<DS>⟦d:dom⟧ SystemAssembler <<DomainService>>]  -> [<DS>⟦d:dom⟧ RelationKindRule <<DomainService>>]
 [<DS>⟦d:dom⟧ SystemAssembler <<DomainService>>]  --[<label> <<provides>> SystemAssembler.assemble] --> [<AF> SystemModel <<Model>>]

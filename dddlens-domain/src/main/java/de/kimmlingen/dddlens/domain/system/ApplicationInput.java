@@ -8,6 +8,7 @@ import de.kimmlingen.dddlens.domain.adapter.OutboundAdapterInfo.ClientUse;
 import de.kimmlingen.dddlens.domain.adapter.OutboundAdapterInfo.ModelUse;
 import de.kimmlingen.dddlens.domain.model.ArchitectureModel;
 import de.kimmlingen.dddlens.domain.model.TypeRef;
+import de.kimmlingen.dddlens.domain.usecase.HandoverDerivation;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -19,8 +20,10 @@ import java.util.Objects;
  * @param name    name of the application
  * @param model   architecture model with adapters, or {@code null} if the application was not analysed
  * @param failure reason why the application was not analysed, or {@code null}
+ * @param handoverPaths paths of handovers over tables to the channels the application sends to
  */
-public record ApplicationInput(String name, ArchitectureModel model, String failure) {
+public record ApplicationInput(String name, ArchitectureModel model, String failure,
+        List<HandoverDerivation.HandoverPath> handoverPaths) {
 
     /**
      * Validates that exactly one of model and failure is given.
@@ -28,12 +31,25 @@ public record ApplicationInput(String name, ArchitectureModel model, String fail
      * @param name    name
      * @param model   model or {@code null}
      * @param failure failure or {@code null}
+     * @param handoverPaths paths of handovers; {@code null} becomes empty
      */
     public ApplicationInput {
         Objects.requireNonNull(name, "name");
         if ((model == null) == (failure == null)) {
             throw new IllegalArgumentException("an application input has either a model or a failure");
         }
+        handoverPaths = handoverPaths == null ? List.of() : List.copyOf(handoverPaths);
+    }
+
+    /**
+     * Creates the input without paths of handovers.
+     *
+     * @param name    name
+     * @param model   model or {@code null}
+     * @param failure failure or {@code null}
+     */
+    public ApplicationInput(final String name, final ArchitectureModel model, final String failure) {
+        this(name, model, failure, null);
     }
 
     /**
@@ -45,6 +61,19 @@ public record ApplicationInput(String name, ArchitectureModel model, String fail
      */
     public static ApplicationInput analysed(final String name, final ArchitectureModel model) {
         return new ApplicationInput(name, Objects.requireNonNull(model, "model"), null);
+    }
+
+    /**
+     * Input of an analysed application with the paths of handovers to its channels.
+     *
+     * @param name  name
+     * @param model architecture model
+     * @param paths paths of handovers
+     * @return the input
+     */
+    public static ApplicationInput analysed(final String name, final ArchitectureModel model,
+            final List<HandoverDerivation.HandoverPath> paths) {
+        return new ApplicationInput(name, Objects.requireNonNull(model, "model"), null, paths);
     }
 
     /**

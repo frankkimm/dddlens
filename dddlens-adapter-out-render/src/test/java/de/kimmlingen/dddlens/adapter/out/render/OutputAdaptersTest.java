@@ -1,9 +1,9 @@
 package de.kimmlingen.dddlens.adapter.out.render;
 
-import de.kimmlingen.dddlens.application.model.AnalysisInput;
-import de.kimmlingen.dddlens.application.model.DddlensConfiguration;
-import de.kimmlingen.dddlens.application.model.RenderingEnvironment;
-import de.kimmlingen.dddlens.application.service.DiagramNaming;
+import de.kimmlingen.dddlens.application.diagrams.model.RenderingEnvironment;
+import de.kimmlingen.dddlens.application.diagrams.service.DiagramNaming;
+import de.kimmlingen.dddlens.application.rolemodel.model.AnalysisInput;
+import de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration;
 import de.kimmlingen.dddlens.domain.diagram.Diagram;
 import de.kimmlingen.dddlens.domain.diagram.DiagramKind;
 import de.kimmlingen.dddlens.domain.diagram.DiagramSpec;

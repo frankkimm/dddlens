@@ -24,8 +24,8 @@ class UnusedInterfacesTest {
     void shouldListInterfacesWithoutRelation() {
         final SystemModel system = new SystemModel(List.of(
             application("orders", null, List.of(offered("orders", ORDERS_API), offered("orders", QUERY_API)),
-                List.of(new MessageChannel("payments.done", MessageChannel.Technology.JMS, MessageChannel.Flow.IN,
-                    QUERY_API, "on"), new MessageChannel("orders.sent", MessageChannel.Technology.JMS,
+                List.of(new MessageChannel("payments.done", new MessageChannel.Technology("JMS"), MessageChannel.Flow.IN,
+                    QUERY_API, "on"), new MessageChannel("orders.sent", new MessageChannel.Technology("JMS"),
                     MessageChannel.Flow.OUT, QUERY_API, "send"))),
             application("broken", "build failed", List.of(offered("broken", BILLING_API)), List.of()),
             application("shop", null, List.of(), List.of())),
@@ -44,10 +44,10 @@ class UnusedInterfacesTest {
     void shouldMarkUndeterminedConsumers() {
         final SystemModel system = new SystemModel(List.of(
             application("orders", null, List.of(offered("orders", ORDERS_API)), List.of(new MessageChannel(
-                "payments.done", MessageChannel.Technology.JMS, MessageChannel.Flow.IN, ORDERS_API, "on")))),
+                "payments.done", new MessageChannel.Technology("JMS"), MessageChannel.Flow.IN, ORDERS_API, "on")))),
             List.of(new InterfaceRelation(new InterfaceRelation.End("shop", null), new InterfaceRelation.End("orders",
                 null), new InterfaceRelation.Declared(null))), null, null, null,
-            List.of(new ChannelRelation("billing", "orders", "payments.done", MessageChannel.Technology.JMS)));
+            List.of(new ChannelRelation("billing", "orders", "payments.done", new MessageChannel.Technology("JMS"))));
 
         assertThat(unused.find(system)).containsExactly(new UnusedInterface("orders", ORDERS_API.qualifiedName(),
             UnusedInterface.Certainty.CONSUMER_UNDETERMINED));

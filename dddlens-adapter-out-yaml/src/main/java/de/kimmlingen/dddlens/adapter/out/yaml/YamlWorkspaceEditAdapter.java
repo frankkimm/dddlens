@@ -1,9 +1,16 @@
 package de.kimmlingen.dddlens.adapter.out.yaml;
 
+import de.kimmlingen.dddlens.application.correction.model.EditableText;
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.EditableText;
-import de.kimmlingen.dddlens.application.model.NewApplication;
-import de.kimmlingen.dddlens.application.port.out.WorkspaceEditPort;
+import de.kimmlingen.dddlens.application.recording.port.out.WorkspaceEditPort;
+import de.kimmlingen.dddlens.application.wizard.model.NewApplication;
+import de.kimmlingen.dddlens.application.wizard.model.NewFrontend;
+import de.kimmlingen.dddlens.application.wizard.model.Wizard;
+import de.kimmlingen.dddlens.domain.api.PrefixMapping;
+import de.kimmlingen.dddlens.domain.system.ChannelUse;
+import de.kimmlingen.dddlens.domain.system.ExternalSystem;
+import de.kimmlingen.dddlens.domain.workspace.ApiSource;
+import de.kimmlingen.dddlens.domain.workspace.ApplicationContracts;
 import de.kimmlingen.dddlens.domain.workspace.UiSettings;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -13,6 +20,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.yaml.snakeyaml.error.YAMLException;
 
 /**
@@ -90,6 +98,115 @@ public class YamlWorkspaceEditAdapter implements WorkspaceEditPort {
      * {@inheritDoc}.
      */
     @Override
+    public String withPrefixes(final EditableText current, final String frontend,
+            final List<PrefixMapping> prefixes) {
+        final String flow = prefixes.stream().map(prefix -> "{ prefix: " + YamlConfigurationWriterAdapter.scalar(
+            prefix.prefix()) + ", application: " + YamlConfigurationWriterAdapter.scalar(prefix.application())
+            + (prefix.rewrite() == null ? "" : ", rewrite: \"" + prefix.rewrite().replace("\"", "") + "\"") + " }")
+            .collect(Collectors.joining(", ", "[", "]"));
+        final String changed;
+        try {
+            changed = YamlTextEditor.setItemValue(current.text(), "frontends", frontend, "prefixes", flow, "apis");
+        } catch (final IllegalArgumentException | YAMLException e) {
+            throw new DddlensException(DddlensException.INVALID_WORKSPACE, "Cannot set the prefixes of " + frontend
+                + " in " + current.file() + ": " + e.getMessage(), e);
+        }
+        check(current.file(), changed);
+        return changed;
+    }
+
+    /**
+     * {@inheritDoc}. The descriptions are written as one flow list after {@code output}, or at the end of the
+     * application.
+     */
+    @Override
+    public String withApis(final EditableText current, final String application, final List<ApiSource> apis) {
+        final List<ApiSource> all = new ArrayList<>(reader.parse(current.file(), current.text())
+            .contracts(application).apis());
+        final int before = all.size();
+        apis.stream().filter(api -> !all.contains(api)).forEach(all::add);
+        if (all.size() == before) {
+            return current.text();
+        }
+        final String flow = all.stream().map(api -> switch (api.kind()) {
+            case FILE -> YamlConfigurationWriterAdapter.scalar(api.location());
+            case ARTIFACT -> "{ artifact: " + YamlConfigurationWriterAdapter.scalar(api.location()) + " }";
+            case URL -> "{ url: " + YamlConfigurationWriterAdapter.scalar(api.location()) + " }";
+        }).collect(Collectors.joining(", ", "[", "]"));
+        final String changed;
+        try {
+            changed = YamlTextEditor.setItemValue(current.text(), "applications", application, "apis", flow,
+                "output");
+        } catch (final IllegalArgumentException | YAMLException e) {
+            throw new DddlensException(DddlensException.INVALID_WORKSPACE, "Cannot add descriptions to "
+                + application + " in " + current.file() + ": " + e.getMessage(), e);
+        }
+        check(current.file(), changed);
+        return changed;
+    }
+
+    /**
+     * {@inheritDoc}. The channels are written as one flow list after {@code apis}, or at the end of the application.
+     */
+    @Override
+    public String withChannelAssignment(final EditableText current, final String application, final String key,
+            final String contract) {
+        final ApplicationContracts.ChannelDeclaration added = new ApplicationContracts.ChannelDeclaration(key,
+            contract);
+        final List<ApplicationContracts.ChannelDeclaration> channels = new ArrayList<>(
+            reader.parse(current.file(), current.text()).contracts(application).channels());
+        channels.removeIf(channel -> channel.key().equals(added.key()));
+        channels.add(added);
+        final String flow = channels.stream().map(channel -> "{ key: " + YamlConfigurationWriterAdapter.scalar(
+            channel.key()) + ", contract: " + YamlConfigurationWriterAdapter.scalar(channel.contract()) + " }")
+            .collect(Collectors.joining(", ", "[", "]"));
+        final String changed;
+        try {
+            changed = YamlTextEditor.setItemValue(current.text(), "applications", application, "channels", flow,
+                "apis");
+        } catch (final IllegalArgumentException | YAMLException e) {
+            throw new DddlensException(DddlensException.INVALID_WORKSPACE, "Cannot assign channel " + key + " of "
+                + application + " in " + current.file() + ": " + e.getMessage(), e);
+        }
+        check(current.file(), changed);
+        return changed;
+    }
+
+    /**
+     * {@inheritDoc}. The channels are written as one flow list after {@code kind}.
+     */
+    @Override
+    public String withExternalChannel(final EditableText current, final String system, final boolean sends,
+            final String contract, final String subscription) {
+        final ChannelUse added = new ChannelUse(contract, subscription);
+        final ExternalSystem external = reader.parse(current.file(), current.text()).external(system);
+        if (external == null) {
+            throw new DddlensException(DddlensException.INVALID_WORKSPACE, "Unknown external system " + system
+                + " in " + current.file());
+        }
+        final List<ChannelUse> uses = new ArrayList<>(sends ? external.sends() : external.receives());
+        uses.removeIf(use -> use.contract().equals(added.contract()));
+        uses.add(added);
+        final String flow = uses.stream().map(use -> "{ contract: " + YamlConfigurationWriterAdapter.scalar(
+            use.contract()) + (use.subscription() == null ? "" : ", subscription: "
+                + YamlConfigurationWriterAdapter.scalar(use.subscription())) + " }")
+            .collect(Collectors.joining(", ", "[", "]"));
+        final String changed;
+        try {
+            changed = YamlTextEditor.setItemValue(current.text(), "externalSystems", system,
+                sends ? "sends" : "receives", flow, "kind");
+        } catch (final IllegalArgumentException | YAMLException e) {
+            throw new DddlensException(DddlensException.INVALID_WORKSPACE, "Cannot declare channel " + contract
+                + " of " + system + " in " + current.file() + ": " + e.getMessage(), e);
+        }
+        check(current.file(), changed);
+        return changed;
+    }
+
+    /**
+     * {@inheritDoc}.
+     */
+    @Override
     public String withApplications(final EditableText current, final List<NewApplication> applications,
             final List<String> replaced) {
         final String changed;
@@ -117,6 +234,48 @@ public class YamlWorkspaceEditAdapter implements WorkspaceEditPort {
         }
         check(file, text.toString());
         return text.toString();
+    }
+
+    /**
+     * {@inheritDoc}.
+     */
+    @Override
+    public String withFrontends(final Path file, final String text, final List<NewFrontend> frontends) {
+        if (frontends.isEmpty()) {
+            return text;
+        }
+        final List<List<String>> items = frontends.stream().map(YamlWorkspaceEditAdapter::lines).toList();
+        String changed;
+        try {
+            changed = YamlTextEditor.appendItems(text, "frontends", items);
+        } catch (final IllegalArgumentException | YAMLException e) {
+            // no section yet: a new one at the end
+            final StringBuilder section = new StringBuilder(text.endsWith("\n") ? text : text + "\n")
+                .append("frontends:\n");
+            items.forEach(item -> section.append("  - ").append(String.join("\n    ", item)).append('\n'));
+            changed = section.toString();
+        }
+        check(file, changed);
+        return changed;
+    }
+
+    /** The lines of a frontend in the workspace file, without the dash of the list item. */
+    private static List<String> lines(final NewFrontend frontend) {
+        final List<String> lines = new ArrayList<>();
+        lines.add("name: " + YamlConfigurationWriterAdapter.scalar(frontend.name()));
+        lines.add("directory: " + YamlConfigurationWriterAdapter.scalar(frontend.directory()));
+        list(lines, "apis", frontend.apis());
+        final List<Wizard.Prefix> known = frontend.prefixes().stream().filter(prefix -> prefix.application() != null)
+            .toList();
+        if (!known.isEmpty()) {
+            lines.add("prefixes:");
+            for (final Wizard.Prefix prefix : known) {
+                lines.add("  - { prefix: " + YamlConfigurationWriterAdapter.scalar(prefix.prefix()) + ", application: "
+                    + YamlConfigurationWriterAdapter.scalar(prefix.application()) + (prefix.rewrite() == null ? ""
+                        : ", rewrite: \"" + prefix.rewrite().replace("\"", "") + "\"") + " }");
+            }
+        }
+        return lines;
     }
 
     /**

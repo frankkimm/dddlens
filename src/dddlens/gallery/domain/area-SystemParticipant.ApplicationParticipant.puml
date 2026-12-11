@@ -35,11 +35,12 @@ skinparam class {
   BackgroundColor<<QueryHandler>> #C0C0C0
   BackgroundColor<<ReadModel>> #FFCCE5
   BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<SecondaryPort>> #FFE6CC
   BackgroundColor<<Table>> #FFF2CC
   BackgroundColor<<ValueObject>> #FFFFCC
 }
-package "ApplicationParticipant" as F_ApplicationParticipant <<Model>> {
-  class "⟦d:dom⟧ ApplicationParticipant" as C_ApplicationParticipant__ApplicationParticipant <<ValueObject>> {
+package "SystemParticipant.ApplicationParticipant" as F_SystemParticipant_ApplicationParticipant <<Model>> {
+  class "⟦d:dom⟧ ApplicationParticipant" as C_SystemParticipant_ApplicationParticipant__ApplicationParticipant <<ValueObject>> {
     {field} name: String
     {field} failure: String
     {field} offered: List<OfferedInterface>
@@ -49,15 +50,16 @@ package "ApplicationParticipant" as F_ApplicationParticipant <<Model>> {
     {field} contextRelations: List<InternalPartitionRelation>
     {field} channels: List<MessageChannel>
     {field} database: DatabaseUse
+    {field} handoverPaths: List<HandoverDerivation.HandoverPath>
   }
-  class "⟦d:dom⟧ OfferedInterface" as C_ApplicationParticipant__OfferedInterface <<ValueObject>> {
+  class "⟦d:dom⟧ OfferedInterface" as C_SystemParticipant_ApplicationParticipant__OfferedInterface <<ValueObject>> {
     {field} application: String
     {field} type: TypeRef
     {field} adapter: TypeRef
     {field} operations: List<Operation>
     {field} kind: InterfaceKind
   }
-  class "⟦d:dom⟧ UsedInterface" as C_ApplicationParticipant__UsedInterface <<ValueObject>> {
+  class "⟦d:dom⟧ UsedInterface" as C_SystemParticipant_ApplicationParticipant__UsedInterface <<ValueObject>> {
     {field} application: String
     {field} client: TypeRef
     {field} adapter: TypeRef
@@ -66,18 +68,18 @@ package "ApplicationParticipant" as F_ApplicationParticipant <<Model>> {
     {field} target: String
     {field} name: String
   }
-  class "⟦d:dom⟧ Classification" as C_ApplicationParticipant__Classification <<Enum>> {
+  class "⟦d:dom⟧ Classification" as C_SystemParticipant_ApplicationParticipant__Classification <<Enum>> {
     {field} CORE
     {field} SUPPORTING
     {field} GENERIC
   }
-  class "⟦d:dom⟧ BoundedContext" as C_ApplicationParticipant__BoundedContext <<ValueObject>> {
+  class "⟦d:dom⟧ BoundedContext" as C_SystemParticipant_ApplicationParticipant__BoundedContext <<ValueObject>> {
     {field} name: String
     {field} sharedKernel: boolean
     {field} classification: Classification
     {field} implicit: boolean
   }
-  class "⟦d:dom⟧ InternalPartitionRelation" as C_ApplicationParticipant__InternalPartitionRelation <<ValueObject>> {
+  class "⟦d:dom⟧ InternalPartitionRelation" as C_SystemParticipant_ApplicationParticipant__InternalPartitionRelation <<ValueObject>> {
     {field} downstream: String
     {field} upstream: String
     {field} kind: RelationKind
@@ -85,31 +87,42 @@ package "ApplicationParticipant" as F_ApplicationParticipant <<Model>> {
     {field} evidence: List<UsageEvidence>
     {field} declaredOnly: boolean
   }
-  class "⟦d:dom⟧ MessageChannel" as C_ApplicationParticipant__MessageChannel <<ValueObject>> {
+  class "⟦d:dom⟧ MessageChannel" as C_SystemParticipant_ApplicationParticipant__MessageChannel <<ValueObject>> {
     {field} name: String
     {field} technology: MessageChannel.Technology
     {field} flow: MessageChannel.Flow
     {field} type: TypeRef
     {field} method: String
+    {field} source: MessageChannel.NameSource
+    {field} configuration: ConfigurationValue
+    {field} destination: Destination
+    {field} messageTypes: List<TypeRef>
   }
-  class "⟦d:dom⟧ DatabaseUse" as C_ApplicationParticipant__DatabaseUse <<ValueObject>> {
+  class "⟦d:dom⟧ DatabaseUse" as C_SystemParticipant_ApplicationParticipant__DatabaseUse <<ValueObject>> {
     {field} access: SortedSet<DatabaseUse.Access>
     {field} evidence: List<TypeRef>
   }
-  class "⟦d:dom⟧ Operation" as C_ApplicationParticipant__Operation <<ValueObject>> {
+  class "⟦d:dom⟧ HandoverPath" as C_SystemParticipant_ApplicationParticipant__HandoverPath <<ValueObject>> {
+    {field} channel: String
+    {field} sender: EntryPoint
+    {field} handovers: List<HandoverDerivation.Handover>
+    {field} triggers: List<EntryPoint>
+    {field} messageTypes: List<TypeRef>
+  }
+  class "⟦d:dom⟧ Operation" as C_SystemParticipant_ApplicationParticipant__Operation <<ValueObject>> {
     {field} name: String
     {field} returnType: String
     {field} parameters: List<Operation.Parameter>
     {field} http: HttpEndpoint
   }
-  class "⟦d:dom⟧ InterfaceKind" as C_ApplicationParticipant__InterfaceKind <<Enum>> {
+  class "⟦d:dom⟧ InterfaceKind" as C_SystemParticipant_ApplicationParticipant__InterfaceKind <<Enum>> {
     {field} JAVA_API
     {field} REST
     {field} WEB
     {field} CHANNEL
     {field} DATABASE
   }
-  class "⟦d:dom⟧ RelationKind" as C_ApplicationParticipant__RelationKind <<Enum>> {
+  class "⟦d:dom⟧ RelationKind" as C_SystemParticipant_ApplicationParticipant__RelationKind <<Enum>> {
     {field} PARTNERSHIP
     {field} SHARED_KERNEL
     {field} CUSTOMER_SUPPLIER
@@ -118,63 +131,117 @@ package "ApplicationParticipant" as F_ApplicationParticipant <<Model>> {
     {field} OPEN_HOST_SERVICE
     {field} PUBLISHED_LANGUAGE
   }
-  class "⟦d:dom⟧ UsageEvidence" as C_ApplicationParticipant__UsageEvidence <<ValueObject>> {
+  class "⟦d:dom⟧ UsageEvidence" as C_SystemParticipant_ApplicationParticipant__UsageEvidence <<ValueObject>> {
     {field} from: TypeRef
     {field} to: TypeRef
     {field} kind: UsageEvidence.Kind
   }
-  class "⟦d:dom⟧ Technology" as C_ApplicationParticipant__Technology <<Enum>> {
-    {field} JMS
-    {field} KAFKA
-    {field} RABBIT
+  class "⟦d:dom⟧ Technology" as C_SystemParticipant_ApplicationParticipant__Technology <<ValueObject>> {
+    {field} name: String
   }
-  class "⟦d:dom⟧ Flow" as C_ApplicationParticipant__Flow <<Enum>> {
+  class "⟦d:dom⟧ Flow" as C_SystemParticipant_ApplicationParticipant__Flow <<Enum>> {
     {field} IN
     {field} OUT
   }
-  class "⟦d:dom⟧ Access" as C_ApplicationParticipant__Access <<Enum>> {
-    {field} JPA
-    {field} SPRING_DATA
-    {field} PANACHE
-    {field} MYBATIS
+  class "⟦d:dom⟧ NameSource" as C_SystemParticipant_ApplicationParticipant__NameSource <<Enum>> {
+    {field} CODE
+    {field} CONFIGURATION
+    {field} WORKSPACE
   }
-  class "⟦d:dom⟧ Parameter" as C_ApplicationParticipant__Parameter <<ValueObject>> {
+  class "⟦d:dom⟧ ConfigurationValue" as C_SystemParticipant_ApplicationParticipant__ConfigurationValue <<ValueObject>> {
+    {field} key: String
+    {field} values: Map<String, String>
+  }
+  class "⟦d:dom⟧ Destination" as C_SystemParticipant_ApplicationParticipant__Destination <<ValueObject>> {
+    {field} address: String
+    {field} distribution: Map<String, Destination.Distribution>
+    {field} subscription: String
+    {field} choice: Destination.Choice
+    {field} separator: String
+  }
+  class "⟦d:dom⟧ Access" as C_SystemParticipant_ApplicationParticipant__Access <<ValueObject>> {
+    {field} name: String
+    {field} title: String
+    {field} rank: int
+  }
+  class "⟦d:dom⟧ EntryPoint" as C_SystemParticipant_ApplicationParticipant__EntryPoint <<ValueObject>> {
+    {field} kind: EntryKind
+    {field} type: TypeRef
+    {field} channel: String
+    {field} operations: List<String>
+  }
+  class "⟦d:dom⟧ Handover" as C_SystemParticipant_ApplicationParticipant__Handover <<ValueObject>> {
+    {field} table: String
+    {field} writer: EntryPoint
+    {field} reader: EntryPoint
+  }
+  class "Parameter" as C_SystemParticipant_ApplicationParticipant__Parameter <<ValueObject>> {
     {field} name: String
     {field} type: String
     {field} simple: boolean
   }
-  class "⟦d:dom⟧ HttpEndpoint" as C_ApplicationParticipant__HttpEndpoint <<ValueObject>> {
+  class "⟦d:dom⟧ HttpEndpoint" as C_SystemParticipant_ApplicationParticipant__HttpEndpoint <<ValueObject>> {
     {field} method: String
     {field} typePath: String
     {field} methodPath: String
     {field} page: boolean
   }
-  class "Kind" as C_ApplicationParticipant__Kind <<Enum>> {
+  class "Kind" as C_SystemParticipant_ApplicationParticipant__Kind <<Enum>> {
     {field} FIELD
     {field} SIGNATURE
     {field} CALL
     {field} SUPERTYPE
     {field} DETAIL
   }
-  C_ApplicationParticipant__ApplicationParticipant *-- C_ApplicationParticipant__OfferedInterface : offered 0..*
-  C_ApplicationParticipant__ApplicationParticipant *-- C_ApplicationParticipant__UsedInterface : clients 0..*
-  C_ApplicationParticipant__ApplicationParticipant *-- C_ApplicationParticipant__Classification : classification
-  C_ApplicationParticipant__ApplicationParticipant *-- C_ApplicationParticipant__BoundedContext : boundedContexts 0..*
-  C_ApplicationParticipant__ApplicationParticipant *-- C_ApplicationParticipant__InternalPartitionRelation : contextRelations 0..*
-  C_ApplicationParticipant__ApplicationParticipant *-- C_ApplicationParticipant__MessageChannel : channels 0..*
-  C_ApplicationParticipant__ApplicationParticipant *-- C_ApplicationParticipant__DatabaseUse : database
-  C_ApplicationParticipant__OfferedInterface *-- C_ApplicationParticipant__Operation : operations 0..*
-  C_ApplicationParticipant__OfferedInterface *-- C_ApplicationParticipant__InterfaceKind : kind
-  C_ApplicationParticipant__UsedInterface *-- C_ApplicationParticipant__Operation : operations 0..*
-  C_ApplicationParticipant__BoundedContext *-- C_ApplicationParticipant__Classification : classification
-  C_ApplicationParticipant__InternalPartitionRelation *-- C_ApplicationParticipant__RelationKind : kind
-  C_ApplicationParticipant__InternalPartitionRelation *-- C_ApplicationParticipant__UsageEvidence : evidence 0..*
-  C_ApplicationParticipant__MessageChannel *-- C_ApplicationParticipant__Technology : technology
-  C_ApplicationParticipant__MessageChannel *-- C_ApplicationParticipant__Flow : flow
-  C_ApplicationParticipant__DatabaseUse *-- C_ApplicationParticipant__Access : access 0..*
-  C_ApplicationParticipant__Operation *-- C_ApplicationParticipant__Parameter : parameters 0..*
-  C_ApplicationParticipant__Operation *-- C_ApplicationParticipant__HttpEndpoint : http
-  C_ApplicationParticipant__UsageEvidence *-- C_ApplicationParticipant__Kind : kind
+  class "⟦d:dom⟧ Distribution" as C_SystemParticipant_ApplicationParticipant__Distribution <<Enum>> {
+    {field} POINT_TO_POINT
+    {field} PUBLISH_SUBSCRIBE
+  }
+  class "⟦d:dom⟧ Choice" as C_SystemParticipant_ApplicationParticipant__Choice <<ValueObject>> {
+    {field} setting: ConfigurationValue
+    {field} value: String
+    {field} whenEqual: Destination.Distribution
+    {field} otherwise: Destination.Distribution
+  }
+  class "⟦d:dom⟧ EntryKind" as C_SystemParticipant_ApplicationParticipant__EntryKind <<Enum>> {
+    {field} USE_CASE
+    {field} SERVICE
+    {field} MESSAGE_RECEIVER
+  }
+  C_SystemParticipant_ApplicationParticipant__ApplicationParticipant *-- C_SystemParticipant_ApplicationParticipant__OfferedInterface : offered 0..*
+  C_SystemParticipant_ApplicationParticipant__ApplicationParticipant *-- C_SystemParticipant_ApplicationParticipant__UsedInterface : clients 0..*
+  C_SystemParticipant_ApplicationParticipant__ApplicationParticipant *-- C_SystemParticipant_ApplicationParticipant__Classification : classification
+  C_SystemParticipant_ApplicationParticipant__ApplicationParticipant *-- C_SystemParticipant_ApplicationParticipant__BoundedContext : boundedContexts 0..*
+  C_SystemParticipant_ApplicationParticipant__ApplicationParticipant *-- C_SystemParticipant_ApplicationParticipant__InternalPartitionRelation : contextRelations 0..*
+  C_SystemParticipant_ApplicationParticipant__ApplicationParticipant *-- C_SystemParticipant_ApplicationParticipant__MessageChannel : channels 0..*
+  C_SystemParticipant_ApplicationParticipant__ApplicationParticipant *-- C_SystemParticipant_ApplicationParticipant__DatabaseUse : database
+  C_SystemParticipant_ApplicationParticipant__ApplicationParticipant *-- C_SystemParticipant_ApplicationParticipant__HandoverPath : handoverPaths 0..*
+  C_SystemParticipant_ApplicationParticipant__OfferedInterface *-- C_SystemParticipant_ApplicationParticipant__Operation : operations 0..*
+  C_SystemParticipant_ApplicationParticipant__OfferedInterface *-- C_SystemParticipant_ApplicationParticipant__InterfaceKind : kind
+  C_SystemParticipant_ApplicationParticipant__UsedInterface *-- C_SystemParticipant_ApplicationParticipant__Operation : operations 0..*
+  C_SystemParticipant_ApplicationParticipant__BoundedContext *-- C_SystemParticipant_ApplicationParticipant__Classification : classification
+  C_SystemParticipant_ApplicationParticipant__InternalPartitionRelation *-- C_SystemParticipant_ApplicationParticipant__RelationKind : kind
+  C_SystemParticipant_ApplicationParticipant__InternalPartitionRelation *-- C_SystemParticipant_ApplicationParticipant__UsageEvidence : evidence 0..*
+  C_SystemParticipant_ApplicationParticipant__MessageChannel *-- C_SystemParticipant_ApplicationParticipant__Technology : technology
+  C_SystemParticipant_ApplicationParticipant__MessageChannel *-- C_SystemParticipant_ApplicationParticipant__Flow : flow
+  C_SystemParticipant_ApplicationParticipant__MessageChannel *-- C_SystemParticipant_ApplicationParticipant__NameSource : source
+  C_SystemParticipant_ApplicationParticipant__MessageChannel *-- C_SystemParticipant_ApplicationParticipant__ConfigurationValue : configuration
+  C_SystemParticipant_ApplicationParticipant__MessageChannel *-- C_SystemParticipant_ApplicationParticipant__Destination : destination
+  C_SystemParticipant_ApplicationParticipant__DatabaseUse *-- C_SystemParticipant_ApplicationParticipant__Access : access 0..*
+  C_SystemParticipant_ApplicationParticipant__HandoverPath *-- C_SystemParticipant_ApplicationParticipant__EntryPoint : sender
+  C_SystemParticipant_ApplicationParticipant__HandoverPath *-- C_SystemParticipant_ApplicationParticipant__Handover : handovers 0..*
+  C_SystemParticipant_ApplicationParticipant__HandoverPath *-- C_SystemParticipant_ApplicationParticipant__EntryPoint : triggers 0..*
+  C_SystemParticipant_ApplicationParticipant__Operation *-- C_SystemParticipant_ApplicationParticipant__Parameter : parameters 0..*
+  C_SystemParticipant_ApplicationParticipant__Operation *-- C_SystemParticipant_ApplicationParticipant__HttpEndpoint : http
+  C_SystemParticipant_ApplicationParticipant__UsageEvidence *-- C_SystemParticipant_ApplicationParticipant__Kind : kind
+  C_SystemParticipant_ApplicationParticipant__Destination *-- C_SystemParticipant_ApplicationParticipant__Distribution : distribution 0..*
+  C_SystemParticipant_ApplicationParticipant__Destination *-- C_SystemParticipant_ApplicationParticipant__Choice : choice
+  C_SystemParticipant_ApplicationParticipant__EntryPoint *-- C_SystemParticipant_ApplicationParticipant__EntryKind : kind
+  C_SystemParticipant_ApplicationParticipant__Handover *-- C_SystemParticipant_ApplicationParticipant__EntryPoint : writer
+  C_SystemParticipant_ApplicationParticipant__Handover *-- C_SystemParticipant_ApplicationParticipant__EntryPoint : reader
+  C_SystemParticipant_ApplicationParticipant__Choice *-- C_SystemParticipant_ApplicationParticipant__ConfigurationValue : setting
+  C_SystemParticipant_ApplicationParticipant__Choice *-- C_SystemParticipant_ApplicationParticipant__Distribution : whenEqual
+  C_SystemParticipant_ApplicationParticipant__Choice *-- C_SystemParticipant_ApplicationParticipant__Distribution : otherwise
 }
 class "⟦in:app⟧ AnalyzeApplicationCommand" as C_AnalyzeApplicationCommand <<DomainCommand>> {
   {field} input: AnalysisInput
@@ -189,11 +256,6 @@ class "⟦in:app⟧ AnalyzeWorkspaceCommand" as C_AnalyzeWorkspaceCommand <<Doma
   {field} options: AnalysisOptions
   {field} progress: AnalysisProgress
 }
-class "⟦in:app⟧ BuildModelCommand" as C_BuildModelCommand <<DomainCommand>> {
-  {field} configFile: Path
-  {field} input: AnalysisInput
-  {field} strict: boolean
-}
 class "⟦in:app⟧ CompareCodeStatesCommand" as C_CompareCodeStatesCommand <<DomainCommand>> {
   {field} workspaceFile: Path
   {field} application: String
@@ -204,14 +266,24 @@ class "⟦in:app⟧ CompareCodeStatesCommand" as C_CompareCodeStatesCommand <<Do
   {field} output: DiffOutput
   {field} progress: WorkspaceProgress
 }
+class "⟦in:app⟧ Command" as C_Command <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} application: String
+}
+class "⟦in:app⟧ ShowEffectiveConfigurationCommand" as C_ShowEffectiveConfigurationCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} applications: Set<String>
+  {field} options: RunOptions
+}
 class "⟦in:app⟧ GenerateDiagramsCommand" as C_GenerateDiagramsCommand <<DomainCommand>> {
   {field} model: BuildModelResult
   {field} input: AnalysisInput
   {field} outputDirectory: Path
 }
-class "⟦in:app⟧ Command" as C_Command <<DomainCommand>> {
-  {field} workspaceFile: Path
-  {field} application: String
+class "⟦in:app⟧ BuildModelCommand" as C_BuildModelCommand <<DomainCommand>> {
+  {field} configFile: Path
+  {field} input: AnalysisInput
+  {field} strict: boolean
 }
 class "⟦in:app⟧ RunWorkspaceCommand" as C_RunWorkspaceCommand <<DomainCommand>> {
   {field} workspaceFile: Path
@@ -219,17 +291,21 @@ class "⟦in:app⟧ RunWorkspaceCommand" as C_RunWorkspaceCommand <<DomainComman
   {field} options: RunOptions
   {field} progress: WorkspaceProgress
 }
+class "⟦out:app⟧ ApplicationSettingsPort" as C_ApplicationSettingsPort <<SecondaryPort>> {
+  {field} + Map<String, ConfigurationValue> read(AnalysisInput)
+}
+class "⟦app:app⟧ AdapterModelService" as C_AdapterModelService <<ApplicationService>> {
+  {field} + ArchitectureModel enrich(ArchitectureModel, DddlensConfiguration, AnalysisInput)
+}
 class "⟦in:app⟧ AnalyzeApplicationUseCase" as C_AnalyzeApplicationUseCase <<ApplicationService>> {
   {field} + AnalysisResult execute(AnalyzeApplicationCommand)
 }
 class "⟦in:app⟧ AnalyzeWorkspaceUseCase" as C_AnalyzeWorkspaceUseCase <<ApplicationService>> {
   {field} + WorkspaceAnalysisResult execute(AnalyzeWorkspaceCommand)
 }
-class "⟦in:app⟧ BuildArchitectureModelUseCase" as C_BuildArchitectureModelUseCase <<ApplicationService>> {
-  {field} + BuildModelResult execute(BuildModelCommand)
-}
-class "⟦in:app⟧ ChangeRulesUseCase" as C_ChangeRulesUseCase <<ApplicationService>> {
-  {field} + RuleChangeResult execute(RuleCommand)
+class "⟦app:app⟧ AnalysisService" as C_AnalysisService <<ApplicationService>> {
+  {field} + AnalysisService.Analysis analyze(AnalysisInput, Path, Path, AnalysisOptions)
+  {field} + List<String> profileNames()
 }
 class "⟦in:app⟧ CheckCodeStateUseCase" as C_CheckCodeStateUseCase <<ApplicationService>> {
   {field} + CodeStates.Check execute(CheckCodeStateUseCase.CheckStateQuery)
@@ -237,17 +313,20 @@ class "⟦in:app⟧ CheckCodeStateUseCase" as C_CheckCodeStateUseCase <<Applicat
 class "⟦in:app⟧ CompareCodeStatesUseCase" as C_CompareCodeStatesUseCase <<ApplicationService>> {
   {field} + CodeStatesDiff execute(CompareCodeStatesCommand)
 }
+class "⟦in:app⟧ LoadCodeStatesUseCase" as C_LoadCodeStatesUseCase <<ApplicationService>> {
+  {field} + CodeStates execute(LoadCodeStatesUseCase.CodeStatesQuery)
+}
+class "⟦app:app⟧ CodeStatesService" as C_CodeStatesService <<ApplicationService>> {
+  {field} + AnalysedState analyse(Application, Path, String, RunOptions, WorkspacePreparationService.PreparationProgress, Runnable)
+  {field} + Application application(Path, String)
+  {field} + Path repository(Application)
+  {field} + String resolve(Application, String)
+}
+class "⟦in:app⟧ ChangeRulesUseCase" as C_ChangeRulesUseCase <<ApplicationService>> {
+  {field} + RuleChangeResult execute(RuleCommand)
+}
 class "⟦in:app⟧ CorrectAssignmentUseCase" as C_CorrectAssignmentUseCase <<ApplicationService>> {
   {field} + CorrectionResult execute(CorrectionCommand)
-}
-class "⟦in:app⟧ GenerateConfigurationUseCase" as C_GenerateConfigurationUseCase <<ApplicationService>> {
-  {field} + Wizard.Analysis execute(String, String)
-}
-class "⟦in:app⟧ GenerateDiagramsUseCase" as C_GenerateDiagramsUseCase <<ApplicationService>> {
-  {field} + GenerationResult execute(GenerateDiagramsCommand)
-}
-class "⟦in:app⟧ InspectSourcesUseCase" as C_InspectSourcesUseCase <<ApplicationService>> {
-  {field} + Wizard.Inspection execute(Wizard.Sources)
 }
 class "⟦in:app⟧ LoadAccessOptionsUseCase" as C_LoadAccessOptionsUseCase <<ApplicationService>> {
   {field} + View.AccessOptions execute(String, String, String)
@@ -255,11 +334,11 @@ class "⟦in:app⟧ LoadAccessOptionsUseCase" as C_LoadAccessOptionsUseCase <<Ap
 class "⟦in:app⟧ LoadAnalysisViewUseCase" as C_LoadAnalysisViewUseCase <<ApplicationService>> {
   {field} + View.Analysis execute(String)
 }
-class "⟦in:app⟧ LoadCodeStatesUseCase" as C_LoadCodeStatesUseCase <<ApplicationService>> {
-  {field} + CodeStates execute(LoadCodeStatesUseCase.CodeStatesQuery)
-}
 class "⟦in:app⟧ LoadConfigurationViewUseCase" as C_LoadConfigurationViewUseCase <<ApplicationService>> {
   {field} + View.Configuration execute(String)
+}
+class "⟦in:app⟧ LoadEffectiveConfigurationUseCase" as C_LoadEffectiveConfigurationUseCase <<ApplicationService>> {
+  {field} + View.EffectiveConfiguration execute(String)
 }
 class "⟦in:app⟧ LoadFixOptionsUseCase" as C_LoadFixOptionsUseCase <<ApplicationService>> {
   {field} + View.FixOptions execute(String, String)
@@ -276,45 +355,40 @@ class "⟦in:app⟧ PreviewRuleChangeUseCase" as C_PreviewRuleChangeUseCase <<Ap
 class "⟦in:app⟧ QuickRunUseCase" as C_QuickRunUseCase <<ApplicationService>> {
   {field} + QuickRunUseCase.Result execute(QuickRunUseCase.Command)
 }
-class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationService>> {
-  {field} + WorkspaceResult execute(RunWorkspaceCommand)
-}
-class "⟦in:app⟧ SaveWorkspaceUseCase" as C_SaveWorkspaceUseCase <<ApplicationService>> {
-  {field} + Wizard.Saved execute(Wizard.Save)
-}
 class "⟦in:app⟧ SetAccessUseCase" as C_SetAccessUseCase <<ApplicationService>> {
   {field} + CorrectionResult execute(AccessCommand)
 }
+class "⟦in:app⟧ ShowEffectiveConfigurationUseCase" as C_ShowEffectiveConfigurationUseCase <<ApplicationService>> {
+  {field} + EffectiveConfigurationResult execute(ShowEffectiveConfigurationCommand)
+}
 class "⟦in:app⟧ StartAnalysisUseCase" as C_StartAnalysisUseCase <<ApplicationService>> {
   {field} + View.Analysis execute(String)
-}
-class "⟦in:app⟧ TestBuildCommandUseCase" as C_TestBuildCommandUseCase <<ApplicationService>> {
-  {field} + Wizard.BuildTest execute(String, String)
 }
 class "⟦app:app⟧ AccessCorrectionService" as C_AccessCorrectionService <<ApplicationService>> {
   {field} + View.AccessOptions options(String, String, String)
   {field} + CorrectionResult preview(AccessCommand)
   {field} + CorrectionResult save(AccessCommand)
 }
-class "⟦app:app⟧ AnalysisService" as C_AnalysisService <<ApplicationService>> {
-  {field} + AnalysisService.Analysis analyze(AnalysisInput, Path, Path, AnalysisOptions)
-  {field} + List<String> profileNames()
-}
 class "⟦app:app⟧ AnalysisViewService" as C_AnalysisViewService <<ApplicationService>> {
   {field} + Optional<View.Proposal> proposal(String, String)
   {field} + View.Analysis run(String)
   {field} + View.Analysis view(String)
 }
-class "⟦app:app⟧ CodeStatesService" as C_CodeStatesService <<ApplicationService>> {
-  {field} + AnalysedState analyse(Application, Path, String, RunOptions, WorkspacePreparationService.PreparationProgress, Runnable)
-  {field} + Application application(Path, String)
-  {field} + Path repository(Application)
-  {field} + String resolve(Application, String)
-}
 class "⟦app:app⟧ CorrectionService" as C_CorrectionService <<ApplicationService>> {
   {field} + View.FixOptions options(String, String)
   {field} + CorrectionResult preview(CorrectionCommand)
   {field} + CorrectionResult save(CorrectionCommand)
+}
+class "⟦app:app⟧ RulesService" as C_RulesService <<ApplicationService>> {
+  {field} + RulesService.Analysed analysed(String, DddlensConfiguration)
+  {field} + View.Configuration configuration(String)
+  {field} + View.EffectiveConfiguration effective(String)
+  {field} + Thread prepareInBackground()
+  {field} + RuleChangeResult preview(RuleCommand)
+  {field} + RuleChangeResult save(RuleCommand)
+}
+class "⟦in:app⟧ GenerateDiagramsUseCase" as C_GenerateDiagramsUseCase <<ApplicationService>> {
+  {field} + GenerationResult execute(GenerateDiagramsCommand)
 }
 class "⟦app:app⟧ DocumentationService" as C_DocumentationService <<ApplicationService>> {
   {field} + BuiltModel buildModel(Path, AnalysisInput, boolean)
@@ -328,11 +402,18 @@ class "⟦app:app⟧ DocumentationService" as C_DocumentationService <<Applicati
   {field} + TypeInventory readTypes(AnalysisInput)
   {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List)
   {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput)
+  {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput, Map)
   {field} + UseCaseKinds useCaseKinds(BuiltModel, AnalysisInput, Path)
   {field} + List<UseCaseView> useCaseViews(BuiltModel, AnalysisInput, Path)
 }
+class "⟦in:app⟧ BuildArchitectureModelUseCase" as C_BuildArchitectureModelUseCase <<ApplicationService>> {
+  {field} + BuildModelResult execute(BuildModelCommand)
+}
 class "⟦app:app⟧ ModelAssemblyService" as C_ModelAssemblyService <<ApplicationService>> {
   {field} + ArchitectureModel assemble(SourceContext, boolean)
+  {field} + ConventionReport conventionReport(DddlensConfiguration, ConventionService.Effective, ArchitectureModel, TypeInventory, Function)
+  {field} + ArchitectureModel dataAccess(ArchitectureModel, DddlensConfiguration)
+  {field} + ConventionService.Effective effective(DddlensConfiguration, Collection)
   {field} + Map<TypeRef, String> moduleOfType(TypeInventory)
   {field} + ArchitectureModel modules(ArchitectureModel, DddlensConfiguration, boolean)
   {field} + ArchitectureModel modules(ArchitectureModel, DddlensConfiguration, boolean, List)
@@ -341,22 +422,34 @@ class "⟦app:app⟧ ModelAssemblyService" as C_ModelAssemblyService <<Applicati
   {field} + ArchitectureModel place(ArchitectureModel, DddlensConfiguration)
   {field} + ModuleFacts readModules(TypeInventory)
 }
-class "⟦app:app⟧ RulesService" as C_RulesService <<ApplicationService>> {
-  {field} + RulesService.Analysed analysed(String, DddlensConfiguration)
-  {field} + View.Configuration configuration(String)
-  {field} + Thread prepareInBackground()
-  {field} + RuleChangeResult preview(RuleCommand)
-  {field} + RuleChangeResult save(RuleCommand)
+class "⟦in:app⟧ GenerateConfigurationUseCase" as C_GenerateConfigurationUseCase <<ApplicationService>> {
+  {field} + Wizard.Analysis execute(String, String)
 }
-class "⟦app:app⟧ SystemOverviewService" as C_SystemOverviewService <<ApplicationService>> {
-  {field} + SystemResult create(Workspace, Collection)
-  {field} + Optional<SystemModel> model(Workspace, Collection)
+class "⟦in:app⟧ InspectSourcesUseCase" as C_InspectSourcesUseCase <<ApplicationService>> {
+  {field} + Wizard.Inspection execute(Wizard.Sources)
+}
+class "⟦in:app⟧ SaveWorkspaceUseCase" as C_SaveWorkspaceUseCase <<ApplicationService>> {
+  {field} + Wizard.Saved execute(Wizard.Save)
+}
+class "⟦in:app⟧ TestBuildCommandUseCase" as C_TestBuildCommandUseCase <<ApplicationService>> {
+  {field} + Wizard.BuildTest execute(String, String)
 }
 class "⟦app:app⟧ WizardService" as C_WizardService <<ApplicationService>> {
   {field} + Wizard.Analysis generate(String, String)
   {field} + Wizard.Inspection inspect(Wizard.Sources)
   {field} + Wizard.Saved save(Wizard.Save)
   {field} + Wizard.BuildTest testBuild(String, String)
+}
+class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationService>> {
+  {field} + WorkspaceResult execute(RunWorkspaceCommand)
+}
+class "⟦app:app⟧ SystemOverviewService" as C_SystemOverviewService <<ApplicationService>> {
+  {field} + SystemResult create(Workspace, Collection)
+  {field} + SystemResult create(Workspace, Collection, List)
+  {field} + SystemResult create(Workspace, Collection, List, Map)
+  {field} + Optional<SystemModel> model(Workspace, Collection)
+  {field} + Optional<SystemModel> model(Workspace, Collection, List)
+  {field} + Optional<SystemModel> model(Workspace, Collection, List, Map)
 }
 class "⟦d:dom⟧ PartitionRelationDerivation" as C_PartitionRelationDerivation <<DomainService>> {
   {field} + PartitionRelationDerivation.Result derive(ArchitectureModel, PartitionAssignments, List)
@@ -376,54 +469,61 @@ class "⟦d:dom⟧ RelationKindRule" as C_RelationKindRule <<DomainService>> {
 }
 class "⟦d:dom⟧ SystemAssembler" as C_SystemAssembler <<DomainService>> {
   {field} + SystemModel assemble(Workspace, Collection)
+  {field} + SystemModel assemble(Workspace, Collection, Map)
 }
-C_AccessCorrectionService --> C_RulesService
+C_ApplicationSettingsPort ..> F_SystemParticipant_ApplicationParticipant : «provides» ApplicationSettingsPort.read ConfigurationValue
+C_AdapterModelService --> C_ApplicationSettingsPort
 C_AnalysisService --> C_DocumentationService
-C_AnalysisViewService --> C_AnalysisService
-C_CodeStatesService --> C_DocumentationService
-C_CorrectionService --> C_AnalysisViewService
-C_DocumentationService --> C_ModelAssemblyService
-C_ModelAssemblyService --> C_PartitionRelationDerivation
-C_RulesService --> C_DocumentationService
-C_SystemOverviewService --> C_SystemAssembler
-C_WizardService --> C_AnalysisService
 C_AnalyzeApplicationUseCase --> C_AnalysisService
 C_AnalyzeApplicationCommand ..> C_AnalyzeApplicationUseCase : «is processed by» AnalyzeApplicationHandler.execute
 C_AnalyzeWorkspaceUseCase --> C_AnalysisService
 C_AnalyzeWorkspaceCommand ..> C_AnalyzeWorkspaceUseCase : «is processed by» AnalyzeWorkspaceHandler.execute
-C_BuildArchitectureModelUseCase --> C_DocumentationService
-C_BuildModelCommand ..> C_BuildArchitectureModelUseCase : «is processed by» BuildArchitectureModelHandler.execute
-C_ChangeRulesUseCase --> C_RulesService
+C_CodeStatesService --> C_DocumentationService
 C_CheckCodeStateUseCase --> C_CodeStatesService
 C_CompareCodeStatesUseCase --> C_CodeStatesService
 C_CompareCodeStatesCommand ..> C_CompareCodeStatesUseCase : «is processed by» CompareCodeStatesHandler.execute
+C_LoadCodeStatesUseCase --> C_CodeStatesService
+C_AccessCorrectionService --> C_RulesService
+C_AnalysisViewService --> C_AnalysisService
+C_CorrectionService --> C_AnalysisViewService
+C_RulesService --> C_DocumentationService
+C_ChangeRulesUseCase --> C_RulesService
 C_CorrectAssignmentUseCase --> C_CorrectionService
-C_GenerateConfigurationUseCase --> C_WizardService
-C_GenerateDiagramsUseCase --> C_DocumentationService
-C_GenerateDiagramsCommand ..> C_GenerateDiagramsUseCase : «is processed by» GenerateDiagramsHandler.execute
-C_InspectSourcesUseCase --> C_WizardService
 C_LoadAccessOptionsUseCase --> C_AccessCorrectionService
 C_LoadAnalysisViewUseCase --> C_AnalysisViewService
-C_LoadCodeStatesUseCase --> C_CodeStatesService
 C_LoadConfigurationViewUseCase --> C_RulesService
+C_LoadEffectiveConfigurationUseCase --> C_RulesService
 C_LoadFixOptionsUseCase --> C_CorrectionService
 C_PreviewAccessUseCase --> C_AccessCorrectionService
 C_PreviewCorrectionUseCase --> C_CorrectionService
 C_PreviewRuleChangeUseCase --> C_RulesService
 C_QuickRunUseCase --> C_DocumentationService
 C_Command ..> C_QuickRunUseCase : «is processed by» QuickRunHandler.execute
+C_SetAccessUseCase --> C_AccessCorrectionService
+C_ShowEffectiveConfigurationUseCase --> C_DocumentationService
+C_ShowEffectiveConfigurationCommand ..> C_ShowEffectiveConfigurationUseCase : «is processed by» ShowEffectiveConfigurationHandler.execute
+C_StartAnalysisUseCase --> C_AnalysisViewService
+C_DocumentationService --> C_ModelAssemblyService
+C_DocumentationService --> C_AdapterModelService
+C_GenerateDiagramsUseCase --> C_DocumentationService
+C_GenerateDiagramsCommand ..> C_GenerateDiagramsUseCase : «is processed by» GenerateDiagramsHandler.execute
+C_ModelAssemblyService --> C_PartitionRelationDerivation
+C_BuildArchitectureModelUseCase --> C_DocumentationService
+C_BuildModelCommand ..> C_BuildArchitectureModelUseCase : «is processed by» BuildArchitectureModelHandler.execute
+C_WizardService --> C_AnalysisService
+C_GenerateConfigurationUseCase --> C_WizardService
+C_InspectSourcesUseCase --> C_WizardService
+C_SaveWorkspaceUseCase --> C_WizardService
+C_TestBuildCommandUseCase --> C_WizardService
+C_SystemOverviewService --> C_SystemAssembler
 C_RunWorkspaceUseCase --> C_DocumentationService
 C_RunWorkspaceUseCase --> C_SystemOverviewService
 C_RunWorkspaceCommand ..> C_RunWorkspaceUseCase : «is processed by» RunWorkspaceHandler.execute
-C_SaveWorkspaceUseCase --> C_WizardService
-C_SetAccessUseCase --> C_AccessCorrectionService
-C_StartAnalysisUseCase --> C_AnalysisViewService
-C_TestBuildCommandUseCase --> C_WizardService
-C_PartitionRelationDerivation ..> C_ApplicationParticipant__ApplicationParticipant : «uses» InternalPartitionRelation
+C_PartitionRelationDerivation ..> F_SystemParticipant_ApplicationParticipant : «uses» InternalPartitionRelation
 C_AnticorruptionLayerRule ..|> C_RelationKindRule
 C_ConformistRule ..|> C_RelationKindRule
-C_InterfaceMatcher ..> C_ApplicationParticipant__ApplicationParticipant : «uses» UsedInterface
-C_RelationKindRule ..> C_ApplicationParticipant__ApplicationParticipant : «uses» UsedInterface
+C_InterfaceMatcher ..> F_SystemParticipant_ApplicationParticipant : «uses» UsedInterface
+C_RelationKindRule ..> F_SystemParticipant_ApplicationParticipant : «uses» UsedInterface
 C_SystemAssembler --> C_RelationKindRule
 legend top left
 <b>Legend</b>
@@ -431,8 +531,9 @@ legend top left
 |<#FFFFCC> ValueObject | d — Domain | app — dddlens-application |
 |<#FFFFCC> Enum | app — Application | dom — dddlens-domain |
 |<#FFB266> DomainCommand | in — Inbound port |  |
-|<#EEE8D5> ApplicationService |  |  |
+|<#EEE8D5> ApplicationService | out — Outbound port |  |
 |<#E0E0E0> DomainService |  |  |
+|<#FFE6CC> SecondaryPort |  |  |
 endlegend
 right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
 @enduml

@@ -36,18 +36,18 @@ in — Inbound port
 app — dddlens-application
 ]
 ]
-// !!! de.kimmlingen.dddlens.application.port.in.GenerateDiagramsCommand !!!
+// !!! de.kimmlingen.dddlens.application.diagrams.port.in.GenerateDiagramsCommand !!!
 [<DC> ⟦in:app⟧ GenerateDiagramsCommand <<DomainCommand>> |
 model: BuildModelResult
 input: AnalysisInput
 outputDirectory: Path
 ]
-// !!! de.kimmlingen.dddlens.application.port.in.GenerateDiagramsUseCase !!!
+// !!! de.kimmlingen.dddlens.application.diagrams.port.in.GenerateDiagramsUseCase !!!
 [<AS> ⟦in:app⟧ GenerateDiagramsUseCase <<ApplicationService>> |
 + GenerationResult execute(GenerateDiagramsCommand)
 ]
 [<AF> GenerationResult <<Model>>|
-// !!! de.kimmlingen.dddlens.application.port.in.GenerationResult !!!
+// !!! de.kimmlingen.dddlens.application.diagrams.port.in.GenerationResult !!!
 [<APM> ⟦in:app⟧ GenerationResult <<ApplicationModel>> |
 files: List<Path>
 findings: List<Finding>

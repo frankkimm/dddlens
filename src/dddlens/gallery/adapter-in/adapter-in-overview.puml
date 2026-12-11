@@ -41,27 +41,78 @@ skinparam class {
 }
 class "⟦a.in:cli⟧ AnalyzeCommand" as C_AnalyzeCommand <<PrimaryAdapter>> {
   --
+  {method} +PluginOptions pluginOptions()
+  {method} +Path pluginWorkspace()
   {method} +Integer call()
+}
+class "⟦a.in:cli⟧ UsesPlugins" as C_UsesPlugins <<Api>> {
+  --
+  {method} +PluginOptions pluginOptions()
+  {method} +Path pluginWorkspace()
+}
+class "⟦in:app⟧ AnalyzeWorkspaceUseCase" as C_AnalyzeWorkspaceUseCase <<ApplicationService>> {
+  --
+  {method} +WorkspaceAnalysisResult execute(AnalyzeWorkspaceCommand)
+}
+class "⟦a.in:cli⟧ CleanCommand" as C_CleanCommand <<Controller>> {
+  --
+  {method} +Integer call()
+}
+class "⟦in:app⟧ ClearCopiesUseCase" as C_ClearCopiesUseCase <<ApplicationService>> {
+  --
+  {method} +ClearedCopies execute(ClearCopiesCommand)
+}
+class "⟦a.in:cli⟧ ConfigCommand" as C_ConfigCommand <<PrimaryAdapter>> {
+  --
+  {method} +Integer call()
+}
+class "⟦in:app⟧ ShowEffectiveConfigurationUseCase" as C_ShowEffectiveConfigurationUseCase <<ApplicationService>> {
+  --
+  {method} +EffectiveConfigurationResult execute(ShowEffectiveConfigurationCommand)
 }
 class "⟦a.in:cli⟧ DiffCommand" as C_DiffCommand <<PrimaryAdapter>> {
   --
+  {method} +PluginOptions pluginOptions()
+  {method} +Path pluginWorkspace()
   {method} +Integer call()
+}
+class "⟦in:app⟧ CompareModelsUseCase" as C_CompareModelsUseCase <<ApplicationService>> {
+  --
+  {method} +ModelDiffResult execute(CompareModelsCommand)
+}
+class "⟦in:app⟧ CompareWorkspaceUseCase" as C_CompareWorkspaceUseCase <<ApplicationService>> {
+  --
+  {method} +WorkspaceDiff execute(CompareWorkspaceCommand)
+}
+class "⟦in:app⟧ CompareCodeStatesUseCase" as C_CompareCodeStatesUseCase <<ApplicationService>> {
+  --
+  {method} +CodeStatesDiff execute(CompareCodeStatesCommand)
 }
 class "⟦a.in:cli⟧ RunCommand" as C_RunCommand <<PrimaryAdapter>> {
   --
+  {method} +PluginOptions pluginOptions()
+  {method} +Path pluginWorkspace()
   {method} +Integer call()
+}
+class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationService>> {
+  --
+  {method} +WorkspaceResult execute(RunWorkspaceCommand)
 }
 class "⟦a.in:mp⟧ AnalyzeMojo" as C_AnalyzeMojo <<PrimaryAdapter>> {
   --
   {method} +void execute()
 }
-class "⟦in:app⟧ AnalyzeApplicationUseCase" as C_AnalyzeApplicationUseCase <<ApplicationService>> {
-  --
-  {method} +AnalysisResult execute(AnalyzeApplicationCommand)
-}
 class "⟦in:app⟧ CompileSourcesUseCase" as C_CompileSourcesUseCase <<ApplicationService>> {
   --
   {method} +CompiledInput execute(CompileSourcesCommand)
+}
+class "⟦in:app⟧ CollectCodeFactsUseCase" as C_CollectCodeFactsUseCase <<ApplicationService>> {
+  --
+  {method} +CodeFacts execute(CollectCodeFactsCommand)
+}
+class "⟦in:app⟧ AnalyzeApplicationUseCase" as C_AnalyzeApplicationUseCase <<ApplicationService>> {
+  --
+  {method} +AnalysisResult execute(AnalyzeApplicationCommand)
 }
 class "⟦a.in:mp⟧ DiagramMojo" as C_DiagramMojo <<PrimaryAdapter>> {
   --
@@ -79,20 +130,263 @@ class "⟦a.in:mp⟧ WorkspaceMojo" as C_WorkspaceMojo <<PrimaryAdapter>> {
   --
   {method} +void execute()
 }
+class "⟦a.in:ui⟧ CodeComparisons" as C_CodeComparisons <<Controller>> {
+  --
+  {method} +void close()
+}
+class "⟦in:app⟧ LoadViewUseCase" as C_LoadViewUseCase <<ApplicationService>> {
+  --
+  {method} +View execute(ViewQuery)
+}
 class "⟦a.in:ui⟧ CommandController" as C_CommandController <<PrimaryAdapter>>
+class "⟦in:app⟧ OpenWorkspaceUseCase" as C_OpenWorkspaceUseCase <<ApplicationService>> {
+  --
+  {method} +Status execute(Path)
+}
+class "⟦in:app⟧ CorrectAssignmentUseCase" as C_CorrectAssignmentUseCase <<ApplicationService>> {
+  --
+  {method} +CorrectionResult execute(CorrectionCommand)
+}
+class "⟦in:app⟧ StartAnalysisUseCase" as C_StartAnalysisUseCase <<ApplicationService>> {
+  --
+  {method} +Analysis execute(application: String)
+}
+class "⟦in:app⟧ ChangeRulesUseCase" as C_ChangeRulesUseCase <<ApplicationService>> {
+  --
+  {method} +RuleChangeResult execute(RuleCommand)
+}
+class "⟦in:app⟧ RecordStateUseCase" as C_RecordStateUseCase <<ApplicationService>> {
+  --
+  {method} +RecordResult execute(Set<String>, successful: boolean, text: String)
+}
+class "⟦in:app⟧ LoadSettingsUseCase" as C_LoadSettingsUseCase <<ApplicationService>> {
+  --
+  {method} +Settings execute()
+}
+class "⟦in:app⟧ ChangeSettingsUseCase" as C_ChangeSettingsUseCase <<ApplicationService>> {
+  --
+  {method} +Settings execute(SettingsCommand)
+}
+class "⟦in:app⟧ DiscardChangesUseCase" as C_DiscardChangesUseCase <<ApplicationService>> {
+  --
+  {method} +PendingChanges execute(application: String, fingerprint: String)
+}
+class "⟦in:app⟧ CommitChangesUseCase" as C_CommitChangesUseCase <<ApplicationService>> {
+  --
+  {method} +RecordResult execute(application: String, fingerprint: String, message: String)
+}
+class "⟦in:app⟧ TestBuildCommandUseCase" as C_TestBuildCommandUseCase <<ApplicationService>> {
+  --
+  {method} +BuildTest execute(directory: String, command: String)
+}
+class "⟦in:app⟧ SaveWorkspaceUseCase" as C_SaveWorkspaceUseCase <<ApplicationService>> {
+  --
+  {method} +Saved execute(Save)
+}
+class "⟦in:app⟧ GenerateConfigurationUseCase" as C_GenerateConfigurationUseCase <<ApplicationService>> {
+  --
+  {method} +Analysis execute(application: String, profile: String)
+}
+class "⟦in:app⟧ SetAccessUseCase" as C_SetAccessUseCase <<ApplicationService>> {
+  --
+  {method} +CorrectionResult execute(AccessCommand)
+}
+class "⟦in:app⟧ ChoosePathUseCase" as C_ChoosePathUseCase <<ApplicationService>> {
+  --
+  {method} +Optional<Path> execute(ChoosePathQuery)
+}
+class "⟦in:app⟧ OpenInIdeUseCase" as C_OpenInIdeUseCase <<ApplicationService>> {
+  --
+  {method} +Result execute(Command)
+}
+class "⟦in:app⟧ SetPrefixUseCase" as C_SetPrefixUseCase <<ApplicationService>> {
+  --
+  {method} +PrefixResult execute(PrefixCommand)
+}
+class "⟦in:app⟧ AssignChannelUseCase" as C_AssignChannelUseCase <<ApplicationService>> {
+  --
+  {method} +ChannelDeclarationResult execute(ChannelAssignmentCommand)
+}
+class "⟦in:app⟧ DeclareExternalChannelUseCase" as C_DeclareExternalChannelUseCase <<ApplicationService>> {
+  --
+  {method} +ChannelDeclarationResult execute(ExternalChannelCommand)
+}
+class "⟦a.in:ui⟧ FullRuns" as C_FullRuns <<Controller>> {
+  --
+  {method} +void close()
+}
 class "⟦a.in:ui⟧ QueryController" as C_QueryController <<PrimaryAdapter>>
-C_AnalyzeMojo --> C_AnalyzeApplicationUseCase
+class "⟦in:app⟧ ReadSourceFileUseCase" as C_ReadSourceFileUseCase <<ApplicationService>> {
+  --
+  {method} +Source execute(application: String, type: String)
+}
+class "⟦in:app⟧ LoadFixOptionsUseCase" as C_LoadFixOptionsUseCase <<ApplicationService>> {
+  --
+  {method} +FixOptions execute(application: String, type: String)
+}
+class "⟦in:app⟧ PreviewCorrectionUseCase" as C_PreviewCorrectionUseCase <<ApplicationService>> {
+  --
+  {method} +CorrectionResult execute(CorrectionCommand)
+}
+class "⟦in:app⟧ LoadAnalysisViewUseCase" as C_LoadAnalysisViewUseCase <<ApplicationService>> {
+  --
+  {method} +Analysis execute(application: String)
+}
+class "⟦in:app⟧ LoadConfigurationViewUseCase" as C_LoadConfigurationViewUseCase <<ApplicationService>> {
+  --
+  {method} +Configuration execute(application: String)
+}
+class "⟦in:app⟧ PreviewRuleChangeUseCase" as C_PreviewRuleChangeUseCase <<ApplicationService>> {
+  --
+  {method} +RuleChangeResult execute(RuleCommand)
+}
+class "⟦in:app⟧ LoadPendingChangesUseCase" as C_LoadPendingChangesUseCase <<ApplicationService>> {
+  --
+  {method} +PendingChanges execute(application: String)
+}
+class "⟦in:app⟧ LoadHistoryUseCase" as C_LoadHistoryUseCase <<ApplicationService>> {
+  --
+  {method} +History execute(application: String, skip: int, limit: int)
+}
+class "⟦in:app⟧ LoadComparisonUseCase" as C_LoadComparisonUseCase <<ApplicationService>> {
+  --
+  {method} +Comparison execute(from: String, to: String)
+}
+class "⟦in:app⟧ LoadCodeChangesUseCase" as C_LoadCodeChangesUseCase <<ApplicationService>> {
+  --
+  {method} +CodeChanges execute(application: String, from: String, to: String)
+}
+class "⟦in:app⟧ LoadCodeDiffUseCase" as C_LoadCodeDiffUseCase <<ApplicationService>> {
+  --
+  {method} +CodeDiff execute(application: String, from: String, to: String, path: String)
+}
+class "⟦in:app⟧ InspectSourcesUseCase" as C_InspectSourcesUseCase <<ApplicationService>> {
+  --
+  {method} +Inspection execute(Sources)
+}
+class "⟦in:app⟧ LoadAccessOptionsUseCase" as C_LoadAccessOptionsUseCase <<ApplicationService>> {
+  --
+  {method} +AccessOptions execute(application: String, useCase: String, table: String)
+}
+class "⟦in:app⟧ PreviewAccessUseCase" as C_PreviewAccessUseCase <<ApplicationService>> {
+  --
+  {method} +CorrectionResult execute(AccessCommand)
+}
+class "⟦in:app⟧ LoadCodeStatesUseCase" as C_LoadCodeStatesUseCase <<ApplicationService>> {
+  --
+  {method} +CodeStates execute(CodeStatesQuery)
+}
+class "⟦in:app⟧ CheckCodeStateUseCase" as C_CheckCodeStateUseCase <<ApplicationService>> {
+  --
+  {method} +Check execute(CheckStateQuery)
+}
+class "⟦in:app⟧ LoadApplicationFilesUseCase" as C_LoadApplicationFilesUseCase <<ApplicationService>> {
+  --
+  {method} +ApplicationFiles execute(Path, application: String)
+}
+class "⟦in:app⟧ ReadApplicationFileUseCase" as C_ReadApplicationFileUseCase <<ApplicationService>> {
+  --
+  {method} +Content execute(ReadFileQuery)
+}
+class "⟦in:app⟧ CheckPathDialogUseCase" as C_CheckPathDialogUseCase <<ApplicationService>> {
+  --
+  {method} +boolean execute()
+}
+class "⟦in:app⟧ LoadEffectiveConfigurationUseCase" as C_LoadEffectiveConfigurationUseCase <<ApplicationService>> {
+  --
+  {method} +EffectiveConfiguration execute(application: String)
+}
+class "⟦a.in:ui⟧ RunRegistry" as C_RunRegistry <<Controller>> {
+  --
+  {method} +void close()
+}
+class "⟦in:app⟧ QuickRunUseCase" as C_QuickRunUseCase <<ApplicationService>> {
+  --
+  {method} +Result execute(Command)
+}
+class "⟦a.in:ui⟧ UiServer" as C_UiServer <<Controller>> {
+  --
+  {method} +int start()
+  {method} +void prepare()
+  {method} +void publish(name: String, json: String)
+  {method} +void close()
+}
+class "⟦a.in:ui⟧ WorkspaceFiles" as C_WorkspaceFiles <<Controller>>
+C_UsesPlugins <|.. C_AnalyzeCommand
+C_AnalyzeCommand --> C_AnalyzeWorkspaceUseCase
+C_CleanCommand --> C_ClearCopiesUseCase
+C_ConfigCommand --> C_ShowEffectiveConfigurationUseCase
+C_UsesPlugins <|.. C_DiffCommand
+C_DiffCommand --> C_CompareModelsUseCase
+C_DiffCommand --> C_CompareWorkspaceUseCase
+C_DiffCommand --> C_CompareCodeStatesUseCase
+C_UsesPlugins <|.. C_RunCommand
+C_RunCommand --> C_RunWorkspaceUseCase
 C_AnalyzeMojo --> C_CompileSourcesUseCase
+C_AnalyzeMojo --> C_CollectCodeFactsUseCase
+C_AnalyzeMojo --> C_AnalyzeApplicationUseCase
+C_DiagramMojo --> C_CompileSourcesUseCase
+C_DiagramMojo --> C_CollectCodeFactsUseCase
 C_DiagramMojo --> C_BuildArchitectureModelUseCase
 C_DiagramMojo --> C_GenerateDiagramsUseCase
-C_DiagramMojo --> C_CompileSourcesUseCase
+C_WorkspaceMojo --> C_RunWorkspaceUseCase
+C_CodeComparisons --> C_LoadViewUseCase
+C_CodeComparisons --> C_CompareCodeStatesUseCase
+C_CommandController --> C_OpenWorkspaceUseCase
+C_CommandController --> C_CorrectAssignmentUseCase
+C_CommandController --> C_StartAnalysisUseCase
+C_CommandController --> C_ChangeRulesUseCase
+C_CommandController --> C_RecordStateUseCase
+C_CommandController --> C_LoadSettingsUseCase
+C_CommandController --> C_ChangeSettingsUseCase
+C_CommandController --> C_DiscardChangesUseCase
+C_CommandController --> C_CommitChangesUseCase
+C_CommandController --> C_TestBuildCommandUseCase
+C_CommandController --> C_SaveWorkspaceUseCase
+C_CommandController --> C_GenerateConfigurationUseCase
+C_CommandController --> C_SetAccessUseCase
+C_CommandController --> C_ChoosePathUseCase
+C_CommandController --> C_OpenInIdeUseCase
+C_CommandController --> C_SetPrefixUseCase
+C_CommandController --> C_AssignChannelUseCase
+C_CommandController --> C_DeclareExternalChannelUseCase
+C_FullRuns --> C_LoadViewUseCase
+C_FullRuns --> C_RunWorkspaceUseCase
+C_FullRuns --> C_RecordStateUseCase
+C_QueryController --> C_LoadViewUseCase
+C_QueryController --> C_ReadSourceFileUseCase
+C_QueryController --> C_LoadFixOptionsUseCase
+C_QueryController --> C_PreviewCorrectionUseCase
+C_QueryController --> C_LoadAnalysisViewUseCase
+C_QueryController --> C_LoadConfigurationViewUseCase
+C_QueryController --> C_PreviewRuleChangeUseCase
+C_QueryController --> C_LoadSettingsUseCase
+C_QueryController --> C_LoadPendingChangesUseCase
+C_QueryController --> C_LoadHistoryUseCase
+C_QueryController --> C_LoadComparisonUseCase
+C_QueryController --> C_LoadCodeChangesUseCase
+C_QueryController --> C_LoadCodeDiffUseCase
+C_QueryController --> C_InspectSourcesUseCase
+C_QueryController --> C_LoadAccessOptionsUseCase
+C_QueryController --> C_PreviewAccessUseCase
+C_QueryController --> C_ClearCopiesUseCase
+C_QueryController --> C_LoadCodeStatesUseCase
+C_QueryController --> C_CheckCodeStateUseCase
+C_QueryController --> C_LoadApplicationFilesUseCase
+C_QueryController --> C_ReadApplicationFileUseCase
+C_QueryController --> C_CheckPathDialogUseCase
+C_QueryController --> C_LoadEffectiveConfigurationUseCase
+C_RunRegistry --> C_LoadViewUseCase
+C_RunRegistry --> C_QuickRunUseCase
+C_RunRegistry --> C_LoadConfigurationViewUseCase
+C_WorkspaceFiles --> C_LoadViewUseCase
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |
 |<#EEE8D5> ApplicationService | in — Inbound port | app — dddlens-application |
 |<#DAE8FC> PrimaryAdapter | a.in — Inbound adapter | cli — dddlens-cli |
-|  |  | mp — dddlens-maven-plugin |
-|  |  | ui — dddlens-ui |
+|<#D5E8D4> Controller |  | mp — dddlens-maven-plugin |
+|<#EEE8D5> Api |  | ui — dddlens-ui |
 endlegend
 right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
 @enduml

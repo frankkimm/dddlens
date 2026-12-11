@@ -1,9 +1,9 @@
 package de.kimmlingen.dddlens.acceptance;
 
+import de.kimmlingen.dddlens.application.diagrams.model.RendererCoordinates;
+import de.kimmlingen.dddlens.application.diagrams.port.out.ImageRenderPort;
+import de.kimmlingen.dddlens.application.diagrams.port.out.RendererProvisionPort;
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.RendererCoordinates;
-import de.kimmlingen.dddlens.application.port.out.ImageRenderPort;
-import de.kimmlingen.dddlens.application.port.out.RendererProvisionPort;
 import de.kimmlingen.dddlens.domain.diagram.ImageSettings;
 import java.util.ArrayList;
 import java.util.List;

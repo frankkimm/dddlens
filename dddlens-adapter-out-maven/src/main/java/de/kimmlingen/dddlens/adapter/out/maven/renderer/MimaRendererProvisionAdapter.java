@@ -1,12 +1,12 @@
 package de.kimmlingen.dddlens.adapter.out.maven.renderer;
 
+import de.kimmlingen.dddlens.application.diagrams.model.RendererCoordinates;
+import de.kimmlingen.dddlens.application.diagrams.port.out.ImageRenderPort;
+import de.kimmlingen.dddlens.application.diagrams.port.out.RendererProvisionPort;
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.AnalysisInput;
-import de.kimmlingen.dddlens.application.model.RendererCoordinates;
-import de.kimmlingen.dddlens.application.model.RepositorySettings;
-import de.kimmlingen.dddlens.application.port.out.ArtifactResolutionPort;
-import de.kimmlingen.dddlens.application.port.out.ImageRenderPort;
-import de.kimmlingen.dddlens.application.port.out.RendererProvisionPort;
+import de.kimmlingen.dddlens.application.rolemodel.model.AnalysisInput;
+import de.kimmlingen.dddlens.application.workspace.model.RepositorySettings;
+import de.kimmlingen.dddlens.application.workspace.port.out.ArtifactResolutionPort;
 import de.kimmlingen.dddlens.domain.diagram.ImageIsolation;
 import de.kimmlingen.dddlens.domain.diagram.ImageSettings;
 import de.kimmlingen.dddlens.domain.diagram.ImageSource;

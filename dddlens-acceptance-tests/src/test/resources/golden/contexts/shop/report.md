@@ -85,3 +85,20 @@ Everything each use case touches; one diagram per use case in use-cases/. Use ca
 | INFO | USE_CASE_CHAIN_OPEN | DDDLENS-117 Use case InvoiceService: the chain ends at InvoiceService (no inbound adapter). |
 | INFO | USE_CASE_CHAIN_OPEN | DDDLENS-117 Use case OrderService: the chain ends at OrderRepository (port without adapter). |
 | INFO | USE_CASE_CHAIN_OPEN | DDDLENS-117 Use case OrderService: the chain ends at OrderService (no inbound adapter). |
+
+
+## Conventions
+
+- Convention `diagramDefaults` is switched off.
+
+### Entries that can be left out
+
+| Section | Entry | Covered by |
+|---|---|---|
+| `classes` | `application.port.out.PaymentPort` | `profileRules:hexagonal` |
+| `classes` | `domain.Order` | `profileRules:hexagonal` |
+| `classes` | `domain.OrderLine` | `profileRules:hexagonal` |
+| `rules` | `commands` | `profileRules:hexagonal` |
+| `rules` | `identities` | `profileRules:hexagonal` |
+| `rules` | `services` | `profileRules:hexagonal` |
+| `rules` | `values` | `profileRules:hexagonal` |

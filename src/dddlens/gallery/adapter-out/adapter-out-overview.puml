@@ -39,37 +39,22 @@ skinparam class {
   BackgroundColor<<Table>> #FFF2CC
   BackgroundColor<<ValueObject>> #FFFFCC
 }
-class "⟦a.out:aob⟧ ClassFileInventoryAdapter" as C_ClassFileInventoryAdapter <<Adapter>>
-class "⟦out:app⟧ TypeInventoryPort" as C_TypeInventoryPort <<SecondaryPort>> {
+class "⟦a.out:api⟧ ApiTextAdapter" as C_ApiTextAdapter <<Adapter>>
+class "⟦out:app⟧ ApiTextPort" as C_ApiTextPort <<SecondaryPort>> {
   --
-  {method} +TypeInventory read(AnalysisInput)
+  {method} +Optional<String> file(Path)
+  {method} +Optional<String> archive(Path)
+  {method} +Optional<String> address(address: String)
+  {method} +List<String> descriptions(Path)
+  {method} +Optional<String> location(location: String)
+  {method} +List<Path> asyncApiFiles(Path)
 }
-class "⟦a.out:aob⟧ DlcMarkerRoleSourceAdapter" as C_DlcMarkerRoleSourceAdapter <<Adapter>>
-class "⟦out:app⟧ RoleSourcePort" as C_RoleSourcePort <<SecondaryPort>> {
+class "⟦a.out:api⟧ FrontendFolderAdapter" as C_FrontendFolderAdapter <<Adapter>>
+class "⟦out:app⟧ FrontendFolderPort" as C_FrontendFolderPort <<SecondaryPort>> {
   --
-  {method} +RoleSourceKind kind()
-  {method} +RoleSourceResult contribute(SourceContext)
-}
-class "⟦a.out:aob⟧ EnhancementAdapter" as C_EnhancementAdapter <<Adapter>>
-class "⟦out:app⟧ EnhancementPort" as C_EnhancementPort <<SecondaryPort>> {
-  --
-  {method} +void enhance(EnhancementPlan, ArchitectureModel, RenderingEnvironment)
-}
-class "⟦a.out:aob⟧ JMoleculesRoleSourceAdapter" as C_JMoleculesRoleSourceAdapter <<Adapter>>
-class "⟦a.out:aob⟧ AdapterCodeAdapter" as C_AdapterCodeAdapter <<Adapter>>
-class "⟦out:app⟧ AdapterCodePort" as C_AdapterCodePort <<SecondaryPort>> {
-  --
-  {method} +AdapterCode open(RenderingEnvironment)
-}
-class "⟦a.out:aob⟧ AdapterModelAdapter" as C_AdapterModelAdapter <<Adapter>>
-class "⟦out:app⟧ AdapterSourcePort" as C_AdapterSourcePort <<SecondaryPort>> {
-  --
-  {method} +AdapterModel read(ArchitectureModel, DddlensConfiguration, AnalysisInput)
-}
-class "⟦a.out:aod⟧ DlcSequenceDiagramAdapter" as C_DlcSequenceDiagramAdapter <<Adapter>>
-class "⟦out:app⟧ WovenSequenceDiagramPort" as C_WovenSequenceDiagramPort <<SecondaryPort>> {
-  --
-  {method} +List<Diagram> render(ArchitectureModel, RenderingEnvironment)
+  {method} +Optional<Folder> frontend(Path)
+  {method} +OptionalInt httpPort(Path)
+  {method} +List<Path> frontendFolders(Path)
 }
 class "⟦a.out:aog⟧ GitCheckoutAdapter" as C_GitCheckoutAdapter <<Adapter>>
 class "⟦out:app⟧ RepositoryCheckoutPort" as C_RepositoryCheckoutPort <<SecondaryPort>> {
@@ -126,48 +111,50 @@ class "⟦out:app⟧ WorkspaceRepositoryPort" as C_WorkspaceRepositoryPort <<Sec
   {method} +Optional<Path> stateFile(Path)
   {method} +Optional<String> fileAt(Path, commit: String, path: String)
 }
-class "⟦a.out:aoj⟧ AnalysisExportAdapter" as C_AnalysisExportAdapter <<Adapter>>
-class "⟦out:app⟧ AnalysisExportPort" as C_AnalysisExportPort <<SecondaryPort>> {
+class "⟦a.out:jav⟧ ClassFileInventoryAdapter" as C_ClassFileInventoryAdapter <<Adapter>>
+class "⟦out:app⟧ TypeInventoryPort" as C_TypeInventoryPort <<SecondaryPort>> {
   --
-  {method} +Document export(AnalysisOutcome)
+  {method} +TypeInventory read(AnalysisInput)
 }
-class "⟦a.out:aoj⟧ DiffExportAdapter" as C_DiffExportAdapter <<Adapter>>
-class "⟦out:app⟧ DiffExportPort" as C_DiffExportPort <<SecondaryPort>> {
+class "⟦a.out:jav⟧ EnhancementAdapter" as C_EnhancementAdapter <<Adapter>>
+class "⟦out:app⟧ EnhancementPort" as C_EnhancementPort <<SecondaryPort>> {
   --
-  {method} +Document export(ModelDiff, Map<DiffCondition, Integer>)
-  {method} +Document export(WorkspaceDiff, Map<DiffCondition, Integer>)
+  {method} +void enhance(EnhancementPlan, ArchitectureModel, RenderingEnvironment)
 }
-class "⟦a.out:aoj⟧ ModelExportAdapter" as C_ModelExportAdapter <<Adapter>>
-class "⟦out:app⟧ ModelExportPort" as C_ModelExportPort <<SecondaryPort>> {
+class "⟦a.out:jav⟧ AdapterCodeAdapter" as C_AdapterCodeAdapter <<Adapter>>
+class "⟦out:app⟧ AdapterCodePort" as C_AdapterCodePort <<SecondaryPort>> {
   --
-  {method} +Document export(ArchitectureModel, RenderingEnvironment)
-  {method} +Document export(ArchitectureModel, RenderingEnvironment, List<DiagramImages>)
+  {method} +AdapterCode open(RenderingEnvironment)
 }
-class "⟦a.out:aoj⟧ ModelExportReaderAdapter" as C_ModelExportReaderAdapter <<Adapter>>
-class "⟦out:app⟧ ModelExportReaderPort" as C_ModelExportReaderPort <<SecondaryPort>> {
+class "⟦a.out:jav⟧ AdapterModelAdapter" as C_AdapterModelAdapter <<Adapter>>
+class "⟦out:app⟧ AdapterSourcePort" as C_AdapterSourcePort <<SecondaryPort>> {
   --
-  {method} +ExportedModel read(json: String, label: String)
+  {method} +AdapterModel read(ArchitectureModel, DddlensConfiguration, AnalysisInput)
 }
-class "⟦a.out:aoj⟧ RunRecordAdapter" as C_RunRecordAdapter <<Adapter>>
-class "⟦out:app⟧ RunRecordPort" as C_RunRecordPort <<SecondaryPort>> {
+class "⟦a.out:jav⟧ DlcSequenceDiagramAdapter" as C_DlcSequenceDiagramAdapter <<Adapter>>
+class "⟦out:app⟧ WovenSequenceDiagramPort" as C_WovenSequenceDiagramPort <<SecondaryPort>> {
   --
-  {method} +List<RunRecord> read(Path)
-  {method} +void write(Path, List<RunRecord>)
+  {method} +List<Diagram> render(ArchitectureModel, RenderingEnvironment)
 }
-class "⟦a.out:aoj⟧ SystemExportAdapter" as C_SystemExportAdapter <<Adapter>>
-class "⟦out:app⟧ SystemExportPort" as C_SystemExportPort <<SecondaryPort>> {
-  --
-  {method} +Path write(SystemModel, SystemSettings)
-}
-class "⟦a.out:aoj⟧ SystemExportReaderAdapter" as C_SystemExportReaderAdapter <<Adapter>>
-class "⟦out:app⟧ SystemExportReaderPort" as C_SystemExportReaderPort <<SecondaryPort>> {
-  --
-  {method} +ExportedSystem read(json: String, label: String)
-}
-class "⟦a.out:aol⟧ LiquibaseForeignKeysAdapter" as C_LiquibaseForeignKeysAdapter <<Adapter>>
+class "⟦a.out:jav⟧ LiquibaseForeignKeysAdapter" as C_LiquibaseForeignKeysAdapter <<Adapter>>
 class "⟦out:app⟧ SchemaPort" as C_SchemaPort <<SecondaryPort>> {
   --
   {method} +List<ForeignKey> foreignKeys(AnalysisInput, directory: String)
+}
+class "⟦a.out:jav⟧ ApplicationSettingsAdapter" as C_ApplicationSettingsAdapter <<Adapter>>
+class "⟦out:app⟧ ApplicationSettingsPort" as C_ApplicationSettingsPort <<SecondaryPort>> {
+  --
+  {method} +Map<String, ConfigurationValue> read(AnalysisInput)
+}
+class "⟦a.out:jav⟧ EcjSourceCompilationAdapter" as C_EcjSourceCompilationAdapter <<Adapter>>
+class "⟦out:app⟧ SourceCompilationPort" as C_SourceCompilationPort <<SecondaryPort>> {
+  --
+  {method} +CompiledSources compile(List<ProjectModule>, List<ProjectModule>, List<Path>, Path)
+}
+class "⟦a.out:jav⟧ SourceFileAdapter" as C_SourceFileAdapter <<Adapter>>
+class "⟦out:app⟧ SourceFilePort" as C_SourceFilePort <<SecondaryPort>> {
+  --
+  {method} +Optional<Path> locate(Path, type: String)
 }
 class "⟦a.out:aom⟧ MavenModulePomAdapter" as C_MavenModulePomAdapter <<Adapter>>
 class "⟦out:app⟧ ModulePomPort" as C_ModulePomPort <<SecondaryPort>> {
@@ -196,23 +183,62 @@ class "⟦out:app⟧ ImageRenderPort" as C_ImageRenderPort <<SecondaryPort>> {
   {method} +ImageSource source()
   {method} +List<RenderedImage> render(List<ImageRequest>, ImageSettings)
 }
-class "⟦a.out:aop⟧ NativePathDialogAdapter" as C_NativePathDialogAdapter <<Adapter>>
+class "⟦a.out:out⟧ AnalysisExportAdapter" as C_AnalysisExportAdapter <<Adapter>>
+class "⟦out:app⟧ AnalysisExportPort" as C_AnalysisExportPort <<SecondaryPort>> {
+  --
+  {method} +Document export(AnalysisOutcome)
+}
+class "⟦a.out:out⟧ DiffExportAdapter" as C_DiffExportAdapter <<Adapter>>
+class "⟦out:app⟧ DiffExportPort" as C_DiffExportPort <<SecondaryPort>> {
+  --
+  {method} +Document export(ModelDiff, Map<DiffCondition, Integer>)
+  {method} +Document export(WorkspaceDiff, Map<DiffCondition, Integer>)
+}
+class "⟦a.out:out⟧ ModelExportAdapter" as C_ModelExportAdapter <<Adapter>>
+class "⟦out:app⟧ ModelExportPort" as C_ModelExportPort <<SecondaryPort>> {
+  --
+  {method} +Document export(ArchitectureModel, RenderingEnvironment)
+  {method} +Document export(ArchitectureModel, RenderingEnvironment, List<DiagramImages>)
+  {method} +List<Document> exports(ArchitectureModel, RenderingEnvironment, List<DiagramImages>)
+}
+class "⟦a.out:out⟧ ModelExportReaderAdapter" as C_ModelExportReaderAdapter <<Adapter>>
+class "⟦out:app⟧ ModelExportReaderPort" as C_ModelExportReaderPort <<SecondaryPort>> {
+  --
+  {method} +ExportedModel read(json: String, label: String)
+}
+class "⟦a.out:out⟧ RunRecordAdapter" as C_RunRecordAdapter <<Adapter>>
+class "⟦out:app⟧ RunRecordPort" as C_RunRecordPort <<SecondaryPort>> {
+  --
+  {method} +List<RunRecord> read(Path)
+  {method} +void write(Path, List<RunRecord>)
+}
+class "⟦a.out:out⟧ SystemExportAdapter" as C_SystemExportAdapter <<Adapter>>
+class "⟦out:app⟧ SystemExportPort" as C_SystemExportPort <<SecondaryPort>> {
+  --
+  {method} +Path write(SystemModel, SystemSettings)
+}
+class "⟦a.out:out⟧ SystemExportReaderAdapter" as C_SystemExportReaderAdapter <<Adapter>>
+class "⟦out:app⟧ SystemExportReaderPort" as C_SystemExportReaderPort <<SecondaryPort>> {
+  --
+  {method} +ExportedSystem read(json: String, label: String)
+}
+class "⟦a.out:aop2⟧ NativePathDialogAdapter" as C_NativePathDialogAdapter <<Adapter>>
 class "⟦out:app⟧ PathDialogPort" as C_PathDialogPort <<SecondaryPort>> {
   --
   {method} +boolean available()
   {method} +Optional<Path> choose(PathKind, title: String, Path)
 }
-class "⟦a.out:aop⟧ ProcessBuildAdapter" as C_ProcessBuildAdapter <<Adapter>>
+class "⟦a.out:aop2⟧ ProcessBuildAdapter" as C_ProcessBuildAdapter <<Adapter>>
 class "⟦out:app⟧ BuildPort" as C_BuildPort <<SecondaryPort>> {
   --
   {method} +BuildRun run(Build, timeout: Duration, Path, Consumer<String>)
 }
-class "⟦a.out:aop⟧ ProcessIdeLauncherAdapter" as C_ProcessIdeLauncherAdapter <<Adapter>>
+class "⟦a.out:aop2⟧ ProcessIdeLauncherAdapter" as C_ProcessIdeLauncherAdapter <<Adapter>>
 class "⟦out:app⟧ IdeLauncherPort" as C_IdeLauncherPort <<SecondaryPort>> {
   --
   {method} +void open(Path, Ide, Path, line: int)
 }
-class "⟦a.out:aop⟧ UserSettingsAdapter" as C_UserSettingsAdapter <<Adapter>>
+class "⟦a.out:aop2⟧ UserSettingsAdapter" as C_UserSettingsAdapter <<Adapter>>
 class "⟦out:app⟧ MachineSettingsPort" as C_MachineSettingsPort <<SecondaryPort>> {
   --
   {method} +MachineSettings read()
@@ -221,15 +247,15 @@ class "⟦out:app⟧ MachineSettingsPort" as C_MachineSettingsPort <<SecondaryPo
   {method} +Optional<Path> program(Ide)
   {method} +Path location()
 }
-class "⟦a.out:aop2⟧ HexagonalApplicationProfileAdapter" as C_HexagonalApplicationProfileAdapter <<Adapter>>
+class "⟦a.out:aop3⟧ HexagonalApplicationProfileAdapter" as C_HexagonalApplicationProfileAdapter <<Adapter>>
 class "⟦out:app⟧ ArchitectureProfilePort" as C_ArchitectureProfilePort <<SecondaryPort>> {
   --
   {method} +String name()
   {method} +ProfileAssessment assess(TypeFacts)
   {method} +ProfileProposal propose(TypeFacts)
 }
-class "⟦a.out:aop2⟧ HexagonalProfileAdapter" as C_HexagonalProfileAdapter <<Adapter>>
-class "⟦a.out:aop2⟧ LayeredProfileAdapter" as C_LayeredProfileAdapter <<Adapter>>
+class "⟦a.out:aop3⟧ HexagonalProfileAdapter" as C_HexagonalProfileAdapter <<Adapter>>
+class "⟦a.out:aop3⟧ LayeredProfileAdapter" as C_LayeredProfileAdapter <<Adapter>>
 class "⟦a.out:aor⟧ FileOutputAdapter" as C_FileOutputAdapter <<Adapter>>
 class "⟦out:app⟧ OutputPort" as C_OutputPort <<SecondaryPort>> {
   --
@@ -316,19 +342,11 @@ class "⟦out:app⟧ ModuleDiagramPort" as C_ModuleDiagramPort <<SecondaryPort>>
   --
   {method} +Optional<Diagram> render(ArchitectureModel, RenderingEnvironment)
 }
-class "⟦a.out:aor⟧ AsciiDocPageAdapter" as C_AsciiDocPageAdapter <<Adapter>>
-class "⟦out:app⟧ DocumentationPagePort" as C_DocumentationPagePort <<SecondaryPort>> {
-  --
-  {method} +DocumentationFormat format()
-  {method} +Document render(Page, PageContext)
-}
 class "⟦a.out:aor⟧ GeneratedPagesOutputAdapter" as C_GeneratedPagesOutputAdapter <<Adapter>>
 class "⟦out:app⟧ PageOutputPort" as C_PageOutputPort <<SecondaryPort>> {
   --
   {method} +PageWriteResult write(Path, List<Document>, Set<String>)
 }
-class "⟦a.out:aor⟧ HtmlPageAdapter" as C_HtmlPageAdapter <<Adapter>>
-class "⟦a.out:aor⟧ MarkdownPageAdapter" as C_MarkdownPageAdapter <<Adapter>>
 class "⟦a.out:aor⟧ UseCaseDiagramAdapter" as C_UseCaseDiagramAdapter <<Adapter>>
 class "⟦out:app⟧ UseCaseDiagramPort" as C_UseCaseDiagramPort <<SecondaryPort>> {
   --
@@ -336,16 +354,6 @@ class "⟦out:app⟧ UseCaseDiagramPort" as C_UseCaseDiagramPort <<SecondaryPort
 }
 class "⟦a.out:rn⟧ NomnomlImageRenderAdapter" as C_NomnomlImageRenderAdapter <<Adapter>>
 class "⟦a.out:rp⟧ PlantUmlImageRenderAdapter" as C_PlantUmlImageRenderAdapter <<Adapter>>
-class "⟦a.out:aos⟧ EcjSourceCompilationAdapter" as C_EcjSourceCompilationAdapter <<Adapter>>
-class "⟦out:app⟧ SourceCompilationPort" as C_SourceCompilationPort <<SecondaryPort>> {
-  --
-  {method} +CompiledSources compile(List<ProjectModule>, List<ProjectModule>, List<Path>, Path)
-}
-class "⟦a.out:aos⟧ SourceFileAdapter" as C_SourceFileAdapter <<Adapter>>
-class "⟦out:app⟧ SourceFilePort" as C_SourceFilePort <<SecondaryPort>> {
-  --
-  {method} +Optional<Path> locate(Path, type: String)
-}
 class "⟦a.out:aoy⟧ YamlConfigurationAdapter" as C_YamlConfigurationAdapter <<Adapter>>
 class "⟦out:app⟧ ConfigurationPort" as C_ConfigurationPort <<SecondaryPort>> {
   --
@@ -366,6 +374,11 @@ class "⟦out:app⟧ ConfigurationWriterPort" as C_ConfigurationWriterPort <<Sec
   {method} +void removeProposal(Path)
 }
 class "⟦a.out:aoy⟧ YamlRoleSourceAdapter" as C_YamlRoleSourceAdapter <<Adapter>>
+class "⟦out:app⟧ RoleSourcePort" as C_RoleSourcePort <<SecondaryPort>> {
+  --
+  {method} +RoleSourceKind kind()
+  {method} +RoleSourceResult contribute(SourceContext)
+}
 class "⟦a.out:aoy⟧ YamlWorkspaceAdapter" as C_YamlWorkspaceAdapter <<Adapter>>
 class "⟦out:app⟧ WorkspacePort" as C_WorkspacePort <<SecondaryPort>> {
   --
@@ -385,15 +398,15 @@ class "⟦out:app⟧ WorkspaceEditPort" as C_WorkspaceEditPort <<SecondaryPort>>
   {method} +String withApplications(EditableText, List<NewApplication>, List<String>)
   {method} +String withCommits(EditableText, Map<String, String>)
   {method} +String newWorkspace(Path, List<NewApplication>)
+  {method} +String withFrontends(Path, text: String, List<NewFrontend>)
+  {method} +String withPrefixes(EditableText, frontend: String, List<PrefixMapping>)
+  {method} +String withChannelAssignment(EditableText, application: String, key: String, contract: String)
+  {method} +String withApis(EditableText, application: String, List<ApiSource>)
+  {method} +String withExternalChannel(EditableText, system: String, sends: boolean, contract: String, subscription: String)
   {method} +EditableText create(Path, text: String)
 }
-C_TypeInventoryPort <|.. C_ClassFileInventoryAdapter
-C_RoleSourcePort <|.. C_DlcMarkerRoleSourceAdapter
-C_EnhancementPort <|.. C_EnhancementAdapter
-C_RoleSourcePort <|.. C_JMoleculesRoleSourceAdapter
-C_AdapterCodePort <|.. C_AdapterCodeAdapter
-C_AdapterSourcePort <|.. C_AdapterModelAdapter
-C_WovenSequenceDiagramPort <|.. C_DlcSequenceDiagramAdapter
+C_ApiTextPort <|.. C_ApiTextAdapter
+C_FrontendFolderPort <|.. C_FrontendFolderAdapter
 C_RepositoryCheckoutPort <|.. C_GitCheckoutAdapter
 C_CodeChangesPort <|.. C_GitCodeChangesAdapter
 C_HistoryPort <|.. C_GitHistoryAdapter
@@ -403,6 +416,20 @@ C_RemoteRepositoryPort <|.. C_GitRemoteRepositoryAdapter
 C_RepositoryStatesPort <|.. C_GitRepositoryStatesAdapter
 C_StateCopiesPort <|.. C_GitStateCopiesAdapter
 C_WorkspaceRepositoryPort <|.. C_GitWorkspaceRepositoryAdapter
+C_TypeInventoryPort <|.. C_ClassFileInventoryAdapter
+C_EnhancementPort <|.. C_EnhancementAdapter
+C_AdapterCodePort <|.. C_AdapterCodeAdapter
+C_AdapterSourcePort <|.. C_AdapterModelAdapter
+C_WovenSequenceDiagramPort <|.. C_DlcSequenceDiagramAdapter
+C_SchemaPort <|.. C_LiquibaseForeignKeysAdapter
+C_ApplicationSettingsPort <|.. C_ApplicationSettingsAdapter
+C_SourceCompilationPort <|.. C_EcjSourceCompilationAdapter
+C_SourceFilePort <|.. C_SourceFileAdapter
+C_ModulePomPort <|.. C_MavenModulePomAdapter
+C_ProjectStructurePort <|.. C_MavenProjectStructureAdapter
+C_ArtifactResolutionPort <|.. C_MimaArtifactResolutionAdapter
+C_RendererProvisionPort <|.. C_MimaRendererProvisionAdapter
+C_ImageRenderPort <|.. C_RendererProcess
 C_AnalysisExportPort <|.. C_AnalysisExportAdapter
 C_DiffExportPort <|.. C_DiffExportAdapter
 C_ModelExportPort <|.. C_ModelExportAdapter
@@ -410,12 +437,6 @@ C_ModelExportReaderPort <|.. C_ModelExportReaderAdapter
 C_RunRecordPort <|.. C_RunRecordAdapter
 C_SystemExportPort <|.. C_SystemExportAdapter
 C_SystemExportReaderPort <|.. C_SystemExportReaderAdapter
-C_SchemaPort <|.. C_LiquibaseForeignKeysAdapter
-C_ModulePomPort <|.. C_MavenModulePomAdapter
-C_ProjectStructurePort <|.. C_MavenProjectStructureAdapter
-C_ArtifactResolutionPort <|.. C_MimaArtifactResolutionAdapter
-C_RendererProvisionPort <|.. C_MimaRendererProvisionAdapter
-C_ImageRenderPort <|.. C_RendererProcess
 C_PathDialogPort <|.. C_NativePathDialogAdapter
 C_BuildPort <|.. C_ProcessBuildAdapter
 C_IdeLauncherPort <|.. C_ProcessIdeLauncherAdapter
@@ -438,15 +459,10 @@ C_AdapterDiagramPort <|.. C_AdapterDiagramAdapter
 C_AnalysisReportPort <|.. C_AnalysisReportAdapter
 C_DiffReportPort <|.. C_DiffReportAdapter
 C_ModuleDiagramPort <|.. C_ModuleDiagramAdapter
-C_DocumentationPagePort <|.. C_AsciiDocPageAdapter
 C_PageOutputPort <|.. C_GeneratedPagesOutputAdapter
-C_DocumentationPagePort <|.. C_HtmlPageAdapter
-C_DocumentationPagePort <|.. C_MarkdownPageAdapter
 C_UseCaseDiagramPort <|.. C_UseCaseDiagramAdapter
 C_ImageRenderPort <|.. C_NomnomlImageRenderAdapter
 C_ImageRenderPort <|.. C_PlantUmlImageRenderAdapter
-C_SourceCompilationPort <|.. C_EcjSourceCompilationAdapter
-C_SourceFilePort <|.. C_SourceFileAdapter
 C_ConfigurationPort <|.. C_YamlConfigurationAdapter
 C_ConfigurationEditPort <|.. C_YamlConfigurationEditAdapter
 C_ConfigurationWriterPort <|.. C_YamlConfigurationWriterAdapter
@@ -457,14 +473,14 @@ C_WorkspaceEditPort <|.. C_YamlWorkspaceEditAdapter
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |= Modules |
-|<#FFE6CC> SecondaryPort | out — Outbound port | aob — dddlens-adapter-out-bytecode | aor — dddlens-adapter-out-render |
-|<#F8CECC> Adapter | a.out — Outbound adapter | aod — dddlens-adapter-out-dlc | aos — dddlens-adapter-out-sources |
-|  |  | aog — dddlens-adapter-out-git | aoy — dddlens-adapter-out-yaml |
-|  |  | aoj — dddlens-adapter-out-json | app — dddlens-application |
-|  |  | aol — dddlens-adapter-out-liquibase | rn — dddlens-renderer-nomnoml |
-|  |  | aom — dddlens-adapter-out-maven | rp — dddlens-renderer-plantuml |
-|  |  | aop — dddlens-adapter-out-process |  |
-|  |  | aop2 — dddlens-adapter-out-profiles |  |
+|<#FFE6CC> SecondaryPort | out — Outbound port | aog — dddlens-adapter-out-git | jav — dddlens-java |
+|<#F8CECC> Adapter | a.out — Outbound adapter | aom — dddlens-adapter-out-maven | out — dddlens-output |
+|  |  | aop2 — dddlens-adapter-out-process | rn — dddlens-renderer-nomnoml |
+|  |  | aop3 — dddlens-adapter-out-profiles | rp — dddlens-renderer-plantuml |
+|  |  | aor — dddlens-adapter-out-render |  |
+|  |  | aoy — dddlens-adapter-out-yaml |  |
+|  |  | api — dddlens-api |  |
+|  |  | app — dddlens-application |  |
 endlegend
 right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
 @enduml

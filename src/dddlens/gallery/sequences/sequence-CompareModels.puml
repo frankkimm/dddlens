@@ -18,12 +18,12 @@ skinparam participant {
 participant "⟦app:app⟧ CompareModelsHandler" as P1 <<ApplicationService>>
 participant "⟦app:app⟧ DiffService" as P2 <<ApplicationService>>
 participant "⟦a.out:aor⟧ TextFileAdapter" as P3 <<Adapter>>
-participant "⟦a.out:aoj⟧ ModelExportReaderAdapter" as P4 <<Adapter>>
-participant "⟦a.out:aoj⟧ JsonTree" as P5 <<Adapter>>
+participant "⟦a.out:out⟧ ModelExportReaderAdapter" as P4 <<Adapter>>
+participant "⟦a.out:out⟧ JsonTree" as P5 <<Adapter>>
 participant "⟦d:dom⟧ ModelDiffService" as P6 <<DomainService>>
 participant "⟦a.out:aor⟧ DiffReportAdapter" as P7 <<Adapter>>
 participant "⟦a.out:aor⟧ MarkdownSection" as P8 <<Adapter>>
-participant "⟦a.out:aoj⟧ DiffExportAdapter" as P9 <<Adapter>>
+participant "⟦a.out:out⟧ DiffExportAdapter" as P9 <<Adapter>>
 [-> P1 : execute(CompareModelsCommand)
 activate P1
 P1 -> P2 : read(ModelSource)
@@ -65,10 +65,10 @@ deactivate P1
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |
-|<#EEE8D5> ApplicationService | d — Domain | aoj — dddlens-adapter-out-json |
-|<#E0E0E0> DomainService | app — Application | aor — dddlens-adapter-out-render |
-|<#F8CECC> Adapter | a.out — Outbound adapter | app — dddlens-application |
-|  |  | dom — dddlens-domain |
+|<#EEE8D5> ApplicationService | d — Domain | aor — dddlens-adapter-out-render |
+|<#E0E0E0> DomainService | app — Application | app — dddlens-application |
+|<#F8CECC> Adapter | a.out — Outbound adapter | dom — dddlens-domain |
+|  |  | out — dddlens-output |
 endlegend
 right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
 @enduml

@@ -109,6 +109,11 @@
         <span>{{ card.ref.label }}</span><span class="count">{{ navNote(card) }}</span>
       </a>
     }
+    @for (frontend of frontends(); track frontend) {
+      <a class="nav" [routerLink]="['/frontend', frontend]" routerLinkActive="active">
+        <span>{{ frontend }}</span><span class="count">{{ i18n.t('frontend') }}</span>
+      </a>
+    }
     <h2>{{ i18n.t('tools') }}</h2>
     @if (status.value()?.open) {
       <button class="nav navbutton" type="button" (click)="runPanel.show()">{{ i18n.t('fullRun') }} …
@@ -159,14 +164,17 @@
       <section class="card files" aria-labelledby="images-title">
         <div class="images-head">
           <h3 id="images-title">{{ i18n.t('images') }}</h3>
-          <div class="toggle" role="group" [attr.aria-label]="i18n.t('imageForm')">
-            <button type="button" class="btn small" [attr.aria-pressed]="imageForm() === 'plantuml'" (click)="setImageForm('plantuml')">PlantUML</button>
-            <button type="button" class="btn small" [attr.aria-pressed]="imageForm() === 'nomnoml'" (click)="setImageForm('nomnoml')">nomnoml</button>
-          </div>
         </div>
         @for (file of pictures(); track $index) {
-          <a [href]="fileUrl(imagePath(file))" target="_blank" rel="noopener">{{ file.label }}
-            @if (imagePath(file) !== chosenPath(file)) { <small class="sub">({{ otherForm() }})</small> }</a>
+          @if (diagramLinks() === 'both') {
+            <p class="image-links"><span>{{ file.label }}</span>
+              @if (file.path) { <a [href]="fileUrl(file.path)">nomnoml</a> }
+              @if (file.path && file.plantUml) { · }
+              @if (file.plantUml) { <a [href]="fileUrl(file.plantUml)">PlantUML</a> }</p>
+          } @else {
+            <a [href]="fileUrl(imagePath(file))">{{ file.label }}
+              @if (imagePath(file) !== chosenPath(file)) { <small class="sub">({{ otherForm() }})</small> }</a>
+          }
         }
       </section>
     }
@@ -174,7 +182,7 @@
       <section class="card files">
         <h3>{{ i18n.t('files') }}</h3>
         @for (file of documents(); track $index) {
-          <a [href]="fileUrl(file.path ?? '')" target="_blank" rel="noopener">{{ file.label }}</a>
+          <a [href]="fileUrl(file.path ?? '')">{{ file.label }}</a>
         }
         <p class="sub">{{ i18n.t('filesNote') }}</p>
       </section>

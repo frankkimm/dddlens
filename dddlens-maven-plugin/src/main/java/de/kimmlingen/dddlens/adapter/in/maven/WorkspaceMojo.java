@@ -1,14 +1,16 @@
 package de.kimmlingen.dddlens.adapter.in.maven;
 
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.RunOptions;
-import de.kimmlingen.dddlens.application.port.in.RunWorkspaceCommand;
-import de.kimmlingen.dddlens.application.port.in.RunWorkspaceUseCase;
+import de.kimmlingen.dddlens.application.rolemodel.model.PluginSettings;
+import de.kimmlingen.dddlens.application.workspace.model.RunOptions;
+import de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceCommand;
+import de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceUseCase;
 import de.kimmlingen.dddlens.bootstrap.DddlensRunner;
 import de.kimmlingen.dddlens.domain.workspace.Build;
 import de.kimmlingen.dddlens.domain.workspace.SourceSelection;
 import de.kimmlingen.dddlens.domain.workspace.WorkspaceResult;
 import java.io.File;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.LinkedHashSet;
@@ -18,6 +20,7 @@ import java.util.function.Supplier;
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
+import org.apache.maven.plugin.descriptor.PluginDescriptor;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 
@@ -70,11 +73,28 @@ public class WorkspaceMojo extends AbstractMojo {
     @Parameter(property = "dddlens.fetch", defaultValue = "true")
     private boolean fetch = true;
 
+    /** The running plugin; its {@code <dependencies>} in the POM of the project are extensions. */
+    @Parameter(defaultValue = "${plugin}", readonly = true)
+    private PluginDescriptor plugin;
+
+    /** Identifiers of extensions to switch off, e.g. {@code java-kafka}; adds to {@code plugins.disable}. */
+    @Parameter
+    private List<String> disabledPlugins;
+
+    private Path workspaceFile;
+
     /**
-     * Creates the goal with the use case of the composition root, wired only when the goal runs.
+     * Creates the goal with the use case of the composition root, wired only when the goal runs, with the extensions
+     * of the workspace file and of the plugin.
      */
     public WorkspaceMojo() {
-        this(() -> new DddlensRunner().runWorkspace());
+        this.runWorkspace = () -> new DddlensRunner(plugins()).runWorkspace();
+    }
+
+    private PluginSettings plugins() {
+        final PluginSettings own = MojoPlugins.settings(plugin, disabledPlugins);
+        return workspaceFile == null || !Files.isRegularFile(workspaceFile) ? own
+            : DddlensRunner.plugins(workspaceFile).and(own);
     }
 
     /**
@@ -95,8 +115,9 @@ public class WorkspaceMojo extends AbstractMojo {
             getLog().info("dddlens skipped.");
             return;
         }
-        final Path file = (workspace == null ? Path.of(DEFAULT_WORKSPACE) : workspace.toPath()).toAbsolutePath()
+        workspaceFile = (workspace == null ? Path.of(DEFAULT_WORKSPACE) : workspace.toPath()).toAbsolutePath()
             .normalize();
+        final Path file = workspaceFile;
         final SourceSelection selection = source == null || source.isBlank() ? null
             : SourceSelection.ofFileName(source).orElseThrow(() -> new MojoExecutionException("Unknown source '"
                 + source + "'; use auto, classes or sources."));

@@ -64,6 +64,7 @@ C_PricingPolicy ..> C_Order__Order : «calls» Order.total
 C_OrderRepository ..> C_Order__Order
 C_OrderSummary ..> C_Order__Order : «id-ref» OrderSummary.orderId
 C_OrderPlaced ..> C_Order__Order : «id-ref» OrderPlaced.orderId
+C_OrderSummary ..> C_Order__Order : «projected from»
 legend top left
 |= Legend |
 |<#88FF88> AggregateRoot |

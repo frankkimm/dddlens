@@ -1,7 +1,7 @@
 package de.kimmlingen.dddlens.adapter.out.process;
 
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.Ide;
+import de.kimmlingen.dddlens.application.exploration.model.Ide;
 import java.nio.file.Path;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

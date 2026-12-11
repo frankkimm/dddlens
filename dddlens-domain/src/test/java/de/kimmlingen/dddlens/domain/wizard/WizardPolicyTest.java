@@ -41,6 +41,21 @@ class WizardPolicyTest {
     }
 
     @Test
+    @DisplayName("schlägt für ein gelesenes Projekt ohne POM Quelltext vor, mit Klassen zuerst die Artefakte")
+    void shouldProposeTheWaysOfAProjectWithoutPom() {
+        final List<ProjectFacts.Module> modules = List.of(new ProjectFacts.Module("com.example:app", true, "jar"));
+        final ProjectFacts built = new ProjectFacts("C:/work/app", false, true, false, true, "app", "1.0", modules,
+            null, null, null);
+        final ProjectFacts source = new ProjectFacts("C:/work/app", false, true, false, false, "app", "1.0", modules,
+            null, null, null);
+
+        assertThat(policy.kinds(built)).containsExactly(SourceKind.ARTIFACTS, SourceKind.SOURCES,
+            SourceKind.CUSTOM_BUILD);
+        assertThat(policy.kinds(source)).containsExactly(SourceKind.SOURCES, SourceKind.CUSTOM_BUILD);
+        assertThat(policy.propose(source, Set.of()).analysed()).containsExactly("com.example:app");
+    }
+
+    @Test
     @DisplayName("belegt Name, Version, Build-Befehl, Module und Ablage der Konfiguration vor")
     void shouldProposeTheValues() {
         final ProjectDraft draft = policy.propose(maven(false, null), Set.of());

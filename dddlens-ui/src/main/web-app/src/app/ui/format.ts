@@ -20,6 +20,17 @@ export class WhenPipe implements PipeTransform {
   }
 }
 
+/** A count with the grouping of the language of the UI, e.g. "31.200" or "31,200". */
+@Pipe({ name: 'count', pure: false })
+export class CountPipe implements PipeTransform {
+  private readonly i18n = inject(I18n);
+
+  transform(value: number | null | undefined): string {
+    return value === null || value === undefined ? '' : new Intl.NumberFormat(
+      this.i18n.language() === 'de' ? 'de-DE' : 'en-GB').format(value);
+  }
+}
+
 /** Name of a value of the model in the language of the UI. */
 @Pipe({ name: 'name', pure: false })
 export class NamePipe implements PipeTransform {

@@ -1,9 +1,9 @@
 package de.kimmlingen.dddlens.adapter.out.yaml;
 
-import de.kimmlingen.dddlens.application.model.AnalysisInput;
-import de.kimmlingen.dddlens.application.model.DddlensConfiguration;
-import de.kimmlingen.dddlens.application.model.SourceContext;
-import de.kimmlingen.dddlens.application.model.TypeInventory;
+import de.kimmlingen.dddlens.application.rolemodel.model.AnalysisInput;
+import de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration;
+import de.kimmlingen.dddlens.application.rolemodel.model.SourceContext;
+import de.kimmlingen.dddlens.application.rolemodel.model.TypeInventory;
 import de.kimmlingen.dddlens.domain.finding.Finding;
 import de.kimmlingen.dddlens.domain.finding.FindingCategory;
 import de.kimmlingen.dddlens.domain.model.TypeInfo;

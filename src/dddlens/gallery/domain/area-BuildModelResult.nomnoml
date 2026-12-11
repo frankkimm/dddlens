@@ -42,14 +42,14 @@ app — dddlens-application
 dom — dddlens-domain
 ]
 ]
-// !!! de.kimmlingen.dddlens.application.port.in.AnalyzeApplicationCommand !!!
+// !!! de.kimmlingen.dddlens.application.analysis.port.in.AnalyzeApplicationCommand !!!
 [<DC> ⟦in:app⟧ AnalyzeApplicationCommand <<DomainCommand>> |
 input: AnalysisInput
 configFile: Path
 analysisDirectory: Path
 options: AnalysisOptions
 ]
-// !!! de.kimmlingen.dddlens.application.port.in.AnalyzeWorkspaceCommand !!!
+// !!! de.kimmlingen.dddlens.application.analysis.port.in.AnalyzeWorkspaceCommand !!!
 [<DC> ⟦in:app⟧ AnalyzeWorkspaceCommand <<DomainCommand>> |
 workspaceFile: Path
 applications: Set<String>
@@ -57,13 +57,7 @@ runOptions: RunOptions
 options: AnalysisOptions
 progress: AnalysisProgress
 ]
-// !!! de.kimmlingen.dddlens.application.port.in.BuildModelCommand !!!
-[<DC> ⟦in:app⟧ BuildModelCommand <<DomainCommand>> |
-configFile: Path
-input: AnalysisInput
-strict: boolean
-]
-// !!! de.kimmlingen.dddlens.application.port.in.CompareCodeStatesCommand !!!
+// !!! de.kimmlingen.dddlens.application.comparison.port.in.CompareCodeStatesCommand !!!
 [<DC> ⟦in:app⟧ CompareCodeStatesCommand <<DomainCommand>> |
 workspaceFile: Path
 application: String
@@ -74,193 +68,183 @@ conditions: Set<DiffCondition>
 output: DiffOutput
 progress: WorkspaceProgress
 ]
-// !!! de.kimmlingen.dddlens.application.port.in.GenerateDiagramsCommand !!!
+// !!! de.kimmlingen.dddlens.application.correction.port.in.QuickRunUseCase$Command !!!
+[<DC> ⟦in:app⟧ Command <<DomainCommand>> |
+workspaceFile: Path
+application: String
+]
+// !!! de.kimmlingen.dddlens.application.correction.port.in.ShowEffectiveConfigurationCommand !!!
+[<DC> ⟦in:app⟧ ShowEffectiveConfigurationCommand <<DomainCommand>> |
+workspaceFile: Path
+applications: Set<String>
+options: RunOptions
+]
+// !!! de.kimmlingen.dddlens.application.diagrams.port.in.GenerateDiagramsCommand !!!
 [<DC> ⟦in:app⟧ GenerateDiagramsCommand <<DomainCommand>> |
 model: BuildModelResult
 input: AnalysisInput
 outputDirectory: Path
 ]
-// !!! de.kimmlingen.dddlens.application.port.in.QuickRunUseCase$Command !!!
-[<DC> ⟦in:app⟧ Command <<DomainCommand>> |
-workspaceFile: Path
-application: String
+// !!! de.kimmlingen.dddlens.application.rolemodel.port.in.BuildModelCommand !!!
+[<DC> ⟦in:app⟧ BuildModelCommand <<DomainCommand>> |
+configFile: Path
+input: AnalysisInput
+strict: boolean
 ]
-// !!! de.kimmlingen.dddlens.application.port.in.RunWorkspaceCommand !!!
+// !!! de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceCommand !!!
 [<DC> ⟦in:app⟧ RunWorkspaceCommand <<DomainCommand>> |
 workspaceFile: Path
 applications: Set<String>
 options: RunOptions
 progress: WorkspaceProgress
 ]
-// !!! de.kimmlingen.dddlens.application.port.in.AnalyzeApplicationUseCase !!!
-[<AS> ⟦in:app⟧ AnalyzeApplicationUseCase <<ApplicationService>> |
-+ AnalysisResult execute(AnalyzeApplicationCommand)
-]
-// !!! de.kimmlingen.dddlens.application.port.in.AnalyzeWorkspaceUseCase !!!
-[<AS> ⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>> |
-+ WorkspaceAnalysisResult execute(AnalyzeWorkspaceCommand)
-]
-// !!! de.kimmlingen.dddlens.application.port.in.BuildArchitectureModelUseCase !!!
-[<AS> ⟦in:app⟧ BuildArchitectureModelUseCase <<ApplicationService>> |
-+ BuildModelResult execute(BuildModelCommand)
-]
-// !!! de.kimmlingen.dddlens.application.port.in.ChangeRulesUseCase !!!
-[<AS> ⟦in:app⟧ ChangeRulesUseCase <<ApplicationService>> |
-+ RuleChangeResult execute(RuleCommand)
-]
-// !!! de.kimmlingen.dddlens.application.port.in.CheckCodeStateUseCase !!!
-[<AS> ⟦in:app⟧ CheckCodeStateUseCase <<ApplicationService>> |
-+ CodeStates.Check execute(CheckCodeStateUseCase.CheckStateQuery)
-]
-// !!! de.kimmlingen.dddlens.application.port.in.CommitChangesUseCase !!!
-[<AS> ⟦in:app⟧ CommitChangesUseCase <<ApplicationService>> |
-+ RecordResult execute(String, String, String)
-]
-// !!! de.kimmlingen.dddlens.application.port.in.CompareCodeStatesUseCase !!!
-[<AS> ⟦in:app⟧ CompareCodeStatesUseCase <<ApplicationService>> |
-+ CodeStatesDiff execute(CompareCodeStatesCommand)
-]
-// !!! de.kimmlingen.dddlens.application.port.in.CorrectAssignmentUseCase !!!
-[<AS> ⟦in:app⟧ CorrectAssignmentUseCase <<ApplicationService>> |
-+ CorrectionResult execute(CorrectionCommand)
-]
-// !!! de.kimmlingen.dddlens.application.port.in.DiscardChangesUseCase !!!
-[<AS> ⟦in:app⟧ DiscardChangesUseCase <<ApplicationService>> |
-+ View.PendingChanges execute(String, String)
-]
-// !!! de.kimmlingen.dddlens.application.port.in.GenerateConfigurationUseCase !!!
-[<AS> ⟦in:app⟧ GenerateConfigurationUseCase <<ApplicationService>> |
-+ Wizard.Analysis execute(String, String)
-]
-// !!! de.kimmlingen.dddlens.application.port.in.GenerateDiagramsUseCase !!!
-[<AS> ⟦in:app⟧ GenerateDiagramsUseCase <<ApplicationService>> |
-+ GenerationResult execute(GenerateDiagramsCommand)
-]
-// !!! de.kimmlingen.dddlens.application.port.in.InspectSourcesUseCase !!!
-[<AS> ⟦in:app⟧ InspectSourcesUseCase <<ApplicationService>> |
-+ Wizard.Inspection execute(Wizard.Sources)
-]
-// !!! de.kimmlingen.dddlens.application.port.in.LoadAccessOptionsUseCase !!!
-[<AS> ⟦in:app⟧ LoadAccessOptionsUseCase <<ApplicationService>> |
-+ View.AccessOptions execute(String, String, String)
-]
-// !!! de.kimmlingen.dddlens.application.port.in.LoadAnalysisViewUseCase !!!
-[<AS> ⟦in:app⟧ LoadAnalysisViewUseCase <<ApplicationService>> |
-+ View.Analysis execute(String)
-]
-// !!! de.kimmlingen.dddlens.application.port.in.LoadCodeStatesUseCase !!!
-[<AS> ⟦in:app⟧ LoadCodeStatesUseCase <<ApplicationService>> |
-+ CodeStates execute(LoadCodeStatesUseCase.CodeStatesQuery)
-]
-// !!! de.kimmlingen.dddlens.application.port.in.LoadConfigurationViewUseCase !!!
-[<AS> ⟦in:app⟧ LoadConfigurationViewUseCase <<ApplicationService>> |
-+ View.Configuration execute(String)
-]
-// !!! de.kimmlingen.dddlens.application.port.in.LoadFixOptionsUseCase !!!
-[<AS> ⟦in:app⟧ LoadFixOptionsUseCase <<ApplicationService>> |
-+ View.FixOptions execute(String, String)
-]
-// !!! de.kimmlingen.dddlens.application.port.in.LoadPendingChangesUseCase !!!
-[<AS> ⟦in:app⟧ LoadPendingChangesUseCase <<ApplicationService>> |
-+ View.PendingChanges execute(String)
-]
-// !!! de.kimmlingen.dddlens.application.port.in.PreviewAccessUseCase !!!
-[<AS> ⟦in:app⟧ PreviewAccessUseCase <<ApplicationService>> |
-+ CorrectionResult execute(AccessCommand)
-]
-// !!! de.kimmlingen.dddlens.application.port.in.PreviewCorrectionUseCase !!!
-[<AS> ⟦in:app⟧ PreviewCorrectionUseCase <<ApplicationService>> |
-+ CorrectionResult execute(CorrectionCommand)
-]
-// !!! de.kimmlingen.dddlens.application.port.in.PreviewRuleChangeUseCase !!!
-[<AS> ⟦in:app⟧ PreviewRuleChangeUseCase <<ApplicationService>> |
-+ RuleChangeResult execute(RuleCommand)
-]
-// !!! de.kimmlingen.dddlens.application.port.in.QuickRunUseCase !!!
-[<AS> ⟦in:app⟧ QuickRunUseCase <<ApplicationService>> |
-+ QuickRunUseCase.Result execute(QuickRunUseCase.Command)
-]
-// !!! de.kimmlingen.dddlens.application.port.in.RunWorkspaceUseCase !!!
-[<AS> ⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>> |
-+ WorkspaceResult execute(RunWorkspaceCommand)
-]
-// !!! de.kimmlingen.dddlens.application.port.in.SaveWorkspaceUseCase !!!
-[<AS> ⟦in:app⟧ SaveWorkspaceUseCase <<ApplicationService>> |
-+ Wizard.Saved execute(Wizard.Save)
-]
-// !!! de.kimmlingen.dddlens.application.port.in.SetAccessUseCase !!!
-[<AS> ⟦in:app⟧ SetAccessUseCase <<ApplicationService>> |
-+ CorrectionResult execute(AccessCommand)
-]
-// !!! de.kimmlingen.dddlens.application.port.in.StartAnalysisUseCase !!!
-[<AS> ⟦in:app⟧ StartAnalysisUseCase <<ApplicationService>> |
-+ View.Analysis execute(String)
-]
-// !!! de.kimmlingen.dddlens.application.port.in.TestBuildCommandUseCase !!!
-[<AS> ⟦in:app⟧ TestBuildCommandUseCase <<ApplicationService>> |
-+ Wizard.BuildTest execute(String, String)
-]
-// !!! de.kimmlingen.dddlens.application.port.out.AdapterSourcePort !!!
+// !!! de.kimmlingen.dddlens.application.adaptermodel.port.out.AdapterSourcePort !!!
 [<SP> ⟦out:app⟧ AdapterSourcePort <<SecondaryPort>> |
 + AdapterModel read(ArchitectureModel, DddlensConfiguration, AnalysisInput)
 ]
-// !!! de.kimmlingen.dddlens.application.port.out.ConfigurationEditPort !!!
-[<SP> ⟦out:app⟧ ConfigurationEditPort <<SecondaryPort>> |
-+ DddlensConfiguration configuration(Path, String)
-+ String edit(EditableText, ConfigurationChange)
-+ EditableText read(Path)
-+ EditableText write(Path, String, String)
-]
-// !!! de.kimmlingen.dddlens.application.port.out.ConfigurationPort !!!
-[<SP> ⟦out:app⟧ ConfigurationPort <<SecondaryPort>> |
-+ DddlensConfiguration load(Path)
-]
-// !!! de.kimmlingen.dddlens.application.service.AccessCorrectionService !!!
-[<AS> ⟦app:app⟧ AccessCorrectionService <<ApplicationService>> |
-+ View.AccessOptions options(String, String, String)
-+ CorrectionResult preview(AccessCommand)
-+ CorrectionResult save(AccessCommand)
-]
-// !!! de.kimmlingen.dddlens.application.service.AdapterModelService !!!
+// !!! de.kimmlingen.dddlens.application.adaptermodel.service.AdapterModelService !!!
 [<AS> ⟦app:app⟧ AdapterModelService <<ApplicationService>> |
 + ArchitectureModel enrich(ArchitectureModel, DddlensConfiguration, AnalysisInput)
 ]
-// !!! de.kimmlingen.dddlens.application.service.AnalysisService !!!
+// !!! de.kimmlingen.dddlens.application.analysis.port.in.AnalyzeApplicationUseCase !!!
+[<AS> ⟦in:app⟧ AnalyzeApplicationUseCase <<ApplicationService>> |
++ AnalysisResult execute(AnalyzeApplicationCommand)
+]
+// !!! de.kimmlingen.dddlens.application.analysis.port.in.AnalyzeWorkspaceUseCase !!!
+[<AS> ⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>> |
++ WorkspaceAnalysisResult execute(AnalyzeWorkspaceCommand)
+]
+// !!! de.kimmlingen.dddlens.application.analysis.service.AnalysisService !!!
 [<AS> ⟦app:app⟧ AnalysisService <<ApplicationService>> |
 + AnalysisService.Analysis analyze(AnalysisInput, Path, Path, AnalysisOptions)
 + List<String> profileNames()
 ]
-// !!! de.kimmlingen.dddlens.application.service.AnalysisViewService !!!
-[<AS> ⟦app:app⟧ AnalysisViewService <<ApplicationService>> |
-+ Optional<View.Proposal> proposal(String, String)
-+ View.Analysis run(String)
-+ View.Analysis view(String)
+// !!! de.kimmlingen.dddlens.application.comparison.port.in.CheckCodeStateUseCase !!!
+[<AS> ⟦in:app⟧ CheckCodeStateUseCase <<ApplicationService>> |
++ CodeStates.Check execute(CheckCodeStateUseCase.CheckStateQuery)
 ]
-// !!! de.kimmlingen.dddlens.application.service.CodeStatesService !!!
+// !!! de.kimmlingen.dddlens.application.comparison.port.in.CompareCodeStatesUseCase !!!
+[<AS> ⟦in:app⟧ CompareCodeStatesUseCase <<ApplicationService>> |
++ CodeStatesDiff execute(CompareCodeStatesCommand)
+]
+// !!! de.kimmlingen.dddlens.application.comparison.port.in.LoadCodeStatesUseCase !!!
+[<AS> ⟦in:app⟧ LoadCodeStatesUseCase <<ApplicationService>> |
++ CodeStates execute(LoadCodeStatesUseCase.CodeStatesQuery)
+]
+// !!! de.kimmlingen.dddlens.application.comparison.service.CodeStatesService !!!
 [<AS> ⟦app:app⟧ CodeStatesService <<ApplicationService>> |
 + AnalysedState analyse(Application, Path, String, RunOptions, WorkspacePreparationService.PreparationProgress, Runnable)
 + Application application(Path, String)
 + Path repository(Application)
 + String resolve(Application, String)
 ]
-// !!! de.kimmlingen.dddlens.application.service.CorrectionService !!!
+// !!! de.kimmlingen.dddlens.application.correction.port.in.ChangeRulesUseCase !!!
+[<AS> ⟦in:app⟧ ChangeRulesUseCase <<ApplicationService>> |
++ RuleChangeResult execute(RuleCommand)
+]
+// !!! de.kimmlingen.dddlens.application.correction.port.in.CorrectAssignmentUseCase !!!
+[<AS> ⟦in:app⟧ CorrectAssignmentUseCase <<ApplicationService>> |
++ CorrectionResult execute(CorrectionCommand)
+]
+// !!! de.kimmlingen.dddlens.application.correction.port.in.LoadAccessOptionsUseCase !!!
+[<AS> ⟦in:app⟧ LoadAccessOptionsUseCase <<ApplicationService>> |
++ View.AccessOptions execute(String, String, String)
+]
+// !!! de.kimmlingen.dddlens.application.correction.port.in.LoadAnalysisViewUseCase !!!
+[<AS> ⟦in:app⟧ LoadAnalysisViewUseCase <<ApplicationService>> |
++ View.Analysis execute(String)
+]
+// !!! de.kimmlingen.dddlens.application.correction.port.in.LoadConfigurationViewUseCase !!!
+[<AS> ⟦in:app⟧ LoadConfigurationViewUseCase <<ApplicationService>> |
++ View.Configuration execute(String)
+]
+// !!! de.kimmlingen.dddlens.application.correction.port.in.LoadEffectiveConfigurationUseCase !!!
+[<AS> ⟦in:app⟧ LoadEffectiveConfigurationUseCase <<ApplicationService>> |
++ View.EffectiveConfiguration execute(String)
+]
+// !!! de.kimmlingen.dddlens.application.correction.port.in.LoadFixOptionsUseCase !!!
+[<AS> ⟦in:app⟧ LoadFixOptionsUseCase <<ApplicationService>> |
++ View.FixOptions execute(String, String)
+]
+// !!! de.kimmlingen.dddlens.application.correction.port.in.PreviewAccessUseCase !!!
+[<AS> ⟦in:app⟧ PreviewAccessUseCase <<ApplicationService>> |
++ CorrectionResult execute(AccessCommand)
+]
+// !!! de.kimmlingen.dddlens.application.correction.port.in.PreviewCorrectionUseCase !!!
+[<AS> ⟦in:app⟧ PreviewCorrectionUseCase <<ApplicationService>> |
++ CorrectionResult execute(CorrectionCommand)
+]
+// !!! de.kimmlingen.dddlens.application.correction.port.in.PreviewRuleChangeUseCase !!!
+[<AS> ⟦in:app⟧ PreviewRuleChangeUseCase <<ApplicationService>> |
++ RuleChangeResult execute(RuleCommand)
+]
+// !!! de.kimmlingen.dddlens.application.correction.port.in.QuickRunUseCase !!!
+[<AS> ⟦in:app⟧ QuickRunUseCase <<ApplicationService>> |
++ QuickRunUseCase.Result execute(QuickRunUseCase.Command)
+]
+// !!! de.kimmlingen.dddlens.application.correction.port.in.SetAccessUseCase !!!
+[<AS> ⟦in:app⟧ SetAccessUseCase <<ApplicationService>> |
++ CorrectionResult execute(AccessCommand)
+]
+// !!! de.kimmlingen.dddlens.application.correction.port.in.ShowEffectiveConfigurationUseCase !!!
+[<AS> ⟦in:app⟧ ShowEffectiveConfigurationUseCase <<ApplicationService>> |
++ EffectiveConfigurationResult execute(ShowEffectiveConfigurationCommand)
+]
+// !!! de.kimmlingen.dddlens.application.correction.port.in.StartAnalysisUseCase !!!
+[<AS> ⟦in:app⟧ StartAnalysisUseCase <<ApplicationService>> |
++ View.Analysis execute(String)
+]
+// !!! de.kimmlingen.dddlens.application.correction.port.out.ConfigurationEditPort !!!
+[<SP> ⟦out:app⟧ ConfigurationEditPort <<SecondaryPort>> |
++ DddlensConfiguration configuration(Path, String)
++ String edit(EditableText, ConfigurationChange)
++ EditableText read(Path)
++ EditableText write(Path, String, String)
+]
+// !!! de.kimmlingen.dddlens.application.correction.service.AccessCorrectionService !!!
+[<AS> ⟦app:app⟧ AccessCorrectionService <<ApplicationService>> |
++ View.AccessOptions options(String, String, String)
++ CorrectionResult preview(AccessCommand)
++ CorrectionResult save(AccessCommand)
+]
+// !!! de.kimmlingen.dddlens.application.correction.service.AnalysisViewService !!!
+[<AS> ⟦app:app⟧ AnalysisViewService <<ApplicationService>> |
++ Optional<View.Proposal> proposal(String, String)
++ View.Analysis run(String)
++ View.Analysis view(String)
+]
+// !!! de.kimmlingen.dddlens.application.correction.service.CorrectionService !!!
 [<AS> ⟦app:app⟧ CorrectionService <<ApplicationService>> |
 + View.FixOptions options(String, String)
 + CorrectionResult preview(CorrectionCommand)
 + CorrectionResult save(CorrectionCommand)
 ]
-// !!! de.kimmlingen.dddlens.application.service.DiagramRenderingService !!!
+// !!! de.kimmlingen.dddlens.application.correction.service.RulesService !!!
+[<AS> ⟦app:app⟧ RulesService <<ApplicationService>> |
++ RulesService.Analysed analysed(String, DddlensConfiguration)
++ View.Configuration configuration(String)
++ View.EffectiveConfiguration effective(String)
++ Thread prepareInBackground()
++ RuleChangeResult preview(RuleCommand)
++ RuleChangeResult save(RuleCommand)
+]
+// !!! de.kimmlingen.dddlens.application.diagrams.port.in.GenerateDiagramsUseCase !!!
+[<AS> ⟦in:app⟧ GenerateDiagramsUseCase <<ApplicationService>> |
++ GenerationResult execute(GenerateDiagramsCommand)
+]
+// !!! de.kimmlingen.dddlens.application.diagrams.service.DiagramRenderingService !!!
 [<AS> ⟦app:app⟧ DiagramRenderingService <<ApplicationService>> |
 + DiagramRenderingService.RenderingOutcome render(ArchitectureModel, RenderingEnvironment)
 + List<Diagram> renderUseCases(ArchitectureModel, RenderingEnvironment, List)
++ boolean rendersAdaptersAgain(RenderingEnvironment)
 + UseCaseKinds useCaseKinds(ArchitectureModel, RenderingEnvironment)
 + List<UseCaseView> useCaseViews(ArchitectureModel, RenderingEnvironment)
 ]
-// !!! de.kimmlingen.dddlens.application.service.DiagramSelectionService !!!
+// !!! de.kimmlingen.dddlens.application.diagrams.service.DiagramSelectionService !!!
 [<AS> ⟦app:app⟧ DiagramSelectionService <<ApplicationService>> |
 + List<DiagramSpec> select(ArchitectureModel, DddlensConfiguration)
 ]
-// !!! de.kimmlingen.dddlens.application.service.DocumentationService !!!
+// !!! de.kimmlingen.dddlens.application.diagrams.service.DocumentationService !!!
 [<AS> ⟦app:app⟧ DocumentationService <<ApplicationService>> |
 + BuiltModel buildModel(Path, AnalysisInput, boolean)
 + BuiltModel buildModel(DddlensConfiguration, AnalysisInput, boolean)
@@ -273,12 +257,51 @@ progress: WorkspaceProgress
 + TypeInventory readTypes(AnalysisInput)
 + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List)
 + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput)
++ List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput, Map)
 + UseCaseKinds useCaseKinds(BuiltModel, AnalysisInput, Path)
 + List<UseCaseView> useCaseViews(BuiltModel, AnalysisInput, Path)
 ]
-// !!! de.kimmlingen.dddlens.application.service.ModelAssemblyService !!!
+// !!! de.kimmlingen.dddlens.application.recording.port.in.CommitChangesUseCase !!!
+[<AS> ⟦in:app⟧ CommitChangesUseCase <<ApplicationService>> |
++ RecordResult execute(String, String, String)
+]
+// !!! de.kimmlingen.dddlens.application.recording.port.in.DiscardChangesUseCase !!!
+[<AS> ⟦in:app⟧ DiscardChangesUseCase <<ApplicationService>> |
++ View.PendingChanges execute(String, String)
+]
+// !!! de.kimmlingen.dddlens.application.recording.port.in.LoadPendingChangesUseCase !!!
+[<AS> ⟦in:app⟧ LoadPendingChangesUseCase <<ApplicationService>> |
++ View.PendingChanges execute(String)
+]
+// !!! de.kimmlingen.dddlens.application.recording.service.PendingChangesService !!!
+[<AS> ⟦app:app⟧ PendingChangesService <<ApplicationService>> |
++ View.PendingChanges changes(String)
++ RecordResult commit(String, String, String)
++ View.PendingChanges discard(String, String)
+]
+// !!! de.kimmlingen.dddlens.application.rolemodel.port.in.BuildArchitectureModelUseCase !!!
+[<AS> ⟦in:app⟧ BuildArchitectureModelUseCase <<ApplicationService>> |
++ BuildModelResult execute(BuildModelCommand)
+]
+// !!! de.kimmlingen.dddlens.application.rolemodel.port.out.ConfigurationPort !!!
+[<SP> ⟦out:app⟧ ConfigurationPort <<SecondaryPort>> |
++ DddlensConfiguration load(Path)
+]
+// !!! de.kimmlingen.dddlens.application.rolemodel.service.ConventionReportService !!!
+[<AS> ⟦app:app⟧ ConventionReportService <<ApplicationService>> |
++ ConventionReport report(DddlensConfiguration, ConventionService.Effective, ArchitectureModel, TypeInventory, Function)
+]
+// !!! de.kimmlingen.dddlens.application.rolemodel.service.ConventionService !!!
+[<AS> ⟦app:app⟧ ConventionService <<ApplicationService>> |
++ ConventionService.Effective apply(DddlensConfiguration, Collection)
++ String segment(String)
+]
+// !!! de.kimmlingen.dddlens.application.rolemodel.service.ModelAssemblyService !!!
 [<AS> ⟦app:app⟧ ModelAssemblyService <<ApplicationService>> |
 + ArchitectureModel assemble(SourceContext, boolean)
++ ConventionReport conventionReport(DddlensConfiguration, ConventionService.Effective, ArchitectureModel, TypeInventory, Function)
++ ArchitectureModel dataAccess(ArchitectureModel, DddlensConfiguration)
++ ConventionService.Effective effective(DddlensConfiguration, Collection)
 + Map<TypeRef, String> moduleOfType(TypeInventory)
 + ArchitectureModel modules(ArchitectureModel, DddlensConfiguration, boolean)
 + ArchitectureModel modules(ArchitectureModel, DddlensConfiguration, boolean, List)
@@ -287,7 +310,7 @@ progress: WorkspaceProgress
 + ArchitectureModel place(ArchitectureModel, DddlensConfiguration)
 + ModuleFacts readModules(TypeInventory)
 ]
-// !!! de.kimmlingen.dddlens.application.service.ModuleFactsService !!!
+// !!! de.kimmlingen.dddlens.application.rolemodel.service.ModuleFactsService !!!
 [<AS> ⟦app:app⟧ ModuleFactsService <<ApplicationService>> |
 + ArchitectureModel attach(ArchitectureModel, DddlensConfiguration, boolean)
 + ArchitectureModel attach(ArchitectureModel, DddlensConfiguration, boolean, Collection)
@@ -296,34 +319,40 @@ progress: WorkspaceProgress
 + ModuleFacts read(Collection, ModuleSettings)
 + ModuleFacts read(Collection, ModuleSettings, Collection)
 ]
-// !!! de.kimmlingen.dddlens.application.service.PendingChangesService !!!
-[<AS> ⟦app:app⟧ PendingChangesService <<ApplicationService>> |
-+ View.PendingChanges changes(String)
-+ RecordResult commit(String, String, String)
-+ View.PendingChanges discard(String, String)
+// !!! de.kimmlingen.dddlens.application.wizard.port.in.GenerateConfigurationUseCase !!!
+[<AS> ⟦in:app⟧ GenerateConfigurationUseCase <<ApplicationService>> |
++ Wizard.Analysis execute(String, String)
 ]
-// !!! de.kimmlingen.dddlens.application.service.RulesService !!!
-[<AS> ⟦app:app⟧ RulesService <<ApplicationService>> |
-+ RulesService.Analysed analysed(String, DddlensConfiguration)
-+ View.Configuration configuration(String)
-+ Thread prepareInBackground()
-+ RuleChangeResult preview(RuleCommand)
-+ RuleChangeResult save(RuleCommand)
+// !!! de.kimmlingen.dddlens.application.wizard.port.in.InspectSourcesUseCase !!!
+[<AS> ⟦in:app⟧ InspectSourcesUseCase <<ApplicationService>> |
++ Wizard.Inspection execute(Wizard.Sources)
 ]
-// !!! de.kimmlingen.dddlens.application.service.WizardService !!!
+// !!! de.kimmlingen.dddlens.application.wizard.port.in.SaveWorkspaceUseCase !!!
+[<AS> ⟦in:app⟧ SaveWorkspaceUseCase <<ApplicationService>> |
++ Wizard.Saved execute(Wizard.Save)
+]
+// !!! de.kimmlingen.dddlens.application.wizard.port.in.TestBuildCommandUseCase !!!
+[<AS> ⟦in:app⟧ TestBuildCommandUseCase <<ApplicationService>> |
++ Wizard.BuildTest execute(String, String)
+]
+// !!! de.kimmlingen.dddlens.application.wizard.service.WizardService !!!
 [<AS> ⟦app:app⟧ WizardService <<ApplicationService>> |
 + Wizard.Analysis generate(String, String)
 + Wizard.Inspection inspect(Wizard.Sources)
 + Wizard.Saved save(Wizard.Save)
 + Wizard.BuildTest testBuild(String, String)
 ]
+// !!! de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceUseCase !!!
+[<AS> ⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>> |
++ WorkspaceResult execute(RunWorkspaceCommand)
+]
 [<AF> BuildModelResult <<Model>>|
-// !!! de.kimmlingen.dddlens.application.port.in.BuildModelResult !!!
+// !!! de.kimmlingen.dddlens.application.rolemodel.port.in.BuildModelResult !!!
 [<APM> ⟦in:app⟧ BuildModelResult <<ApplicationModel>> |
 model: ArchitectureModel
 configuration: DddlensConfiguration
 ]
-// !!! de.kimmlingen.dddlens.application.model.DddlensConfiguration !!!
+// !!! de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration !!!
 [<APM> ⟦app:app⟧ DddlensConfiguration <<ApplicationModel>> |
 version: int
 basePackage: String
@@ -340,24 +369,26 @@ layers: List<DddlensConfiguration.LayerConfig>
 modules: Map<String, String>
 partitions: PartitionsConfig
 mavenModules: ModuleSettings
+conventions: ConventionSettings
+tables: Map<String, DddlensConfiguration.TableConfig>
 ]
-// !!! de.kimmlingen.dddlens.application.model.DddlensConfiguration$ScopeConfig !!!
+// !!! de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration$ScopeConfig !!!
 [<APM> ⟦app:app⟧ ScopeConfig <<ApplicationModel>> |
 packages: List<String>
 ignorePackages: List<String>
 ignoreClasses: List<String>
 ]
-// !!! de.kimmlingen.dddlens.application.model.DddlensConfiguration$SourcesConfig !!!
+// !!! de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration$SourcesConfig !!!
 [<APM> ⟦app:app⟧ SourcesConfig <<ApplicationModel>> |
 dlcMarkers: boolean
 jmolecules: boolean
 yaml: boolean
 ]
-// !!! de.kimmlingen.dddlens.application.model.DddlensConfiguration$HeuristicsConfig !!!
+// !!! de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration$HeuristicsConfig !!!
 [<APM> ⟦app:app⟧ HeuristicsConfig <<ApplicationModel>> |
 inheritRoleToSubtypes: boolean
 ]
-// !!! de.kimmlingen.dddlens.application.model.DddlensConfiguration$RuleConfig !!!
+// !!! de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration$RuleConfig !!!
 [<APM> ⟦app:app⟧ RuleConfig <<ApplicationModel>> |
 id: String
 pattern: String
@@ -369,7 +400,7 @@ priority: int
 query: boolean
 ignore: boolean
 ]
-// !!! de.kimmlingen.dddlens.application.model.DddlensConfiguration$ClassConfig !!!
+// !!! de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration$ClassConfig !!!
 [<APM> ⟦app:app⟧ ClassConfig <<ApplicationModel>> |
 className: String
 roles: List<Role>
@@ -384,7 +415,7 @@ writesTo: List<String>
 query: boolean
 ignore: boolean
 ]
-// !!! de.kimmlingen.dddlens.application.model.DddlensConfiguration$AdaptersConfig !!!
+// !!! de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration$AdaptersConfig !!!
 [<APM> ⟦app:app⟧ AdaptersConfig <<ApplicationModel>> |
 apiModelPackage: String
 inPackage: String
@@ -394,7 +425,7 @@ portPackage: String
 liquibase: String
 groups: Map<String, List<String>>
 ]
-// !!! de.kimmlingen.dddlens.application.model.DddlensConfiguration$DiagramsConfig !!!
+// !!! de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration$DiagramsConfig !!!
 [<APM> ⟦app:app⟧ DiagramsConfig <<ApplicationModel>> |
 overview: boolean
 perAggregate: boolean
@@ -409,8 +440,9 @@ excludeAggregates: List<String>
 perArea: boolean
 allUseCases: boolean
 useCases: DddlensConfiguration.UseCasesConfig
+areaOverviewFrom: int
 ]
-// !!! de.kimmlingen.dddlens.application.model.DddlensConfiguration$OutputConfig !!!
+// !!! de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration$OutputConfig !!!
 [<APM> ⟦app:app⟧ OutputConfig <<ApplicationModel>> |
 directory: String
 formats: List<String>
@@ -425,19 +457,23 @@ svg: ImageSettings
 page: PageSettings
 documentation: DocumentationSettings
 ]
-// !!! de.kimmlingen.dddlens.application.model.DddlensConfiguration$LayerConfig !!!
+// !!! de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration$LayerConfig !!!
 [<APM> ⟦app:app⟧ LayerConfig <<ApplicationModel>> |
 pattern: String
 name: String
 abbreviation: String
 ]
-// !!! de.kimmlingen.dddlens.application.model.PartitionsConfig !!!
+// !!! de.kimmlingen.dddlens.application.parts.model.PartitionsConfig !!!
 [<APM> ⟦app:app⟧ PartitionsConfig <<ApplicationModel>> |
 kind: PartitionKind
 entries: List<PartitionsConfig.PartitionConfig>
 relations: List<PartitionsConfig.RelationConfig>
 concepts: List<PartitionsConfig.ForeignConceptConfig>
 perPartition: boolean
+]
+// !!! de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration$TableConfig !!!
+[<APM> ⟦app:app⟧ TableConfig <<ApplicationModel>> |
+handover: Boolean
 ]
 // !!! de.kimmlingen.dddlens.domain.model.TypeKind !!!
 [<V> ⟦d:dom⟧ TypeKind <<Enum>> |
@@ -469,7 +505,7 @@ SECONDARY_PORT
 PRIMARY_ADAPTER
 SECONDARY_ADAPTER
 ]
-// !!! de.kimmlingen.dddlens.application.model.DddlensConfiguration$UseCasesConfig !!!
+// !!! de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration$UseCasesConfig !!!
 [<APM> ⟦app:app⟧ UseCasesConfig <<ApplicationModel>> |
 enabled: boolean
 select: UseCaseSelection
@@ -484,7 +520,7 @@ AREA
 SUBDOMAIN
 BOUNDED_CONTEXT
 ]
-// !!! de.kimmlingen.dddlens.application.model.PartitionsConfig$PartitionConfig !!!
+// !!! de.kimmlingen.dddlens.application.parts.model.PartitionsConfig$PartitionConfig !!!
 [<APM> ⟦app:app⟧ PartitionConfig <<ApplicationModel>> |
 name: String
 description: String
@@ -497,14 +533,14 @@ classes: List<String>
 modules: List<String>
 location: String
 ]
-// !!! de.kimmlingen.dddlens.application.model.PartitionsConfig$RelationConfig !!!
+// !!! de.kimmlingen.dddlens.application.parts.model.PartitionsConfig$RelationConfig !!!
 [<APM> ⟦app:app⟧ RelationConfig <<ApplicationModel>> |
 from: String
 to: String
 kind: RelationKind
 location: String
 ]
-// !!! de.kimmlingen.dddlens.application.model.PartitionsConfig$ForeignConceptConfig !!!
+// !!! de.kimmlingen.dddlens.application.parts.model.PartitionsConfig$ForeignConceptConfig !!!
 [<APM> ⟦app:app⟧ ForeignConceptConfig <<ApplicationModel>> |
 owner: String
 types: List<String>
@@ -516,7 +552,7 @@ location: String
 ALL
 WRITING
 ]
-// !!! de.kimmlingen.dddlens.application.model.DddlensConfiguration$AccessConfig !!!
+// !!! de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration$AccessConfig !!!
 [<APM> ⟦app:app⟧ AccessConfig <<ApplicationModel>> |
 method: String
 access: ConfiguredAccess
@@ -555,6 +591,7 @@ NONE
 [<APM>⟦app:app⟧ DddlensConfiguration <<ApplicationModel>>]  +-[<label> output] - [<APM>⟦app:app⟧ OutputConfig <<ApplicationModel>>]
 [<APM>⟦app:app⟧ DddlensConfiguration <<ApplicationModel>>]  +-[<label> layers 0..*] - [<APM>⟦app:app⟧ LayerConfig <<ApplicationModel>>]
 [<APM>⟦app:app⟧ DddlensConfiguration <<ApplicationModel>>]  +-[<label> partitions] - [<APM>⟦app:app⟧ PartitionsConfig <<ApplicationModel>>]
+[<APM>⟦app:app⟧ DddlensConfiguration <<ApplicationModel>>]  +-[<label> tables 0..*] - [<APM>⟦app:app⟧ TableConfig <<ApplicationModel>>]
 [<APM>⟦app:app⟧ RuleConfig <<ApplicationModel>>]  +-[<label> kind] - [<V>⟦d:dom⟧ TypeKind <<Enum>>]
 [<APM>⟦app:app⟧ RuleConfig <<ApplicationModel>>]  +-[<label> roles 0..*] - [<V>⟦d:dom⟧ Role <<Enum>>]
 [<APM>⟦app:app⟧ ClassConfig <<ApplicationModel>>]  +-[<label> roles 0..*] - [<V>⟦d:dom⟧ Role <<Enum>>]
@@ -571,19 +608,46 @@ NONE
 [<APM>⟦app:app⟧ AccessConfig <<ApplicationModel>>]  +-[<label> tables 0..*] - [<V>⟦d:dom⟧ ConfiguredAccess <<Enum>>]
 ]
 [<SP>⟦out:app⟧ AdapterSourcePort <<SecondaryPort>>]  --[<label> <<uses>> DddlensConfiguration] --> [<AF> BuildModelResult <<Model>>]
-[<SP>⟦out:app⟧ ConfigurationEditPort <<SecondaryPort>>]  --[<label> <<provides>> ConfigurationEditPort.configuration DddlensConfiguration] --> [<AF> BuildModelResult <<Model>>]
-[<SP>⟦out:app⟧ ConfigurationPort <<SecondaryPort>>]  --[<label> <<provides>> ConfigurationPort.load DddlensConfiguration] --> [<AF> BuildModelResult <<Model>>]
-[<AS>⟦app:app⟧ AccessCorrectionService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ConfigurationEditPort <<SecondaryPort>>]
-[<AS>⟦app:app⟧ AccessCorrectionService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ RulesService <<ApplicationService>>]
 [<AS>⟦app:app⟧ AdapterModelService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ AdapterSourcePort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ AdapterModelService <<ApplicationService>>]  --[<label> <<uses>> DddlensConfiguration] --> [<AF> BuildModelResult <<Model>>]
 [<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]
 [<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ConfigurationPort <<SecondaryPort>>]
-[<AS>⟦app:app⟧ AnalysisViewService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]
+[<AS>⟦in:app⟧ AnalyzeApplicationUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]
+[<DC>⟦in:app⟧ AnalyzeApplicationCommand <<DomainCommand>>]  --[<label> <<is processed by>> AnalyzeApplicationHandler.execute] --> [<AS>⟦in:app⟧ AnalyzeApplicationUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]
+[<DC>⟦in:app⟧ AnalyzeWorkspaceCommand <<DomainCommand>>]  --[<label> <<is processed by>> AnalyzeWorkspaceHandler.execute] --> [<AS>⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>>]
 [<AS>⟦app:app⟧ CodeStatesService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]
+[<AS>⟦in:app⟧ CheckCodeStateUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CodeStatesService <<ApplicationService>>]
+[<AS>⟦in:app⟧ CompareCodeStatesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CodeStatesService <<ApplicationService>>]
+[<DC>⟦in:app⟧ CompareCodeStatesCommand <<DomainCommand>>]  --[<label> <<is processed by>> CompareCodeStatesHandler.execute] --> [<AS>⟦in:app⟧ CompareCodeStatesUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadCodeStatesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CodeStatesService <<ApplicationService>>]
+[<SP>⟦out:app⟧ ConfigurationEditPort <<SecondaryPort>>]  --[<label> <<provides>> ConfigurationEditPort.configuration DddlensConfiguration] --> [<AF> BuildModelResult <<Model>>]
+[<AS>⟦app:app⟧ AccessCorrectionService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ConfigurationEditPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ AccessCorrectionService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ RulesService <<ApplicationService>>]
+[<AS>⟦app:app⟧ AnalysisViewService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]
 [<AS>⟦app:app⟧ CorrectionService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ConfigurationPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ CorrectionService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ConfigurationEditPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ CorrectionService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisViewService <<ApplicationService>>]
+[<AS>⟦app:app⟧ RulesService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]
+[<AS>⟦app:app⟧ RulesService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ConfigurationEditPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ RulesService <<ApplicationService>>]  --[<label> <<uses>> DddlensConfiguration] --> [<AF> BuildModelResult <<Model>>]
+[<AS>⟦in:app⟧ ChangeRulesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ RulesService <<ApplicationService>>]
+[<AS>⟦in:app⟧ CorrectAssignmentUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CorrectionService <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadAccessOptionsUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AccessCorrectionService <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadAnalysisViewUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisViewService <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadConfigurationViewUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ RulesService <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadEffectiveConfigurationUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ RulesService <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadFixOptionsUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CorrectionService <<ApplicationService>>]
+[<AS>⟦in:app⟧ PreviewAccessUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AccessCorrectionService <<ApplicationService>>]
+[<AS>⟦in:app⟧ PreviewCorrectionUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CorrectionService <<ApplicationService>>]
+[<AS>⟦in:app⟧ PreviewRuleChangeUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ RulesService <<ApplicationService>>]
+[<AS>⟦in:app⟧ QuickRunUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]
+[<AS>⟦in:app⟧ QuickRunUseCase <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ConfigurationPort <<SecondaryPort>>]
+[<DC>⟦in:app⟧ Command <<DomainCommand>>]  --[<label> <<is processed by>> QuickRunHandler.execute] --> [<AS>⟦in:app⟧ QuickRunUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ SetAccessUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AccessCorrectionService <<ApplicationService>>]
+[<AS>⟦in:app⟧ ShowEffectiveConfigurationUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]
+[<DC>⟦in:app⟧ ShowEffectiveConfigurationCommand <<DomainCommand>>]  --[<label> <<is processed by>> ShowEffectiveConfigurationHandler.execute] --> [<AS>⟦in:app⟧ ShowEffectiveConfigurationUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ StartAnalysisUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisViewService <<ApplicationService>>]
 [<AS>⟦app:app⟧ DiagramRenderingService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DiagramSelectionService <<ApplicationService>>]
 [<AS>⟦app:app⟧ DiagramSelectionService <<ApplicationService>>]  --[<label> <<uses>> DddlensConfiguration] --> [<AF> BuildModelResult <<Model>>]
 [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ConfigurationPort <<SecondaryPort>>]
@@ -591,48 +655,28 @@ NONE
 [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AdapterModelService <<ApplicationService>>]
 [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DiagramRenderingService <<ApplicationService>>]
 [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  --[<label> <<uses>> DddlensConfiguration] --> [<AF> BuildModelResult <<Model>>]
+[<AS>⟦in:app⟧ GenerateDiagramsUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]
+[<DC>⟦in:app⟧ GenerateDiagramsCommand <<DomainCommand>>]  --[<label> <<is processed by>> GenerateDiagramsHandler.execute] --> [<AS>⟦in:app⟧ GenerateDiagramsUseCase <<ApplicationService>>]
+[<AS>⟦app:app⟧ PendingChangesService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ConfigurationEditPort <<SecondaryPort>>]
+[<AS>⟦in:app⟧ CommitChangesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ PendingChangesService <<ApplicationService>>]
+[<AS>⟦in:app⟧ DiscardChangesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ PendingChangesService <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadPendingChangesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ PendingChangesService <<ApplicationService>>]
+[<SP>⟦out:app⟧ ConfigurationPort <<SecondaryPort>>]  --[<label> <<provides>> ConfigurationPort.load DddlensConfiguration] --> [<AF> BuildModelResult <<Model>>]
+[<AS>⟦app:app⟧ ConventionReportService <<ApplicationService>>]  --[<label> <<uses>> DddlensConfiguration] --> [<AF> BuildModelResult <<Model>>]
+[<AS>⟦app:app⟧ ConventionService <<ApplicationService>>]  --[<label> <<uses>> DddlensConfiguration] --> [<AF> BuildModelResult <<Model>>]
 [<AS>⟦app:app⟧ ModelAssemblyService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ModuleFactsService <<ApplicationService>>]
+[<AS>⟦app:app⟧ ModelAssemblyService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ConventionService <<ApplicationService>>]
+[<AS>⟦app:app⟧ ModelAssemblyService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ConventionReportService <<ApplicationService>>]
 [<AS>⟦app:app⟧ ModelAssemblyService <<ApplicationService>>]  --[<label> <<uses>> DddlensConfiguration] --> [<AF> BuildModelResult <<Model>>]
 [<AS>⟦app:app⟧ ModuleFactsService <<ApplicationService>>]  --[<label> <<uses>> DddlensConfiguration] --> [<AF> BuildModelResult <<Model>>]
-[<AS>⟦app:app⟧ PendingChangesService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ConfigurationEditPort <<SecondaryPort>>]
-[<AS>⟦app:app⟧ RulesService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]
-[<AS>⟦app:app⟧ RulesService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ConfigurationEditPort <<SecondaryPort>>]
-[<AS>⟦app:app⟧ RulesService <<ApplicationService>>]  --[<label> <<uses>> DddlensConfiguration] --> [<AF> BuildModelResult <<Model>>]
-[<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ConfigurationEditPort <<SecondaryPort>>]
-[<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]
-[<AS>⟦in:app⟧ AnalyzeApplicationUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]
-[<DC>⟦in:app⟧ AnalyzeApplicationCommand <<DomainCommand>>]  --[<label> <<is processed by>> AnalyzeApplicationHandler.execute] --> [<AS>⟦in:app⟧ AnalyzeApplicationUseCase <<ApplicationService>>]
-[<AS>⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]
-[<DC>⟦in:app⟧ AnalyzeWorkspaceCommand <<DomainCommand>>]  --[<label> <<is processed by>> AnalyzeWorkspaceHandler.execute] --> [<AS>⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>>]
 [<AS>⟦in:app⟧ BuildArchitectureModelUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]
 [<DC>⟦in:app⟧ BuildModelCommand <<DomainCommand>>]  --[<label> <<is processed by>> BuildArchitectureModelHandler.execute] --> [<AS>⟦in:app⟧ BuildArchitectureModelUseCase <<ApplicationService>>]
 [<AS>⟦in:app⟧ BuildArchitectureModelUseCase <<ApplicationService>>]  --[<label> <<provides>> BuildArchitectureModelHandler.execute] --> [<AF> BuildModelResult <<Model>>]
-[<AS>⟦in:app⟧ ChangeRulesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ RulesService <<ApplicationService>>]
-[<AS>⟦in:app⟧ CheckCodeStateUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CodeStatesService <<ApplicationService>>]
-[<AS>⟦in:app⟧ CommitChangesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ PendingChangesService <<ApplicationService>>]
-[<AS>⟦in:app⟧ CompareCodeStatesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CodeStatesService <<ApplicationService>>]
-[<DC>⟦in:app⟧ CompareCodeStatesCommand <<DomainCommand>>]  --[<label> <<is processed by>> CompareCodeStatesHandler.execute] --> [<AS>⟦in:app⟧ CompareCodeStatesUseCase <<ApplicationService>>]
-[<AS>⟦in:app⟧ CorrectAssignmentUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CorrectionService <<ApplicationService>>]
-[<AS>⟦in:app⟧ DiscardChangesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ PendingChangesService <<ApplicationService>>]
+[<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ConfigurationEditPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]
 [<AS>⟦in:app⟧ GenerateConfigurationUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]
-[<AS>⟦in:app⟧ GenerateDiagramsUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]
-[<DC>⟦in:app⟧ GenerateDiagramsCommand <<DomainCommand>>]  --[<label> <<is processed by>> GenerateDiagramsHandler.execute] --> [<AS>⟦in:app⟧ GenerateDiagramsUseCase <<ApplicationService>>]
 [<AS>⟦in:app⟧ InspectSourcesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]
-[<AS>⟦in:app⟧ LoadAccessOptionsUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AccessCorrectionService <<ApplicationService>>]
-[<AS>⟦in:app⟧ LoadAnalysisViewUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisViewService <<ApplicationService>>]
-[<AS>⟦in:app⟧ LoadCodeStatesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CodeStatesService <<ApplicationService>>]
-[<AS>⟦in:app⟧ LoadConfigurationViewUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ RulesService <<ApplicationService>>]
-[<AS>⟦in:app⟧ LoadFixOptionsUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CorrectionService <<ApplicationService>>]
-[<AS>⟦in:app⟧ LoadPendingChangesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ PendingChangesService <<ApplicationService>>]
-[<AS>⟦in:app⟧ PreviewAccessUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AccessCorrectionService <<ApplicationService>>]
-[<AS>⟦in:app⟧ PreviewCorrectionUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CorrectionService <<ApplicationService>>]
-[<AS>⟦in:app⟧ PreviewRuleChangeUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ RulesService <<ApplicationService>>]
-[<AS>⟦in:app⟧ QuickRunUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]
-[<AS>⟦in:app⟧ QuickRunUseCase <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ConfigurationPort <<SecondaryPort>>]
-[<DC>⟦in:app⟧ Command <<DomainCommand>>]  --[<label> <<is processed by>> QuickRunHandler.execute] --> [<AS>⟦in:app⟧ QuickRunUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ SaveWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]
+[<AS>⟦in:app⟧ TestBuildCommandUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]
 [<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]
 [<DC>⟦in:app⟧ RunWorkspaceCommand <<DomainCommand>>]  --[<label> <<is processed by>> RunWorkspaceHandler.execute] --> [<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]
-[<AS>⟦in:app⟧ SaveWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]
-[<AS>⟦in:app⟧ SetAccessUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AccessCorrectionService <<ApplicationService>>]
-[<AS>⟦in:app⟧ StartAnalysisUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisViewService <<ApplicationService>>]
-[<AS>⟦in:app⟧ TestBuildCommandUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]

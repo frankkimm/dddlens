@@ -1,0 +1,8 @@
+asyncapi: 1.2.0
+info:
+  title: Old events
+  version: 1.0.0
+topics:
+  orders.placed:
+    publish:
+      $ref: '#/components/messages/OrderPlaced'

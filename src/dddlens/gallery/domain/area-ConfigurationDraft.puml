@@ -70,14 +70,16 @@ class "⟦in:app⟧ AnalyzeApplicationUseCase" as C_AnalyzeApplicationUseCase <<
 class "⟦in:app⟧ AnalyzeWorkspaceUseCase" as C_AnalyzeWorkspaceUseCase <<ApplicationService>> {
   {field} + WorkspaceAnalysisResult execute(AnalyzeWorkspaceCommand)
 }
+class "⟦out:app⟧ ConfigurationWriterPort" as C_ConfigurationWriterPort <<SecondaryPort>> {
+  {field} + void removeProposal(Path)
+  {field} + void write(ConfigurationDraft, Path)
+}
+class "⟦app:app⟧ AnalysisService" as C_AnalysisService <<ApplicationService>> {
+  {field} + AnalysisService.Analysis analyze(AnalysisInput, Path, Path, AnalysisOptions)
+  {field} + List<String> profileNames()
+}
 class "⟦in:app⟧ CorrectAssignmentUseCase" as C_CorrectAssignmentUseCase <<ApplicationService>> {
   {field} + CorrectionResult execute(CorrectionCommand)
-}
-class "⟦in:app⟧ GenerateConfigurationUseCase" as C_GenerateConfigurationUseCase <<ApplicationService>> {
-  {field} + Wizard.Analysis execute(String, String)
-}
-class "⟦in:app⟧ InspectSourcesUseCase" as C_InspectSourcesUseCase <<ApplicationService>> {
-  {field} + Wizard.Inspection execute(Wizard.Sources)
 }
 class "⟦in:app⟧ LoadAnalysisViewUseCase" as C_LoadAnalysisViewUseCase <<ApplicationService>> {
   {field} + View.Analysis execute(String)
@@ -88,22 +90,8 @@ class "⟦in:app⟧ LoadFixOptionsUseCase" as C_LoadFixOptionsUseCase <<Applicat
 class "⟦in:app⟧ PreviewCorrectionUseCase" as C_PreviewCorrectionUseCase <<ApplicationService>> {
   {field} + CorrectionResult execute(CorrectionCommand)
 }
-class "⟦in:app⟧ SaveWorkspaceUseCase" as C_SaveWorkspaceUseCase <<ApplicationService>> {
-  {field} + Wizard.Saved execute(Wizard.Save)
-}
 class "⟦in:app⟧ StartAnalysisUseCase" as C_StartAnalysisUseCase <<ApplicationService>> {
   {field} + View.Analysis execute(String)
-}
-class "⟦in:app⟧ TestBuildCommandUseCase" as C_TestBuildCommandUseCase <<ApplicationService>> {
-  {field} + Wizard.BuildTest execute(String, String)
-}
-class "⟦out:app⟧ ConfigurationWriterPort" as C_ConfigurationWriterPort <<SecondaryPort>> {
-  {field} + void removeProposal(Path)
-  {field} + void write(ConfigurationDraft, Path)
-}
-class "⟦app:app⟧ AnalysisService" as C_AnalysisService <<ApplicationService>> {
-  {field} + AnalysisService.Analysis analyze(AnalysisInput, Path, Path, AnalysisOptions)
-  {field} + List<String> profileNames()
 }
 class "⟦app:app⟧ AnalysisViewService" as C_AnalysisViewService <<ApplicationService>> {
   {field} + Optional<View.Proposal> proposal(String, String)
@@ -115,6 +103,18 @@ class "⟦app:app⟧ CorrectionService" as C_CorrectionService <<ApplicationServ
   {field} + CorrectionResult preview(CorrectionCommand)
   {field} + CorrectionResult save(CorrectionCommand)
 }
+class "⟦in:app⟧ GenerateConfigurationUseCase" as C_GenerateConfigurationUseCase <<ApplicationService>> {
+  {field} + Wizard.Analysis execute(String, String)
+}
+class "⟦in:app⟧ InspectSourcesUseCase" as C_InspectSourcesUseCase <<ApplicationService>> {
+  {field} + Wizard.Inspection execute(Wizard.Sources)
+}
+class "⟦in:app⟧ SaveWorkspaceUseCase" as C_SaveWorkspaceUseCase <<ApplicationService>> {
+  {field} + Wizard.Saved execute(Wizard.Save)
+}
+class "⟦in:app⟧ TestBuildCommandUseCase" as C_TestBuildCommandUseCase <<ApplicationService>> {
+  {field} + Wizard.BuildTest execute(String, String)
+}
 class "⟦app:app⟧ WizardService" as C_WizardService <<ApplicationService>> {
   {field} + Wizard.Analysis generate(String, String)
   {field} + Wizard.Inspection inspect(Wizard.Sources)
@@ -123,21 +123,21 @@ class "⟦app:app⟧ WizardService" as C_WizardService <<ApplicationService>> {
 }
 C_ConfigurationWriterPort ..> C_ConfigurationDraft__ConfigurationDraft : «uses»
 C_AnalysisService --> C_ConfigurationWriterPort
-C_AnalysisViewService --> C_AnalysisService
-C_CorrectionService --> C_AnalysisViewService
-C_WizardService --> C_AnalysisService
 C_AnalyzeApplicationUseCase --> C_AnalysisService
 C_AnalyzeApplicationCommand ..> C_AnalyzeApplicationUseCase : «is processed by» AnalyzeApplicationHandler.execute
 C_AnalyzeWorkspaceUseCase --> C_AnalysisService
 C_AnalyzeWorkspaceCommand ..> C_AnalyzeWorkspaceUseCase : «is processed by» AnalyzeWorkspaceHandler.execute
+C_AnalysisViewService --> C_AnalysisService
+C_CorrectionService --> C_AnalysisViewService
 C_CorrectAssignmentUseCase --> C_CorrectionService
-C_GenerateConfigurationUseCase --> C_WizardService
-C_InspectSourcesUseCase --> C_WizardService
 C_LoadAnalysisViewUseCase --> C_AnalysisViewService
 C_LoadFixOptionsUseCase --> C_CorrectionService
 C_PreviewCorrectionUseCase --> C_CorrectionService
-C_SaveWorkspaceUseCase --> C_WizardService
 C_StartAnalysisUseCase --> C_AnalysisViewService
+C_WizardService --> C_AnalysisService
+C_GenerateConfigurationUseCase --> C_WizardService
+C_InspectSourcesUseCase --> C_WizardService
+C_SaveWorkspaceUseCase --> C_WizardService
 C_TestBuildCommandUseCase --> C_WizardService
 legend top left
 <b>Legend</b>

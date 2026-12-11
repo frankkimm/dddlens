@@ -65,7 +65,11 @@ class "⟦out:app⟧ SystemDiagramPort" as C_SystemDiagramPort <<SecondaryPort>>
 }
 class "⟦app:app⟧ SystemOverviewService" as C_SystemOverviewService <<ApplicationService>> {
   {field} + SystemResult create(Workspace, Collection)
+  {field} + SystemResult create(Workspace, Collection, List)
+  {field} + SystemResult create(Workspace, Collection, List, Map)
   {field} + Optional<SystemModel> model(Workspace, Collection)
+  {field} + Optional<SystemModel> model(Workspace, Collection, List)
+  {field} + Optional<SystemModel> model(Workspace, Collection, List, Map)
 }
 C_SystemDiagramPort ..> C_DiagramText__DiagramText : «provides» SystemDiagramPort.texts
 C_SystemOverviewService --> C_SystemDiagramPort

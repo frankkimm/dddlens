@@ -73,14 +73,14 @@ class WorkspaceIndexAdapterTest {
         Files.createDirectories(dir.resolve("invoice"));
         Files.writeString(dir.resolve("invoice/index.html"), "");
         Files.writeString(dir.resolve("invoice/README.md"), "");
-        Files.writeString(dir.resolve("invoice/zuordnungsbericht.md"), "");
-        Files.writeString(dir.resolve("invoice/zuordnungsbericht.html"), "");
+        Files.writeString(dir.resolve("invoice/assignments.md"), "");
+        Files.writeString(dir.resolve("invoice/assignments.html"), "");
 
         final Path page = adapter.write(dir, workspace(dir, "invoice"),
             new WorkspaceResult(dir.resolve("dddlens-workspace.yaml"), List.of(), null));
 
         assertThat(Files.readString(page, StandardCharsets.UTF_8))
-            .contains("<a href=\"invoice/zuordnungsbericht.html\">report</a>").doesNotContain("README.md");
+            .contains("<a href=\"invoice/assignments.html\">report</a>").doesNotContain("README.md");
     }
 
     @Test

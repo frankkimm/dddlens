@@ -1,0 +1,19 @@
+# Shipping service whose channels are named by the configuration.
+# Install the example first, then run from this folder: dddlens run
+version: 1
+system:
+  output: target/system
+applications:
+  - name: shipping
+    version: 0.2.0
+    analysis: de.kimmlingen.dddlens:example-events-config
+    config: dddlens.yaml
+    output: target/shipping
+    apis:
+      - contracts/asyncapi.yaml
+externalSystems:
+  - name: carrier
+    kind: partner
+    description: Carrier that picks up the announced shipments
+    receives:
+      - { contract: shipments }

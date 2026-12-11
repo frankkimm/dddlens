@@ -40,35 +40,26 @@ public record DatabaseUse(SortedSet<Access> access, List<TypeRef> evidence) {
     }
 
     /**
-     * Kind of access to a database.
+     * Kind of access to a database, named by the technology that recognised it; dddlens itself knows none.
+     *
+     * @param name  the name in upper case with underscores, e.g. {@code SPRING_DATA}
+     * @param title name for diagrams and reports, e.g. {@code Spring Data}
+     * @param rank  position among the kinds in texts and exports; lower comes first
      */
-    public enum Access {
-
-        /** Persistence types of the Jakarta (or Java) Persistence API. */
-        JPA("JPA"),
-
-        /** Repositories of Spring Data. */
-        SPRING_DATA("Spring Data"),
-
-        /** Repositories or entities of Quarkus Panache. */
-        PANACHE("Panache"),
-
-        /** Mappers of MyBatis. */
-        MYBATIS("MyBatis");
-
-        private final String title;
-
-        Access(final String title) {
-            this.title = title;
-        }
+    public record Access(String name, String title, int rank) implements Comparable<Access> {
 
         /**
-         * Name for diagrams and reports.
+         * Checks the components.
          *
-         * @return the name, e.g. {@code Spring Data}
+         * @param name  name; not blank
+         * @param title title; {@code null} becomes the name
+         * @param rank  position
          */
-        public String title() {
-            return title;
+        public Access {
+            if (name == null || name.isBlank()) {
+                throw new IllegalArgumentException("a kind of database access needs a name");
+            }
+            title = title == null ? name : title;
         }
 
         /**
@@ -77,7 +68,26 @@ public record DatabaseUse(SortedSet<Access> access, List<TypeRef> evidence) {
          * @return the name in kebab case, e.g. {@code spring-data}
          */
         public String label() {
-            return name().toLowerCase(Locale.ROOT).replace('_', '-');
+            return name.toLowerCase(Locale.ROOT).replace('_', '-');
+        }
+
+        /**
+         * {@inheritDoc}.
+         */
+        @Override
+        public int compareTo(final Access other) {
+            final int byRank = Integer.compare(rank, other.rank);
+            return byRank != 0 ? byRank : name.compareTo(other.name);
+        }
+
+        /**
+         * Returns the name.
+         *
+         * @return e.g. {@code SPRING_DATA}
+         */
+        @Override
+        public String toString() {
+            return name;
         }
     }
 }

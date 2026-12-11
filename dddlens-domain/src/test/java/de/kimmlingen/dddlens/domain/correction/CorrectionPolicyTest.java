@@ -111,6 +111,18 @@ class CorrectionPolicyTest {
     }
 
     @Test
+    @DisplayName("writes no entry for a role the conventions give the type already, but one for another role")
+    void shouldWriteOnlyDeviations() {
+        final TypeRef service = TypeRef.of("com.example.application.OrderService");
+        final CorrectionFacts facts = facts(service).conventionRoles(Role.APPLICATION_SERVICE).build();
+
+        assertThat(policy.decide(new AssignRole(service, List.of(Role.APPLICATION_SERVICE), new TreeMap<>()), facts)
+            .rejection()).isEqualTo(new Rejection(Code.BY_CONVENTION, "role"));
+        assertThat(policy.decide(new AssignRole(service, List.of(Role.DOMAIN_SERVICE), new TreeMap<>()), facts)
+            .change()).isEqualTo(new UpsertClassEntry(service, List.of(Role.DOMAIN_SERVICE), false, new TreeMap<>(), null));
+    }
+
+    @Test
     @DisplayName("excludes a type unless it has a role from the code")
     void shouldExcludeAType() {
         assertThat(policy.decide(new Exclude(ORDER), facts(ORDER).build()).change())
@@ -171,6 +183,7 @@ class CorrectionPolicyTest {
         private final TreeSet<TypeRef> identities = new TreeSet<>();
         private final TreeSet<TypeRef> aggregates = new TreeSet<>();
         private Set<String> parts = Set.of();
+        private List<Role> conventionRoles = List.of();
 
         FactsBuilder(final TypeRef type) {
             this.type = type;
@@ -206,9 +219,14 @@ class CorrectionPolicyTest {
             return this;
         }
 
+        FactsBuilder conventionRoles(final Role... roles) {
+            conventionRoles = List.of(roles);
+            return this;
+        }
+
         CorrectionFacts build() {
             return new CorrectionFacts(type, true, codeRoles, singleEntry, new TreeMap<>(fields), identities,
-                aggregates, parts);
+                aggregates, parts, conventionRoles);
         }
     }
 }

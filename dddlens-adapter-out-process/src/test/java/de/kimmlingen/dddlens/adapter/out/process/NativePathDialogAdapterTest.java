@@ -1,6 +1,6 @@
 package de.kimmlingen.dddlens.adapter.out.process;
 
-import de.kimmlingen.dddlens.application.model.PathKind;
+import de.kimmlingen.dddlens.application.wizard.model.PathKind;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;

@@ -5,6 +5,8 @@ export type Appearance = 'system' | 'light' | 'dark';
 export type Ide = 'idea' | 'vscode';
 /** Which form of the images to open: from PlantUML or from nomnoml. */
 export type ImageForm = 'plantuml' | 'nomnoml';
+/** Which links a diagram gets in the list of images: both forms, or only the one from nomnoml or from PlantUML. */
+export type DiagramLinks = 'both' | 'nomnoml' | 'plantuml';
 
 function read<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
   try {
@@ -29,6 +31,8 @@ export class Preferences {
   readonly appearance = signal<Appearance>(read('dddlens.appearance', ['system', 'light', 'dark'], 'system'));
   readonly ide = signal<Ide>(read('dddlens.ide', ['idea', 'vscode'], 'idea'));
   readonly imageForm = signal<ImageForm>(read('dddlens.imageForm', ['plantuml', 'nomnoml'], 'plantuml'));
+  readonly diagramLinks = signal<DiagramLinks>(read('dddlens.diagramLinks', ['both', 'nomnoml', 'plantuml'],
+    'both'));
   readonly recent = signal<string[]>(this.readRecent());
 
   constructor() {
@@ -49,6 +53,11 @@ export class Preferences {
   setImageForm(form: ImageForm): void {
     this.imageForm.set(form);
     write('dddlens.imageForm', form);
+  }
+
+  setDiagramLinks(links: DiagramLinks): void {
+    this.diagramLinks.set(links);
+    write('dddlens.diagramLinks', links);
   }
 
   remember(workspaceFile: string): void {

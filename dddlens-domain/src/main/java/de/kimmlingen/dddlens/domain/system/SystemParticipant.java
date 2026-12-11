@@ -5,6 +5,7 @@ import de.kimmlingen.dddlens.domain.adapter.MessageChannel;
 import de.kimmlingen.dddlens.domain.context.BoundedContext;
 import de.kimmlingen.dddlens.domain.context.Classification;
 import de.kimmlingen.dddlens.domain.context.InternalPartitionRelation;
+import de.kimmlingen.dddlens.domain.usecase.HandoverDerivation;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -43,11 +44,44 @@ public sealed interface SystemParticipant permits SystemParticipant.ApplicationP
      * @param channels         message channels the application receives from or sends to, sorted
      * @param database         how the application accesses the database found in its code, or {@code null} if it
      *                         accesses none or the workspace declares its database
+     * @param handoverPaths    paths of handovers over tables to the channels the application sends to
      */
     record ApplicationParticipant(String name, String failure, List<OfferedInterface> offered,
             List<UsedInterface> clients, Classification classification, List<BoundedContext> boundedContexts,
-            List<InternalPartitionRelation> contextRelations, List<MessageChannel> channels, DatabaseUse database)
-            implements SystemParticipant {
+            List<InternalPartitionRelation> contextRelations, List<MessageChannel> channels, DatabaseUse database,
+            List<HandoverDerivation.HandoverPath> handoverPaths) implements SystemParticipant {
+
+        /**
+         * Creates an application without paths of handovers.
+         *
+         * @param name             name
+         * @param failure          failure or {@code null}
+         * @param offered          offered interfaces
+         * @param clients          clients
+         * @param classification   classification or {@code null}
+         * @param boundedContexts  bounded contexts
+         * @param contextRelations relationships
+         * @param channels         channels
+         * @param database         database access or {@code null}
+         */
+        public ApplicationParticipant(final String name, final String failure, final List<OfferedInterface> offered,
+                final List<UsedInterface> clients, final Classification classification,
+                final List<BoundedContext> boundedContexts, final List<InternalPartitionRelation> contextRelations,
+                final List<MessageChannel> channels, final DatabaseUse database) {
+            this(name, failure, offered, clients, classification, boundedContexts, contextRelations, channels,
+                database, null);
+        }
+
+        /**
+         * Returns this application with the paths of handovers to its channels.
+         *
+         * @param paths the paths
+         * @return the application
+         */
+        public ApplicationParticipant withHandoverPaths(final List<HandoverDerivation.HandoverPath> paths) {
+            return new ApplicationParticipant(name, failure, offered, clients, classification, boundedContexts,
+                contextRelations, channels, database, paths);
+        }
 
         /** Appended to the name of an application to name the database found in its code. */
         public static final String DATABASE_SUFFIX = " database";
@@ -64,8 +98,10 @@ public sealed interface SystemParticipant permits SystemParticipant.ApplicationP
          * @param contextRelations relationships; {@code null} becomes empty
          * @param channels         channels; {@code null} becomes empty
          * @param database         database access or {@code null}
+         * @param handoverPaths    paths of handovers; {@code null} becomes empty
          */
         public ApplicationParticipant {
+            handoverPaths = handoverPaths == null ? List.of() : List.copyOf(handoverPaths);
             channels = channels == null ? List.of() : channels.stream().sorted().toList();
             Objects.requireNonNull(name, "name");
             offered = offered == null ? List.of()

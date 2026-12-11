@@ -1,0 +1,27 @@
+asyncapi: 3.0.0
+info:
+  title: Customer events
+  version: 1.0.0
+  description: Changes of customers, sent from the outbox.
+channels:
+  customerEvents:
+    address: customer.events
+    messages:
+      CustomerRenamed:
+        $ref: '#/components/messages/CustomerRenamed'
+operations:
+  announceCustomerChange:
+    action: send
+    channel:
+      $ref: '#/channels/customerEvents'
+    messages:
+      - $ref: '#/channels/customerEvents/messages/CustomerRenamed'
+components:
+  messages:
+    CustomerRenamed:
+      name: CustomerRenamed
+      payload:
+        type: object
+        properties:
+          customer: { type: string }
+          name: { type: string }

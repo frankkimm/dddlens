@@ -1,14 +1,21 @@
 package de.kimmlingen.dddlens.adapter.out.render;
 
-import de.kimmlingen.dddlens.application.model.PageEntry;
-import de.kimmlingen.dddlens.application.port.out.SystemReportPort;
+import de.kimmlingen.dddlens.application.diagrams.model.PageEntry;
+import de.kimmlingen.dddlens.application.workspace.port.out.SystemReportPort;
+import de.kimmlingen.dddlens.domain.adapter.ConfigurationValue;
 import de.kimmlingen.dddlens.domain.adapter.InterfaceKind;
 import de.kimmlingen.dddlens.domain.adapter.MessageChannel;
 import de.kimmlingen.dddlens.domain.adapter.Operation;
+import de.kimmlingen.dddlens.domain.api.ApiSpecification;
+import de.kimmlingen.dddlens.domain.api.ContractChannel;
 import de.kimmlingen.dddlens.domain.context.BoundedContext;
 import de.kimmlingen.dddlens.domain.context.InternalPartitionRelation;
 import de.kimmlingen.dddlens.domain.diagram.ImageSource;
 import de.kimmlingen.dddlens.domain.finding.Severity;
+import de.kimmlingen.dddlens.domain.frontend.AnalysedFrontend;
+import de.kimmlingen.dddlens.domain.frontend.FrontendApplication;
+import de.kimmlingen.dddlens.domain.frontend.FrontendReach;
+import de.kimmlingen.dddlens.domain.frontend.Route;
 import de.kimmlingen.dddlens.domain.model.TypeRef;
 import de.kimmlingen.dddlens.domain.system.ConceptualRelation;
 import de.kimmlingen.dddlens.domain.system.ContextRelation;
@@ -17,6 +24,7 @@ import de.kimmlingen.dddlens.domain.system.InterfaceRelation;
 import de.kimmlingen.dddlens.domain.system.InterfaceRelation.Declared;
 import de.kimmlingen.dddlens.domain.system.InterfaceRelation.Derived;
 import de.kimmlingen.dddlens.domain.system.KindSuggestion;
+import de.kimmlingen.dddlens.domain.system.SystemContracts;
 import de.kimmlingen.dddlens.domain.system.OfferedInterface;
 import de.kimmlingen.dddlens.domain.system.SystemFinding;
 import de.kimmlingen.dddlens.domain.system.SystemModel;
@@ -30,8 +38,11 @@ import java.nio.file.Path;
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
+import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 
@@ -70,7 +81,10 @@ public class SystemReportAdapter implements SystemReportPort {
             body.append(section(texts.get("interfaces"))).append(interfaces(applications, texts));
         }
         if (applications.stream().anyMatch(application -> !application.channels().isEmpty())) {
-            body.append(section(texts.get("channels"))).append(channels(applications, texts));
+            body.append(section(texts.get("channels"))).append(channels(applications, system.contracts(), texts));
+        }
+        if (!system.contracts().isEmpty()) {
+            body.append(section(texts.get("contracts"))).append(contracts(system.contracts(), texts));
         }
         if (applications.stream().anyMatch(application -> application.database() != null)) {
             body.append(section(texts.get("databases"))).append(databases(applications, texts));
@@ -92,6 +106,10 @@ public class SystemReportAdapter implements SystemReportPort {
                 escape(finding.message()))));
             body.append(section(texts.get("open"))).append(table(rows));
         }
+        if (!system.frontends().isEmpty()) {
+            body.append(section(texts.get("frontends")));
+            system.frontends().forEach(frontend -> body.append(frontend(frontend, settings, texts)));
+        }
         body.append(section(texts.get("findings"))).append(findings(system, texts));
         return SystemDiagramAdapter.text(settings.output().resolve(FILE_NAME),
             HtmlPages.document(texts.get("report"), body.toString(), texts.language()));
@@ -105,8 +123,8 @@ public class SystemReportAdapter implements SystemReportPort {
         final List<PageEntry> entries = List.of(entry(settings, texts, SystemDiagramAdapter.COMPONENTS, "components"),
             entry(settings, texts, SystemDiagramAdapter.CONTEXT_MAP, "contextMap"));
         if (entries.stream().allMatch(entry -> entry.image() == null)) {
-            return "<ul>\n" + link(SystemDiagramAdapter.COMPONENTS + ".html", texts.get("components"))
-                + link(SystemDiagramAdapter.CONTEXT_MAP + ".html", texts.get("contextMap")) + "</ul>\n";
+            return "<ul>\n" + systemDiagram(settings, SystemDiagramAdapter.COMPONENTS, texts.get("components"))
+                + systemDiagram(settings, SystemDiagramAdapter.CONTEXT_MAP, texts.get("contextMap")) + "</ul>\n";
         }
         final StringBuilder html = new StringBuilder(HtmlPages.switcher(entries, texts.get("rendering")));
         for (final PageEntry entry : entries) {
@@ -199,17 +217,92 @@ public class SystemReportAdapter implements SystemReportPort {
         return table(rows);
     }
 
-    private static String channels(final List<ApplicationParticipant> applications, final SystemTexts texts) {
-        final StringBuilder rows = new StringBuilder(header(texts, "application", "name", "technology",
-            "direction", "location"));
+    /**
+     * Lists the channels of the applications; channels named by a configuration key show the key, its values per
+     * profile and where the name comes from; with contracts each channel names its contract channel and what the
+     * assignment rests on. Without such channels and contracts the table keeps its former columns.
+     */
+    private static String channels(final List<ApplicationParticipant> applications, final SystemContracts contracts,
+            final SystemTexts texts) {
+        final boolean configured = applications.stream().flatMap(application -> application.channels().stream())
+            .anyMatch(channel -> channel.configuration() != null);
+        final boolean contracted = !contracts.isEmpty();
+        final List<String> columns = new java.util.ArrayList<>(List.of("application", "name", "technology",
+            "direction"));
+        if (configured) {
+            columns.addAll(List.of("key", "values", "basis"));
+        }
+        if (contracted) {
+            columns.add("contract");
+        }
+        columns.add("location");
+        final StringBuilder rows = new StringBuilder(header(texts, columns.toArray(String[]::new)));
         for (final ApplicationParticipant application : applications) {
             for (final MessageChannel channel : application.channels()) {
-                rows.append(row(escape(application.name()), escape(channel.named() ? channel.name()
-                    : texts.get("unnamed")), channel.technology().label(),
-                    escape(texts.get("direction." + channel.flow().label())), escape(channel.location())));
+                final List<String> cells = new java.util.ArrayList<>(List.of(escape(application.name()),
+                    escape(channel.named() ? channel.name() : texts.get("unnamed")), channel.technology().label(),
+                    escape(texts.get("direction." + channel.flow().label()))));
+                if (configured) {
+                    final ConfigurationValue value = channel.configuration();
+                    cells.add(value == null ? "" : escape(value.key()));
+                    cells.add(value == null ? "" : list(values(value, texts)));
+                    cells.add(channel.source() == null ? "" : escape(texts.get("source." + channel.source().label())));
+                }
+                if (contracted) {
+                    cells.add(channel.named() ? contracts.assignment(application.name(), channel.name())
+                        .map(assignment -> escape(assignment.contractChannel() + " ("
+                            + texts.get("assignment." + assignment.basis().label()) + ")")).orElse("") : "");
+                }
+                cells.add(escape(channel.location()));
+                rows.append(row(cells.toArray(String[]::new)));
             }
         }
         return table(rows);
+    }
+
+    /**
+     * Lists the channels of the contracts with address, messages and operations, and the channels of the code
+     * assigned to each with what the assignment rests on.
+     */
+    private static String contracts(final SystemContracts contracts, final SystemTexts texts) {
+        final StringBuilder rows = new StringBuilder(header(texts, "specification", "contract", "address",
+            "messages", "operations", "assigned"));
+        for (final ApiSpecification specification : contracts.distinct()) {
+            for (final ContractChannel channel : specification.channels()) {
+                final List<String> messages = channel.messages().stream().map(message -> message.payloadSchema()
+                    == null || message.payloadSchema().equals(message.name()) ? message.name()
+                        : message.name() + " (" + message.payloadSchema() + ")").toList();
+                final List<String> operations = specification.messageOperations().stream()
+                    .filter(operation -> operation.channel().equals(channel.name()))
+                    .map(operation -> operation.name() + ": " + texts.get("operation."
+                        + operation.direction().name().toLowerCase(java.util.Locale.ROOT))).toList();
+                final List<String> assigned = contracts.assignments().stream()
+                    .filter(assignment -> assignment.specification().equals(specification.name())
+                        && assignment.contractChannel().equals(channel.name()))
+                    .map(assignment -> assignment.application() + ": " + assignment.channel() + " ("
+                        + texts.get("assignment." + assignment.basis().label()) + ")").toList();
+                rows.append(row(escape(specification.name()), escape(channel.name()),
+                    channel.address() == null ? "" : escape(channel.address().text()), list(messages),
+                    list(operations), list(assigned)));
+            }
+        }
+        return table(rows);
+    }
+
+    /**
+     * The values of a key per profile, the value without profile first; a value read from the environment is named as
+     * such and not resolved.
+     */
+    private static List<String> values(final ConfigurationValue value, final SystemTexts texts) {
+        final List<String> result = new java.util.ArrayList<>();
+        value.values().forEach((profile, text) -> {
+            final String shown = ConfigurationValue.variable(text) && text.matches("\\$\\{[A-Z0-9_]+(:[^}]*)?}")
+                ? java.text.MessageFormat.format(texts.get("environment"), text.substring(2, text.length() - 1))
+                : text;
+            result.add((profile.equals(ConfigurationValue.DEFAULT_PROFILE) ? texts.get("profile.default") : profile)
+                + ": " + shown);
+        });
+        return result;
     }
 
     private static String databases(final List<ApplicationParticipant> applications, final SystemTexts texts) {
@@ -251,6 +344,65 @@ public class SystemReportAdapter implements SystemReportPort {
                     .toList())));
         }
         return table(rows);
+    }
+
+    /**
+     * A frontend: what was read, the descriptions of interfaces per application, the routes with the calls they
+     * reach and the findings at them, and all findings of the match.
+     */
+    private static String frontend(final AnalysedFrontend frontend, final SystemSettings settings,
+            final SystemTexts texts) {
+        final StringBuilder out = new StringBuilder("<h3>").append(escape(frontend.name())).append("</h3>\n");
+        final String overview = FrontendDiagrams.overviewName(frontend.name());
+        final String overviewLinks = diagramLinks(settings, overview);
+        if (!overviewLinks.isEmpty()) {
+            out.append("<p>").append(escape(texts.get("frontendOverview"))).append(": ").append(overviewLinks)
+                .append("</p>\n");
+        }
+        if (!frontend.read()) {
+            return out.append("<p>").append(escape(texts.get("frontendProblems"))).append(": ")
+                .append(escape(String.join("; ", frontend.problems()))).append("</p>\n").toString();
+        }
+        final FrontendApplication read = frontend.frontend();
+        final long matched = frontend.match().calls().stream().filter(target -> target.operation() != null).count();
+        out.append("<p>").append(escape(MessageFormat.format(texts.get("frontendSummary"), read.allRoutes().size(),
+            frontend.match().calls().size(), matched))).append("</p>\n");
+        if (!frontend.problems().isEmpty()) {
+            out.append(list(frontend.problems()));
+        }
+        if (!read.missingPackages().isEmpty()) {
+            out.append("<p>").append(escape(texts.get("missingPackages"))).append("</p>\n")
+                .append(list(read.missingPackages()));
+        }
+        final List<String> specifications = new ArrayList<>();
+        frontend.specifications().forEach((application, specs) -> specs.forEach(spec -> specifications.add(
+            spec.name() + " → " + (application.isEmpty() ? texts.get("unassigned") : application))));
+        if (!specifications.isEmpty()) {
+            out.append("<p>").append(escape(texts.get("frontendSpecs"))).append("</p>\n").append(list(specifications));
+        }
+        final FrontendReach reach = new FrontendReach();
+        final StringBuilder routes = new StringBuilder(header(texts, "route", "component", "calls", "findings",
+            "diagram"));
+        for (final Route route : read.allRoutes()) {
+            final FrontendReach.Reached reached = reach.reach(read, route);
+            final Set<String> places = new LinkedHashSet<>();
+            reached.calls().forEach(call -> places.add(call.source().toString()));
+            final List<String> atRoute = frontend.match().findings().stream()
+                .filter(finding -> places.contains(finding.element())).map(finding -> escape(finding.kind().name()
+                    .toLowerCase(Locale.ROOT).replace('_', '-') + " " + finding.element())).distinct().toList();
+            routes.append(row(escape("/" + route.path()), escape(route.component() == null
+                ? route.redirect() == null ? "" : "→ /" + route.redirect() : route.component()),
+                String.valueOf(reached.calls().size()), String.join("<br>", atRoute), route.component() == null ? ""
+                    : diagramLinks(settings, FrontendDiagrams.routeName(frontend.name(), route))));
+        }
+        out.append(table(routes));
+        if (!frontend.match().findings().isEmpty()) {
+            final StringBuilder rows = new StringBuilder(header(texts, "category", "element", "reason"));
+            frontend.match().findings().forEach(finding -> rows.append(row(escape(finding.kind().name()
+                .toLowerCase(Locale.ROOT).replace('_', '-')), escape(finding.element()), escape(finding.reason()))));
+            out.append(table(rows));
+        }
+        return out.toString();
     }
 
     private static String findings(final SystemModel system, final SystemTexts texts) {
@@ -330,8 +482,27 @@ public class SystemReportAdapter implements SystemReportPort {
         return "<h2>" + escape(title) + "</h2>\n";
     }
 
-    private static String link(final String href, final String label) {
-        return "<li><a href=\"" + escape(href) + "\">" + escape(label) + "</a></li>\n";
+    /**
+     * Links a diagram in both forms that were written: the page drawing the nomnoml text and the PlantUML image, or
+     * its text if no image was rendered; empty if neither exists.
+     */
+    private static String diagramLinks(final SystemSettings settings, final String name) {
+        final List<String> links = new ArrayList<>();
+        Optional.ofNullable(existing(settings, name + ".html")).ifPresent(page -> links.add(anchor(page, "nomnoml")));
+        Optional.ofNullable(Optional.ofNullable(existing(settings, name + ImageSource.PLANTUML.imageSuffix()))
+            .orElse(existing(settings, name + ".puml"))).ifPresent(file -> links.add(anchor(file, "PlantUML")));
+        return String.join(" · ", links);
+    }
+
+    /** A system diagram in the list: its forms that were written, the page drawing it if none is found yet. */
+    private static String systemDiagram(final SystemSettings settings, final String name, final String title) {
+        final String links = diagramLinks(settings, name);
+        return links.isEmpty() ? "<li><a href=\"" + escape(name + ".html") + "\">" + escape(title) + "</a></li>\n"
+            : "<li>" + escape(title) + ": " + links + "</li>\n";
+    }
+
+    private static String anchor(final String href, final String label) {
+        return "<a href=\"" + escape(href) + "\">" + escape(label) + "</a>";
     }
 
     private static String header(final SystemTexts texts, final String... keys) {

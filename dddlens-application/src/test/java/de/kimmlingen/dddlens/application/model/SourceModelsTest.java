@@ -1,5 +1,16 @@
 package de.kimmlingen.dddlens.application.model;
 
+import de.kimmlingen.dddlens.application.rolemodel.model.AnalysisInput;
+import de.kimmlingen.dddlens.application.rolemodel.model.BasisKind;
+import de.kimmlingen.dddlens.application.rolemodel.model.InputBasis;
+import de.kimmlingen.dddlens.application.rolemodel.model.LombokUse;
+import de.kimmlingen.dddlens.application.rolemodel.model.RepositoryOrigin;
+import de.kimmlingen.dddlens.application.rolemodel.model.SkippedFile;
+import de.kimmlingen.dddlens.application.rolemodel.model.SourceReport;
+import de.kimmlingen.dddlens.application.workspace.model.CheckedOutRepository;
+import de.kimmlingen.dddlens.application.workspace.model.CompiledSources;
+import de.kimmlingen.dddlens.application.workspace.model.ProjectModule;
+import de.kimmlingen.dddlens.application.workspace.model.ProjectStructure;
 import de.kimmlingen.dddlens.domain.workspace.ArtifactCoordinate;
 import de.kimmlingen.dddlens.domain.workspace.RepositorySource;
 import java.io.IOException;

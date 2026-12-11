@@ -6,7 +6,7 @@
 
     <groupId>de.kimmlingen.dddlens</groupId>
     <artifactId>dddlens-parent</artifactId>
-    <version>0.1.0</version>
+    <version>0.2.0</version>
     <packaging>pom</packaging>
 
     <name>dddlens</name>
@@ -41,17 +41,19 @@
         <module>dddlens-test-support</module>
         <module>dddlens-domain</module>
         <module>dddlens-application</module>
+        <module>dddlens-spi</module>
+        <module>dddlens-adapter-out-plugins</module>
         <module>dddlens-adapter-out-yaml</module>
-        <module>dddlens-adapter-out-bytecode</module>
-        <module>dddlens-adapter-out-dlc</module>
+        <module>dddlens-java</module>
+        <module>dddlens-output</module>
+        <module>dddlens-api</module>
+        <module>dddlens-typescript-runtime</module>
+        <module>dddlens-typescript</module>
         <module>dddlens-adapter-out-render</module>
-        <module>dddlens-adapter-out-liquibase</module>
-        <module>dddlens-adapter-out-json</module>
         <module>dddlens-adapter-out-maven</module>
         <module>dddlens-adapter-out-process</module>
         <module>dddlens-adapter-out-git</module>
         <module>dddlens-adapter-out-profiles</module>
-        <module>dddlens-adapter-out-sources</module>
         <module>dddlens-renderer-plantuml</module>
         <module>dddlens-renderer-nomnoml</module>
         <module>dddlens-bootstrap</module>
@@ -86,11 +88,14 @@
         <jakarta-persistence.version>3.2.0</jakarta-persistence.version>
         <mapstruct.version>1.6.3</mapstruct.version>
         <microprofile-rest-client.version>4.0</microprofile-rest-client.version>
+        <microprofile-config.version>3.1</microprofile-config.version>
         <jakarta-ws-rs.version>4.0.0</jakarta-ws-rs.version>
         <spring.version>6.1.18</spring.version>
         <spring-data.version>3.3.4</spring-data.version>
         <spring-cloud-openfeign.version>4.1.4</spring-cloud-openfeign.version>
         <jakarta-jms.version>3.1.0</jakarta-jms.version>
+        <spring-kafka.version>3.2.10</spring-kafka.version>
+        <smallrye-reactive-messaging.version>4.24.0</smallrye-reactive-messaging.version>
         <maven.version>3.9.11</maven.version>
         <maven-plugin-tools.version>3.16.0</maven-plugin-tools.version>
         <!-- ASM with Java 25 class file support for maven-plugin-plugin -->
@@ -144,17 +149,22 @@
             </dependency>
             <dependency>
                 <groupId>de.kimmlingen.dddlens</groupId>
+                <artifactId>dddlens-spi</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>de.kimmlingen.dddlens</groupId>
+                <artifactId>dddlens-adapter-out-plugins</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>de.kimmlingen.dddlens</groupId>
                 <artifactId>dddlens-adapter-out-yaml</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>de.kimmlingen.dddlens</groupId>
-                <artifactId>dddlens-adapter-out-bytecode</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>de.kimmlingen.dddlens</groupId>
-                <artifactId>dddlens-adapter-out-dlc</artifactId>
+                <artifactId>dddlens-java</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
@@ -164,12 +174,22 @@
             </dependency>
             <dependency>
                 <groupId>de.kimmlingen.dddlens</groupId>
-                <artifactId>dddlens-adapter-out-liquibase</artifactId>
+                <artifactId>dddlens-output</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>de.kimmlingen.dddlens</groupId>
-                <artifactId>dddlens-adapter-out-json</artifactId>
+                <artifactId>dddlens-api</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>de.kimmlingen.dddlens</groupId>
+                <artifactId>dddlens-typescript</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>de.kimmlingen.dddlens</groupId>
+                <artifactId>dddlens-typescript-runtime</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
@@ -227,11 +247,6 @@
             <dependency>
                 <groupId>de.kimmlingen.dddlens</groupId>
                 <artifactId>dddlens-adapter-out-profiles</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>de.kimmlingen.dddlens</groupId>
-                <artifactId>dddlens-adapter-out-sources</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
@@ -340,6 +355,11 @@
                 <version>${microprofile-rest-client.version}</version>
             </dependency>
             <dependency>
+                <groupId>org.eclipse.microprofile.config</groupId>
+                <artifactId>microprofile-config-api</artifactId>
+                <version>${microprofile-config.version}</version>
+            </dependency>
+            <dependency>
                 <groupId>jakarta.ws.rs</groupId>
                 <artifactId>jakarta.ws.rs-api</artifactId>
                 <version>${jakarta-ws-rs.version}</version>
@@ -358,6 +378,11 @@
             <dependency>
                 <groupId>org.springframework</groupId>
                 <artifactId>spring-jms</artifactId>
+                <version>${spring.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-jdbc</artifactId>
                 <version>${spring.version}</version>
             </dependency>
             <dependency>
@@ -380,6 +405,16 @@
                 <groupId>jakarta.jms</groupId>
                 <artifactId>jakarta.jms-api</artifactId>
                 <version>${jakarta-jms.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.kafka</groupId>
+                <artifactId>spring-kafka</artifactId>
+                <version>${spring-kafka.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.smallrye.reactive</groupId>
+                <artifactId>smallrye-reactive-messaging-api</artifactId>
+                <version>${smallrye-reactive-messaging.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.apache.maven</groupId>
@@ -625,7 +660,9 @@
           published module, GPG signature (key and passphrase from MAVEN_GPG_KEY and MAVEN_GPG_PASSPHRASE), upload
           through the Central Portal (token of the server "central"). The release builds only the published modules
           and what they need (scripts/release-modules.txt, -pl … -am); examples and tests are never uploaded.
-          Locally without signature and upload: mvn -Prelease -Dgpg.skip -DskipTests -pl <modules> -am verify
+          The web UI jar must carry the browser application, so the release always runs together with the profile ui;
+          without it the build of dddlens-ui fails.
+          Locally without signature and upload: mvn -Prelease,ui -Dgpg.skip -DskipTests -pl <modules> -am verify
         -->
         <profile>
             <id>release</id>

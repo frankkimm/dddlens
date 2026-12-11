@@ -55,13 +55,26 @@ class ArchitectureTest {
     @Test
     @DisplayName("the rules see every layer of dddlens, so that none of them passes on an empty set")
     void shouldSeeAllLayers() {
-        for (final String layer : new String[] {"domain", "application.port.in", "application.port.out",
-            "application.usecase", "application.service", "adapter.in.maven", "adapter.out.json",
-            "adapter.out.process", "adapter.out.git", "domain.export", "domain.diff", "domain.context",
-            "domain.analysis", "bootstrap"}) {
+        for (final String layer : new String[] {"domain", "application.rolemodel.port.in",
+            "application.rolemodel.port.out", "application.rolemodel.usecase", "application.rolemodel.service",
+            "adapter.in.maven", "adapter.out.output.export.json", "adapter.out.process", "adapter.out.git",
+            "domain.export", "domain.diff", "domain.context", "domain.analysis", "bootstrap"}) {
             assertThat(classes.stream().anyMatch(type -> type.getPackageName().startsWith(BASE + "." + layer)))
                 .as(layer).isTrue();
         }
+    }
+
+    @Test
+    @DisplayName("the application layer is sorted by part before layer; only the shared exception and labels are not")
+    void shouldPlacePartBeforeLayer() {
+        final List<String> misplaced = classes.stream()
+            .filter(type -> type.getPackageName().startsWith(BASE + ".application."))
+            .filter(type -> !type.getPackageName().matches(java.util.regex.Pattern.quote(BASE)
+                + "\\.application\\.[a-z]+\\.(model|port\\.in|port\\.out|service|usecase)(\\..*)?"))
+            .filter(type -> !type.getPackageName().equals(BASE + ".application.error"))
+            .filter(type -> !type.getName().startsWith(BASE + ".application.service.Labels"))
+            .map(type -> type.getName()).distinct().toList();
+        assertThat(misplaced).isEmpty();
     }
 
     @Test
@@ -94,7 +107,7 @@ class ArchitectureTest {
     void shouldLetProfilesDependOnlyOnDomainAndPorts() {
         classes().that().resideInAPackage(BASE + ".adapter.out.profiles..")
             .should().onlyDependOnClassesThat().resideInAnyPackage(BASE + ".adapter.out.profiles..",
-                BASE + ".domain..", BASE + ".application.port.out..", "java..")
+                BASE + ".domain..", BASE + ".application..port.out..", "java..")
             .allowEmptyShould(true)
             .check(classes);
     }
@@ -102,7 +115,7 @@ class ArchitectureTest {
     @Test
     @DisplayName("only the source adapter uses the Eclipse compiler")
     void shouldKeepEclipseCompilerInSourceAdapter() {
-        noClasses().that().resideOutsideOfPackage(BASE + ".adapter.out.sources..")
+        noClasses().that().resideOutsideOfPackage(BASE + ".adapter.out.java.sources..")
             .should().dependOnClassesThat().resideInAPackage("org.eclipse.jdt..")
             .check(classes);
     }
@@ -116,9 +129,10 @@ class ArchitectureTest {
     }
 
     @Test
-    @DisplayName("only the renderers know the rendering libraries PlantUML, GraalJS and Graphviz")
+    @DisplayName("only the renderers and the reader of TypeScript know the libraries PlantUML, GraalJS and Graphviz")
     void shouldKeepRenderingLibrariesInTheRenderers() {
-        noClasses().that().resideOutsideOfPackage(RENDERERS)
+        // the reader of TypeScript runs the compiler of TypeScript in a sandbox of GraalJS, without rendering
+        noClasses().that().resideOutsideOfPackages(RENDERERS, BASE + ".adapter.out.typescript..")
             .should().dependOnClassesThat().resideInAnyPackage(RENDERING_LIBRARIES)
             .check(classes);
     }

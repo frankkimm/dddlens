@@ -6,7 +6,7 @@
     <parent>
         <groupId>de.kimmlingen.dddlens</groupId>
         <artifactId>dddlens-parent</artifactId>
-        <version>0.1.0</version>
+        <version>0.2.0</version>
     </parent>
 
     <artifactId>dddlens-examples</artifactId>
@@ -30,6 +30,14 @@
         <module>order-modules</module>
         <module>order-modules-violations</module>
         <module>shop-modules</module>
+        <module>acme-plugin</module>
+        <module>order-acme</module>
+        <module>events-config</module>
+        <module>events-artemis-anycast</module>
+        <module>events-artemis-multicast</module>
+        <module>events-artemis-mismatch</module>
+        <module>events-smallrye</module>
+        <module>events-outbox</module>
     </modules>
 
     <properties>

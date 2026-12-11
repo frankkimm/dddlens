@@ -126,6 +126,29 @@ class ProjectSourceTest {
             .anySatisfy(violation -> assertThat(violation.toString()).contains("project directory of shop"));
     }
 
+    @Test
+    @DisplayName("looks for sources first in the copy of a fixed state, then in the project directory")
+    void shouldLookForSourcesInTheCopyOfAFixedState() {
+        final Path shop = ROOT.resolve("shop");
+        final ProjectSource fixed = new ProjectSource(shop, null, null, null, List.of(), new FixedState(HASH, null));
+        final Path copy = CHECKOUTS.resolve(RepositorySource.state(shop, HASH, null).checkoutPath());
+
+        assertThat(fixed.fixedCopy(CHECKOUTS)).contains(copy);
+        assertThat(fixed.fixedCopy(null)).isEmpty();
+        assertThat(new ProjectSource(shop, null, null, null).fixedCopy(CHECKOUTS)).isEmpty();
+        assertThat(new ProjectSource(null, REPOSITORY, null, null).fixedCopy(CHECKOUTS)).isEmpty();
+
+        final Workspace workspace = new Workspace(ROOT.resolve("dddlens-workspace.yaml"),
+            List.of(application(List.of(c("g:a:1")), fixed, null)));
+        assertThat(workspace.sourceDirectories(workspace.applications().get(0))).containsExactly(copy, shop);
+        final Workspace plain = new Workspace(ROOT.resolve("dddlens-workspace.yaml"),
+            List.of(application(List.of(c("g:a:1")), new ProjectSource(shop, null, null, null), null)));
+        assertThat(plain.sourceDirectories(plain.applications().get(0))).containsExactly(shop);
+        final Workspace none = new Workspace(ROOT.resolve("dddlens-workspace.yaml"),
+            List.of(application(List.of(c("g:a:1")), ProjectSource.NONE, null)));
+        assertThat(none.sourceDirectories(none.applications().get(0))).isEmpty();
+    }
+
     private static Application application(final List<ArtifactCoordinate> analysis, final ProjectSource project,
             final Build build) {
         return new Application("shop", null, analysis, null, ROOT.resolve("shop/dddlens.yaml"),

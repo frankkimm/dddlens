@@ -1,8 +1,8 @@
 package de.kimmlingen.dddlens.adapter.out.git;
 
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.CheckedOutRepository;
-import de.kimmlingen.dddlens.application.port.out.RepositoryCheckoutPort;
+import de.kimmlingen.dddlens.application.workspace.model.CheckedOutRepository;
+import de.kimmlingen.dddlens.application.workspace.port.out.RepositoryCheckoutPort;
 import de.kimmlingen.dddlens.domain.workspace.RepositorySource;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

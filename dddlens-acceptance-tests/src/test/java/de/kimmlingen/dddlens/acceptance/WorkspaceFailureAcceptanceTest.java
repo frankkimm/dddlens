@@ -1,7 +1,7 @@
 package de.kimmlingen.dddlens.acceptance;
 
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.port.in.RunWorkspaceCommand;
+import de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceCommand;
 import de.kimmlingen.dddlens.bootstrap.DddlensRunner;
 import de.kimmlingen.dddlens.domain.workspace.ApplicationOutcome;
 import de.kimmlingen.dddlens.domain.workspace.ApplicationResult;

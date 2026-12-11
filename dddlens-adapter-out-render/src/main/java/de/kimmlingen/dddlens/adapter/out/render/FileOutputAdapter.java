@@ -1,12 +1,13 @@
 package de.kimmlingen.dddlens.adapter.out.render;
 
+import de.kimmlingen.dddlens.application.diagrams.model.RenderingEnvironment;
+import de.kimmlingen.dddlens.application.diagrams.port.out.OutputPort;
+import de.kimmlingen.dddlens.application.diagrams.service.DiagramNaming;
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.DddlensConfiguration;
-import de.kimmlingen.dddlens.application.model.RenderingEnvironment;
-import de.kimmlingen.dddlens.application.port.out.OutputPort;
-import de.kimmlingen.dddlens.application.service.DiagramNaming;
+import de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration;
 import de.kimmlingen.dddlens.application.service.Labels;
 import de.kimmlingen.dddlens.domain.diagram.Diagram;
+import de.kimmlingen.dddlens.domain.diagram.DiagramKind;
 import de.kimmlingen.dddlens.domain.output.Document;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -52,9 +53,7 @@ public class FileOutputAdapter implements OutputPort {
             final String image = folder + "/" + id + ".plantuml.svg";
             String link = documentNames.contains(image) ? image : folder + "/" + id + ".puml";
             if (formats.contains("html") && !diagram.nomnoml().isEmpty()) {
-                written.add(write(dir.resolve(id + ".html"), HtmlPages.page(diagram.nomnoml(),
-                    output.titleOf(diagram.spec().title()), "../index.html", labels.get("index.back"),
-                    labels.get("index.loading"), labels.get("index.failed"), output.language())));
+                written.add(write(dir.resolve(id + ".html"), page(diagram, diagrams, output, labels)));
                 link = folder + "/" + id + ".html";
             }
             sections.computeIfAbsent(labels.get(DiagramNaming.sectionKey(diagram.spec().kind())), key -> new ArrayList<>())
@@ -100,12 +99,27 @@ public class FileOutputAdapter implements OutputPort {
                 written.add(write(dir.resolve(id + ".puml"), diagram.plantUml()));
             }
             if (formats.contains("html") && !diagram.nomnoml().isEmpty()) {
-                written.add(write(dir.resolve(id + ".html"), HtmlPages.page(diagram.nomnoml(),
-                    output.titleOf(diagram.spec().title()), "../index.html", labels.get("index.back"),
-                    labels.get("index.loading"), labels.get("index.failed"), output.language())));
+                written.add(write(dir.resolve(id + ".html"), page(diagram, diagrams, output, labels)));
             }
         }
         return written.stream().sorted().toList();
+    }
+
+    /**
+     * The page drawing a diagram; the overview of the areas leads from each box to the page of its area and links
+     * its PlantUML form.
+     */
+    private static String page(final Diagram diagram, final List<Diagram> diagrams,
+            final DddlensConfiguration.OutputConfig output, final Labels labels) {
+        final Map<String, String> links = new LinkedHashMap<>();
+        if (diagram.spec().kind() == DiagramKind.DOMAIN_AREAS) {
+            diagrams.stream().filter(other -> other.spec().kind() == DiagramKind.DOMAIN_AREA)
+                .forEach(area -> links.put(area.spec().id().substring(area.spec().id().indexOf('-') + 1),
+                    area.spec().id() + ".html"));
+        }
+        return HtmlPages.page(diagram.nomnoml(), output.titleOf(diagram.spec().title()), "../index.html",
+            labels.get("index.back"), labels.get("index.loading"), labels.get("index.failed"), output.language(),
+            links.isEmpty() ? null : diagram.spec().id() + ".puml", links);
     }
 
     private static void delete(final Path file) {

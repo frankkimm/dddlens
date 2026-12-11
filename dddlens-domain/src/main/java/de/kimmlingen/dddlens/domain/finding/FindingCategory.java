@@ -89,7 +89,34 @@ public enum FindingCategory {
      * the entry is left out: type, where it is named.
      */
     CONFIGURATION_TYPE_MISSING("DDDLENS-134", Severity.INFO, Severity.INFO,
-        "The configuration names {0} in {1}, which this state does not have; the entry is left out.");
+        "The configuration names {0} in {1}, which this state does not have; the entry is left out."),
+    /**
+     * Two extensions describe an element of the code differently; the first one counts: element, first extension,
+     * other extension, first description, other description.
+     */
+    FACT_CONFLICT("DDDLENS-135", Severity.WARNING, Severity.ERROR,
+        "Extensions {1} and {2} describe {0} differently: {3} and {4}; the description of {1} counts."),
+    /**
+     * A module uses a library whose technology is switched off; dddlens does not read what it means: module,
+     * library, technology.
+     */
+    LIBRARY_WITHOUT_EXTENSION("DDDLENS-136", Severity.INFO, Severity.INFO,
+        "Module {0} uses {1}, whose technology {2} is switched off; dddlens does not read its interfaces."),
+    /**
+     * The handovers over tables lead in a circle back to a use case already on the path: channel, path.
+     */
+    HANDOVER_CYCLE("DDDLENS-137", Severity.WARNING, Severity.ERROR,
+        "The path to channel {0} returns to a use case already on it: {1}. The path ends there."),
+    /**
+     * A contract has a version dddlens does not read: source, version.
+     */
+    ASYNCAPI_VERSION_UNSUPPORTED("DDDLENS-138", Severity.WARNING, Severity.ERROR,
+        "{0}: AsyncAPI {1} is not supported; dddlens reads 2.x from 2.0 and 3.x. The contract is ignored."),
+    /**
+     * A reference in a description of interfaces cannot be followed: source, reference, reason.
+     */
+    REFERENCE_UNRESOLVED("DDDLENS-139", Severity.WARNING, Severity.ERROR,
+        "{0}: the reference {1} cannot be followed ({2}); the part it names is left out.");
 
     private final String code;
     private final Severity defaultSeverity;

@@ -39,30 +39,30 @@ out — Outbound port
 app — dddlens-application
 ]
 ]
-// !!! de.kimmlingen.dddlens.application.port.in.ClearCopiesUseCase$ClearCopiesCommand !!!
+// !!! de.kimmlingen.dddlens.application.workspace.port.in.ClearCopiesUseCase$ClearCopiesCommand !!!
 [<DC> ⟦in:app⟧ ClearCopiesCommand <<DomainCommand>> |
 workspaceFile: Path
 olderThan: Duration
 dryRun: boolean
 all: boolean
 ]
-// !!! de.kimmlingen.dddlens.application.port.in.ClearCopiesUseCase !!!
+// !!! de.kimmlingen.dddlens.application.workspace.port.in.ClearCopiesUseCase !!!
 [<AS> ⟦in:app⟧ ClearCopiesUseCase <<ApplicationService>> |
 + ClearedCopies execute(ClearCopiesUseCase.ClearCopiesCommand)
 ]
-// !!! de.kimmlingen.dddlens.application.port.out.StateCopiesPort !!!
+// !!! de.kimmlingen.dddlens.application.workspace.port.out.StateCopiesPort !!!
 [<SP> ⟦out:app⟧ StateCopiesPort <<SecondaryPort>> |
 + void delete(Path)
 + List<StateCopy> list(Path)
 ]
 [<AF> ClearedCopies <<Model>>|
-// !!! de.kimmlingen.dddlens.application.model.ClearedCopies !!!
+// !!! de.kimmlingen.dddlens.application.workspace.model.ClearedCopies !!!
 [<APM> ⟦app:app⟧ ClearedCopies <<ApplicationModel>> |
 copies: List<StateCopy>
 removed: List<StateCopy>
 kept: List<StateCopy>
 ]
-// !!! de.kimmlingen.dddlens.application.model.StateCopy !!!
+// !!! de.kimmlingen.dddlens.application.workspace.model.StateCopy !!!
 [<APM> ⟦app:app⟧ StateCopy <<ApplicationModel>> |
 folder: Path
 project: String

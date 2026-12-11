@@ -8,12 +8,16 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.DddlensConfiguration;
-import de.kimmlingen.dddlens.application.model.PartitionsConfig;
-import de.kimmlingen.dddlens.application.port.out.ConfigurationPort;
+import de.kimmlingen.dddlens.application.parts.model.PartitionsConfig;
+import de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration;
+import de.kimmlingen.dddlens.application.rolemodel.port.out.ConfigurationPort;
 import de.kimmlingen.dddlens.domain.context.Classification;
 import de.kimmlingen.dddlens.domain.context.Partition;
 import de.kimmlingen.dddlens.domain.context.PartitionKind;
+import de.kimmlingen.dddlens.domain.convention.Convention;
+import de.kimmlingen.dddlens.domain.convention.ConventionEntry;
+import de.kimmlingen.dddlens.domain.convention.ConventionReport;
+import de.kimmlingen.dddlens.domain.convention.ConventionSettings;
 import de.kimmlingen.dddlens.domain.diagram.DiagramFamily;
 import de.kimmlingen.dddlens.domain.diagram.DisplaySettings;
 import de.kimmlingen.dddlens.domain.diagram.DisplayValues;
@@ -28,7 +32,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -37,12 +43,22 @@ import java.util.Map;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 /**
  * Reads {@code dddlens.yaml} (format version 1). Unknown keys, unknown roles and kinds and missing mandatory keys are
  * reported with line and column.
  */
 public class YamlConfigurationAdapter implements ConfigurationPort {
+
+    /** Package of the inbound adapters the convention diagramDefaults assumes. */
+    static final String DEFAULT_IN_PACKAGE = "adapter.in..";
+
+    /** Package of the outbound adapters the convention diagramDefaults assumes. */
+    static final String DEFAULT_OUT_PACKAGE = "adapter.out..";
+
+    /** Package of the outbound ports the convention diagramDefaults assumes, below a part or not. */
+    static final String DEFAULT_PORT_PACKAGE = "application..port.out..";
 
     private final ObjectMapper mapper = new ObjectMapper(new YAMLFactory())
         .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
@@ -69,7 +85,8 @@ public class YamlConfigurationAdapter implements ConfigurationPort {
             throw new DddlensException(DddlensException.INVALID_CONFIGURATION,
                 "Cannot read " + file + ": " + e.getMessage(), e);
         }
-        final DddlensConfiguration configuration = toConfiguration(document, partitions(file, text, document),
+        final DddlensConfiguration configuration = toConfiguration(file.getFileName().toString(), document,
+            partitions(file, text, document),
             new MavenModulesSettingsReader(mapper, file.getFileName().toString(), text).read(document.mavenModules()),
             toOutput(new OutputSettingsReader(mapper, file.getFileName().toString(), text, "output"),
                 new DocumentationSettingsReader(mapper, file.getFileName().toString(), text, false),
@@ -171,7 +188,14 @@ public class YamlConfigurationAdapter implements ConfigurationPort {
             if (entry.kind() != null && !"shared-kernel".equals(entry.kind().strip())) {
                 throw invalid(at + "unknown kind '" + entry.kind() + "'; known: shared-kernel");
             }
-            if (isEmpty(entry.packages()) && isEmpty(entry.aggregates()) && isEmpty(entry.classes())
+            // package: names the package of the part where it differs from its name (convention partitionPackages)
+            final List<String> packages = new ArrayList<>(entry.packages() == null ? List.of() : entry.packages());
+            if (entry.packageName() != null && !entry.packageName().isBlank()) {
+                packages.add(".." + entry.packageName().strip() + "..");
+            }
+            final boolean byPackage = toConventions(name, doc.conventions(), null)
+                .holds(Convention.PARTITION_PACKAGES);
+            if (!byPackage && packages.isEmpty() && isEmpty(entry.aggregates()) && isEmpty(entry.classes())
                 && isEmpty(entry.modules())) {
                 throw invalid(at + "a part needs packages, aggregates, classes or modules");
             }
@@ -180,7 +204,7 @@ public class YamlConfigurationAdapter implements ConfigurationPort {
                     + "unknown classification '" + entry.classification() + "'; known: "
                     + Classification.fileNames()));
             entries.add(new PartitionsConfig.PartitionConfig(entry.name().strip(), entry.description(),
-                entry.kind() != null, entry.abbreviation(), classification, entry.packages(), entry.aggregates(),
+                entry.kind() != null, entry.abbreviation(), classification, packages, entry.aggregates(),
                 entry.classes(), entry.modules(), location));
         }
         final List<PartitionsConfig.RelationConfig> relations = new ArrayList<>();
@@ -227,7 +251,7 @@ public class YamlConfigurationAdapter implements ConfigurationPort {
         return new DddlensException(DddlensException.INVALID_CONFIGURATION, message);
     }
 
-    private static DddlensConfiguration toConfiguration(final ConfigurationDocument doc,
+    private static DddlensConfiguration toConfiguration(final String name, final ConfigurationDocument doc,
             final PartitionsConfig partitions, final ModuleSettings mavenModules,
             final DddlensConfiguration.OutputConfig output) {
         final var scope = new DddlensConfiguration.ScopeConfig(doc.scope().packages(), doc.scope().ignorePackages(),
@@ -249,28 +273,114 @@ public class YamlConfigurationAdapter implements ConfigurationPort {
                 entry.role().roles(), entry.identity(), entry.identityOf(), entry.aggregate(), entry.valueType(),
                 entry.readModel(), entry.projectionOf(),
                 entry.readsFrom(), entry.writesTo(), orFalse(entry.query()), entry.role().ignore())).toList();
+        final ConventionSettings conventions = toConventions(name, doc.conventions(), doc.profile());
+        final boolean diagramDefaults = conventions.holds(Convention.DIAGRAM_DEFAULTS);
         return new DddlensConfiguration(doc.version(), doc.basePackage(), scope, sources, heuristics, rules, classes,
-            toAdapters(doc.adapters()), toDiagrams(doc.diagrams()), output, toDisplay(doc.display()),
+            toAdapters(doc.adapters(), diagramDefaults), toDiagrams(doc.diagrams(), doc.adapters() != null
+                && diagramDefaults), output,
+            toDisplay(doc.display()),
             toLayers(doc.layers()), doc.modules() == null ? null : new LinkedHashMap<>(doc.modules()), partitions,
-            mavenModules);
+            mavenModules, diagramDefaults ? conventions.withReport(ConventionReport.ofAdded(defaults(doc)))
+                : conventions, toTables(doc.tables()));
     }
 
-    private static DddlensConfiguration.AdaptersConfig toAdapters(final ConfigurationDocument.AdaptersDocument doc) {
+    /**
+     * Reads the section {@code tables}: settings of single tables by table name.
+     */
+    private static Map<String, DddlensConfiguration.TableConfig> toTables(
+            final Map<String, ConfigurationDocument.TableDocument> tables) {
+        final Map<String, DddlensConfiguration.TableConfig> result = new LinkedHashMap<>();
+        if (tables != null) {
+            tables.forEach((table, settings) -> result.put(table, new DddlensConfiguration.TableConfig(
+                settings == null ? null : settings.handover())));
+        }
+        return result;
+    }
+
+    /**
+     * The entries the convention {@code diagramDefaults} adds because the file leaves them out, so that the effective
+     * configuration can name their origin.
+     */
+    private static List<ConventionEntry> defaults(final ConfigurationDocument doc) {
+        final List<ConventionEntry> added = new ArrayList<>();
+        final var adapters = doc.adapters();
+        if (adapters == null) {
+            return added;
+        }
+        if (adapters.in() == null || adapters.in().pattern() == null) {
+            added.add(new ConventionEntry(Convention.DIAGRAM_DEFAULTS, "adapters.in.package", DEFAULT_IN_PACKAGE));
+        }
+        if (adapters.out() == null || adapters.out().pattern() == null) {
+            added.add(new ConventionEntry(Convention.DIAGRAM_DEFAULTS, "adapters.out.package", DEFAULT_OUT_PACKAGE));
+        }
+        if (adapters.out() == null || adapters.out().portPackage() == null) {
+            added.add(new ConventionEntry(Convention.DIAGRAM_DEFAULTS, "adapters.out.portPackage",
+                DEFAULT_PORT_PACKAGE));
+        }
+        final var diagrams = doc.diagrams();
+        if (diagrams == null || diagrams.adapters() == null) {
+            added.add(new ConventionEntry(Convention.DIAGRAM_DEFAULTS, "diagrams.adapters", "true"));
+        }
+        if (diagrams == null || diagrams.sequences() == null) {
+            added.add(new ConventionEntry(Convention.DIAGRAM_DEFAULTS, "diagrams.sequences", "true"));
+        }
+        return added;
+    }
+
+    /**
+     * Reads the section {@code conventions} and the profile: every convention holds unless it is set to
+     * {@code false}.
+     */
+    private static ConventionSettings toConventions(final String name,
+            final Map<String, Boolean> conventions, final String profile) {
+        if (conventions == null || conventions.isEmpty()) {
+            return new ConventionSettings(null, profile);
+        }
+        final Set<Convention> off = EnumSet.noneOf(Convention.class);
+        for (final Map.Entry<String, Boolean> entry : conventions.entrySet()) {
+            final Convention convention = Convention.ofId(entry.getKey()).orElseThrow(() -> invalid(name
+                + " (conventions): unknown convention '" + entry.getKey() + "'; known: " + Arrays.stream(
+                    Convention.values()).map(Convention::id).collect(Collectors.joining(", "))));
+            if (Boolean.FALSE.equals(entry.getValue())) {
+                off.add(convention);
+            }
+        }
+        return new ConventionSettings(off, profile);
+    }
+
+    /**
+     * Reads the adapters; with the convention {@code diagramDefaults} the packages the file leaves out are those of
+     * the hexagonal layout: {@code adapter.in..}, {@code adapter.out..} and the outbound ports below
+     * {@code application} ({@code application..port.out..}, layer before or after the part).
+     */
+    private static DddlensConfiguration.AdaptersConfig toAdapters(final ConfigurationDocument.AdaptersDocument doc,
+            final boolean defaults) {
         if (doc == null) {
             return null;
         }
         final var in = doc.in();
         final var out = doc.out();
+        final String inPattern = in == null ? null : in.pattern();
+        final String outPattern = out == null ? null : out.pattern();
+        final String portPackage = out == null ? null : out.portPackage();
         return new DddlensConfiguration.AdaptersConfig(doc.apiModelPackage(),
-            in == null ? null : in.pattern(), in == null ? null : in.exclude(),
-            out == null ? null : out.pattern(), out == null ? null : out.portPackage(),
+            inPattern == null && defaults ? DEFAULT_IN_PACKAGE : inPattern, in == null ? null : in.exclude(),
+            outPattern == null && defaults ? DEFAULT_OUT_PACKAGE : outPattern,
+            portPackage == null && defaults ? DEFAULT_PORT_PACKAGE : portPackage,
             out == null || out.schema() == null ? null : out.schema().liquibaseChangelogs(),
             out == null ? null : out.groups());
     }
 
-    private static DddlensConfiguration.DiagramsConfig toDiagrams(final ConfigurationDocument.DiagramsDocument doc) {
+    /**
+     * Reads the diagrams; with the convention {@code diagramDefaults} an application with adapters gets the diagrams
+     * of its adapters and the sequences of its use cases unless the file says otherwise.
+     */
+    private static DddlensConfiguration.DiagramsConfig toDiagrams(final ConfigurationDocument.DiagramsDocument doc,
+            final boolean withAdapters) {
         if (doc == null) {
-            return DddlensConfiguration.DiagramsConfig.defaults();
+            final DddlensConfiguration.DiagramsConfig defaults = DddlensConfiguration.DiagramsConfig.defaults();
+            return withAdapters ? new DddlensConfiguration.DiagramsConfig(defaults.overview(), defaults.perAggregate(),
+                null, null, true, true, null) : defaults;
         }
         final Map<String, List<String>> topics = new LinkedHashMap<>();
         final Map<String, List<String>> topicFlowsFrom = new LinkedHashMap<>();
@@ -283,9 +393,11 @@ public class YamlConfigurationAdapter implements ConfigurationPort {
             });
         }
         return new DddlensConfiguration.DiagramsConfig(orTrue(doc.overview()), orTrue(doc.perAggregate()),
-            doc.aggregateFlows(), topics, orFalse(doc.adapters()), orFalse(doc.sequences()),
+            doc.aggregateFlows(), topics, or(doc.adapters(), withAdapters), or(doc.sequences(), withAdapters),
             doc.sequenceEntryPoints(), doc.aggregateFlowsFrom(), topicFlowsFrom, doc.excludeAggregates(),
-            orTrue(doc.perArea()), orFalse(doc.allUseCases()), toUseCases(doc.useCases()));
+            orTrue(doc.perArea()), orFalse(doc.allUseCases()), toUseCases(doc.useCases()),
+            doc.areaOverviewFrom() == null ? DddlensConfiguration.DiagramsConfig.AREA_OVERVIEW_FROM
+                : doc.areaOverviewFrom());
     }
 
     private static DddlensConfiguration.UseCasesConfig toUseCases(final ConfigurationDocument.UseCasesDocument doc) {
@@ -331,6 +443,10 @@ public class YamlConfigurationAdapter implements ConfigurationPort {
 
     private static boolean orTrue(final Boolean value) {
         return value == null || value;
+    }
+
+    private static boolean or(final Boolean value, final boolean otherwise) {
+        return value == null ? otherwise : value;
     }
 
     private static boolean orFalse(final Boolean value) {

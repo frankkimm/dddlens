@@ -174,6 +174,8 @@ final class GoldenFiles {
         return text.replace("dddlens " + DddlensRunner.version(), "dddlens " + VERSION_PLACEHOLDER)
             .replace("\"dddlens\": \"" + DddlensRunner.version() + "\"",
                 "\"dddlens\": \"" + VERSION_PLACEHOLDER + "\"")
+            .replace("\"version\": \"" + DddlensRunner.version() + "\",\n        \"origin\": \"built-in\"",
+                "\"version\": \"" + VERSION_PLACEHOLDER + "\",\n        \"origin\": \"built-in\"")
             .replace("\"generatorVersion\": \"" + DddlensRunner.version() + "\"",
                 "\"generatorVersion\": \"" + VERSION_PLACEHOLDER + "\"")
             .replace("| dddlens | " + DddlensRunner.version() + " | " + DddlensRunner.version() + " |",

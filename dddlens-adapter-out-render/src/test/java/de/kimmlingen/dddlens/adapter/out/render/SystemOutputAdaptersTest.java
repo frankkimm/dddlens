@@ -96,8 +96,10 @@ class SystemOutputAdaptersTest {
         final String components = read("system-components.nomnoml");
         assertThat(components).contains("[<application> order]", "[<notanalysed> archive]", "[<frontend> shop]",
             "[<partner> bank]", "[order] - [<lollipop> OrdersApi]",
-            "[order] PaymentRestClient -> [<lollipop> PaymentApi]", "[payment] BankRestClient --> [bank]", "[shop] --> [<lollipop> OrdersApi]",
-            "[payment] AuditClient -> [<socket> AuditClient?]", "[<LG> Legend |",
+            "[order] - [<client> PaymentRestClient]", "[<client> PaymentRestClient] -> [<lollipop> PaymentApi]",
+            "[payment] - [<client> BankRestClient]", "[<client> BankRestClient] --> [bank]",
+            "[shop] --> [<lollipop> OrdersApi]", "[payment] - [<client> AuditClient]",
+            "[<client> AuditClient] -> [<socket> AuditClient?]", "[<LG> Legend |",
             "-> derived from the code", "- - -> declared in the workspace file",
             "X? — client without matching interface");
         assertThat(read("system-components.puml")).startsWith("@startuml").contains("<<partner>>",

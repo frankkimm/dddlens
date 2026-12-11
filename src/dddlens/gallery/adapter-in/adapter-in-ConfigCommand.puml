@@ -1,0 +1,71 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title dddlens – Inbound adapter ConfigCommand
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<PrimaryAdapter>> #DAE8FC
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+class "⟦a.in:cli⟧ ConfigCommand" as C_ConfigCommand <<PrimaryAdapter>> {
+  --
+  {method} +Integer call()
+}
+class "⟦in:app⟧ ShowEffectiveConfigurationUseCase" as C_ShowEffectiveConfigurationUseCase <<ApplicationService>> {
+  --
+  {method} +EffectiveConfigurationResult execute(ShowEffectiveConfigurationCommand)
+}
+class "⟦in:app⟧ ShowEffectiveConfigurationCommand" as C_ShowEffectiveConfigurationCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} applications: Set<String>
+  {field} options: RunOptions
+}
+class "⟦in:app⟧ EffectiveConfigurationResult" as C_EffectiveConfigurationResult <<Dto>> {
+  {field} workspaceFile: Path
+  {field} applications: List<EffectiveConfiguration>
+}
+C_ConfigCommand --> C_ShowEffectiveConfigurationUseCase
+C_ShowEffectiveConfigurationCommand ..> C_ShowEffectiveConfigurationUseCase : «is processed by»
+C_ShowEffectiveConfigurationUseCase ..> C_EffectiveConfigurationResult : provides
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#FFB266> DomainCommand | in — Inbound port | app — dddlens-application |
+|<#EEE8D5> ApplicationService | a.in — Inbound adapter | cli — dddlens-cli |
+|<#DAE8FC> PrimaryAdapter |  |  |
+|<#EAEAEA> Dto |  |  |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

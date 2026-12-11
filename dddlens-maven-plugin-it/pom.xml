@@ -6,7 +6,7 @@
     <parent>
         <groupId>de.kimmlingen.dddlens</groupId>
         <artifactId>dddlens-parent</artifactId>
-        <version>0.1.0</version>
+        <version>0.2.0</version>
     </parent>
 
     <artifactId>dddlens-maven-plugin-it</artifactId>
@@ -38,6 +38,13 @@
             <type>zip</type>
             <classifier>bin</classifier>
         </dependency>
+        <!-- Only the order of the build: the example extension of plugin-smoke -->
+        <dependency>
+            <groupId>de.kimmlingen.dddlens</groupId>
+            <artifactId>example-acme-plugin</artifactId>
+            <version>${project.version}</version>
+            <scope>provided</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -56,6 +63,7 @@
                     <!-- The workspace tests are folders without POM, as the goal is meant to be used -->
                     <pomIncludes>
                         <pomInclude>order-smoke/pom.xml</pomInclude>
+                        <pomInclude>plugin-smoke/pom.xml</pomInclude>
                         <pomInclude>analyze-smoke/pom.xml</pomInclude>
                         <pomInclude>goals-from-sources/pom.xml</pomInclude>
                         <pomInclude>workspace-goal</pomInclude>
@@ -65,6 +73,8 @@
                     </pomIncludes>
                     <extraArtifacts>
                         <extraArtifact>${project.groupId}:dddlens-cli:${project.version}:zip:bin</extraArtifact>
+                        <!-- The example extension of plugin-smoke, a dependency of the plugin there -->
+                        <extraArtifact>${project.groupId}:example-acme-plugin:${project.version}</extraArtifact>
                     </extraArtifacts>
                     <scriptVariables>
                         <projectVersion>${project.version}</projectVersion>
@@ -75,10 +85,16 @@
                     <!-- The runs write only into their own folders; setup-apps runs before them -->
                     <parallelThreads>4</parallelThreads>
                     <!-- The parallel runs are separate Maven processes sharing the test repository; without locks
-                         across processes one of them reads a plugin another one is still downloading -->
+                         across processes one of them reads a plugin another one is still downloading. Under Windows
+                         a lock file another process is deleting cannot be opened ("Could not open file channel"), so
+                         the lock files stay, and a lock is tried again a few times before the run fails. -->
                     <properties>
                         <aether.syncContext.named.factory>file-lock</aether.syncContext.named.factory>
                         <aether.syncContext.named.nameMapper>file-gav</aether.syncContext.named.nameMapper>
+                        <aether.named.file-lock.deleteLockFiles>false</aether.named.file-lock.deleteLockFiles>
+                        <aether.named.file-lock.attempts>10</aether.named.file-lock.attempts>
+                        <aether.named.file-lock.sleepMillis>100</aether.named.file-lock.sleepMillis>
+                        <aether.syncContext.named.time>120</aether.syncContext.named.time>
                     </properties>
                 </configuration>
                 <executions>

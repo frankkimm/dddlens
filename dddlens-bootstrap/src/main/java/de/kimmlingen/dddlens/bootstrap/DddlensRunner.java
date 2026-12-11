@@ -1,37 +1,27 @@
 package de.kimmlingen.dddlens.bootstrap;
 
-import de.kimmlingen.dddlens.adapter.out.bytecode.ClassFileInventoryAdapter;
-import de.kimmlingen.dddlens.adapter.out.bytecode.DlcMarkerRoleSourceAdapter;
-import de.kimmlingen.dddlens.adapter.out.bytecode.EnhancementAdapter;
-import de.kimmlingen.dddlens.adapter.out.bytecode.JMoleculesRoleSourceAdapter;
-import de.kimmlingen.dddlens.adapter.out.bytecode.adaptermodel.AdapterCodeAdapter;
-import de.kimmlingen.dddlens.adapter.out.bytecode.adaptermodel.AdapterModelAdapter;
-import de.kimmlingen.dddlens.adapter.out.dlc.DlcSequenceDiagramAdapter;
+import de.kimmlingen.dddlens.adapter.out.api.ApiTextAdapter;
+import de.kimmlingen.dddlens.adapter.out.api.FrontendFolderAdapter;
 import de.kimmlingen.dddlens.adapter.out.git.GitCheckoutAdapter;
 import de.kimmlingen.dddlens.adapter.out.git.GitCodeChangesAdapter;
 import de.kimmlingen.dddlens.adapter.out.git.GitHistoryAdapter;
 import de.kimmlingen.dddlens.adapter.out.git.GitProjectRevisionAdapter;
 import de.kimmlingen.dddlens.adapter.out.git.GitRecordingAdapter;
 import de.kimmlingen.dddlens.adapter.out.git.GitRemoteRepositoryAdapter;
+import de.kimmlingen.dddlens.adapter.out.git.GitRepositoryStatesAdapter;
 import de.kimmlingen.dddlens.adapter.out.git.GitStateCopiesAdapter;
 import de.kimmlingen.dddlens.adapter.out.git.GitWorkspaceRepositoryAdapter;
-import de.kimmlingen.dddlens.adapter.out.git.GitRepositoryStatesAdapter;
-import de.kimmlingen.dddlens.adapter.out.process.NativePathDialogAdapter;
-import de.kimmlingen.dddlens.adapter.out.process.ProcessIdeLauncherAdapter;
-import de.kimmlingen.dddlens.adapter.out.process.UserSettingsAdapter;
-import de.kimmlingen.dddlens.adapter.out.json.AnalysisExportAdapter;
-import de.kimmlingen.dddlens.adapter.out.json.DiffExportAdapter;
-import de.kimmlingen.dddlens.adapter.out.json.ModelExportAdapter;
-import de.kimmlingen.dddlens.adapter.out.json.ModelExportReaderAdapter;
-import de.kimmlingen.dddlens.adapter.out.json.RunRecordAdapter;
-import de.kimmlingen.dddlens.adapter.out.json.SystemExportAdapter;
-import de.kimmlingen.dddlens.adapter.out.json.SystemExportReaderAdapter;
-import de.kimmlingen.dddlens.adapter.out.liquibase.LiquibaseForeignKeysAdapter;
+import de.kimmlingen.dddlens.adapter.out.java.settings.ApplicationSettingsAdapter;
 import de.kimmlingen.dddlens.adapter.out.maven.MavenModulePomAdapter;
 import de.kimmlingen.dddlens.adapter.out.maven.MavenProjectStructureAdapter;
 import de.kimmlingen.dddlens.adapter.out.maven.MimaArtifactResolutionAdapter;
 import de.kimmlingen.dddlens.adapter.out.maven.renderer.MimaRendererProvisionAdapter;
+import de.kimmlingen.dddlens.adapter.out.plugins.ExtensionRegistry;
+import de.kimmlingen.dddlens.adapter.out.plugins.LoadedExtension;
+import de.kimmlingen.dddlens.adapter.out.process.NativePathDialogAdapter;
 import de.kimmlingen.dddlens.adapter.out.process.ProcessBuildAdapter;
+import de.kimmlingen.dddlens.adapter.out.process.ProcessIdeLauncherAdapter;
+import de.kimmlingen.dddlens.adapter.out.process.UserSettingsAdapter;
 import de.kimmlingen.dddlens.adapter.out.profiles.application.HexagonalApplicationProfileAdapter;
 import de.kimmlingen.dddlens.adapter.out.profiles.hexagonal.HexagonalProfileAdapter;
 import de.kimmlingen.dddlens.adapter.out.profiles.layered.LayeredProfileAdapter;
@@ -50,161 +40,184 @@ import de.kimmlingen.dddlens.adapter.out.render.adapter.AdapterDiagramAdapter;
 import de.kimmlingen.dddlens.adapter.out.render.analysis.AnalysisReportAdapter;
 import de.kimmlingen.dddlens.adapter.out.render.diff.DiffReportAdapter;
 import de.kimmlingen.dddlens.adapter.out.render.module.ModuleDiagramAdapter;
-import de.kimmlingen.dddlens.adapter.out.render.pages.AsciiDocPageAdapter;
 import de.kimmlingen.dddlens.adapter.out.render.pages.GeneratedPagesOutputAdapter;
-import de.kimmlingen.dddlens.adapter.out.render.pages.HtmlPageAdapter;
-import de.kimmlingen.dddlens.adapter.out.render.pages.MarkdownPageAdapter;
 import de.kimmlingen.dddlens.adapter.out.render.usecase.UseCaseDiagramAdapter;
-import de.kimmlingen.dddlens.adapter.out.sources.EcjSourceCompilationAdapter;
-import de.kimmlingen.dddlens.adapter.out.sources.SourceFileAdapter;
 import de.kimmlingen.dddlens.adapter.out.yaml.YamlConfigurationAdapter;
 import de.kimmlingen.dddlens.adapter.out.yaml.YamlConfigurationEditAdapter;
 import de.kimmlingen.dddlens.adapter.out.yaml.YamlConfigurationWriterAdapter;
 import de.kimmlingen.dddlens.adapter.out.yaml.YamlRoleSourceAdapter;
 import de.kimmlingen.dddlens.adapter.out.yaml.YamlWorkspaceAdapter;
 import de.kimmlingen.dddlens.adapter.out.yaml.YamlWorkspaceEditAdapter;
-import de.kimmlingen.dddlens.application.model.AnalysisInput;
-import de.kimmlingen.dddlens.application.model.RepositorySettings;
-import de.kimmlingen.dddlens.application.port.in.AnalyzeApplicationUseCase;
-import de.kimmlingen.dddlens.application.port.in.AnalyzeWorkspaceUseCase;
-import de.kimmlingen.dddlens.application.port.in.BuildArchitectureModelUseCase;
-import de.kimmlingen.dddlens.application.port.in.BuildModelCommand;
-import de.kimmlingen.dddlens.application.port.in.BuildModelResult;
-import de.kimmlingen.dddlens.application.port.in.ChangeRulesUseCase;
-import de.kimmlingen.dddlens.application.port.in.ChangeSettingsUseCase;
-import de.kimmlingen.dddlens.application.port.in.ClearCopiesUseCase;
-import de.kimmlingen.dddlens.application.port.in.CheckCodeStateUseCase;
-import de.kimmlingen.dddlens.application.port.in.ChoosePathUseCase;
-import de.kimmlingen.dddlens.application.port.in.LoadApplicationFilesUseCase;
-import de.kimmlingen.dddlens.application.port.in.ReadApplicationFileUseCase;
-import de.kimmlingen.dddlens.application.port.in.CheckPathDialogUseCase;
-import de.kimmlingen.dddlens.application.port.in.LoadCodeStatesUseCase;
-import de.kimmlingen.dddlens.application.port.in.CompareCodeStatesUseCase;
-import de.kimmlingen.dddlens.application.port.in.CompareModelsUseCase;
-import de.kimmlingen.dddlens.application.port.in.CompareWorkspaceUseCase;
-import de.kimmlingen.dddlens.application.port.in.CompileSourcesUseCase;
-import de.kimmlingen.dddlens.application.port.in.CorrectAssignmentUseCase;
-import de.kimmlingen.dddlens.application.port.in.CommitChangesUseCase;
-import de.kimmlingen.dddlens.application.port.in.DiscardChangesUseCase;
-import de.kimmlingen.dddlens.application.port.in.GenerateConfigurationUseCase;
-import de.kimmlingen.dddlens.application.port.in.GenerateDiagramsCommand;
-import de.kimmlingen.dddlens.application.port.in.GenerateDiagramsUseCase;
-import de.kimmlingen.dddlens.application.port.in.GenerationResult;
-import de.kimmlingen.dddlens.application.port.in.InspectSourcesUseCase;
-import de.kimmlingen.dddlens.application.port.in.LoadAnalysisViewUseCase;
-import de.kimmlingen.dddlens.application.port.in.LoadCodeChangesUseCase;
-import de.kimmlingen.dddlens.application.port.in.LoadCodeDiffUseCase;
-import de.kimmlingen.dddlens.application.port.in.LoadComparisonUseCase;
-import de.kimmlingen.dddlens.application.port.in.LoadConfigurationViewUseCase;
-import de.kimmlingen.dddlens.application.port.in.LoadAccessOptionsUseCase;
-import de.kimmlingen.dddlens.application.port.in.LoadFixOptionsUseCase;
-import de.kimmlingen.dddlens.application.port.in.PreviewAccessUseCase;
-import de.kimmlingen.dddlens.application.port.in.SetAccessUseCase;
-import de.kimmlingen.dddlens.application.port.in.LoadHistoryUseCase;
-import de.kimmlingen.dddlens.application.port.in.LoadPendingChangesUseCase;
-import de.kimmlingen.dddlens.application.port.in.LoadSettingsUseCase;
-import de.kimmlingen.dddlens.application.port.in.LoadViewUseCase;
-import de.kimmlingen.dddlens.application.port.in.OpenWorkspaceUseCase;
-import de.kimmlingen.dddlens.application.port.in.PreviewCorrectionUseCase;
-import de.kimmlingen.dddlens.application.port.in.PreviewRuleChangeUseCase;
-import de.kimmlingen.dddlens.application.port.in.QuickRunUseCase;
-import de.kimmlingen.dddlens.application.port.in.OpenInIdeUseCase;
-import de.kimmlingen.dddlens.application.port.in.ReadSourceFileUseCase;
-import de.kimmlingen.dddlens.application.port.in.RecordStateUseCase;
-import de.kimmlingen.dddlens.application.port.in.RunWorkspaceUseCase;
-import de.kimmlingen.dddlens.application.port.in.SaveWorkspaceUseCase;
-import de.kimmlingen.dddlens.application.port.in.StartAnalysisUseCase;
-import de.kimmlingen.dddlens.application.port.in.TestBuildCommandUseCase;
-import de.kimmlingen.dddlens.application.port.out.ArchitectureProfilePort;
-import de.kimmlingen.dddlens.application.port.out.ArtifactResolutionPort;
-import de.kimmlingen.dddlens.application.port.out.RelationSourcePort;
-import de.kimmlingen.dddlens.application.port.out.RendererProvisionPort;
-import de.kimmlingen.dddlens.application.port.out.RoleSourcePort;
-import de.kimmlingen.dddlens.application.service.AdapterModelService;
-import de.kimmlingen.dddlens.application.service.AnalysisService;
-import de.kimmlingen.dddlens.application.service.AnalysisViewService;
-import de.kimmlingen.dddlens.application.service.CodeChangesService;
-import de.kimmlingen.dddlens.application.service.ApplicationFilesService;
-import de.kimmlingen.dddlens.application.service.CodeStatesService;
-import de.kimmlingen.dddlens.application.service.ComparisonService;
-import de.kimmlingen.dddlens.application.service.AccessCorrectionService;
-import de.kimmlingen.dddlens.application.service.CorrectionService;
-import de.kimmlingen.dddlens.application.service.DiagramPageService;
-import de.kimmlingen.dddlens.application.service.DiagramRenderingService;
-import de.kimmlingen.dddlens.application.service.DiagramSelectionService;
-import de.kimmlingen.dddlens.application.service.DiffService;
-import de.kimmlingen.dddlens.application.service.DocumentationPagesService;
-import de.kimmlingen.dddlens.application.service.DocumentationService;
-import de.kimmlingen.dddlens.application.service.HistoryService;
-import de.kimmlingen.dddlens.application.service.ImageRenderingService;
-import de.kimmlingen.dddlens.application.service.ModelAssemblyService;
-import de.kimmlingen.dddlens.application.service.PendingChangesService;
-import de.kimmlingen.dddlens.application.service.ProjectInputService;
-import de.kimmlingen.dddlens.application.service.RecordingService;
-import de.kimmlingen.dddlens.application.service.RulesService;
-import de.kimmlingen.dddlens.application.service.SettingsService;
-import de.kimmlingen.dddlens.application.service.StateSnapshotService;
-import de.kimmlingen.dddlens.application.service.SystemOverviewService;
-import de.kimmlingen.dddlens.application.service.UseCaseViewsService;
-import de.kimmlingen.dddlens.application.service.ViewAssemblyService;
-import de.kimmlingen.dddlens.application.service.WizardService;
-import de.kimmlingen.dddlens.application.service.WorkspacePagesService;
-import de.kimmlingen.dddlens.application.service.WorkspacePreparationService;
-import de.kimmlingen.dddlens.application.service.WorkspaceSnapshotService;
-import de.kimmlingen.dddlens.application.usecase.AnalyzeApplicationHandler;
-import de.kimmlingen.dddlens.application.usecase.AnalyzeWorkspaceHandler;
-import de.kimmlingen.dddlens.application.usecase.BuildArchitectureModelHandler;
-import de.kimmlingen.dddlens.application.usecase.ChangeRulesHandler;
-import de.kimmlingen.dddlens.application.usecase.ChangeSettingsHandler;
-import de.kimmlingen.dddlens.application.usecase.ClearCopiesHandler;
-import de.kimmlingen.dddlens.application.usecase.CompareCodeStatesHandler;
-import de.kimmlingen.dddlens.application.usecase.CheckCodeStateHandler;
-import de.kimmlingen.dddlens.application.usecase.ChoosePathHandler;
-import de.kimmlingen.dddlens.application.usecase.LoadApplicationFilesHandler;
-import de.kimmlingen.dddlens.application.usecase.ReadApplicationFileHandler;
-import de.kimmlingen.dddlens.application.usecase.CheckPathDialogHandler;
-import de.kimmlingen.dddlens.application.usecase.LoadCodeStatesHandler;
-import de.kimmlingen.dddlens.application.usecase.CompareModelsHandler;
-import de.kimmlingen.dddlens.application.usecase.CompareWorkspaceHandler;
-import de.kimmlingen.dddlens.application.usecase.CompileSourcesHandler;
-import de.kimmlingen.dddlens.application.usecase.CorrectAssignmentHandler;
-import de.kimmlingen.dddlens.application.usecase.CommitChangesHandler;
-import de.kimmlingen.dddlens.application.usecase.DiscardChangesHandler;
-import de.kimmlingen.dddlens.application.usecase.GenerateConfigurationHandler;
-import de.kimmlingen.dddlens.application.usecase.GenerateDiagramsHandler;
-import de.kimmlingen.dddlens.application.usecase.InspectSourcesHandler;
-import de.kimmlingen.dddlens.application.usecase.LoadAnalysisViewHandler;
-import de.kimmlingen.dddlens.application.usecase.LoadCodeChangesHandler;
-import de.kimmlingen.dddlens.application.usecase.LoadCodeDiffHandler;
-import de.kimmlingen.dddlens.application.usecase.LoadComparisonHandler;
-import de.kimmlingen.dddlens.application.usecase.LoadConfigurationViewHandler;
-import de.kimmlingen.dddlens.application.usecase.LoadAccessOptionsHandler;
-import de.kimmlingen.dddlens.application.usecase.LoadFixOptionsHandler;
-import de.kimmlingen.dddlens.application.usecase.PreviewAccessHandler;
-import de.kimmlingen.dddlens.application.usecase.SetAccessHandler;
-import de.kimmlingen.dddlens.application.usecase.LoadHistoryHandler;
-import de.kimmlingen.dddlens.application.usecase.LoadPendingChangesHandler;
-import de.kimmlingen.dddlens.application.usecase.LoadSettingsHandler;
-import de.kimmlingen.dddlens.application.usecase.LoadViewHandler;
-import de.kimmlingen.dddlens.application.usecase.OpenWorkspaceHandler;
-import de.kimmlingen.dddlens.application.usecase.PreviewCorrectionHandler;
-import de.kimmlingen.dddlens.application.usecase.PreviewRuleChangeHandler;
-import de.kimmlingen.dddlens.application.usecase.QuickRunHandler;
-import de.kimmlingen.dddlens.application.usecase.OpenInIdeHandler;
-import de.kimmlingen.dddlens.application.usecase.ReadSourceFileHandler;
-import de.kimmlingen.dddlens.application.usecase.RecordStateHandler;
-import de.kimmlingen.dddlens.application.usecase.RunWorkspaceHandler;
-import de.kimmlingen.dddlens.application.usecase.SaveWorkspaceHandler;
-import de.kimmlingen.dddlens.application.usecase.StartAnalysisHandler;
-import de.kimmlingen.dddlens.application.usecase.TestBuildCommandHandler;
+import de.kimmlingen.dddlens.application.adaptermodel.service.AdapterModelService;
+import de.kimmlingen.dddlens.application.analysis.port.in.AnalyzeApplicationUseCase;
+import de.kimmlingen.dddlens.application.analysis.port.in.AnalyzeWorkspaceUseCase;
+import de.kimmlingen.dddlens.application.analysis.port.out.ArchitectureProfilePort;
+import de.kimmlingen.dddlens.application.analysis.service.AnalysisService;
+import de.kimmlingen.dddlens.application.analysis.service.ContractDiscoveryService;
+import de.kimmlingen.dddlens.application.analysis.usecase.AnalyzeApplicationHandler;
+import de.kimmlingen.dddlens.application.analysis.usecase.AnalyzeWorkspaceHandler;
+import de.kimmlingen.dddlens.application.comparison.port.in.CheckCodeStateUseCase;
+import de.kimmlingen.dddlens.application.comparison.port.in.CompareCodeStatesUseCase;
+import de.kimmlingen.dddlens.application.comparison.port.in.CompareModelsUseCase;
+import de.kimmlingen.dddlens.application.comparison.port.in.CompareWorkspaceUseCase;
+import de.kimmlingen.dddlens.application.comparison.port.in.LoadCodeStatesUseCase;
+import de.kimmlingen.dddlens.application.comparison.service.CodeStatesService;
+import de.kimmlingen.dddlens.application.comparison.service.DiffService;
+import de.kimmlingen.dddlens.application.comparison.usecase.CheckCodeStateHandler;
+import de.kimmlingen.dddlens.application.comparison.usecase.CompareCodeStatesHandler;
+import de.kimmlingen.dddlens.application.comparison.usecase.CompareModelsHandler;
+import de.kimmlingen.dddlens.application.comparison.usecase.CompareWorkspaceHandler;
+import de.kimmlingen.dddlens.application.comparison.usecase.LoadCodeStatesHandler;
+import de.kimmlingen.dddlens.application.correction.port.in.ChangeRulesUseCase;
+import de.kimmlingen.dddlens.application.correction.port.in.CorrectAssignmentUseCase;
+import de.kimmlingen.dddlens.application.correction.port.in.LoadAccessOptionsUseCase;
+import de.kimmlingen.dddlens.application.correction.port.in.LoadAnalysisViewUseCase;
+import de.kimmlingen.dddlens.application.correction.port.in.LoadConfigurationViewUseCase;
+import de.kimmlingen.dddlens.application.correction.port.in.LoadEffectiveConfigurationUseCase;
+import de.kimmlingen.dddlens.application.correction.port.in.LoadFixOptionsUseCase;
+import de.kimmlingen.dddlens.application.correction.port.in.PreviewAccessUseCase;
+import de.kimmlingen.dddlens.application.correction.port.in.PreviewCorrectionUseCase;
+import de.kimmlingen.dddlens.application.correction.port.in.PreviewRuleChangeUseCase;
+import de.kimmlingen.dddlens.application.correction.port.in.QuickRunUseCase;
+import de.kimmlingen.dddlens.application.correction.port.in.SetAccessUseCase;
+import de.kimmlingen.dddlens.application.correction.port.in.ShowEffectiveConfigurationUseCase;
+import de.kimmlingen.dddlens.application.correction.port.in.StartAnalysisUseCase;
+import de.kimmlingen.dddlens.application.correction.service.AccessCorrectionService;
+import de.kimmlingen.dddlens.application.correction.service.AnalysisViewService;
+import de.kimmlingen.dddlens.application.correction.service.CorrectionService;
+import de.kimmlingen.dddlens.application.correction.service.RulesService;
+import de.kimmlingen.dddlens.application.correction.usecase.ChangeRulesHandler;
+import de.kimmlingen.dddlens.application.correction.usecase.CorrectAssignmentHandler;
+import de.kimmlingen.dddlens.application.correction.usecase.LoadAccessOptionsHandler;
+import de.kimmlingen.dddlens.application.correction.usecase.LoadAnalysisViewHandler;
+import de.kimmlingen.dddlens.application.correction.usecase.LoadConfigurationViewHandler;
+import de.kimmlingen.dddlens.application.correction.usecase.LoadEffectiveConfigurationHandler;
+import de.kimmlingen.dddlens.application.correction.usecase.LoadFixOptionsHandler;
+import de.kimmlingen.dddlens.application.correction.usecase.PreviewAccessHandler;
+import de.kimmlingen.dddlens.application.correction.usecase.PreviewCorrectionHandler;
+import de.kimmlingen.dddlens.application.correction.usecase.PreviewRuleChangeHandler;
+import de.kimmlingen.dddlens.application.correction.usecase.QuickRunHandler;
+import de.kimmlingen.dddlens.application.correction.usecase.SetAccessHandler;
+import de.kimmlingen.dddlens.application.correction.usecase.ShowEffectiveConfigurationHandler;
+import de.kimmlingen.dddlens.application.correction.usecase.StartAnalysisHandler;
+import de.kimmlingen.dddlens.application.diagrams.port.in.GenerateDiagramsCommand;
+import de.kimmlingen.dddlens.application.diagrams.port.in.GenerateDiagramsUseCase;
+import de.kimmlingen.dddlens.application.diagrams.port.in.GenerationResult;
+import de.kimmlingen.dddlens.application.diagrams.port.out.ModelExportPort;
+import de.kimmlingen.dddlens.application.diagrams.port.out.RendererProvisionPort;
+import de.kimmlingen.dddlens.application.diagrams.service.DiagramPageService;
+import de.kimmlingen.dddlens.application.diagrams.service.DiagramRenderingService;
+import de.kimmlingen.dddlens.application.diagrams.service.DiagramSelectionService;
+import de.kimmlingen.dddlens.application.diagrams.service.DocumentationPagesService;
+import de.kimmlingen.dddlens.application.diagrams.service.DocumentationService;
+import de.kimmlingen.dddlens.application.diagrams.service.ImageRenderingService;
+import de.kimmlingen.dddlens.application.diagrams.service.UseCaseViewsService;
+import de.kimmlingen.dddlens.application.diagrams.usecase.GenerateDiagramsHandler;
+import de.kimmlingen.dddlens.application.exploration.port.in.LoadApplicationFilesUseCase;
+import de.kimmlingen.dddlens.application.exploration.port.in.LoadViewUseCase;
+import de.kimmlingen.dddlens.application.exploration.port.in.OpenInIdeUseCase;
+import de.kimmlingen.dddlens.application.exploration.port.in.OpenWorkspaceUseCase;
+import de.kimmlingen.dddlens.application.exploration.port.in.ReadApplicationFileUseCase;
+import de.kimmlingen.dddlens.application.exploration.port.in.ReadSourceFileUseCase;
+import de.kimmlingen.dddlens.application.exploration.port.out.SourceFilePort;
+import de.kimmlingen.dddlens.application.exploration.service.ApplicationFilesService;
+import de.kimmlingen.dddlens.application.exploration.service.StateSnapshotService;
+import de.kimmlingen.dddlens.application.exploration.service.ViewAssemblyService;
+import de.kimmlingen.dddlens.application.exploration.service.WorkspaceSnapshotService;
+import de.kimmlingen.dddlens.application.exploration.usecase.LoadApplicationFilesHandler;
+import de.kimmlingen.dddlens.application.exploration.usecase.LoadViewHandler;
+import de.kimmlingen.dddlens.application.exploration.usecase.OpenInIdeHandler;
+import de.kimmlingen.dddlens.application.exploration.usecase.OpenWorkspaceHandler;
+import de.kimmlingen.dddlens.application.exploration.usecase.ReadApplicationFileHandler;
+import de.kimmlingen.dddlens.application.exploration.usecase.ReadSourceFileHandler;
+import de.kimmlingen.dddlens.application.frontend.service.FrontendAnalysisService;
+import de.kimmlingen.dddlens.application.history.port.in.LoadCodeChangesUseCase;
+import de.kimmlingen.dddlens.application.history.port.in.LoadCodeDiffUseCase;
+import de.kimmlingen.dddlens.application.history.port.in.LoadComparisonUseCase;
+import de.kimmlingen.dddlens.application.history.port.in.LoadHistoryUseCase;
+import de.kimmlingen.dddlens.application.history.service.CodeChangesService;
+import de.kimmlingen.dddlens.application.history.service.ComparisonService;
+import de.kimmlingen.dddlens.application.history.service.HistoryService;
+import de.kimmlingen.dddlens.application.history.usecase.LoadCodeChangesHandler;
+import de.kimmlingen.dddlens.application.history.usecase.LoadCodeDiffHandler;
+import de.kimmlingen.dddlens.application.history.usecase.LoadComparisonHandler;
+import de.kimmlingen.dddlens.application.history.usecase.LoadHistoryHandler;
+import de.kimmlingen.dddlens.application.recording.port.in.ChangeSettingsUseCase;
+import de.kimmlingen.dddlens.application.recording.port.in.CommitChangesUseCase;
+import de.kimmlingen.dddlens.application.recording.port.in.DiscardChangesUseCase;
+import de.kimmlingen.dddlens.application.recording.port.in.LoadPendingChangesUseCase;
+import de.kimmlingen.dddlens.application.recording.port.in.LoadSettingsUseCase;
+import de.kimmlingen.dddlens.application.recording.port.in.RecordStateUseCase;
+import de.kimmlingen.dddlens.application.recording.port.in.SetPrefixUseCase;
+import de.kimmlingen.dddlens.application.recording.port.in.AssignChannelUseCase;
+import de.kimmlingen.dddlens.application.recording.port.in.DeclareExternalChannelUseCase;
+import de.kimmlingen.dddlens.application.recording.service.ChannelDeclarationService;
+import de.kimmlingen.dddlens.application.recording.usecase.AssignChannelHandler;
+import de.kimmlingen.dddlens.application.recording.usecase.DeclareExternalChannelHandler;
+import de.kimmlingen.dddlens.application.recording.service.PendingChangesService;
+import de.kimmlingen.dddlens.application.recording.service.PrefixService;
+import de.kimmlingen.dddlens.application.recording.service.RecordingService;
+import de.kimmlingen.dddlens.application.recording.service.SettingsService;
+import de.kimmlingen.dddlens.application.recording.usecase.ChangeSettingsHandler;
+import de.kimmlingen.dddlens.application.recording.usecase.CommitChangesHandler;
+import de.kimmlingen.dddlens.application.recording.usecase.DiscardChangesHandler;
+import de.kimmlingen.dddlens.application.recording.usecase.LoadPendingChangesHandler;
+import de.kimmlingen.dddlens.application.recording.usecase.LoadSettingsHandler;
+import de.kimmlingen.dddlens.application.recording.usecase.RecordStateHandler;
+import de.kimmlingen.dddlens.application.recording.usecase.SetPrefixHandler;
+import de.kimmlingen.dddlens.application.rolemodel.model.AnalysisInput;
+import de.kimmlingen.dddlens.application.rolemodel.model.ExtensionInfo;
+import de.kimmlingen.dddlens.application.rolemodel.model.PluginSettings;
+import de.kimmlingen.dddlens.application.rolemodel.port.in.BuildArchitectureModelUseCase;
+import de.kimmlingen.dddlens.application.rolemodel.port.in.BuildModelCommand;
+import de.kimmlingen.dddlens.application.rolemodel.port.in.BuildModelResult;
+import de.kimmlingen.dddlens.application.rolemodel.port.out.RoleSourcePort;
+import de.kimmlingen.dddlens.application.rolemodel.service.ModelAssemblyService;
+import de.kimmlingen.dddlens.application.rolemodel.usecase.BuildArchitectureModelHandler;
+import de.kimmlingen.dddlens.application.wizard.port.in.CheckPathDialogUseCase;
+import de.kimmlingen.dddlens.application.wizard.port.in.ChoosePathUseCase;
+import de.kimmlingen.dddlens.application.wizard.port.in.GenerateConfigurationUseCase;
+import de.kimmlingen.dddlens.application.wizard.port.in.InspectSourcesUseCase;
+import de.kimmlingen.dddlens.application.wizard.port.in.SaveWorkspaceUseCase;
+import de.kimmlingen.dddlens.application.wizard.port.in.TestBuildCommandUseCase;
+import de.kimmlingen.dddlens.application.wizard.service.WizardService;
+import de.kimmlingen.dddlens.application.wizard.usecase.CheckPathDialogHandler;
+import de.kimmlingen.dddlens.application.wizard.usecase.ChoosePathHandler;
+import de.kimmlingen.dddlens.application.wizard.usecase.GenerateConfigurationHandler;
+import de.kimmlingen.dddlens.application.wizard.usecase.InspectSourcesHandler;
+import de.kimmlingen.dddlens.application.wizard.usecase.SaveWorkspaceHandler;
+import de.kimmlingen.dddlens.application.wizard.usecase.TestBuildCommandHandler;
+import de.kimmlingen.dddlens.application.workspace.model.RepositorySettings;
+import de.kimmlingen.dddlens.application.workspace.port.in.ClearCopiesUseCase;
+import de.kimmlingen.dddlens.application.workspace.port.in.CollectCodeFactsUseCase;
+import de.kimmlingen.dddlens.application.workspace.port.in.CompileSourcesUseCase;
+import de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceUseCase;
+import de.kimmlingen.dddlens.application.workspace.port.out.ArtifactResolutionPort;
+import de.kimmlingen.dddlens.application.workspace.service.ProjectInputService;
+import de.kimmlingen.dddlens.application.workspace.service.SystemOverviewService;
+import de.kimmlingen.dddlens.application.workspace.service.WorkspacePagesService;
+import de.kimmlingen.dddlens.application.workspace.service.WorkspacePreparationService;
+import de.kimmlingen.dddlens.application.workspace.usecase.ClearCopiesHandler;
+import de.kimmlingen.dddlens.application.workspace.usecase.CollectCodeFactsHandler;
+import de.kimmlingen.dddlens.application.workspace.usecase.CompileSourcesHandler;
+import de.kimmlingen.dddlens.application.workspace.usecase.RunWorkspaceHandler;
+import de.kimmlingen.dddlens.domain.module.TechnologyHints;
 import de.kimmlingen.dddlens.domain.system.AnticorruptionLayerRule;
 import de.kimmlingen.dddlens.domain.system.ConformistRule;
 import de.kimmlingen.dddlens.domain.system.SystemAssembler;
+import de.kimmlingen.dddlens.spi.ApiDescriptionExtension;
+import de.kimmlingen.dddlens.spi.ExportExtension;
+import de.kimmlingen.dddlens.spi.FrontendLanguageExtension;
+import de.kimmlingen.dddlens.spi.LanguageExtension;
+import de.kimmlingen.dddlens.spi.PageFormatExtension;
+import de.kimmlingen.dddlens.spi.RoleSourceExtension;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Path;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Properties;
 
 /**
@@ -215,6 +228,9 @@ public final class DddlensRunner {
 
     /** Version shown when the build did not record one. */
     static final String UNKNOWN_VERSION = "unknown";
+
+    /** Format of the exports; a comparison reads earlier exports in it back. */
+    private static final String JSON_EXPORT = "json";
 
     private final BuildArchitectureModelUseCase buildModel;
 
@@ -229,6 +245,7 @@ public final class DddlensRunner {
     private final CompareCodeStatesUseCase compareCodeStates;
 
     private final ClearCopiesUseCase clearCopies;
+    private final ShowEffectiveConfigurationUseCase showEffectiveConfiguration;
 
     private final LoadCodeStatesUseCase loadCodeStates;
 
@@ -247,6 +264,10 @@ public final class DddlensRunner {
     private final AnalyzeWorkspaceUseCase analyzeWorkspace;
 
     private final CompileSourcesUseCase compileSources;
+
+    private final CollectCodeFactsUseCase collectCodeFacts = new CollectCodeFactsHandler();
+
+    private final List<ExtensionInfo> extensions;
 
     private final LoadViewUseCase loadView;
 
@@ -268,6 +289,10 @@ public final class DddlensRunner {
     private final LoadAnalysisViewUseCase loadAnalysis;
 
     private final LoadConfigurationViewUseCase loadConfiguration;
+    private final LoadEffectiveConfigurationUseCase loadEffectiveConfiguration;
+    private final SetPrefixUseCase setPrefix;
+    private final AssignChannelUseCase assignChannel;
+    private final DeclareExternalChannelUseCase declareExternalChannel;
 
     private final PreviewRuleChangeUseCase previewRuleChange;
 
@@ -333,49 +358,97 @@ public final class DddlensRunner {
      */
     public DddlensRunner(final ArtifactResolutionPort artifactResolution, final RendererProvisionPort renderers,
             final List<ArchitectureProfilePort> furtherProfiles) {
+        this(artifactResolution, renderers, furtherProfiles, PluginSettings.NONE);
+    }
+
+    /**
+     * Wires the default adapters with further extensions of the user and without the extensions the user switched
+     * off.
+     *
+     * @param plugins extensions to load and to switch off
+     */
+    public DddlensRunner(final PluginSettings plugins) {
+        this(new MimaArtifactResolutionAdapter(), plugins);
+    }
+
+    /**
+     * Wires the default adapters with another resolution of artifacts and the extensions of the user.
+     *
+     * @param artifactResolution resolution of artifacts for workspace runs and for the extensions
+     * @param plugins            extensions to load and to switch off
+     */
+    public DddlensRunner(final ArtifactResolutionPort artifactResolution, final PluginSettings plugins) {
+        this(artifactResolution, new MimaRendererProvisionAdapter(artifactResolution, RepositorySettings.DEFAULT),
+            List.of(), plugins);
+    }
+
+    /**
+     * Wires the adapters with further profiles and the extensions of the user.
+     *
+     * @param artifactResolution resolution of artifacts for workspace runs and for the extensions
+     * @param renderers          provision of the renderers of images
+     * @param furtherProfiles    profiles in addition to those of dddlens
+     * @param plugins            extensions to load and to switch off
+     * @throws de.kimmlingen.dddlens.spi.ExtensionException if an extension cannot be loaded or a switched off one
+     *     is unknown
+     */
+    public DddlensRunner(final ArtifactResolutionPort artifactResolution, final RendererProvisionPort renderers,
+            final List<ArchitectureProfilePort> furtherProfiles, final PluginSettings plugins) {
         // One image rendering for all applications and the system, so that each renderer is provided once.
         final ImageRenderingService images = new ImageRenderingService(renderers, version());
         final DiagramPageService pages = new DiagramPageService(new MarkdownDiagramPageAdapter(),
             new HtmlImagesPageAdapter());
-        final List<RoleSourcePort> roleSources = List.of(new DlcMarkerRoleSourceAdapter(),
-            new JMoleculesRoleSourceAdapter(), new YamlRoleSourceAdapter());
-        final List<RelationSourcePort> relationSources = List.of();
+        final ExtensionRegistry extensions = PluginLoading.registry(plugins == null ? PluginSettings.NONE : plugins,
+            artifactResolution, DddlensRunner.class.getClassLoader(), version());
+        final LanguageExtension language = extensions.extension(LanguageExtension.class, "java");
+        final TechnologyHints hints = language.hints();
+        final List<ArchitectureProfilePort> profiles = new ArrayList<>(List.of(new HexagonalProfileAdapter(hints),
+            new HexagonalApplicationProfileAdapter(hints), new LayeredProfileAdapter(hints)));
+        profiles.addAll(furtherProfiles);
+        final ExportExtension exports = extensions.extension(ExportExtension.class, JSON_EXPORT);
+        final ModelExportPort modelExports = new CombinedModelExport(exports.modelExport(),
+            extensions.extensions(ExportExtension.class).stream().filter(format -> format != exports)
+                .map(ExportExtension::modelExport).filter(Objects::nonNull).toList());
+        final List<RoleSourcePort> roleSources = new ArrayList<>(extensions.extensions(RoleSourceExtension.class));
+        roleSources.add(new YamlRoleSourceAdapter());
         final DiagramRenderingService rendering = new DiagramRenderingService(new DiagramSelectionService(),
-            new EnhancementAdapter(),
-            new DlcSequenceDiagramAdapter(new AdapterCodeAdapter()),
-            new ModelSequenceDiagramAdapter(new AdapterCodeAdapter()),
-            new AdapterDiagramAdapter(), new RenderAdapter(), new UseCaseViewsService(new AdapterCodeAdapter()),
+            language.enhancement(),
+            language.wovenSequences(language.adapterCode()),
+            new ModelSequenceDiagramAdapter(language.adapterCode()),
+            new AdapterDiagramAdapter(), new RenderAdapter(), new UseCaseViewsService(language.adapterCode(), hints),
             new UseCaseDiagramAdapter(), new ModuleDiagramAdapter());
         final DocumentationPagesService documentationPages = new DocumentationPagesService(
-            List.of(new MarkdownPageAdapter(), new AsciiDocPageAdapter(), new HtmlPageAdapter()),
+            List.copyOf(extensions.extensions(PageFormatExtension.class)),
             new GeneratedPagesOutputAdapter());
         final DocumentationService documentation = new DocumentationService(new YamlConfigurationAdapter(),
-            new ClassFileInventoryAdapter(),
-            new ModelAssemblyService(roleSources, relationSources, new MavenModulePomAdapter()),
-            new AdapterModelService(new AdapterModelAdapter(), new LiquibaseForeignKeysAdapter()), rendering,
-            new ReportAdapter(), new ModelExportAdapter(), new FileOutputAdapter(), version(), images, pages,
-            documentationPages);
+            language.typeInventory(),
+            new ModelAssemblyService(roleSources, new MavenModulePomAdapter(), hints, profiles),
+            new AdapterModelService(language.adapterSource(), language.schema(), language.settings()), rendering,
+            new ReportAdapter(extensions::extensionsFound), modelExports, new FileOutputAdapter(), version(), images,
+            pages, documentationPages);
         this.buildModel = new BuildArchitectureModelHandler(documentation);
         this.generateDiagrams = new GenerateDiagramsHandler(documentation);
         final WorkspacePreparationService preparation = new WorkspacePreparationService(new YamlWorkspaceAdapter(),
             new ProcessBuildAdapter(), artifactResolution, new ProjectInputService(new MavenProjectStructureAdapter(),
-                new EcjSourceCompilationAdapter(), artifactResolution), new GitCheckoutAdapter(),
+                language.sourceCompilation(), artifactResolution), new GitCheckoutAdapter(),
             new GitProjectRevisionAdapter());
         this.runWorkspace = new RunWorkspaceHandler(preparation, documentation, new WorkspaceIndexAdapter(),
             new SystemOverviewService(
                 new SystemAssembler(List.of(new ConformistRule(), new AnticorruptionLayerRule())),
-                new SystemDiagramAdapter(), new SystemReportAdapter(), new SystemExportAdapter(), images, pages),
-            new WorkspacePagesService(documentationPages), version(), new RunRecordAdapter());
-        final List<ArchitectureProfilePort> profiles = new ArrayList<>(List.of(new HexagonalProfileAdapter(),
-            new HexagonalApplicationProfileAdapter(), new LayeredProfileAdapter()));
-        profiles.addAll(furtherProfiles);
+                new SystemDiagramAdapter(), new SystemReportAdapter(), exports.systemExport(), images, pages),
+            new WorkspacePagesService(documentationPages), version(), exports.runRecord(),
+            new FrontendAnalysisService(extensions.extensions(FrontendLanguageExtension.class),
+                extensions.extensions(ApiDescriptionExtension.class), new ApiTextAdapter(), artifactResolution,
+                new GitCheckoutAdapter()));
         final AnalysisService analysis = new AnalysisService(documentation, new YamlConfigurationAdapter(),
             roleSources, profiles, new YamlConfigurationWriterAdapter(), new AnalysisReportAdapter(),
-            new AnalysisExportAdapter(), new TextFileAdapter(), new LiquibaseForeignKeysAdapter(), version());
+            exports.analysisExport(), new TextFileAdapter(), language.schema(), version());
         this.analyzeApplication = new AnalyzeApplicationHandler(analysis);
-        this.analyzeWorkspace = new AnalyzeWorkspaceHandler(preparation, analysis);
-        final DiffService diffs = new DiffService(new ModelExportReaderAdapter(), new SystemExportReaderAdapter(),
-            new TextFileAdapter(), new DiffReportAdapter(), new DiffExportAdapter());
+        final ContractDiscoveryService contractDiscovery = new ContractDiscoveryService(new ApiTextAdapter());
+        this.analyzeWorkspace = new AnalyzeWorkspaceHandler(preparation, analysis,
+            new FrontendFolderAdapter(new ApplicationSettingsAdapter()), contractDiscovery);
+        final DiffService diffs = new DiffService(exports.modelReader(), exports.systemReader(),
+            new TextFileAdapter(), new DiffReportAdapter(), exports.diffExport());
         this.compareModels = new CompareModelsHandler(diffs);
         this.compareWorkspace = new CompareWorkspaceHandler(new GitWorkspaceRepositoryAdapter(),
             new YamlWorkspaceAdapter(), diffs);
@@ -391,11 +464,12 @@ public final class DddlensRunner {
         this.loadApplicationFiles = new LoadApplicationFilesHandler(applicationFiles);
         this.readApplicationFile = new ReadApplicationFileHandler(applicationFiles);
         this.clearCopies = new ClearCopiesHandler(preparation, new GitStateCopiesAdapter(), Clock.systemUTC());
-        this.compileSources = new CompileSourcesHandler(new EcjSourceCompilationAdapter());
+        this.showEffectiveConfiguration = new ShowEffectiveConfigurationHandler(preparation, documentation);
+        this.compileSources = new CompileSourcesHandler(language.sourceCompilation());
         final TextFileAdapter textFiles = new TextFileAdapter();
-        final SourceFileAdapter sourceFiles = new SourceFileAdapter();
+        final SourceFilePort sourceFiles = language.sourceFiles();
         final WorkspaceSnapshotService snapshots = new WorkspaceSnapshotService(new YamlWorkspaceAdapter(), textFiles,
-            new ModelExportReaderAdapter(), new SystemExportReaderAdapter(), new RunRecordAdapter(),
+            exports.modelReader(), exports.systemReader(), exports.runRecord(),
             new GitWorkspaceRepositoryAdapter());
         final ViewAssemblyService views = new ViewAssemblyService(textFiles, sourceFiles);
         final AnalysisViewService analyses = new AnalysisViewService(snapshots, preparation, analysis);
@@ -409,10 +483,11 @@ public final class DddlensRunner {
         final RulesService rules = new RulesService(snapshots, preparation, documentation,
             new YamlConfigurationEditAdapter());
         this.loadConfiguration = new LoadConfigurationViewHandler(rules);
+        this.loadEffectiveConfiguration = new LoadEffectiveConfigurationHandler(rules);
         this.previewRuleChange = new PreviewRuleChangeHandler(rules);
         this.changeRules = new ChangeRulesHandler(rules);
         final AccessCorrectionService access = new AccessCorrectionService(snapshots,
-            new YamlConfigurationEditAdapter(), rules, new UseCaseViewsService(new AdapterCodeAdapter()));
+            new YamlConfigurationEditAdapter(), rules, new UseCaseViewsService(language.adapterCode(), hints));
         this.loadAccessOptions = new LoadAccessOptionsHandler(access);
         this.previewAccess = new PreviewAccessHandler(access);
         this.setAccess = new SetAccessHandler(access);
@@ -421,6 +496,11 @@ public final class DddlensRunner {
         final SettingsService settings = new SettingsService(snapshots, new YamlWorkspaceEditAdapter(), recording,
             new UserSettingsAdapter());
         this.recordState = new RecordStateHandler(recording);
+        this.setPrefix = new SetPrefixHandler(new PrefixService(snapshots, new YamlWorkspaceEditAdapter()));
+        final ChannelDeclarationService channelDeclarations = new ChannelDeclarationService(snapshots,
+            new YamlWorkspaceEditAdapter());
+        this.assignChannel = new AssignChannelHandler(channelDeclarations);
+        this.declareExternalChannel = new DeclareExternalChannelHandler(channelDeclarations);
         this.loadSettings = new LoadSettingsHandler(settings);
         this.changeSettings = new ChangeSettingsHandler(settings);
         final PendingChangesService pending = new PendingChangesService(snapshots, new GitWorkspaceRepositoryAdapter(),
@@ -438,7 +518,8 @@ public final class DddlensRunner {
         final WizardService wizard = new WizardService(new ProjectFolderAdapter(), new MavenProjectStructureAdapter(),
             new GitRemoteRepositoryAdapter(), new ProcessBuildAdapter(), new YamlWorkspaceAdapter(),
             new YamlWorkspaceEditAdapter(), new GitWorkspaceRepositoryAdapter(), new GitRecordingAdapter(),
-            new YamlConfigurationEditAdapter(), snapshots, preparation, analysis);
+            new YamlConfigurationEditAdapter(), snapshots, preparation, analysis,
+            new FrontendFolderAdapter(new ApplicationSettingsAdapter()), contractDiscovery);
         this.inspectSources = new InspectSourcesHandler(wizard);
         this.testBuildCommand = new TestBuildCommandHandler(wizard);
         this.saveWorkspace = new SaveWorkspaceHandler(wizard);
@@ -451,6 +532,8 @@ public final class DddlensRunner {
         this.readSourceFile = new ReadSourceFileHandler(snapshots, sourceFiles, textFiles);
         this.openInIde = new OpenInIdeHandler(snapshots, sourceFiles, textFiles, new UserSettingsAdapter(),
             new ProcessIdeLauncherAdapter());
+        extensions.checkDisabled();
+        this.extensions = extensions.loaded().stream().map(LoadedExtension::info).toList();
     }
 
     /**
@@ -682,6 +765,42 @@ public final class DddlensRunner {
     }
 
     /**
+     * Returns the wired use case that loads the effective configuration of an application, for the web UI.
+     *
+     * @return the use case
+     */
+    public LoadEffectiveConfigurationUseCase loadEffectiveConfiguration() {
+        return loadEffectiveConfiguration;
+    }
+
+    /**
+     * Returns the wired use case that sets which application serves a prefix of a frontend, for the web UI.
+     *
+     * @return the use case
+     */
+    public SetPrefixUseCase setPrefix() {
+        return setPrefix;
+    }
+
+    /**
+     * Returns the wired use case that assigns a channel of the code to a contract channel, for the web UI.
+     *
+     * @return the use case
+     */
+    public AssignChannelUseCase assignChannel() {
+        return assignChannel;
+    }
+
+    /**
+     * Returns the wired use case that declares a channel of an external system, for the web UI.
+     *
+     * @return the use case
+     */
+    public DeclareExternalChannelUseCase declareExternalChannel() {
+        return declareExternalChannel;
+    }
+
+    /**
      * Returns the wired use case that previews a change of rules or parts, for the web UI.
      *
      * @return the use case
@@ -728,12 +847,42 @@ public final class DddlensRunner {
     }
 
     /**
+     * Returns the extensions the run found, enabled or not, sorted by identifier.
+     *
+     * @return the extensions
+     */
+    public List<ExtensionInfo> extensions() {
+        return extensions;
+    }
+
+    /**
+     * Reads the section {@code plugins} of a workspace file, before a runner is wired for it.
+     *
+     * @param workspaceFile the workspace file
+     * @return the extensions it names
+     * @throws de.kimmlingen.dddlens.application.error.DddlensException if the file cannot be read
+     */
+    public static PluginSettings plugins(final Path workspaceFile) {
+        return new YamlWorkspaceAdapter().plugins(workspaceFile);
+    }
+
+    /**
      * Returns the wired use case that compiles the sources of a project for a goal, for primary adapters.
      *
      * @return the use case
      */
     public CompileSourcesUseCase compileSources() {
         return compileSources;
+    }
+
+    /**
+     * Returns the wired use case that collects the key figures of the code of a project for a goal, for primary
+     * adapters.
+     *
+     * @return the use case
+     */
+    public CollectCodeFactsUseCase collectCodeFacts() {
+        return collectCodeFacts;
     }
 
     /**
@@ -779,6 +928,15 @@ public final class DddlensRunner {
      */
     public ClearCopiesUseCase clearCopies() {
         return clearCopies;
+    }
+
+    /**
+     * Returns the wired use case that shows the effective configuration of the applications, for primary adapters.
+     *
+     * @return the use case
+     */
+    public ShowEffectiveConfigurationUseCase showEffectiveConfiguration() {
+        return showEffectiveConfiguration;
     }
 
     /**

@@ -37,28 +37,28 @@ out — Outbound port
 a.out — Outbound adapter
 ]
 [<LGS> Modules |
-aoj — dddlens-adapter-out-json
 app — dddlens-application
+out — dddlens-output
 ]
 ]
 
-[<AD> ⟦a.out:aoj⟧ ModelExportReaderAdapter <<Adapter>> ]
+[<AD> ⟦a.out:out⟧ ModelExportReaderAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ ModelExportReaderPort <<SecondaryPort>> |
 |
 + ExportedModel read(json: String, label: String)
 ]
-[<AD> ⟦a.out:aoj⟧ SystemExportReaderAdapter <<Adapter>> ]
+[<AD> ⟦a.out:out⟧ SystemExportReaderAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ SystemExportReaderPort <<SecondaryPort>> |
 |
 + ExportedSystem read(json: String, label: String)
 ]
-[<AD> ⟦a.out:aoj⟧ DiffExportAdapter <<Adapter>> ]
+[<AD> ⟦a.out:out⟧ DiffExportAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ DiffExportPort <<SecondaryPort>> |
 |
 + Document export(ModelDiff, Map<DiffCondition, Integer>)
 + Document export(WorkspaceDiff, Map<DiffCondition, Integer>)
 ]
 
-[<SP>⟦out:app⟧ ModelExportReaderPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aoj⟧ ModelExportReaderAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ SystemExportReaderPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aoj⟧ SystemExportReaderAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ DiffExportPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aoj⟧ DiffExportAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ ModelExportReaderPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:out⟧ ModelExportReaderAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ SystemExportReaderPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:out⟧ SystemExportReaderAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ DiffExportPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:out⟧ DiffExportAdapter <<Adapter>>]

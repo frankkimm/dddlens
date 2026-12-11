@@ -16,6 +16,7 @@ const REPOSITORY = 'REPOSITORY';
 /** Texts for the reasons of a rejection. */
 const REJECTIONS: Record<string, TextKey> = {
   CODE_ROLE: 'rejectCodeRole',
+  BY_CONVENTION: 'rejectByConvention',
   NO_ROLE: 'rejectNoRole',
   CONFLICTING_ROLES: 'rejectConflictingRoles',
   MISSING_IDENTITY: 'rejectMissingIdentity',
@@ -327,7 +328,7 @@ export class FixPanel {
     this.api.fixOptions(target.app, target.type).then((options) => {
       this.options.set(options);
       if (!same) {
-        this.way.set(target.adopt && options.proposal ? 'adopt' : undefined);
+        this.way.set(target.remove ? 'remove' : target.adopt && options.proposal ? 'adopt' : undefined);
       }
     }, (error: unknown) => this.loadProblem.set(problemOf(error)));
   }

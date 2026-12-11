@@ -47,6 +47,8 @@ package "SystemModel" as F_SystemModel <<Model>> {
     {field} findings: List<SystemFinding>
     {field} conceptualRelations: List<ConceptualRelation>
     {field} channelRelations: List<ChannelRelation>
+    {field} frontends: List<AnalysedFrontend>
+    {field} contracts: SystemContracts
   }
   class "⟦d:dom⟧ SystemParticipant" as C_SystemModel__SystemParticipant <<ValueObject>>
   class "⟦d:dom⟧ InterfaceRelation" as C_SystemModel__InterfaceRelation <<ValueObject>> {
@@ -62,13 +64,6 @@ package "SystemModel" as F_SystemModel <<Model>> {
     {field} evidence: List<String>
     {field} overridden: List<KindSuggestion>
   }
-  class "⟦d:dom⟧ SystemFinding" as C_SystemModel__SystemFinding <<ValueObject>> {
-    {field} severity: Severity
-    {field} category: SystemFinding.Category
-    {field} participant: String
-    {field} subject: String
-    {field} message: String
-  }
   class "⟦d:dom⟧ ConceptualRelation" as C_SystemModel__ConceptualRelation <<ValueObject>> {
     {field} from: String
     {field} fromPartition: String
@@ -76,11 +71,10 @@ package "SystemModel" as F_SystemModel <<Model>> {
     {field} concepts: SortedSet<TypeRef>
     {field} usedBy: SortedSet<TypeRef>
   }
-  class "⟦d:dom⟧ ChannelRelation" as C_SystemModel__ChannelRelation <<ValueObject>> {
-    {field} from: String
-    {field} to: String
-    {field} channel: String
-    {field} technology: MessageChannel.Technology
+  class "⟦d:dom⟧ SystemContracts" as C_SystemModel__SystemContracts <<ValueObject>> {
+    {field} specifications: Map<String, List<ApiSpecification>>
+    {field} assignments: List<ChannelAssignment>
+    {field} choices: List<ChannelChoice>
   }
   class "End" as C_SystemModel__End <<ValueObject>> {
     {field} participant: String
@@ -97,7 +91,7 @@ package "SystemModel" as F_SystemModel <<Model>> {
     {field} OPEN_HOST_SERVICE
     {field} PUBLISHED_LANGUAGE
   }
-  class "⟦d:dom⟧ Origin" as C_SystemModel__Origin <<Enum>> {
+  class "Origin" as C_SystemModel__Origin <<Enum>> {
     {field} DECLARED
     {field} SUGGESTED
     {field} NONE
@@ -107,50 +101,17 @@ package "SystemModel" as F_SystemModel <<Model>> {
     {field} rule: String
     {field} evidence: List<String>
   }
-  class "⟦d:dom⟧ Severity" as C_SystemModel__Severity <<Enum>> {
-    {field} ERROR
-    {field} WARNING
-    {field} INFO
-  }
-  class "⟦d:dom⟧ Category" as C_SystemModel__Category <<Enum>> {
-    {field} UNMATCHED_CLIENT
-    {field} IMAGE_NOT_RENDERED
-    {field} AMBIGUOUS_CLIENT
-    {field} UNMATCHED_OPERATION
-    {field} NO_HTTP_ENDPOINTS
-    {field} CONFLICTING_SUGGESTIONS
-    {field} TARGET_NOT_ANALYSED
-    {field} UNKNOWN_REFERENCE
-    {field} SELF_CALL
-    {field} OVERRIDDEN_DERIVATION
-    {field} INTERFACE_WITHOUT_CONSUMER
-    {field} RELATION_WITHOUT_KIND
-    {field} FOREIGN_CONCEPT_OWNER_UNKNOWN
-    {field} PLANNED_SYSTEM_CONNECTED
-    {field} TARGET_UNKNOWN
-    {field} CHANNEL_UNNAMED
-    {field} INTERFACE_UNRESOLVED
-  }
-  class "⟦d:dom⟧ Technology" as C_SystemModel__Technology <<Enum>> {
-    {field} JMS
-    {field} KAFKA
-    {field} RABBIT
-  }
   C_SystemModel__SystemModel *-- C_SystemModel__SystemParticipant : participants 0..*
   C_SystemModel__SystemModel *-- C_SystemModel__InterfaceRelation : interfaceRelations 0..*
   C_SystemModel__SystemModel *-- C_SystemModel__ContextRelation : contextRelations 0..*
-  C_SystemModel__SystemModel *-- C_SystemModel__SystemFinding : findings 0..*
   C_SystemModel__SystemModel *-- C_SystemModel__ConceptualRelation : conceptualRelations 0..*
-  C_SystemModel__SystemModel *-- C_SystemModel__ChannelRelation : channelRelations 0..*
+  C_SystemModel__SystemModel *-- C_SystemModel__SystemContracts : contracts
   C_SystemModel__InterfaceRelation *-- C_SystemModel__End : from
   C_SystemModel__InterfaceRelation *-- C_SystemModel__End : to
   C_SystemModel__InterfaceRelation *-- C_SystemModel__Source : source
   C_SystemModel__ContextRelation *-- C_SystemModel__RelationKind : kind
   C_SystemModel__ContextRelation *-- C_SystemModel__Origin : origin
   C_SystemModel__ContextRelation *-- C_SystemModel__KindSuggestion : overridden 0..*
-  C_SystemModel__SystemFinding *-- C_SystemModel__Severity : severity
-  C_SystemModel__SystemFinding *-- C_SystemModel__Category : category
-  C_SystemModel__ChannelRelation *-- C_SystemModel__Technology : technology
   C_SystemModel__KindSuggestion *-- C_SystemModel__RelationKind : kind
 }
 class "⟦in:app⟧ RunWorkspaceCommand" as C_RunWorkspaceCommand <<DomainCommand>> {
@@ -175,19 +136,31 @@ class "⟦out:app⟧ SystemReportPort" as C_SystemReportPort <<SecondaryPort>> {
 }
 class "⟦app:app⟧ SystemOverviewService" as C_SystemOverviewService <<ApplicationService>> {
   {field} + SystemResult create(Workspace, Collection)
+  {field} + SystemResult create(Workspace, Collection, List)
+  {field} + SystemResult create(Workspace, Collection, List, Map)
   {field} + Optional<SystemModel> model(Workspace, Collection)
+  {field} + Optional<SystemModel> model(Workspace, Collection, List)
+  {field} + Optional<SystemModel> model(Workspace, Collection, List, Map)
 }
 class "⟦d:dom⟧ AnticorruptionLayerRule" as C_AnticorruptionLayerRule <<DomainService>> {
   {field} + Optional<KindSuggestion> suggest(UsedInterface, ArchitectureModel)
 }
+class "⟦d:dom⟧ ChannelRelations" as C_ChannelRelations <<DomainService>> {
+  {field} + ChannelRelations.Result connect(Map, SystemContracts, List, BiPredicate)
+}
 class "⟦d:dom⟧ ConformistRule" as C_ConformistRule <<DomainService>> {
   {field} + Optional<KindSuggestion> suggest(UsedInterface, ArchitectureModel)
+}
+class "⟦d:dom⟧ FrontendContribution" as C_FrontendContribution <<DomainService>> {
+  {field} + SystemModel apply(SystemModel, List)
+  {field} + SystemModel apply(SystemModel, List, List)
 }
 class "⟦d:dom⟧ RelationKindRule" as C_RelationKindRule <<DomainService>> {
   {field} + Optional<KindSuggestion> suggest(UsedInterface, ArchitectureModel)
 }
 class "⟦d:dom⟧ SystemAssembler" as C_SystemAssembler <<DomainService>> {
   {field} + SystemModel assemble(Workspace, Collection)
+  {field} + SystemModel assemble(Workspace, Collection, Map)
 }
 class "⟦d:dom⟧ UnusedInterfaces" as C_UnusedInterfaces <<DomainService>> {
   {field} + List<UnusedInterface> find(SystemModel)
@@ -195,6 +168,7 @@ class "⟦d:dom⟧ UnusedInterfaces" as C_UnusedInterfaces <<DomainService>> {
 }
 class "⟦d:dom⟧ CrossApplicationViewService" as C_CrossApplicationViewService <<DomainService>> {
   {field} + Map<String, List<UseCaseView>> extend(Map, SystemModel, int)
+  {field} + Map<String, List<UseCaseView>> withContractChannels(Map, SystemModel)
 }
 C_SystemDiagramPort ..> C_SystemModel__SystemModel : «uses»
 C_SystemExportPort ..> C_SystemModel__SystemModel : «uses»
@@ -203,11 +177,15 @@ C_SystemOverviewService --> C_SystemAssembler
 C_SystemOverviewService --> C_SystemDiagramPort
 C_SystemOverviewService --> C_SystemReportPort
 C_SystemOverviewService --> C_SystemExportPort
+C_SystemOverviewService --> C_FrontendContribution
 C_SystemOverviewService ..> C_SystemModel__SystemModel : «provides» SystemOverviewService.model
 C_RunWorkspaceUseCase --> C_SystemOverviewService
 C_RunWorkspaceCommand ..> C_RunWorkspaceUseCase : «is processed by» RunWorkspaceHandler.execute
 C_AnticorruptionLayerRule ..|> C_RelationKindRule
+C_ChannelRelations ..> C_SystemModel__SystemModel : «uses» SystemContracts
 C_ConformistRule ..|> C_RelationKindRule
+C_FrontendContribution ..> C_SystemModel__SystemModel : «uses»
+C_FrontendContribution ..> C_SystemModel__SystemModel : «provides» FrontendContribution.apply
 C_RelationKindRule ..> C_SystemModel__SystemModel : «provides» RelationKindRule.suggest KindSuggestion
 C_SystemAssembler --> C_RelationKindRule
 C_SystemAssembler ..> C_SystemModel__SystemModel : «provides» SystemAssembler.assemble

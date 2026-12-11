@@ -1,9 +1,9 @@
 package de.kimmlingen.dddlens.adapter.out.render;
 
-import de.kimmlingen.dddlens.application.model.InputBasis;
-import de.kimmlingen.dddlens.application.model.LombokUse;
-import de.kimmlingen.dddlens.application.model.RepositoryOrigin;
-import de.kimmlingen.dddlens.application.model.SourceReport;
+import de.kimmlingen.dddlens.application.rolemodel.model.InputBasis;
+import de.kimmlingen.dddlens.application.rolemodel.model.LombokUse;
+import de.kimmlingen.dddlens.application.rolemodel.model.RepositoryOrigin;
+import de.kimmlingen.dddlens.application.rolemodel.model.SourceReport;
 import de.kimmlingen.dddlens.application.service.Labels;
 import java.util.ArrayList;
 import java.util.List;

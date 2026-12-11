@@ -20,6 +20,11 @@ jobs:
           java-version: '25'
           cache: maven
 
+      # Graphviz lays out the large diagrams in seconds; without it they would take minutes each and the test of the
+      # full overview image would exceed its time limit
+      - name: Install Graphviz
+        run: sudo apt-get update && sudo apt-get install -y graphviz
+
       # install, not verify: the acceptance tests build the example projects and load the renderers, which take the
       # parent POMs and modules of this build from the local repository; on a fresh runner it holds nothing of them
       - name: Build and test

@@ -1,9 +1,9 @@
 package de.kimmlingen.dddlens.acceptance;
 
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.AnalysisInput;
-import de.kimmlingen.dddlens.application.model.RepositorySettings;
-import de.kimmlingen.dddlens.application.port.out.ArtifactResolutionPort;
+import de.kimmlingen.dddlens.application.rolemodel.model.AnalysisInput;
+import de.kimmlingen.dddlens.application.workspace.model.RepositorySettings;
+import de.kimmlingen.dddlens.application.workspace.port.out.ArtifactResolutionPort;
 import de.kimmlingen.dddlens.domain.workspace.ArtifactCoordinate;
 import java.nio.file.Files;
 import java.nio.file.Path;

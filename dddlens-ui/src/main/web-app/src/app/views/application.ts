@@ -4,7 +4,7 @@ import { ApiService } from '../core/api/api.service';
 import { I18n } from '../core/i18n';
 import { load } from '../core/load';
 import { Page, appCrumbs } from '../core/page';
-import { NamePipe, WhenPipe } from '../ui/format';
+import { CountPipe, NamePipe, WhenPipe } from '../ui/format';
 import { ProblemNote } from '../ui/problem-note';
 import { RefLink } from '../ui/ref-link';
 import { StateTag } from '../ui/state-tag';
@@ -13,7 +13,7 @@ import { Graph } from '../ui/graph';
 /** One application: parts, modules, use cases, interfaces, tables and findings. */
 @Component({
   selector: 'dl-application',
-  imports: [RouterLink, RefLink, StateTag, ProblemNote, NamePipe, WhenPipe, Graph],
+  imports: [RouterLink, RefLink, StateTag, ProblemNote, NamePipe, WhenPipe, CountPipe, Graph],
   template: `
     @if (view.problem(); as problem) {
       <dl-problem [problem]="problem" />
@@ -33,9 +33,14 @@ import { Graph } from '../ui/graph';
                 <span><b>{{ m.withoutRole }}</b>{{ i18n.t('withoutRole') }}</span>
                 <span><b>{{ m.findings }}</b>{{ i18n.t('findings') }}</span>
                 <span><b>{{ m.useCases }}</b>{{ i18n.t('useCases') }}</span>
+                @if (m.lines !== null) {
+                  <span><b>{{ m.files | count }}</b>{{ i18n.t('sourceFiles') }}</span>
+                  <span><b>{{ m.lines | count }}</b>{{ i18n.t('linesOfCode') }}</span>
+                }
               </span>
               <a class="btn small primary" [routerLink]="['/app', app(), 'architecture']">{{ i18n.t('architecturePage') }}</a>
               <a class="btn small" [routerLink]="['/app', app(), 'types']">{{ i18n.t('allTypes') }}</a>
+              <a class="btn small" [routerLink]="['/app', app(), 'channels']">{{ i18n.t('channelsPage') }}</a>
               <a class="btn small" [routerLink]="['/app', app(), 'rules']">{{ i18n.t('rulesAndParts') }}</a>
               <a class="btn small" [routerLink]="['/app', app(), 'changes']">{{ i18n.t('pendingChanges') }}</a>
               <a class="btn small" [routerLink]="['/app', app(), 'history']">{{ i18n.t('history') }}</a>
@@ -139,6 +144,15 @@ import { Graph } from '../ui/graph';
                   @if (row.other) { <span class="sub">→ <dl-ref [ref]="row.other" [from]="app()" /></span> }
                 </div>
               } @empty { <p class="sub">–</p> }
+              @if (v.specifications.length > 0) {
+                <h2 class="h3 spaced">{{ i18n.t('specifications') }}</h2>
+                @for (spec of v.specifications; track spec.ref.id) {
+                  <div class="row">
+                    <span class="row-left"><dl-ref [ref]="spec.ref" /><span class="sub">· {{ spec.operations }} {{ i18n.t('operations') }}</span></span>
+                    <span class="sub">← @for (consumer of spec.consumers; track consumer.id; let last = $last) { <dl-ref [ref]="consumer" />@if (!last) {, } }</span>
+                  </div>
+                }
+              }
             </section>
             <section class="card">
               <h2 class="h3">{{ i18n.t('tables') }}</h2>
@@ -158,6 +172,18 @@ import { Graph } from '../ui/graph';
             } @empty { <p class="sub">{{ i18n.t('noFindings') }}</p> }
           </section>
         }
+
+        @if (v.card.metrics; as m) {
+          @if (m.largest.length > 0) {
+            <section class="card" aria-labelledby="largest">
+              <h2 id="largest" class="h3">{{ i18n.t('largestClasses') }}</h2>
+              <p class="sub">{{ i18n.t('largestClassesIntro') }}</p>
+              @for (type of m.largest; track type.ref.id) {
+                <div class="row"><dl-ref [ref]="type.ref" /><span class="sub">{{ type.lines | count }} {{ i18n.t('linesOfCode') }}</span></div>
+              }
+            </section>
+          }
+        }
       </div>
     } @else {
       <div class="skeleton" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
@@ -167,6 +193,7 @@ import { Graph } from '../ui/graph';
     .head-right { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
     .title { font-size: 20px; margin-bottom: 4px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 6px; font-weight: 600; }
+    .spaced { margin-top: 14px; }
     .empty { text-align: center; padding: 32px 16px; }
     .aggregates, .members { list-style: none; margin: 0; padding: 0; }
     .aggregates { margin-top: 8px; }

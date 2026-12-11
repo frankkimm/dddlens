@@ -1,0 +1,19 @@
+# Customer service whose events reach the broker through a checkpoint table and an outbox.
+# Install the example first, then run from this folder: dddlens run
+version: 1
+system:
+  output: target/system
+applications:
+  - name: customers
+    version: 0.2.0
+    analysis: de.kimmlingen.dddlens:example-events-outbox
+    config: dddlens.yaml
+    output: target/customers
+    apis:
+      - contracts/asyncapi.yaml
+externalSystems:
+  - name: crm
+    kind: partner
+    description: Customer relationship management that follows the changes of customers
+    receives:
+      - { contract: customerEvents }

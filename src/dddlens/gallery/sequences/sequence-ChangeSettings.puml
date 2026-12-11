@@ -17,19 +17,19 @@ skinparam participant {
 }
 participant "⟦app:app⟧ ChangeSettingsHandler" as P1 <<ApplicationService>>
 participant "⟦app:app⟧ SettingsService" as P2 <<ApplicationService>>
-participant "⟦a.out:aop⟧ UserSettingsAdapter" as P3 <<Adapter>>
+participant "⟦a.out:aop2⟧ UserSettingsAdapter" as P3 <<Adapter>>
 participant "⟦app:app⟧ WorkspaceSnapshotService" as P4 <<ApplicationService>>
 participant "⟦a.out:aor⟧ TextFileAdapter" as P5 <<Adapter>>
 participant "⟦a.out:aoy⟧ YamlWorkspaceAdapter" as P6 <<Adapter>>
 participant "⟦a.out:aoy⟧ YamlLocations" as P7 <<Adapter>>
 participant "⟦a.out:aoy⟧ OutputSettingsReader" as P8 <<Adapter>>
 participant "⟦a.out:aoy⟧ DocumentationSettingsReader" as P9 <<Adapter>>
-participant "⟦a.out:aoj⟧ RunRecordAdapter" as P10 <<Adapter>>
-participant "⟦a.out:aoj⟧ ModelExportReaderAdapter" as P11 <<Adapter>>
-participant "⟦a.out:aoj⟧ JsonTree" as P12 <<Adapter>>
+participant "⟦a.out:out⟧ RunRecordAdapter" as P10 <<Adapter>>
+participant "⟦a.out:out⟧ ModelExportReaderAdapter" as P11 <<Adapter>>
+participant "⟦a.out:out⟧ JsonTree" as P12 <<Adapter>>
 participant "⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter" as P13 <<Adapter>>
 participant "⟦a.out:aog⟧ GitCommands" as P14 <<Adapter>>
-participant "⟦a.out:aoj⟧ SystemExportReaderAdapter" as P15 <<Adapter>>
+participant "⟦a.out:out⟧ SystemExportReaderAdapter" as P15 <<Adapter>>
 participant "⟦a.out:aoy⟧ YamlWorkspaceEditAdapter" as P16 <<Adapter>>
 participant "⟦a.out:aoy⟧ YamlConfigurationEditAdapter" as P17 <<Adapter>>
 participant "⟦a.out:aoy⟧ YamlConfigurationWriterAdapter" as P18 <<Adapter>>
@@ -147,12 +147,12 @@ legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |
 |<#EEE8D5> ApplicationService | d — Domain | aog — dddlens-adapter-out-git |
-|<#E0E0E0> DomainService | app — Application | aoj — dddlens-adapter-out-json |
-|<#F8CECC> Adapter | a.out — Outbound adapter | aop — dddlens-adapter-out-process |
-|  |  | aor — dddlens-adapter-out-render |
+|<#E0E0E0> DomainService | app — Application | aop2 — dddlens-adapter-out-process |
+|<#F8CECC> Adapter | a.out — Outbound adapter | aor — dddlens-adapter-out-render |
 |  |  | aoy — dddlens-adapter-out-yaml |
 |  |  | app — dddlens-application |
 |  |  | dom — dddlens-domain |
+|  |  | out — dddlens-output |
 endlegend
 right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
 @enduml

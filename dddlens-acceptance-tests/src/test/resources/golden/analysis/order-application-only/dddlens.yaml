@@ -3,34 +3,12 @@
 # Rules marked "uncertain" rest on weak evidence; check them first.
 version: 1
 basePackage: com.example.orderimport
+profile: hexagonal-application
 
 scope:
   packages: [adapter.., application..]
 
-rules:
-  # Application
-  - { id: application-models, package: application.model.., kind: record, role: APPLICATION_MODEL }
-  # Outbound ports
-  - { id: outbound-ports, package: application.port.out.., kind: interface, role: SECONDARY_PORT }
-  # Adapters
-  - { id: secondary-adapters, package: adapter.out.., kind: class, role: SECONDARY_ADAPTER }
-
-classes:
-  - { class: adapter.in.OrderImportResource, role: PRIMARY_ADAPTER }
-  - { class: application.port.in.ImportOrdersCommand, role: DOMAIN_COMMAND }
-  - { class: application.port.in.ImportOrdersUseCase, role: [APPLICATION_SERVICE, PRIMARY_PORT] }
-  - { class: application.usecase.ImportOrdersHandler, role: APPLICATION_SERVICE }
-
-adapters:
-  in:
-    package: adapter.in..
-  out:
-    package: adapter.out..
-    portPackage: application.port.out..
-
-diagrams:
-  adapters: true
-  sequences: true
+adapters: {}   # in adapter.in.. and adapter.out.., ports in application..port.out..
 
 output:
   formats: [nomnoml, plantuml, html, svg]

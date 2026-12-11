@@ -1,11 +1,13 @@
 package de.kimmlingen.dddlens.adapter.in.maven;
 
-import de.kimmlingen.dddlens.application.model.AnalysisInput;
-import de.kimmlingen.dddlens.application.model.InputBasis;
-import de.kimmlingen.dddlens.application.model.ProjectModule;
-import de.kimmlingen.dddlens.application.port.in.CompileSourcesCommand;
-import de.kimmlingen.dddlens.application.port.in.CompileSourcesUseCase;
-import de.kimmlingen.dddlens.application.port.in.CompiledInput;
+import de.kimmlingen.dddlens.application.rolemodel.model.AnalysisInput;
+import de.kimmlingen.dddlens.application.rolemodel.model.InputBasis;
+import de.kimmlingen.dddlens.application.workspace.model.ProjectModule;
+import de.kimmlingen.dddlens.application.workspace.port.in.CollectCodeFactsCommand;
+import de.kimmlingen.dddlens.application.workspace.port.in.CollectCodeFactsUseCase;
+import de.kimmlingen.dddlens.application.workspace.port.in.CompileSourcesCommand;
+import de.kimmlingen.dddlens.application.workspace.port.in.CompileSourcesUseCase;
+import de.kimmlingen.dddlens.application.workspace.port.in.CompiledInput;
 import de.kimmlingen.dddlens.domain.workspace.ArtifactCoordinate;
 import de.kimmlingen.dddlens.domain.workspace.SourceSelection;
 import java.io.File;
@@ -38,12 +40,13 @@ final class ProjectEntries {
      * @param artifacts          dependencies to analyse as {@code groupId:artifactId}, {@code null} for none
      * @param source             {@code auto}, {@code classes} or {@code sources}
      * @param compileSources     use case that compiles the sources
+     * @param collectCode        use case that collects the key figures of the code
      * @return the input; closing it removes the folder of compiled sources
      * @throws MojoExecutionException for an unknown source or an artifact that is no dependency
      */
     static GoalInput prepare(final MavenProject project, final List<File> classesDirectories,
-            final List<String> artifacts, final String source, final CompileSourcesUseCase compileSources)
-            throws MojoExecutionException {
+            final List<String> artifacts, final String source, final CompileSourcesUseCase compileSources,
+            final CollectCodeFactsUseCase collectCode) throws MojoExecutionException {
         final SourceSelection selection = SourceSelection.ofFileName(source == null ? "auto" : source)
             .orElseThrow(() -> new MojoExecutionException("Unknown source '" + source
                 + "'; use auto, classes or sources."));
@@ -55,7 +58,8 @@ final class ProjectEntries {
         final boolean sources = ownOutput && module.analysable() && (selection == SourceSelection.SOURCES
             || selection == SourceSelection.AUTO && !compiled);
         if (!sources) {
-            return new GoalInput(classes, null);
+            return new GoalInput(ownOutput ? classes.withCode(collectCode.execute(new CollectCodeFactsCommand(
+                List.of(module)))) : classes, null);
         }
         final List<Path> others = classes.analysisEntries().stream().filter(entry -> !entry.equals(output)).toList();
         final String reason = selection == SourceSelection.SOURCES ? "sources requested"

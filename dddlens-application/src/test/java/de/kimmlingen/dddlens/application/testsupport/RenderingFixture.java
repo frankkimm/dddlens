@@ -1,15 +1,15 @@
 package de.kimmlingen.dddlens.application.testsupport;
 
-import de.kimmlingen.dddlens.application.model.AnalysisInput;
-import de.kimmlingen.dddlens.application.model.DddlensConfiguration;
-import de.kimmlingen.dddlens.application.model.RenderingEnvironment;
-import de.kimmlingen.dddlens.application.port.out.AdapterDiagramPort;
-import de.kimmlingen.dddlens.application.port.out.DiagramRenderPort;
-import de.kimmlingen.dddlens.application.port.out.EnhancementPort;
-import de.kimmlingen.dddlens.application.port.out.ModelSequenceDiagramPort;
-import de.kimmlingen.dddlens.application.port.out.WovenSequenceDiagramPort;
-import de.kimmlingen.dddlens.application.service.DiagramRenderingService;
-import de.kimmlingen.dddlens.application.service.DiagramSelectionService;
+import de.kimmlingen.dddlens.application.diagrams.model.RenderingEnvironment;
+import de.kimmlingen.dddlens.application.diagrams.port.out.AdapterDiagramPort;
+import de.kimmlingen.dddlens.application.diagrams.port.out.DiagramRenderPort;
+import de.kimmlingen.dddlens.application.diagrams.port.out.ModelSequenceDiagramPort;
+import de.kimmlingen.dddlens.application.diagrams.port.out.WovenSequenceDiagramPort;
+import de.kimmlingen.dddlens.application.diagrams.service.DiagramRenderingService;
+import de.kimmlingen.dddlens.application.diagrams.service.DiagramSelectionService;
+import de.kimmlingen.dddlens.application.rolemodel.model.AnalysisInput;
+import de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration;
+import de.kimmlingen.dddlens.application.rolemodel.port.out.EnhancementPort;
 import de.kimmlingen.dddlens.domain.diagram.Diagram;
 import de.kimmlingen.dddlens.domain.diagram.DiagramKind;
 import de.kimmlingen.dddlens.domain.diagram.DiagramSpec;

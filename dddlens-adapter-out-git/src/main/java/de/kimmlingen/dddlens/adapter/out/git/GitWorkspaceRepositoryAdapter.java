@@ -1,8 +1,8 @@
 package de.kimmlingen.dddlens.adapter.out.git;
 
 import de.kimmlingen.dddlens.adapter.out.git.GitCommands.Result;
+import de.kimmlingen.dddlens.application.comparison.port.out.WorkspaceRepositoryPort;
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.port.out.WorkspaceRepositoryPort;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;

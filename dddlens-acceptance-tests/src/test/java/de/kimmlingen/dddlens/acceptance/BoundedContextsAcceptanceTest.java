@@ -2,7 +2,7 @@ package de.kimmlingen.dddlens.acceptance;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import de.kimmlingen.dddlens.application.port.in.GenerationResult;
+import de.kimmlingen.dddlens.application.diagrams.port.in.GenerationResult;
 import de.kimmlingen.dddlens.bootstrap.DddlensRequest;
 import de.kimmlingen.dddlens.bootstrap.DddlensRunner;
 import de.kimmlingen.dddlens.domain.finding.Finding;
@@ -71,7 +71,7 @@ class BoundedContextsAcceptanceTest {
                 aggregates: [domain.Invoice]
                 classes: [application.port.out.PaymentPort]
             """, "").replace("contextRelations:\n  - { from: Billing, to: Ordering, kind: customer-supplier }\n",
-            ""));
+            "") + "conventions:\n  partitionDerivation: false   # the types of Billing shall stay without part\n");
         final Path withoutShared = write("contexts-ambiguous.yaml", configuration.replace("""
               - name: Shared
                 kind: shared-kernel

@@ -40,10 +40,372 @@ skinparam class {
   BackgroundColor<<ValueObject>> #FFFFCC
 }
 class "⟦a.in:ui⟧ QueryController" as C_QueryController <<PrimaryAdapter>>
+class "⟦in:app⟧ LoadViewUseCase" as C_LoadViewUseCase <<ApplicationService>> {
+  --
+  {method} +View execute(ViewQuery)
+}
+class "⟦app:app⟧ ViewQuery" as C_ViewQuery <<ApplicationModel>>
+class "⟦app:app⟧ View" as C_View <<ApplicationModel>>
+class "⟦in:app⟧ ReadSourceFileUseCase" as C_ReadSourceFileUseCase <<ApplicationService>> {
+  --
+  {method} +Source execute(application: String, type: String)
+}
+class "Source" as C_Source <<ApplicationModel>> {
+  {field} path: String
+  {field} text: String
+  {field} line: int
+}
+class "⟦in:app⟧ LoadFixOptionsUseCase" as C_LoadFixOptionsUseCase <<ApplicationService>> {
+  --
+  {method} +FixOptions execute(application: String, type: String)
+}
+class "⟦app:app⟧ FixOptions" as C_FixOptions <<ApplicationModel>> {
+  {field} ref: ElementRef
+  {field} roles: List<RoleRow>
+  {field} choices: List<String>
+  {field} codeRoles: List<RoleRow>
+  {field} fields: List<FieldRow>
+  {field} aggregates: List<ElementRef>
+  {field} parts: List<String>
+  {field} entry: boolean
+  {field} proposal: Proposal
+  {field} file: String
+  {field} fingerprint: String
+}
+class "⟦in:app⟧ PreviewCorrectionUseCase" as C_PreviewCorrectionUseCase <<ApplicationService>> {
+  --
+  {method} +CorrectionResult execute(CorrectionCommand)
+}
+class "⟦app:app⟧ CorrectionCommand" as C_CorrectionCommand <<ApplicationModel>> {
+  {field} application: String
+  {field} kind: Kind
+  {field} type: String
+  {field} roles: List<String>
+  {field} details: Map<String, String>
+  {field} part: String
+  {field} fingerprint: String
+  {field} adopted: boolean
+}
+class "⟦app:app⟧ CorrectionResult" as C_CorrectionResult <<ApplicationModel>> {
+  {field} file: String
+  {field} fingerprint: String
+  {field} rejection: String
+  {field} field: String
+  {field} excerpt: List<ExcerptLine>
+  {field} saved: boolean
+}
+class "⟦in:app⟧ LoadAnalysisViewUseCase" as C_LoadAnalysisViewUseCase <<ApplicationService>> {
+  --
+  {method} +Analysis execute(application: String)
+}
+class "⟦app:app⟧ Analysis" as C_Analysis <<ApplicationModel>> {
+  {field} application: ElementRef
+  {field} run: boolean
+  {field} profile: String
+  {field} status: String
+  {field} agreement: Double
+  {field} deviations: List<Deviation>
+  {field} rules: List<ProposedRule>
+  {field} finished: Instant
+}
+class "⟦in:app⟧ LoadConfigurationViewUseCase" as C_LoadConfigurationViewUseCase <<ApplicationService>> {
+  --
+  {method} +Configuration execute(application: String)
+}
+class "⟦app:app⟧ Configuration" as C_Configuration <<ApplicationModel>> {
+  {field} application: ElementRef
+  {field} file: String
+  {field} fingerprint: String
+  {field} partitionKind: String
+  {field} rules: List<RuleRow>
+  {field} entries: List<EntryRow>
+  {field} parts: List<PartConfig>
+  {field} moduleProposals: List<ModuleProposal>
+}
+class "⟦in:app⟧ PreviewRuleChangeUseCase" as C_PreviewRuleChangeUseCase <<ApplicationService>> {
+  --
+  {method} +RuleChangeResult execute(RuleCommand)
+}
+class "⟦app:app⟧ RuleCommand" as C_RuleCommand <<ApplicationModel>> {
+  {field} application: String
+  {field} kind: Kind
+  {field} index: int
+  {field} rule: Rule
+  {field} part: String
+  {field} newPart: Part
+  {field} fingerprint: String
+  {field} adopted: boolean
+}
+class "⟦app:app⟧ RuleChangeResult" as C_RuleChangeResult <<ApplicationModel>> {
+  {field} file: String
+  {field} fingerprint: String
+  {field} rejection: String
+  {field} field: String
+  {field} hits: List<ElementRef>
+  {field} changed: List<TypeChange>
+  {field} notApplied: List<NotApplied>
+  {field} excerpt: List<ExcerptLine>
+  {field} saved: boolean
+}
+class "⟦in:app⟧ LoadSettingsUseCase" as C_LoadSettingsUseCase <<ApplicationService>> {
+  --
+  {method} +Settings execute()
+}
+class "⟦app:app⟧ Settings" as C_Settings <<ApplicationModel>> {
+  {field} recording: boolean
+  {field} quickRun: boolean
+  {field} commitMessage: String
+  {field} repository: String
+  {field} branch: String
+  {field} blocked: String
+  {field} file: String
+  {field} fingerprint: String
+  {field} checkouts: String
+  {field} checkoutsSet: boolean
+  {field} graphvizDot: String
+  {field} graphvizUsed: String
+  {field} machineFile: String
+  {field} intellij: String
+  {field} intellijUsed: String
+  {field} vscode: String
+  {field} vscodeUsed: String
+}
+class "⟦in:app⟧ LoadPendingChangesUseCase" as C_LoadPendingChangesUseCase <<ApplicationService>> {
+  --
+  {method} +PendingChanges execute(application: String)
+}
+class "⟦app:app⟧ PendingChanges" as C_PendingChanges <<ApplicationModel>> {
+  {field} application: ElementRef
+  {field} file: String
+  {field} repository: String
+  {field} changed: boolean
+  {field} excerpt: List<ExcerptLine>
+  {field} fingerprint: String
+}
+class "⟦in:app⟧ LoadHistoryUseCase" as C_LoadHistoryUseCase <<ApplicationService>> {
+  --
+  {method} +History execute(application: String, skip: int, limit: int)
+}
+class "⟦app:app⟧ History" as C_History <<ApplicationModel>> {
+  {field} subject: ElementRef
+  {field} repository: String
+  {field} reason: String
+  {field} entries: List<HistoryEntry>
+  {field} more: boolean
+}
+class "⟦in:app⟧ LoadComparisonUseCase" as C_LoadComparisonUseCase <<ApplicationService>> {
+  --
+  {method} +Comparison execute(from: String, to: String)
+}
+class "Comparison" as C_Comparison <<ApplicationModel>> {
+  {field} from: String
+  {field} to: String
+  {field} differences: List<Difference>
+}
+class "⟦in:app⟧ LoadCodeChangesUseCase" as C_LoadCodeChangesUseCase <<ApplicationService>> {
+  --
+  {method} +CodeChanges execute(application: String, from: String, to: String)
+}
+class "⟦app:app⟧ CodeChanges" as C_CodeChanges <<ApplicationModel>> {
+  {field} from: String
+  {field} to: String
+  {field} projects: List<ProjectChanges>
+}
+class "⟦in:app⟧ LoadCodeDiffUseCase" as C_LoadCodeDiffUseCase <<ApplicationService>> {
+  --
+  {method} +CodeDiff execute(application: String, from: String, to: String, path: String)
+}
+class "⟦app:app⟧ CodeDiff" as C_CodeDiff <<ApplicationModel>> {
+  {field} ref: ElementRef
+  {field} path: String
+  {field} excerpt: List<ExcerptLine>
+}
+class "⟦in:app⟧ InspectSourcesUseCase" as C_InspectSourcesUseCase <<ApplicationService>> {
+  --
+  {method} +Inspection execute(Sources)
+}
+class "⟦app:app⟧ Sources" as C_Sources <<ApplicationModel>> {
+  {field} documentation: String
+  {field} locations: List<String>
+}
+class "⟦app:app⟧ Inspection" as C_Inspection <<ApplicationModel>> {
+  {field} documentation: String
+  {field} exists: boolean
+  {field} writable: boolean
+  {field} repository: String
+  {field} workspaceFile: String
+  {field} existing: boolean
+  {field} taken: List<String>
+  {field} projects: List<Found>
+}
+class "⟦in:app⟧ LoadAccessOptionsUseCase" as C_LoadAccessOptionsUseCase <<ApplicationService>> {
+  --
+  {method} +AccessOptions execute(application: String, useCase: String, table: String)
+}
+class "⟦app:app⟧ AccessOptions" as C_AccessOptions <<ApplicationModel>> {
+  {field} useCase: ElementRef
+  {field} table: String
+  {field} methods: List<AccessMethod>
+  {field} file: String
+  {field} fingerprint: String
+}
+class "⟦in:app⟧ PreviewAccessUseCase" as C_PreviewAccessUseCase <<ApplicationService>> {
+  --
+  {method} +CorrectionResult execute(AccessCommand)
+}
+class "⟦app:app⟧ AccessCommand" as C_AccessCommand <<ApplicationModel>> {
+  {field} application: String
+  {field} useCase: String
+  {field} method: String
+  {field} table: String
+  {field} access: String
+  {field} fingerprint: String
+}
+class "⟦in:app⟧ ClearCopiesUseCase" as C_ClearCopiesUseCase <<ApplicationService>> {
+  --
+  {method} +ClearedCopies execute(ClearCopiesCommand)
+}
+class "⟦in:app⟧ ClearCopiesCommand" as C_ClearCopiesCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} olderThan: Duration
+  {field} dryRun: boolean
+  {field} all: boolean
+}
+class "⟦app:app⟧ ClearedCopies" as C_ClearedCopies <<ApplicationModel>> {
+  {field} copies: List<StateCopy>
+  {field} removed: List<StateCopy>
+  {field} kept: List<StateCopy>
+}
+class "⟦in:app⟧ LoadCodeStatesUseCase" as C_LoadCodeStatesUseCase <<ApplicationService>> {
+  --
+  {method} +CodeStates execute(CodeStatesQuery)
+}
+class "⟦in:app⟧ CodeStatesQuery" as C_CodeStatesQuery <<ApplicationModel>> {
+  {field} workspaceFile: Path
+  {field} application: String
+}
+class "⟦app:app⟧ CodeStates" as C_CodeStates <<ApplicationModel>> {
+  {field} branch: String
+  {field} head: CodeState
+  {field} commits: List<CodeState>
+  {field} branches: List<CodeState>
+  {field} tags: List<CodeState>
+}
+class "⟦in:app⟧ CheckCodeStateUseCase" as C_CheckCodeStateUseCase <<ApplicationService>> {
+  --
+  {method} +Check execute(CheckStateQuery)
+}
+class "⟦in:app⟧ CheckStateQuery" as C_CheckStateQuery <<ApplicationModel>> {
+  {field} workspaceFile: Path
+  {field} application: String
+  {field} state: String
+}
+class "⟦app:app⟧ Check" as C_Check <<ApplicationModel>> {
+  {field} state: String
+  {field} found: CodeState
+  {field} problem: String
+}
+class "⟦in:app⟧ LoadApplicationFilesUseCase" as C_LoadApplicationFilesUseCase <<ApplicationService>> {
+  --
+  {method} +ApplicationFiles execute(Path, application: String)
+}
+class "⟦app:app⟧ ApplicationFiles" as C_ApplicationFiles <<ApplicationModel>> {
+  {field} application: String
+  {field} files: List<File>
+}
+class "⟦in:app⟧ ReadApplicationFileUseCase" as C_ReadApplicationFileUseCase <<ApplicationService>> {
+  --
+  {method} +Content execute(ReadFileQuery)
+}
+class "⟦in:app⟧ ReadFileQuery" as C_ReadFileQuery <<ApplicationModel>> {
+  {field} workspaceFile: Path
+  {field} application: String
+  {field} name: String
+}
+class "⟦app:app⟧ Content" as C_Content <<ApplicationModel>> {
+  {field} file: File
+  {field} content: String
+}
+class "⟦in:app⟧ CheckPathDialogUseCase" as C_CheckPathDialogUseCase <<ApplicationService>> {
+  --
+  {method} +boolean execute()
+}
+class "⟦in:app⟧ LoadEffectiveConfigurationUseCase" as C_LoadEffectiveConfigurationUseCase <<ApplicationService>> {
+  --
+  {method} +EffectiveConfiguration execute(application: String)
+}
+class "EffectiveConfiguration" as C_EffectiveConfiguration <<ApplicationModel>> {
+  {field} application: ElementRef
+  {field} file: String
+  {field} fingerprint: String
+  {field} profile: String
+  {field} profileNamed: boolean
+  {field} profileRoles: int
+  {field} conventions: List<ConventionRow>
+  {field} added: List<AddedEntry>
+  {field} redundant: List<RedundantRow>
+}
+C_QueryController --> C_LoadViewUseCase
+C_ViewQuery ..> C_LoadViewUseCase : «is processed by»
+C_LoadViewUseCase ..> C_View : provides
+C_QueryController --> C_ReadSourceFileUseCase
+C_ReadSourceFileUseCase ..> C_Source : provides
+C_QueryController --> C_LoadFixOptionsUseCase
+C_LoadFixOptionsUseCase ..> C_FixOptions : provides
+C_QueryController --> C_PreviewCorrectionUseCase
+C_CorrectionCommand ..> C_PreviewCorrectionUseCase : «is processed by»
+C_PreviewCorrectionUseCase ..> C_CorrectionResult : provides
+C_QueryController --> C_LoadAnalysisViewUseCase
+C_LoadAnalysisViewUseCase ..> C_Analysis : provides
+C_QueryController --> C_LoadConfigurationViewUseCase
+C_LoadConfigurationViewUseCase ..> C_Configuration : provides
+C_QueryController --> C_PreviewRuleChangeUseCase
+C_RuleCommand ..> C_PreviewRuleChangeUseCase : «is processed by»
+C_PreviewRuleChangeUseCase ..> C_RuleChangeResult : provides
+C_QueryController --> C_LoadSettingsUseCase
+C_LoadSettingsUseCase ..> C_Settings : provides
+C_QueryController --> C_LoadPendingChangesUseCase
+C_LoadPendingChangesUseCase ..> C_PendingChanges : provides
+C_QueryController --> C_LoadHistoryUseCase
+C_LoadHistoryUseCase ..> C_History : provides
+C_QueryController --> C_LoadComparisonUseCase
+C_LoadComparisonUseCase ..> C_Comparison : provides
+C_QueryController --> C_LoadCodeChangesUseCase
+C_LoadCodeChangesUseCase ..> C_CodeChanges : provides
+C_QueryController --> C_LoadCodeDiffUseCase
+C_LoadCodeDiffUseCase ..> C_CodeDiff : provides
+C_QueryController --> C_InspectSourcesUseCase
+C_Sources ..> C_InspectSourcesUseCase : «is processed by»
+C_InspectSourcesUseCase ..> C_Inspection : provides
+C_QueryController --> C_LoadAccessOptionsUseCase
+C_LoadAccessOptionsUseCase ..> C_AccessOptions : provides
+C_QueryController --> C_PreviewAccessUseCase
+C_AccessCommand ..> C_PreviewAccessUseCase : «is processed by»
+C_PreviewAccessUseCase ..> C_CorrectionResult : provides
+C_QueryController --> C_ClearCopiesUseCase
+C_ClearCopiesCommand ..> C_ClearCopiesUseCase : «is processed by»
+C_ClearCopiesUseCase ..> C_ClearedCopies : provides
+C_QueryController --> C_LoadCodeStatesUseCase
+C_CodeStatesQuery ..> C_LoadCodeStatesUseCase : «is processed by»
+C_LoadCodeStatesUseCase ..> C_CodeStates : provides
+C_QueryController --> C_CheckCodeStateUseCase
+C_CheckStateQuery ..> C_CheckCodeStateUseCase : «is processed by»
+C_CheckCodeStateUseCase ..> C_Check : provides
+C_QueryController --> C_LoadApplicationFilesUseCase
+C_LoadApplicationFilesUseCase ..> C_ApplicationFiles : provides
+C_QueryController --> C_ReadApplicationFileUseCase
+C_ReadFileQuery ..> C_ReadApplicationFileUseCase : «is processed by»
+C_ReadApplicationFileUseCase ..> C_Content : provides
+C_QueryController --> C_CheckPathDialogUseCase
+C_QueryController --> C_LoadEffectiveConfigurationUseCase
+C_LoadEffectiveConfigurationUseCase ..> C_EffectiveConfiguration : provides
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |
-|<#DAE8FC> PrimaryAdapter | a.in — Inbound adapter | ui — dddlens-ui |
+|<#FFB266> DomainCommand | app — Application | app — dddlens-application |
+|<#EEE8D5> ApplicationService | in — Inbound port | ui — dddlens-ui |
+|<#FFFFFF> ApplicationModel | a.in — Inbound adapter |  |
+|<#DAE8FC> PrimaryAdapter |  |  |
 endlegend
 right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
 @enduml

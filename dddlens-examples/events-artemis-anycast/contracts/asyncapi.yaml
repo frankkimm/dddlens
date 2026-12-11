@@ -1,0 +1,29 @@
+asyncapi: 3.0.0
+info:
+  title: Stock events
+  version: 1.0.0
+  description: Changes of the stock, announced by the stock service.
+channels:
+  stockEvents:
+    address: stock.events
+    title: Stock events
+    messages:
+      StockChanged:
+        $ref: '#/components/messages/StockChanged'
+operations:
+  announceStockChange:
+    action: send
+    channel:
+      $ref: '#/channels/stockEvents'
+    messages:
+      - $ref: '#/channels/stockEvents/messages/StockChanged'
+components:
+  messages:
+    StockChanged:
+      name: StockChanged
+      title: The stock of an article changed
+      payload:
+        type: object
+        properties:
+          article: { type: string }
+          quantity: { type: integer }

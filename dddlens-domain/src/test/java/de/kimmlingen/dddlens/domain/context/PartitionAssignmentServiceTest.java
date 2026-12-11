@@ -260,6 +260,65 @@ class PartitionAssignmentServiceTest {
         }
 
         @Test
+        @DisplayName("derives the part of a type without one from the types it uses (convention partitionDerivation)")
+        void shouldDeriveThePartFromTheUsedTypes() {
+            final PartitionAssignmentService.Result result = service.assign(model(), "shop",
+                PartitionKind.BOUNDED_CONTEXT, List.of(declaration("Ordering", List.of(), List.of(ORDER), List.of())),
+                true);
+
+            assertThat(result.assignments().byType().get(INVOICE)).satisfies(assignment -> {
+                assertThat(assignment.partition()).isEqualTo("Ordering");
+                assertThat(assignment.basis()).isEqualTo(Basis.DERIVED);
+                assertThat(assignment.via()).isEqualTo("OrderId");
+            });
+            assertThat(result.findings()).filteredOn(finding -> finding.category() == FindingCategory.PARTITION_MISSING)
+                .extracting(Finding::type).doesNotContain(INVOICE);
+        }
+
+        @Test
+        @DisplayName("settles a type of several parts by what it returns, then by its name; a tie stays ambiguous")
+        void shouldSettleByTheMainSubject() {
+            final PartitionAssignmentService.Result result = service.assign(ShopModel.subjects(), "shop",
+                PartitionKind.BOUNDED_CONTEXT, List.of(declaration("Ordering", List.of(), List.of(ORDER), List.of()),
+                    declaration("Billing", List.of(), List.of(INVOICE), List.of())), true);
+
+            assertThat(result.assignments().byType().get(ShopModel.SUMMARY)).satisfies(assignment -> {
+                assertThat(assignment.partition()).isEqualTo("Ordering");
+                assertThat(assignment.basis()).isEqualTo(Basis.NAME);
+                assertThat(assignment.via()).isEqualTo("Order");
+            });
+            assertThat(result.assignments().byType().get(ShopModel.SUMMARIES)).satisfies(assignment -> {
+                assertThat(assignment.partition()).isEqualTo("Ordering");
+                assertThat(assignment.basis()).isEqualTo(Basis.RETURN);
+                assertThat(assignment.via()).isEqualTo("OrderSummary");
+            });
+            assertThat(result.assignments().byType().get(ShopModel.SUMMARIES_HANDLER).partition())
+                .isEqualTo("Ordering");
+            assertThat(result.assignments().byType().get(ShopModel.SUMMARIES_QUERY).partition())
+                .isEqualTo("Ordering");
+            assertThat(result.assignments().byType().get(ShopModel.REMINDER)).satisfies(assignment -> {
+                assertThat(assignment.partition()).isEqualTo("Billing");
+                assertThat(assignment.basis()).isEqualTo(Basis.NAME);
+            });
+            assertThat(result.assignments().byType()).doesNotContainKey(ShopModel.STATISTICS);
+            assertThat(result.findings()).filteredOn(finding -> finding.category()
+                == FindingCategory.PARTITION_AMBIGUOUS).extracting(Finding::type).contains(ShopModel.STATISTICS);
+        }
+
+        @Test
+        @DisplayName("leaves a type of several parts ambiguous without the convention partitionDerivation")
+        void shouldNotSettleByTheMainSubjectWithoutTheConvention() {
+            final PartitionAssignmentService.Result result = service.assign(ShopModel.subjects(), "shop",
+                PartitionKind.BOUNDED_CONTEXT, List.of(declaration("Ordering", List.of(), List.of(ORDER), List.of()),
+                    declaration("Billing", List.of(), List.of(INVOICE), List.of())), false);
+
+            assertThat(result.assignments().byType()).doesNotContainKeys(ShopModel.SUMMARY, ShopModel.REMINDER);
+            assertThat(result.findings()).filteredOn(finding -> finding.category()
+                == FindingCategory.PARTITION_AMBIGUOUS).extracting(Finding::type)
+                .contains(ShopModel.SUMMARY, ShopModel.REMINDER);
+        }
+
+        @Test
         @DisplayName("rejects unknown types, types that are no aggregate root, aggregates named twice and duplicate names")
         void shouldRejectContradictions() {
             final TypeRef unknown = type("domain.Unknown");

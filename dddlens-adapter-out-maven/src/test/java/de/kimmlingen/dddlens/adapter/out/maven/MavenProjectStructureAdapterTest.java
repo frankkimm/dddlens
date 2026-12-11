@@ -1,9 +1,9 @@
 package de.kimmlingen.dddlens.adapter.out.maven;
 
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.ProjectModule;
-import de.kimmlingen.dddlens.application.model.ProjectStructure;
-import de.kimmlingen.dddlens.application.model.RepositorySettings;
+import de.kimmlingen.dddlens.application.workspace.model.ProjectModule;
+import de.kimmlingen.dddlens.application.workspace.model.ProjectStructure;
+import de.kimmlingen.dddlens.application.workspace.model.RepositorySettings;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -127,16 +127,16 @@ class MavenProjectStructureAdapterTest {
     }
 
     @Test
-    @DisplayName("rejects a folder without POM and names a Gradle project")
+    @DisplayName("rejects a folder without POM and without Gradle build, and reads a Gradle build")
     void shouldRejectFoldersWithoutPom() throws IOException {
         final Path empty = Files.createDirectories(dir.resolve("empty"));
         final Path gradle = Files.createDirectories(dir.resolve("gradle"));
         Files.writeString(gradle.resolve("build.gradle"), "plugins { id 'java' }");
 
         assertThatThrownBy(() -> adapter.read(empty, settings)).isInstanceOf(DddlensException.class)
-            .hasMessageContaining("DDDLENS-011").hasMessageContaining("no pom.xml");
-        assertThatThrownBy(() -> adapter.read(gradle, settings)).isInstanceOf(DddlensException.class)
-            .hasMessageContaining("Gradle");
+            .hasMessageContaining("DDDLENS-011").hasMessageContaining("neither a pom.xml nor a Gradle build");
+        assertThat(adapter.read(gradle, settings).modules()).extracting(module -> module.coordinate().artifactId())
+            .containsExactly("gradle");
     }
 
     @Test

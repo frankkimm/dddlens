@@ -1,0 +1,25 @@
+# Customer service whose events reach the broker through a checkpoint table and an outbox.
+version: 1
+basePackage: com.example.events.outbox
+scope:
+  packages: [domain.., application..]
+
+rules:
+  - { id: use-cases, package: application.port.in, nameSuffix: UseCase, role: APPLICATION_SERVICE }
+  - { id: commands, package: application.port.in, nameSuffix: Command, role: DOMAIN_COMMAND }
+  - { id: ports, package: application.port.out, kind: interface, role: OUTBOUND_SERVICE }
+
+classes:
+  - { class: domain.Customer, role: AGGREGATE_ROOT }
+  - { class: domain.CustomerId, role: IDENTITY }
+  - { class: domain.CustomerRenamed, role: DOMAIN_EVENT }
+  - { class: application.port.out.CustomerRepository, role: REPOSITORY, aggregate: domain.Customer }
+
+adapters:
+  out:
+    package: adapter.out..
+    portPackage: application.port.out..
+
+diagrams:
+  adapters: true
+  sequences: true

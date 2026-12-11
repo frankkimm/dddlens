@@ -42,6 +42,8 @@ final class OutAdapterDiagrams {
 
     private final Labels labels;
 
+    private final ChannelNodes channels;
+
     /**
      * Texts of the diagram.
      *
@@ -54,16 +56,31 @@ final class OutAdapterDiagrams {
     }
 
     /**
-     * Creates the builder.
+     * Creates the builder without contract channels and with English labels of the channels.
      *
      * @param nodes    boxes of the types
      * @param adapters the adapter model
      * @param labels   texts
      */
     OutAdapterDiagrams(final AdapterNodes nodes, final AdapterModel adapters, final Labels labels) {
+        this(nodes, adapters, labels, new ChannelNodes(java.util.Map.of(), title -> "contract channel: " + title,
+            "sends", "receives"));
+    }
+
+    /**
+     * Creates the builder.
+     *
+     * @param nodes    boxes of the types
+     * @param adapters the adapter model
+     * @param labels   texts
+     * @param channels the boxes of the channels an adapter sends to
+     */
+    OutAdapterDiagrams(final AdapterNodes nodes, final AdapterModel adapters, final Labels labels,
+            final ChannelNodes channels) {
         this.nodes = nodes;
         this.adapters = adapters;
         this.labels = labels;
+        this.channels = channels;
     }
 
     /**
@@ -90,6 +107,8 @@ final class OutAdapterDiagrams {
         for (final OutboundAdapterInfo adapter : outbound) {
             final String id = adapter.type().qualifiedName();
             addAdapterWithPorts(graph, adapter);
+            channels.addSent(graph, id, adapters.sent().stream()
+                .filter(channel -> channel.type().equals(adapter.type())).toList());
             final Set<TypeRef> viaRepository = new HashSet<>();
             for (final Collaborator collaborator : adapter.collaborators()) {
                 switch (collaborator) {

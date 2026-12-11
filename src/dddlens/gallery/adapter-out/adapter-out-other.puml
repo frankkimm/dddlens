@@ -86,11 +86,15 @@ class "⟦out:app⟧ StateCopiesPort" as C_StateCopiesPort <<SecondaryPort>> {
   {method} +List<StateCopy> list(Path)
   {method} +void delete(Path)
 }
-class "⟦a.out:aoj⟧ RunRecordAdapter" as C_RunRecordAdapter <<Adapter>>
-class "⟦out:app⟧ RunRecordPort" as C_RunRecordPort <<SecondaryPort>> {
+class "⟦a.out:jav⟧ EcjSourceCompilationAdapter" as C_EcjSourceCompilationAdapter <<Adapter>>
+class "⟦out:app⟧ SourceCompilationPort" as C_SourceCompilationPort <<SecondaryPort>> {
   --
-  {method} +List<RunRecord> read(Path)
-  {method} +void write(Path, List<RunRecord>)
+  {method} +CompiledSources compile(List<ProjectModule>, List<ProjectModule>, List<Path>, Path)
+}
+class "⟦a.out:jav⟧ SourceFileAdapter" as C_SourceFileAdapter <<Adapter>>
+class "⟦out:app⟧ SourceFilePort" as C_SourceFilePort <<SecondaryPort>> {
+  --
+  {method} +Optional<Path> locate(Path, type: String)
 }
 class "⟦a.out:aom⟧ MavenModulePomAdapter" as C_MavenModulePomAdapter <<Adapter>>
 class "⟦out:app⟧ ModulePomPort" as C_ModulePomPort <<SecondaryPort>> {
@@ -102,18 +106,24 @@ class "⟦out:app⟧ ProjectStructurePort" as C_ProjectStructurePort <<Secondary
   --
   {method} +ProjectStructure read(Path, RepositorySettings)
 }
-class "⟦a.out:aop⟧ NativePathDialogAdapter" as C_NativePathDialogAdapter <<Adapter>>
+class "⟦a.out:out⟧ RunRecordAdapter" as C_RunRecordAdapter <<Adapter>>
+class "⟦out:app⟧ RunRecordPort" as C_RunRecordPort <<SecondaryPort>> {
+  --
+  {method} +List<RunRecord> read(Path)
+  {method} +void write(Path, List<RunRecord>)
+}
+class "⟦a.out:aop2⟧ NativePathDialogAdapter" as C_NativePathDialogAdapter <<Adapter>>
 class "⟦out:app⟧ PathDialogPort" as C_PathDialogPort <<SecondaryPort>> {
   --
   {method} +boolean available()
   {method} +Optional<Path> choose(PathKind, title: String, Path)
 }
-class "⟦a.out:aop⟧ ProcessIdeLauncherAdapter" as C_ProcessIdeLauncherAdapter <<Adapter>>
+class "⟦a.out:aop2⟧ ProcessIdeLauncherAdapter" as C_ProcessIdeLauncherAdapter <<Adapter>>
 class "⟦out:app⟧ IdeLauncherPort" as C_IdeLauncherPort <<SecondaryPort>> {
   --
   {method} +void open(Path, Ide, Path, line: int)
 }
-class "⟦a.out:aop⟧ UserSettingsAdapter" as C_UserSettingsAdapter <<Adapter>>
+class "⟦a.out:aop2⟧ UserSettingsAdapter" as C_UserSettingsAdapter <<Adapter>>
 class "⟦out:app⟧ MachineSettingsPort" as C_MachineSettingsPort <<SecondaryPort>> {
   --
   {method} +MachineSettings read()
@@ -122,7 +132,7 @@ class "⟦out:app⟧ MachineSettingsPort" as C_MachineSettingsPort <<SecondaryPo
   {method} +Optional<Path> program(Ide)
   {method} +Path location()
 }
-class "⟦a.out:aop2⟧ LayeredProfileAdapter" as C_LayeredProfileAdapter <<Adapter>>
+class "⟦a.out:aop3⟧ LayeredProfileAdapter" as C_LayeredProfileAdapter <<Adapter>>
 class "⟦out:app⟧ ArchitectureProfilePort" as C_ArchitectureProfilePort <<SecondaryPort>> {
   --
   {method} +String name()
@@ -140,33 +150,15 @@ class "⟦out:app⟧ ModuleDiagramPort" as C_ModuleDiagramPort <<SecondaryPort>>
   --
   {method} +Optional<Diagram> render(ArchitectureModel, RenderingEnvironment)
 }
-class "⟦a.out:aor⟧ AsciiDocPageAdapter" as C_AsciiDocPageAdapter <<Adapter>>
-class "⟦out:app⟧ DocumentationPagePort" as C_DocumentationPagePort <<SecondaryPort>> {
-  --
-  {method} +DocumentationFormat format()
-  {method} +Document render(Page, PageContext)
-}
 class "⟦a.out:aor⟧ GeneratedPagesOutputAdapter" as C_GeneratedPagesOutputAdapter <<Adapter>>
 class "⟦out:app⟧ PageOutputPort" as C_PageOutputPort <<SecondaryPort>> {
   --
   {method} +PageWriteResult write(Path, List<Document>, Set<String>)
 }
-class "⟦a.out:aor⟧ HtmlPageAdapter" as C_HtmlPageAdapter <<Adapter>>
-class "⟦a.out:aor⟧ MarkdownPageAdapter" as C_MarkdownPageAdapter <<Adapter>>
 class "⟦a.out:aor⟧ UseCaseDiagramAdapter" as C_UseCaseDiagramAdapter <<Adapter>>
 class "⟦out:app⟧ UseCaseDiagramPort" as C_UseCaseDiagramPort <<SecondaryPort>> {
   --
   {method} +List<Diagram> render(List<UseCaseView>, ArchitectureModel, RenderingEnvironment)
-}
-class "⟦a.out:aos⟧ EcjSourceCompilationAdapter" as C_EcjSourceCompilationAdapter <<Adapter>>
-class "⟦out:app⟧ SourceCompilationPort" as C_SourceCompilationPort <<SecondaryPort>> {
-  --
-  {method} +CompiledSources compile(List<ProjectModule>, List<ProjectModule>, List<Path>, Path)
-}
-class "⟦a.out:aos⟧ SourceFileAdapter" as C_SourceFileAdapter <<Adapter>>
-class "⟦out:app⟧ SourceFilePort" as C_SourceFilePort <<SecondaryPort>> {
-  --
-  {method} +Optional<Path> locate(Path, type: String)
 }
 class "⟦a.out:aoy⟧ YamlConfigurationEditAdapter" as C_YamlConfigurationEditAdapter <<Adapter>>
 class "⟦out:app⟧ ConfigurationEditPort" as C_ConfigurationEditPort <<SecondaryPort>> {
@@ -186,6 +178,11 @@ class "⟦out:app⟧ WorkspaceEditPort" as C_WorkspaceEditPort <<SecondaryPort>>
   {method} +String withApplications(EditableText, List<NewApplication>, List<String>)
   {method} +String withCommits(EditableText, Map<String, String>)
   {method} +String newWorkspace(Path, List<NewApplication>)
+  {method} +String withFrontends(Path, text: String, List<NewFrontend>)
+  {method} +String withPrefixes(EditableText, frontend: String, List<PrefixMapping>)
+  {method} +String withChannelAssignment(EditableText, application: String, key: String, contract: String)
+  {method} +String withApis(EditableText, application: String, List<ApiSource>)
+  {method} +String withExternalChannel(EditableText, system: String, sends: boolean, contract: String, subscription: String)
   {method} +EditableText create(Path, text: String)
 }
 C_RepositoryCheckoutPort <|.. C_GitCheckoutAdapter
@@ -196,35 +193,32 @@ C_RecordingPort <|.. C_GitRecordingAdapter
 C_RemoteRepositoryPort <|.. C_GitRemoteRepositoryAdapter
 C_RepositoryStatesPort <|.. C_GitRepositoryStatesAdapter
 C_StateCopiesPort <|.. C_GitStateCopiesAdapter
-C_RunRecordPort <|.. C_RunRecordAdapter
+C_SourceCompilationPort <|.. C_EcjSourceCompilationAdapter
+C_SourceFilePort <|.. C_SourceFileAdapter
 C_ModulePomPort <|.. C_MavenModulePomAdapter
 C_ProjectStructurePort <|.. C_MavenProjectStructureAdapter
+C_RunRecordPort <|.. C_RunRecordAdapter
 C_PathDialogPort <|.. C_NativePathDialogAdapter
 C_IdeLauncherPort <|.. C_ProcessIdeLauncherAdapter
 C_MachineSettingsPort <|.. C_UserSettingsAdapter
 C_ArchitectureProfilePort <|.. C_LayeredProfileAdapter
 C_ProjectFolderPort <|.. C_ProjectFolderAdapter
 C_ModuleDiagramPort <|.. C_ModuleDiagramAdapter
-C_DocumentationPagePort <|.. C_AsciiDocPageAdapter
 C_PageOutputPort <|.. C_GeneratedPagesOutputAdapter
-C_DocumentationPagePort <|.. C_HtmlPageAdapter
-C_DocumentationPagePort <|.. C_MarkdownPageAdapter
 C_UseCaseDiagramPort <|.. C_UseCaseDiagramAdapter
-C_SourceCompilationPort <|.. C_EcjSourceCompilationAdapter
-C_SourceFilePort <|.. C_SourceFileAdapter
 C_ConfigurationEditPort <|.. C_YamlConfigurationEditAdapter
 C_WorkspaceEditPort <|.. C_YamlWorkspaceEditAdapter
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |= Modules |
-|<#FFE6CC> SecondaryPort | out — Outbound port | aog — dddlens-adapter-out-git | app — dddlens-application |
-|<#F8CECC> Adapter | a.out — Outbound adapter | aoj — dddlens-adapter-out-json |  |
-|  |  | aom — dddlens-adapter-out-maven |  |
-|  |  | aop — dddlens-adapter-out-process |  |
-|  |  | aop2 — dddlens-adapter-out-profiles |  |
+|<#FFE6CC> SecondaryPort | out — Outbound port | aog — dddlens-adapter-out-git | out — dddlens-output |
+|<#F8CECC> Adapter | a.out — Outbound adapter | aom — dddlens-adapter-out-maven |  |
+|  |  | aop2 — dddlens-adapter-out-process |  |
+|  |  | aop3 — dddlens-adapter-out-profiles |  |
 |  |  | aor — dddlens-adapter-out-render |  |
-|  |  | aos — dddlens-adapter-out-sources |  |
 |  |  | aoy — dddlens-adapter-out-yaml |  |
+|  |  | app — dddlens-application |  |
+|  |  | jav — dddlens-java |  |
 endlegend
 right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
 @enduml

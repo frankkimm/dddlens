@@ -27,6 +27,8 @@ import de.kimmlingen.dddlens.domain.role.Role;
 import de.kimmlingen.dddlens.domain.usecase.AccessKind;
 import de.kimmlingen.dddlens.domain.usecase.Endpoint;
 import de.kimmlingen.dddlens.domain.usecase.EndpointKind;
+import de.kimmlingen.dddlens.domain.usecase.EntryPoint;
+import de.kimmlingen.dddlens.domain.usecase.HandoverDerivation;
 import de.kimmlingen.dddlens.domain.usecase.Participant;
 import de.kimmlingen.dddlens.domain.usecase.UseCaseView;
 import de.kimmlingen.dddlens.domain.usecase.ViewLayer;
@@ -129,6 +131,15 @@ public final class ApplicationPageAssembler {
             rows.add(metric(TextKey.METRIC_TYPES, model.types().size() + " / " + model.roles().size()));
             rows.add(metric(TextKey.METRIC_FINDINGS, findings(Severity.ERROR) + " / " + findings(Severity.WARNING)
                 + " / " + findings(Severity.INFO)));
+            // the key figures of the code, collected while reading the sources; missing when only archives were read
+            if (model.code() != null) {
+                rows.add(metric(TextKey.METRIC_FILES, Integer.toString(model.code().files())));
+                rows.add(metric(TextKey.METRIC_LINES, Long.toString(model.code().lines())));
+                if (!model.code().largest().isEmpty()) {
+                    rows.add(metric(TextKey.METRIC_LARGEST, String.join(", ", model.code().largest().stream()
+                        .map(file -> TypeRef.of(file.type()).simpleName() + " (" + file.lines() + ")").toList())));
+                }
+            }
             final List<Block> blocks = new ArrayList<>();
             blocks.add(new Block.Paragraph(Text.of(TextKey.GENERATED_FROM, input.header().source(),
                 Objects.requireNonNullElse(input.header().generatorVersion(), ""))));
@@ -368,8 +379,64 @@ public final class ApplicationPageAssembler {
             }
             final Section built = section.get();
             final List<Section> subsections = new ArrayList<>(built.subsections());
+            handovers().ifPresent(subsections::add);
             subsections.addAll(pictures);
             return Optional.of(new Section(built.id(), built.anchor(), built.title(), built.blocks(), subsections));
+        }
+
+        /**
+         * The paths over tables to the channels: per path its handovers from the use cases that start it to the one
+         * that sends, each use case linked to its picture.
+         */
+        private Optional<Section> handovers() {
+            if (input.handovers().isEmpty()) {
+                return Optional.empty();
+            }
+            final List<Block> blocks = new ArrayList<>();
+            blocks.add(new Block.Paragraph(Text.of(TextKey.HANDOVERS_INTRO)));
+            for (final HandoverDerivation.HandoverPath path : input.handovers().stream()
+                    .sorted(Comparator.comparing(HandoverDerivation.HandoverPath::channel)
+                        .thenComparing(path -> path.sender().name())).toList()) {
+                blocks.add(new Block.Steps(Text.of(TextKey.HANDOVER_PATH, path.channel()), steps(path)));
+            }
+            return Section.sub(unique("handovers"), Text.of(TextKey.SUB_HANDOVERS), blocks, List.of());
+        }
+
+        /**
+         * The steps of a path: the use cases that start it, each handover from the use case that adds the entries to
+         * the one that reads them, and the use case that sends with the types written on the way.
+         */
+        private List<List<Cell>> steps(final HandoverDerivation.HandoverPath path) {
+            final List<List<Cell>> steps = new ArrayList<>();
+            final List<Cell> triggers = new ArrayList<>(List.of(Cell.of(TextKey.HANDOVER_TRIGGERS)));
+            if (path.triggers().isEmpty()) {
+                triggers.add(Cell.of(TextKey.HANDOVER_WITHOUT_TRIGGER));
+            }
+            for (int index = 0; index < path.triggers().size(); index++) {
+                if (index > 0) {
+                    triggers.add(Cell.of(", "));
+                }
+                triggers.add(useCase(path.triggers().get(index)));
+            }
+            steps.add(triggers);
+            for (final HandoverDerivation.Handover handover : path.handovers().reversed()) {
+                steps.add(List.of(useCase(handover.writer()), Cell.of(" → "), Cell.code(handover.table()),
+                    Cell.of(" → "), useCase(handover.reader())));
+            }
+            final List<Cell> sending = new ArrayList<>(List.of(useCase(path.sender()), Cell.of(" → "),
+                Cell.code(path.channel())));
+            if (!path.messageTypes().isEmpty()) {
+                sending.add(new Cell(Text.of(TextKey.HANDOVER_SERIALIZED, String.join(", ", path.messageTypes()
+                    .stream().map(TypeRef::simpleName).toList())), false, null));
+            }
+            steps.add(sending);
+            return steps;
+        }
+
+        /** A use case, linked to its picture on the page when there is one. */
+        private Cell useCase(final EntryPoint entry) {
+            return type(entry.type()).linked(diagram(DiagramKind.USE_CASE, entry.type()).isPresent()
+                ? "#" + Section.anchorOf("use-case", entry.name()) : null);
         }
 
         /** The part a use case is shown under: that of its entry, else that of its implementation. */

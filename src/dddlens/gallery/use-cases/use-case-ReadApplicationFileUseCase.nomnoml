@@ -34,20 +34,25 @@
 [<AS> ApplicationService]
 [<PP> PrimaryPort]
 [<SP> SecondaryPort]
+[<CT> Controller]
 [<AD> Adapter]
-[<ND> open]
 ]
 [<LGS> Layers |
 app — Application
 in — Inbound port
 out — Outbound port
+a.in — Inbound adapter
 a.out — Outbound adapter
 ]
 [<LGS> Modules |
 aor — dddlens-adapter-out-render
 aoy — dddlens-adapter-out-yaml
 app — dddlens-application
+ui — dddlens-ui
 ]
+]
+[<AF> Callers <<Layer>>|
+[<CT> ⟦a.in:ui⟧ QueryController <<Controller>> ]
 ]
 [<AF> Use case <<Layer>>|
 [<AF> Exploration <<Part>>|
@@ -75,12 +80,11 @@ app — dddlens-application
 [<AD> ⟦a.out:aor⟧ TextFileAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aoy⟧ YamlWorkspaceAdapter <<Adapter>> ]
 ]
-[<ND> open: ReadApplicationFileUseCase – no inbound adapter <<open>> ]
-[<PP>⟦in:app⟧ ReadApplicationFileUseCase <<PrimaryPort>>]  --> [<ND>open: ReadApplicationFileUseCase – no inbound adapter <<open>>]
-[<PP>⟦in:app⟧ ReadApplicationFileUseCase <<PrimaryPort>>]  -> [<AS>⟦app:app⟧ ReadApplicationFileHandler <<ApplicationService>>]
+[<CT>⟦a.in:ui⟧ QueryController <<Controller>>]  -> [<PP>⟦in:app⟧ ReadApplicationFileUseCase <<PrimaryPort>>]
 [<SP>⟦out:app⟧ TextFilePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aor⟧ TextFileAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ WorkspacePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aoy⟧ YamlWorkspaceAdapter <<Adapter>>]
+[<PP>⟦in:app⟧ ReadApplicationFileUseCase <<PrimaryPort>>]  -> [<AS>⟦app:app⟧ ReadApplicationFileHandler <<ApplicationService>>]
 [<AS>⟦app:app⟧ ApplicationFilesService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ TextFilePort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ ApplicationFilesService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]
-[<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspacePort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ ReadApplicationFileHandler <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ApplicationFilesService <<ApplicationService>>]
+[<SP>⟦out:app⟧ WorkspacePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aoy⟧ YamlWorkspaceAdapter <<Adapter>>]
+[<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspacePort <<SecondaryPort>>]

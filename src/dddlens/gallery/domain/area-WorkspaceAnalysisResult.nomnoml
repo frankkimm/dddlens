@@ -36,7 +36,7 @@ in — Inbound port
 app — dddlens-application
 ]
 ]
-// !!! de.kimmlingen.dddlens.application.port.in.AnalyzeWorkspaceCommand !!!
+// !!! de.kimmlingen.dddlens.application.analysis.port.in.AnalyzeWorkspaceCommand !!!
 [<DC> ⟦in:app⟧ AnalyzeWorkspaceCommand <<DomainCommand>> |
 workspaceFile: Path
 applications: Set<String>
@@ -44,15 +44,17 @@ runOptions: RunOptions
 options: AnalysisOptions
 progress: AnalysisProgress
 ]
-// !!! de.kimmlingen.dddlens.application.port.in.AnalyzeWorkspaceUseCase !!!
+// !!! de.kimmlingen.dddlens.application.analysis.port.in.AnalyzeWorkspaceUseCase !!!
 [<AS> ⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>> |
 + WorkspaceAnalysisResult execute(AnalyzeWorkspaceCommand)
 ]
 [<AF> WorkspaceAnalysisResult <<Model>>|
-// !!! de.kimmlingen.dddlens.application.port.in.WorkspaceAnalysisResult !!!
+// !!! de.kimmlingen.dddlens.application.analysis.port.in.WorkspaceAnalysisResult !!!
 [<APM> ⟦in:app⟧ WorkspaceAnalysisResult <<ApplicationModel>> |
 workspaceFile: Path
 applications: List<WorkspaceAnalysisResult.ApplicationAnalysis>
+frontends: List<WorkspaceAnalysisResult.FrontendProposal>
+contracts: List<WorkspaceAnalysisResult.ContractProposal>
 ]
 ]
 [<DC>⟦in:app⟧ AnalyzeWorkspaceCommand <<DomainCommand>>]  --[<label> <<is processed by>> AnalyzeWorkspaceHandler.execute] --> [<AS>⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>>]

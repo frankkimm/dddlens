@@ -36,8 +36,9 @@ public final class InterfaceMatcher {
         for (final OfferedInterface offered : candidates) {
             final String prefix = prefixes.apply(offered.application());
             for (final Operation operation : offered.operations()) {
-                // Pages of a web user interface are not called by programs.
-                if (operation.http() != null && !operation.http().page()) {
+                // Pages of a web user interface are not called by programs; an endpoint of a generated interface
+                // has no path yet to match.
+                if (operation.http() != null && !operation.http().page() && !operation.http().generated()) {
                     index.computeIfAbsent(key(prefix, operation.http()), key -> new ArrayList<>())
                         .add(new Target(offered, operation));
                 }

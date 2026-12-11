@@ -1,7 +1,7 @@
 package de.kimmlingen.dddlens.adapter.out.render;
 
-import de.kimmlingen.dddlens.application.model.PageEntry;
-import de.kimmlingen.dddlens.application.model.PageTexts;
+import de.kimmlingen.dddlens.application.diagrams.model.PageEntry;
+import de.kimmlingen.dddlens.application.diagrams.model.PageTexts;
 import de.kimmlingen.dddlens.domain.output.Document;
 import de.kimmlingen.dddlens.domain.system.SystemSettings;
 import java.io.IOException;

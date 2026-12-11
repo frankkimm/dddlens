@@ -1,0 +1,114 @@
+// versions: dddlens ${dddlens.version} · dddlens ${dddlens.version}
+#.AF:visual=frame align=left
+#.CT:fill=#D5E8D4 bold
+#.API:fill=#EEE8D5 bold
+#.AM:fill=#DAE8FC bold
+#.AD:fill=#F8CECC bold
+#.JR:fill=#C0C0C0 bold
+#.JE:fill=#FFE6CC bold
+#.JK:fill=#FFF2CC bold
+#.TB:fill=#FFF2CC bold
+#.AR:fill=#88FF88 bold
+#.E:fill=#88AAFF bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.RM:fill=#FFCCE5 bold
+#.ND:fill=#EAEAEA
+#.PP:fill=#D5E8D4 bold
+#.SP:fill=#FFE6CC bold
+#.LG:fill=#FFFFFF italic
+#.LGS:fill=#FFFFFF
+#font: Helvetica
+#direction: right
+#background: transparent
+[<LG> Legend |
+[<LGS> Roles |
+[<AS> ApplicationService]
+[<PP> PrimaryPort]
+[<SP> SecondaryPort]
+[<CT> Controller]
+[<AD> Adapter]
+]
+[<LGS> Layers |
+app — Application
+in — Inbound port
+out — Outbound port
+a.in — Inbound adapter
+a.out — Outbound adapter
+]
+[<LGS> Modules |
+aog — dddlens-adapter-out-git
+aor — dddlens-adapter-out-render
+aoy — dddlens-adapter-out-yaml
+app — dddlens-application
+out — dddlens-output
+ui — dddlens-ui
+]
+]
+[<AF> Callers <<Layer>>|
+[<CT> ⟦a.in:ui⟧ CommandController <<Controller>> ]
+]
+[<AF> Use case <<Layer>>|
+[<AF> Recording <<Part>>|
+[<PP> ⟦in:app⟧ SetPrefixUseCase <<PrimaryPort>> ]
+]
+]
+[<AF> Application <<Layer>>|
+[<AF> Recording <<Part>>|
+[<AS> ⟦app:app⟧ PrefixService <<ApplicationService>> ]
+[<AS> ⟦app:app⟧ SetPrefixHandler <<ApplicationService>> ]
+]
+[<AF> Exploration <<Part>>|
+[<AS> ⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>> ]
+]
+]
+[<AF> Outbound ports <<Layer>>|
+[<AF> Comparison <<Part>>|
+[<SP> ⟦out:app⟧ ModelExportReaderPort <<SecondaryPort>> ]
+[<SP> ⟦out:app⟧ SystemExportReaderPort <<SecondaryPort>> ]
+[<SP> ⟦out:app⟧ TextFilePort <<SecondaryPort>> ]
+[<SP> ⟦out:app⟧ WorkspaceRepositoryPort <<SecondaryPort>> ]
+]
+[<AF> Workspace and system <<Part>>|
+[<SP> ⟦out:app⟧ RunRecordPort <<SecondaryPort>> ]
+[<SP> ⟦out:app⟧ WorkspacePort <<SecondaryPort>> ]
+]
+[<AF> Recording <<Part>>|
+[<SP> ⟦out:app⟧ WorkspaceEditPort <<SecondaryPort>> ]
+]
+]
+[<AF> Outbound adapters <<Layer>>|
+[<AD> ⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter <<Adapter>> ]
+[<AD> ⟦a.out:out⟧ ModelExportReaderAdapter <<Adapter>> ]
+[<AD> ⟦a.out:out⟧ RunRecordAdapter <<Adapter>> ]
+[<AD> ⟦a.out:out⟧ SystemExportReaderAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aor⟧ TextFileAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aoy⟧ YamlWorkspaceAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aoy⟧ YamlWorkspaceEditAdapter <<Adapter>> ]
+]
+[<CT>⟦a.in:ui⟧ CommandController <<Controller>>]  -> [<PP>⟦in:app⟧ SetPrefixUseCase <<PrimaryPort>>]
+[<SP>⟦out:app⟧ ModelExportReaderPort <<SecondaryPort>>]  -> [<AD>⟦a.out:out⟧ ModelExportReaderAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ SystemExportReaderPort <<SecondaryPort>>]  -> [<AD>⟦a.out:out⟧ SystemExportReaderAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ TextFilePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aor⟧ TextFileAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ WorkspaceRepositoryPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter <<Adapter>>]
+[<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ModelExportReaderPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ SystemExportReaderPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ TextFilePort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspaceRepositoryPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ RunRecordPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspacePort <<SecondaryPort>>]
+[<PP>⟦in:app⟧ SetPrefixUseCase <<PrimaryPort>>]  -> [<AS>⟦app:app⟧ SetPrefixHandler <<ApplicationService>>]
+[<SP>⟦out:app⟧ WorkspaceEditPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aoy⟧ YamlWorkspaceEditAdapter <<Adapter>>]
+[<AS>⟦app:app⟧ PrefixService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
+[<AS>⟦app:app⟧ PrefixService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspaceEditPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ SetPrefixHandler <<ApplicationService>>]  -> [<AS>⟦app:app⟧ PrefixService <<ApplicationService>>]
+[<SP>⟦out:app⟧ RunRecordPort <<SecondaryPort>>]  -> [<AD>⟦a.out:out⟧ RunRecordAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ WorkspacePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aoy⟧ YamlWorkspaceAdapter <<Adapter>>]

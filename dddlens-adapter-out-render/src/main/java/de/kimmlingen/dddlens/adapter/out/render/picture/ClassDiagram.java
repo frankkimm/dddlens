@@ -34,7 +34,9 @@ public record ClassDiagram(Family family, String title, String footer, Layout la
         /** Views of the use cases: frames per layer from left to right, inside them frames per part. */
         USE_CASE,
         /** The Maven modules: frames per layer from left to right, one box per module. */
-        MODULES
+        MODULES,
+        /** The diagrams of a frontend: the frontend on top, the backends it calls below. */
+        FRONTEND
     }
 
     /**

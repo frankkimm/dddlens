@@ -126,3 +126,34 @@ for (const scheme of ['light', 'dark'] as const) {
     expect(violations(await axe())).toEqual([]);
   });
 }
+
+test('der Reiter „Wirksam“ nennt Profil, Konventionen und Einträge, die entfallen können; barrierefrei', async ({ page }) => {
+  await page.goto(VIEW);
+  await page.getByRole('tab', { name: 'Wirksam' }).click();
+
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { name: 'Konventionen', exact: true })).toBeVisible({ timeout: 15_000 });
+  await expect(main.getByRole('row').filter({ hasText: 'profileRules' })).toBeVisible();
+  await expect(main.getByRole('row').filter({ hasText: 'technicalPackages' })).toBeVisible();
+  await expect(main.getByRole('heading', { name: /Einträge, die entfallen können/ })).toBeVisible();
+  await expect(main.getByRole('heading', { name: /Von den Konventionen ergänzt/ })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Wirksam' })).toHaveAttribute('aria-selected', 'true');
+
+  const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(result.violations.map((violation) => violation.id)).toEqual([]);
+
+  await page.getByRole('tab', { name: 'Datei' }).click();
+  await expect(row(page, 'identities')).toBeVisible();
+});
+
+test('„Entfernen“ bei einem gedeckten Klasseneintrag öffnet „Beheben“ mit dem Entfernen und zeigt die Zeile, die geht', async ({ page }) => {
+  await page.goto(VIEW);
+  await page.getByRole('tab', { name: 'Wirksam' }).click();
+  await page.getByRole('main').getByRole('button', { name: 'löschen … domain.Order', exact: true }).click();
+
+  await expect(panel(page).getByRole('radio', { checked: true })).toHaveValue('remove', { timeout: 15_000 });
+  await expect(panel(page)).toContainText('Order');
+  await expect(panel(page)).toContainText('−');
+  await page.keyboard.press('Escape');
+  await expect(panel(page)).toBeHidden();
+});

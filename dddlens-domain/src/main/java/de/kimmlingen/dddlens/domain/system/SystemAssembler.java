@@ -2,6 +2,9 @@ package de.kimmlingen.dddlens.domain.system;
 
 import de.kimmlingen.dddlens.domain.adapter.DatabaseUse;
 import de.kimmlingen.dddlens.domain.adapter.MessageChannel;
+import de.kimmlingen.dddlens.domain.api.ApiSpecification;
+import de.kimmlingen.dddlens.domain.api.ContractChannel;
+import de.kimmlingen.dddlens.domain.api.ContractMessage;
 import de.kimmlingen.dddlens.domain.context.BoundedContext;
 import de.kimmlingen.dddlens.domain.context.Classification;
 import de.kimmlingen.dddlens.domain.context.ConceptualDependency;
@@ -63,7 +66,22 @@ public final class SystemAssembler {
      * @return the system
      */
     public SystemModel assemble(final Workspace workspace, final Collection<ApplicationInput> inputs) {
-        return new Assembly(workspace, inputs).run();
+        return assemble(workspace, inputs, Map.of());
+    }
+
+    /**
+     * Assembles the system with the contracts the workspace lists for its applications: the channels of the code are
+     * assigned to the channels of the contracts, and contract channels and messages nobody uses are reported.
+     *
+     * @param workspace      the workspace with all applications, external systems and declarations
+     * @param inputs         what is known about the applications; an application without input counts as not
+     *                       analysed
+     * @param specifications the descriptions read, by the application whose workspace entry lists them
+     * @return the system
+     */
+    public SystemModel assemble(final Workspace workspace, final Collection<ApplicationInput> inputs,
+            final Map<String, List<ApiSpecification>> specifications) {
+        return new Assembly(workspace, inputs, specifications == null ? Map.of() : specifications).run();
     }
 
     /**
@@ -71,6 +89,7 @@ public final class SystemAssembler {
      */
     private final class Assembly {
 
+        private final Map<String, List<ApiSpecification>> specifications;
         private final Workspace workspace;
         private final Map<String, ApplicationInput> inputs = new LinkedHashMap<>();
         private final Map<String, List<OfferedInterface>> offered = new TreeMap<>();
@@ -80,8 +99,10 @@ public final class SystemAssembler {
         private final Set<String> declaredClients = new HashSet<>();
         private final Map<String, ExternalSystem> partners = new TreeMap<>();
 
-        Assembly(final Workspace workspace, final Collection<ApplicationInput> given) {
+        Assembly(final Workspace workspace, final Collection<ApplicationInput> given,
+                final Map<String, List<ApiSpecification>> specifications) {
             this.workspace = Objects.requireNonNull(workspace, "workspace");
+            this.specifications = specifications;
             final Map<String, ApplicationInput> byName = new LinkedHashMap<>();
             given.forEach(input -> byName.put(input.name(), input));
             for (final Application application : workspace.applications()) {
@@ -109,7 +130,8 @@ public final class SystemAssembler {
                 final DatabaseUse database = database(input);
                 participants.add(new ApplicationParticipant(input.name(), input.failure(), offered.get(input.name()),
                     clients.get(input.name()), classification, contexts,
-                    framed ? input.model().partitioning().relations() : null, channels(input), database));
+                    framed ? input.model().partitioning().relations() : null, channels(input), database)
+                    .withHandoverPaths(input.handoverPaths()));
                 if (database != null) {
                     participants.add(new ExternalParticipant(new ExternalSystem(input.name()
                         + ApplicationParticipant.DATABASE_SUFFIX, ExternalSystem.Kind.DATABASE,
@@ -126,14 +148,95 @@ public final class SystemAssembler {
                             .participant() + " is only planned")));
             final List<ConceptualRelation> conceptual = conceptualRelations();
             final boolean strict = workspace.system().strict();
-            final List<ChannelRelation> channelRelations = channelRelations();
+            final SystemContracts contracts = contracts();
+            final List<ChannelRelation> channelRelations = channelRelations(contracts);
             new UnusedInterfaces().find(new SystemModel(participants, anchored, context, null, conceptual,
                 channelRelations)).forEach(unused -> findings.add(SystemFinding.of(Category.INTERFACE_WITHOUT_CONSUMER,
                     unused.application(), unused.name(), unused.application() + " offers " + unused.name()
                         + (unused.certainty() == UnusedInterface.Certainty.CONSUMER_UNDETERMINED
                             ? ", but its consumer is undetermined" : ", but no relation of the system reaches it"))));
             return new SystemModel(participants, anchored, context,
-                findings.stream().map(finding -> finding.inMode(strict)).toList(), conceptual, channelRelations);
+                findings.stream().map(finding -> finding.inMode(strict)).toList(), conceptual, channelRelations,
+                null, contracts);
+        }
+
+        // -------------------------------------------------------------------------------------------- contracts
+
+        /**
+         * Assigns the channels of the analysed applications to the contract channels and reports what reading the
+         * contracts found and what of them nobody uses.
+         */
+        private SystemContracts contracts() {
+            if (specifications.values().stream().allMatch(List::isEmpty)) {
+                return SystemContracts.NONE;
+            }
+            specifications.forEach((application, list) -> list.forEach(specification -> specification.findings()
+                .forEach(finding -> findings.add(SystemFinding.of(Category.CONTRACT_PROBLEM, application,
+                    specification.source(), finding.message())))));
+            final ChannelAssignmentService service = new ChannelAssignmentService();
+            final List<ChannelAssignment> assignments = new ArrayList<>();
+            final List<ChannelChoice> choices = new ArrayList<>();
+            final Map<String, List<MessageChannel>> channelsByApplication = new TreeMap<>();
+            for (final ApplicationInput input : inputs.values()) {
+                if (!input.analysed()) {
+                    continue;
+                }
+                final Map<String, String> declared = new LinkedHashMap<>();
+                workspace.contracts(input.name()).channels()
+                    .forEach(declaration -> declared.put(declaration.key(), declaration.contract()));
+                final List<MessageChannel> channels = input.model().adapters().channels();
+                channelsByApplication.put(input.name(), channels);
+                final ChannelAssignmentService.Result result = service.assign(input.name(), channels,
+                    specifications, declared);
+                assignments.addAll(result.assignments());
+                findings.addAll(result.findings());
+                choices.addAll(result.choices());
+            }
+            final SystemContracts contracts = new SystemContracts(specifications, assignments, choices);
+            unused(contracts, channelsByApplication);
+            return contracts;
+        }
+
+        /**
+         * Contract channels no application and no external system uses, and messages of used contract channels no
+         * type of the code carries, where the code shows types at all.
+         */
+        private void unused(final SystemContracts contracts, final Map<String, List<MessageChannel>> channels) {
+            final Set<String> usedByExternal = new HashSet<>();
+            workspace.externalSystems().forEach(external -> Stream.concat(external.sends().stream(),
+                external.receives().stream()).forEach(use -> usedByExternal.add(use.channel())));
+            for (final ApiSpecification specification : contracts.distinct()) {
+                final String owner = specifications.entrySet().stream().filter(entry -> entry.getValue().stream()
+                    .anyMatch(spec -> spec.name().equals(specification.name()))).map(Map.Entry::getKey)
+                    .findFirst().orElse("");
+                for (final ContractChannel channel : specification.channels()) {
+                    final List<ChannelAssignment> using = contracts.assignments().stream()
+                        .filter(assignment -> assignment.specification().equals(specification.name())
+                            && assignment.contractChannel().equals(channel.name())).toList();
+                    if (using.isEmpty() && !usedByExternal.contains(channel.name())) {
+                        findings.add(SystemFinding.of(Category.CONTRACT_CHANNEL_UNUSED, owner,
+                            specification.name() + "#" + channel.name(), "the contract channel " + channel.name()
+                                + " of " + specification.name() + " is used by no application and no external"
+                                + " system"));
+                        continue;
+                    }
+                    final List<TypeRef> types = using.stream().flatMap(assignment -> channels
+                        .getOrDefault(assignment.application(), List.of()).stream()
+                        .filter(code -> assignment.channel().equals(code.name())))
+                        .flatMap(code -> code.messageTypes().stream()).distinct().toList();
+                    if (types.isEmpty()) {
+                        continue;
+                    }
+                    for (final ContractMessage message : channel.messages()) {
+                        if (types.stream().noneMatch(type -> message.carriedBy(type.simpleName()))) {
+                            findings.add(SystemFinding.of(Category.CONTRACT_MESSAGE_UNUSED, owner,
+                                specification.name() + "#" + channel.name() + "#" + message.name(),
+                                "the message " + message.name() + " of contract channel " + channel.name()
+                                    + " is sent or received by no type of the code"));
+                        }
+                    }
+                }
+            }
         }
 
         // --------------------------------------------------------------------------------------------- channels
@@ -158,37 +261,21 @@ public final class SystemAssembler {
         }
 
         /**
-         * Connections over named channels: every application that sends to a channel with every other one that
-         * receives from it, unless the workspace file declares a relationship between the two.
+         * Connections over named channels: over the contract channels they are assigned to, with the external
+         * systems the workspace lets send or receive there, and else over the same name; not between two
+         * participants the workspace file declares a relationship between.
          */
-        private List<ChannelRelation> channelRelations() {
-            final Map<String, Set<String>> senders = new TreeMap<>();
-            final Map<String, Set<String>> receivers = new TreeMap<>();
+        private List<ChannelRelation> channelRelations(final SystemContracts contracts) {
+            final Map<String, List<MessageChannel>> channels = new TreeMap<>();
             for (final ApplicationInput input : inputs.values()) {
-                if (!input.analysed()) {
-                    continue;
-                }
-                for (final MessageChannel channel : input.model().adapters().channels()) {
-                    if (channel.named()) {
-                        (channel.flow() == MessageChannel.Flow.OUT ? senders : receivers)
-                            .computeIfAbsent(channel.technology() + "\n" + channel.name(), key -> new TreeSet<>())
-                            .add(input.name());
-                    }
+                if (input.analysed()) {
+                    channels.put(input.name(), input.model().adapters().channels());
                 }
             }
-            final List<ChannelRelation> result = new ArrayList<>();
-            senders.forEach((key, from) -> {
-                final String[] parts = key.split("\n", 2);
-                for (final String sender : from) {
-                    for (final String receiver : receivers.getOrDefault(key, Set.of())) {
-                        if (!sender.equals(receiver) && !declaredBetween(sender, receiver)) {
-                            result.add(new ChannelRelation(sender, receiver, parts[1],
-                                MessageChannel.Technology.valueOf(parts[0])));
-                        }
-                    }
-                }
-            });
-            return result;
+            final ChannelRelations.Result result = new ChannelRelations().connect(channels, contracts,
+                workspace.externalSystems(), this::declaredBetween);
+            findings.addAll(result.findings());
+            return result.relations();
         }
 
         private boolean declaredBetween(final String first, final String second) {

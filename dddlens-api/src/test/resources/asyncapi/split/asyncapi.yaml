@@ -1,0 +1,54 @@
+asyncapi: 3.0.0
+info:
+  title: Shop events
+  version: 1.0.0
+channels:
+  orderEvents:
+    address: shop.{region}.orders-{stage}.{major}
+    title: Order events
+    description: Orders placed and cancelled in the shop.
+    parameters:
+      region:
+        description: Region of the shop.
+      stage:
+        description: Stage, e.g. test.
+      major:
+        description: Major version.
+    messages:
+      OrderPlaced:
+        $ref: '#/components/messages/OrderPlaced'
+      OrderCancelled:
+        $ref: '#/components/messages/OrderCancelled'
+  invoices:
+    address: billing.invoices
+    messages:
+      InvoiceIssued:
+        $ref: '#/components/messages/InvoiceIssued'
+operations:
+  publishOrderEvent:
+    action: send
+    title: The shop publishes an order event
+    channel:
+      $ref: '#/channels/orderEvents'
+    messages:
+      - $ref: '#/channels/orderEvents/messages/OrderPlaced'
+      - $ref: '#/channels/orderEvents/messages/OrderCancelled'
+  receiveInvoice:
+    action: receive
+    channel:
+      $ref: '#/channels/invoices'
+components:
+  messages:
+    OrderPlaced:
+      $ref: ./messages/OrderPlaced.yaml
+    OrderCancelled:
+      $ref: ./messages/OrderCancelled.yaml
+    InvoiceIssued:
+      payload:
+        type: object
+        title: Invoice
+  schemas:
+    EventHeader:
+      $ref: ./schemas/EventHeader.yaml
+    OrderPlaced:
+      $ref: ./schemas/OrderPlaced.yaml

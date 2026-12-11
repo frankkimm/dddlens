@@ -1,9 +1,9 @@
 package de.kimmlingen.dddlens.adapter.out.process;
 
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.Ide;
-import de.kimmlingen.dddlens.application.model.MachineSettings;
-import de.kimmlingen.dddlens.application.port.out.MachineSettingsPort;
+import de.kimmlingen.dddlens.application.exploration.model.Ide;
+import de.kimmlingen.dddlens.application.exploration.model.MachineSettings;
+import de.kimmlingen.dddlens.application.exploration.port.out.MachineSettingsPort;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

@@ -44,6 +44,8 @@
 .toggle { display: inline-flex; gap: 4px; }
 .toggle .btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .files small { display: inline; }
+.image-links { margin: 0; padding: 3px 0; font-size: 13px; overflow-wrap: anywhere; display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.files .image-links a { display: inline; padding: 0; }
 @media (max-width: 900px) {
   .side { max-width: none; flex-basis: 100%; order: 2; }
   .detail { max-width: none; order: 3; }

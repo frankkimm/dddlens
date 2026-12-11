@@ -3,11 +3,13 @@ package de.kimmlingen.dddlens.adapter.in.web;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
-import de.kimmlingen.dddlens.application.model.view.ApplicationCard;
-import de.kimmlingen.dddlens.application.model.view.ElementRef;
-import de.kimmlingen.dddlens.application.model.view.View;
-import de.kimmlingen.dddlens.application.port.in.ReadSourceFileUseCase;
+import de.kimmlingen.dddlens.application.exploration.model.view.ApplicationCard;
+import de.kimmlingen.dddlens.application.exploration.model.view.ElementRef;
+import de.kimmlingen.dddlens.application.exploration.model.view.View;
+import de.kimmlingen.dddlens.application.exploration.port.in.ReadSourceFileUseCase;
+import de.kimmlingen.dddlens.application.recording.model.PrefixResult;
 import de.kimmlingen.dddlens.bootstrap.DddlensRunner;
+import de.kimmlingen.dddlens.domain.api.PrefixMapping;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -49,7 +51,15 @@ class ContractTest {
         entry("ReachView", View.Reach.class), entry("ReachRow", View.ReachRow.class),
         entry("InterfaceView", View.Interface.class), entry("Operation", View.Operation.class),
         entry("SearchView", View.Search.class), entry("Source", ReadSourceFileUseCase.Source.class),
-        entry("OpenRequest", CommandController.OpenRequest.class));
+        entry("OpenRequest", CommandController.OpenRequest.class), entry("FrontendView", View.Frontend.class),
+        entry("RouteRow", View.RouteRow.class), entry("OperationRow", View.OperationRow.class),
+        entry("FrontendFinding", View.FrontendFinding.class), entry("CallRow", View.CallRow.class),
+        entry("RouteView", View.Route.class), entry("OperationView", View.OperationDetail.class),
+        entry("SpecificationView", View.Specification.class),
+        entry("FrontendElementView", View.FrontendElement.class),
+        entry("SpecificationRow", View.SpecificationRow.class),
+        entry("PrefixMapping", PrefixMapping.class), entry("PrefixResult", PrefixResult.class),
+        entry("PrefixRequest", CommandController.PrefixRequest.class));
 
     private static JsonNode contract;
 
@@ -75,7 +85,8 @@ class ContractTest {
             runner.loadComparison(), runner.loadCodeChanges(), runner.loadCodeDiff(), runner.inspectSources(), runner.testBuildCommand(), runner.saveWorkspace(), runner.generateConfiguration(),
             runner.loadAccessOptions(), runner.previewAccess(), runner.setAccess()))) {
             final List<String> routes = server.routes().stream()
-                .map(route -> route.replace("/*", "/{path}")).toList();
+                // a parameter that may hold slashes, <id> in the server, is {id} in the contract
+                .map(route -> route.replace("/*", "/{path}").replace("<", "{").replace(">", "}")).toList();
 
             assertThat(new TreeSet<>(routes)).containsExactlyElementsOf(new TreeSet<>(operations));
             assertThat(routes).doesNotHaveDuplicates();

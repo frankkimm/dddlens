@@ -18,6 +18,22 @@ public record HttpEndpoint(String method, String typePath, String methodPath, bo
     public static final String ANY = "ANY";
 
     /**
+     * Method of an endpoint whose method and path an interface declares that the build generates from a description
+     * of interfaces, e.g. with an OpenAPI generator, and that the sources therefore do not hold: only the path of the
+     * type is known; the operation of the description whose identifier is the name of the method completes it.
+     */
+    public static final String GENERATED = "GENERATED";
+
+    /**
+     * Tells whether the HTTP method and the path of the endpoint come from a description of interfaces still.
+     *
+     * @return {@code true} for {@link #GENERATED}
+     */
+    public boolean generated() {
+        return GENERATED.equals(method);
+    }
+
+    /**
      * Creates an endpoint for programs.
      *
      * @param method     HTTP method, not blank

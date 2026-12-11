@@ -6,6 +6,7 @@ import de.kimmlingen.dddlens.domain.model.MethodInfo;
 import de.kimmlingen.dddlens.domain.model.TypeInfo;
 import de.kimmlingen.dddlens.domain.model.TypeKind;
 import de.kimmlingen.dddlens.domain.model.TypeRef;
+import de.kimmlingen.dddlens.domain.module.TechnologyHints;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -20,25 +21,11 @@ import java.util.regex.Pattern;
  */
 public final class SignatureFacts {
 
-    /** Annotations of inbound interfaces (REST, web, command line, Maven goal), recognised by name. */
-    public static final Set<String> INBOUND_ANNOTATIONS = Set.of("jakarta.ws.rs.Path", "javax.ws.rs.Path",
-        "org.springframework.web.bind.annotation.RestController", "org.springframework.stereotype.Controller",
-        "org.springframework.web.bind.annotation.RequestMapping", "picocli.CommandLine$Command",
-        "org.apache.maven.plugins.annotations.Mojo");
-
-    /**
-     * Packages of technical frameworks: persistence, web, dependency injection, serialisation, mapping and
-     * application frameworks. A domain that refers to them is not free of frameworks; logging, utility libraries,
-     * code generators such as Lombok and DDD markers do not count.
-     */
-    public static final List<String> FRAMEWORKS = List.of("jakarta.", "javax.persistence.", "javax.ws.",
-        "javax.inject.", "javax.enterprise.", "javax.validation.", "javax.ejb.", "org.springframework.",
-        "io.quarkus.", "io.micronaut.", "org.hibernate.", "com.fasterxml.jackson.", "org.mapstruct.",
-        "org.eclipse.microprofile.");
 
     private static final Pattern IDENTIFIER_PART = Pattern.compile("[\\p{javaJavaIdentifierPart}.$]");
 
     private final TypeFacts facts;
+    private final TechnologyHints hints;
 
     /**
      * Creates the facts.
@@ -46,6 +33,18 @@ public final class SignatureFacts {
      * @param facts the types of the application
      */
     public SignatureFacts(final TypeFacts facts) {
+        this(facts, TechnologyHints.NONE);
+    }
+
+    /**
+     * Creates the facts with what the technologies of the run name: annotations of inbound interfaces and packages
+     * of technical frameworks.
+     *
+     * @param facts the types of the application
+     * @param hints what the technologies name
+     */
+    public SignatureFacts(final TypeFacts facts, final TechnologyHints hints) {
+        this.hints = hints == null ? TechnologyHints.NONE : hints;
         this.facts = facts;
     }
 
@@ -151,7 +150,7 @@ public final class SignatureFacts {
     }
 
     /**
-     * Tells whether a type refers to no technical framework ({@link #FRAMEWORKS}).
+     * Tells whether a type refers to no technical framework (packages the technologies name as frameworks).
      *
      * @param info the type
      * @return {@code true} if annotations, supertypes, fields and signatures name no framework
@@ -164,7 +163,7 @@ public final class SignatureFacts {
             used.addAll(method.parameterTypes());
             used.add(method.returnType());
         });
-        return used.stream().noneMatch(SignatureFacts::framework);
+        return used.stream().noneMatch(type -> hints.framework(type.qualifiedName()));
     }
 
     /**
@@ -174,13 +173,13 @@ public final class SignatureFacts {
      * @return {@code true} with such an annotation
      */
     public boolean inboundAnnotated(final TypeInfo info) {
-        if (info.annotations().stream().anyMatch(annotation -> INBOUND_ANNOTATIONS.contains(
+        if (info.annotations().stream().anyMatch(annotation -> hints.inboundAnnotations().contains(
             annotation.qualifiedName()))) {
             return true;
         }
         return facts.allSupertypes(info.type()).stream().map(facts::info).filter(java.util.Objects::nonNull)
             .anyMatch(supertype -> supertype.annotations().stream().anyMatch(annotation ->
-                INBOUND_ANNOTATIONS.contains(annotation.qualifiedName())));
+                hints.inboundAnnotations().contains(annotation.qualifiedName())));
     }
 
     /**
@@ -203,11 +202,6 @@ public final class SignatureFacts {
     public static String simpleName(final TypeRef type) {
         final String simple = type.simpleName();
         return simple.substring(simple.lastIndexOf('.') + 1);
-    }
-
-    private static boolean framework(final TypeRef type) {
-        final String name = type.qualifiedName();
-        return FRAMEWORKS.stream().anyMatch(name::startsWith);
     }
 
     private static boolean names(final String declared, final TypeRef type) {

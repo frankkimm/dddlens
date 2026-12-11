@@ -1,6 +1,7 @@
 package de.kimmlingen.dddlens.application.model.view;
 
-import de.kimmlingen.dddlens.application.model.view.WorkspaceSnapshot.LoadedApplication;
+import de.kimmlingen.dddlens.application.exploration.model.view.WorkspaceSnapshot;
+import de.kimmlingen.dddlens.application.exploration.model.view.WorkspaceSnapshot.LoadedApplication;
 import de.kimmlingen.dddlens.domain.export.ExportedApplication;
 import de.kimmlingen.dddlens.domain.export.ExportedEdges;
 import de.kimmlingen.dddlens.domain.export.ExportedFinding;
@@ -129,7 +130,15 @@ public final class ViewSamples {
                         new ExportedViews.Endpoint("CHANNEL", "orders.placed", "JMS", "SEND"),
                         new ExportedViews.Endpoint("EXTERNAL_SYSTEM", "bank", null, "CALL")),
                     List.of(new ExportedViews.OpenEnd(MAPPER, "UNASSIGNED_TYPE")),
-                    List.of(new ExportedViews.Continuation("billing", "PaymentClient", "CERTAIN", List.of(PAY)))),
+                    List.of(new ExportedViews.Continuation("billing", "PaymentClient", "CERTAIN", List.of(PAY))),
+                    List.of(new ExportedViews.Edge(CONTROLLER, PLACE, false),
+                        new ExportedViews.Edge(SERVICE, ORDER, false), new ExportedViews.Edge(SERVICE, PORT, false),
+                        new ExportedViews.Edge(PORT, PAYMENT_ADAPTER, true),
+                        new ExportedViews.Edge(PAYMENT_ADAPTER, "TABLE:orders", false),
+                        new ExportedViews.Edge("com.example.order.application.Helper", ORDER, false)),
+                    List.of(new ExportedViews.Step(SERVICE, "place", ORDER, "create", 31),
+                        new ExportedViews.Step(SERVICE, "place", PORT, "save", 0),
+                        new ExportedViews.Step("com.example.order.application.Helper", "run", ORDER, "check", 7))),
                 new ExportedViews.UseCase(FIND, "USE_CASE", null, List.of("GET /orders/{id}"), null, "READ",
                     List.of(new ExportedViews.Participant(JOB, "INBOUND_ADAPTER", null, "CALLER"),
                         new ExportedViews.Participant(ORDER, "DOMAIN", null, "DIRECT")), List.of(),

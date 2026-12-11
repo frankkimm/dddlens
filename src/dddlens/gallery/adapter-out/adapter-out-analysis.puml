@@ -39,14 +39,14 @@ skinparam class {
   BackgroundColor<<Table>> #FFF2CC
   BackgroundColor<<ValueObject>> #FFFFCC
 }
-class "⟦a.out:aop2⟧ HexagonalProfileAdapter" as C_HexagonalProfileAdapter <<Adapter>>
+class "⟦a.out:aop3⟧ HexagonalProfileAdapter" as C_HexagonalProfileAdapter <<Adapter>>
 class "⟦out:app⟧ ArchitectureProfilePort" as C_ArchitectureProfilePort <<SecondaryPort>> {
   --
   {method} +String name()
   {method} +ProfileAssessment assess(TypeFacts)
   {method} +ProfileProposal propose(TypeFacts)
 }
-class "⟦a.out:aop2⟧ HexagonalApplicationProfileAdapter" as C_HexagonalApplicationProfileAdapter <<Adapter>>
+class "⟦a.out:aop3⟧ HexagonalApplicationProfileAdapter" as C_HexagonalApplicationProfileAdapter <<Adapter>>
 class "⟦a.out:aoy⟧ YamlConfigurationWriterAdapter" as C_YamlConfigurationWriterAdapter <<Adapter>>
 class "⟦out:app⟧ ConfigurationWriterPort" as C_ConfigurationWriterPort <<SecondaryPort>> {
   --
@@ -59,7 +59,7 @@ class "⟦out:app⟧ AnalysisReportPort" as C_AnalysisReportPort <<SecondaryPort
   {method} +Document report(AnalysisOutcome)
   {method} +Document page(Document, language: String)
 }
-class "⟦a.out:aoj⟧ AnalysisExportAdapter" as C_AnalysisExportAdapter <<Adapter>>
+class "⟦a.out:out⟧ AnalysisExportAdapter" as C_AnalysisExportAdapter <<Adapter>>
 class "⟦out:app⟧ AnalysisExportPort" as C_AnalysisExportPort <<SecondaryPort>> {
   --
   {method} +Document export(AnalysisOutcome)
@@ -99,11 +99,11 @@ legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |
 |<#FFE6CC> SecondaryPort | out — Outbound port | aog — dddlens-adapter-out-git |
-|<#F8CECC> Adapter | a.out — Outbound adapter | aoj — dddlens-adapter-out-json |
-|  |  | aop2 — dddlens-adapter-out-profiles |
+|<#F8CECC> Adapter | a.out — Outbound adapter | aop3 — dddlens-adapter-out-profiles |
 |  |  | aor — dddlens-adapter-out-render |
 |  |  | aoy — dddlens-adapter-out-yaml |
 |  |  | app — dddlens-application |
+|  |  | out — dddlens-output |
 endlegend
 right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
 @enduml

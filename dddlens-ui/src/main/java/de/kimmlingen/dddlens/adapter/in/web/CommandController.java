@@ -1,19 +1,20 @@
 package de.kimmlingen.dddlens.adapter.in.web;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import de.kimmlingen.dddlens.application.model.PathKind;
+import de.kimmlingen.dddlens.application.correction.model.AccessCommand;
+import de.kimmlingen.dddlens.application.correction.model.CorrectionCommand;
+import de.kimmlingen.dddlens.application.correction.model.RuleCommand;
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.AccessCommand;
-import de.kimmlingen.dddlens.application.model.CorrectionCommand;
-import de.kimmlingen.dddlens.application.model.RuleCommand;
-import de.kimmlingen.dddlens.application.model.Ide;
-import de.kimmlingen.dddlens.application.model.SettingsCommand;
-import de.kimmlingen.dddlens.application.model.Wizard;
-import de.kimmlingen.dddlens.application.model.view.CorrectionResult;
-import de.kimmlingen.dddlens.application.model.view.RuleChangeResult;
-import de.kimmlingen.dddlens.application.port.in.ChoosePathUseCase;
-import de.kimmlingen.dddlens.application.port.in.OpenInIdeUseCase;
+import de.kimmlingen.dddlens.application.exploration.model.Ide;
+import de.kimmlingen.dddlens.application.exploration.model.view.CorrectionResult;
+import de.kimmlingen.dddlens.application.exploration.model.view.RuleChangeResult;
+import de.kimmlingen.dddlens.application.exploration.port.in.OpenInIdeUseCase;
+import de.kimmlingen.dddlens.application.recording.model.ChannelAssignmentCommand;
+import de.kimmlingen.dddlens.application.recording.model.ExternalChannelCommand;
+import de.kimmlingen.dddlens.application.recording.model.PrefixCommand;
+import de.kimmlingen.dddlens.application.recording.model.SettingsCommand;
+import de.kimmlingen.dddlens.application.wizard.model.PathKind;
+import de.kimmlingen.dddlens.application.wizard.model.Wizard;
+import de.kimmlingen.dddlens.application.wizard.port.in.ChoosePathUseCase;
 import io.javalin.config.RoutesConfig;
 import io.javalin.http.Context;
 import java.nio.file.Path;
@@ -23,6 +24,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * The writing part of the interface: each route starts one use case. All routes are guarded by the
@@ -90,6 +93,24 @@ final class CommandController {
         routes.post("/api/command/apps/{app}/corrections", this::correct);
         routes.post("/api/command/apps/{app}/rules", this::changeRules);
         routes.post("/api/command/apps/{app}/access", this::setAccess);
+        routes.post("/api/command/frontends/{frontend}/prefixes", ctx -> {
+            if (useCases.setPrefix() == null) {
+                throw new DddlensException(DddlensException.INVALID_INPUT, "Setting prefixes is not offered");
+            }
+            final PrefixRequest request = ctx.bodyAsClass(PrefixRequest.class);
+            ctx.json(useCases.setPrefix().execute(new PrefixCommand(ctx.pathParam("frontend"), request.prefix(),
+                request.application(), request.rewrite())));
+        });
+        routes.post("/api/command/workspace/channel-assignments", ctx -> {
+            if (useCases.assignChannel() == null) {
+                throw new DddlensException(DddlensException.INVALID_INPUT, "Assigning channels is not offered");
+            }
+            final ChannelAssignmentRequest request = ctx.bodyAsClass(ChannelAssignmentRequest.class);
+            ctx.json(useCases.assignChannel().execute(new ChannelAssignmentCommand(request.application(),
+                request.key(), request.contract())));
+        });
+        routes.post("/api/command/workspace/external-systems/{name}/receives", ctx -> externalChannel(ctx, false));
+        routes.post("/api/command/workspace/external-systems/{name}/sends", ctx -> externalChannel(ctx, true));
         routes.post("/api/command/runs", ctx -> {
             final RunRequest request = ctx.bodyAsClass(RunRequest.class);
             ctx.status(202).json(fullRuns.start(request == null ? List.of() : request.applications(),
@@ -200,6 +221,18 @@ final class CommandController {
     }
 
     /**
+     * Declares that an external system sends to or receives from a contract channel.
+     */
+    private void externalChannel(final Context ctx, final boolean sends) {
+        if (useCases.declareExternalChannel() == null) {
+            throw new DddlensException(DddlensException.INVALID_INPUT, "Declaring channels is not offered");
+        }
+        final ExternalChannelRequest request = ctx.bodyAsClass(ExternalChannelRequest.class);
+        ctx.json(useCases.declareExternalChannel().execute(new ExternalChannelCommand(ctx.pathParam("name"), sends,
+            request.contract(), request.subscription())));
+    }
+
+    /**
      * Saves a correction and starts the quick run of the application; a rejection is answered with 400 and its
      * reason.
      */
@@ -306,6 +339,35 @@ final class CommandController {
      * @param path path of the workspace file on this computer
      */
     record OpenRequest(String path) {
+    }
+
+    /**
+     * Body of setting a prefix of a frontend.
+     *
+     * @param prefix      the prefix
+     * @param application the application that serves it; {@code null} or empty removes the prefix
+     * @param rewrite     what the prefix becomes; {@code null} if it is kept
+     */
+    record PrefixRequest(String prefix, String application, String rewrite) {
+    }
+
+    /**
+     * Body of assigning a channel of the code to a contract channel.
+     *
+     * @param application the application
+     * @param key         configuration key or constant name of the channel
+     * @param contract    the contract channel, {@code channel} or {@code specification#channel}
+     */
+    record ChannelAssignmentRequest(String application, String key, String contract) {
+    }
+
+    /**
+     * Body of declaring a channel of an external system.
+     *
+     * @param contract     the contract channel
+     * @param subscription the queue or subscription the system reads through; {@code null} if none
+     */
+    record ExternalChannelRequest(String contract, String subscription) {
     }
 
     /**

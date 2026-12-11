@@ -66,11 +66,12 @@ class "⟦out:app⟧ ModelSequenceDiagramPort" as C_ModelSequenceDiagramPort <<S
   --
   {method} +List<Diagram> render(ArchitectureModel, RenderingEnvironment)
 }
-class "⟦a.out:aoj⟧ ModelExportAdapter" as C_ModelExportAdapter <<Adapter>>
+class "⟦a.out:out⟧ ModelExportAdapter" as C_ModelExportAdapter <<Adapter>>
 class "⟦out:app⟧ ModelExportPort" as C_ModelExportPort <<SecondaryPort>> {
   --
   {method} +Document export(ArchitectureModel, RenderingEnvironment)
   {method} +Document export(ArchitectureModel, RenderingEnvironment, List<DiagramImages>)
+  {method} +List<Document> exports(ArchitectureModel, RenderingEnvironment, List<DiagramImages>)
 }
 C_DiagramRenderPort <|.. C_RenderAdapter
 C_ReportPort <|.. C_ReportAdapter
@@ -81,9 +82,9 @@ C_ModelExportPort <|.. C_ModelExportAdapter
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |
-|<#FFE6CC> SecondaryPort | out — Outbound port | aoj — dddlens-adapter-out-json |
-|<#F8CECC> Adapter | a.out — Outbound adapter | aor — dddlens-adapter-out-render |
-|  |  | app — dddlens-application |
+|<#FFE6CC> SecondaryPort | out — Outbound port | aor — dddlens-adapter-out-render |
+|<#F8CECC> Adapter | a.out — Outbound adapter | app — dddlens-application |
+|  |  | out — dddlens-output |
 endlegend
 right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
 @enduml

@@ -39,7 +39,7 @@ skinparam class {
   BackgroundColor<<Table>> #FFF2CC
   BackgroundColor<<ValueObject>> #FFFFCC
 }
-class "⟦a.out:aod⟧ DlcSequenceDiagramAdapter" as C_DlcSequenceDiagramAdapter <<Adapter>>
+class "⟦a.out:jav⟧ DlcSequenceDiagramAdapter" as C_DlcSequenceDiagramAdapter <<Adapter>>
 class "⟦out:app⟧ WovenSequenceDiagramPort" as C_WovenSequenceDiagramPort <<SecondaryPort>> {
   --
   {method} +List<Diagram> render(ArchitectureModel, RenderingEnvironment)
@@ -48,8 +48,8 @@ C_WovenSequenceDiagramPort <|.. C_DlcSequenceDiagramAdapter
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |
-|<#FFE6CC> SecondaryPort | out — Outbound port | aod — dddlens-adapter-out-dlc |
-|<#F8CECC> Adapter | a.out — Outbound adapter | app — dddlens-application |
+|<#FFE6CC> SecondaryPort | out — Outbound port | app — dddlens-application |
+|<#F8CECC> Adapter | a.out — Outbound adapter | jav — dddlens-java |
 endlegend
 right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
 @enduml

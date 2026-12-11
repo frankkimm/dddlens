@@ -1,7 +1,7 @@
 package de.kimmlingen.dddlens.adapter.out.process;
 
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.BuildRun;
+import de.kimmlingen.dddlens.application.workspace.model.BuildRun;
 import de.kimmlingen.dddlens.domain.workspace.Build;
 import de.kimmlingen.dddlens.testsupport.TestFolders;
 import java.net.URISyntaxException;

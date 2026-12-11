@@ -48,18 +48,18 @@ class ContextAndMarkersTest {
             .type("cargo.Voyage", TypeKind.CLASS).annotate("cargo.Voyage", "org.jmolecules.ddd.annotation.Entity")
             .build();
 
-        assertThat(OwnMarkers.of(facts, ref("cargo.Delivery"))).hasValueSatisfying(marker -> {
+        assertThat(OwnMarkers.of(facts, ProfileTestHints.JAVA, ref("cargo.Delivery"))).hasValueSatisfying(marker -> {
             assertThat(marker.role()).isEqualTo(Role.VALUE_OBJECT);
             assertThat(marker.evidence().kind()).isEqualTo(EvidenceKind.SUPERTYPE);
         });
-        assertThat(OwnMarkers.of(facts, ref("cargo.Cargo"))).hasValueSatisfying(marker ->
+        assertThat(OwnMarkers.of(facts, ProfileTestHints.JAVA, ref("cargo.Cargo"))).hasValueSatisfying(marker ->
             assertThat(marker.role()).isEqualTo(Role.AGGREGATE_ROOT));
-        assertThat(OwnMarkers.of(facts, ref("cargo.Voyage"))).hasValueSatisfying(marker ->
+        assertThat(OwnMarkers.of(facts, ProfileTestHints.JAVA, ref("cargo.Voyage"))).hasValueSatisfying(marker ->
             assertThat(marker.role()).isEqualTo(Role.ENTITY));
-        assertThat(OwnMarkers.of(facts, ref("cargo.Leg"))).isEmpty();
-        assertThat(OwnMarkers.of(facts, ref("cargo.Unknown"))).isEmpty();
-        assertThat(OwnMarkers.isMarker(facts, ref("shared.ValueObject"))).isTrue();
-        assertThat(OwnMarkers.isMarker(facts, ref("cargo.Delivery"))).isFalse();
+        assertThat(OwnMarkers.of(facts, ProfileTestHints.JAVA, ref("cargo.Leg"))).isEmpty();
+        assertThat(OwnMarkers.of(facts, ProfileTestHints.JAVA, ref("cargo.Unknown"))).isEmpty();
+        assertThat(OwnMarkers.isMarker(facts, ProfileTestHints.JAVA, ref("shared.ValueObject"))).isTrue();
+        assertThat(OwnMarkers.isMarker(facts, ProfileTestHints.JAVA, ref("cargo.Delivery"))).isFalse();
     }
 
     @Test
@@ -80,7 +80,7 @@ class ContextAndMarkersTest {
             .method("ordering.model.Orders", "find", "ordering.model.Order", null, "java.lang.String")
             .build();
 
-        final Map<String, List<Role>> roles = roles(new HexagonalProfileAdapter().propose(facts).candidates());
+        final Map<String, List<Role>> roles = roles(new HexagonalProfileAdapter(ProfileTestHints.JAVA).propose(facts).candidates());
 
         assertThat(roles).containsEntry("Order", List.of(Role.AGGREGATE_ROOT))
             .containsEntry("Line", List.of(Role.ENTITY))
@@ -88,7 +88,7 @@ class ContextAndMarkersTest {
             .containsEntry("CustomerId", List.of(Role.IDENTITY))
             .containsEntry("Orders", List.of(Role.REPOSITORY))
             .doesNotContainKey("DomainEntity");
-        assertThat(new HexagonalProfileAdapter().propose(facts).structure().scopePackages()).containsExactly(
+        assertThat(new HexagonalProfileAdapter(ProfileTestHints.JAVA).propose(facts).structure().scopePackages()).containsExactly(
             "ordering.model..");
     }
 
@@ -100,7 +100,7 @@ class ContextAndMarkersTest {
             .type("order.OrderLine", TypeKind.RECORD)
             .build();
 
-        assertThat(new HexagonalCandidates(facts).domain()).containsExactly(ref("order.Order"));
+        assertThat(new HexagonalCandidates(facts, ProfileTestHints.JAVA).domain()).containsExactly(ref("order.Order"));
     }
 
     @Test
@@ -118,7 +118,7 @@ class ContextAndMarkersTest {
             .type("web.OwnerForm", TypeKind.CLASS)
             .build();
 
-        final var proposal = new LayeredProfileAdapter().propose(facts);
+        final var proposal = new LayeredProfileAdapter(ProfileTestHints.JAVA).propose(facts);
         final Map<String, RoleCandidate> candidates = proposal.candidates().stream()
             .collect(Collectors.toMap(candidate -> candidate.type().simpleName(), candidate -> candidate));
 
@@ -141,7 +141,7 @@ class ContextAndMarkersTest {
             .annotate("crm.Customer", "jakarta.persistence.Entity")
             .build();
 
-        final Map<String, RoleCandidate> candidates = new LayeredProfileAdapter().propose(facts).candidates()
+        final Map<String, RoleCandidate> candidates = new LayeredProfileAdapter(ProfileTestHints.JAVA).propose(facts).candidates()
             .stream().collect(Collectors.toMap(candidate -> candidate.type().simpleName(), candidate -> candidate));
 
         assertThat(candidates.get("AggregateId").roles()).containsExactly(Role.IDENTITY);
@@ -161,7 +161,7 @@ class ContextAndMarkersTest {
             .field("application.impl.BookingServiceImpl", "cargoRepository", "domain.CargoRepository")
             .build();
 
-        final Map<String, List<Role>> roles = roles(new LayeredProfileAdapter().propose(facts).candidates());
+        final Map<String, List<Role>> roles = roles(new LayeredProfileAdapter(ProfileTestHints.JAVA).propose(facts).candidates());
 
         assertThat(roles).containsEntry("BookingServiceImpl", List.of(Role.APPLICATION_SERVICE))
             .containsEntry("BookingService", List.of(Role.APPLICATION_SERVICE));
@@ -180,7 +180,7 @@ class ContextAndMarkersTest {
             .method("cargo.LabelFactory", "label", "java.lang.String", null, "cargo.Cargo")
             .build();
 
-        final Map<String, RoleCandidate> candidates = new LayeredProfileAdapter().propose(facts).candidates()
+        final Map<String, RoleCandidate> candidates = new LayeredProfileAdapter(ProfileTestHints.JAVA).propose(facts).candidates()
             .stream().collect(Collectors.toMap(candidate -> candidate.type().simpleName(), candidate -> candidate));
 
         assertThat(candidates.get("CargoFactory").roles()).containsExactly(Role.DOMAIN_SERVICE);

@@ -1,0 +1,19 @@
+# Stock service that hands each change to every subscription (MULTICAST); the warehouse reads its subscription stock.events::warehouse.
+# Install the example first, then run from this folder: dddlens run
+version: 1
+system:
+  output: target/system
+applications:
+  - name: stock
+    version: 0.2.0
+    analysis: de.kimmlingen.dddlens:example-events-artemis-multicast
+    config: dddlens.yaml
+    output: target/stock
+    apis:
+      - contracts/asyncapi.yaml
+externalSystems:
+  - name: warehouse
+    kind: partner
+    description: Warehouse that reads the changes of the stock
+    receives:
+      - { contract: stock.events, subscription: warehouse }

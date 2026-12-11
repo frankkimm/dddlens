@@ -2,7 +2,7 @@ package de.kimmlingen.dddlens.adapter.out.profiles.hexagonal;
 
 import de.kimmlingen.dddlens.adapter.out.profiles.HexagonalCandidates;
 import de.kimmlingen.dddlens.adapter.out.profiles.ProfileSupport;
-import de.kimmlingen.dddlens.application.port.out.ArchitectureProfilePort;
+import de.kimmlingen.dddlens.application.analysis.port.out.ArchitectureProfilePort;
 import de.kimmlingen.dddlens.domain.analysis.Evidence;
 import de.kimmlingen.dddlens.domain.analysis.EvidenceKind;
 import de.kimmlingen.dddlens.domain.analysis.ProfileAssessment;
@@ -14,6 +14,7 @@ import de.kimmlingen.dddlens.domain.analysis.TypeFacts;
 import de.kimmlingen.dddlens.domain.model.TypeInfo;
 import de.kimmlingen.dddlens.domain.model.TypeKind;
 import de.kimmlingen.dddlens.domain.model.TypeRef;
+import de.kimmlingen.dddlens.domain.module.TechnologyHints;
 import de.kimmlingen.dddlens.domain.role.Role;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -28,6 +29,24 @@ import java.util.TreeSet;
  * covers domain and application; the adapters stay outside and get their roles by inheritance from the ports.
  */
 public class HexagonalProfileAdapter implements ArchitectureProfilePort {
+
+    private final TechnologyHints hints;
+
+    /**
+     * Creates the profile without hints of technologies.
+     */
+    public HexagonalProfileAdapter() {
+        this(TechnologyHints.NONE);
+    }
+
+    /**
+     * Creates the profile with what the technologies of the run name.
+     *
+     * @param hints what the technologies name
+     */
+    public HexagonalProfileAdapter(final TechnologyHints hints) {
+        this.hints = hints == null ? TechnologyHints.NONE : hints;
+    }
 
     /** Name of the profile. */
     public static final String NAME = "hexagonal";
@@ -45,7 +64,7 @@ public class HexagonalProfileAdapter implements ArchitectureProfilePort {
      */
     @Override
     public ProfileAssessment assess(final TypeFacts facts) {
-        final HexagonalCandidates building = new HexagonalCandidates(facts);
+        final HexagonalCandidates building = new HexagonalCandidates(facts, hints);
         final Map<TypeRef, RoleCandidate> candidates = candidates(building);
         final List<String> scope = scope(building);
         final boolean domain = !building.domain().isEmpty();
@@ -68,7 +87,7 @@ public class HexagonalProfileAdapter implements ArchitectureProfilePort {
      */
     @Override
     public ProfileProposal propose(final TypeFacts facts) {
-        final HexagonalCandidates building = new HexagonalCandidates(facts);
+        final HexagonalCandidates building = new HexagonalCandidates(facts, hints);
         final Map<TypeRef, RoleCandidate> candidates = candidates(building);
         return new ProfileProposal(ProfileSupport.withoutCodeRoles(facts, candidates), new StructureProposal(
             scope(building), List.of(), !building.useCaseImplementations().isEmpty(), building.adapterStructure()));

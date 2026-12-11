@@ -1,7 +1,7 @@
 package de.kimmlingen.dddlens.adapter.out.git;
 
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.CheckedOutRepository;
+import de.kimmlingen.dddlens.application.workspace.model.CheckedOutRepository;
 import de.kimmlingen.dddlens.domain.workspace.RepositorySource;
 import de.kimmlingen.dddlens.testsupport.TestFolders;
 import java.io.IOException;

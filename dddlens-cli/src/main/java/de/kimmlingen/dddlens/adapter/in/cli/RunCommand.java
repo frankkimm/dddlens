@@ -1,10 +1,10 @@
 package de.kimmlingen.dddlens.adapter.in.cli;
 
 import de.kimmlingen.dddlens.application.error.DddlensException;
-import de.kimmlingen.dddlens.application.model.RepositorySettings;
-import de.kimmlingen.dddlens.application.model.RunOptions;
-import de.kimmlingen.dddlens.application.port.in.RunWorkspaceCommand;
-import de.kimmlingen.dddlens.application.port.in.RunWorkspaceUseCase;
+import de.kimmlingen.dddlens.application.workspace.model.RepositorySettings;
+import de.kimmlingen.dddlens.application.workspace.model.RunOptions;
+import de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceCommand;
+import de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceUseCase;
 import de.kimmlingen.dddlens.domain.workspace.ApplicationResult;
 import de.kimmlingen.dddlens.domain.workspace.Build;
 import de.kimmlingen.dddlens.domain.workspace.SourceSelection;
@@ -19,6 +19,7 @@ import java.util.concurrent.Callable;
 import java.util.function.Supplier;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.ITypeConverter;
+import picocli.CommandLine.Mixin;
 import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
@@ -29,7 +30,10 @@ import picocli.CommandLine.Spec;
  */
 @Command(name = "run", mixinStandardHelpOptions = true,
     description = "Documents the applications of a workspace file.")
-public class RunCommand implements Callable<Integer> {
+public class RunCommand implements Callable<Integer>, UsesPlugins {
+
+    @Mixin
+    private PluginOptions pluginOptions = new PluginOptions();
 
     /** Exit code: every application documented. */
     public static final int SUCCESSFUL = 0;
@@ -95,6 +99,23 @@ public class RunCommand implements Callable<Integer> {
      */
     public RunCommand(final Supplier<RunWorkspaceUseCase> runWorkspace) {
         this.runWorkspace = Objects.requireNonNull(runWorkspace, "runWorkspace");
+    }
+
+    /**
+     * {@inheritDoc}.
+     */
+    @Override
+    public PluginOptions pluginOptions() {
+        return pluginOptions;
+    }
+
+    /**
+     * {@inheritDoc}.
+     */
+    @Override
+    public Path pluginWorkspace() {
+        return (workspaceFile == null ? Path.of(RunCommand.DEFAULT_WORKSPACE) : workspaceFile).toAbsolutePath()
+            .normalize();
     }
 
     /**

@@ -44,11 +44,12 @@ public record SystemResult(Path output, Path report, long findingCount, long err
      * Result of an overview that could not be made.
      *
      * @param output  output directory
-     * @param failure reason
+     * @param failure reason; without one the result still counts as failed
      * @return the result
      */
     public static SystemResult failed(final Path output, final String failure) {
-        return new SystemResult(output, null, 0, 0, failure, false);
+        return new SystemResult(output, null, 0, 0, failure == null || failure.isBlank() ? "failed without reason"
+            : failure, false);
     }
 
     /**

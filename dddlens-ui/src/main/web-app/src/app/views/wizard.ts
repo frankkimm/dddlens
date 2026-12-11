@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService, problemOf } from '../core/api/api.service';
-import type { BuildTest, WizardAnalysis, WizardFound, WizardInspection, WizardProject } from '../core/api/types';
+import type { BuildTest, WizardAnalysis, WizardFound, WizardFrontend, WizardInspection, WizardProject } from '../core/api/types';
 import { I18n, TextKey } from '../core/i18n';
 import { Page } from '../core/page';
 import { Runs } from '../core/runs';
@@ -165,6 +165,27 @@ interface Entry {
               @for (p of problemsOf(e); track p.field + p.code) { <p class="note error" role="alert">{{ i18n.t(fieldText(p.field)) }}: {{ problemText(p.code) }}</p> }
             </section>
           }
+          @for (f of frontends(); track f.entry.location) {
+            <section class="card project-card" [attr.aria-label]="f.entry.name">
+              <h2>{{ f.entry.name }} <span class="tag">{{ i18n.t('frontend') }}@if (f.entry.framework) { · {{ f.entry.framework }} }</span></h2>
+              <p class="sub"><code>{{ f.entry.location }}</code></p>
+              <label><input type="checkbox" [checked]="f.include" (change)="f.include = !f.include; refreshFrontends()"> {{ i18n.t('wizInclude') }}</label>
+              @if (f.entry.apis.length > 0) {
+                <p>{{ i18n.t('specifications') }}: @for (api of f.entry.apis; track api; let last = $last) { <code>{{ api }}</code>@if (!last) {, } }</p>
+              }
+              @for (p of f.entry.prefixes; track p.prefix) {
+                <div class="actions">
+                  <label [for]="'prefix-' + f.entry.name + p.prefix"><code>{{ p.prefix }}</code> → </label>
+                  <select [id]="'prefix-' + f.entry.name + p.prefix" class="field" [value]="p.application ?? ''"
+                    (change)="p.application = $any($event.target).value || null; refreshFrontends()">
+                    <option value="">–</option>
+                    @for (e of editable(); track e.found.location) { <option [value]="e.project.name">{{ e.project.name }}</option> }
+                  </select>
+                  @if (p.target) { <span class="sub mono">{{ p.target }}</span> }
+                </div>
+              }
+            </section>
+          }
           @if (problem(); as p) { <p class="note error" role="alert">{{ p }}</p> }
           <div class="actions">
             <button class="btn" type="button" (click)="back()">{{ i18n.t('back') }}</button>
@@ -281,6 +302,8 @@ export class WizardPage {
   protected readonly createRepository = signal(false);
   protected readonly inspection = signal<WizardInspection | undefined>(undefined);
   protected readonly entries = signal<Entry[]>([]);
+  /** The frontends found among the folders, with the choice to include them. */
+  protected readonly frontends = signal<{ entry: WizardFrontend; include: boolean }[]>([]);
   protected readonly saved = signal<Entry[]>([]);
   protected readonly problems = signal<{ location: string; field: string; code: string }[]>([]);
   protected readonly problem = signal<string | undefined>(undefined);
@@ -317,6 +340,11 @@ export class WizardPage {
     });
   }
 
+  /** Makes the changed choices of the frontends visible. */
+  protected refreshFrontends(): void {
+    this.frontends.update((frontends) => [...frontends]);
+  }
+
   protected inspect(): void {
     this.busy.set(true);
     this.problem.set(undefined);
@@ -325,6 +353,8 @@ export class WizardPage {
       this.inspection.set(inspection);
       this.entries.set(inspection.projects.map((found) => ({ found, project: { ...(found.proposal ?? emptyProject(found)) },
         skipped: false })));
+      this.frontends.set(inspection.projects.filter((found) => found.frontend).map((found) => ({
+        entry: { ...found.frontend!, prefixes: found.frontend!.prefixes.map((prefix) => ({ ...prefix })) }, include: true })));
       this.busy.set(false);
     }, (error: unknown) => {
       this.problem.set(problemOf(error).detail);
@@ -390,7 +420,8 @@ export class WizardPage {
     const replace = correcting ? this.saved().filter((entry) => correcting.includes(entry.found.location))
       .map((entry) => entry.savedName ?? entry.project.name) : [];
     this.api.saveWorkspace(this.documentation().trim(), editing.map((entry) => entry.project),
-      !correcting && this.createRepository(), replace)
+      !correcting && this.createRepository(), replace, correcting ? [] : this.frontends()
+        .filter((frontend) => frontend.include).map((frontend) => frontend.entry))
       .then((saved) => {
         this.busy.set(false);
         if (saved.problems.length > 0) {
