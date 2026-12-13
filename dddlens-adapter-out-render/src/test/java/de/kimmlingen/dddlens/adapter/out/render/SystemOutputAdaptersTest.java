@@ -2,7 +2,10 @@ package de.kimmlingen.dddlens.adapter.out.render;
 
 import de.kimmlingen.dddlens.domain.adapter.HttpEndpoint;
 import de.kimmlingen.dddlens.domain.adapter.Operation;
+import de.kimmlingen.dddlens.domain.catalog.Catalog;
 import de.kimmlingen.dddlens.domain.context.Classification;
+import de.kimmlingen.dddlens.domain.deployment.DeploymentModel;
+import de.kimmlingen.dddlens.domain.deployment.MeshCheck;
 import de.kimmlingen.dddlens.domain.model.TypeRef;
 import de.kimmlingen.dddlens.domain.system.ContextRelation;
 import de.kimmlingen.dddlens.domain.system.ContextRelation.Origin;
@@ -91,6 +94,7 @@ class SystemOutputAdaptersTest {
         final List<Path> written = new SystemDiagramAdapter().write(system(), settings("en"));
 
         assertThat(written).extracting(path -> path.getFileName().toString()).containsExactly(
+            "graphre-0.1.3.js", "graphre-LICENSE.txt", "nomnoml-1.7.0.js", "nomnoml-LICENSE.txt",
             "system-components.html", "system-components.nomnoml", "system-components.puml",
             "system-context-map.html", "system-context-map.nomnoml", "system-context-map.puml");
         final String components = read("system-components.nomnoml");
@@ -160,6 +164,24 @@ class SystemOutputAdaptersTest {
         assertThat(read("system-components.puml")).contains("p2 .[#9E9E9E,dashed].> p3");
         assertThat(Files.readString(report, StandardCharsets.UTF_8)).contains("<th>Einstufung</th>",
             "<th>Bounded Contexts</th>", "<td>core</td>", "<td>geplant — keys</td>");
+    }
+
+    @Test
+    @DisplayName("label the edges with the rules of network and mesh")
+    void shouldLabelTheEdgesWithTheMesh() throws IOException {
+        final SystemModel system = system().withDeployment(DeploymentModel.NONE.withAnalyses(List.of(), List.of(),
+            List.of(new MeshCheck.MeshRule("order", "payment", "test", MeshCheck.Kind.CONNECTION,
+                "3 retries, timeout 5s", "VirtualService/payment"), new MeshCheck.MeshRule("order", "payment",
+                    "prod", MeshCheck.Kind.CONNECTION, "mTLS ISTIO_MUTUAL", "DestinationRule/payment"),
+                new MeshCheck.MeshRule("order", "payment", "test", MeshCheck.Kind.PERMISSION, "namespace shop",
+                    "AuthorizationPolicy/payment"))), Catalog.NONE, List.of());
+
+        new SystemDiagramAdapter().write(system, settings("en"));
+
+        assertThat(read("system-components.nomnoml")).contains("[<client> PaymentRestClient] -> test: 3 retries, "
+            + "timeout 5s / prod: mTLS ISTIO_MUTUAL [<lollipop> PaymentApi]").doesNotContain("namespace shop");
+        assertThat(read("system-components.puml")).contains(" : test: 3 retries, timeout 5s\\nprod: "
+            + "mTLS ISTIO_MUTUAL");
     }
 
     @Test

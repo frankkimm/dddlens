@@ -103,6 +103,7 @@ package "Outbound ports" as F_Outbound_ports <<Layer>> {
     class "⟦out:app⟧ AdapterCodePort" as C_Adapter_model__AdapterCodePort <<SecondaryPort>>
     class "⟦out:app⟧ AdapterSourcePort" as C_Adapter_model__AdapterSourcePort <<SecondaryPort>>
     class "⟦out:app⟧ ApplicationSettingsPort" as C_Adapter_model__ApplicationSettingsPort <<SecondaryPort>>
+    class "⟦out:app⟧ ProcessModelPort" as C_Adapter_model__ProcessModelPort <<SecondaryPort>>
     class "⟦out:app⟧ SchemaPort" as C_Adapter_model__SchemaPort <<SecondaryPort>>
   }
   package "Analysis" as F_Analysis <<Part>> {
@@ -127,6 +128,7 @@ package "Outbound adapters" as F_Outbound_adapters <<Layer>> {
   class "⟦a.out:out⟧ AnalysisExportAdapter" as C_Outbound_adapters__AnalysisExportAdapter <<Adapter>>
   class "⟦a.out:aor⟧ AnalysisReportAdapter" as C_Outbound_adapters__AnalysisReportAdapter <<Adapter>>
   class "⟦a.out:jav⟧ ApplicationSettingsAdapter" as C_Outbound_adapters__ApplicationSettingsAdapter <<Adapter>>
+  class "⟦a.out:pro⟧ BpmnProcessModelAdapter" as C_Outbound_adapters__BpmnProcessModelAdapter <<Adapter>>
   class "⟦a.out:jav⟧ ClassFileInventoryAdapter" as C_Outbound_adapters__ClassFileInventoryAdapter <<Adapter>>
   class "⟦a.out:aop3⟧ HexagonalApplicationProfileAdapter" as C_Outbound_adapters__HexagonalApplicationProfileAdapter <<Adapter>>
   class "⟦a.out:aop3⟧ HexagonalProfileAdapter" as C_Outbound_adapters__HexagonalProfileAdapter <<Adapter>>
@@ -136,7 +138,6 @@ package "Outbound adapters" as F_Outbound_adapters <<Layer>> {
   class "⟦a.out:aom⟧ MavenModulePomAdapter" as C_Outbound_adapters__MavenModulePomAdapter <<Adapter>>
   class "⟦a.out:aor⟧ TextFileAdapter" as C_Outbound_adapters__TextFileAdapter <<Adapter>>
   class "⟦a.out:aoy⟧ YamlConfigurationAdapter" as C_Outbound_adapters__YamlConfigurationAdapter <<Adapter>>
-  class "⟦a.out:aoy⟧ YamlConfigurationWriterAdapter" as C_Outbound_adapters__YamlConfigurationWriterAdapter <<Adapter>>
 }
 C_Callers__AnalyzeMojo --> C_Analysis__AnalyzeApplicationUseCase
 C_Application__AdapterCode --> C_Application__AdapterCodeAdapter_ClassFileAdapterCode
@@ -153,7 +154,6 @@ C_Analysis__AnalysisReportPort --> C_Outbound_adapters__AnalysisReportAdapter
 C_Analysis__ArchitectureProfilePort --> C_Outbound_adapters__HexagonalApplicationProfileAdapter
 C_Analysis__ArchitectureProfilePort --> C_Outbound_adapters__HexagonalProfileAdapter
 C_Analysis__ArchitectureProfilePort --> C_Outbound_adapters__LayeredProfileAdapter
-C_Analysis__ConfigurationWriterPort --> C_Outbound_adapters__YamlConfigurationWriterAdapter
 C_Analysis__AnalysisService --> C_Adapter_model__SchemaPort
 C_Analysis__AnalysisService --> C_Analysis__AnalysisExportPort
 C_Analysis__AnalysisService --> C_Analysis__AnalysisReportPort
@@ -173,6 +173,7 @@ C_Diagrams__DocumentationService --> C_Adapter_model__AdapterModelService
 C_Diagrams__DocumentationService --> C_Diagrams__DiagramRenderingService
 C_Diagrams__DocumentationService --> C_Role_model__ConfigurationPort
 C_Diagrams__DocumentationService --> C_Role_model__TypeInventoryPort
+C_Adapter_model__ProcessModelPort --> C_Outbound_adapters__BpmnProcessModelAdapter
 C_Role_model__ConfigurationPort --> C_Outbound_adapters__YamlConfigurationAdapter
 C_Role_model__ModulePomPort --> C_Outbound_adapters__MavenModulePomAdapter
 C_Role_model__TypeInventoryPort --> C_Outbound_adapters__ClassFileInventoryAdapter
@@ -189,7 +190,7 @@ legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |= Modules |
 |<#EEE8D5> ApplicationService | d — Domain | aom — dddlens-adapter-out-maven | out — dddlens-output |
-|<#E0E0E0> DomainService | app — Application | aop3 — dddlens-adapter-out-profiles |  |
+|<#E0E0E0> DomainService | app — Application | aop3 — dddlens-adapter-out-profiles | pro — dddlens-process |
 |<#D5E8D4> PrimaryPort | in — Inbound port | aor — dddlens-adapter-out-render |  |
 |<#FFE6CC> SecondaryPort | out — Outbound port | aoy — dddlens-adapter-out-yaml |  |
 |<#D5E8D4> Controller | a.in — Inbound adapter | app — dddlens-application |  |

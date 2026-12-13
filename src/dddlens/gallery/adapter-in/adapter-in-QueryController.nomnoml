@@ -176,6 +176,7 @@ intellij: String
 intellijUsed: String
 vscode: String
 vscodeUsed: String
+buildDependencies: Boolean
 ]
 [<AS> ⟦in:app⟧ LoadPendingChangesUseCase <<ApplicationService>> |
 |

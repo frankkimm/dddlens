@@ -11,3 +11,7 @@ payments:
 "%prod":
   shipments:
     queue: ${SHIPMENTS_QUEUE}
+shipping:
+  carrier: parcel-express
+carrier:
+  url: ${CARRIER_URL}

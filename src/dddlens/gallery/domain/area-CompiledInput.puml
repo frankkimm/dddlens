@@ -50,8 +50,15 @@ package "CompiledInput" as F_CompiledInput <<Model>> {
     {field} provenance: Provenance
     {field} basis: InputBasis
     {field} code: CodeFacts
+    {field} processSources: List<ProcessModelSource>
+  }
+  class "⟦app:app⟧ ProcessModelSource" as C_CompiledInput__ProcessModelSource <<ApplicationModel>> {
+    {field} label: String
+    {field} location: Path
+    {field} problem: String
   }
   C_CompiledInput__CompiledInput *-- C_CompiledInput__AnalysisInput : input
+  C_CompiledInput__AnalysisInput *-- C_CompiledInput__ProcessModelSource : processSources 0..*
 }
 class "⟦in:app⟧ AnalyzeApplicationCommand" as C_AnalyzeApplicationCommand <<DomainCommand>> {
   {field} input: AnalysisInput
@@ -227,6 +234,8 @@ class "⟦app:app⟧ DocumentationService" as C_DocumentationService <<Applicati
   {field} + BuiltModel buildModelTolerant(Path, AnalysisInput, boolean)
   {field} + GeneratedOutput generate(BuiltModel, AnalysisInput, Path)
   {field} + GeneratedOutput generate(BuiltModel, AnalysisInput, Path, boolean)
+  {field} + List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path)
+  {field} + List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path, Map)
   {field} + Map<TypeRef, String> moduleOfType(TypeInventory)
   {field} + ModuleFacts readModules(TypeInventory)
   {field} + TypeInventory readTypes(AnalysisInput)
@@ -235,6 +244,7 @@ class "⟦app:app⟧ DocumentationService" as C_DocumentationService <<Applicati
   {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput, Map)
   {field} + UseCaseKinds useCaseKinds(BuiltModel, AnalysisInput, Path)
   {field} + List<UseCaseView> useCaseViews(BuiltModel, AnalysisInput, Path)
+  {field} + DocumentationService withProcesses(ProcessAnalysisService)
 }
 class "⟦in:app⟧ LoadApplicationFilesUseCase" as C_LoadApplicationFilesUseCase <<ApplicationService>> {
   {field} + ApplicationFiles execute(Path, String)
@@ -250,6 +260,9 @@ class "⟦app:app⟧ FrontendAnalysisService" as C_FrontendAnalysisService <<App
   {field} + List<AnalysedFrontend> analyse(Workspace, Collection, RepositorySettings)
   {field} + AnalysedFrontend analyse(Path, Frontend, Map, RepositorySettings)
   {field} + Map<String, List<ApiSpecification>> contracts(Workspace, RepositorySettings)
+}
+class "⟦app:app⟧ ProcessAnalysisService" as C_ProcessAnalysisService <<ApplicationService>> {
+  {field} + ArchitectureModel analyse(ArchitectureModel, DddlensConfiguration, AnalysisInput, boolean)
 }
 class "⟦in:app⟧ BuildArchitectureModelUseCase" as C_BuildArchitectureModelUseCase <<ApplicationService>> {
   {field} + BuildModelResult execute(BuildModelCommand)
@@ -298,6 +311,7 @@ class "⟦app:app⟧ WorkspacePreparationService" as C_WorkspacePreparationServi
   {field} + Workspace load(Path)
   {field} + WorkspacePreparationService.Preparation prepare(Application, RunOptions, WorkspacePreparationService.PreparationProgress)
   {field} + WorkspacePreparationService.Preparation prepare(Application, Path, RunOptions, WorkspacePreparationService.PreparationProgress)
+  {field} + List<ProcessModelSource> processSources(List, Path, RunOptions)
   {field} + Workspace select(Workspace, Set)
 }
 C_AdapterSourcePort ..> C_CompiledInput__CompiledInput : «uses» AnalysisInput
@@ -348,6 +362,7 @@ C_ShowEffectiveConfigurationCommand ..> C_ShowEffectiveConfigurationUseCase : «
 C_StartAnalysisUseCase --> C_AnalysisViewService
 C_DocumentationService --> C_TypeInventoryPort
 C_DocumentationService --> C_AdapterModelService
+C_DocumentationService --> C_ProcessAnalysisService
 C_DocumentationService ..> C_CompiledInput__CompiledInput : «uses» AnalysisInput
 C_GenerateDiagramsUseCase --> C_DocumentationService
 C_GenerateDiagramsCommand ..> C_GenerateDiagramsUseCase : «is processed by» GenerateDiagramsHandler.execute
@@ -355,6 +370,7 @@ C_ApplicationFilesService --> C_WorkspacePreparationService
 C_LoadApplicationFilesUseCase --> C_ApplicationFilesService
 C_ReadApplicationFileUseCase --> C_ApplicationFilesService
 C_FrontendAnalysisService --> C_ArtifactResolutionPort
+C_ProcessAnalysisService ..> C_CompiledInput__CompiledInput : «uses» AnalysisInput
 C_TypeInventoryPort ..> C_CompiledInput__CompiledInput : «uses» AnalysisInput
 C_BuildArchitectureModelUseCase --> C_DocumentationService
 C_BuildModelCommand ..> C_BuildArchitectureModelUseCase : «is processed by» BuildArchitectureModelHandler.execute
@@ -368,6 +384,7 @@ C_ArtifactResolutionPort ..> C_CompiledInput__CompiledInput : «provides» Artif
 C_ProjectInputService --> C_ArtifactResolutionPort
 C_WorkspacePreparationService --> C_ArtifactResolutionPort
 C_WorkspacePreparationService --> C_ProjectInputService
+C_WorkspacePreparationService ..> C_CompiledInput__CompiledInput : «provides» WorkspacePreparationService.processSources ProcessModelSource
 C_ClearCopiesUseCase --> C_WorkspacePreparationService
 C_ClearCopiesCommand ..> C_ClearCopiesUseCase : «is processed by» ClearCopiesHandler.execute
 C_CompileSourcesCommand ..> C_CompileSourcesUseCase : «is processed by» CompileSourcesHandler.execute

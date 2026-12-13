@@ -141,6 +141,7 @@ public record ApplicationInput(String name, ArchitectureModel model, String fail
 
     private UsedInterface used(final ClientUse client, final TypeRef adapter) {
         return new UsedInterface(name, client.client(), adapter, client.operations(),
-            client.models().stream().map(ModelUse::model).distinct().toList(), client.target(), client.name());
+            client.models().stream().map(ModelUse::model).distinct().toList(), client.target(), client.name(),
+            client.resilience());
     }
 }

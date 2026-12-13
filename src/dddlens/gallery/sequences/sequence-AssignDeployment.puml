@@ -1,0 +1,141 @@
+@startuml
+title dddlens – Sequence AssignDeployment
+hide footbox
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+skinparam participant {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<EntityManager>> #C0C0C0
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<Repository>> #C0C0C0
+}
+participant "⟦app:app⟧ AssignDeploymentHandler" as P1 <<ApplicationService>>
+participant "⟦app:app⟧ WorkspaceSnapshotService" as P2 <<ApplicationService>>
+participant "⟦a.out:aor⟧ TextFileAdapter" as P3 <<Adapter>>
+participant "⟦a.out:aoy⟧ YamlWorkspaceAdapter" as P4 <<Adapter>>
+participant "⟦a.out:aoy⟧ YamlLocations" as P5 <<Adapter>>
+participant "⟦a.out:aoy⟧ ProcessSourcesReader" as P6 <<Adapter>>
+participant "⟦a.out:aoy⟧ OutputSettingsReader" as P7 <<Adapter>>
+participant "⟦a.out:aoy⟧ DocumentationSettingsReader" as P8 <<Adapter>>
+participant "⟦a.out:aoy⟧ DeploymentSettingsReader" as P9 <<Adapter>>
+participant "⟦a.out:out⟧ RunRecordAdapter" as P10 <<Adapter>>
+participant "⟦a.out:out⟧ ModelExportReaderAdapter" as P11 <<Adapter>>
+participant "⟦a.out:out⟧ JsonTree" as P12 <<Adapter>>
+participant "⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter" as P13 <<Adapter>>
+participant "⟦a.out:aog⟧ GitCommands" as P14 <<Adapter>>
+participant "⟦a.out:out⟧ SystemExportReaderAdapter" as P15 <<Adapter>>
+participant "⟦a.out:out⟧ DeploymentJson" as P16 <<Adapter>>
+participant "⟦a.out:aoy⟧ YamlWorkspaceEditAdapter" as P17 <<Adapter>>
+participant "⟦a.out:aoy⟧ YamlConfigurationEditAdapter" as P18 <<Adapter>>
+participant "⟦a.out:aoy⟧ YamlTextEditor" as P19 <<Adapter>>
+[-> P1 : execute(DeploymentAssignmentCommand)
+activate P1
+P1 -> P2 : current()
+activate P2
+P2 -> P3 : modified(Path) [TextFilePort]
+P2 -> P4 : load(Path) [WorkspacePort]
+activate P4
+P4 -> P5 : entries()
+P4 -> P6 : read()
+P4 -> P7 : formats()
+P4 -> P7 : images()
+P4 -> P7 : page()
+P4 -> P8 : read()
+P4 -> P9 : read()
+deactivate P4
+P2 -> P3 : modified(Path) [TextFilePort]
+P2 -> P10 : read(Path) [RunRecordPort]
+P2 -> P3 : modified(Path) [TextFilePort]
+P2 -> P3 : read(Path) [TextFilePort]
+P2 -> P11 : read(String, String) [ModelExportReaderPort]
+activate P11
+P11 -> P12 : parse()
+P11 -> P12 : text()
+P11 -> P12 : texts()
+P11 -> P12 : list()
+deactivate P11
+P2 -> P3 : modified(Path) [TextFilePort]
+P2 -> P3 : read(Path) [TextFilePort]
+P2 -> P11 : read(String, String) [ModelExportReaderPort]
+P2 -> P3 : modified(Path) [TextFilePort]
+P2 -> P13 : locate(Path) [WorkspaceRepositoryPort]
+activate P13
+P13 -> P14 : run()
+deactivate P13
+P2 -> P13 : stateFile(Path) [WorkspaceRepositoryPort]
+activate P13
+P13 -> P14 : run()
+deactivate P13
+P2 -> P3 : read(Path) [TextFilePort]
+P2 -> P13 : resolve(Path, String) [WorkspaceRepositoryPort]
+activate P13
+P13 -> P14 : run()
+deactivate P13
+P2 -> P13 : fileAt(Path, String, String) [WorkspaceRepositoryPort]
+activate P13
+P13 -> P14 : run()
+deactivate P13
+P2 -> P3 : read(Path) [TextFilePort]
+P2 -> P15 : read(String, String) [SystemExportReaderPort]
+activate P15
+P15 -> P12 : parse()
+P15 -> P12 : text()
+P15 -> P12 : list()
+P15 -> P12 : texts()
+P15 -> P16 : deployment()
+P15 -> P16 : trees()
+P15 -> P16 : catalog()
+deactivate P15
+deactivate P2
+P1 -> P17 : read(Path) [WorkspaceEditPort]
+activate P17
+P17 -> P18 : read()
+deactivate P17
+P1 -> P17 : withDeploymentHints(EditableText, String, List, List) [WorkspaceEditPort]
+activate P17
+P17 -> P4 : parse()
+P17 -> P19 : setItemValue()
+P17 -> P4 : load()
+deactivate P17
+P1 -> P17 : write(Path, String, String) [WorkspaceEditPort]
+activate P17
+P17 -> P18 : write()
+deactivate P17
+P1 -> P2 : open(Path)
+activate P2
+P2 -> P4 : load(Path) [WorkspacePort]
+P2 -> P3 : modified(Path) [TextFilePort]
+P2 -> P10 : read(Path) [RunRecordPort]
+P2 -> P3 : modified(Path) [TextFilePort]
+P2 -> P3 : read(Path) [TextFilePort]
+P2 -> P11 : read(String, String) [ModelExportReaderPort]
+P2 -> P3 : modified(Path) [TextFilePort]
+P2 -> P3 : read(Path) [TextFilePort]
+P2 -> P11 : read(String, String) [ModelExportReaderPort]
+P2 -> P3 : modified(Path) [TextFilePort]
+P2 -> P13 : locate(Path) [WorkspaceRepositoryPort]
+P2 -> P13 : stateFile(Path) [WorkspaceRepositoryPort]
+P2 -> P3 : read(Path) [TextFilePort]
+P2 -> P13 : resolve(Path, String) [WorkspaceRepositoryPort]
+P2 -> P13 : fileAt(Path, String, String) [WorkspaceRepositoryPort]
+P2 -> P3 : read(Path) [TextFilePort]
+P2 -> P15 : read(String, String) [SystemExportReaderPort]
+deactivate P2
+deactivate P1
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#EEE8D5> ApplicationService | app — Application | aog — dddlens-adapter-out-git |
+|<#F8CECC> Adapter | a.out — Outbound adapter | aor — dddlens-adapter-out-render |
+|  |  | aoy — dddlens-adapter-out-yaml |
+|  |  | app — dddlens-application |
+|  |  | out — dddlens-output |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

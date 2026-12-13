@@ -70,6 +70,8 @@ public class QuarkusTechnology implements JavaTechnology {
 
     @Override
     public void hints(final TechnologyHints.Builder hints) {
-        hints.library("io.quarkus", LibraryGroup.FRAMEWORK).frameworks("io.quarkus.");
+        hints.library("io.quarkus", LibraryGroup.FRAMEWORK).frameworks("io.quarkus.")
+            // health, metrics, interface description and Dev UI under the non-application root
+            .management("/q/");
     }
 }

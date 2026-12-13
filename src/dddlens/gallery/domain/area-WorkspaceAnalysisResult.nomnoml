@@ -55,6 +55,7 @@ workspaceFile: Path
 applications: List<WorkspaceAnalysisResult.ApplicationAnalysis>
 frontends: List<WorkspaceAnalysisResult.FrontendProposal>
 contracts: List<WorkspaceAnalysisResult.ContractProposal>
+deployments: List<DeploymentSettings.Source>
 ]
 ]
 [<DC>⟦in:app⟧ AnalyzeWorkspaceCommand <<DomainCommand>>]  --[<label> <<is processed by>> AnalyzeWorkspaceHandler.execute] --> [<AS>⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>>]

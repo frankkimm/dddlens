@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:zeebe="http://camunda.org/schema/zeebe/1.0"
+                  id="Definitions_returns" targetNamespace="http://example.com/returns">
+  <bpmn:process id="returns" name="Returns" isExecutable="true">
+    <bpmn:startEvent id="Start_requested" name="Return requested" />
+    <bpmn:serviceTask id="Task_inspect" name="Inspect goods">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="returns.inspect" />
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_refund" name="Refund amount">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="returns.refund" />
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_refunded" name="Refunded" />
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_requested" targetRef="Task_inspect" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_inspect" targetRef="Task_refund" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_refund" targetRef="End_refunded" />
+  </bpmn:process>
+</bpmn:definitions>

@@ -247,12 +247,14 @@ class "⟦out:app⟧ WorkspaceIndexPort" as C_WorkspaceIndexPort <<SecondaryPort
   {field} + Path write(Path, Workspace, WorkspaceResult)
 }
 class "⟦app:app⟧ SystemOverviewService" as C_SystemOverviewService <<ApplicationService>> {
+  {field} + SourceCopies copies(Workspace)
   {field} + SystemResult create(Workspace, Collection)
   {field} + SystemResult create(Workspace, Collection, List)
   {field} + SystemResult create(Workspace, Collection, List, Map)
   {field} + Optional<SystemModel> model(Workspace, Collection)
   {field} + Optional<SystemModel> model(Workspace, Collection, List)
   {field} + Optional<SystemModel> model(Workspace, Collection, List, Map)
+  {field} + DeploymentOutcome prepareDeployment(Workspace, Path, boolean)
 }
 class "⟦app:app⟧ WorkspacePreparationService" as C_WorkspacePreparationService <<ApplicationService>> {
   {field} + CheckedOutRepository checkout(RepositorySource, Path, boolean, Duration)
@@ -261,6 +263,7 @@ class "⟦app:app⟧ WorkspacePreparationService" as C_WorkspacePreparationServi
   {field} + Workspace load(Path)
   {field} + WorkspacePreparationService.Preparation prepare(Application, RunOptions, WorkspacePreparationService.PreparationProgress)
   {field} + WorkspacePreparationService.Preparation prepare(Application, Path, RunOptions, WorkspacePreparationService.PreparationProgress)
+  {field} + List<ProcessModelSource> processSources(List, Path, RunOptions)
   {field} + Workspace select(Workspace, Set)
 }
 C_AnalyzeWorkspaceUseCase --> C_WorkspacePreparationService

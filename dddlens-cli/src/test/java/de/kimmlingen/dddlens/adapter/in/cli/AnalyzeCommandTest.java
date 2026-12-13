@@ -7,6 +7,7 @@ import de.kimmlingen.dddlens.application.analysis.port.in.WorkspaceAnalysisResul
 import de.kimmlingen.dddlens.application.analysis.port.in.WorkspaceAnalysisResult.ApplicationAnalysis;
 import de.kimmlingen.dddlens.application.error.DddlensException;
 import de.kimmlingen.dddlens.domain.analysis.AnalysisStatus;
+import de.kimmlingen.dddlens.domain.deployment.DeploymentSettings;
 import de.kimmlingen.dddlens.domain.workspace.ApplicationFailure;
 import de.kimmlingen.dddlens.domain.workspace.FailureStage;
 import java.io.PrintWriter;
@@ -218,6 +219,31 @@ class AnalyzeCommandTest {
         final StringWriter none = new StringWriter();
         try (PrintWriter out = new PrintWriter(none)) {
             AnalyzeCommand.contracts(out, List.of());
+        }
+        assertThat(none.toString()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("prints found definitions of deliveries and charts as the section deployments")
+    void shouldPrintFoundDeployments() {
+        final StringWriter text = new StringWriter();
+        try (PrintWriter out = new PrintWriter(text)) {
+            AnalyzeCommand.deployments(out, List.of(
+                new DeploymentSettings.Source("../deploy", "HEAD", List.of("apps"), null),
+                new DeploymentSettings.Source("../order", "HEAD", null, List.of(new DeploymentSettings.ChartSetting(
+                    "helm/order", List.of(new DeploymentSettings.ChartEnvironment("test", null,
+                        List.of("helm/order/values-test.yaml")), new DeploymentSettings.ChartEnvironment("default",
+                            null, List.of())))))));
+        }
+
+        assertThat(text.toString().replace("\r", "")).contains("deployments:\n  sources:\n"
+            + "    - repository: ../deploy\n      ref: HEAD\n      paths: [apps]\n"
+            + "    - repository: ../order\n      ref: HEAD\n      charts:\n        - path: helm/order\n"
+            + "          environments:\n            - { name: test, values: [helm/order/values-test.yaml] }\n"
+            + "            - { name: default }\n");
+        final StringWriter none = new StringWriter();
+        try (PrintWriter out = new PrintWriter(none)) {
+            AnalyzeCommand.deployments(out, List.of());
         }
         assertThat(none.toString()).isEmpty();
     }

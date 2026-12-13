@@ -78,6 +78,9 @@ ui — dddlens-ui
 ]
 ]
 [<AF> Domain <<Layer>>|
+[<AF> Workspace and system <<Part>>|
+[<DS> ⟦d:dom⟧ DeploymentComparison <<DomainService>> ]
+]
 [<AF> Comparison <<Part>>|
 [<DS> ⟦d:dom⟧ ModelDiffService <<DomainService>> ]
 [<DS> ⟦d:dom⟧ SystemDiffService <<DomainService>> ]
@@ -130,3 +133,4 @@ ui — dddlens-ui
 [<AS>⟦app:app⟧ LoadComparisonHandler <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ComparisonService <<ApplicationService>>]
 [<SP>⟦out:app⟧ RunRecordPort <<SecondaryPort>>]  -> [<AD>⟦a.out:out⟧ RunRecordAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ WorkspacePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aoy⟧ YamlWorkspaceAdapter <<Adapter>>]
+[<DS>⟦d:dom⟧ SystemDiffService <<DomainService>>]  -> [<DS>⟦d:dom⟧ DeploymentComparison <<DomainService>>]

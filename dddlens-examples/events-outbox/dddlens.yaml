@@ -23,3 +23,6 @@ adapters:
 diagrams:
   adapters: true
   sequences: true
+
+output:
+  formats: [nomnoml, plantuml, html]   # without svg: no images, no renderers needed

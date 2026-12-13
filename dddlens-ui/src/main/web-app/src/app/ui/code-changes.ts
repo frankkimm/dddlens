@@ -50,7 +50,7 @@ const REASONS: Record<string, TextKey> = {
                     <span class="added">+{{ file.added }}</span> <span class="removed">−{{ file.removed }}</span> }</span>
                   @if (isOpen(project, file)) {
                     @if (diffs()[key(project, file)]; as d) { <dl-excerpt [lines]="d.excerpt" /> }
-                    @else { <div class="skeleton" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div> }
+                    @else { <div class="skeleton" role="status" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div> }
                   }
                 </li>
               }
@@ -59,7 +59,7 @@ const REASONS: Record<string, TextKey> = {
         </section>
       }
     } @else {
-      <div class="skeleton" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
+      <div class="skeleton" role="status" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
     }`,
   styles: `
     .project { margin-top: 8px; }

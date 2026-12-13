@@ -242,12 +242,14 @@ progress: WorkspaceProgress
 ]
 // !!! de.kimmlingen.dddlens.application.workspace.service.SystemOverviewService !!!
 [<AS> ⟦app:app⟧ SystemOverviewService <<ApplicationService>> |
++ SourceCopies copies(Workspace)
 + SystemResult create(Workspace, Collection)
 + SystemResult create(Workspace, Collection, List)
 + SystemResult create(Workspace, Collection, List, Map)
 + Optional<SystemModel> model(Workspace, Collection)
 + Optional<SystemModel> model(Workspace, Collection, List)
 + Optional<SystemModel> model(Workspace, Collection, List, Map)
++ DeploymentOutcome prepareDeployment(Workspace, Path, boolean)
 ]
 // !!! de.kimmlingen.dddlens.application.workspace.service.WorkspacePreparationService !!!
 [<AS> ⟦app:app⟧ WorkspacePreparationService <<ApplicationService>> |
@@ -257,6 +259,7 @@ progress: WorkspaceProgress
 + Workspace load(Path)
 + WorkspacePreparationService.Preparation prepare(Application, RunOptions, WorkspacePreparationService.PreparationProgress)
 + WorkspacePreparationService.Preparation prepare(Application, Path, RunOptions, WorkspacePreparationService.PreparationProgress)
++ List<ProcessModelSource> processSources(List, Path, RunOptions)
 + Workspace select(Workspace, Set)
 ]
 [<AF> WorkspaceResult <<Model>>|

@@ -1,0 +1,136 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title dddlens – Area DeploymentAssignment
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<SecondaryPort>> #FFE6CC
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "DeploymentAssignment" as F_DeploymentAssignment <<Model>> {
+  class "⟦d:dom⟧ DeploymentAssignment" as C_DeploymentAssignment__DeploymentAssignment <<ValueObject>> {
+    {field} applications: List<String>
+    {field} hints: Map<String, DeploymentSettings.Hints>
+    {field} catalog: Catalog
+  }
+  class "⟦d:dom⟧ Hints" as C_DeploymentAssignment__Hints <<ValueObject>> {
+    {field} images: List<String>
+    {field} charts: List<String>
+  }
+  class "⟦d:dom⟧ Catalog" as C_DeploymentAssignment__Catalog <<ValueObject>> {
+    {field} entries: List<CatalogEntry>
+    {field} applications: Map<String, String>
+  }
+  class "⟦d:dom⟧ CatalogEntry" as C_DeploymentAssignment__CatalogEntry <<ValueObject>> {
+    {field} kind: CatalogEntry.Kind
+    {field} name: String
+    {field} title: String
+    {field} description: String
+    {field} owner: String
+    {field} system: String
+    {field} area: String
+    {field} type: String
+    {field} lifecycle: String
+    {field} links: Map<String, String>
+    {field} assignment: CatalogEntry.Assignment
+    {field} provides: List<String>
+    {field} consumes: List<String>
+    {field} targets: List<String>
+    {field} file: String
+    {field} line: int
+  }
+  class "Kind" as C_DeploymentAssignment__Kind <<Enum>> {
+    {field} COMPONENT
+    {field} PRODUCT_SYSTEM
+    {field} BUSINESS_AREA
+    {field} API
+    {field} LOCATION
+  }
+  class "Assignment" as C_DeploymentAssignment__Assignment <<ValueObject>> {
+    {field} images: List<String>
+    {field} resourceSelector: String
+    {field} deliverySelector: String
+    {field} deliveryInstance: String
+  }
+  C_DeploymentAssignment__DeploymentAssignment *-- C_DeploymentAssignment__Hints : hints 0..*
+  C_DeploymentAssignment__DeploymentAssignment *-- C_DeploymentAssignment__Catalog : catalog
+  C_DeploymentAssignment__Catalog *-- C_DeploymentAssignment__CatalogEntry : entries 0..*
+  C_DeploymentAssignment__CatalogEntry *-- C_DeploymentAssignment__Kind : kind
+  C_DeploymentAssignment__CatalogEntry *-- C_DeploymentAssignment__Assignment : assignment
+}
+class "⟦in:app⟧ RunWorkspaceCommand" as C_RunWorkspaceCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} applications: Set<String>
+  {field} options: RunOptions
+  {field} progress: WorkspaceProgress
+}
+class "⟦out:app⟧ CatalogPort" as C_CatalogPort <<SecondaryPort>> {
+  {field} + List<CatalogEntry> entries(String, String)
+}
+class "⟦app:app⟧ DeploymentService" as C_DeploymentService <<ApplicationService>> {
+  {field} + SystemModel apply(Workspace, SystemModel)
+  {field} + SourceCopies copies(Workspace)
+  {field} + void forget()
+  {field} + DeploymentOutcome prepare(Workspace, Path, boolean)
+}
+class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationService>> {
+  {field} + WorkspaceResult execute(RunWorkspaceCommand)
+}
+class "⟦app:app⟧ SystemOverviewService" as C_SystemOverviewService <<ApplicationService>> {
+  {field} + SourceCopies copies(Workspace)
+  {field} + SystemResult create(Workspace, Collection)
+  {field} + SystemResult create(Workspace, Collection, List)
+  {field} + SystemResult create(Workspace, Collection, List, Map)
+  {field} + Optional<SystemModel> model(Workspace, Collection)
+  {field} + Optional<SystemModel> model(Workspace, Collection, List)
+  {field} + Optional<SystemModel> model(Workspace, Collection, List, Map)
+  {field} + DeploymentOutcome prepareDeployment(Workspace, Path, boolean)
+}
+C_CatalogPort ..> C_DeploymentAssignment__DeploymentAssignment : «provides» CatalogPort.entries CatalogEntry
+C_DeploymentService --> C_CatalogPort
+C_SystemOverviewService --> C_DeploymentService
+C_RunWorkspaceUseCase --> C_SystemOverviewService
+C_RunWorkspaceCommand ..> C_RunWorkspaceUseCase : «is processed by» RunWorkspaceHandler.execute
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#FFFFCC> ValueObject | d — Domain | app — dddlens-application |
+|<#FFFFCC> Enum | app — Application | dom — dddlens-domain |
+|<#FFB266> DomainCommand | in — Inbound port |  |
+|<#EEE8D5> ApplicationService | out — Outbound port |  |
+|<#FFE6CC> SecondaryPort |  |  |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

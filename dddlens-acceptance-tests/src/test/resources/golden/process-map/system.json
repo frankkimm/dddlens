@@ -1,0 +1,183 @@
+{
+  "formatVersion": 1,
+  "participants": [
+    {
+      "name": "invoicing",
+      "type": "application",
+      "status": "analysed",
+      "boundedContexts": [
+        {
+          "name": "invoicing",
+          "kind": "REGULAR",
+          "implicit": true
+        }
+      ],
+      "offered": [
+        {
+          "interface": "com.example.invoicing.application.steps.InvoiceStep",
+          "adapter": "com.example.invoicing.application.steps.BookInvoiceStep",
+          "operations": [
+            {
+              "name": "type"
+            },
+            {
+              "name": "perform"
+            }
+          ]
+        },
+        {
+          "interface": "com.example.invoicing.application.steps.InvoiceStep",
+          "adapter": "com.example.invoicing.application.steps.CheckInvoiceStep",
+          "operations": [
+            {
+              "name": "type"
+            },
+            {
+              "name": "perform"
+            }
+          ]
+        }
+      ],
+      "clients": [
+        {
+          "client": "com.example.invoicing.adapter.out.ledger.LedgerClient",
+          "adapter": "com.example.invoicing.adapter.out.ledger.LedgerAdapter",
+          "operations": [
+            {
+              "name": "book",
+              "http": {
+                "method": "PUT",
+                "path": "/bookings/{id}"
+              }
+            }
+          ],
+          "models": []
+        }
+      ]
+    },
+    {
+      "name": "ledger",
+      "type": "external",
+      "kind": "partner",
+      "description": "Ledger that keeps the bookings"
+    },
+    {
+      "name": "ordering",
+      "type": "application",
+      "status": "analysed",
+      "boundedContexts": [
+        {
+          "name": "ordering",
+          "kind": "REGULAR",
+          "implicit": true
+        }
+      ],
+      "offered": [],
+      "clients": []
+    },
+    {
+      "name": "payments",
+      "type": "application",
+      "status": "analysed",
+      "boundedContexts": [
+        {
+          "name": "payments",
+          "kind": "REGULAR",
+          "implicit": true
+        }
+      ],
+      "offered": [],
+      "clients": []
+    }
+  ],
+  "interfaceRelations": [
+    {
+      "from": {
+        "participant": "invoicing",
+        "client": "com.example.invoicing.adapter.out.ledger.LedgerClient"
+      },
+      "to": {
+        "participant": "ledger"
+      },
+      "source": {
+        "type": "declared",
+        "line": 17,
+        "column": 5
+      }
+    }
+  ],
+  "processLinks": [
+    {
+      "application": "invoicing",
+      "process": "invoicing",
+      "name": "Invoicing",
+      "deployed": true,
+      "performers": [
+        "invoicing"
+      ],
+      "reached": [
+        "ledger"
+      ],
+      "stepCalls": [
+        {
+          "element": "Task_book",
+          "participant": "ledger",
+          "kind": "external",
+          "interface": "",
+          "client": "com.example.invoicing.adapter.out.ledger.LedgerClient"
+        }
+      ]
+    },
+    {
+      "application": "ordering",
+      "process": "ordering",
+      "name": "Ordering",
+      "deployed": true,
+      "performers": [
+        "ordering"
+      ],
+      "calls": [
+        {
+          "element": "Call_payment",
+          "process": "payment",
+          "application": "payments",
+          "key": "payment"
+        }
+      ]
+    },
+    {
+      "application": "payments",
+      "process": "payment",
+      "name": "Payment",
+      "deployed": true,
+      "performers": [
+        "payments"
+      ]
+    }
+  ],
+  "contextRelations": [
+    {
+      "downstream": "invoicing",
+      "upstream": "ledger",
+      "kindOrigin": "none",
+      "evidence": [],
+      "overridden": []
+    }
+  ],
+  "findings": [
+    {
+      "severity": "info",
+      "category": "interface-without-consumer",
+      "participant": "invoicing",
+      "subject": "com.example.invoicing.application.steps.InvoiceStep",
+      "message": "invoicing offers com.example.invoicing.application.steps.InvoiceStep, but no relation of the system reaches it"
+    },
+    {
+      "severity": "info",
+      "category": "relation-without-kind",
+      "participant": "invoicing",
+      "subject": "invoicing -> ledger",
+      "message": "neither declared nor suggested"
+    }
+  ]
+}

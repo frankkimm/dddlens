@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../core/api/api.service';
 import { I18n } from '../core/i18n';
@@ -9,11 +9,12 @@ import { ProblemNote } from '../ui/problem-note';
 import { RefLink } from '../ui/ref-link';
 import { StateTag } from '../ui/state-tag';
 import { Graph } from '../ui/graph';
+import { CatalogEntry } from './catalog-entry';
 
 /** One application: parts, modules, use cases, interfaces, tables and findings. */
 @Component({
   selector: 'dl-application',
-  imports: [RouterLink, RefLink, StateTag, ProblemNote, NamePipe, WhenPipe, CountPipe, Graph],
+  imports: [RouterLink, RefLink, StateTag, ProblemNote, NamePipe, WhenPipe, CountPipe, Graph, CatalogEntry],
   template: `
     @if (view.problem(); as problem) {
       <dl-problem [problem]="problem" />
@@ -41,6 +42,7 @@ import { Graph } from '../ui/graph';
               <a class="btn small primary" [routerLink]="['/app', app(), 'architecture']">{{ i18n.t('architecturePage') }}</a>
               <a class="btn small" [routerLink]="['/app', app(), 'types']">{{ i18n.t('allTypes') }}</a>
               <a class="btn small" [routerLink]="['/app', app(), 'channels']">{{ i18n.t('channelsPage') }}</a>
+              <a class="btn small" [routerLink]="['/app', app(), 'processes']">{{ i18n.t('processes') }}</a>
               <a class="btn small" [routerLink]="['/app', app(), 'rules']">{{ i18n.t('rulesAndParts') }}</a>
               <a class="btn small" [routerLink]="['/app', app(), 'changes']">{{ i18n.t('pendingChanges') }}</a>
               <a class="btn small" [routerLink]="['/app', app(), 'history']">{{ i18n.t('history') }}</a>
@@ -70,6 +72,8 @@ import { Graph } from '../ui/graph';
         @if (v.card.state === 'EXPORT_MISSING') {
           <section class="card empty"><h2>{{ i18n.t('stateExportMissing') }}</h2><p class="sub">{{ i18n.t('exportMissing') }}</p></section>
         }
+
+        @if (deployment.value(); as ops) { <dl-catalog-entry [app]="app()" [entries]="ops.catalog" /> }
 
         @if (v.card.metrics) {
           <section class="card" aria-labelledby="aggregates">
@@ -162,6 +166,20 @@ import { Graph } from '../ui/graph';
             </section>
           </div>
 
+          @if (operations(); as row) {
+            <section class="card" aria-labelledby="operations">
+              <h2 id="operations" class="h3">{{ i18n.t('ops.title') }}</h2>
+              @for (cell of row.cells; track $index) {
+                @if (cell) {
+                  <div class="row">
+                    <a [routerLink]="['/deployment', cell.environment, app()]">{{ cell.environment }}</a>
+                    <span class="sub mono">{{ cell.charts.join(', ') }}@if (cell.images.length > 0) { · {{ cell.images.join(', ') }} }</span>
+                  </div>
+                }
+              }
+            </section>
+          }
+
           <section class="card">
             <h2 class="h3">{{ i18n.t('findings') }}</h2>
             @for (finding of v.findings; track $index) {
@@ -186,7 +204,7 @@ import { Graph } from '../ui/graph';
         }
       </div>
     } @else {
-      <div class="skeleton" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
+      <div class="skeleton" role="status" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
     }`,
   styles: `
     .head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: flex-start; }
@@ -204,6 +222,10 @@ export class ApplicationView {
   protected readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   protected readonly view = load(() => this.app(), (app) => this.api.application(app));
+  protected readonly deployment = load(() => 'all', () => this.api.deployment(true));
+  /** The deliveries of the application per environment; none without deliveries in the workspace. */
+  protected readonly operations = computed(() => this.deployment.value()?.rows
+    .find((row) => row.application.id === this.app()));
   /** Aggregates whose members are shown. */
   protected readonly open = signal<ReadonlySet<string>>(new Set());
 

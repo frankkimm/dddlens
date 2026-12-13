@@ -77,6 +77,7 @@ public final class ApplicationPageAssembler {
         add(sections, input, SectionId.PORTS_AND_ADAPTERS, run::portsAndAdapters);
         add(sections, input, SectionId.INTERFACES, run::interfaces);
         add(sections, input, SectionId.PERSISTENCE, run::persistence);
+        add(sections, input, SectionId.PROCESSES, run::processes);
         add(sections, input, SectionId.FINDINGS, run::findings);
         return new Page(pageId(input.header().subject()), Text.of(TextKey.PAGE_APPLICATION,
             input.header().subject()), input.header(), sections);
@@ -124,6 +125,11 @@ public final class ApplicationPageAssembler {
 
         Optional<Section> overview(final SectionId id) {
             final List<List<Cell>> rows = new ArrayList<>();
+            // the way to the system the application belongs to, when its overview was written
+            if (input.systemPage() != null) {
+                rows.add(List.of(Cell.of(TextKey.METRIC_SYSTEM), Cell.of(TextKey.SYSTEM_OVERVIEW_LINK)
+                    .linked("page:" + input.systemPage())));
+            }
             rows.add(metric(TextKey.METRIC_AGGREGATES, Integer.toString(model.aggregates().size())));
             rows.add(metric(TextKey.METRIC_USE_CASES, Integer.toString(useCaseTypes().size())));
             rows.add(metric(TextKey.METRIC_PORTS, count(Role.PRIMARY_PORT) + " / " + outboundPorts().size()));
@@ -689,6 +695,29 @@ public final class ApplicationPageAssembler {
         private String shortName(final String name) {
             return input.basePackage() != null && name.startsWith(input.basePackage() + ".")
                 ? name.substring(input.basePackage().length() + 1) : name;
+        }
+
+        // --- Processes -----------------------------------------------------------------------------------------
+
+        Optional<Section> processes(final SectionId id) {
+            return ProcessSection.build(id, model.processes(), anchors::add, this::useCasesOf).flatMap(subsections ->
+                Section.of(id, List.of(new Block.Paragraph(Text.of(TextKey.PROCESSES_INTRO))), subsections));
+        }
+
+        /**
+         * The use cases a performer of a step leads to: itself if it is one, else those it calls as inbound adapter.
+         */
+        private List<ProcessSection.UseCaseLink> useCasesOf(final String performer) {
+            final List<TypeRef> useCases = useCaseTypes();
+            final TypeRef type = TypeRef.of(performer);
+            final List<TypeRef> reached = useCases.contains(type) ? List.of(type) : model.adapters() == null
+                ? List.of() : model.adapters().inbound().stream().filter(inbound -> inbound.type().equals(type))
+                    .flatMap(inbound -> inbound.services().stream()).map(InboundAdapterInfo.ServiceCall::service)
+                    .filter(useCases::contains).distinct().toList();
+            return reached.stream().map(useCase -> new ProcessSection.UseCaseLink(useCase.simpleName(),
+                diagram(DiagramKind.USE_CASE, useCase).isPresent()
+                    ? "#" + Section.anchorOf("use-case", useCase.simpleName()) : null, diagram(DiagramKind.SEQUENCE,
+                        useCase).map(spec -> "diagram:" + key(spec)).orElse(null))).toList();
         }
 
         // --- Persistence ---------------------------------------------------------------------------------------

@@ -48,7 +48,7 @@ import { RunSteps } from '../ui/run-steps';
         <p class="sub">{{ i18n.t('runUnknown') }}</p>
         <a class="btn" routerLink="/history">{{ i18n.t('history') }}</a></section>
     } @else {
-      <div class="skeleton" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
+      <div class="skeleton" role="status" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
     }`,
   styles: `
     .title { font-size: 20px; margin-bottom: 4px; }

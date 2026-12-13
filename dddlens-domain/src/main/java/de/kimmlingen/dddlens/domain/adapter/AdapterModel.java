@@ -30,12 +30,15 @@ import java.util.function.UnaryOperator;
  *                      the sources, sorted
  * @param conflicts     elements two extensions describe differently, sorted
  * @param serializations own types methods of the application serialise, sorted
+ * @param processCode   what the code does with business processes, e.g. who performs their steps
+ * @param configuration keys of the configuration the code reads, sorted by key
  */
 public record AdapterModel(SortedSet<TypeRef> analysedTypes, List<AdapterType> types, List<InboundAdapterInfo> inbound,
         List<OutboundAdapterInfo> outbound, List<PersistenceEntity> entities, List<ForeignKey> foreignKeys,
         List<MapperInfo> mappers, List<OutboundAdapterInfo.ClientUse> clients, List<MessageChannel> sent,
         DatabaseUse database, List<UnresolvedInterface> unresolved, List<FactConflict> conflicts,
-        List<Serialization> serializations) {
+        List<Serialization> serializations, de.kimmlingen.dddlens.domain.process.ProcessCode processCode,
+        List<ConfigurationRead> configuration) {
 
     /**
      * Creates the model without serialisations.
@@ -71,7 +74,7 @@ public record AdapterModel(SortedSet<TypeRef> analysedTypes, List<AdapterType> t
      */
     public AdapterModel withSerializations(final List<Serialization> found) {
         return new AdapterModel(analysedTypes, types, inbound, outbound, entities, foreignKeys, mappers, clients, sent,
-            database, unresolved, conflicts, found);
+            database, unresolved, conflicts, found, processCode, configuration);
     }
 
     /**
@@ -84,6 +87,84 @@ public record AdapterModel(SortedSet<TypeRef> analysedTypes, List<AdapterType> t
     public List<TypeRef> serialized(final TypeRef type, final String method) {
         return serializations.stream().filter(found -> found.type().equals(type) && found.method().equals(method))
             .flatMap(found -> found.messages().stream()).distinct().toList();
+    }
+
+    /**
+     * Creates the model without process code.
+     *
+     * @param analysedTypes  analysed types
+     * @param types          type structures
+     * @param inbound        inbound adapters
+     * @param outbound       outbound adapters
+     * @param entities       persistence types
+     * @param foreignKeys    foreign keys
+     * @param mappers        mappers
+     * @param clients        clients outside the outbound adapters
+     * @param sent           sent channels
+     * @param database       database access or {@code null}
+     * @param unresolved     unresolved interfaces
+     * @param conflicts      differing descriptions
+     * @param serializations serialisations
+     */
+    public AdapterModel(final SortedSet<TypeRef> analysedTypes, final List<AdapterType> types,
+            final List<InboundAdapterInfo> inbound, final List<OutboundAdapterInfo> outbound,
+            final List<PersistenceEntity> entities, final List<ForeignKey> foreignKeys, final List<MapperInfo> mappers,
+            final List<OutboundAdapterInfo.ClientUse> clients, final List<MessageChannel> sent,
+            final DatabaseUse database, final List<UnresolvedInterface> unresolved,
+            final List<FactConflict> conflicts, final List<Serialization> serializations) {
+        this(analysedTypes, types, inbound, outbound, entities, foreignKeys, mappers, clients, sent, database,
+            unresolved, conflicts, serializations, null);
+    }
+
+    /**
+     * Returns this model with what its code does with business processes.
+     *
+     * @param code the process code
+     * @return the model
+     */
+    public AdapterModel withProcessCode(final de.kimmlingen.dddlens.domain.process.ProcessCode code) {
+        return new AdapterModel(analysedTypes, types, inbound, outbound, entities, foreignKeys, mappers, clients, sent,
+            database, unresolved, conflicts, serializations, code, configuration);
+    }
+
+    /**
+     * Creates the model without the keys of the configuration the code reads.
+     *
+     * @param analysedTypes  analysed types
+     * @param types          type structures
+     * @param inbound        inbound adapters
+     * @param outbound       outbound adapters
+     * @param entities       persistence types
+     * @param foreignKeys    foreign keys
+     * @param mappers        mappers
+     * @param clients        clients outside the outbound adapters
+     * @param sent           sent channels
+     * @param database       database access or {@code null}
+     * @param unresolved     unresolved interfaces
+     * @param conflicts      differing descriptions
+     * @param serializations serialisations
+     * @param processCode    process code
+     */
+    public AdapterModel(final SortedSet<TypeRef> analysedTypes, final List<AdapterType> types,
+            final List<InboundAdapterInfo> inbound, final List<OutboundAdapterInfo> outbound,
+            final List<PersistenceEntity> entities, final List<ForeignKey> foreignKeys, final List<MapperInfo> mappers,
+            final List<OutboundAdapterInfo.ClientUse> clients, final List<MessageChannel> sent,
+            final DatabaseUse database, final List<UnresolvedInterface> unresolved,
+            final List<FactConflict> conflicts, final List<Serialization> serializations,
+            final de.kimmlingen.dddlens.domain.process.ProcessCode processCode) {
+        this(analysedTypes, types, inbound, outbound, entities, foreignKeys, mappers, clients, sent, database,
+            unresolved, conflicts, serializations, processCode, null);
+    }
+
+    /**
+     * Returns this model with the keys of the configuration its code reads.
+     *
+     * @param read the keys
+     * @return the model
+     */
+    public AdapterModel withConfiguration(final List<ConfigurationRead> read) {
+        return new AdapterModel(analysedTypes, types, inbound, outbound, entities, foreignKeys, mappers, clients, sent,
+            database, unresolved, conflicts, serializations, processCode, read);
     }
 
     private static final AdapterModel EMPTY = new AdapterModel(null, null, null, null, null, null, null);
@@ -167,8 +248,12 @@ public record AdapterModel(SortedSet<TypeRef> analysedTypes, List<AdapterType> t
      * @param unresolved    unresolved interfaces; {@code null} becomes empty
      * @param conflicts     differing descriptions; {@code null} becomes empty
      * @param serializations serialisations; {@code null} becomes empty
+     * @param processCode   process code; {@code null} becomes {@link de.kimmlingen.dddlens.domain.process.ProcessCode#NONE}
+     * @param configuration keys the code reads; {@code null} becomes empty
      */
     public AdapterModel {
+        configuration = configuration == null ? List.of() : configuration.stream().sorted().toList();
+        processCode = processCode == null ? de.kimmlingen.dddlens.domain.process.ProcessCode.NONE : processCode;
         serializations = serializations == null ? List.of() : serializations.stream().sorted().distinct().toList();
         unresolved = unresolved == null ? List.of() : unresolved.stream().sorted().distinct().toList();
         conflicts = conflicts == null ? List.of() : conflicts.stream().sorted().distinct().toList();
@@ -268,7 +353,7 @@ public record AdapterModel(SortedSet<TypeRef> analysedTypes, List<AdapterType> t
      */
     public AdapterModel withUnresolved(final List<UnresolvedInterface> classes) {
         return new AdapterModel(analysedTypes, types, inbound, outbound, entities, foreignKeys, mappers, clients, sent,
-            database, classes, conflicts, serializations);
+            database, classes, conflicts, serializations, processCode, configuration);
     }
 
     /**
@@ -279,7 +364,7 @@ public record AdapterModel(SortedSet<TypeRef> analysedTypes, List<AdapterType> t
      */
     public AdapterModel withInbound(final List<InboundAdapterInfo> adapters) {
         return new AdapterModel(analysedTypes, types, adapters, outbound, entities, foreignKeys, mappers, clients,
-            sent, database, unresolved, conflicts, serializations);
+            sent, database, unresolved, conflicts, serializations, processCode, configuration);
     }
 
     /**
@@ -290,7 +375,7 @@ public record AdapterModel(SortedSet<TypeRef> analysedTypes, List<AdapterType> t
      */
     public AdapterModel withConflicts(final List<FactConflict> differing) {
         return new AdapterModel(analysedTypes, types, inbound, outbound, entities, foreignKeys, mappers, clients, sent,
-            database, unresolved, differing, serializations);
+            database, unresolved, differing, serializations, processCode, configuration);
     }
 
     /**
@@ -301,7 +386,7 @@ public record AdapterModel(SortedSet<TypeRef> analysedTypes, List<AdapterType> t
      */
     public AdapterModel withForeignKeys(final List<ForeignKey> keys) {
         return new AdapterModel(analysedTypes, types, inbound, outbound, entities, keys, mappers, clients, sent,
-            database, unresolved, conflicts, serializations);
+            database, unresolved, conflicts, serializations, processCode, configuration);
     }
 
     /**
@@ -327,6 +412,7 @@ public record AdapterModel(SortedSet<TypeRef> analysedTypes, List<AdapterType> t
             adapter.typePath(), adapter.endpoints(), adapter.kind(), adapter.received().stream().map(change)
                 .toList())).toList();
         return new AdapterModel(analysedTypes, types, adapters, outbound, entities, foreignKeys, mappers, clients,
-            sent.stream().map(change).toList(), database, unresolved, conflicts, serializations);
+            sent.stream().map(change).toList(), database, unresolved, conflicts, serializations, processCode,
+            configuration);
     }
 }

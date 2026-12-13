@@ -1,0 +1,17 @@
+replicas: 1
+image:
+  repository: registry.example.com/example/order
+  tag: "1.4.0"
+payment:
+  url: http://payment:8080
+autoscaling:
+  enabled: false
+mesh:
+  enabled: false
+management:
+  enabled: true
+extraEnv:
+  - name: ORDER_REGION
+    value: '{{ .Release.Namespace }}'
+  - name: QUEUE_NAME
+    value: orders

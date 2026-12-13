@@ -1,5 +1,6 @@
 package de.kimmlingen.dddlens.domain.diff;
 
+import de.kimmlingen.dddlens.domain.deployment.DeploymentComparison;
 import de.kimmlingen.dddlens.domain.export.ExportedSystem.ConceptLink;
 import de.kimmlingen.dddlens.domain.export.ExportedSystem.ContextLink;
 import de.kimmlingen.dddlens.domain.export.ExportedSystem.InterfaceLink;
@@ -18,10 +19,12 @@ import java.util.Objects;
  * @param interfaceRelations added and removed connections, sorted
  * @param contextRelations   added, removed and changed relationships, sorted
  * @param conceptLinks       added and removed conceptual dependencies, sorted
+ * @param deployment         differences of the deliveries per environment and application: charts, images, values
+ *                           and resources
  */
 public record SystemDiff(String from, String to, List<ParticipantChange> participants,
         List<InterfaceRelationChange> interfaceRelations, List<ContextRelationChange> contextRelations,
-        List<ConceptLinkChange> conceptLinks) {
+        List<ConceptLinkChange> conceptLinks, List<DeploymentComparison.Difference> deployment) {
 
     /**
      * Normalises the components.
@@ -32,6 +35,7 @@ public record SystemDiff(String from, String to, List<ParticipantChange> partici
      * @param interfaceRelations changes; {@code null} becomes empty; sorted
      * @param contextRelations   changes; {@code null} becomes empty; sorted
      * @param conceptLinks       changes; {@code null} becomes empty; sorted
+     * @param deployment         differences; {@code null} becomes empty
      */
     public SystemDiff {
         from = from == null ? "" : from;
@@ -41,6 +45,24 @@ public record SystemDiff(String from, String to, List<ParticipantChange> partici
         interfaceRelations = interfaceRelations == null ? List.of() : interfaceRelations.stream().sorted().toList();
         contextRelations = contextRelations == null ? List.of() : contextRelations.stream().sorted().toList();
         conceptLinks = conceptLinks == null ? List.of() : conceptLinks.stream().sorted().toList();
+        deployment = deployment == null ? List.of() : List.copyOf(deployment);
+    }
+
+    /**
+     * Creates a comparison without differences of the deliveries.
+     *
+     * @param from               name of the older state
+     * @param to                 name of the newer state
+     * @param participants       changes of participants
+     * @param interfaceRelations changes of connections
+     * @param contextRelations   changes of relationships
+     * @param conceptLinks       changes of conceptual dependencies
+     */
+    public SystemDiff(final String from, final String to, final List<ParticipantChange> participants,
+            final List<InterfaceRelationChange> interfaceRelations,
+            final List<ContextRelationChange> contextRelations,
+            final List<ConceptLinkChange> conceptLinks) {
+        this(from, to, participants, interfaceRelations, contextRelations, conceptLinks, null);
     }
 
     /**
@@ -65,7 +87,7 @@ public record SystemDiff(String from, String to, List<ParticipantChange> partici
      */
     public boolean empty() {
         return participants.isEmpty() && interfaceRelations.isEmpty() && contextRelations.isEmpty()
-            && conceptLinks.isEmpty();
+            && conceptLinks.isEmpty() && deployment.isEmpty();
     }
 
     /**
@@ -74,7 +96,8 @@ public record SystemDiff(String from, String to, List<ParticipantChange> partici
      * @return the number of changed participants, connections and relationships
      */
     public int total() {
-        return participants.size() + interfaceRelations.size() + contextRelations.size() + conceptLinks.size();
+        return participants.size() + interfaceRelations.size() + contextRelations.size() + conceptLinks.size()
+            + deployment.size();
     }
 
     /**

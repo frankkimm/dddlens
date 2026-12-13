@@ -48,6 +48,7 @@ package "ApplicationPageInput" as F_ApplicationPageInput <<Model>> {
     {field} unused: List<UnusedInterface>
     {field} sections: Set<SectionId>
     {field} handovers: List<HandoverDerivation.HandoverPath>
+    {field} systemPage: String
   }
   class "⟦d:dom⟧ SectionId" as C_ApplicationPageInput__SectionId <<Enum>> {
     {field} OVERVIEW
@@ -65,6 +66,12 @@ package "ApplicationPageInput" as F_ApplicationPageInput <<Model>> {
     {field} APPLICATIONS
     {field} UNUSED_INTERFACES
     {field} SYSTEM_FINDINGS
+    {field} PROCESSES
+    {field} PROCESS_MAP
+    {field} DEPLOYMENT
+    {field} ENVIRONMENT_PROPERTIES
+    {field} SYSTEM_DEPLOYMENT
+    {field} CATALOG
   }
   C_ApplicationPageInput__ApplicationPageInput *-- C_ApplicationPageInput__SectionId : sections 0..*
 }
@@ -211,10 +218,19 @@ class "⟦in:app⟧ GenerateDiagramsUseCase" as C_GenerateDiagramsUseCase <<Appl
 }
 class "⟦app:app⟧ DocumentationPagesService" as C_DocumentationPagesService <<ApplicationService>> {
   {field} + Page applicationPage(BuiltModel, GeneratedOutput, Provenance, List, DocumentationSettings)
+  {field} + Page applicationPage(BuiltModel, GeneratedOutput, Provenance, List, DocumentationSettings, String)
   {field} + Document architecturePage(BuiltModel, GeneratedOutput, Provenance, Path)
+  {field} + Document architecturePage(BuiltModel, GeneratedOutput, Provenance, Path, Path)
+  {field} + Document architecturePage(BuiltModel, GeneratedOutput, Provenance, Path, Path, Map)
   {field} + String relative(Path, Path)
   {field} + Document render(Page, DocumentationSettings, String, Path, Path, GeneratedOutput, DiagramNaming, Map)
+  {field} + Document render(Page, DocumentationSettings, String, Path, Path, GeneratedOutput, DiagramNaming, Map, PageSources)
+  {field} + Document render(Page, DocumentationSettings, String, Path, Path, GeneratedOutput, DiagramNaming, Map, Map)
+  {field} + Document render(Page, DocumentationSettings, String, Path, Path, GeneratedOutput, DiagramNaming, Map, Map, PageSources)
   {field} + Document render(Page, DocumentationSettings, String, Map, Map)
+  {field} + Document render(Page, DocumentationSettings, String, Map, Map, PageSources)
+  {field} + PageSources sources(Page, Provenance)
+  {field} + DocumentationPagesService withSourceFiles(BiFunction)
   {field} + List<Finding> write(Path, List, Set)
   {field} + List<Finding> writeApplication(BuiltModel, GeneratedOutput, Provenance, Path)
   {field} + PageWriteResult writePages(Path, List, Set)
@@ -226,6 +242,8 @@ class "⟦app:app⟧ DocumentationService" as C_DocumentationService <<Applicati
   {field} + BuiltModel buildModelTolerant(Path, AnalysisInput, boolean)
   {field} + GeneratedOutput generate(BuiltModel, AnalysisInput, Path)
   {field} + GeneratedOutput generate(BuiltModel, AnalysisInput, Path, boolean)
+  {field} + List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path)
+  {field} + List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path, Map)
   {field} + Map<TypeRef, String> moduleOfType(TypeInventory)
   {field} + ModuleFacts readModules(TypeInventory)
   {field} + TypeInventory readTypes(AnalysisInput)
@@ -234,6 +252,7 @@ class "⟦app:app⟧ DocumentationService" as C_DocumentationService <<Applicati
   {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput, Map)
   {field} + UseCaseKinds useCaseKinds(BuiltModel, AnalysisInput, Path)
   {field} + List<UseCaseView> useCaseViews(BuiltModel, AnalysisInput, Path)
+  {field} + DocumentationService withProcesses(ProcessAnalysisService)
 }
 class "⟦in:app⟧ BuildArchitectureModelUseCase" as C_BuildArchitectureModelUseCase <<ApplicationService>> {
   {field} + BuildModelResult execute(BuildModelCommand)
@@ -261,6 +280,7 @@ class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationS
 }
 class "⟦app:app⟧ WorkspacePagesService" as C_WorkspacePagesService <<ApplicationService>> {
   {field} + Map<String, List<Finding>> write(Workspace, List, Map, Map, Optional, String)
+  {field} + Map<String, List<Finding>> write(Workspace, List, Map, Map, Optional, String, SourceCopies)
 }
 class "⟦d:dom⟧ ApplicationPageAssembler" as C_ApplicationPageAssembler <<DomainService>> {
   {field} + Page assemble(ApplicationPageInput)

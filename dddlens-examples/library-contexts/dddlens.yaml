@@ -15,3 +15,6 @@ classes:
   - { class: catalogue.domain.Books, role: REPOSITORY, aggregate: catalogue.domain.Book }
   - { class: catalogue.infrastructure.InMemoryBooks, role: SECONDARY_ADAPTER }
   - { class: commons.Version, role: VALUE_OBJECT }
+
+output:
+  formats: [nomnoml, plantuml, html]   # without svg: no images, no renderers needed

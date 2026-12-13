@@ -1,0 +1,11 @@
+# Returns service with a deployed model; a newer version lies in a folder of models, named in the workspace.
+version: 1
+basePackage: com.example.returns
+scope:
+  packages: [domain..]
+
+classes:
+  - { class: domain.ReturnRequest, role: VALUE_OBJECT }
+
+output:
+  formats: [nomnoml, plantuml, html]   # without svg: no images, no renderers needed

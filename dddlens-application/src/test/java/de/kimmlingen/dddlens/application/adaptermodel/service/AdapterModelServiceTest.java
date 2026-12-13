@@ -145,8 +145,8 @@ class AdapterModelServiceTest {
     }
 
     @Test
-    @DisplayName("reads no configuration files when no channel is named by a key")
-    void shouldSkipConfigurationWithoutKeys() {
+    @DisplayName("reads the configuration files once, also when no channel is named by a key")
+    void shouldReadConfigurationOnce() {
         final ApplicationSettingsPort settings = input -> {
             calls.add("settings");
             return Map.of();
@@ -154,7 +154,7 @@ class AdapterModelServiceTest {
 
         new AdapterModelService(source, schema, settings).enrich(model, configuration(null), INPUT);
 
-        assertThat(calls).containsExactly("adapters");
+        assertThat(calls).containsExactly("adapters", "settings");
     }
 
     private static DddlensConfiguration configuration(final DddlensConfiguration.AdaptersConfig adapters) {

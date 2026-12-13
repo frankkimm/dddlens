@@ -1,6 +1,7 @@
 package de.kimmlingen.dddlens.application.exploration.port.in;
 
 import de.kimmlingen.dddlens.application.exploration.model.Ide;
+import de.kimmlingen.dddlens.domain.source.SourceLocation;
 import java.util.Objects;
 
 /**
@@ -20,25 +21,53 @@ public interface OpenInIdeUseCase {
     Result execute(Command command);
 
     /**
-     * The type to open and where.
+     * The type or the file of a copy of the deliveries to open, and where.
      *
-     * @param application name of the application
-     * @param type        identifier of the type
+     * @param application name of the application; empty for a file
+     * @param type        identifier of the type; empty for a file
      * @param ide         the environment
+     * @param file        the place in a copy of a repository of the deliveries; {@code null} for a type
      */
-    record Command(String application, String type, Ide ide) {
+    record Command(String application, String type, Ide ide, SourceLocation file) {
 
         /**
          * Validates the components.
          *
-         * @param application not {@code null}
-         * @param type        not {@code null}
+         * @param application {@code null} becomes empty; required without a file
+         * @param type        {@code null} becomes empty; required without a file
          * @param ide         not {@code null}
+         * @param file        the file or {@code null}
          */
         public Command {
-            Objects.requireNonNull(application, "application");
-            Objects.requireNonNull(type, "type");
             Objects.requireNonNull(ide, "ide");
+            if (file == null) {
+                Objects.requireNonNull(application, "application");
+                Objects.requireNonNull(type, "type");
+            }
+            application = application == null ? "" : application;
+            type = type == null ? "" : type;
+        }
+
+        /**
+         * Opens a type.
+         *
+         * @param application name of the application
+         * @param type        identifier of the type
+         * @param ide         the environment
+         */
+        public Command(final String application, final String type, final Ide ide) {
+            this(application, type, ide, null);
+        }
+
+        /**
+         * Opens a file of a copy of the deliveries.
+         *
+         * @param file the place
+         * @param ide  the environment
+         * @return the command
+         */
+        public static Command file(final SourceLocation file, final Ide ide) {
+            return new Command("", "", ide, Objects.requireNonNull(file, "file"));
         }
     }
 

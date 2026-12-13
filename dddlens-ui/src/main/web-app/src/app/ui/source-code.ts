@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApiService, problemOf } from '../core/api/api.service';
-import type { Source } from '../core/api/types';
+import type { Source, SourceLink } from '../core/api/types';
 import { I18n } from '../core/i18n';
 import { Preferences } from '../core/preferences';
 
@@ -10,7 +10,8 @@ const BEFORE = 3;
 const AFTER = 14;
 
 /**
- * The source of a type of a backend or of a component or service of a frontend, read-only, with "open in IDE".
+ * The source of a type of a backend, of a component or service of a frontend or a file of a copy of the deliveries,
+ * read-only, with "open in IDE".
  * The whole file marks the line of the declaration; an excerpt shows the lines around a given line, e.g. a call.
  */
 @Component({
@@ -36,7 +37,8 @@ const AFTER = 14;
     }
     @if (source(); as s) {
       <pre class="code" tabindex="0" [attr.aria-label]="i18n.t('code')"><code>@for (line of lines(); track line.number) {<span class="line" [class.mark]="line.number === focus()"><span class="number" aria-hidden="true">{{ line.number }}</span>{{ line.text }}</span>}</code></pre>
-      <p class="sub">{{ i18n.t('readOnly') }} · {{ s.path }}@if (excerpt()) { · {{ first() }}–{{ last() }} }</p>
+      <p class="sub">{{ i18n.t('readOnly') }} · {{ s.path }}@if (excerpt()) { · {{ first() }}–{{ last() }} }
+        @if (file()?.web; as web) { · <a [href]="web" target="_blank" rel="noopener">{{ i18n.t('ops.openSource') }}</a> }</p>
     } @else if (problem(); as text) {
       <p class="note error">{{ text }}</p>
     }`,
@@ -51,9 +53,11 @@ const AFTER = 14;
 })
 export class SourceCode {
   /** The application, or the frontend of a component or service. */
-  readonly app = input.required<string>();
+  readonly app = input<string>('');
   /** The qualified name of the type, or the class name of the component or service. */
-  readonly id = input.required<string>();
+  readonly id = input<string>('');
+  /** A file of a copy of the deliveries instead of a type; its line is marked. */
+  readonly file = input<SourceLink | undefined>(undefined);
   /** The line to show; the line of the declaration when not given. */
   readonly line = input<number | undefined>(undefined);
   /** Loads the code at once instead of on request. */
@@ -73,7 +77,8 @@ export class SourceCode {
   /** What came of the last "open in IDE". */
   protected readonly ideNote = signal<{ ok: boolean; text: string } | undefined>(undefined);
 
-  protected readonly focus = computed(() => this.line() ?? this.source()?.line ?? 1);
+  protected readonly focus = computed(() => this.line() ?? (this.file()?.line || undefined) ?? this.source()?.line
+    ?? 1);
   private readonly all = computed(() => (this.source()?.text ?? '').split(/\r?\n/));
   protected readonly first = computed(() => this.excerpt() ? Math.max(1, this.focus() - BEFORE) : 1);
   protected readonly last = computed(() => this.excerpt() ? Math.min(this.all().length, this.focus() + AFTER)
@@ -85,6 +90,7 @@ export class SourceCode {
     effect(() => {
       this.app();
       this.id();
+      this.file();
       untracked(() => {
         this.source.set(undefined);
         this.problem.set(undefined);
@@ -98,7 +104,12 @@ export class SourceCode {
 
   protected show(): void {
     this.loading.set(true);
-    this.api.source(this.app(), this.id()).then((source) => {
+    const file = this.file();
+    const loaded: Promise<Source> = file
+      ? this.api.deploymentSource(file.repository, file.ref, file.path).then((source) => ({ path: source.path,
+        text: source.text, line: Math.max(1, file.line) }))
+      : this.api.source(this.app(), this.id());
+    loaded.then((source) => {
       this.loading.set(false);
       this.source.set(source);
     }, (error: unknown) => {
@@ -115,7 +126,11 @@ export class SourceCode {
   protected openInIde(): void {
     this.opening.set(true);
     this.ideNote.set(undefined);
-    this.api.openInIde(this.app(), this.id(), this.preferences.ide()).then((opened) => {
+    const file = this.file();
+    const opening = file
+      ? this.api.openDeploymentSource(file.repository, file.ref, file.path, file.line, this.preferences.ide())
+      : this.api.openInIde(this.app(), this.id(), this.preferences.ide());
+    opening.then((opened) => {
       this.opening.set(false);
       this.ideNote.set(opened.opened ? { ok: true, text: this.i18n.t('ideOpened').replace('{0}', opened.ide) }
         : { ok: false, text: this.i18n.t('ideNotFound').replace('{0}', opened.ide) });

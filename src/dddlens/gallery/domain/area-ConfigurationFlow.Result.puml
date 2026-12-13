@@ -1,0 +1,173 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title dddlens – Area ConfigurationFlow.Result
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "ConfigurationFlow.Result" as F_ConfigurationFlow_Result <<Model>> {
+  class "Result" as C_ConfigurationFlow_Result__Result <<ValueObject>> {
+    {field} values: List<PropertyValues>
+    {field} findings: List<SystemFinding>
+  }
+  class "⟦d:dom⟧ SystemFinding" as C_ConfigurationFlow_Result__SystemFinding <<ValueObject>> {
+    {field} severity: Severity
+    {field} category: SystemFinding.Category
+    {field} participant: String
+    {field} subject: String
+    {field} message: String
+  }
+  class "⟦d:dom⟧ Severity" as C_ConfigurationFlow_Result__Severity <<Enum>> {
+    {field} ERROR
+    {field} WARNING
+    {field} INFO
+  }
+  class "⟦d:dom⟧ Category" as C_ConfigurationFlow_Result__Category <<Enum>> {
+    {field} UNMATCHED_CLIENT
+    {field} IMAGE_NOT_RENDERED
+    {field} AMBIGUOUS_CLIENT
+    {field} UNMATCHED_OPERATION
+    {field} NO_HTTP_ENDPOINTS
+    {field} CONFLICTING_SUGGESTIONS
+    {field} TARGET_NOT_ANALYSED
+    {field} UNKNOWN_REFERENCE
+    {field} SELF_CALL
+    {field} OVERRIDDEN_DERIVATION
+    {field} INTERFACE_WITHOUT_CONSUMER
+    {field} RELATION_WITHOUT_KIND
+    {field} FOREIGN_CONCEPT_OWNER_UNKNOWN
+    {field} PLANNED_SYSTEM_CONNECTED
+    {field} TARGET_UNKNOWN
+    {field} CHANNEL_UNNAMED
+    {field} INTERFACE_UNRESOLVED
+    {field} FRONTEND_REPLACES_EXTERNAL
+    {field} FRONTEND_NOT_READ
+    {field} CONTRACT_PROBLEM
+    {field} CONTRACT_CHANNEL_UNUSED
+    {field} CHANNEL_WITHOUT_CONTRACT
+    {field} CHANNEL_AMBIGUOUS
+    {field} MESSAGE_TYPE_UNMATCHED
+    {field} CONTRACT_MESSAGE_UNUSED
+    {field} CHANNEL_WITHOUT_RECEIVER
+    {field} DISTRIBUTION_INCOMPATIBLE
+    {field} SHARED_POINT_TO_POINT
+    {field} DEPLOYMENT_NOT_RENDERED
+    {field} DEPLOYMENT_REFERENCE_MISSING
+    {field} VALUES_NOT_DELIVERED
+    {field} DEPLOYMENT_DUPLICATED
+    {field} DEPLOYMENT_UNASSIGNED
+    {field} DEPLOYMENT_AMBIGUOUS
+    {field} PROPERTY_WITHOUT_VALUE
+    {field} WORKLOAD_WITHOUT_LIMITS
+    {field} WORKLOAD_WITHOUT_PROBES
+    {field} IMAGE_WITHOUT_FIXED_STATE
+    {field} SERVICE_WITHOUT_WORKLOAD
+    {field} ACCESS_WITHOUT_ENDPOINT
+    {field} MANAGEMENT_ENDPOINT_EXPOSED
+    {field} CALL_WITHOUT_PERMISSION
+    {field} PERMISSION_WITHOUT_CALL
+    {field} RETRY_DUPLICATED
+    {field} TIMEOUT_DUPLICATED
+    {field} CATALOG_API_NOT_IN_CODE
+    {field} CODE_API_NOT_IN_CATALOG
+    {field} CATALOG_REFERENCE_MISSING
+    {field} CATALOG_IMAGE_WITHOUT_WORKLOAD
+    {field} CHART_DEPENDENCY_MISSING
+  }
+  C_ConfigurationFlow_Result__Result *-- C_ConfigurationFlow_Result__SystemFinding : findings 0..*
+  C_ConfigurationFlow_Result__SystemFinding *-- C_ConfigurationFlow_Result__Severity : severity
+  C_ConfigurationFlow_Result__SystemFinding *-- C_ConfigurationFlow_Result__Category : category
+}
+class "⟦in:app⟧ RunWorkspaceCommand" as C_RunWorkspaceCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} applications: Set<String>
+  {field} options: RunOptions
+  {field} progress: WorkspaceProgress
+}
+class "⟦app:app⟧ DeploymentService" as C_DeploymentService <<ApplicationService>> {
+  {field} + SystemModel apply(Workspace, SystemModel)
+  {field} + SourceCopies copies(Workspace)
+  {field} + void forget()
+  {field} + DeploymentOutcome prepare(Workspace, Path, boolean)
+}
+class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationService>> {
+  {field} + WorkspaceResult execute(RunWorkspaceCommand)
+}
+class "⟦app:app⟧ SystemOverviewService" as C_SystemOverviewService <<ApplicationService>> {
+  {field} + SourceCopies copies(Workspace)
+  {field} + SystemResult create(Workspace, Collection)
+  {field} + SystemResult create(Workspace, Collection, List)
+  {field} + SystemResult create(Workspace, Collection, List, Map)
+  {field} + Optional<SystemModel> model(Workspace, Collection)
+  {field} + Optional<SystemModel> model(Workspace, Collection, List)
+  {field} + Optional<SystemModel> model(Workspace, Collection, List, Map)
+  {field} + DeploymentOutcome prepareDeployment(Workspace, Path, boolean)
+}
+class "⟦d:dom⟧ ConfigurationFlow" as C_ConfigurationFlow <<DomainService>> {
+  {field} + ConfigurationFlow.Result flow(String, List, List, Function)
+}
+class "⟦d:dom⟧ DeliveryCheck" as C_DeliveryCheck <<DomainService>> {
+  {field} + List<SystemFinding> duplicates(Collection)
+  {field} + SystemFinding missing(DeliveryDefinition, String, String)
+  {field} + List<SystemFinding> notDelivered(Collection, Set)
+  {field} + List<SystemFinding> rendered(Delivery)
+  {field} + String subject(Delivery, Resource)
+}
+class "⟦d:dom⟧ CatalogCheck" as C_CatalogCheck <<DomainService>> {
+  {field} + List<SystemFinding> check(SystemModel)
+}
+C_DeploymentService --> C_DeliveryCheck
+C_DeploymentService --> C_ConfigurationFlow
+C_SystemOverviewService --> C_DeploymentService
+C_RunWorkspaceUseCase --> C_SystemOverviewService
+C_RunWorkspaceCommand ..> C_RunWorkspaceUseCase : «is processed by» RunWorkspaceHandler.execute
+C_ConfigurationFlow ..> F_ConfigurationFlow_Result : «provides» ConfigurationFlow.flow
+C_DeliveryCheck ..> F_ConfigurationFlow_Result : «provides» DeliveryCheck.missing SystemFinding
+C_DeliveryCheck ..> F_ConfigurationFlow_Result : «provides» DeliveryCheck.duplicates SystemFinding
+C_DeliveryCheck ..> F_ConfigurationFlow_Result : «provides» DeliveryCheck.notDelivered SystemFinding
+C_DeliveryCheck ..> F_ConfigurationFlow_Result : «provides» DeliveryCheck.rendered SystemFinding
+C_CatalogCheck ..> F_ConfigurationFlow_Result : «provides» CatalogCheck.check SystemFinding
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#FFFFCC> ValueObject | d — Domain | app — dddlens-application |
+|<#FFFFCC> Enum | app — Application | dom — dddlens-domain |
+|<#FFB266> DomainCommand | in — Inbound port |  |
+|<#EEE8D5> ApplicationService |  |  |
+|<#E0E0E0> DomainService |  |  |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

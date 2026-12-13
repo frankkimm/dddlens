@@ -51,9 +51,10 @@ public record OutboundAdapterInfo(TypeRef type, boolean genericPort, List<TypeRe
      *                   {@code null}; clients without name are matched as before, those with a name stand for a
      *                   partner system of their own if they match nothing
      * @param style      whether the client is declared as interface or calls programmatically
+     * @param resilience what the client does itself when a call fails or takes long
      */
     public record ClientUse(TypeRef client, List<Operation> operations, List<ModelUse> models, String target,
-            String name, ClientStyle style) implements Collaborator {
+            String name, ClientStyle style, ClientResilience resilience) implements Collaborator {
 
         /**
          * Validates the components and copies the lists.
@@ -64,6 +65,7 @@ public record OutboundAdapterInfo(TypeRef type, boolean genericPort, List<TypeRe
          * @param target     address or key or {@code null}; blank becomes {@code null}
          * @param name       name or {@code null}; blank becomes {@code null}
          * @param style      style; {@code null} becomes {@link ClientStyle#DECLARATIVE}
+         * @param resilience resilience; {@code null} becomes {@link ClientResilience#NONE}
          */
         public ClientUse {
             Objects.requireNonNull(client, "client");
@@ -72,6 +74,22 @@ public record OutboundAdapterInfo(TypeRef type, boolean genericPort, List<TypeRe
             target = target == null || target.isBlank() ? null : target.strip();
             name = name == null || name.isBlank() ? null : name.strip();
             style = style == null ? ClientStyle.DECLARATIVE : style;
+            resilience = resilience == null ? ClientResilience.NONE : resilience;
+        }
+
+        /**
+         * Creates a client whose resilience is not known.
+         *
+         * @param client     the client
+         * @param operations operations; {@code null} becomes empty
+         * @param models     models; {@code null} becomes empty
+         * @param target     address or key or {@code null}
+         * @param name       name or {@code null}
+         * @param style      style or {@code null}
+         */
+        public ClientUse(final TypeRef client, final List<Operation> operations, final List<ModelUse> models,
+                final String target, final String name, final ClientStyle style) {
+            this(client, operations, models, target, name, style, null);
         }
 
         /**

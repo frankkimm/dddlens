@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:zeebe="http://camunda.org/schema/zeebe/1.0"
+                  id="Definitions_payment" targetNamespace="http://example.com/payment">
+  <bpmn:message id="Message_received" name="payment.received">
+    <bpmn:extensionElements>
+      <zeebe:subscription correlationKey="=orderId" />
+    </bpmn:extensionElements>
+  </bpmn:message>
+  <bpmn:message id="Message_refunded" name="payment.refunded">
+    <bpmn:extensionElements>
+      <zeebe:subscription correlationKey="=orderId" />
+    </bpmn:extensionElements>
+  </bpmn:message>
+  <bpmn:process id="payment" name="Payment" isExecutable="true">
+    <bpmn:startEvent id="Start_due" name="Payment due" />
+    <bpmn:eventBasedGateway id="Gateway_wait" name="Wait for the bank" />
+    <bpmn:intermediateCatchEvent id="Catch_received" name="Payment received">
+      <bpmn:messageEventDefinition messageRef="Message_received" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Catch_refunded" name="Payment refunded">
+      <bpmn:messageEventDefinition messageRef="Message_refunded" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:intermediateCatchEvent id="Catch_late" name="Fourteen days">
+      <bpmn:timerEventDefinition>
+        <bpmn:timeDuration>P14D</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:serviceTask id="Task_receipt" name="Send receipt">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="payment.receipt" />
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_paid" name="Paid" />
+    <bpmn:endEvent id="End_refunded" name="Refunded" />
+    <bpmn:endEvent id="End_overdue" name="Overdue" />
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_due" targetRef="Gateway_wait" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Gateway_wait" targetRef="Catch_received" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Gateway_wait" targetRef="Catch_refunded" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Gateway_wait" targetRef="Catch_late" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Catch_received" targetRef="Task_receipt" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_receipt" targetRef="End_paid" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Catch_refunded" targetRef="End_refunded" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Catch_late" targetRef="End_overdue" />
+  </bpmn:process>
+</bpmn:definitions>

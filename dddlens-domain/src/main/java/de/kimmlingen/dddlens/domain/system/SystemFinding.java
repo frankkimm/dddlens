@@ -158,12 +158,93 @@ public record SystemFinding(Severity severity, Category category, String partici
         DISTRIBUTION_INCOMPATIBLE(Severity.WARNING),
 
         /** Several receivers share a channel with one receiver per message; each gets only part of the messages. */
-        SHARED_POINT_TO_POINT(Severity.WARNING);
+        SHARED_POINT_TO_POINT(Severity.WARNING),
 
+        /** The resources of a delivery could not be rendered: the tool reported an error or is not available. */
+        DEPLOYMENT_NOT_RENDERED("DDDLENS-160", Severity.ERROR),
+
+        /** A definition refers to a branch, a chart, a file of values or an address that does not exist. */
+        DEPLOYMENT_REFERENCE_MISSING("DDDLENS-161", Severity.ERROR),
+
+        /** A file of values next to delivered ones is used by no definition. */
+        VALUES_NOT_DELIVERED("DDDLENS-162", Severity.INFO),
+
+        /** Two definitions deliver the same chart into the same namespace. */
+        DEPLOYMENT_DUPLICATED("DDDLENS-163", Severity.WARNING),
+
+        /** A delivered workload belongs to no application of the workspace. */
+        DEPLOYMENT_UNASSIGNED("DDDLENS-164", Severity.WARNING),
+
+        /** A delivered workload fits several applications of the workspace; it is assigned to none. */
+        DEPLOYMENT_AMBIGUOUS("DDDLENS-165", Severity.WARNING),
+
+        /** A property read in the code gets no value in an environment. */
+        PROPERTY_WITHOUT_VALUE("DDDLENS-166", Severity.WARNING),
+
+        /** A workload sets no resource limits. */
+        WORKLOAD_WITHOUT_LIMITS("DDDLENS-167", Severity.INFO),
+
+        /** A serving workload has no probes. */
+        WORKLOAD_WITHOUT_PROBES("DDDLENS-168", Severity.INFO),
+
+        /** An image names no fixed state: no tag, or {@code latest}. */
+        IMAGE_WITHOUT_FIXED_STATE("DDDLENS-169", Severity.WARNING),
+
+        /** The selector of a service matches no workload of its delivery. */
+        SERVICE_WITHOUT_WORKLOAD("DDDLENS-170", Severity.WARNING),
+
+        /** A rule of an access from outside leads to no operation of the application. */
+        ACCESS_WITHOUT_ENDPOINT("DDDLENS-171", Severity.WARNING),
+
+        /** Management endpoints such as health, metrics or an interface browser are reachable from outside. */
+        MANAGEMENT_ENDPOINT_EXPOSED("DDDLENS-172", Severity.WARNING),
+
+        /** A call of the code is not permitted by the rules of network and mesh. */
+        CALL_WITHOUT_PERMISSION("DDDLENS-173", Severity.WARNING),
+
+        /** A rule of network or mesh permits a call no code makes. */
+        PERMISSION_WITHOUT_CALL("DDDLENS-174", Severity.WARNING),
+
+        /** Calls are retried both by the mesh and by the client in the code. */
+        RETRY_DUPLICATED("DDDLENS-175", Severity.WARNING),
+
+        /** Calls are limited in time both by the mesh and by the client in the code. */
+        TIMEOUT_DUPLICATED("DDDLENS-176", Severity.WARNING),
+
+        /** The catalogue names an interface the code of the application does not offer or use. */
+        CATALOG_API_NOT_IN_CODE("DDDLENS-177", Severity.WARNING),
+
+        /** The code offers or uses an interface the catalogue does not name. */
+        CODE_API_NOT_IN_CATALOG("DDDLENS-178", Severity.WARNING),
+
+        /** An entry of the catalogue refers to something that does not exist. */
+        CATALOG_REFERENCE_MISSING("DDDLENS-179", Severity.WARNING),
+
+        /** The catalogue names an image no delivered workload runs. */
+        CATALOG_IMAGE_WITHOUT_WORKLOAD("DDDLENS-180", Severity.WARNING),
+
+        /** A chart depends on a chart that is not in its folder of dependencies; it is rendered without it. */
+        CHART_DEPENDENCY_MISSING("DDDLENS-181", Severity.WARNING);
+
+        private final String code;
         private final Severity severity;
 
         Category(final Severity severity) {
+            this(null, severity);
+        }
+
+        Category(final String code, final Severity severity) {
+            this.code = code;
             this.severity = severity;
+        }
+
+        /**
+         * The code of the category, e.g. {@code DDDLENS-160}; categories older than the codes have none.
+         *
+         * @return the code, if the category has one
+         */
+        public java.util.Optional<String> code() {
+            return java.util.Optional.ofNullable(code);
         }
 
         /**

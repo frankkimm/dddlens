@@ -40,8 +40,10 @@ public class GitProjectRevisionAdapter implements ProjectRevisionPort {
                 return Optional.empty();
             }
             final Result status = git.run(directory, "status", "--porcelain", "--untracked-files=no");
+            final Result remote = git.run(directory, "remote", "get-url", "origin");
             return Optional.of(new Revision(head.output().strip(), status.exitCode() == 0
-                && !status.output().isBlank()));
+                && !status.output().isBlank(), remote.exitCode() == 0 && !remote.output().isBlank()
+                    ? remote.output().strip() : null));
         } catch (final IOException | RuntimeException e) {
             // no git, no repository: no revision
             return Optional.empty();

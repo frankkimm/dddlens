@@ -8,6 +8,7 @@ import de.kimmlingen.dddlens.application.analysis.port.in.WorkspaceAnalysisResul
 import de.kimmlingen.dddlens.application.error.DddlensException;
 import de.kimmlingen.dddlens.application.workspace.model.RepositorySettings;
 import de.kimmlingen.dddlens.application.workspace.model.RunOptions;
+import de.kimmlingen.dddlens.domain.deployment.DeploymentSettings;
 import de.kimmlingen.dddlens.domain.workspace.ApiSource;
 import de.kimmlingen.dddlens.domain.workspace.SourceSelection;
 import java.io.PrintWriter;
@@ -179,7 +180,38 @@ public class AnalyzeCommand implements Callable<Integer>, UsesPlugins {
         }
         frontends(out, result.frontends());
         contracts(out, result.contracts());
+        deployments(out, result.deployments());
         out.flush();
+    }
+
+    /**
+     * The found definitions of deliveries and charts as the section {@code deployments} of the workspace file.
+     */
+    static void deployments(final PrintWriter out, final List<DeploymentSettings.Source> sources) {
+        if (sources.isEmpty()) {
+            return;
+        }
+        out.println();
+        out.println("Deliveries found in the projects - proposed section:");
+        out.println("deployments:");
+        out.println("  sources:");
+        for (final DeploymentSettings.Source source : sources) {
+            out.println("    - repository: " + source.repository());
+            out.println("      ref: " + source.ref());
+            if (!source.paths().isEmpty()) {
+                out.println("      paths: [" + String.join(", ", source.paths()) + "]");
+            }
+            if (!source.charts().isEmpty()) {
+                out.println("      charts:");
+            }
+            for (final DeploymentSettings.ChartSetting chart : source.charts()) {
+                out.println("        - path: " + chart.path());
+                out.println("          environments:");
+                chart.environments().forEach(environment -> out.println("            - { name: "
+                    + environment.name() + (environment.values().isEmpty() ? "" : ", values: ["
+                        + String.join(", ", environment.values()) + "]") + " }"));
+            }
+        }
     }
 
     /**

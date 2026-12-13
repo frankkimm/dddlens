@@ -4,9 +4,11 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import de.kimmlingen.dddlens.application.exploration.model.view.ApplicationCard;
+import de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView;
 import de.kimmlingen.dddlens.application.exploration.model.view.ElementRef;
 import de.kimmlingen.dddlens.application.exploration.model.view.View;
 import de.kimmlingen.dddlens.application.exploration.port.in.ReadSourceFileUseCase;
+import de.kimmlingen.dddlens.application.recording.model.DeploymentAssignmentResult;
 import de.kimmlingen.dddlens.application.recording.model.PrefixResult;
 import de.kimmlingen.dddlens.bootstrap.DddlensRunner;
 import de.kimmlingen.dddlens.domain.api.PrefixMapping;
@@ -59,7 +61,29 @@ class ContractTest {
         entry("FrontendElementView", View.FrontendElement.class),
         entry("SpecificationRow", View.SpecificationRow.class),
         entry("PrefixMapping", PrefixMapping.class), entry("PrefixResult", PrefixResult.class),
-        entry("PrefixRequest", CommandController.PrefixRequest.class));
+        entry("PrefixRequest", CommandController.PrefixRequest.class),
+        entry("DeploymentView", DeploymentView.Overview.class),
+        entry("EnvironmentColumn", DeploymentView.EnvironmentColumn.class),
+        entry("MatrixRow", DeploymentView.MatrixRow.class), entry("MatrixCell", DeploymentView.MatrixCell.class),
+        entry("DefinitionRow", DeploymentView.DefinitionRow.class),
+        entry("CatalogRow", DeploymentView.CatalogRow.class), entry("CatalogLink", DeploymentView.CatalogLink.class),
+        entry("DeploymentFinding", DeploymentView.FindingRow.class),
+        entry("SourceLink", DeploymentView.SourceLink.class), entry("DeploymentTreeView", DeploymentView.Tree.class),
+        entry("TreeCard", DeploymentView.TreeCard.class), entry("TreeFrame", DeploymentView.TreeFrame.class),
+        entry("TreeRow", DeploymentView.TreeRow.class), entry("TreeEdge", DeploymentView.TreeEdge.class),
+        entry("DeploymentResourceView", DeploymentView.ResourceDetail.class),
+        entry("ResourceFact", DeploymentView.Fact.class), entry("DeploymentIconsView", DeploymentView.Icons.class),
+        entry("ResourceIcon", DeploymentView.Icon.class),
+        entry("PropertiesView", DeploymentView.Properties.class), entry("PropertyRow", DeploymentView.PropertyRow.class),
+        entry("PropertyCell", DeploymentView.PropertyCell.class), entry("ReachabilityView",
+            DeploymentView.Reachability.class), entry("AccessRow", DeploymentView.AccessRow.class),
+        entry("MeshView", DeploymentView.Mesh.class), entry("MeshRow", DeploymentView.MeshRow.class),
+        entry("EnvironmentComparisonView", DeploymentView.Comparison.class),
+        entry("EnvironmentDifferenceRow", DeploymentView.DifferenceRow.class),
+        entry("DeploymentSourceView", DeploymentView.SourceFile.class),
+        entry("SourceOpenRequest", CommandController.SourceOpenRequest.class),
+        entry("DeploymentAssignmentRequest", CommandController.DeploymentAssignmentRequest.class),
+        entry("DeploymentAssignmentResult", DeploymentAssignmentResult.class));
 
     private static JsonNode contract;
 

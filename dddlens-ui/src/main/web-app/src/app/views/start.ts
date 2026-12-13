@@ -54,7 +54,7 @@ import { BrowseButton } from '../ui/browse-button';
         </div>
       }
     } @else {
-      <div class="skeleton" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
+      <div class="skeleton" role="status" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
     }`,
   styles: `
     .start h1 { font-size: 26px; margin-bottom: 6px; }

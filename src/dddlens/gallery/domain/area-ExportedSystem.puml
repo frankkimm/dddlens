@@ -53,6 +53,8 @@ package "ExportedSystem" as F_ExportedSystem <<Model>> {
     {field} contractDetails: List<ExportedSystem.ContractChannelDetail>
     {field} channelLinks: List<ExportedSystem.ChannelLink>
     {field} findings: List<ExportedSystem.Finding>
+    {field} processLinks: List<ProcessLink>
+    {field} deployment: ExportedDeployment
   }
   class "⟦d:dom⟧ Participant" as C_ExportedSystem__Participant <<ValueObject>> {
     {field} name: String
@@ -127,6 +129,23 @@ package "ExportedSystem" as F_ExportedSystem <<Model>> {
     {field} subject: String
     {field} message: String
   }
+  class "⟦d:dom⟧ ProcessLink" as C_ExportedSystem__ProcessLink <<ValueObject>> {
+    {field} application: String
+    {field} process: String
+    {field} name: String
+    {field} deployed: boolean
+    {field} performers: List<String>
+    {field} reached: List<String>
+    {field} calls: List<ProcessLink.Call>
+    {field} messages: List<ProcessLink.Message>
+    {field} deliveries: List<ProcessDelivery>
+    {field} stepCalls: List<StepCall>
+  }
+  class "⟦d:dom⟧ ExportedDeployment" as C_ExportedSystem__ExportedDeployment <<ValueObject>> {
+    {field} model: DeploymentModel
+    {field} trees: List<ResourceTreeDrawing>
+    {field} catalog: Catalog
+  }
   class "⟦d:dom⟧ FrontendApplication" as C_ExportedSystem__FrontendApplication <<ValueObject>> {
     {field} name: String
     {field} framework: String
@@ -152,6 +171,34 @@ package "ExportedSystem" as F_ExportedSystem <<Model>> {
     {field} senders: List<ContractChannelDrawing.End>
     {field} receivers: List<ContractChannelDrawing.End>
     {field} steps: List<ContractChannelDrawing.Step>
+  }
+  class "Call" as C_ExportedSystem__Call <<ValueObject>> {
+    {field} element: String
+    {field} process: String
+    {field} application: String
+    {field} key: String
+  }
+  class "⟦d:dom⟧ Message" as C_ExportedSystem__Message <<ValueObject>> {
+    {field} message: String
+    {field} application: String
+    {field} process: String
+    {field} basis: ProcessLink.Basis
+  }
+  class "⟦d:dom⟧ DeploymentModel" as C_ExportedSystem__DeploymentModel <<ValueObject>> {
+    {field} definitions: List<DeliveryDefinition>
+    {field} environments: List<Environment>
+    {field} deliveries: List<Delivery>
+    {field} icons: Map<String, ResourceIcon>
+    {field} properties: List<PropertyValues>
+    {field} reachability: List<Reachability.Reach>
+    {field} meshRules: List<MeshCheck.MeshRule>
+  }
+  class "⟦d:dom⟧ ResourceTreeDrawing" as C_ExportedSystem__ResourceTreeDrawing <<ValueObject>> {
+    {field} environment: String
+    {field} application: String
+    {field} sources: List<ResourceTreeDrawing.Card>
+    {field} frames: List<ResourceTreeDrawing.Frame>
+    {field} edges: List<ResourceTreeDrawing.Edge>
   }
   class "⟦d:dom⟧ Route" as C_ExportedSystem__Route <<ValueObject>> {
     {field} path: String
@@ -223,6 +270,80 @@ package "ExportedSystem" as F_ExportedSystem <<Model>> {
     {field} table: String
     {field} to: String
   }
+  class "⟦d:dom⟧ Basis" as C_ExportedSystem__Basis <<Enum>> {
+    {field} MODEL
+    {field} CODE
+  }
+  class "⟦d:dom⟧ DeliveryDefinition" as C_ExportedSystem__DeliveryDefinition <<ValueObject>> {
+    {field} name: String
+    {field} kind: DeliveryDefinition.Kind
+    {field} sources: List<DeliveryDefinition.Source>
+    {field} namespace: String
+    {field} cluster: String
+    {field} releaseName: String
+    {field} origin: DeliveryDefinition.Origin
+    {field} parent: String
+  }
+  class "⟦d:dom⟧ Delivery" as C_ExportedSystem__Delivery <<ValueObject>> {
+    {field} definition: String
+    {field} chart: Delivery.ChartSource
+    {field} values: List<Delivery.ValuesSource>
+    {field} namespace: String
+    {field} environment: String
+    {field} release: String
+    {field} applications: List<String>
+    {field} rendering: Delivery.Rendering
+    {field} message: String
+    {field} resources: List<Resource>
+  }
+  class "⟦d:dom⟧ ResourceIcon" as C_ExportedSystem__ResourceIcon <<ValueObject>> {
+    {field} kind: String
+    {field} origin: ResourceIcon.Origin
+    {field} svg: String
+    {field} svgSmall: String
+    {field} sprite: String
+  }
+  class "⟦d:dom⟧ PropertyValues" as C_ExportedSystem__PropertyValues <<ValueObject>> {
+    {field} application: String
+    {field} key: String
+    {field} values: List<PropertyValues.EnvironmentValue>
+    {field} channels: List<String>
+    {field} readers: List<String>
+  }
+  class "⟦d:dom⟧ Reach" as C_ExportedSystem__Reach <<ValueObject>> {
+    {field} application: String
+    {field} environment: String
+    {field} access: String
+    {field} hosts: List<String>
+    {field} path: String
+    {field} operations: List<String>
+    {field} management: boolean
+  }
+  class "⟦d:dom⟧ MeshRule" as C_ExportedSystem__MeshRule <<ValueObject>> {
+    {field} from: String
+    {field} to: String
+    {field} environment: String
+    {field} kind: MeshCheck.Kind
+    {field} text: String
+    {field} resource: String
+  }
+  class "⟦d:dom⟧ Card" as C_ExportedSystem__Card <<ValueObject>> {
+    {field} id: String
+    {field} kind: String
+    {field} name: String
+    {field} lines: List<String>
+    {field} findings: List<String>
+    {field} target: ResourceTreeDrawing.Target
+  }
+  class "⟦a.out:aor⟧ Frame" as C_ExportedSystem__Frame <<ValueObject>> {
+    {field} namespace: String
+    {field} rows: List<ResourceTreeDrawing.Row>
+  }
+  class "⟦a.out:aor⟧ Edge" as C_ExportedSystem__Edge <<ValueObject>> {
+    {field} from: String
+    {field} to: String
+    {field} label: String
+  }
   class "⟦d:dom⟧ SourceLocation" as C_ExportedSystem__SourceLocation <<ValueObject>> {
     {field} file: String
     {field} line: int
@@ -247,6 +368,125 @@ package "ExportedSystem" as F_ExportedSystem <<Model>> {
     {field} UNREACHABLE_CALL
     {field} AMBIGUOUS
   }
+  class "Kind" as C_ExportedSystem__Kind <<Enum>> {
+    {field} SINGLE
+    {field} GENERATED
+    {field} AGGREGATE
+  }
+  class "Source" as C_ExportedSystem__Source <<ValueObject>> {
+    {field} repository: String
+    {field} ref: String
+    {field} path: String
+    {field} values: List<DeliveryDefinition.ValuesReference>
+    {field} recurse: boolean
+    {field} reference: String
+  }
+  class "Origin" as C_ExportedSystem__Origin <<ValueObject>> {
+    {field} repository: String
+    {field} ref: String
+    {field} file: String
+    {field} line: int
+  }
+  class "⟦d:dom⟧ ChartSource" as C_ExportedSystem__ChartSource <<ValueObject>> {
+    {field} repository: String
+    {field} reachedAs: String
+    {field} ref: String
+    {field} commit: String
+    {field} path: String
+    {field} name: String
+    {field} version: String
+    {field} appVersion: String
+  }
+  class "⟦d:dom⟧ ValuesSource" as C_ExportedSystem__ValuesSource <<ValueObject>> {
+    {field} repository: String
+    {field} ref: String
+    {field} commit: String
+    {field} path: String
+    {field} exists: boolean
+  }
+  class "⟦d:dom⟧ Rendering" as C_ExportedSystem__Rendering <<Enum>> {
+    {field} RENDERED
+    {field} NOT_RENDERED
+    {field} NOT_IN_WORKSPACE
+  }
+  class "⟦d:dom⟧ Resource" as C_ExportedSystem__Resource <<ValueObject>> {
+    {field} kind: String
+    {field} apiGroup: String
+    {field} name: String
+    {field} namespace: String
+    {field} labels: Map<String, String>
+    {field} references: List<String>
+    {field} template: String
+    {field} concept: ResourceConcept
+    {field} application: String
+    {field} line: int
+    {field} manifest: String
+  }
+  class "Origin" as C_ExportedSystem__Origin <<Enum>> {
+    {field} OFFICIAL
+    {field} OWN
+  }
+  class "⟦d:dom⟧ EnvironmentValue" as C_ExportedSystem__EnvironmentValue <<ValueObject>> {
+    {field} environment: String
+    {field} profile: String
+    {field} value: String
+    {field} source: PropertyValues.Source
+    {field} variable: String
+    {field} holder: String
+    {field} origins: List<SourceLocation>
+    {field} place: String
+    {field} entries: List<SourceLocation>
+  }
+  class "Kind" as C_ExportedSystem__Kind <<Enum>> {
+    {field} PERMISSION
+    {field} EXTERNAL
+    {field} CONNECTION
+    {field} NETWORK
+  }
+  class "Target" as C_ExportedSystem__Target <<ValueObject>> {
+    {field} kind: ResourceTreeDrawing.Target.Kind
+    {field} key: String
+    {field} source: SourceLocation
+  }
+  class "⟦d:dom⟧ Row" as C_ExportedSystem__Row <<ValueObject>> {
+    {field} group: ResourceGroup
+    {field} cards: List<ResourceTreeDrawing.Card>
+  }
+  class "⟦d:dom⟧ ValuesReference" as C_ExportedSystem__ValuesReference <<ValueObject>> {
+    {field} repository: String
+    {field} ref: String
+    {field} path: String
+  }
+  class "⟦d:dom⟧ ResourceConcept" as C_ExportedSystem__ResourceConcept <<ValueObject>>
+  class "Source" as C_ExportedSystem__Source <<Enum>> {
+    {field} VARIABLE
+    {field} CONFIGURATION
+    {field} SECRET
+    {field} FILE
+    {field} DEFAULT
+    {field} NONE
+  }
+  class "⟦d:dom⟧ SourceLocation" as C_ExportedSystem__SourceLocation <<ValueObject>> {
+    {field} repository: String
+    {field} ref: String
+    {field} commit: String
+    {field} path: String
+    {field} line: int
+  }
+  class "Kind" as C_ExportedSystem__Kind <<Enum>> {
+    {field} NONE
+    {field} SOURCE
+    {field} APPLICATION
+    {field} PROCESS
+  }
+  class "⟦d:dom⟧ ResourceGroup" as C_ExportedSystem__ResourceGroup <<Enum>> {
+    {field} WORKLOAD
+    {field} ACCESS
+    {field} CONFIGURATION
+    {field} NETWORK
+    {field} OBSERVATION
+    {field} OTHER
+  }
   C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__Participant : participants 0..*
   C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__InterfaceLink : interfaceRelations 0..*
   C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__ContextLink : contextRelations 0..*
@@ -256,9 +496,15 @@ package "ExportedSystem" as F_ExportedSystem <<Model>> {
   C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__ContractChannelDetail : contractDetails 0..*
   C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__ChannelLink : channelLinks 0..*
   C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__Finding : findings 0..*
+  C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__ProcessLink : processLinks 0..*
+  C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__ExportedDeployment : deployment
   C_ExportedSystem__AnalysedFrontend *-- C_ExportedSystem__FrontendApplication : frontend
   C_ExportedSystem__AnalysedFrontend *-- C_ExportedSystem__ApiMatch : match
   C_ExportedSystem__ContractChannelDetail *-- C_ExportedSystem__ContractChannelDrawing : drawing
+  C_ExportedSystem__ProcessLink *-- C_ExportedSystem__Call : calls 0..*
+  C_ExportedSystem__ProcessLink *-- C_ExportedSystem__Message : messages 0..*
+  C_ExportedSystem__ExportedDeployment *-- C_ExportedSystem__DeploymentModel : model
+  C_ExportedSystem__ExportedDeployment *-- C_ExportedSystem__ResourceTreeDrawing : trees 0..*
   C_ExportedSystem__FrontendApplication *-- C_ExportedSystem__Route : routes 0..*
   C_ExportedSystem__FrontendApplication *-- C_ExportedSystem__FrontendComponent : components 0..*
   C_ExportedSystem__FrontendApplication *-- C_ExportedSystem__FrontendService : services 0..*
@@ -270,6 +516,16 @@ package "ExportedSystem" as F_ExportedSystem <<Model>> {
   C_ExportedSystem__ContractChannelDrawing *-- C_ExportedSystem__End : senders 0..*
   C_ExportedSystem__ContractChannelDrawing *-- C_ExportedSystem__End : receivers 0..*
   C_ExportedSystem__ContractChannelDrawing *-- C_ExportedSystem__Step : steps 0..*
+  C_ExportedSystem__Message *-- C_ExportedSystem__Basis : basis
+  C_ExportedSystem__DeploymentModel *-- C_ExportedSystem__DeliveryDefinition : definitions 0..*
+  C_ExportedSystem__DeploymentModel *-- C_ExportedSystem__Delivery : deliveries 0..*
+  C_ExportedSystem__DeploymentModel *-- C_ExportedSystem__ResourceIcon : icons 0..*
+  C_ExportedSystem__DeploymentModel *-- C_ExportedSystem__PropertyValues : properties 0..*
+  C_ExportedSystem__DeploymentModel *-- C_ExportedSystem__Reach : reachability 0..*
+  C_ExportedSystem__DeploymentModel *-- C_ExportedSystem__MeshRule : meshRules 0..*
+  C_ExportedSystem__ResourceTreeDrawing *-- C_ExportedSystem__Card : sources 0..*
+  C_ExportedSystem__ResourceTreeDrawing *-- C_ExportedSystem__Frame : frames 0..*
+  C_ExportedSystem__ResourceTreeDrawing *-- C_ExportedSystem__Edge : edges 0..*
   C_ExportedSystem__Route *-- C_ExportedSystem__SourceLocation : source
   C_ExportedSystem__FrontendComponent *-- C_ExportedSystem__SourceLocation : source
   C_ExportedSystem__FrontendService *-- C_ExportedSystem__SourceLocation : source
@@ -281,6 +537,34 @@ package "ExportedSystem" as F_ExportedSystem <<Model>> {
   C_ExportedSystem__OperationTarget *-- C_ExportedSystem__ApiEndpoint : endpoint
   C_ExportedSystem__OperationTarget *-- C_ExportedSystem__ApiCall : callers 0..*
   C_ExportedSystem__ApiFinding *-- C_ExportedSystem__Kind : kind
+  C_ExportedSystem__DeliveryDefinition *-- C_ExportedSystem__Kind : kind
+  C_ExportedSystem__DeliveryDefinition *-- C_ExportedSystem__Source : sources 0..*
+  C_ExportedSystem__DeliveryDefinition *-- C_ExportedSystem__Origin : origin
+  C_ExportedSystem__Delivery *-- C_ExportedSystem__ChartSource : chart
+  C_ExportedSystem__Delivery *-- C_ExportedSystem__ValuesSource : values 0..*
+  C_ExportedSystem__Delivery *-- C_ExportedSystem__Rendering : rendering
+  C_ExportedSystem__Delivery *-- C_ExportedSystem__Resource : resources 0..*
+  C_ExportedSystem__ResourceIcon *-- C_ExportedSystem__Origin : origin
+  C_ExportedSystem__PropertyValues *-- C_ExportedSystem__EnvironmentValue : values 0..*
+  C_ExportedSystem__MeshRule *-- C_ExportedSystem__Kind : kind
+  C_ExportedSystem__Card *-- C_ExportedSystem__Target : target
+  C_ExportedSystem__Frame *-- C_ExportedSystem__Row : rows 0..*
+  C_ExportedSystem__Source *-- C_ExportedSystem__ValuesReference : values 0..*
+  C_ExportedSystem__Resource *-- C_ExportedSystem__ResourceConcept : concept
+  C_ExportedSystem__EnvironmentValue *-- C_ExportedSystem__Source : source
+  C_ExportedSystem__EnvironmentValue *-- C_ExportedSystem__SourceLocation : origins 0..*
+  C_ExportedSystem__EnvironmentValue *-- C_ExportedSystem__SourceLocation : entries 0..*
+  C_ExportedSystem__Target *-- C_ExportedSystem__Kind : kind
+  C_ExportedSystem__Target *-- C_ExportedSystem__SourceLocation : source
+  C_ExportedSystem__Row *-- C_ExportedSystem__ResourceGroup : group
+  C_ExportedSystem__Row *-- C_ExportedSystem__Card : cards 0..*
+}
+class "⟦in:app⟧ AnalyzeWorkspaceCommand" as C_AnalyzeWorkspaceCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} applications: Set<String>
+  {field} runOptions: RunOptions
+  {field} options: AnalysisOptions
+  {field} progress: AnalysisProgress
 }
 class "⟦in:app⟧ CompareCodeStatesCommand" as C_CompareCodeStatesCommand <<DomainCommand>> {
   {field} workspaceFile: Path
@@ -310,12 +594,16 @@ class "⟦in:app⟧ Command" as C_Command <<DomainCommand>> {
   {field} application: String
   {field} type: String
   {field} ide: Ide
+  {field} file: SourceLocation
 }
 class "⟦in:app⟧ RunWorkspaceCommand" as C_RunWorkspaceCommand <<DomainCommand>> {
   {field} workspaceFile: Path
   {field} applications: Set<String>
   {field} options: RunOptions
   {field} progress: WorkspaceProgress
+}
+class "⟦in:app⟧ AnalyzeWorkspaceUseCase" as C_AnalyzeWorkspaceUseCase <<ApplicationService>> {
+  {field} + WorkspaceAnalysisResult execute(AnalyzeWorkspaceCommand)
 }
 class "⟦in:app⟧ CompareCodeStatesUseCase" as C_CompareCodeStatesUseCase <<ApplicationService>> {
   {field} + CodeStatesDiff execute(CompareCodeStatesCommand)
@@ -341,6 +629,9 @@ class "⟦app:app⟧ DiffService" as C_DiffService <<ApplicationService>> {
   {field} + Optional<String> readFile(Path)
   {field} + ExportedModel readModel(String, String)
   {field} + ExportedSystem readSystem(String, String)
+}
+class "⟦in:app⟧ AssignProcessMessageUseCase" as C_AssignProcessMessageUseCase <<ApplicationService>> {
+  {field} + ProcessMessageResult execute(ProcessMessageCommand)
 }
 class "⟦in:app⟧ ChangeRulesUseCase" as C_ChangeRulesUseCase <<ApplicationService>> {
   {field} + RuleChangeResult execute(RuleCommand)
@@ -393,6 +684,9 @@ class "⟦app:app⟧ CorrectionService" as C_CorrectionService <<ApplicationServ
   {field} + CorrectionResult preview(CorrectionCommand)
   {field} + CorrectionResult save(CorrectionCommand)
 }
+class "⟦app:app⟧ ProcessMessageService" as C_ProcessMessageService <<ApplicationService>> {
+  {field} + ProcessMessageResult assign(ProcessMessageCommand)
+}
 class "⟦app:app⟧ RulesService" as C_RulesService <<ApplicationService>> {
   {field} + RulesService.Analysed analysed(String, DddlensConfiguration)
   {field} + View.Configuration configuration(String)
@@ -400,6 +694,27 @@ class "⟦app:app⟧ RulesService" as C_RulesService <<ApplicationService>> {
   {field} + Thread prepareInBackground()
   {field} + RuleChangeResult preview(RuleCommand)
   {field} + RuleChangeResult save(RuleCommand)
+}
+class "⟦out:app⟧ DeploymentAnalysisPort" as C_DeploymentAnalysisPort <<SecondaryPort>> {
+  {field} + boolean available()
+  {field} + DependencyBuild buildDependencies(Path, Duration)
+  {field} + List<DeliveryDefinition> definitions(DefinitionFiles)
+  {field} + Map<String, ResourceIcon> icons()
+  {field} + RenderResult render(ChartRequest)
+  {field} + String unavailable()
+}
+class "⟦app:app⟧ DeploymentDiscoveryService" as C_DeploymentDiscoveryService <<ApplicationService>> {
+  {field} + List<DeploymentSettings.Source> propose(Workspace)
+  {field} + Optional<DeploymentSettings.Source> propose(String, String, Path)
+}
+class "⟦app:app⟧ DeploymentService" as C_DeploymentService <<ApplicationService>> {
+  {field} + SystemModel apply(Workspace, SystemModel)
+  {field} + SourceCopies copies(Workspace)
+  {field} + void forget()
+  {field} + DeploymentOutcome prepare(Workspace, Path, boolean)
+}
+class "⟦in:app⟧ FetchChartDependenciesUseCase" as C_FetchChartDependenciesUseCase <<ApplicationService>> {
+  {field} + DependencyBuild execute(String, String, String)
 }
 class "⟦in:app⟧ LoadViewUseCase" as C_LoadViewUseCase <<ApplicationService>> {
   {field} + View execute(ViewQuery)
@@ -458,8 +773,14 @@ class "⟦app:app⟧ ComparisonService" as C_ComparisonService <<ApplicationServ
 class "⟦app:app⟧ HistoryService" as C_HistoryService <<ApplicationService>> {
   {field} + View.History history(String, int, int)
 }
+class "⟦in:app⟧ AddProcessSourceUseCase" as C_AddProcessSourceUseCase <<ApplicationService>> {
+  {field} + ProcessSourceResult execute(ProcessSourceCommand)
+}
 class "⟦in:app⟧ AssignChannelUseCase" as C_AssignChannelUseCase <<ApplicationService>> {
   {field} + ChannelDeclarationResult execute(ChannelAssignmentCommand)
+}
+class "⟦in:app⟧ AssignDeploymentUseCase" as C_AssignDeploymentUseCase <<ApplicationService>> {
+  {field} + DeploymentAssignmentResult execute(DeploymentAssignmentCommand)
 }
 class "⟦in:app⟧ ChangeSettingsUseCase" as C_ChangeSettingsUseCase <<ApplicationService>> {
   {field} + View.Settings execute(SettingsCommand)
@@ -497,6 +818,9 @@ class "⟦app:app⟧ PendingChangesService" as C_PendingChangesService <<Applica
 class "⟦app:app⟧ PrefixService" as C_PrefixService <<ApplicationService>> {
   {field} + PrefixResult set(PrefixCommand)
 }
+class "⟦app:app⟧ ProcessSourceService" as C_ProcessSourceService <<ApplicationService>> {
+  {field} + ProcessSourceResult add(ProcessSourceCommand)
+}
 class "⟦app:app⟧ RecordingService" as C_RecordingService <<ApplicationService>> {
   {field} + RecordResult record(Set, boolean, String)
   {field} + Optional<RecordingService.Repository> repository()
@@ -527,12 +851,36 @@ class "⟦app:app⟧ WizardService" as C_WizardService <<ApplicationService>> {
 class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationService>> {
   {field} + WorkspaceResult execute(RunWorkspaceCommand)
 }
+class "⟦app:app⟧ SystemOverviewService" as C_SystemOverviewService <<ApplicationService>> {
+  {field} + SourceCopies copies(Workspace)
+  {field} + SystemResult create(Workspace, Collection)
+  {field} + SystemResult create(Workspace, Collection, List)
+  {field} + SystemResult create(Workspace, Collection, List, Map)
+  {field} + Optional<SystemModel> model(Workspace, Collection)
+  {field} + Optional<SystemModel> model(Workspace, Collection, List)
+  {field} + Optional<SystemModel> model(Workspace, Collection, List, Map)
+  {field} + DeploymentOutcome prepareDeployment(Workspace, Path, boolean)
+}
 class "⟦d:dom⟧ ApiMatchingService" as C_ApiMatchingService <<DomainService>> {
   {field} + ApiMatch match(FrontendApplication, List, Map, Map)
 }
 class "⟦d:dom⟧ GeneratedEndpoints" as C_GeneratedEndpoints <<DomainService>> {
   {field} + Map<String, List<ApiEndpoint>> complete(Map, List)
   {field} + ArchitectureModel complete(ArchitectureModel, List)
+}
+class "⟦d:dom⟧ DeliveryCheck" as C_DeliveryCheck <<DomainService>> {
+  {field} + List<SystemFinding> duplicates(Collection)
+  {field} + SystemFinding missing(DeliveryDefinition, String, String)
+  {field} + List<SystemFinding> notDelivered(Collection, Set)
+  {field} + List<SystemFinding> rendered(Delivery)
+  {field} + String subject(Delivery, Resource)
+}
+class "⟦d:dom⟧ DeploymentComparison" as C_DeploymentComparison <<DomainService>> {
+  {field} + List<DeploymentComparison.Difference> compare(String, DeploymentModel, String, DeploymentModel, String)
+  {field} + List<DeploymentComparison.Difference> compareStates(DeploymentModel, DeploymentModel)
+}
+class "⟦d:dom⟧ TemplateLines" as C_TemplateLines <<DomainService>> {
+  {field} + List<Resource> locate(List, Function)
 }
 class "⟦d:dom⟧ SystemDiffService" as C_SystemDiffService <<DomainService>> {
   {field} + SystemDiff compare(ExportedSystem, ExportedSystem)
@@ -541,6 +889,13 @@ class "⟦d:dom⟧ FrontendReach" as C_FrontendReach <<DomainService>> {
   {field} + FrontendReach.Reached reach(FrontendApplication, Route)
   {field} + List<ApiCall> unreachable(FrontendApplication)
 }
+class "⟦d:dom⟧ ProcessLinks" as C_ProcessLinks <<DomainService>> {
+  {field} + List<ProcessDelivery> deliveries(DeploymentModel, String)
+  {field} + List<ProcessLink> of(Map, Collection)
+  {field} + List<ProcessLink> of(Map, Collection, ProcessLinks.ChannelReceivers)
+}
+C_AnalyzeWorkspaceUseCase --> C_DeploymentDiscoveryService
+C_AnalyzeWorkspaceCommand ..> C_AnalyzeWorkspaceUseCase : «is processed by» AnalyzeWorkspaceHandler.execute
 C_SystemExportReaderPort ..> C_ExportedSystem__ExportedSystem : «provides» SystemExportReaderPort.read
 C_DiffService --> C_SystemExportReaderPort
 C_DiffService --> C_SystemDiffService
@@ -557,7 +912,9 @@ C_AccessCorrectionService --> C_RulesService
 C_AnalysisViewService --> C_WorkspaceSnapshotService
 C_CorrectionService --> C_WorkspaceSnapshotService
 C_CorrectionService --> C_AnalysisViewService
+C_ProcessMessageService --> C_WorkspaceSnapshotService
 C_RulesService --> C_WorkspaceSnapshotService
+C_AssignProcessMessageUseCase --> C_ProcessMessageService
 C_ChangeRulesUseCase --> C_RulesService
 C_CorrectAssignmentUseCase --> C_CorrectionService
 C_LoadAccessOptionsUseCase --> C_AccessCorrectionService
@@ -570,9 +927,16 @@ C_PreviewCorrectionUseCase --> C_CorrectionService
 C_PreviewRuleChangeUseCase --> C_RulesService
 C_SetAccessUseCase --> C_AccessCorrectionService
 C_StartAnalysisUseCase --> C_AnalysisViewService
+C_DeploymentAnalysisPort ..> C_ExportedSystem__ExportedSystem : «provides» DeploymentAnalysisPort.definitions DeliveryDefinition
+C_DeploymentAnalysisPort ..> C_ExportedSystem__ExportedSystem : «provides» DeploymentAnalysisPort.icons ResourceIcon
+C_DeploymentDiscoveryService --> C_DeploymentAnalysisPort
+C_DeploymentService --> C_DeploymentAnalysisPort
+C_DeploymentService --> C_DeliveryCheck
 C_StateSnapshotService --> C_WorkspaceSnapshotService
 C_StateSnapshotService --> C_DiffService
 C_WorkspaceSnapshotService --> C_SystemExportReaderPort
+C_FetchChartDependenciesUseCase --> C_WorkspaceSnapshotService
+C_FetchChartDependenciesUseCase --> C_DeploymentAnalysisPort
 C_LoadViewUseCase --> C_WorkspaceSnapshotService
 C_LoadViewUseCase --> C_StateSnapshotService
 C_OpenInIdeUseCase --> C_WorkspaceSnapshotService
@@ -594,10 +958,13 @@ C_LoadHistoryUseCase --> C_HistoryService
 C_ChannelDeclarationService --> C_WorkspaceSnapshotService
 C_PendingChangesService --> C_WorkspaceSnapshotService
 C_PrefixService --> C_WorkspaceSnapshotService
+C_ProcessSourceService --> C_WorkspaceSnapshotService
 C_RecordingService --> C_WorkspaceSnapshotService
 C_SettingsService --> C_WorkspaceSnapshotService
 C_SettingsService --> C_RecordingService
+C_AddProcessSourceUseCase --> C_ProcessSourceService
 C_AssignChannelUseCase --> C_ChannelDeclarationService
+C_AssignDeploymentUseCase --> C_WorkspaceSnapshotService
 C_ChangeSettingsUseCase --> C_SettingsService
 C_CommitChangesUseCase --> C_PendingChangesService
 C_DeclareExternalChannelUseCase --> C_ChannelDeclarationService
@@ -607,28 +974,38 @@ C_LoadSettingsUseCase --> C_SettingsService
 C_RecordStateUseCase --> C_RecordingService
 C_SetPrefixUseCase --> C_PrefixService
 C_WizardService --> C_WorkspaceSnapshotService
+C_WizardService --> C_DeploymentDiscoveryService
 C_GenerateConfigurationUseCase --> C_WizardService
 C_InspectSourcesUseCase --> C_WizardService
 C_SaveWorkspaceUseCase --> C_WizardService
 C_TestBuildCommandUseCase --> C_WizardService
+C_SystemOverviewService --> C_DeploymentService
+C_RunWorkspaceUseCase --> C_SystemOverviewService
 C_RunWorkspaceUseCase --> C_FrontendAnalysisService
 C_RunWorkspaceCommand ..> C_RunWorkspaceUseCase : «is processed by» RunWorkspaceHandler.execute
 C_ApiMatchingService --> C_FrontendReach
 C_ApiMatchingService ..> C_ExportedSystem__ExportedSystem : «uses» FrontendApplication
 C_ApiMatchingService ..> C_ExportedSystem__ExportedSystem : «provides» ApiMatchingService.match ApiMatch
 C_GeneratedEndpoints ..> C_ExportedSystem__ExportedSystem : «provides» GeneratedEndpoints.complete ApiEndpoint
+C_DeliveryCheck ..> C_ExportedSystem__ExportedSystem : «uses» DeliveryDefinition
+C_DeliveryCheck ..> C_ExportedSystem__ExportedSystem : «uses» Delivery
+C_DeliveryCheck ..> C_ExportedSystem__ExportedSystem : «uses» Resource
+C_DeploymentComparison ..> C_ExportedSystem__ExportedSystem : «uses» DeploymentModel
+C_TemplateLines ..> C_ExportedSystem__ExportedSystem : «provides» TemplateLines.locate Resource
 C_SystemDiffService ..> C_ExportedSystem__ExportedSystem : «uses»
 C_FrontendReach ..> C_ExportedSystem__ExportedSystem : «uses» FrontendApplication
 C_FrontendReach ..> C_ExportedSystem__ExportedSystem : «uses» Route
 C_FrontendReach ..> C_ExportedSystem__ExportedSystem : «provides» FrontendReach.unreachable ApiCall
+C_ProcessLinks ..> C_ExportedSystem__ExportedSystem : «provides» ProcessLinks.of ProcessLink
+C_ProcessLinks ..> C_ExportedSystem__ExportedSystem : «uses» DeploymentModel
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |
-|<#FFFFCC> ValueObject | d — Domain | app — dddlens-application |
-|<#FFFFCC> Enum | app — Application | dom — dddlens-domain |
-|<#FFB266> DomainCommand | in — Inbound port |  |
+|<#FFFFCC> ValueObject | d — Domain | aor — dddlens-adapter-out-render |
+|<#FFFFCC> Enum | app — Application | app — dddlens-application |
+|<#FFB266> DomainCommand | in — Inbound port | dom — dddlens-domain |
 |<#EEE8D5> ApplicationService | out — Outbound port |  |
-|<#E0E0E0> DomainService |  |  |
+|<#E0E0E0> DomainService | a.out — Outbound adapter |  |
 |<#FFE6CC> SecondaryPort |  |  |
 endlegend
 right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}

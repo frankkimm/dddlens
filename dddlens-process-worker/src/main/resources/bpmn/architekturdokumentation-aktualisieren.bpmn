@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  xmlns:zeebe="http://camunda.org/schema/zeebe/1.0"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  id="Definitions_dokumentation" targetNamespace="https://github.com/frankkimm/dddlens">
+  <bpmn:collaboration id="Collaboration_dokumentation">
+    <bpmn:participant id="Participant_dddlens" name="dddlens" processRef="architekturdokumentation-aktualisieren" />
+    <bpmn:participant id="Participant_githost" name="Git-Host" />
+    <bpmn:participant id="Participant_ci" name="CI" />
+    <bpmn:messageFlow id="MessageFlow_commit" name="Commit gepusht" sourceRef="Participant_githost" targetRef="Start_commit" />
+    <bpmn:messageFlow id="MessageFlow_pages" name="Seiten veröffentlicht" sourceRef="Task_publish" targetRef="Participant_ci" />
+  </bpmn:collaboration>
+  <bpmn:process id="architekturdokumentation-aktualisieren" name="Architekturdokumentation aktualisieren" isExecutable="true">
+    <bpmn:startEvent id="Start_commit" name="Commit gepusht">
+      <bpmn:documentation>Startet den Lauf über die Nachricht "commit-gepusht". Korrelationsschlüssel der Nachricht ist die Kennung des Workspace: Solange ein Lauf eines Workspace aktiv ist, startet eine weitere Nachricht mit derselben Kennung keinen zweiten.</bpmn:documentation>
+      <bpmn:outgoing>Flow_commit</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="Definition_commit" messageRef="Message_commit" />
+    </bpmn:startEvent>
+    <bpmn:startEvent id="Start_nightly" name="Jede Nacht">
+      <bpmn:documentation>Dokumentiert den nächtlichen Lauf, den die CI bzw. ein Cron-Auftrag anstößt.</bpmn:documentation>
+      <bpmn:outgoing>Flow_nightly</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="Definition_nightly">
+        <bpmn:timeCycle xsi:type="bpmn:tFormalExpression">0 0 2 * * ?</bpmn:timeCycle>
+      </bpmn:timerEventDefinition>
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="Gateway_start">
+      <bpmn:incoming>Flow_commit</bpmn:incoming>
+      <bpmn:incoming>Flow_nightly</bpmn:incoming>
+      <bpmn:outgoing>Flow_load</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_load" name="Workspace laden">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="dddlens.workspace.load" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_load</bpmn:incoming>
+      <bpmn:outgoing>Flow_charts</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:callActivity id="Call_charts" name="Unter-Charts nachladen">
+      <bpmn:extensionElements>
+        <zeebe:calledElement processId="unter-charts-nachladen" propagateAllChildVariables="false" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_charts</bpmn:incoming>
+      <bpmn:outgoing>Flow_analyse</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:serviceTask id="Task_analyse" name="Anwendung analysieren">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="dddlens.application.analyse" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_analyse</bpmn:incoming>
+      <bpmn:outgoing>Flow_compare</bpmn:outgoing>
+      <bpmn:multiInstanceLoopCharacteristics>
+        <bpmn:extensionElements>
+          <zeebe:loopCharacteristics inputCollection="=anwendungen" inputElement="anwendung" />
+        </bpmn:extensionElements>
+      </bpmn:multiInstanceLoopCharacteristics>
+    </bpmn:serviceTask>
+    <bpmn:boundaryEvent id="Boundary_failed" name="Analyse fehlgeschlagen" attachedToRef="Task_analyse">
+      <bpmn:outgoing>Flow_failed</bpmn:outgoing>
+      <bpmn:errorEventDefinition id="Definition_failed" errorRef="Error_analysis" />
+    </bpmn:boundaryEvent>
+    <bpmn:serviceTask id="Task_notify" name="Benachrichtigen">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="dddlens.run.notify" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_failed</bpmn:incoming>
+      <bpmn:outgoing>Flow_failed_end</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_failed" name="Lauf fehlgeschlagen">
+      <bpmn:incoming>Flow_failed_end</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Task_compare" name="Mit letztem Stand vergleichen">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="dddlens.state.compare" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_compare</bpmn:incoming>
+      <bpmn:outgoing>Flow_findings</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_findings" name="Neue Befunde?">
+      <bpmn:incoming>Flow_findings</bpmn:incoming>
+      <bpmn:outgoing>Flow_findings_yes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_findings_no</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_review" name="Befunde sichten">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_findings_yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_release</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_release" name="Freigeben?">
+      <bpmn:incoming>Flow_release</bpmn:incoming>
+      <bpmn:outgoing>Flow_release_yes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_release_no</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_rejected" name="Nicht freigegeben">
+      <bpmn:incoming>Flow_release_no</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="Gateway_render">
+      <bpmn:incoming>Flow_release_yes</bpmn:incoming>
+      <bpmn:incoming>Flow_findings_no</bpmn:incoming>
+      <bpmn:outgoing>Flow_render</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_render" name="Diagramme rendern">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="dddlens.diagrams.render" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_render</bpmn:incoming>
+      <bpmn:outgoing>Flow_publish</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_publish" name="Seiten veröffentlichen">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="dddlens.pages.publish" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_publish</bpmn:incoming>
+      <bpmn:outgoing>Flow_done</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_done" name="Dokumentation aktuell">
+      <bpmn:incoming>Flow_done</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_commit" sourceRef="Start_commit" targetRef="Gateway_start" />
+    <bpmn:sequenceFlow id="Flow_nightly" sourceRef="Start_nightly" targetRef="Gateway_start" />
+    <bpmn:sequenceFlow id="Flow_load" sourceRef="Gateway_start" targetRef="Task_load" />
+    <bpmn:sequenceFlow id="Flow_charts" sourceRef="Task_load" targetRef="Call_charts" />
+    <bpmn:sequenceFlow id="Flow_analyse" sourceRef="Call_charts" targetRef="Task_analyse" />
+    <bpmn:sequenceFlow id="Flow_compare" sourceRef="Task_analyse" targetRef="Task_compare" />
+    <bpmn:sequenceFlow id="Flow_failed" sourceRef="Boundary_failed" targetRef="Task_notify" />
+    <bpmn:sequenceFlow id="Flow_failed_end" sourceRef="Task_notify" targetRef="End_failed" />
+    <bpmn:sequenceFlow id="Flow_findings" sourceRef="Task_compare" targetRef="Gateway_findings" />
+    <bpmn:sequenceFlow id="Flow_findings_yes" name="ja" sourceRef="Gateway_findings" targetRef="Task_review">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=neueBefunde</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_findings_no" name="nein" sourceRef="Gateway_findings" targetRef="Gateway_render">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=not(neueBefunde)</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_release" sourceRef="Task_review" targetRef="Gateway_release" />
+    <bpmn:sequenceFlow id="Flow_release_yes" name="ja" sourceRef="Gateway_release" targetRef="Gateway_render">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=freigegeben</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_release_no" name="nein" sourceRef="Gateway_release" targetRef="End_rejected">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=not(freigegeben)</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_render" sourceRef="Gateway_render" targetRef="Task_render" />
+    <bpmn:sequenceFlow id="Flow_publish" sourceRef="Task_render" targetRef="Task_publish" />
+    <bpmn:sequenceFlow id="Flow_done" sourceRef="Task_publish" targetRef="End_done" />
+  </bpmn:process>
+  <bpmn:message id="Message_commit" name="commit-gepusht" />
+  <bpmn:error id="Error_analysis" name="Analyse fehlgeschlagen" errorCode="analyse-fehlgeschlagen" />
+  <bpmndi:BPMNDiagram id="Diagram_dokumentation">
+    <bpmndi:BPMNPlane id="Plane_dokumentation" bpmnElement="Collaboration_dokumentation">
+      <bpmndi:BPMNShape id="Participant_githost_di" bpmnElement="Participant_githost" isHorizontal="true">
+        <dc:Bounds x="120" y="40" width="1660" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_dddlens_di" bpmnElement="Participant_dddlens" isHorizontal="true">
+        <dc:Bounds x="120" y="150" width="1660" height="430" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_ci_di" bpmnElement="Participant_ci" isHorizontal="true">
+        <dc:Bounds x="120" y="620" width="1660" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_commit_di" bpmnElement="Start_commit">
+        <dc:Bounds x="204" y="312" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="177" y="351" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_nightly_di" bpmnElement="Start_nightly">
+        <dc:Bounds x="204" y="432" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="177" y="471" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_start_di" bpmnElement="Gateway_start" isMarkerVisible="true">
+        <dc:Bounds x="285" y="305" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_load_di" bpmnElement="Task_load">
+        <dc:Bounds x="370" y="290" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Call_charts_di" bpmnElement="Call_charts">
+        <dc:Bounds x="520" y="290" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_analyse_di" bpmnElement="Task_analyse">
+        <dc:Bounds x="670" y="290" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Boundary_failed_di" bpmnElement="Boundary_failed">
+        <dc:Bounds x="722" y="352" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="695" y="391" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_notify_di" bpmnElement="Task_notify">
+        <dc:Bounds x="790" y="450" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_failed_di" bpmnElement="End_failed">
+        <dc:Bounds x="954" y="472" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="927" y="511" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_compare_di" bpmnElement="Task_compare">
+        <dc:Bounds x="820" y="290" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_findings_di" bpmnElement="Gateway_findings" isMarkerVisible="true">
+        <dc:Bounds x="970" y="305" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="950" y="278" width="90" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_review_di" bpmnElement="Task_review">
+        <dc:Bounds x="1060" y="290" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_release_di" bpmnElement="Gateway_release" isMarkerVisible="true">
+        <dc:Bounds x="1210" y="305" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1190" y="278" width="90" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_rejected_di" bpmnElement="End_rejected">
+        <dc:Bounds x="1217" y="202" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1260" y="206" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_render_di" bpmnElement="Gateway_render" isMarkerVisible="true">
+        <dc:Bounds x="1310" y="305" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_render_di" bpmnElement="Task_render">
+        <dc:Bounds x="1400" y="290" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_publish_di" bpmnElement="Task_publish">
+        <dc:Bounds x="1550" y="290" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_done_di" bpmnElement="End_done">
+        <dc:Bounds x="1704" y="312" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1677" y="351" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_commit_di" bpmnElement="Flow_commit">
+        <di:waypoint x="240" y="330" />
+        <di:waypoint x="285" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_nightly_di" bpmnElement="Flow_nightly">
+        <di:waypoint x="240" y="450" />
+        <di:waypoint x="310" y="450" />
+        <di:waypoint x="310" y="355" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_load_di" bpmnElement="Flow_load">
+        <di:waypoint x="335" y="330" />
+        <di:waypoint x="370" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_charts_di" bpmnElement="Flow_charts">
+        <di:waypoint x="470" y="330" />
+        <di:waypoint x="520" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_analyse_di" bpmnElement="Flow_analyse">
+        <di:waypoint x="620" y="330" />
+        <di:waypoint x="670" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_compare_di" bpmnElement="Flow_compare">
+        <di:waypoint x="770" y="330" />
+        <di:waypoint x="820" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_failed_di" bpmnElement="Flow_failed">
+        <di:waypoint x="740" y="388" />
+        <di:waypoint x="740" y="490" />
+        <di:waypoint x="790" y="490" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_failed_end_di" bpmnElement="Flow_failed_end">
+        <di:waypoint x="890" y="490" />
+        <di:waypoint x="954" y="490" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_findings_di" bpmnElement="Flow_findings">
+        <di:waypoint x="920" y="330" />
+        <di:waypoint x="970" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_findings_yes_di" bpmnElement="Flow_findings_yes">
+        <di:waypoint x="1020" y="330" />
+        <di:waypoint x="1060" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_findings_no_di" bpmnElement="Flow_findings_no">
+        <di:waypoint x="995" y="355" />
+        <di:waypoint x="995" y="420" />
+        <di:waypoint x="1335" y="420" />
+        <di:waypoint x="1335" y="355" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_release_di" bpmnElement="Flow_release">
+        <di:waypoint x="1160" y="330" />
+        <di:waypoint x="1210" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_release_yes_di" bpmnElement="Flow_release_yes">
+        <di:waypoint x="1260" y="330" />
+        <di:waypoint x="1310" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_release_no_di" bpmnElement="Flow_release_no">
+        <di:waypoint x="1235" y="305" />
+        <di:waypoint x="1235" y="238" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_render_di" bpmnElement="Flow_render">
+        <di:waypoint x="1360" y="330" />
+        <di:waypoint x="1400" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_publish_di" bpmnElement="Flow_publish">
+        <di:waypoint x="1500" y="330" />
+        <di:waypoint x="1550" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_done_di" bpmnElement="Flow_done">
+        <di:waypoint x="1650" y="330" />
+        <di:waypoint x="1704" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_commit_di" bpmnElement="MessageFlow_commit">
+        <di:waypoint x="222" y="110" />
+        <di:waypoint x="222" y="312" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_pages_di" bpmnElement="MessageFlow_pages">
+        <di:waypoint x="1600" y="370" />
+        <di:waypoint x="1600" y="620" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

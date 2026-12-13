@@ -95,6 +95,17 @@ class YamlConfigurationWriterAdapterTest {
     }
 
     @Test
+    @DisplayName("writes commented lines at the end, and the reader ignores them")
+    void shouldWriteCommentedLinesAtTheEnd() throws IOException {
+        final Path file = directory.resolve("dddlens.yaml");
+
+        writer.write(draft().withCommented(List.of("processes:", "", "  workers: []")), file);
+
+        assertThat(Files.readString(file, StandardCharsets.UTF_8)).endsWith("\n\n# processes:\n#\n#   workers: []\n");
+        assertThat(new YamlConfigurationAdapter().load(file).rules()).isEqualTo(draft().configuration().rules());
+    }
+
+    @Test
     @DisplayName("writes proposed bounded contexts with their reason, readable as parts of the application")
     void shouldWriteProposedBoundedContexts() throws IOException {
         final Path file = directory.resolve("dddlens.yaml");

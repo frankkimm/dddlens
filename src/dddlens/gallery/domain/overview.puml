@@ -65,7 +65,6 @@ package "Correction" as F_Correction <<Part>> {
   class "⟦in:app⟧ QuickRunUseCase.Result" as C_Correction__QuickRunUseCase_Result <<Area>>
 }
 package "Diagrams" as F_Diagrams <<Part>> {
-  class "⟦app:app⟧ DiagramText" as C_Diagrams__DiagramText <<Area>>
   class "PageTexts" as C_Diagrams__PageTexts <<Area>>
   class "⟦app:app⟧ RenderedImage" as C_Diagrams__RenderedImage <<Area>>
   class "⟦app:app⟧ RendererCoordinates" as C_Diagrams__RendererCoordinates <<Area>>
@@ -78,11 +77,12 @@ package "Diagrams" as F_Diagrams <<Part>> {
   class "⟦d:dom⟧ ApplicationPageInput" as C_Diagrams__ApplicationPageInput <<Area>>
   class "⟦d:dom⟧ Page" as C_Diagrams__Page <<Area>>
   class "⟦d:dom⟧ Document" as C_Diagrams__Document <<Area>>
+  class "⟦d:dom⟧ SourceCopies" as C_Diagrams__SourceCopies <<Area>>
 }
 package "Exploration" as F_Exploration <<Part>> {
-  class "⟦app:app⟧ MachineSettings" as C_Exploration__MachineSettings <<Area>>
   class "⟦app:app⟧ WorkspaceIndex" as C_Exploration__WorkspaceIndex <<Area>>
   class "⟦app:app⟧ WorkspaceSnapshot" as C_Exploration__WorkspaceSnapshot <<Area>>
+  class "⟦in:app⟧ ManageMachineUseCase.Result" as C_Exploration__ManageMachineUseCase_Result <<Area>>
   class "⟦in:app⟧ OpenInIdeUseCase.Result" as C_Exploration__OpenInIdeUseCase_Result <<Area>>
 }
 package "Frontends" as F_Frontends <<Part>> {
@@ -115,6 +115,8 @@ package "Use case views" as F_Use_case_views <<Part>> {
   class "⟦d:dom⟧ UseCaseViewSettings" as C_Use_case_views__UseCaseViewSettings <<Area>>
 }
 package "Workspace and system" as F_Workspace_and_system <<Part>> {
+  class "⟦app:app⟧ DeploymentOutcome" as C_Workspace_and_system__DeploymentOutcome <<Area>>
+  class "⟦app:app⟧ FetchedState" as C_Workspace_and_system__FetchedState <<Area>>
   class "⟦app:app⟧ BuildRun" as C_Workspace_and_system__BuildRun <<Area>>
   class "⟦app:app⟧ CheckedOutRepository" as C_Workspace_and_system__CheckedOutRepository <<Area>>
   class "⟦app:app⟧ ClearedCopies" as C_Workspace_and_system__ClearedCopies <<Area>>
@@ -124,6 +126,14 @@ package "Workspace and system" as F_Workspace_and_system <<Part>> {
   class "⟦app:app⟧ RunOptions" as C_Workspace_and_system__RunOptions <<Area>>
   class "⟦in:app⟧ CompiledInput" as C_Workspace_and_system__CompiledInput <<Area>>
   class "⟦out:app⟧ ProjectRevisionPort.Revision" as C_Workspace_and_system__ProjectRevisionPort_Revision <<Area>>
+  class "ChartRequest" as C_Workspace_and_system__ChartRequest <<Area>>
+  class "⟦d:dom⟧ ConfigurationFlow.Result" as C_Workspace_and_system__ConfigurationFlow_Result <<Area>>
+  class "⟦d:dom⟧ DefinitionFiles" as C_Workspace_and_system__DefinitionFiles <<Area>>
+  class "DependencyBuild" as C_Workspace_and_system__DependencyBuild <<Area>>
+  class "⟦d:dom⟧ DeploymentAssignment" as C_Workspace_and_system__DeploymentAssignment <<Area>>
+  class "⟦d:dom⟧ MeshCheck.Result" as C_Workspace_and_system__MeshCheck_Result <<Area>>
+  class "⟦d:dom⟧ Reachability.Result" as C_Workspace_and_system__Reachability_Result <<Area>>
+  class "RenderResult" as C_Workspace_and_system__RenderResult <<Area>>
   class "⟦d:dom⟧ ChannelAssignmentService.Decision" as C_Workspace_and_system__ChannelAssignmentService_Decision <<Area>>
   class "⟦d:dom⟧ SystemModel" as C_Workspace_and_system__SystemModel <<Area>>
   class "⟦d:dom⟧ SystemParticipant.ApplicationParticipant" as C_Workspace_and_system__SystemParticipant_ApplicationParticipant <<Area>>
@@ -137,11 +147,15 @@ C_Analysis__AnalysisOutcome ..> C_Role_model__ConventionSettings
 C_Analysis__ConfigurationDraft ..> C_Role_model__BuildModelResult
 C_Analysis__ConfigurationDraft ..> C_Analysis__ConfigurationProposal
 C_Analysis__AnalysisResult ..> C_Analysis__ConfigurationProposal
+C_Analysis__WorkspaceAnalysisResult ..> C_Workspace_and_system__Workspace
 C_Comparison__CodeStatesDiff ..> C_Comparison__ModelDiff
 C_Comparison__CodeStatesDiff ..> C_Diagrams__Document
 C_Comparison__WorkspaceDiff ..> C_Comparison__SystemDiff
 C_Comparison__WorkspaceDiff ..> C_Diagrams__Document
 C_Comparison__WorkspaceDiff ..> C_Comparison__ModelDiff
+C_Workspace_and_system__DeploymentOutcome ..> C_Comparison__ExportedSystem
+C_Workspace_and_system__DeploymentOutcome ..> C_Workspace_and_system__DeploymentAssignment
+C_Workspace_and_system__DeploymentOutcome ..> C_Workspace_and_system__ConfigurationFlow_Result
 C_Diagrams__RenderingEnvironment ..> C_Role_model__BuildModelResult
 C_Diagrams__RenderingEnvironment ..> C_Workspace_and_system__CompiledInput
 C_Diagrams__RenderingEnvironment ..> C_Role_model__ArchitectureModel
@@ -149,6 +163,7 @@ C_Diagrams__RenderingEnvironment ..> C_Analysis__AnalysisOutcome
 C_Diagrams__RenderingEnvironment ..> C_Use_case_views__CrossApplicationViewService_Called
 C_Diagrams__GenerationResult ..> C_Use_case_views__AccessOverrideService_Applied
 C_Diagrams__PageContext ..> C_Workspace_and_system__Workspace
+C_Diagrams__PageContext ..> C_Diagrams__SourceCopies
 C_Exploration__WorkspaceSnapshot ..> C_Workspace_and_system__Workspace
 C_Exploration__WorkspaceSnapshot ..> C_Comparison__ExportedSystem
 C_Exploration__WorkspaceSnapshot ..> C_Comparison__ExportedModel
@@ -195,6 +210,13 @@ C_Parts__PartitionAssignmentService_Result ..> C_Role_model__ArchitectureModel
 C_Parts__PartitionAssignmentService_Result ..> C_Use_case_views__AccessOverrideService_Applied
 C_Parts__PartitionRelationDerivation_Result ..> C_Workspace_and_system__SystemParticipant_ApplicationParticipant
 C_Parts__PartitionRelationDerivation_Result ..> C_Use_case_views__AccessOverrideService_Applied
+C_Workspace_and_system__ConfigurationFlow_Result ..> C_Comparison__ExportedSystem
+C_Workspace_and_system__ConfigurationFlow_Result ..> C_Use_case_views__AccessOverrideService_Applied
+C_Workspace_and_system__MeshCheck_Result ..> C_Comparison__ExportedSystem
+C_Workspace_and_system__MeshCheck_Result ..> C_Workspace_and_system__ConfigurationFlow_Result
+C_Workspace_and_system__Reachability_Result ..> C_Comparison__ExportedSystem
+C_Workspace_and_system__Reachability_Result ..> C_Workspace_and_system__ConfigurationFlow_Result
+C_Workspace_and_system__RenderResult ..> C_Comparison__ExportedSystem
 C_Diagrams__Diagram ..> C_Analysis__RuleGeneralizer_Accepted
 C_Diagrams__EnhancementPlan ..> C_Role_model__ArchitectureModel
 C_Comparison__ModelDiff ..> C_Comparison__ExportedModel
@@ -205,6 +227,8 @@ C_Diagrams__ApplicationPageInput ..> C_Diagrams__Diagram
 C_Diagrams__ApplicationPageInput ..> C_Use_case_views__CrossApplicationViewService_Called
 C_Diagrams__ApplicationPageInput ..> C_Workspace_and_system__SystemParticipant_ApplicationParticipant
 C_Comparison__ExportedModel ..> C_Role_model__ArchitectureModel
+C_Comparison__ExportedSystem ..> C_Role_model__ArchitectureModel
+C_Comparison__ExportedSystem ..> C_Workspace_and_system__DeploymentAssignment
 C_Comparison__ExportedSystem ..> C_Workspace_and_system__ChannelAssignmentService_Decision
 C_Frontends__FrontendReach_Reached ..> C_Comparison__ExportedSystem
 C_Role_model__ArchitectureModel ..> C_Use_case_views__AccessOverrideService_Applied
@@ -218,7 +242,9 @@ C_Role_model__ModelValidator_Validation ..> C_Use_case_views__AccessOverrideServ
 C_Role_model__PrecedenceRule_Resolution ..> C_Role_model__ArchitectureModel
 C_Role_model__PrecedenceRule_Resolution ..> C_Use_case_views__AccessOverrideService_Applied
 C_Workspace_and_system__ChannelAssignmentService_Decision ..> C_Use_case_views__AccessOverrideService_Applied
+C_Workspace_and_system__SystemModel ..> C_Workspace_and_system__ConfigurationFlow_Result
 C_Workspace_and_system__SystemModel ..> C_Comparison__ExportedSystem
+C_Workspace_and_system__SystemModel ..> C_Workspace_and_system__DeploymentAssignment
 C_Workspace_and_system__SystemModel ..> C_Workspace_and_system__SystemParticipant_ApplicationParticipant
 C_Workspace_and_system__SystemModel ..> C_Analysis__RuleGeneralizer_Accepted
 C_Workspace_and_system__SystemParticipant_ApplicationParticipant ..> C_Analysis__RuleGeneralizer_Accepted
@@ -234,6 +260,7 @@ C_Use_case_views__UseCaseViewService_Result ..> C_Use_case_views__CrossApplicati
 C_Use_case_views__UseCaseViewSettings ..> C_Analysis__RuleGeneralizer_Accepted
 C_Workspace_and_system__Workspace ..> C_Workspace_and_system__SystemParticipant_ApplicationParticipant
 C_Workspace_and_system__Workspace ..> C_Diagrams__Page
+C_Workspace_and_system__Workspace ..> C_Workspace_and_system__DeploymentAssignment
 C_Workspace_and_system__WorkspaceResult ..> C_Comparison__ExportedSystem
 C_Workspace_and_system__WorkspaceResult ..> C_Workspace_and_system__RunRecord
 legend top left

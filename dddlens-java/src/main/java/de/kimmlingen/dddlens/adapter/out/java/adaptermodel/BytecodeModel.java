@@ -8,6 +8,7 @@ import de.kimmlingen.dddlens.adapter.out.java.api.JavaType;
 import de.kimmlingen.dddlens.adapter.out.java.api.JavaTypeRef;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
 import net.bytebuddy.description.annotation.AnnotationDescription;
@@ -161,9 +162,16 @@ final class BytecodeModel {
 
         @Override
         public List<JavaMethod> methods() {
+            final Map<String, Integer> lines = lines();
             return safely(() -> description.getDeclaredMethods().stream()
                 .filter(method -> method.isMethod() && !method.isSynthetic() && !method.isBridge())
-                .map(method -> (JavaMethod) new Method(method)).toList(), List.of());
+                .map(method -> (JavaMethod) new Method(method, lines)).toList(), List.of());
+        }
+
+        /** The first lines of the methods, read from the class file. */
+        private Map<String, Integer> lines() {
+            return safely(() -> code.classFile(description.getName()).map(MethodLines::of).orElse(Map.of()),
+                Map.of());
         }
 
         @Override
@@ -220,7 +228,20 @@ final class BytecodeModel {
         }
     }
 
-    private record Method(MethodDescription description) implements JavaMethod {
+    private record Method(MethodDescription description, Map<String, Integer> lines) implements JavaMethod {
+
+        Method(final MethodDescription description) {
+            this(description, Map.of());
+        }
+
+        @Override
+        public int line() {
+            try {
+                return lines.getOrDefault(description.getInternalName() + description.asDefined().getDescriptor(), 0);
+            } catch (final IllegalStateException e) {
+                return 0;
+            }
+        }
 
         @Override
         public String name() {

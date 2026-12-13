@@ -48,8 +48,10 @@ def files = { File folder ->
     names.sort()
 }
 // The goal diagram reads the sources of its project and therefore names the figures of the code; the workspace reads
-// the applications from their archives without sources and has none. Apart from these figures, all outputs agree.
-def figures = ['Source files', 'Lines of code \\(without blank lines\\)', 'Largest classes \\(lines\\)'].join('|')
+// the applications from their archives without sources and has none. Only the workspace writes a system overview and
+// links it from each application. Apart from these rows, all outputs agree.
+def figures = ['Source files', 'Lines of code \\(without blank lines\\)', 'Largest classes \\(lines\\)', 'System']
+    .join('|')
 def withoutFigures = { String name, byte[] bytes ->
     def text = new String(bytes, 'UTF-8')
     if (name.endsWith('.json')) {
@@ -58,6 +60,7 @@ def withoutFigures = { String name, byte[] bytes ->
         text = text.replaceAll("(?m)^\\| (${figures}) \\|.*\\r?\\n", '')
     } else if (name.endsWith('.html')) {
         text = text.replaceAll("(?s)<tr>\\s*<td>(${figures})</td>.*?</tr>\\s*", '')
+            .replaceAll('(?s)<p>\\s*<a href="[^"]*system/index\\.html">[^<]*</a>\\s*</p>\\s*', '')
     }
     text
 }

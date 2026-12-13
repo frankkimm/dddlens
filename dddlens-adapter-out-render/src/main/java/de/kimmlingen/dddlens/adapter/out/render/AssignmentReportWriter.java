@@ -112,6 +112,7 @@ final class AssignmentReportWriter {
         UseCaseReport.render(views, labels, out);
         UseCaseReport.renderHandovers(paths, labels, out);
         ChannelReport.render(model.adapters().channels(), labels, out);
+        ProcessReport.render(model.processes(), labels, out);
         ModuleReport.render(model.modules(), labels, out);
         out.add("## " + labels.get("report.findings"));
         out.add("");

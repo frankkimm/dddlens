@@ -42,6 +42,11 @@ app — dddlens-application
 application: String
 type: String
 ide: Ide
+file: SourceLocation
+]
+// !!! de.kimmlingen.dddlens.application.correction.port.in.AssignProcessMessageUseCase !!!
+[<AS> ⟦in:app⟧ AssignProcessMessageUseCase <<ApplicationService>> |
++ ProcessMessageResult execute(ProcessMessageCommand)
 ]
 // !!! de.kimmlingen.dddlens.application.correction.port.in.ChangeRulesUseCase !!!
 [<AS> ⟦in:app⟧ ChangeRulesUseCase <<ApplicationService>> |
@@ -109,6 +114,10 @@ ide: Ide
 + CorrectionResult preview(CorrectionCommand)
 + CorrectionResult save(CorrectionCommand)
 ]
+// !!! de.kimmlingen.dddlens.application.correction.service.ProcessMessageService !!!
+[<AS> ⟦app:app⟧ ProcessMessageService <<ApplicationService>> |
++ ProcessMessageResult assign(ProcessMessageCommand)
+]
 // !!! de.kimmlingen.dddlens.application.correction.service.RulesService !!!
 [<AS> ⟦app:app⟧ RulesService <<ApplicationService>> |
 + RulesService.Analysed analysed(String, DddlensConfiguration)
@@ -117,6 +126,10 @@ ide: Ide
 + Thread prepareInBackground()
 + RuleChangeResult preview(RuleCommand)
 + RuleChangeResult save(RuleCommand)
+]
+// !!! de.kimmlingen.dddlens.application.exploration.port.in.FetchChartDependenciesUseCase !!!
+[<AS> ⟦in:app⟧ FetchChartDependenciesUseCase <<ApplicationService>> |
++ DependencyBuild execute(String, String, String)
 ]
 // !!! de.kimmlingen.dddlens.application.exploration.port.in.LoadViewUseCase !!!
 [<AS> ⟦in:app⟧ LoadViewUseCase <<ApplicationService>> |
@@ -186,9 +199,17 @@ ide: Ide
 [<AS> ⟦app:app⟧ HistoryService <<ApplicationService>> |
 + View.History history(String, int, int)
 ]
+// !!! de.kimmlingen.dddlens.application.recording.port.in.AddProcessSourceUseCase !!!
+[<AS> ⟦in:app⟧ AddProcessSourceUseCase <<ApplicationService>> |
++ ProcessSourceResult execute(ProcessSourceCommand)
+]
 // !!! de.kimmlingen.dddlens.application.recording.port.in.AssignChannelUseCase !!!
 [<AS> ⟦in:app⟧ AssignChannelUseCase <<ApplicationService>> |
 + ChannelDeclarationResult execute(ChannelAssignmentCommand)
+]
+// !!! de.kimmlingen.dddlens.application.recording.port.in.AssignDeploymentUseCase !!!
+[<AS> ⟦in:app⟧ AssignDeploymentUseCase <<ApplicationService>> |
++ DeploymentAssignmentResult execute(DeploymentAssignmentCommand)
 ]
 // !!! de.kimmlingen.dddlens.application.recording.port.in.ChangeSettingsUseCase !!!
 [<AS> ⟦in:app⟧ ChangeSettingsUseCase <<ApplicationService>> |
@@ -237,6 +258,10 @@ ide: Ide
 [<AS> ⟦app:app⟧ PrefixService <<ApplicationService>> |
 + PrefixResult set(PrefixCommand)
 ]
+// !!! de.kimmlingen.dddlens.application.recording.service.ProcessSourceService !!!
+[<AS> ⟦app:app⟧ ProcessSourceService <<ApplicationService>> |
++ ProcessSourceResult add(ProcessSourceCommand)
+]
 // !!! de.kimmlingen.dddlens.application.recording.service.RecordingService !!!
 [<AS> ⟦app:app⟧ RecordingService <<ApplicationService>> |
 + RecordResult record(Set, boolean, String)
@@ -283,6 +308,7 @@ interfaces: Map<String, List<View.InterfaceRow>>
 interfaceCallers: Map<String, List<ElementRef>>
 searchable: List<ElementRef>
 roles: Map<String, String>
+contractTitles: Map<String, String>
 ]
 ]
 [<AS>⟦app:app⟧ AccessCorrectionService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
@@ -290,7 +316,9 @@ roles: Map<String, String>
 [<AS>⟦app:app⟧ AnalysisViewService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦app:app⟧ CorrectionService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦app:app⟧ CorrectionService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisViewService <<ApplicationService>>]
+[<AS>⟦app:app⟧ ProcessMessageService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦app:app⟧ RulesService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
+[<AS>⟦in:app⟧ AssignProcessMessageUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ProcessMessageService <<ApplicationService>>]
 [<AS>⟦in:app⟧ ChangeRulesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ RulesService <<ApplicationService>>]
 [<AS>⟦in:app⟧ CorrectAssignmentUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CorrectionService <<ApplicationService>>]
 [<AS>⟦in:app⟧ LoadAccessOptionsUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AccessCorrectionService <<ApplicationService>>]
@@ -306,6 +334,7 @@ roles: Map<String, String>
 [<AS>⟦app:app⟧ StateSnapshotService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦app:app⟧ ViewAssemblyService <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> WorkspaceIndex <<Model>>]
 [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]  --[<label> <<provides>> WorkspaceSnapshotService.index] --> [<AF> WorkspaceIndex <<Model>>]
+[<AS>⟦in:app⟧ FetchChartDependenciesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦in:app⟧ LoadViewUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦in:app⟧ LoadViewUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ViewAssemblyService <<ApplicationService>>]
 [<AS>⟦in:app⟧ LoadViewUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ StateSnapshotService <<ApplicationService>>]
@@ -324,10 +353,13 @@ roles: Map<String, String>
 [<AS>⟦app:app⟧ ChannelDeclarationService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦app:app⟧ PendingChangesService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦app:app⟧ PrefixService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
+[<AS>⟦app:app⟧ ProcessSourceService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦app:app⟧ RecordingService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦app:app⟧ SettingsService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦app:app⟧ SettingsService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ RecordingService <<ApplicationService>>]
+[<AS>⟦in:app⟧ AddProcessSourceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ProcessSourceService <<ApplicationService>>]
 [<AS>⟦in:app⟧ AssignChannelUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ChannelDeclarationService <<ApplicationService>>]
+[<AS>⟦in:app⟧ AssignDeploymentUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦in:app⟧ ChangeSettingsUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ SettingsService <<ApplicationService>>]
 [<AS>⟦in:app⟧ CommitChangesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ PendingChangesService <<ApplicationService>>]
 [<AS>⟦in:app⟧ DeclareExternalChannelUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ChannelDeclarationService <<ApplicationService>>]

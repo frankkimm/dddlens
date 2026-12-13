@@ -39,10 +39,24 @@ skinparam class {
   BackgroundColor<<Table>> #FFF2CC
   BackgroundColor<<ValueObject>> #FFFFCC
 }
+class "⟦a.out:pro⟧ BpmnProcessModelAdapter" as C_BpmnProcessModelAdapter <<Adapter>>
+class "⟦out:app⟧ ProcessModelPort" as C_ProcessModelPort <<SecondaryPort>> {
+  --
+  {method} +ModelsRead read(application: String, List<Path>, List<ProcessModelSource>)
+  {method} +ModelsRead read(application: String, List<Path>, List<ProcessModelSource>, Path)
+}
+class "⟦a.out:aog⟧ DeploymentSourcesAdapter" as C_DeploymentSourcesAdapter <<Adapter>>
+class "⟦out:app⟧ DeploymentSourcesPort" as C_DeploymentSourcesPort <<SecondaryPort>> {
+  --
+  {method} +FetchedState fetch(repository: String, ref: String, Path, fetch: boolean, timeout: Duration)
+  {method} +List<File> files(Path, List<String>)
+  {method} +Optional<String> read(Path)
+}
 class "⟦a.out:aog⟧ GitCheckoutAdapter" as C_GitCheckoutAdapter <<Adapter>>
 class "⟦out:app⟧ RepositoryCheckoutPort" as C_RepositoryCheckoutPort <<SecondaryPort>> {
   --
   {method} +CheckedOutRepository checkout(RepositorySource, Path, fetch: boolean, timeout: Duration)
+  {method} +FetchedState checkoutRef(repository: String, ref: String, Path, fetch: boolean, timeout: Duration)
 }
 class "⟦a.out:aog⟧ GitCodeChangesAdapter" as C_GitCodeChangesAdapter <<Adapter>>
 class "⟦out:app⟧ CodeChangesPort" as C_CodeChangesPort <<SecondaryPort>> {
@@ -112,6 +126,13 @@ class "⟦out:app⟧ RunRecordPort" as C_RunRecordPort <<SecondaryPort>> {
   {method} +List<RunRecord> read(Path)
   {method} +void write(Path, List<RunRecord>)
 }
+class "⟦a.out:aop2⟧ MachineFolderAdapter" as C_MachineFolderAdapter <<Adapter>>
+class "⟦out:app⟧ MachineFolderPort" as C_MachineFolderPort <<SecondaryPort>> {
+  --
+  {method} +MachineFolder describe()
+  {method} +MachineFolder clearCache()
+  {method} +StartScripts installStartScripts()
+}
 class "⟦a.out:aop2⟧ NativePathDialogAdapter" as C_NativePathDialogAdapter <<Adapter>>
 class "⟦out:app⟧ PathDialogPort" as C_PathDialogPort <<SecondaryPort>> {
   --
@@ -145,6 +166,12 @@ class "⟦out:app⟧ ProjectFolderPort" as C_ProjectFolderPort <<SecondaryPort>>
   {method} +Folder inspect(Path)
   {method} +boolean hasClasses(Path)
 }
+class "⟦a.out:aor⟧ FileImageCacheAdapter" as C_FileImageCacheAdapter <<Adapter>>
+class "⟦out:app⟧ ImageCachePort" as C_ImageCachePort <<SecondaryPort>> {
+  --
+  {method} +Optional<String> read(key: String)
+  {method} +void write(key: String, svg: String)
+}
 class "⟦a.out:aor⟧ ModuleDiagramAdapter" as C_ModuleDiagramAdapter <<Adapter>>
 class "⟦out:app⟧ ModuleDiagramPort" as C_ModuleDiagramPort <<SecondaryPort>> {
   --
@@ -160,6 +187,13 @@ class "⟦out:app⟧ UseCaseDiagramPort" as C_UseCaseDiagramPort <<SecondaryPort
   --
   {method} +List<Diagram> render(List<UseCaseView>, ArchitectureModel, RenderingEnvironment)
 }
+class "⟦a.out:rb⟧ BpmnImageRenderAdapter" as C_BpmnImageRenderAdapter <<Adapter>>
+class "⟦out:app⟧ ImageRenderPort" as C_ImageRenderPort <<SecondaryPort>> {
+  --
+  {method} +String name()
+  {method} +ImageSource source()
+  {method} +List<RenderedImage> render(List<ImageRequest>, ImageSettings)
+}
 class "⟦a.out:aoy⟧ YamlConfigurationEditAdapter" as C_YamlConfigurationEditAdapter <<Adapter>>
 class "⟦out:app⟧ ConfigurationEditPort" as C_ConfigurationEditPort <<SecondaryPort>> {
   --
@@ -174,17 +208,38 @@ class "⟦out:app⟧ WorkspaceEditPort" as C_WorkspaceEditPort <<SecondaryPort>>
   {method} +EditableText read(Path)
   {method} +String withUi(EditableText, UiSettings)
   {method} +String withCheckouts(EditableText, checkouts: String)
+  {method} +String withBuildDependencies(EditableText, build: boolean)
   {method} +EditableText write(Path, fingerprint: String, text: String)
   {method} +String withApplications(EditableText, List<NewApplication>, List<String>)
   {method} +String withCommits(EditableText, Map<String, String>)
   {method} +String newWorkspace(Path, List<NewApplication>)
   {method} +String withFrontends(Path, text: String, List<NewFrontend>)
+  {method} +String withDeployments(Path, text: String, List<Source>)
   {method} +String withPrefixes(EditableText, frontend: String, List<PrefixMapping>)
   {method} +String withChannelAssignment(EditableText, application: String, key: String, contract: String)
   {method} +String withApis(EditableText, application: String, List<ApiSource>)
+  {method} +String withDeploymentHints(EditableText, application: String, List<String>, List<String>)
   {method} +String withExternalChannel(EditableText, system: String, sends: boolean, contract: String, subscription: String)
+  {method} +String withProcessSource(EditableText, application: String, source: Object)
   {method} +EditableText create(Path, text: String)
 }
+class "⟦a.out:aoy⟧ CatalogExtensionsAdapter" as C_CatalogExtensionsAdapter <<Adapter>>
+class "⟦out:app⟧ CatalogPort" as C_CatalogPort <<SecondaryPort>> {
+  --
+  {method} +List<CatalogEntry> entries(file: String, text: String)
+}
+class "⟦a.out:aoy⟧ DeploymentExtensionsAdapter" as C_DeploymentExtensionsAdapter <<Adapter>>
+class "⟦out:app⟧ DeploymentAnalysisPort" as C_DeploymentAnalysisPort <<SecondaryPort>> {
+  --
+  {method} +boolean available()
+  {method} +String unavailable()
+  {method} +List<DeliveryDefinition> definitions(DefinitionFiles)
+  {method} +RenderResult render(ChartRequest)
+  {method} +DependencyBuild buildDependencies(Path, timeout: Duration)
+  {method} +Map<String, ResourceIcon> icons()
+}
+C_ProcessModelPort <|.. C_BpmnProcessModelAdapter
+C_DeploymentSourcesPort <|.. C_DeploymentSourcesAdapter
 C_RepositoryCheckoutPort <|.. C_GitCheckoutAdapter
 C_CodeChangesPort <|.. C_GitCodeChangesAdapter
 C_HistoryPort <|.. C_GitHistoryAdapter
@@ -198,22 +253,27 @@ C_SourceFilePort <|.. C_SourceFileAdapter
 C_ModulePomPort <|.. C_MavenModulePomAdapter
 C_ProjectStructurePort <|.. C_MavenProjectStructureAdapter
 C_RunRecordPort <|.. C_RunRecordAdapter
+C_MachineFolderPort <|.. C_MachineFolderAdapter
 C_PathDialogPort <|.. C_NativePathDialogAdapter
 C_IdeLauncherPort <|.. C_ProcessIdeLauncherAdapter
 C_MachineSettingsPort <|.. C_UserSettingsAdapter
 C_ArchitectureProfilePort <|.. C_LayeredProfileAdapter
 C_ProjectFolderPort <|.. C_ProjectFolderAdapter
+C_ImageCachePort <|.. C_FileImageCacheAdapter
 C_ModuleDiagramPort <|.. C_ModuleDiagramAdapter
 C_PageOutputPort <|.. C_GeneratedPagesOutputAdapter
 C_UseCaseDiagramPort <|.. C_UseCaseDiagramAdapter
+C_ImageRenderPort <|.. C_BpmnImageRenderAdapter
 C_ConfigurationEditPort <|.. C_YamlConfigurationEditAdapter
 C_WorkspaceEditPort <|.. C_YamlWorkspaceEditAdapter
+C_CatalogPort <|.. C_CatalogExtensionsAdapter
+C_DeploymentAnalysisPort <|.. C_DeploymentExtensionsAdapter
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |= Modules |
 |<#FFE6CC> SecondaryPort | out — Outbound port | aog — dddlens-adapter-out-git | out — dddlens-output |
-|<#F8CECC> Adapter | a.out — Outbound adapter | aom — dddlens-adapter-out-maven |  |
-|  |  | aop2 — dddlens-adapter-out-process |  |
+|<#F8CECC> Adapter | a.out — Outbound adapter | aom — dddlens-adapter-out-maven | pro — dddlens-process |
+|  |  | aop2 — dddlens-adapter-out-process | rb — dddlens-renderer-bpmn |
 |  |  | aop3 — dddlens-adapter-out-profiles |  |
 |  |  | aor — dddlens-adapter-out-render |  |
 |  |  | aoy — dddlens-adapter-out-yaml |  |

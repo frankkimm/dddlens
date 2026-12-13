@@ -1,14 +1,18 @@
 package de.kimmlingen.dddlens.adapter.out.java.adaptermodel;
 
 import de.kimmlingen.dddlens.adapter.out.java.api.JavaTechnology;
+import de.kimmlingen.dddlens.adapter.out.java.processpattern.ProcessPatterns;
+import de.kimmlingen.dddlens.adapter.out.java.settings.ApplicationSettingsAdapter;
 import de.kimmlingen.dddlens.application.adaptermodel.port.out.AdapterSourcePort;
 import de.kimmlingen.dddlens.application.rolemodel.model.AnalysisInput;
 import de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration;
+import de.kimmlingen.dddlens.application.rolemodel.model.ProcessesConfig;
 import de.kimmlingen.dddlens.application.rolemodel.model.SourceReport;
 import de.kimmlingen.dddlens.domain.adapter.AdapterModel;
 import de.kimmlingen.dddlens.domain.adapter.UnresolvedInterface;
 import de.kimmlingen.dddlens.domain.model.ArchitectureModel;
 import de.kimmlingen.dddlens.domain.model.TypeRef;
+import de.kimmlingen.dddlens.domain.process.ProcessCode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -60,7 +64,13 @@ public class AdapterModelAdapter implements AdapterSourcePort {
         try (CodeTypes code = new CodeTypes(input, configuration.basePackage(), CodeTypes.outside(configuration))) {
             final JavaTechnologies javaTechnologies = new JavaTechnologies(technologies, code, new CallSiteCache(code),
                 configuration.basePackage(), input.analysisEntries());
-            adapters = new AdapterFactsReader(code, javaTechnologies, configuration, model).read();
+            final ProcessesConfig processes = configuration.processes();
+            final ProcessCode configured = processes.enabled() && (!processes.workers().isEmpty()
+                || !processes.deployments().isEmpty()) ? ProcessPatterns.read(processes, javaTechnologies.code(),
+                    new ApplicationSettingsAdapter().read(input)) : ProcessCode.NONE;
+            final AdapterModel read = new AdapterFactsReader(code, javaTechnologies, configuration, model, configured)
+                .read();
+            adapters = read.withProcessCode(read.processCode().withoutOpenIn(ProcessPatterns.registrars(processes)));
         }
         return adapters.withUnresolved(unresolved(input, configuration.basePackage()));
     }

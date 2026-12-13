@@ -3,6 +3,8 @@ package de.kimmlingen.dddlens.application.exploration.service;
 import de.kimmlingen.dddlens.application.comparison.port.out.TextFilePort;
 import de.kimmlingen.dddlens.application.error.DddlensException;
 import de.kimmlingen.dddlens.application.exploration.model.view.ApplicationCard;
+import de.kimmlingen.dddlens.application.exploration.model.view.DeploymentQuery;
+import de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView;
 import de.kimmlingen.dddlens.application.exploration.model.view.ElementRef;
 import de.kimmlingen.dddlens.application.exploration.model.view.View;
 import de.kimmlingen.dddlens.application.exploration.model.view.ViewQuery;
@@ -14,7 +16,10 @@ import de.kimmlingen.dddlens.domain.api.ApiEndpoint;
 import de.kimmlingen.dddlens.domain.api.ApiFinding;
 import de.kimmlingen.dddlens.domain.api.ApiMatch;
 import de.kimmlingen.dddlens.domain.api.ApiOperation;
+import de.kimmlingen.dddlens.domain.api.ApiPaths;
 import de.kimmlingen.dddlens.domain.api.ApiSpecification;
+import de.kimmlingen.dddlens.domain.deployment.PropertyValues;
+import de.kimmlingen.dddlens.domain.deployment.ResourceTreeDrawing;
 import de.kimmlingen.dddlens.domain.export.ExportedEdges;
 import de.kimmlingen.dddlens.domain.export.ExportedFinding;
 import de.kimmlingen.dddlens.domain.export.ExportedModel;
@@ -33,7 +38,11 @@ import de.kimmlingen.dddlens.domain.frontend.Route;
 import de.kimmlingen.dddlens.domain.frontend.SourceLocation;
 import de.kimmlingen.dddlens.domain.model.CodeFacts;
 import de.kimmlingen.dddlens.domain.model.TypeRef;
+import de.kimmlingen.dddlens.domain.process.StepCall;
+import de.kimmlingen.dddlens.domain.source.SourceLinks;
 import de.kimmlingen.dddlens.domain.system.ContractChannelDrawing;
+import de.kimmlingen.dddlens.domain.system.ProcessLink;
+import de.kimmlingen.dddlens.domain.system.ProcessLinks;
 import de.kimmlingen.dddlens.domain.system.RelationKind;
 import de.kimmlingen.dddlens.domain.system.SystemContracts;
 import de.kimmlingen.dddlens.domain.workspace.Frontend;
@@ -41,6 +50,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -50,6 +60,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
@@ -95,6 +106,8 @@ public class ViewAssemblyService {
 
     private final SourceFilePort sources;
 
+    private final DeploymentSourceLocator copies;
+
     /**
      * Creates the service.
      *
@@ -102,8 +115,21 @@ public class ViewAssemblyService {
      * @param sources to find the source file of a type
      */
     public ViewAssemblyService(final TextFilePort files, final SourceFilePort sources) {
+        this(files, sources, null);
+    }
+
+    /**
+     * Creates the service with the files of the copies of the deliveries.
+     *
+     * @param files   to tell which files of the last full run exist and to read files of copies
+     * @param sources to find the source file of a type
+     * @param copies  to find a file in a copy of the deliveries; {@code null} without
+     */
+    public ViewAssemblyService(final TextFilePort files, final SourceFilePort sources,
+            final DeploymentSourceLocator copies) {
         this.files = Objects.requireNonNull(files, "files");
         this.sources = Objects.requireNonNull(sources, "sources");
+        this.copies = copies;
     }
 
     /**
@@ -138,7 +164,122 @@ public class ViewAssemblyService {
             case ViewQuery.Channels q -> channels(snapshot, q.application());
             case ViewQuery.ContractChannels ignored -> contractChannels(snapshot);
             case ViewQuery.ContractChannel q -> contractChannel(snapshot, q.channel());
+            case ViewQuery.Processes q -> ProcessViews.processes(model(snapshot, q.application()));
+            case ViewQuery.Process q -> ProcessViews.process(model(snapshot, q.application()), q.process(),
+                snapshot.system() == null ? List.of() : snapshot.system().contractDetails(),
+                snapshot.system() == null || snapshot.system().deployment() == null ? List.of()
+                    : ProcessLinks.deliveries(snapshot.system().deployment().model(), q.application()),
+                stepCalls(snapshot, q.application()));
+            case ViewQuery.ProcessStep q -> ProcessViews.step(model(snapshot, q.application()), q.process(),
+                q.element(), stepCalls(snapshot, q.application()));
+            case ViewQuery.Performers q -> ProcessViews.performers(model(snapshot, q.application()));
+            case ViewQuery.ProcessMap ignored -> processMap(snapshot);
+            case ViewQuery.ProcessModel q -> ProcessViews.model(model(snapshot, q.application()), q.process(),
+                files);
+            case DeploymentQuery.Source q -> deploymentSource(snapshot, q);
+            case DeploymentQuery.Tree q -> deploymentTree(snapshot, (DeploymentView.Tree) DeploymentViews.assemble(snapshot,
+                q));
+            case DeploymentQuery.Reachability q -> withEndpoints(snapshot, (DeploymentView.Reachability)
+                DeploymentViews.assemble(snapshot, q));
+            case DeploymentQuery.Properties q -> withSources(snapshot, (DeploymentView.Properties) DeploymentViews
+                .assemble(snapshot, q));
+            case DeploymentQuery q -> DeploymentViews.assemble(snapshot, q);
         };
+    }
+
+    /**
+     * The properties with the lines in the sources of the application: the line of the configuration file that writes
+     * a value and the member that reads a property, each with its page on the Git host at the analysed commit.
+     */
+    private DeploymentView.Properties withSources(final WorkspaceSnapshot snapshot,
+            final DeploymentView.Properties view) {
+        final Optional<LoadedApplication> loaded = snapshot.application(view.application().id());
+        if (loaded.isEmpty() || loaded.get().model() == null) {
+            return view;
+        }
+        final String repository = loaded.get().model().application().revisionRepository();
+        final String commit = loaded.get().model().application().revisionCommit();
+        final Optional<Path> root = sourceRoot(snapshot, loaded.get());
+        final List<Path> folders = snapshot.workspace().sourceDirectories(loaded.get().application());
+        final List<DeploymentView.PropertyRow> rows = view.rows().stream().map(row -> new DeploymentView.PropertyRow(
+            row.key(), row.channels(), row.values().stream().map(cell -> cell.withConfiguration(placeLink(
+                cell.place(), repository, commit))).toList(), row.readers(), root.isEmpty() ? List.of()
+                    : row.readers().stream().map(reader -> readerLink(reader, folders, root.get(), repository,
+                        commit)).toList())).toList();
+        return new DeploymentView.Properties(view.application(), view.environments(), rows, view.findings());
+    }
+
+    /** The folder the paths of the sources of an application are relative to: the copy of its repository. */
+    private static Optional<Path> sourceRoot(final WorkspaceSnapshot snapshot, final LoadedApplication loaded) {
+        final var project = loaded.application().project();
+        final Optional<Path> fixed = project.fixedCopy(snapshot.workspace().checkouts());
+        if (fixed.isPresent()) {
+            return fixed;
+        }
+        if (project.repository() != null) {
+            return Optional.of(snapshot.workspace().checkouts().resolve(project.repository().checkoutPath()));
+        }
+        return Optional.ofNullable(project.directory());
+    }
+
+    /** The line of a place {@code <path>:<line>} of the configuration files; {@code null} if only its name is known. */
+    private static DeploymentView.SourceLink placeLink(final String place, final String repository,
+            final String commit) {
+        final int colon = place.lastIndexOf(':');
+        if (colon < 1 || !place.substring(0, colon).contains("/")) {
+            return null;
+        }
+        final String path = place.substring(0, colon);
+        final int line = parseLine(place.substring(colon + 1));
+        return new DeploymentView.SourceLink(repository == null ? "" : repository, null, commit, path, line,
+            SourceLinks.hosted(repository, null, commit, path, line).orElse(null));
+    }
+
+    /** The line of the member that reads a property, or of its class, in the sources of the application. */
+    private DeploymentView.SourceLink readerLink(final ElementRef reader, final List<Path> folders, final Path root,
+            final String repository, final String commit) {
+        final String type = reader.id().contains("$") ? reader.id().substring(0, reader.id().indexOf('$'))
+            : reader.id();
+        final Optional<Path> file = folders.stream().map(folder -> sources.locate(folder, type))
+            .flatMap(Optional::stream).findFirst();
+        final Path base = root.toAbsolutePath().normalize();
+        if (file.isEmpty() || !file.get().toAbsolutePath().normalize().startsWith(base)) {
+            return new DeploymentView.SourceLink(repository == null ? "" : repository, null, commit, "", 0, null);
+        }
+        final String path = base.relativize(file.get().toAbsolutePath().normalize()).toString().replace('\\', '/');
+        final String member = reader.label().substring(reader.label().lastIndexOf('.') + 1);
+        final int line = files.read(file.get()).map(text -> memberLine(text, reader.id(), member)).orElse(0);
+        return new DeploymentView.SourceLink(repository == null ? "" : repository, null, commit, path, line,
+            SourceLinks.hosted(repository, null, commit, path, line).orElse(null));
+    }
+
+    /**
+     * The line that names a member after the declaration of its type; the line of the declaration if none does.
+     *
+     * @param text   the source
+     * @param type   the qualified name of the type
+     * @param member the member
+     * @return the line from 1
+     */
+    static int memberLine(final String text, final String type, final String member) {
+        final int declaration = SourceLocationService.declarationLine(text, type);
+        final java.util.regex.Pattern named = java.util.regex.Pattern.compile("\\b" + java.util.regex.Pattern
+            .quote(member) + "\\b");
+        final String[] lines = text.split("\\R", -1);
+        for (int index = Math.max(0, declaration - 1); index < lines.length; index++) {
+            if (named.matcher(lines[index]).find()) {
+                return index + 1;
+            }
+        }
+        return declaration;
+    }
+
+    private static int parseLine(final String text) {
+        try {
+            return Math.max(0, Integer.parseInt(text));
+        } catch (final NumberFormatException e) {
+            return 0;
+        }
     }
 
     /**
@@ -365,6 +506,25 @@ public class ViewAssemblyService {
     }
 
     /**
+     * The values of the key of a channel per environment the application is delivered to, as
+     * {@code environment: value}; a value from a secret is never shown.
+     */
+    private static List<String> environmentValues(final ExportedSystem system, final String application,
+            final String channel) {
+        final List<String> result = new ArrayList<>();
+        for (final PropertyValues property : system.deployment().model().properties()) {
+            if (property.application().equals(application) && property.channels().contains(channel)) {
+                property.values().forEach(value -> result.add(value.environment() + ": " + switch (value.source()) {
+                    case SECRET -> "(secret " + value.holder() + ")";
+                    case NONE -> "–";
+                    default -> value.value() == null ? "" : value.value();
+                }));
+            }
+        }
+        return result;
+    }
+
+    /**
      * The ends of a contract channel on one side: the channels of the applications assigned to it, with the
      * distribution of a sender or the queue of a receiver, and the external systems connected over it.
      */
@@ -381,7 +541,8 @@ public class ViewAssemblyService {
                 ends.add(new View.ChannelEnd(participant(snapshot, channel.application()),
                     channelRef(channel.name()),
                     detail.isEmpty() ? null : String.join(", ", detail), channel.basis(),
-                    channel.adapter() == null ? null : ElementRef.type(channel.application(), channel.adapter())));
+                    channel.adapter() == null ? null : ElementRef.type(channel.application(), channel.adapter()),
+                    environmentValues(system, channel.application(), channel.name())));
             }
         }
         final Set<String> externals = new LinkedHashSet<>();
@@ -391,7 +552,7 @@ public class ViewAssemblyService {
                 && externals.add(participant + "\n" + link.subscription())) {
                 ends.add(new View.ChannelEnd(participant(snapshot, participant),
                     new ElementRef(ElementRef.Kind.CONTRACT_CHANNEL, null, key, link.channel()),
-                    sending ? null : link.subscription(), link.basis(), null));
+                    sending ? null : link.subscription(), link.basis(), null, List.of()));
             }
         }
         return ends;
@@ -633,6 +794,102 @@ public class ViewAssemblyService {
     /** Whether a participant of the system is a frontend read from its sources. */
     private static boolean frontend(final ExportedSystem system, final String name) {
         return system.frontends().stream().anyMatch(frontend -> frontend.name().equals(name) && frontend.read());
+    }
+
+    /**
+     * The process map of the last run: a frame per application with its processes and the applications taking part,
+     * lines for performing, calling, starting and messages.
+     */
+    private static View.ProcessMap processMap(final WorkspaceSnapshot snapshot) {
+        final List<ProcessLink> links = snapshot.system() == null ? List.of() : snapshot.system().processLinks();
+        final List<View.ProcessMapRow> rows = new ArrayList<>();
+        final Map<String, View.Node> frames = new LinkedHashMap<>();
+        final Map<String, View.Node> boxes = new LinkedHashMap<>();
+        final List<View.Edge> edges = new ArrayList<>();
+        final Set<String> seen = new LinkedHashSet<>();
+        final Function<String, ElementRef> frame = name -> {
+            final ElementRef ref = participant(snapshot, name);
+            frames.computeIfAbsent(name, ignored -> new View.Node("app:" + name, ref, ref.label(), null, null,
+                "AGGREGATE"));
+            return ref;
+        };
+        final Function<String, String> applicationBox = name -> {
+            final ElementRef ref = frame.apply(name);
+            return boxes.computeIfAbsent("box:" + name, id -> new View.Node(id, ref, ref.label(), null, "app:" + name,
+                "APPLICATION")).id();
+        };
+        for (final ProcessLink link : links) {
+            frame.apply(link.application());
+            final ElementRef process = processRef(link.application(), link.process(), link.name());
+            boxes.put(process.application() + "#" + process.id(), new View.Node(process.application() + "#"
+                + process.id(), process, link.name(), link.process(), "app:" + link.application(), link.deployed()
+                    ? "ROOT" : "PLANNED"));
+        }
+        for (final ProcessLink link : links) {
+            final String id = link.application() + "#" + link.process();
+            final List<ElementRef> starts = new ArrayList<>();
+            final List<String> missing = new ArrayList<>();
+            for (final ProcessLink.Call call : link.calls()) {
+                if (!call.known()) {
+                    missing.add(call.process());
+                    continue;
+                }
+                final ProcessLink called = links.stream().filter(other -> other.application().equals(call.application())
+                    && other.process().equals(call.key())).findFirst().orElseThrow();
+                starts.add(processRef(called.application(), called.process(), called.name()));
+                addEdge(edges, seen, new View.Edge(id, call.application() + "#" + call.key(), "call", false));
+            }
+            // the systems the steps call lead from the process with the interface or channel; an application reached
+            // otherwise from the code of a performer keeps the arrow from that application
+            final Set<String> called = new LinkedHashSet<>();
+            for (final StepCall call : link.stepCalls()) {
+                called.add(call.participant());
+                addEdge(edges, seen, new View.Edge(id, applicationBox.apply(call.participant()),
+                    call.targetName().isEmpty() ? "calls" : call.targetName(), false));
+            }
+            for (final String performer : link.performers()) {
+                if (!performer.equals(link.application())) {
+                    addEdge(edges, seen, new View.Edge(applicationBox.apply(performer), id, "performs", false));
+                }
+                link.reached().stream().filter(reached -> !called.contains(reached)).forEach(reached -> addEdge(
+                    edges, seen, new View.Edge(applicationBox.apply(performer), applicationBox.apply(reached),
+                        "calls", false)));
+            }
+            final List<View.ProcessMapMessage> messages = new ArrayList<>();
+            for (final ProcessLink.Message message : link.messages()) {
+                final ProcessLink target = links.stream().filter(other -> other.application().equals(
+                    message.application()) && other.process().equals(message.process())).findFirst().orElseThrow();
+                messages.add(new View.ProcessMapMessage(message.message(), processRef(target.application(),
+                    target.process(), target.name()), message.basis().label()));
+                addEdge(edges, seen, new View.Edge(id, message.application() + "#" + message.process(),
+                    message.message(), true));
+            }
+            rows.add(new View.ProcessMapRow(processRef(link.application(), link.process(), link.name()),
+                link.deployed(), link.performers().stream().map(name -> participant(snapshot, name)).toList(),
+                link.reached().stream().map(name -> participant(snapshot, name)).toList(), starts, missing, messages,
+                link.deliveries().stream().map(delivery -> new ElementRef(ElementRef.Kind.CHART, link.application(),
+                    delivery.environment(), delivery.chart() + " · " + delivery.environment())).toList()));
+        }
+        final List<View.Node> nodes = new ArrayList<>(frames.values());
+        nodes.addAll(boxes.values());
+        return new View.ProcessMap(rows, nodes, edges);
+    }
+
+    /** The other systems the steps of the processes of an application call, from the system overview. */
+    private static List<StepCall> stepCalls(final WorkspaceSnapshot snapshot, final String application) {
+        return snapshot.system() == null ? List.of() : snapshot.system().processLinks().stream()
+            .filter(link -> link.application().equals(application)).flatMap(link -> link.stepCalls().stream())
+            .toList();
+    }
+
+    private static ElementRef processRef(final String application, final String key, final String name) {
+        return new ElementRef(ElementRef.Kind.PROCESS, application, key, name);
+    }
+
+    private static void addEdge(final List<View.Edge> edges, final Set<String> seen, final View.Edge edge) {
+        if (seen.add(edge.from() + ">" + edge.to() + ">" + edge.label())) {
+            edges.add(edge);
+        }
     }
 
     private static ElementRef participant(final WorkspaceSnapshot snapshot, final String name) {
@@ -1026,7 +1283,8 @@ public class ViewAssemblyService {
             final LoadedApplication loaded, final String name) {
         final String application = loaded.name();
         final ExportedModel model = loaded.model();
-        final ExportedType type = model.type(name).orElseThrow(() -> unknown("type " + name + " of " + application));
+        final ExportedType type = model.type(name).or(() -> adapterOutsideScope(model, name))
+            .orElseThrow(() -> unknown("type " + name + " of " + application));
         final List<View.RoleRow> roles = type.roles().stream().map(role -> new View.RoleRow(role.family(),
             role.role(), role.sourceKind(), role.sourceRef(), role.details(), role.overruled())).toList();
         final boolean editable = type.roles().stream().noneMatch(role -> CODE_SOURCES.contains(role.sourceKind()));
@@ -1049,6 +1307,18 @@ public class ViewAssemblyService {
             relations, findings, source(snapshot, loaded, name),
             pictures(snapshot, loaded, diagram -> TYPE_DIAGRAMS.contains(diagram.kind())
                 && (diagram.about(name) || diagram.implementing(name))));
+    }
+
+    /**
+     * An adapter outside the scope of the analysis has no roles, but the views of use cases, interfaces and process
+     * steps name it; its page shows the source and the relations it has.
+     */
+    private static Optional<ExportedType> adapterOutsideScope(final ExportedModel model, final String name) {
+        final ExportedEdges edges = model.edgesOrEmpty();
+        final boolean adapter = edges.inbound().stream().anyMatch(inbound -> inbound.type().equals(name))
+            || edges.outbound().stream().anyMatch(outbound -> outbound.type().equals(name)
+                || outbound.clients().stream().anyMatch(client -> client.type().equals(name)));
+        return adapter ? Optional.of(new ExportedType(name, "CLASS", List.of(), null, null, null)) : Optional.empty();
     }
 
     /**
@@ -1738,6 +2008,65 @@ public class ViewAssemblyService {
             }
         }
         return links;
+    }
+
+    /** The tree of a delivery with the page and drawings of the last full run that show it. */
+    /**
+     * Adds to each path from outside the endpoints of the offered interfaces that its operations are, so that a click
+     * leads to the interface with the operation marked. Method and path are compared leniently, see
+     * {@link ApiPaths#sameOperation}.
+     */
+    private static DeploymentView.Reachability withEndpoints(final WorkspaceSnapshot snapshot,
+            final DeploymentView.Reachability view) {
+        final Map<String, List<ElementRef>> endpoints = new HashMap<>();
+        final List<DeploymentView.AccessRow> rows = view.rows().stream().map(row -> {
+            final List<ElementRef> offered = endpoints.computeIfAbsent(row.application().id(),
+                application -> endpoints(snapshot, application));
+            final List<ElementRef> found = new ArrayList<>();
+            for (final String operation : row.operations()) {
+                offered.stream().filter(endpoint -> ApiPaths.sameOperation(operation, endpoint.label())).findFirst()
+                    .ifPresent(endpoint -> found.add(new ElementRef(endpoint.kind(), endpoint.application(),
+                        endpoint.id(), operation)));
+            }
+            return row.withEndpoints(found);
+        }).toList();
+        return new DeploymentView.Reachability(view.application(), rows, view.findings());
+    }
+
+    /** The endpoints of the offered interfaces of an application; none without its model. */
+    private static List<ElementRef> endpoints(final WorkspaceSnapshot snapshot, final String application) {
+        final ExportedModel model = snapshot.application(application).map(LoadedApplication::model).orElse(null);
+        if (model == null || model.edges() == null) {
+            return List.of();
+        }
+        return model.edges().inbound().stream().flatMap(inbound -> inbound.apis().stream())
+            .flatMap(api -> api.operations().stream().filter(operation -> operation.httpMethod() != null
+                && operation.httpPath() != null).map(operation -> ElementRef.endpoint(application, api.type(),
+                    operation.httpMethod(), operation.httpPath()))).toList();
+    }
+
+    private DeploymentView.Tree deploymentTree(final WorkspaceSnapshot snapshot, final DeploymentView.Tree tree) {
+        final String name = ResourceTreeDrawing.id(tree.environment(),
+            tree.application().application());
+        return new DeploymentView.Tree(tree.environment(), tree.application(), tree.environments(), tree.sources(),
+            tree.frames(), tree.edges(), existing(snapshot, snapshot.workspace().system().output(), List.of(name
+                + ".html", name + ".puml", name + ".nomnoml")));
+    }
+
+    /** A file of a copy of the deliveries, with the page of the file on its Git host. */
+    private DeploymentView.SourceFile deploymentSource(final WorkspaceSnapshot snapshot,
+            final DeploymentQuery.Source query) {
+        if (copies == null) {
+            throw unknown("file of the deliveries");
+        }
+        final DeploymentSourceLocator.Located located = copies.locate(snapshot, query.repository(), query.ref(),
+            query.path());
+        final String text = files.read(located.file()).orElseThrow(() -> unknown("file " + query.path() + " of "
+            + query.repository()));
+        final String ref = query.ref() == null ? "" : query.ref();
+        return new DeploymentView.SourceFile(query.repository(), ref, located.commit(), query.path(), text,
+            SourceLinks.hosted(query.repository(), null, located.commit() == null ? ref : located.commit(),
+                query.path(), 0).orElse(null));
     }
 
     private static DddlensException unknown(final String what) {

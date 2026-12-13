@@ -37,11 +37,21 @@ d — Domain
 app — Application
 in — Inbound port
 out — Outbound port
+a.out — Outbound adapter
 ]
 [<LGS> Modules |
+aor — dddlens-adapter-out-render
 app — dddlens-application
 dom — dddlens-domain
 ]
+]
+// !!! de.kimmlingen.dddlens.application.analysis.port.in.AnalyzeWorkspaceCommand !!!
+[<DC> ⟦in:app⟧ AnalyzeWorkspaceCommand <<DomainCommand>> |
+workspaceFile: Path
+applications: Set<String>
+runOptions: RunOptions
+options: AnalysisOptions
+progress: AnalysisProgress
 ]
 // !!! de.kimmlingen.dddlens.application.comparison.port.in.CompareCodeStatesCommand !!!
 [<DC> ⟦in:app⟧ CompareCodeStatesCommand <<DomainCommand>> |
@@ -75,6 +85,7 @@ output: DiffOutput
 application: String
 type: String
 ide: Ide
+file: SourceLocation
 ]
 // !!! de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceCommand !!!
 [<DC> ⟦in:app⟧ RunWorkspaceCommand <<DomainCommand>> |
@@ -82,6 +93,10 @@ workspaceFile: Path
 applications: Set<String>
 options: RunOptions
 progress: WorkspaceProgress
+]
+// !!! de.kimmlingen.dddlens.application.analysis.port.in.AnalyzeWorkspaceUseCase !!!
+[<AS> ⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>> |
++ WorkspaceAnalysisResult execute(AnalyzeWorkspaceCommand)
 ]
 // !!! de.kimmlingen.dddlens.application.comparison.port.in.CompareCodeStatesUseCase !!!
 [<AS> ⟦in:app⟧ CompareCodeStatesUseCase <<ApplicationService>> |
@@ -112,6 +127,10 @@ progress: WorkspaceProgress
 + Optional<String> readFile(Path)
 + ExportedModel readModel(String, String)
 + ExportedSystem readSystem(String, String)
+]
+// !!! de.kimmlingen.dddlens.application.correction.port.in.AssignProcessMessageUseCase !!!
+[<AS> ⟦in:app⟧ AssignProcessMessageUseCase <<ApplicationService>> |
++ ProcessMessageResult execute(ProcessMessageCommand)
 ]
 // !!! de.kimmlingen.dddlens.application.correction.port.in.ChangeRulesUseCase !!!
 [<AS> ⟦in:app⟧ ChangeRulesUseCase <<ApplicationService>> |
@@ -179,6 +198,10 @@ progress: WorkspaceProgress
 + CorrectionResult preview(CorrectionCommand)
 + CorrectionResult save(CorrectionCommand)
 ]
+// !!! de.kimmlingen.dddlens.application.correction.service.ProcessMessageService !!!
+[<AS> ⟦app:app⟧ ProcessMessageService <<ApplicationService>> |
++ ProcessMessageResult assign(ProcessMessageCommand)
+]
 // !!! de.kimmlingen.dddlens.application.correction.service.RulesService !!!
 [<AS> ⟦app:app⟧ RulesService <<ApplicationService>> |
 + RulesService.Analysed analysed(String, DddlensConfiguration)
@@ -187,6 +210,31 @@ progress: WorkspaceProgress
 + Thread prepareInBackground()
 + RuleChangeResult preview(RuleCommand)
 + RuleChangeResult save(RuleCommand)
+]
+// !!! de.kimmlingen.dddlens.application.deployment.port.out.DeploymentAnalysisPort !!!
+[<SP> ⟦out:app⟧ DeploymentAnalysisPort <<SecondaryPort>> |
++ boolean available()
++ DependencyBuild buildDependencies(Path, Duration)
++ List<DeliveryDefinition> definitions(DefinitionFiles)
++ Map<String, ResourceIcon> icons()
++ RenderResult render(ChartRequest)
++ String unavailable()
+]
+// !!! de.kimmlingen.dddlens.application.deployment.service.DeploymentDiscoveryService !!!
+[<AS> ⟦app:app⟧ DeploymentDiscoveryService <<ApplicationService>> |
++ List<DeploymentSettings.Source> propose(Workspace)
++ Optional<DeploymentSettings.Source> propose(String, String, Path)
+]
+// !!! de.kimmlingen.dddlens.application.deployment.service.DeploymentService !!!
+[<AS> ⟦app:app⟧ DeploymentService <<ApplicationService>> |
++ SystemModel apply(Workspace, SystemModel)
++ SourceCopies copies(Workspace)
++ void forget()
++ DeploymentOutcome prepare(Workspace, Path, boolean)
+]
+// !!! de.kimmlingen.dddlens.application.exploration.port.in.FetchChartDependenciesUseCase !!!
+[<AS> ⟦in:app⟧ FetchChartDependenciesUseCase <<ApplicationService>> |
++ DependencyBuild execute(String, String, String)
 ]
 // !!! de.kimmlingen.dddlens.application.exploration.port.in.LoadViewUseCase !!!
 [<AS> ⟦in:app⟧ LoadViewUseCase <<ApplicationService>> |
@@ -260,9 +308,17 @@ progress: WorkspaceProgress
 [<AS> ⟦app:app⟧ HistoryService <<ApplicationService>> |
 + View.History history(String, int, int)
 ]
+// !!! de.kimmlingen.dddlens.application.recording.port.in.AddProcessSourceUseCase !!!
+[<AS> ⟦in:app⟧ AddProcessSourceUseCase <<ApplicationService>> |
++ ProcessSourceResult execute(ProcessSourceCommand)
+]
 // !!! de.kimmlingen.dddlens.application.recording.port.in.AssignChannelUseCase !!!
 [<AS> ⟦in:app⟧ AssignChannelUseCase <<ApplicationService>> |
 + ChannelDeclarationResult execute(ChannelAssignmentCommand)
+]
+// !!! de.kimmlingen.dddlens.application.recording.port.in.AssignDeploymentUseCase !!!
+[<AS> ⟦in:app⟧ AssignDeploymentUseCase <<ApplicationService>> |
++ DeploymentAssignmentResult execute(DeploymentAssignmentCommand)
 ]
 // !!! de.kimmlingen.dddlens.application.recording.port.in.ChangeSettingsUseCase !!!
 [<AS> ⟦in:app⟧ ChangeSettingsUseCase <<ApplicationService>> |
@@ -311,6 +367,10 @@ progress: WorkspaceProgress
 [<AS> ⟦app:app⟧ PrefixService <<ApplicationService>> |
 + PrefixResult set(PrefixCommand)
 ]
+// !!! de.kimmlingen.dddlens.application.recording.service.ProcessSourceService !!!
+[<AS> ⟦app:app⟧ ProcessSourceService <<ApplicationService>> |
++ ProcessSourceResult add(ProcessSourceCommand)
+]
 // !!! de.kimmlingen.dddlens.application.recording.service.RecordingService !!!
 [<AS> ⟦app:app⟧ RecordingService <<ApplicationService>> |
 + RecordResult record(Set, boolean, String)
@@ -349,6 +409,17 @@ progress: WorkspaceProgress
 [<AS> ⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>> |
 + WorkspaceResult execute(RunWorkspaceCommand)
 ]
+// !!! de.kimmlingen.dddlens.application.workspace.service.SystemOverviewService !!!
+[<AS> ⟦app:app⟧ SystemOverviewService <<ApplicationService>> |
++ SourceCopies copies(Workspace)
++ SystemResult create(Workspace, Collection)
++ SystemResult create(Workspace, Collection, List)
++ SystemResult create(Workspace, Collection, List, Map)
++ Optional<SystemModel> model(Workspace, Collection)
++ Optional<SystemModel> model(Workspace, Collection, List)
++ Optional<SystemModel> model(Workspace, Collection, List, Map)
++ DeploymentOutcome prepareDeployment(Workspace, Path, boolean)
+]
 // !!! de.kimmlingen.dddlens.domain.api.ApiMatchingService !!!
 [<DS> ⟦d:dom⟧ ApiMatchingService <<DomainService>> |
 + ApiMatch match(FrontendApplication, List, Map, Map)
@@ -358,6 +429,23 @@ progress: WorkspaceProgress
 + Map<String, List<ApiEndpoint>> complete(Map, List)
 + ArchitectureModel complete(ArchitectureModel, List)
 ]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeliveryCheck !!!
+[<DS> ⟦d:dom⟧ DeliveryCheck <<DomainService>> |
++ List<SystemFinding> duplicates(Collection)
++ SystemFinding missing(DeliveryDefinition, String, String)
++ List<SystemFinding> notDelivered(Collection, Set)
++ List<SystemFinding> rendered(Delivery)
++ String subject(Delivery, Resource)
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeploymentComparison !!!
+[<DS> ⟦d:dom⟧ DeploymentComparison <<DomainService>> |
++ List<DeploymentComparison.Difference> compare(String, DeploymentModel, String, DeploymentModel, String)
++ List<DeploymentComparison.Difference> compareStates(DeploymentModel, DeploymentModel)
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.TemplateLines !!!
+[<DS> ⟦d:dom⟧ TemplateLines <<DomainService>> |
++ List<Resource> locate(List, Function)
+]
 // !!! de.kimmlingen.dddlens.domain.diff.SystemDiffService !!!
 [<DS> ⟦d:dom⟧ SystemDiffService <<DomainService>> |
 + SystemDiff compare(ExportedSystem, ExportedSystem)
@@ -366,6 +454,12 @@ progress: WorkspaceProgress
 [<DS> ⟦d:dom⟧ FrontendReach <<DomainService>> |
 + FrontendReach.Reached reach(FrontendApplication, Route)
 + List<ApiCall> unreachable(FrontendApplication)
+]
+// !!! de.kimmlingen.dddlens.domain.system.ProcessLinks !!!
+[<DS> ⟦d:dom⟧ ProcessLinks <<DomainService>> |
++ List<ProcessDelivery> deliveries(DeploymentModel, String)
++ List<ProcessLink> of(Map, Collection)
++ List<ProcessLink> of(Map, Collection, ProcessLinks.ChannelReceivers)
 ]
 [<AF> ExportedSystem <<Model>>|
 // !!! de.kimmlingen.dddlens.domain.export.ExportedSystem !!!
@@ -382,6 +476,8 @@ contractChannels: List<String>
 contractDetails: List<ExportedSystem.ContractChannelDetail>
 channelLinks: List<ExportedSystem.ChannelLink>
 findings: List<ExportedSystem.Finding>
+processLinks: List<ProcessLink>
+deployment: ExportedDeployment
 ]
 // !!! de.kimmlingen.dddlens.domain.export.ExportedSystem$Participant !!!
 [<VO> ⟦d:dom⟧ Participant <<ValueObject>> |
@@ -465,6 +561,25 @@ participant: String
 subject: String
 message: String
 ]
+// !!! de.kimmlingen.dddlens.domain.system.ProcessLink !!!
+[<VO> ⟦d:dom⟧ ProcessLink <<ValueObject>> |
+application: String
+process: String
+name: String
+deployed: boolean
+performers: List<String>
+reached: List<String>
+calls: List<ProcessLink.Call>
+messages: List<ProcessLink.Message>
+deliveries: List<ProcessDelivery>
+stepCalls: List<StepCall>
+]
+// !!! de.kimmlingen.dddlens.domain.export.ExportedDeployment !!!
+[<VO> ⟦d:dom⟧ ExportedDeployment <<ValueObject>> |
+model: DeploymentModel
+trees: List<ResourceTreeDrawing>
+catalog: Catalog
+]
 // !!! de.kimmlingen.dddlens.domain.frontend.FrontendApplication !!!
 [<VO> ⟦d:dom⟧ FrontendApplication <<ValueObject>> |
 name: String
@@ -493,6 +608,38 @@ messages: List<String>
 senders: List<ContractChannelDrawing.End>
 receivers: List<ContractChannelDrawing.End>
 steps: List<ContractChannelDrawing.Step>
+]
+// !!! de.kimmlingen.dddlens.domain.system.ProcessLink$Call !!!
+[<VO> Call <<ValueObject>> |
+element: String
+process: String
+application: String
+key: String
+]
+// !!! de.kimmlingen.dddlens.domain.system.ProcessLink$Message !!!
+[<VO> ⟦d:dom⟧ Message <<ValueObject>> |
+message: String
+application: String
+process: String
+basis: ProcessLink.Basis
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeploymentModel !!!
+[<VO> ⟦d:dom⟧ DeploymentModel <<ValueObject>> |
+definitions: List<DeliveryDefinition>
+environments: List<Environment>
+deliveries: List<Delivery>
+icons: Map<String, ResourceIcon>
+properties: List<PropertyValues>
+reachability: List<Reachability.Reach>
+meshRules: List<MeshCheck.MeshRule>
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceTreeDrawing !!!
+[<VO> ⟦d:dom⟧ ResourceTreeDrawing <<ValueObject>> |
+environment: String
+application: String
+sources: List<ResourceTreeDrawing.Card>
+frames: List<ResourceTreeDrawing.Frame>
+edges: List<ResourceTreeDrawing.Edge>
 ]
 // !!! de.kimmlingen.dddlens.domain.frontend.Route !!!
 [<VO> ⟦d:dom⟧ Route <<ValueObject>> |
@@ -574,6 +721,90 @@ from: String
 table: String
 to: String
 ]
+// !!! de.kimmlingen.dddlens.domain.system.ProcessLink$Basis !!!
+[<V> ⟦d:dom⟧ Basis <<Enum>> |
+MODEL
+CODE
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeliveryDefinition !!!
+[<VO> ⟦d:dom⟧ DeliveryDefinition <<ValueObject>> |
+name: String
+kind: DeliveryDefinition.Kind
+sources: List<DeliveryDefinition.Source>
+namespace: String
+cluster: String
+releaseName: String
+origin: DeliveryDefinition.Origin
+parent: String
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.Delivery !!!
+[<VO> ⟦d:dom⟧ Delivery <<ValueObject>> |
+definition: String
+chart: Delivery.ChartSource
+values: List<Delivery.ValuesSource>
+namespace: String
+environment: String
+release: String
+applications: List<String>
+rendering: Delivery.Rendering
+message: String
+resources: List<Resource>
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceIcon !!!
+[<VO> ⟦d:dom⟧ ResourceIcon <<ValueObject>> |
+kind: String
+origin: ResourceIcon.Origin
+svg: String
+svgSmall: String
+sprite: String
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.PropertyValues !!!
+[<VO> ⟦d:dom⟧ PropertyValues <<ValueObject>> |
+application: String
+key: String
+values: List<PropertyValues.EnvironmentValue>
+channels: List<String>
+readers: List<String>
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.Reachability$Reach !!!
+[<VO> ⟦d:dom⟧ Reach <<ValueObject>> |
+application: String
+environment: String
+access: String
+hosts: List<String>
+path: String
+operations: List<String>
+management: boolean
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.MeshCheck$MeshRule !!!
+[<VO> ⟦d:dom⟧ MeshRule <<ValueObject>> |
+from: String
+to: String
+environment: String
+kind: MeshCheck.Kind
+text: String
+resource: String
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceTreeDrawing$Card !!!
+[<VO> ⟦d:dom⟧ Card <<ValueObject>> |
+id: String
+kind: String
+name: String
+lines: List<String>
+findings: List<String>
+target: ResourceTreeDrawing.Target
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceTreeDrawing$Frame !!!
+[<VO> ⟦a.out:aor⟧ Frame <<ValueObject>> |
+namespace: String
+rows: List<ResourceTreeDrawing.Row>
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceTreeDrawing$Edge !!!
+[<VO> ⟦a.out:aor⟧ Edge <<ValueObject>> |
+from: String
+to: String
+label: String
+]
 // !!! de.kimmlingen.dddlens.domain.frontend.SourceLocation !!!
 [<VO> ⟦d:dom⟧ SourceLocation <<ValueObject>> |
 file: String
@@ -602,6 +833,143 @@ UNRESOLVED_CALL
 UNREACHABLE_CALL
 AMBIGUOUS
 ]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeliveryDefinition$Kind !!!
+[<V> Kind <<Enum>> |
+SINGLE
+GENERATED
+AGGREGATE
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeliveryDefinition$Source !!!
+[<VO> Source <<ValueObject>> |
+repository: String
+ref: String
+path: String
+values: List<DeliveryDefinition.ValuesReference>
+recurse: boolean
+reference: String
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeliveryDefinition$Origin !!!
+[<VO> Origin <<ValueObject>> |
+repository: String
+ref: String
+file: String
+line: int
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.Delivery$ChartSource !!!
+[<VO> ⟦d:dom⟧ ChartSource <<ValueObject>> |
+repository: String
+reachedAs: String
+ref: String
+commit: String
+path: String
+name: String
+version: String
+appVersion: String
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.Delivery$ValuesSource !!!
+[<VO> ⟦d:dom⟧ ValuesSource <<ValueObject>> |
+repository: String
+ref: String
+commit: String
+path: String
+exists: boolean
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.Delivery$Rendering !!!
+[<V> ⟦d:dom⟧ Rendering <<Enum>> |
+RENDERED
+NOT_RENDERED
+NOT_IN_WORKSPACE
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.Resource !!!
+[<VO> ⟦d:dom⟧ Resource <<ValueObject>> |
+kind: String
+apiGroup: String
+name: String
+namespace: String
+labels: Map<String, String>
+references: List<String>
+template: String
+concept: ResourceConcept
+application: String
+line: int
+manifest: String
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceIcon$Origin !!!
+[<V> Origin <<Enum>> |
+OFFICIAL
+OWN
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.PropertyValues$EnvironmentValue !!!
+[<VO> ⟦d:dom⟧ EnvironmentValue <<ValueObject>> |
+environment: String
+profile: String
+value: String
+source: PropertyValues.Source
+variable: String
+holder: String
+origins: List<SourceLocation>
+place: String
+entries: List<SourceLocation>
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.MeshCheck$Kind !!!
+[<V> Kind <<Enum>> |
+PERMISSION
+EXTERNAL
+CONNECTION
+NETWORK
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceTreeDrawing$Target !!!
+[<VO> Target <<ValueObject>> |
+kind: ResourceTreeDrawing.Target.Kind
+key: String
+source: SourceLocation
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceTreeDrawing$Row !!!
+[<VO> ⟦d:dom⟧ Row <<ValueObject>> |
+group: ResourceGroup
+cards: List<ResourceTreeDrawing.Card>
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeliveryDefinition$ValuesReference !!!
+[<VO> ⟦d:dom⟧ ValuesReference <<ValueObject>> |
+repository: String
+ref: String
+path: String
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceConcept !!!
+[<VO> ⟦d:dom⟧ ResourceConcept <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.PropertyValues$Source !!!
+[<V> Source <<Enum>> |
+VARIABLE
+CONFIGURATION
+SECRET
+FILE
+DEFAULT
+NONE
+]
+// !!! de.kimmlingen.dddlens.domain.source.SourceLocation !!!
+[<VO> ⟦d:dom⟧ SourceLocation <<ValueObject>> |
+repository: String
+ref: String
+commit: String
+path: String
+line: int
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceTreeDrawing$Target$Kind !!!
+[<V> Kind <<Enum>> |
+NONE
+SOURCE
+APPLICATION
+PROCESS
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceGroup !!!
+[<V> ⟦d:dom⟧ ResourceGroup <<Enum>> |
+WORKLOAD
+ACCESS
+CONFIGURATION
+NETWORK
+OBSERVATION
+OTHER
+]
 [<VO>⟦d:dom⟧ ExportedSystem <<ValueObject>>]  +-[<label> participants 0..*] - [<VO>⟦d:dom⟧ Participant <<ValueObject>>]
 [<VO>⟦d:dom⟧ ExportedSystem <<ValueObject>>]  +-[<label> interfaceRelations 0..*] - [<VO>⟦d:dom⟧ InterfaceLink <<ValueObject>>]
 [<VO>⟦d:dom⟧ ExportedSystem <<ValueObject>>]  +-[<label> contextRelations 0..*] - [<VO>⟦d:dom⟧ ContextLink <<ValueObject>>]
@@ -611,9 +979,15 @@ AMBIGUOUS
 [<VO>⟦d:dom⟧ ExportedSystem <<ValueObject>>]  +-[<label> contractDetails 0..*] - [<VO>⟦d:dom⟧ ContractChannelDetail <<ValueObject>>]
 [<VO>⟦d:dom⟧ ExportedSystem <<ValueObject>>]  +-[<label> channelLinks 0..*] - [<VO>⟦d:dom⟧ ChannelLink <<ValueObject>>]
 [<VO>⟦d:dom⟧ ExportedSystem <<ValueObject>>]  +-[<label> findings 0..*] - [<VO>⟦d:dom⟧ Finding <<ValueObject>>]
+[<VO>⟦d:dom⟧ ExportedSystem <<ValueObject>>]  +-[<label> processLinks 0..*] - [<VO>⟦d:dom⟧ ProcessLink <<ValueObject>>]
+[<VO>⟦d:dom⟧ ExportedSystem <<ValueObject>>]  +-[<label> deployment] - [<VO>⟦d:dom⟧ ExportedDeployment <<ValueObject>>]
 [<VO>⟦d:dom⟧ AnalysedFrontend <<ValueObject>>]  +-[<label> frontend] - [<VO>⟦d:dom⟧ FrontendApplication <<ValueObject>>]
 [<VO>⟦d:dom⟧ AnalysedFrontend <<ValueObject>>]  +-[<label> match] - [<VO>⟦d:dom⟧ ApiMatch <<ValueObject>>]
 [<VO>⟦d:dom⟧ ContractChannelDetail <<ValueObject>>]  +-[<label> drawing] - [<VO>⟦d:dom⟧ ContractChannelDrawing <<ValueObject>>]
+[<VO>⟦d:dom⟧ ProcessLink <<ValueObject>>]  +-[<label> calls 0..*] - [<VO>Call <<ValueObject>>]
+[<VO>⟦d:dom⟧ ProcessLink <<ValueObject>>]  +-[<label> messages 0..*] - [<VO>⟦d:dom⟧ Message <<ValueObject>>]
+[<VO>⟦d:dom⟧ ExportedDeployment <<ValueObject>>]  +-[<label> model] - [<VO>⟦d:dom⟧ DeploymentModel <<ValueObject>>]
+[<VO>⟦d:dom⟧ ExportedDeployment <<ValueObject>>]  +-[<label> trees 0..*] - [<VO>⟦d:dom⟧ ResourceTreeDrawing <<ValueObject>>]
 [<VO>⟦d:dom⟧ FrontendApplication <<ValueObject>>]  +-[<label> routes 0..*] - [<VO>⟦d:dom⟧ Route <<ValueObject>>]
 [<VO>⟦d:dom⟧ FrontendApplication <<ValueObject>>]  +-[<label> components 0..*] - [<VO>⟦d:dom⟧ FrontendComponent <<ValueObject>>]
 [<VO>⟦d:dom⟧ FrontendApplication <<ValueObject>>]  +-[<label> services 0..*] - [<VO>⟦d:dom⟧ FrontendService <<ValueObject>>]
@@ -625,6 +999,16 @@ AMBIGUOUS
 [<VO>⟦d:dom⟧ ContractChannelDrawing <<ValueObject>>]  +-[<label> senders 0..*] - [<VO>End <<ValueObject>>]
 [<VO>⟦d:dom⟧ ContractChannelDrawing <<ValueObject>>]  +-[<label> receivers 0..*] - [<VO>End <<ValueObject>>]
 [<VO>⟦d:dom⟧ ContractChannelDrawing <<ValueObject>>]  +-[<label> steps 0..*] - [<VO>Step <<ValueObject>>]
+[<VO>⟦d:dom⟧ Message <<ValueObject>>]  +-[<label> basis] - [<V>⟦d:dom⟧ Basis <<Enum>>]
+[<VO>⟦d:dom⟧ DeploymentModel <<ValueObject>>]  +-[<label> definitions 0..*] - [<VO>⟦d:dom⟧ DeliveryDefinition <<ValueObject>>]
+[<VO>⟦d:dom⟧ DeploymentModel <<ValueObject>>]  +-[<label> deliveries 0..*] - [<VO>⟦d:dom⟧ Delivery <<ValueObject>>]
+[<VO>⟦d:dom⟧ DeploymentModel <<ValueObject>>]  +-[<label> icons 0..*] - [<VO>⟦d:dom⟧ ResourceIcon <<ValueObject>>]
+[<VO>⟦d:dom⟧ DeploymentModel <<ValueObject>>]  +-[<label> properties 0..*] - [<VO>⟦d:dom⟧ PropertyValues <<ValueObject>>]
+[<VO>⟦d:dom⟧ DeploymentModel <<ValueObject>>]  +-[<label> reachability 0..*] - [<VO>⟦d:dom⟧ Reach <<ValueObject>>]
+[<VO>⟦d:dom⟧ DeploymentModel <<ValueObject>>]  +-[<label> meshRules 0..*] - [<VO>⟦d:dom⟧ MeshRule <<ValueObject>>]
+[<VO>⟦d:dom⟧ ResourceTreeDrawing <<ValueObject>>]  +-[<label> sources 0..*] - [<VO>⟦d:dom⟧ Card <<ValueObject>>]
+[<VO>⟦d:dom⟧ ResourceTreeDrawing <<ValueObject>>]  +-[<label> frames 0..*] - [<VO>⟦a.out:aor⟧ Frame <<ValueObject>>]
+[<VO>⟦d:dom⟧ ResourceTreeDrawing <<ValueObject>>]  +-[<label> edges 0..*] - [<VO>⟦a.out:aor⟧ Edge <<ValueObject>>]
 [<VO>⟦d:dom⟧ Route <<ValueObject>>]  +-[<label> source] - [<VO>⟦d:dom⟧ SourceLocation <<ValueObject>>]
 [<VO>⟦d:dom⟧ FrontendComponent <<ValueObject>>]  +-[<label> source] - [<VO>⟦d:dom⟧ SourceLocation <<ValueObject>>]
 [<VO>⟦d:dom⟧ FrontendService <<ValueObject>>]  +-[<label> source] - [<VO>⟦d:dom⟧ SourceLocation <<ValueObject>>]
@@ -636,7 +1020,30 @@ AMBIGUOUS
 [<VO>⟦d:dom⟧ OperationTarget <<ValueObject>>]  +-[<label> endpoint] - [<VO>⟦d:dom⟧ ApiEndpoint <<ValueObject>>]
 [<VO>⟦d:dom⟧ OperationTarget <<ValueObject>>]  +-[<label> callers 0..*] - [<VO>⟦d:dom⟧ ApiCall <<ValueObject>>]
 [<VO>⟦d:dom⟧ ApiFinding <<ValueObject>>]  +-[<label> kind] - [<V>Kind <<Enum>>]
+[<VO>⟦d:dom⟧ DeliveryDefinition <<ValueObject>>]  +-[<label> kind] - [<V>Kind <<Enum>>]
+[<VO>⟦d:dom⟧ DeliveryDefinition <<ValueObject>>]  +-[<label> sources 0..*] - [<VO>Source <<ValueObject>>]
+[<VO>⟦d:dom⟧ DeliveryDefinition <<ValueObject>>]  +-[<label> origin] - [<VO>Origin <<ValueObject>>]
+[<VO>⟦d:dom⟧ Delivery <<ValueObject>>]  +-[<label> chart] - [<VO>⟦d:dom⟧ ChartSource <<ValueObject>>]
+[<VO>⟦d:dom⟧ Delivery <<ValueObject>>]  +-[<label> values 0..*] - [<VO>⟦d:dom⟧ ValuesSource <<ValueObject>>]
+[<VO>⟦d:dom⟧ Delivery <<ValueObject>>]  +-[<label> rendering] - [<V>⟦d:dom⟧ Rendering <<Enum>>]
+[<VO>⟦d:dom⟧ Delivery <<ValueObject>>]  +-[<label> resources 0..*] - [<VO>⟦d:dom⟧ Resource <<ValueObject>>]
+[<VO>⟦d:dom⟧ ResourceIcon <<ValueObject>>]  +-[<label> origin] - [<V>Origin <<Enum>>]
+[<VO>⟦d:dom⟧ PropertyValues <<ValueObject>>]  +-[<label> values 0..*] - [<VO>⟦d:dom⟧ EnvironmentValue <<ValueObject>>]
+[<VO>⟦d:dom⟧ MeshRule <<ValueObject>>]  +-[<label> kind] - [<V>Kind <<Enum>>]
+[<VO>⟦d:dom⟧ Card <<ValueObject>>]  +-[<label> target] - [<VO>Target <<ValueObject>>]
+[<VO>⟦a.out:aor⟧ Frame <<ValueObject>>]  +-[<label> rows 0..*] - [<VO>⟦d:dom⟧ Row <<ValueObject>>]
+[<VO>Source <<ValueObject>>]  +-[<label> values 0..*] - [<VO>⟦d:dom⟧ ValuesReference <<ValueObject>>]
+[<VO>⟦d:dom⟧ Resource <<ValueObject>>]  +-[<label> concept] - [<VO>⟦d:dom⟧ ResourceConcept <<ValueObject>>]
+[<VO>⟦d:dom⟧ EnvironmentValue <<ValueObject>>]  +-[<label> source] - [<V>Source <<Enum>>]
+[<VO>⟦d:dom⟧ EnvironmentValue <<ValueObject>>]  +-[<label> origins 0..*] - [<VO>⟦d:dom⟧ SourceLocation <<ValueObject>>]
+[<VO>⟦d:dom⟧ EnvironmentValue <<ValueObject>>]  +-[<label> entries 0..*] - [<VO>⟦d:dom⟧ SourceLocation <<ValueObject>>]
+[<VO>Target <<ValueObject>>]  +-[<label> kind] - [<V>Kind <<Enum>>]
+[<VO>Target <<ValueObject>>]  +-[<label> source] - [<VO>⟦d:dom⟧ SourceLocation <<ValueObject>>]
+[<VO>⟦d:dom⟧ Row <<ValueObject>>]  +-[<label> group] - [<V>⟦d:dom⟧ ResourceGroup <<Enum>>]
+[<VO>⟦d:dom⟧ Row <<ValueObject>>]  +-[<label> cards 0..*] - [<VO>⟦d:dom⟧ Card <<ValueObject>>]
 ]
+[<AS>⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DeploymentDiscoveryService <<ApplicationService>>]
+[<DC>⟦in:app⟧ AnalyzeWorkspaceCommand <<DomainCommand>>]  --[<label> <<is processed by>> AnalyzeWorkspaceHandler.execute] --> [<AS>⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>>]
 [<SP>⟦out:app⟧ SystemExportReaderPort <<SecondaryPort>>]  --[<label> <<provides>> SystemExportReaderPort.read] --> [<AF> ExportedSystem <<Model>>]
 [<AS>⟦app:app⟧ DiffService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ SystemExportReaderPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ DiffService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ SystemDiffService <<DomainService>>]
@@ -653,7 +1060,9 @@ AMBIGUOUS
 [<AS>⟦app:app⟧ AnalysisViewService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦app:app⟧ CorrectionService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦app:app⟧ CorrectionService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisViewService <<ApplicationService>>]
+[<AS>⟦app:app⟧ ProcessMessageService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦app:app⟧ RulesService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
+[<AS>⟦in:app⟧ AssignProcessMessageUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ProcessMessageService <<ApplicationService>>]
 [<AS>⟦in:app⟧ ChangeRulesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ RulesService <<ApplicationService>>]
 [<AS>⟦in:app⟧ CorrectAssignmentUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CorrectionService <<ApplicationService>>]
 [<AS>⟦in:app⟧ LoadAccessOptionsUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AccessCorrectionService <<ApplicationService>>]
@@ -666,9 +1075,16 @@ AMBIGUOUS
 [<AS>⟦in:app⟧ PreviewRuleChangeUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ RulesService <<ApplicationService>>]
 [<AS>⟦in:app⟧ SetAccessUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AccessCorrectionService <<ApplicationService>>]
 [<AS>⟦in:app⟧ StartAnalysisUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisViewService <<ApplicationService>>]
+[<SP>⟦out:app⟧ DeploymentAnalysisPort <<SecondaryPort>>]  --[<label> <<provides>> DeploymentAnalysisPort.definitions DeliveryDefinition] --> [<AF> ExportedSystem <<Model>>]
+[<SP>⟦out:app⟧ DeploymentAnalysisPort <<SecondaryPort>>]  --[<label> <<provides>> DeploymentAnalysisPort.icons ResourceIcon] --> [<AF> ExportedSystem <<Model>>]
+[<AS>⟦app:app⟧ DeploymentDiscoveryService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ DeploymentAnalysisPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ DeploymentAnalysisPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ DeliveryCheck <<DomainService>>]
 [<AS>⟦app:app⟧ StateSnapshotService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦app:app⟧ StateSnapshotService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DiffService <<ApplicationService>>]
 [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ SystemExportReaderPort <<SecondaryPort>>]
+[<AS>⟦in:app⟧ FetchChartDependenciesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
+[<AS>⟦in:app⟧ FetchChartDependenciesUseCase <<ApplicationService>>]  -> [<SP>⟦out:app⟧ DeploymentAnalysisPort <<SecondaryPort>>]
 [<AS>⟦in:app⟧ LoadViewUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦in:app⟧ LoadViewUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ StateSnapshotService <<ApplicationService>>]
 [<AS>⟦in:app⟧ OpenInIdeUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
@@ -690,10 +1106,13 @@ AMBIGUOUS
 [<AS>⟦app:app⟧ ChannelDeclarationService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦app:app⟧ PendingChangesService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦app:app⟧ PrefixService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
+[<AS>⟦app:app⟧ ProcessSourceService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦app:app⟧ RecordingService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦app:app⟧ SettingsService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦app:app⟧ SettingsService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ RecordingService <<ApplicationService>>]
+[<AS>⟦in:app⟧ AddProcessSourceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ProcessSourceService <<ApplicationService>>]
 [<AS>⟦in:app⟧ AssignChannelUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ChannelDeclarationService <<ApplicationService>>]
+[<AS>⟦in:app⟧ AssignDeploymentUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦in:app⟧ ChangeSettingsUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ SettingsService <<ApplicationService>>]
 [<AS>⟦in:app⟧ CommitChangesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ PendingChangesService <<ApplicationService>>]
 [<AS>⟦in:app⟧ DeclareExternalChannelUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ChannelDeclarationService <<ApplicationService>>]
@@ -703,17 +1122,27 @@ AMBIGUOUS
 [<AS>⟦in:app⟧ RecordStateUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ RecordingService <<ApplicationService>>]
 [<AS>⟦in:app⟧ SetPrefixUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ PrefixService <<ApplicationService>>]
 [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
+[<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DeploymentDiscoveryService <<ApplicationService>>]
 [<AS>⟦in:app⟧ GenerateConfigurationUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]
 [<AS>⟦in:app⟧ InspectSourcesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]
 [<AS>⟦in:app⟧ SaveWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]
 [<AS>⟦in:app⟧ TestBuildCommandUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]
+[<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]
+[<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]
 [<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ FrontendAnalysisService <<ApplicationService>>]
 [<DC>⟦in:app⟧ RunWorkspaceCommand <<DomainCommand>>]  --[<label> <<is processed by>> RunWorkspaceHandler.execute] --> [<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]
 [<DS>⟦d:dom⟧ ApiMatchingService <<DomainService>>]  -> [<DS>⟦d:dom⟧ FrontendReach <<DomainService>>]
 [<DS>⟦d:dom⟧ ApiMatchingService <<DomainService>>]  --[<label> <<uses>> FrontendApplication] --> [<AF> ExportedSystem <<Model>>]
 [<DS>⟦d:dom⟧ ApiMatchingService <<DomainService>>]  --[<label> <<provides>> ApiMatchingService.match ApiMatch] --> [<AF> ExportedSystem <<Model>>]
 [<DS>⟦d:dom⟧ GeneratedEndpoints <<DomainService>>]  --[<label> <<provides>> GeneratedEndpoints.complete ApiEndpoint] --> [<AF> ExportedSystem <<Model>>]
+[<DS>⟦d:dom⟧ DeliveryCheck <<DomainService>>]  --[<label> <<uses>> DeliveryDefinition] --> [<AF> ExportedSystem <<Model>>]
+[<DS>⟦d:dom⟧ DeliveryCheck <<DomainService>>]  --[<label> <<uses>> Delivery] --> [<AF> ExportedSystem <<Model>>]
+[<DS>⟦d:dom⟧ DeliveryCheck <<DomainService>>]  --[<label> <<uses>> Resource] --> [<AF> ExportedSystem <<Model>>]
+[<DS>⟦d:dom⟧ DeploymentComparison <<DomainService>>]  --[<label> <<uses>> DeploymentModel] --> [<AF> ExportedSystem <<Model>>]
+[<DS>⟦d:dom⟧ TemplateLines <<DomainService>>]  --[<label> <<provides>> TemplateLines.locate Resource] --> [<AF> ExportedSystem <<Model>>]
 [<DS>⟦d:dom⟧ SystemDiffService <<DomainService>>]  --[<label> <<uses>>] --> [<AF> ExportedSystem <<Model>>]
 [<DS>⟦d:dom⟧ FrontendReach <<DomainService>>]  --[<label> <<uses>> FrontendApplication] --> [<AF> ExportedSystem <<Model>>]
 [<DS>⟦d:dom⟧ FrontendReach <<DomainService>>]  --[<label> <<uses>> Route] --> [<AF> ExportedSystem <<Model>>]
 [<DS>⟦d:dom⟧ FrontendReach <<DomainService>>]  --[<label> <<provides>> FrontendReach.unreachable ApiCall] --> [<AF> ExportedSystem <<Model>>]
+[<DS>⟦d:dom⟧ ProcessLinks <<DomainService>>]  --[<label> <<provides>> ProcessLinks.of ProcessLink] --> [<AF> ExportedSystem <<Model>>]
+[<DS>⟦d:dom⟧ ProcessLinks <<DomainService>>]  --[<label> <<uses>> DeploymentModel] --> [<AF> ExportedSystem <<Model>>]

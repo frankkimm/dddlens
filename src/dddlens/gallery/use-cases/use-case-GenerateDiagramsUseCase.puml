@@ -77,6 +77,7 @@ package "Domain" as F_Domain <<Layer>> {
     class "⟦d:dom⟧ ApplicationPageAssembler" as C_Diagrams__ApplicationPageAssembler <<DomainService>>
     class "⟦d:dom⟧ DiagramContent" as C_Diagrams__DiagramContent <<DomainService>>
     class "⟦d:dom⟧ DisplaySettings" as C_Diagrams__DisplaySettings <<DomainService>>
+    class "⟦d:dom⟧ ProcessSection" as C_Diagrams__ProcessSection <<DomainService>>
   }
   package "Role model" as F_Role_model <<Part>> {
     class "⟦d:dom⟧ FailureChain" as C_Role_model__FailureChain <<DomainService>>
@@ -92,6 +93,7 @@ package "Outbound ports" as F_Outbound_ports <<Layer>> {
     class "⟦out:app⟧ DiagramPagePort" as C_Diagrams__DiagramPagePort <<SecondaryPort>>
     class "⟦out:app⟧ DiagramRenderPort" as C_Diagrams__DiagramRenderPort <<SecondaryPort>>
     class "⟦out:app⟧ DocumentationPagePort" as C_Diagrams__DocumentationPagePort <<SecondaryPort>>
+    class "⟦out:app⟧ ImageCachePort" as C_Diagrams__ImageCachePort <<SecondaryPort>>
     class "⟦out:app⟧ ImageRenderPort" as C_Diagrams__ImageRenderPort <<SecondaryPort>>
     class "⟦out:app⟧ ImagesPagePort" as C_Diagrams__ImagesPagePort <<SecondaryPort>>
     class "⟦out:app⟧ ModelExportPort" as C_Diagrams__ModelExportPort <<SecondaryPort>>
@@ -100,7 +102,6 @@ package "Outbound ports" as F_Outbound_ports <<Layer>> {
     class "⟦out:app⟧ OutputPort" as C_Diagrams__OutputPort <<SecondaryPort>>
     class "⟦out:app⟧ PageOutputPort" as C_Diagrams__PageOutputPort <<SecondaryPort>>
     class "⟦out:app⟧ RendererProvisionPort" as C_Diagrams__RendererProvisionPort <<SecondaryPort>>
-    class "⟦out:app⟧ ReportPort" as C_Diagrams__ReportPort <<SecondaryPort>>
   }
   package "Role model" as F_Role_model <<Part>> {
     class "⟦out:app⟧ EnhancementPort" as C_Role_model__EnhancementPort <<SecondaryPort>>
@@ -110,8 +111,10 @@ package "Outbound adapters" as F_Outbound_adapters <<Layer>> {
   class "⟦a.out:jav⟧ AdapterCodeAdapter" as C_Outbound_adapters__AdapterCodeAdapter <<Adapter>>
   class "⟦a.out:aor⟧ AdapterDiagramAdapter" as C_Outbound_adapters__AdapterDiagramAdapter <<Adapter>>
   class "⟦a.out:out⟧ AsciiDocPageAdapter" as C_Outbound_adapters__AsciiDocPageAdapter <<Adapter>>
+  class "⟦a.out:rb⟧ BpmnImageRenderAdapter" as C_Outbound_adapters__BpmnImageRenderAdapter <<Adapter>>
   class "⟦a.out:jav⟧ DlcSequenceDiagramAdapter" as C_Outbound_adapters__DlcSequenceDiagramAdapter <<Adapter>>
   class "⟦a.out:jav⟧ EnhancementAdapter" as C_Outbound_adapters__EnhancementAdapter <<Adapter>>
+  class "⟦a.out:aor⟧ FileImageCacheAdapter" as C_Outbound_adapters__FileImageCacheAdapter <<Adapter>>
   class "⟦a.out:aor⟧ FileOutputAdapter" as C_Outbound_adapters__FileOutputAdapter <<Adapter>>
   class "⟦a.out:aor⟧ GeneratedPagesOutputAdapter" as C_Outbound_adapters__GeneratedPagesOutputAdapter <<Adapter>>
   class "⟦a.out:aor⟧ HtmlImagesPageAdapter" as C_Outbound_adapters__HtmlImagesPageAdapter <<Adapter>>
@@ -120,8 +123,6 @@ package "Outbound adapters" as F_Outbound_adapters <<Layer>> {
   class "⟦a.out:aor⟧ MarkdownDiagramPageAdapter" as C_Outbound_adapters__MarkdownDiagramPageAdapter <<Adapter>>
   class "⟦a.out:out⟧ MarkdownPageAdapter" as C_Outbound_adapters__MarkdownPageAdapter <<Adapter>>
   class "⟦a.out:aom⟧ MimaRendererProvisionAdapter" as C_Outbound_adapters__MimaRendererProvisionAdapter <<Adapter>>
-  class "⟦a.out:out⟧ ModelExportAdapter" as C_Outbound_adapters__ModelExportAdapter <<Adapter>>
-  class "⟦a.out:aor⟧ ModelSequenceDiagramAdapter" as C_Outbound_adapters__ModelSequenceDiagramAdapter <<Adapter>>
 }
 C_Callers__DiagramMojo --> C_Diagrams__GenerateDiagramsUseCase
 C_Application__AdapterCode --> C_Application__AdapterCodeAdapter_ClassFileAdapterCode
@@ -132,9 +133,9 @@ C_Diagrams__DiagramPagePort --> C_Outbound_adapters__MarkdownDiagramPageAdapter
 C_Diagrams__DocumentationPagePort --> C_Outbound_adapters__AsciiDocPageAdapter
 C_Diagrams__DocumentationPagePort --> C_Outbound_adapters__HtmlPageAdapter
 C_Diagrams__DocumentationPagePort --> C_Outbound_adapters__MarkdownPageAdapter
+C_Diagrams__ImageCachePort --> C_Outbound_adapters__FileImageCacheAdapter
+C_Diagrams__ImageRenderPort --> C_Outbound_adapters__BpmnImageRenderAdapter
 C_Diagrams__ImagesPagePort --> C_Outbound_adapters__HtmlImagesPageAdapter
-C_Diagrams__ModelExportPort --> C_Outbound_adapters__ModelExportAdapter
-C_Diagrams__ModelSequenceDiagramPort --> C_Outbound_adapters__ModelSequenceDiagramAdapter
 C_Diagrams__OutputPort --> C_Outbound_adapters__FileOutputAdapter
 C_Diagrams__PageOutputPort --> C_Outbound_adapters__GeneratedPagesOutputAdapter
 C_Diagrams__RendererProvisionPort --> C_Outbound_adapters__MimaRendererProvisionAdapter
@@ -154,13 +155,14 @@ C_Diagrams__DiagramSelectionService --> C_Diagrams__DisplaySettings
 C_Diagrams__DocumentationPagesService --> C_Diagrams__DocumentationPagePort
 C_Diagrams__DocumentationPagesService --> C_Diagrams__PageOutputPort
 C_Diagrams__DocumentationPagesService --> C_Diagrams__ApplicationPageAssembler
+C_Diagrams__DocumentationPagesService --> C_Diagrams__ProcessSection
 C_Diagrams__DocumentationService --> C_Diagrams__ModelExportPort
 C_Diagrams__DocumentationService --> C_Diagrams__OutputPort
-C_Diagrams__DocumentationService --> C_Diagrams__ReportPort
 C_Diagrams__DocumentationService --> C_Diagrams__DiagramPageService
 C_Diagrams__DocumentationService --> C_Diagrams__DiagramRenderingService
 C_Diagrams__DocumentationService --> C_Diagrams__DocumentationPagesService
 C_Diagrams__DocumentationService --> C_Diagrams__ImageRenderingService
+C_Diagrams__ImageRenderingService --> C_Diagrams__ImageCachePort
 C_Diagrams__ImageRenderingService --> C_Diagrams__ImageRenderPort
 C_Diagrams__ImageRenderingService --> C_Diagrams__RendererProvisionPort
 C_Diagrams__GenerateDiagramsHandler --> C_Diagrams__DocumentationService
@@ -178,6 +180,7 @@ legend top left
 |<#D5E8D4> Controller | a.in — Inbound adapter | jav — dddlens-java |
 |<#F8CECC> Adapter | a.out — Outbound adapter | mp — dddlens-maven-plugin |
 |<#FFFFFF> More |  | out — dddlens-output |
+|  |  | rb — dddlens-renderer-bpmn |
 endlegend
 right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
 @enduml

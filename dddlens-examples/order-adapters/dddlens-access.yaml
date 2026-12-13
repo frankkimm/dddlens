@@ -42,3 +42,6 @@ diagrams:
       - { method: application.port.out.OrderQueryPort.find, access: write }
       - { method: application.port.out.OrderRepository.save, tables: { orders: none, archive: read } }
       - { method: application.port.out.OrderRepository.delete, access: write }
+
+output:
+  formats: [nomnoml, plantuml, html]   # without svg: no images, no renderers needed

@@ -5,15 +5,16 @@
 #   dddlens run            (command line)
 version: 1
 system:
+  formats: [nomnoml, plantuml, html]   # without svg: no images, no renderers needed
   output: target/system
 applications:
   - name: order-spring
-    version: 0.2.0
+    version: 0.3.0
     analysis: de.kimmlingen.dddlens:example-order-spring
     config: ../order-spring/dddlens.yaml
     output: target/order-spring
   - name: billing
-    version: 0.2.0
+    version: 0.3.0
     analysis: de.kimmlingen.dddlens:example-billing-spring
     config: ../billing-spring/dddlens.yaml
     output: target/billing

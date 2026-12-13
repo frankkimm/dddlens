@@ -6,3 +6,6 @@ classes:
   - { class: Order, role: AGGREGATE_ROOT }
   - { class: OrderId, role: IDENTITY }
   - { class: OrderRepository, role: REPOSITORY, aggregate: Order }
+
+output:
+  formats: [nomnoml, plantuml, html]   # without svg: no images, no renderers needed

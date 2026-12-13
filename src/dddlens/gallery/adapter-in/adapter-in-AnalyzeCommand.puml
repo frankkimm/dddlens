@@ -66,6 +66,7 @@ class "⟦in:app⟧ WorkspaceAnalysisResult" as C_WorkspaceAnalysisResult <<Appl
   {field} applications: List<ApplicationAnalysis>
   {field} frontends: List<FrontendProposal>
   {field} contracts: List<ContractProposal>
+  {field} deployments: List<Source>
 }
 C_UsesPlugins <|.. C_AnalyzeCommand
 C_AnalyzeCommand --> C_AnalyzeWorkspaceUseCase

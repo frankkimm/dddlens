@@ -46,6 +46,7 @@ package "PageContext" as F_PageContext <<Model>> {
     {field} embed: EmbedMode
     {field} diagrams: Map<String, DiagramFiles>
     {field} pageLinks: Map<String, String>
+    {field} sources: PageSources
   }
   class "⟦d:dom⟧ EmbedMode" as C_PageContext__EmbedMode <<Enum>> {
     {field} AUTO
@@ -58,8 +59,16 @@ package "PageContext" as F_PageContext <<Model>> {
     {field} html: String
     {field} source: String
   }
+  class "⟦out:app⟧ PageSources" as C_PageContext__PageSources <<ApplicationModel>> {
+    {field} repository: String
+    {field} commit: String
+    {field} copy: Path
+    {field} types: Map<String, Path>
+    {field} copies: SourceCopies
+  }
   C_PageContext__PageContext *-- C_PageContext__EmbedMode : embed
   C_PageContext__PageContext *-- C_PageContext__DiagramFiles : diagrams 0..*
+  C_PageContext__PageContext *-- C_PageContext__PageSources : sources
 }
 class "⟦in:app⟧ AnalyzeApplicationCommand" as C_AnalyzeApplicationCommand <<DomainCommand>> {
   {field} input: AnalysisInput
@@ -208,10 +217,19 @@ class "⟦out:app⟧ DocumentationPagePort" as C_DocumentationPagePort <<Seconda
 }
 class "⟦app:app⟧ DocumentationPagesService" as C_DocumentationPagesService <<ApplicationService>> {
   {field} + Page applicationPage(BuiltModel, GeneratedOutput, Provenance, List, DocumentationSettings)
+  {field} + Page applicationPage(BuiltModel, GeneratedOutput, Provenance, List, DocumentationSettings, String)
   {field} + Document architecturePage(BuiltModel, GeneratedOutput, Provenance, Path)
+  {field} + Document architecturePage(BuiltModel, GeneratedOutput, Provenance, Path, Path)
+  {field} + Document architecturePage(BuiltModel, GeneratedOutput, Provenance, Path, Path, Map)
   {field} + String relative(Path, Path)
   {field} + Document render(Page, DocumentationSettings, String, Path, Path, GeneratedOutput, DiagramNaming, Map)
+  {field} + Document render(Page, DocumentationSettings, String, Path, Path, GeneratedOutput, DiagramNaming, Map, PageSources)
+  {field} + Document render(Page, DocumentationSettings, String, Path, Path, GeneratedOutput, DiagramNaming, Map, Map)
+  {field} + Document render(Page, DocumentationSettings, String, Path, Path, GeneratedOutput, DiagramNaming, Map, Map, PageSources)
   {field} + Document render(Page, DocumentationSettings, String, Map, Map)
+  {field} + Document render(Page, DocumentationSettings, String, Map, Map, PageSources)
+  {field} + PageSources sources(Page, Provenance)
+  {field} + DocumentationPagesService withSourceFiles(BiFunction)
   {field} + List<Finding> write(Path, List, Set)
   {field} + List<Finding> writeApplication(BuiltModel, GeneratedOutput, Provenance, Path)
   {field} + PageWriteResult writePages(Path, List, Set)
@@ -223,6 +241,8 @@ class "⟦app:app⟧ DocumentationService" as C_DocumentationService <<Applicati
   {field} + BuiltModel buildModelTolerant(Path, AnalysisInput, boolean)
   {field} + GeneratedOutput generate(BuiltModel, AnalysisInput, Path)
   {field} + GeneratedOutput generate(BuiltModel, AnalysisInput, Path, boolean)
+  {field} + List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path)
+  {field} + List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path, Map)
   {field} + Map<TypeRef, String> moduleOfType(TypeInventory)
   {field} + ModuleFacts readModules(TypeInventory)
   {field} + TypeInventory readTypes(AnalysisInput)
@@ -231,6 +251,7 @@ class "⟦app:app⟧ DocumentationService" as C_DocumentationService <<Applicati
   {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput, Map)
   {field} + UseCaseKinds useCaseKinds(BuiltModel, AnalysisInput, Path)
   {field} + List<UseCaseView> useCaseViews(BuiltModel, AnalysisInput, Path)
+  {field} + DocumentationService withProcesses(ProcessAnalysisService)
 }
 class "⟦in:app⟧ BuildArchitectureModelUseCase" as C_BuildArchitectureModelUseCase <<ApplicationService>> {
   {field} + BuildModelResult execute(BuildModelCommand)
@@ -258,6 +279,7 @@ class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationS
 }
 class "⟦app:app⟧ WorkspacePagesService" as C_WorkspacePagesService <<ApplicationService>> {
   {field} + Map<String, List<Finding>> write(Workspace, List, Map, Map, Optional, String)
+  {field} + Map<String, List<Finding>> write(Workspace, List, Map, Map, Optional, String, SourceCopies)
 }
 C_AnalysisService --> C_DocumentationService
 C_AnalyzeApplicationUseCase --> C_AnalysisService
@@ -291,6 +313,8 @@ C_ShowEffectiveConfigurationCommand ..> C_ShowEffectiveConfigurationUseCase : «
 C_StartAnalysisUseCase --> C_AnalysisViewService
 C_DocumentationPagePort ..> C_PageContext__PageContext : «uses»
 C_DocumentationPagesService --> C_DocumentationPagePort
+C_DocumentationPagesService ..> C_PageContext__PageContext : «provides» DocumentationPagesService.sources PageSources
+C_DocumentationPagesService ..> C_PageContext__PageContext : «uses» PageSources
 C_DocumentationService --> C_DocumentationPagesService
 C_GenerateDiagramsUseCase --> C_DocumentationService
 C_GenerateDiagramsCommand ..> C_GenerateDiagramsUseCase : «is processed by» GenerateDiagramsHandler.execute

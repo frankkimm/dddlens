@@ -10,6 +10,7 @@ import de.kimmlingen.dddlens.domain.correction.ConfigurationChange.RemovePart;
 import de.kimmlingen.dddlens.domain.correction.ConfigurationChange.RemoveRule;
 import de.kimmlingen.dddlens.domain.correction.ConfigurationChange.ReplaceRule;
 import de.kimmlingen.dddlens.domain.correction.ConfigurationChange.SetAccess;
+import de.kimmlingen.dddlens.domain.correction.ConfigurationChange.SetProcessMessage;
 import de.kimmlingen.dddlens.domain.correction.ConfigurationChange.UpsertClassEntry;
 import de.kimmlingen.dddlens.domain.correction.PartSpec;
 import de.kimmlingen.dddlens.domain.correction.RuleSpec;
@@ -90,6 +91,7 @@ final class YamlTextEditor {
             case ChangePart part -> editor.changePart(part);
             case RemovePart part -> editor.removePart(part);
             case SetAccess access -> editor.setAccess(access);
+            case SetProcessMessage message -> editor.setProcessMessage(message);
         };
         return editor.carryOut(edits);
     }
@@ -260,6 +262,43 @@ final class YamlTextEditor {
         return editor.carryOut(List.of(new Edit(at, at, editor.eol + " ".repeat(column) + field + ": " + value)));
     }
 
+    /**
+     * Sets a key of a top-level block mapping to a scalar, or removes it; a missing key goes after the last entry,
+     * in the indent of the first. Comments and everything else stay.
+     *
+     * @param text    the file
+     * @param section the mapping, e.g. {@code deployments}
+     * @param field   the key in it
+     * @param value   the value as YAML; {@code null} removes the key
+     * @return the changed text
+     * @throws IllegalArgumentException if the file has no such block mapping
+     */
+    static String setSectionValue(final String text, final String section, final String field, final String value) {
+        final YamlTextEditor editor = new YamlTextEditor(text);
+        if (!(value(editor.root, section) instanceof MappingNode mapping) || mapping.getValue().isEmpty()
+            || mapping.getFlowStyle() == DumperOptions.FlowStyle.FLOW) {
+            throw new IllegalArgumentException("the file has no block mapping " + section);
+        }
+        final Optional<NodeTuple> existing = tuple(mapping, field);
+        if (existing.isPresent()) {
+            final int from = editor.offset(existing.get().getKeyNode().getStartMark());
+            final int to = editor.end(existing.get().getValueNode());
+            if (value != null) {
+                return editor.carryOut(List.of(new Edit(from, to, field + ": " + value)));
+            }
+            // the whole line goes, with its indent and line break
+            final int lineStart = editor.lineStarts[editor.lineOf(from)];
+            final int lineEnd = text.indexOf('\n', to);
+            return editor.carryOut(List.of(new Edit(lineStart, lineEnd < 0 ? text.length() : lineEnd + 1, "")));
+        }
+        if (value == null) {
+            return text;
+        }
+        final int column = mapping.getValue().getFirst().getKeyNode().getStartMark().getColumn();
+        final int at = editor.lineEnd(editor.lineOf(editor.end(mapping.getValue().getLast().getValueNode())));
+        return editor.carryOut(List.of(new Edit(at, at, editor.eol + " ".repeat(column) + field + ": " + value)));
+    }
+
     // ---- single assignments --------------------------------------------------------------------------------------
 
     private List<Edit> upsert(final UpsertClassEntry change) {
@@ -420,6 +459,46 @@ final class YamlTextEditor {
         final String separator = text.isEmpty() || text.endsWith("\n") ? "" : eol;
         return List.of(new Edit(text.length(), text.length(), separator + (text.isEmpty() ? "" : eol) + "diagrams:"
             + eol + "  useCases:" + eol + "    access:" + eol + "      - " + entry + eol));
+    }
+
+    private List<Edit> setProcessMessage(final SetProcessMessage change) {
+        final String entry = "{ message: " + YamlConfigurationWriterAdapter.scalar(change.message()) + ", "
+            + (change.contract() == null || change.contract().isBlank() ? "channel: "
+                + YamlConfigurationWriterAdapter.scalar(change.channel().strip()) : "contract: "
+                + YamlConfigurationWriterAdapter.scalar(change.contract().strip())) + " }";
+        final Node processes = value(root, "processes");
+        final Node messages = processes instanceof MappingNode mapping ? value(mapping, "messages") : null;
+        if (messages instanceof SequenceNode sequence) {
+            final Optional<MappingNode> existing = sequence.getValue().stream()
+                .filter(item -> item instanceof MappingNode mapping && scalarValue(value(mapping, "message"))
+                    .filter(change.message()::equals).isPresent())
+                .map(MappingNode.class::cast).findFirst();
+            if (existing.isPresent()) {
+                return List.of(new Edit(offset(existing.get().getStartMark()), existing.get().getFlowStyle()
+                    == DumperOptions.FlowStyle.FLOW ? offset(existing.get().getEndMark()) : blockEnd(existing.get()),
+                    entry));
+            }
+            if (!sequence.getValue().isEmpty()) {
+                return List.of(append(sequence, entry));
+            }
+        }
+        if (processes instanceof MappingNode mapping && mapping.getFlowStyle() != DumperOptions.FlowStyle.FLOW
+            && !mapping.getValue().isEmpty()) {
+            final String indent = " ".repeat(mapping.getValue().getFirst().getKeyNode().getStartMark().getColumn());
+            final Optional<NodeTuple> key = tuple(mapping, "messages");
+            if (key.isPresent()) {
+                return List.of(new Edit(offset(key.get().getKeyNode().getStartMark()), end(key.get().getValueNode()),
+                    "messages:" + eol + indent + DEFAULT_ITEM + entry));
+            }
+            final int at = lineEnd(lastLine(mapping));
+            return List.of(new Edit(at, at, eol + indent + "messages:" + eol + indent + DEFAULT_ITEM + entry));
+        }
+        if (processes != null) {
+            throw new IllegalArgumentException("processes is no block mapping; the message cannot be added");
+        }
+        final String separator = text.isEmpty() || text.endsWith("\n") ? "" : eol;
+        return List.of(new Edit(text.length(), text.length(), separator + (text.isEmpty() ? "" : eol) + "processes:"
+            + eol + "  messages:" + eol + "    - " + entry + eol));
     }
 
     private static String accessEntry(final String method, final String access, final Map<String, String> tables) {

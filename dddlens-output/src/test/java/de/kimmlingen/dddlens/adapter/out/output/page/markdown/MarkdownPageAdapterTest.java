@@ -110,4 +110,19 @@ class MarkdownPageAdapterTest {
         return new Page("order-service", Text.of(TextKey.PAGE_APPLICATION, "order-service"), new PageHeader(
             "order-service", "1.0.0", "5f3e9a1", "0.1.0"), List.of(domain, findings));
     }
+
+    @Test
+    @DisplayName("zeigt eine Gruppe ohne Klappen: der Titel über der Tabelle")
+    void shouldTitleAGroup() {
+        assertThat(adapter.render(groupedPage(), new PageContext("de", 1, null, null, null)).content())
+            .contains("**dev – 2 Umgebungen**\n\n| Umgebung |", "| dev-b |");
+    }
+
+    private static Page groupedPage() {
+        final Block.Table table = new Block.Table(List.of(Text.of(TextKey.COL_ENVIRONMENT)), List.of(List.of(
+            Cell.of("dev-a")), List.of(Cell.of("dev-b"))));
+        return new Page("grouped", Text.literal("Grouped"), new PageHeader("grouped", null, null, null), List.of(
+            Section.of(SectionId.FINDINGS, List.of(new Block.Group(Text.of(TextKey.ENVIRONMENT_GROUP, "dev", "2"),
+                List.of(table))), List.of()).orElseThrow()));
+    }
 }

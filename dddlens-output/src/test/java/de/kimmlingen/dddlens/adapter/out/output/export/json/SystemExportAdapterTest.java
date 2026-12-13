@@ -7,6 +7,8 @@ import de.kimmlingen.dddlens.domain.adapter.Operation;
 import de.kimmlingen.dddlens.domain.context.BoundedContext;
 import de.kimmlingen.dddlens.domain.context.Classification;
 import de.kimmlingen.dddlens.domain.model.TypeRef;
+import de.kimmlingen.dddlens.domain.process.ProcessDelivery;
+import de.kimmlingen.dddlens.domain.process.StepCall;
 import de.kimmlingen.dddlens.domain.system.ContextRelation;
 import de.kimmlingen.dddlens.domain.system.ContextRelation.Origin;
 import de.kimmlingen.dddlens.domain.system.ExternalSystem;
@@ -17,6 +19,7 @@ import de.kimmlingen.dddlens.domain.system.InterfaceRelation.End;
 import de.kimmlingen.dddlens.domain.system.InterfaceRelation.OperationMatch;
 import de.kimmlingen.dddlens.domain.system.KindSuggestion;
 import de.kimmlingen.dddlens.domain.system.OfferedInterface;
+import de.kimmlingen.dddlens.domain.system.ProcessLink;
 import de.kimmlingen.dddlens.domain.system.RelationKind;
 import de.kimmlingen.dddlens.domain.system.SourceLocation;
 import de.kimmlingen.dddlens.domain.system.SystemFinding;
@@ -164,6 +167,39 @@ class SystemExportAdapterTest {
             + "\"orderEvents\",\"technology\":\"jms\",\"contractChannel\":\"Shop events#orderEvents\","
             + "\"subscription\":\"billing\",\"basis\":\"contract\"}");
         assertThat(relations.get(1).toString()).endsWith("\"technology\":\"jms\",\"basis\":\"code-name\"}");
+    }
+
+    @Test
+    @DisplayName("exports per step of a process the systems it calls")
+    void shouldExportTheCallsOfSteps() throws IOException {
+        final SystemModel system = new SystemModel(List.of(new ApplicationParticipant("orders", null, null, null)),
+            null, null, null).withProcessLinks(List.of(new ProcessLink("orders", "order", null, true, null, null, null,
+                null, null, List.of(new StepCall("order", "pay", "payments", true, "com.pay.PaymentsApi",
+                    "com.orders.PaymentClient", false, "orders"), new StepCall("order", "ship", "carrier", false,
+                        "parcels", null, true, "shipping")))));
+
+        final JsonNode link = new ObjectMapper().readTree(new SystemExportAdapter().write(system, settings())
+            .toFile()).get("processLinks").get(0);
+
+        assertThat(link.get("stepCalls").toString()).isEqualTo("[{\"element\":\"pay\",\"participant\":\"payments\","
+            + "\"kind\":\"application\",\"interface\":\"com.pay.PaymentsApi\",\"client\":\"com.orders.PaymentClient\"},"
+            + "{\"element\":\"ship\",\"participant\":\"carrier\",\"kind\":\"external\",\"channel\":\"parcels\","
+            + "\"caller\":\"shipping\"}]");
+    }
+
+    @Test
+    @DisplayName("exports the deliveries of a process on the process map")
+    void shouldExportTheDeliveriesOfProcesses() throws IOException {
+        final SystemModel system = new SystemModel(List.of(new ApplicationParticipant("orders", null, null, null)),
+            null, null, null).withProcessLinks(List.of(new ProcessLink("orders", "order", null, true, null, null, null,
+                null, List.of(new ProcessDelivery("test", "orders-test", "orders 1.2.0", "orders", "shop")), null)));
+
+        final JsonNode link = new ObjectMapper().readTree(new SystemExportAdapter().write(system, settings())
+            .toFile()).get("processLinks").get(0);
+
+        assertThat(link.get("deliveries").toString()).isEqualTo("[{\"environment\":\"test\","
+            + "\"definition\":\"orders-test\",\"chart\":\"orders 1.2.0\",\"release\":\"orders\","
+            + "\"namespace\":\"shop\"}]");
     }
 
     @Test

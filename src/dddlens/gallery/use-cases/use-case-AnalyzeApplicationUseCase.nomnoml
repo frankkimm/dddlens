@@ -59,6 +59,7 @@ mp — dddlens-maven-plugin
 ]
 [<LGS> Modules |
 out — dddlens-output
+pro — dddlens-process
 ]
 ]
 [<AF> Callers <<Layer>>|
@@ -93,7 +94,7 @@ out — dddlens-output
 [<AS> ⟦app:app⟧ DiagramRenderingService <<ApplicationService>> ]
 [<AS> ⟦app:app⟧ DocumentationService <<ApplicationService>> ]
 ]
-[<ND> + 25 more <<More>> ]
+[<ND> + 27 more <<More>> ]
 ]
 [<AF> Domain <<Layer>>|
 [<AF> Use case views <<Part>>|
@@ -119,13 +120,14 @@ out — dddlens-output
 [<DS> ⟦d:dom⟧ ModuleLayerService <<DomainService>> ]
 [<DS> ⟦d:dom⟧ ModuleRuleService <<DomainService>> ]
 ]
-[<ND> + 9 more <<More>> ]
+[<ND> + 15 more <<More>> ]
 ]
 [<AF> Outbound ports <<Layer>>|
 [<AF> Adapter model <<Part>>|
 [<SP> ⟦out:app⟧ AdapterCodePort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ AdapterSourcePort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ ApplicationSettingsPort <<SecondaryPort>> ]
+[<SP> ⟦out:app⟧ ProcessModelPort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ SchemaPort <<SecondaryPort>> ]
 ]
 [<AF> Analysis <<Part>>|
@@ -150,6 +152,7 @@ out — dddlens-output
 [<AD> ⟦a.out:out⟧ AnalysisExportAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aor⟧ AnalysisReportAdapter <<Adapter>> ]
 [<AD> ⟦a.out:jav⟧ ApplicationSettingsAdapter <<Adapter>> ]
+[<AD> ⟦a.out:pro⟧ BpmnProcessModelAdapter <<Adapter>> ]
 [<AD> ⟦a.out:jav⟧ ClassFileInventoryAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aop3⟧ HexagonalApplicationProfileAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aop3⟧ HexagonalProfileAdapter <<Adapter>> ]
@@ -159,8 +162,7 @@ out — dddlens-output
 [<AD> ⟦a.out:aom⟧ MavenModulePomAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aor⟧ TextFileAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aoy⟧ YamlConfigurationAdapter <<Adapter>> ]
-[<AD> ⟦a.out:aoy⟧ YamlConfigurationWriterAdapter <<Adapter>> ]
-[<ND> + 1 more <<More>> ]
+[<ND> + 2 more <<More>> ]
 ]
 [<CT>⟦a.in:mp⟧ AnalyzeMojo <<Controller>>]  -> [<PP>⟦in:app⟧ AnalyzeApplicationUseCase <<PrimaryPort>>]
 [<AS>⟦app:app⟧ AdapterCode <<ApplicationService>>]  -> [<AS>⟦a.out:jav⟧ AdapterCodeAdapter.ClassFileAdapterCode <<ApplicationService>>]
@@ -177,7 +179,6 @@ out — dddlens-output
 [<SP>⟦out:app⟧ ArchitectureProfilePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aop3⟧ HexagonalApplicationProfileAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ ArchitectureProfilePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aop3⟧ HexagonalProfileAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ ArchitectureProfilePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aop3⟧ LayeredProfileAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ ConfigurationWriterPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aoy⟧ YamlConfigurationWriterAdapter <<Adapter>>]
 [<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ SchemaPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ AnalysisExportPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ AnalysisReportPort <<SecondaryPort>>]
@@ -197,6 +198,7 @@ out — dddlens-output
 [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DiagramRenderingService <<ApplicationService>>]
 [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ConfigurationPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ TypeInventoryPort <<SecondaryPort>>]
+[<SP>⟦out:app⟧ ProcessModelPort <<SecondaryPort>>]  -> [<AD>⟦a.out:pro⟧ BpmnProcessModelAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ ConfigurationPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aoy⟧ YamlConfigurationAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ ModulePomPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aom⟧ MavenModulePomAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ TypeInventoryPort <<SecondaryPort>>]  -> [<AD>⟦a.out:jav⟧ ClassFileInventoryAdapter <<Adapter>>]

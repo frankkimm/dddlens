@@ -55,6 +55,9 @@ app — dddlens-application
 dom — dddlens-domain
 jav — dddlens-java
 out — dddlens-output
+pro — dddlens-process
+]
+[<LGS> Modules |
 ui — dddlens-ui
 ]
 ]
@@ -94,7 +97,7 @@ ui — dddlens-ui
 [<AS> ⟦app:app⟧ DiagramRenderingService <<ApplicationService>> ]
 [<AS> ⟦app:app⟧ DocumentationService <<ApplicationService>> ]
 ]
-[<ND> + 30 more <<More>> ]
+[<ND> + 32 more <<More>> ]
 ]
 [<AF> Domain <<Layer>>|
 [<AF> Use case views <<Part>>|
@@ -120,13 +123,14 @@ ui — dddlens-ui
 [<DS> ⟦d:dom⟧ ModuleLayerService <<DomainService>> ]
 [<DS> ⟦d:dom⟧ ModuleRuleService <<DomainService>> ]
 ]
-[<ND> + 9 more <<More>> ]
+[<ND> + 15 more <<More>> ]
 ]
 [<AF> Outbound ports <<Layer>>|
 [<AF> Adapter model <<Part>>|
 [<SP> ⟦out:app⟧ AdapterCodePort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ AdapterSourcePort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ ApplicationSettingsPort <<SecondaryPort>> ]
+[<SP> ⟦out:app⟧ ProcessModelPort <<SecondaryPort>> ]
 ]
 [<AF> Analysis <<Part>>|
 [<SP> ⟦out:app⟧ AnalysisExportPort <<SecondaryPort>> ]
@@ -139,7 +143,6 @@ ui — dddlens-ui
 [<SP> ⟦out:app⟧ BuildPort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ ProjectRevisionPort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ ProjectStructurePort <<SecondaryPort>> ]
-[<SP> ⟦out:app⟧ RepositoryCheckoutPort <<SecondaryPort>> ]
 ]
 [<AF> Role model <<Part>>|
 [<SP> ⟦out:app⟧ ConfigurationPort <<SecondaryPort>> ]
@@ -148,7 +151,7 @@ ui — dddlens-ui
 [<AF> Comparison <<Part>>|
 [<SP> ⟦out:app⟧ ModelExportReaderPort <<SecondaryPort>> ]
 ]
-[<ND> + 9 more <<More>> ]
+[<ND> + 10 more <<More>> ]
 ]
 [<AF> Outbound adapters <<Layer>>|
 [<AD> ⟦a.out:jav⟧ AdapterCodeAdapter <<Adapter>> ]
@@ -156,6 +159,7 @@ ui — dddlens-ui
 [<AD> ⟦a.out:out⟧ AnalysisExportAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aor⟧ AnalysisReportAdapter <<Adapter>> ]
 [<AD> ⟦a.out:jav⟧ ApplicationSettingsAdapter <<Adapter>> ]
+[<AD> ⟦a.out:pro⟧ BpmnProcessModelAdapter <<Adapter>> ]
 [<AD> ⟦a.out:jav⟧ ClassFileInventoryAdapter <<Adapter>> ]
 [<AD> ⟦a.out:jav⟧ EcjSourceCompilationAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aog⟧ GitCheckoutAdapter <<Adapter>> ]
@@ -165,8 +169,7 @@ ui — dddlens-ui
 [<AD> ⟦a.out:aop3⟧ HexagonalProfileAdapter <<Adapter>> ]
 [<AD> ⟦a.out:jav⟧ JMoleculesRoleSourceAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aop3⟧ LayeredProfileAdapter <<Adapter>> ]
-[<AD> ⟦a.out:jav⟧ LiquibaseForeignKeysAdapter <<Adapter>> ]
-[<ND> + 12 more <<More>> ]
+[<ND> + 13 more <<More>> ]
 ]
 [<CT>⟦a.in:ui⟧ CommandController <<Controller>>]  -> [<PP>⟦in:app⟧ StartAnalysisUseCase <<PrimaryPort>>]
 [<AS>⟦app:app⟧ AdapterCode <<ApplicationService>>]  -> [<AS>⟦a.out:jav⟧ AdapterCodeAdapter.ClassFileAdapterCode <<ApplicationService>>]
@@ -194,10 +197,10 @@ ui — dddlens-ui
 [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AdapterModelService <<ApplicationService>>]
 [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DiagramRenderingService <<ApplicationService>>]
 [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ConfigurationPort <<SecondaryPort>>]
+[<SP>⟦out:app⟧ ProcessModelPort <<SecondaryPort>>]  -> [<AD>⟦a.out:pro⟧ BpmnProcessModelAdapter <<Adapter>>]
 [<AS>⟦app:app⟧ ConventionReportService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ConventionService <<ApplicationService>>]
 [<AS>⟦app:app⟧ ConventionReportService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ DataAccessDerivation <<DomainService>>]
 [<SP>⟦out:app⟧ ProjectRevisionPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aog⟧ GitProjectRevisionAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ RepositoryCheckoutPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aog⟧ GitCheckoutAdapter <<Adapter>>]
 [<DS>⟦d:dom⟧ ModuleEvidence <<DomainService>>]  -> [<DS>⟦d:dom⟧ ConfidenceRule <<DomainService>>]
 [<DS>⟦d:dom⟧ ModuleEvidence <<DomainService>>]  -> [<DS>⟦d:dom⟧ ModuleLayerService <<DomainService>>]
 [<DS>⟦d:dom⟧ ModuleEvidence <<DomainService>>]  -> [<DS>⟦d:dom⟧ ModuleRuleService <<DomainService>>]

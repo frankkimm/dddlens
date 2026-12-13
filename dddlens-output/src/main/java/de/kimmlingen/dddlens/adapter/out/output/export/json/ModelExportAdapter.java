@@ -42,6 +42,7 @@ import de.kimmlingen.dddlens.domain.role.ResolvedRole;
 import de.kimmlingen.dddlens.domain.role.ResolvedRoles;
 import de.kimmlingen.dddlens.domain.role.RoleDetails;
 import de.kimmlingen.dddlens.domain.role.RoleSource;
+import de.kimmlingen.dddlens.domain.source.SourceLinks;
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -112,7 +113,8 @@ public class ModelExportAdapter implements ModelExportPort {
                 configuration.scope().packages(),
                 configuration.scope().ignorePackages(), environment.provenance().revisionCommit() == null ? null
                     : new ModelExport.RevisionExport(environment.provenance().revisionCommit(),
-                        environment.provenance().revisionDirty()), ModelExport.CodeExport.of(model.code())),
+                        environment.provenance().revisionDirty(), SourceLinks.web(environment.provenance()
+                            .sourceRepository()).orElse(null)), ModelExport.CodeExport.of(model.code())),
             BasisExport.of(environment.input().basis()),
             types(model), model.relations().stream().map(ModelExportAdapter::relation).toList(),
             model.findings().stream().map(finding -> finding(finding, labels)).toList(),
@@ -122,13 +124,31 @@ public class ModelExportAdapter implements ModelExportPort {
                 new ModelExport.DiagramExport(
                 diagram.kind(), diagram.id(), diagram.title(), diagram.subject(), diagram.nomnoml(),
                 diagram.plantUml(), diagram.types(), diagram.implemented())).toList(),
-            UseCasesExport.paths(environment.handovers(model).paths()));
+            UseCasesExport.paths(environment.handovers(model).paths()), ProcessesExport.of(model.processes()));
         try {
             return new Document(DiagramNaming.of(configuration.output()).modelExportFile(),
                 writer.writeValueAsString(export) + LINE_FEED);
         } catch (final JsonProcessingException e) {
             throw new DddlensException(DddlensException.OUTPUT_FAILED, "Cannot export the model", e);
         }
+    }
+
+    /**
+     * Returns the export and a copy of every version of each process model next to it, under the path the export
+     * names, so that the web app can draw it.
+     *
+     * @param model       the model
+     * @param environment the environment of the run
+     * @param diagrams    the diagrams of the run
+     * @return the export first, then the copies
+     */
+    @Override
+    public List<Document> exports(final ArchitectureModel model, final RenderingEnvironment environment,
+            final List<DiagramImages> diagrams) {
+        final List<Document> documents = new ArrayList<>();
+        documents.add(export(model, environment, diagrams));
+        documents.addAll(ProcessesExport.copies(model.processes()));
+        return documents;
     }
 
     /**

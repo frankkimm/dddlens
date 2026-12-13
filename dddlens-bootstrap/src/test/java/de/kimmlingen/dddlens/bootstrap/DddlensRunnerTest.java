@@ -111,9 +111,13 @@ class DddlensRunnerTest {
     void shouldRunWorkspace() throws Exception {
         final Path classes = fixtureClasses();
         Files.createDirectories(directory.resolve("fixture"));
-        Files.writeString(directory.resolve("fixture/dddlens.yaml"), VALUES);
+        // without images: the resolution of this test knows no renderer
+        Files.writeString(directory.resolve("fixture/dddlens.yaml"), VALUES
+            + "output:\n  formats: [nomnoml, plantuml, html]\n");
         final Path workspace = Files.writeString(directory.resolve("dddlens-workspace.yaml"), """
             version: 1
+            system:
+              formats: [nomnoml, plantuml, html]
             applications:
               - name: fixture
                 analysis: com.example:fixture:1.0

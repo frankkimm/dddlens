@@ -192,6 +192,8 @@ class "⟦app:app⟧ DocumentationService" as C_DocumentationService <<Applicati
   {field} + BuiltModel buildModelTolerant(Path, AnalysisInput, boolean)
   {field} + GeneratedOutput generate(BuiltModel, AnalysisInput, Path)
   {field} + GeneratedOutput generate(BuiltModel, AnalysisInput, Path, boolean)
+  {field} + List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path)
+  {field} + List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path, Map)
   {field} + Map<TypeRef, String> moduleOfType(TypeInventory)
   {field} + ModuleFacts readModules(TypeInventory)
   {field} + TypeInventory readTypes(AnalysisInput)
@@ -200,6 +202,7 @@ class "⟦app:app⟧ DocumentationService" as C_DocumentationService <<Applicati
   {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput, Map)
   {field} + UseCaseKinds useCaseKinds(BuiltModel, AnalysisInput, Path)
   {field} + List<UseCaseView> useCaseViews(BuiltModel, AnalysisInput, Path)
+  {field} + DocumentationService withProcesses(ProcessAnalysisService)
 }
 class "⟦in:app⟧ BuildArchitectureModelUseCase" as C_BuildArchitectureModelUseCase <<ApplicationService>> {
   {field} + BuildModelResult execute(BuildModelCommand)

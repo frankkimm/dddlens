@@ -44,6 +44,7 @@ package "WorkspaceAnalysisResult" as F_WorkspaceAnalysisResult <<Model>> {
     {field} applications: List<WorkspaceAnalysisResult.ApplicationAnalysis>
     {field} frontends: List<WorkspaceAnalysisResult.FrontendProposal>
     {field} contracts: List<WorkspaceAnalysisResult.ContractProposal>
+    {field} deployments: List<DeploymentSettings.Source>
   }
 }
 class "⟦in:app⟧ AnalyzeWorkspaceCommand" as C_AnalyzeWorkspaceCommand <<DomainCommand>> {

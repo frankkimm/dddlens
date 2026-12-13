@@ -1,0 +1,265 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "dddlens.fullname" . }}
+  labels:
+    {{- include "dddlens.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  # one pod at a time: the volume with the copies is written by one web UI only
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "dddlens.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "dddlens.selectorLabels" . | nindent 8 }}
+      annotations:
+        checksum/workspace: {{ .Values.workspace | sha256sum }}
+        checksum/configurations: {{ toYaml .Values.configurations | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- if .Values.certificates.secret }}
+      initContainers:
+        # the certificate authorities of one's own join those of the image: a truststore for Java (Maven, the web
+        # UI) and a bundle for git and Helm, both on a volume of the pod
+        - name: certificates
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["sh", "-c"]
+          args:
+            - |
+              set -e
+              out=/var/run/dddlens/ca
+              for system in /etc/ssl/certs/ca-certificates.crt /etc/pki/tls/certs/ca-bundle.crt /etc/ssl/cert.pem; do
+                if [ -f "$system" ]; then cat "$system" > "$out/ca-bundle.crt"; break; fi
+              done
+              java_home=${JAVA_HOME:-$(dirname "$(dirname "$(readlink -f "$(command -v java)")")")}
+              cp "$java_home/lib/security/cacerts" "$out/cacerts"
+              chmod u+w "$out/cacerts"
+              for certificate in /etc/dddlens/certificates/*; do
+                [ -f "$certificate" ] || continue
+                cat "$certificate" >> "$out/ca-bundle.crt"
+                echo >> "$out/ca-bundle.crt"
+                keytool -importcert -noprompt -keystore "$out/cacerts" -storepass changeit \
+                  -alias "dddlens-$(basename "$certificate")" -file "$certificate"
+              done
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          volumeMounts:
+            - name: certificates
+              mountPath: /etc/dddlens/certificates
+              readOnly: true
+            - name: ca
+              mountPath: /var/run/dddlens/ca
+      {{- end }}
+      containers:
+        - name: dddlens
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args: ["/workspace/dddlens-workspace.yaml", "--host", "0.0.0.0", "--port", "8686", "--no-browser"]
+          ports:
+            - name: http
+              containerPort: 8686
+              protocol: TCP
+          env:
+            - name: HOME
+              value: /home/dddlens
+            - name: DDDLENS_HOME
+              value: {{ .Values.home.path | quote }}
+            # what Java, Maven and other tools would put into the home folder or /tmp goes into the central folder
+            - name: XDG_CACHE_HOME
+              value: {{ printf "%s/cache/xdg" .Values.home.path | quote }}
+            {{- $gitConfig := include "dddlens.gitConfig" . | trim }}
+            {{- if $gitConfig }}
+            # git reads credentials and certificate authorities from the mounted files
+            {{- $entries := splitList "\n" $gitConfig }}
+            - name: GIT_CONFIG_COUNT
+              value: {{ len $entries | quote }}
+            {{- range $index, $entry := $entries }}
+            {{- $pair := splitn "=" 2 $entry }}
+            - name: GIT_CONFIG_KEY_{{ $index }}
+              value: {{ $pair._0 | quote }}
+            - name: GIT_CONFIG_VALUE_{{ $index }}
+              value: {{ $pair._1 | quote }}
+            {{- end }}
+            {{- end }}
+            {{- if .Values.git.sshSecret }}
+            # clone and fetch over SSH with the key and the known hosts of the Secret, never with unknown hosts
+            - name: GIT_SSH_COMMAND
+              value: "ssh -i /etc/dddlens/ssh/ssh-privatekey -o IdentitiesOnly=yes -o UserKnownHostsFile=/etc/dddlens/ssh/known_hosts -o StrictHostKeyChecking=yes"
+            {{- end }}
+            {{- if .Values.helm.repositoriesSecret }}
+            # the chart repositories of the dependencies, with their logins, for fetching missing dependency charts
+            - name: HELM_REPOSITORY_CONFIG
+              value: /etc/dddlens/helm/repositories.yaml
+            - name: HELM_REGISTRY_CONFIG
+              value: /etc/dddlens/helm/registry-config.json
+            {{- end }}
+            - name: HELM_REPOSITORY_CACHE
+              value: {{ printf "%s/cache/helm/repository" .Values.home.path | quote }}
+            # temporary files and the local Maven repository in the central folder; with an own certificate authority
+            # also its trust store
+            - name: JAVA_TOOL_OPTIONS
+              value: {{ printf "-Djava.io.tmpdir=%s/tmp -Dmaven.repo.local=%s/m2%s" .Values.home.path .Values.home.path (ternary " -Djavax.net.ssl.trustStore=/var/run/dddlens/ca/cacerts -Djavax.net.ssl.trustStorePassword=changeit" "" (not (empty .Values.certificates.secret))) | quote }}
+            {{- if .Values.certificates.secret }}
+            - name: SSL_CERT_FILE
+              value: /var/run/dddlens/ca/ca-bundle.crt
+            {{- end }}
+            {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          startupProbe:
+            httpGet:
+              path: /api/query/status
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            httpGet:
+              path: /api/query/status
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /api/query/status
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /workspace
+            - name: workspace
+              mountPath: /workspace/dddlens-workspace.yaml
+              subPath: dddlens-workspace.yaml
+              readOnly: true
+            - name: home
+              mountPath: /home/dddlens
+            - name: data
+              mountPath: {{ .Values.home.path }}
+              subPath: dddlens-home
+            - name: tmp
+              mountPath: /tmp
+            {{- if include "dddlens.credentials" . }}
+            - name: credentials
+              mountPath: /etc/dddlens/credentials
+              readOnly: true
+            {{- end }}
+            {{- if include "dddlens.mavenSettings" . }}
+            - name: maven-settings
+              mountPath: /home/dddlens/.m2/settings.xml
+              subPath: settings.xml
+              readOnly: true
+            {{- end }}
+            {{- if .Values.git.credentialsSecret }}
+            - name: git-credentials
+              mountPath: /etc/dddlens/git
+              readOnly: true
+            {{- end }}
+            {{- if .Values.git.sshSecret }}
+            - name: ssh
+              mountPath: /etc/dddlens/ssh
+              readOnly: true
+            {{- end }}
+            {{- if .Values.helm.repositoriesSecret }}
+            - name: helm-repositories
+              mountPath: /etc/dddlens/helm
+              readOnly: true
+            {{- end }}
+            {{- if .Values.certificates.secret }}
+            - name: ca
+              mountPath: /var/run/dddlens/ca
+              readOnly: true
+            {{- end }}
+            {{- if .Values.configurations }}
+            - name: configurations
+              mountPath: /etc/dddlens/configurations
+              readOnly: true
+            {{- end }}
+            {{- with .Values.extraVolumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+      volumes:
+        - name: data
+          {{- if .Values.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ include "dddlens.fullname" . }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+        - name: workspace
+          configMap:
+            name: {{ include "dddlens.fullname" . }}
+        - name: home
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+        {{- if include "dddlens.credentials" . }}
+        - name: credentials
+          secret:
+            secretName: {{ include "dddlens.credentials" . }}
+            optional: true
+        {{- end }}
+        {{- if include "dddlens.mavenSettings" . }}
+        - name: maven-settings
+          secret:
+            secretName: {{ include "dddlens.mavenSettings" . }}
+            items:
+              - key: settings.xml
+                path: settings.xml
+        {{- end }}
+        {{- if .Values.git.credentialsSecret }}
+        - name: git-credentials
+          secret:
+            secretName: {{ .Values.git.credentialsSecret }}
+        {{- end }}
+        {{- if .Values.git.sshSecret }}
+        # readable by the group of the pod only: ssh refuses keys others can read
+        - name: ssh
+          secret:
+            secretName: {{ .Values.git.sshSecret }}
+            defaultMode: 0440
+        {{- end }}
+        {{- if .Values.helm.repositoriesSecret }}
+        - name: helm-repositories
+          secret:
+            secretName: {{ .Values.helm.repositoriesSecret }}
+        {{- end }}
+        {{- if .Values.certificates.secret }}
+        - name: certificates
+          secret:
+            secretName: {{ .Values.certificates.secret }}
+        - name: ca
+          emptyDir: {}
+        {{- end }}
+        {{- if .Values.configurations }}
+        - name: configurations
+          configMap:
+            name: {{ include "dddlens.fullname" . }}-configurations
+        {{- end }}
+        {{- with .Values.extraVolumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

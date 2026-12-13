@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService, problemOf } from '../core/api/api.service';
-import type { BuildTest, WizardAnalysis, WizardFound, WizardFrontend, WizardInspection, WizardProject } from '../core/api/types';
+import type { BuildTest, WizardAnalysis, WizardDeployment, WizardFound, WizardFrontend, WizardInspection, WizardProject } from '../core/api/types';
 import { I18n, TextKey } from '../core/i18n';
 import { Page } from '../core/page';
 import { Runs } from '../core/runs';
@@ -186,6 +186,19 @@ interface Entry {
               }
             </section>
           }
+          @for (d of deployments(); track d.entry.location) {
+            <section class="card project-card" [attr.aria-label]="i18n.t('wizDeliveries') + ' ' + d.entry.repository">
+              <h2>{{ i18n.t('wizDeliveries') }} <span class="tag">{{ d.entry.paths.length > 0 || d.entry.charts.length === 0 ? i18n.t('wizDeliveryDefinitions') : i18n.t('wizDeliveryCharts') }}</span></h2>
+              <p class="sub"><code>{{ d.entry.repository }}</code> · {{ d.entry.ref }}</p>
+              <label><input type="checkbox" [checked]="d.include" (change)="d.include = !d.include; refreshDeployments()"> {{ i18n.t('wizIncludeDeliveries') }}</label>
+              @if (d.entry.paths.length > 0) {
+                <p>{{ i18n.t('wizDeliveryPaths') }}: @for (path of d.entry.paths; track path; let last = $last) { <code>{{ path }}</code>@if (!last) {, } }</p>
+              }
+              @for (chart of d.entry.charts; track chart.path) {
+                <p><code>{{ chart.path }}</code> → @for (environment of chart.environments; track environment.name; let last = $last) { {{ environment.name }}@if (!last) {, } }</p>
+              }
+            </section>
+          }
           @if (problem(); as p) { <p class="note error" role="alert">{{ p }}</p> }
           <div class="actions">
             <button class="btn" type="button" (click)="back()">{{ i18n.t('back') }}</button>
@@ -304,6 +317,8 @@ export class WizardPage {
   protected readonly entries = signal<Entry[]>([]);
   /** The frontends found among the folders, with the choice to include them. */
   protected readonly frontends = signal<{ entry: WizardFrontend; include: boolean }[]>([]);
+  /** The sources of deliveries found in the folders, with the choice to include them. */
+  protected readonly deployments = signal<{ entry: WizardDeployment; include: boolean }[]>([]);
   protected readonly saved = signal<Entry[]>([]);
   protected readonly problems = signal<{ location: string; field: string; code: string }[]>([]);
   protected readonly problem = signal<string | undefined>(undefined);
@@ -340,6 +355,11 @@ export class WizardPage {
     });
   }
 
+  /** Makes the changed choices of the sources of deliveries visible. */
+  protected refreshDeployments(): void {
+    this.deployments.update((deployments) => [...deployments]);
+  }
+
   /** Makes the changed choices of the frontends visible. */
   protected refreshFrontends(): void {
     this.frontends.update((frontends) => [...frontends]);
@@ -355,6 +375,8 @@ export class WizardPage {
         skipped: false })));
       this.frontends.set(inspection.projects.filter((found) => found.frontend).map((found) => ({
         entry: { ...found.frontend!, prefixes: found.frontend!.prefixes.map((prefix) => ({ ...prefix })) }, include: true })));
+      this.deployments.set(inspection.projects.filter((found) => found.deployment).map((found) => ({
+        entry: found.deployment!, include: true })));
       this.busy.set(false);
     }, (error: unknown) => {
       this.problem.set(problemOf(error).detail);
@@ -421,7 +443,8 @@ export class WizardPage {
       .map((entry) => entry.savedName ?? entry.project.name) : [];
     this.api.saveWorkspace(this.documentation().trim(), editing.map((entry) => entry.project),
       !correcting && this.createRepository(), replace, correcting ? [] : this.frontends()
-        .filter((frontend) => frontend.include).map((frontend) => frontend.entry))
+        .filter((frontend) => frontend.include).map((frontend) => frontend.entry), correcting ? [] : this.deployments()
+        .filter((deployment) => deployment.include).map((deployment) => deployment.entry))
       .then((saved) => {
         this.busy.set(false);
         if (saved.problems.length > 0) {

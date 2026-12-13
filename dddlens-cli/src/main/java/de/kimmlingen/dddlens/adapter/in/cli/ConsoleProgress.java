@@ -33,6 +33,12 @@ public class ConsoleProgress implements AnalysisProgress {
     /** Activity of an application not selected for the run, read only for the use case continuations. */
     static final String CONTEXT = "reading for use case continuations";
 
+    /** Activity of reading, fetching and rendering the deliveries of the workspace. */
+    static final String DELIVERIES = "reading deliveries";
+
+    /** Name shown for work of the whole workspace. */
+    static final String SYSTEM = "system";
+
     /** Interval of the sign of life during a build without a terminal. */
     static final Duration HEARTBEAT = Duration.ofSeconds(30);
 
@@ -299,6 +305,57 @@ public class ConsoleProgress implements AnalysisProgress {
         activity = null;
         out.println(prefix(name) + (read ? "read for use case continuations"
             : "could not be read for use case continuations"));
+        out.flush();
+    }
+
+    /** Writes that the deliveries of the workspace are read. */
+    @Override
+    public synchronized void deliveriesStarted() {
+        application = SYSTEM;
+        step = null;
+        activity = DELIVERIES;
+        item = null;
+        module = null;
+        done = 0;
+        total = 0;
+        stepStart = clock.getAsLong();
+        if (terminal) {
+            status();
+        } else {
+            out.println(prefix(SYSTEM) + DELIVERIES + " ...");
+            out.flush();
+        }
+    }
+
+    /**
+     * Shows how far reading the deliveries is.
+     *
+     * @param count number of deliveries done
+     * @param all   number of all deliveries
+     * @param now   the delivery being rendered now; {@code null} when done
+     */
+    @Override
+    public synchronized void deliveriesProgress(final int count, final int all, final String now) {
+        done = count;
+        total = all;
+        item = now;
+        if (terminal && clock.getAsLong() - lastDraw >= REDRAW.toNanos()) {
+            status();
+        }
+    }
+
+    /**
+     * Writes how many deliveries were read and rendered.
+     *
+     * @param deliveries number of deliveries read
+     * @param rendered   number of them rendered
+     */
+    @Override
+    public synchronized void deliveriesFinished(final int deliveries, final int rendered) {
+        clearStatus();
+        activity = null;
+        out.println(prefix(SYSTEM) + deliveries + (deliveries == 1 ? " delivery" : " deliveries") + " read, "
+            + rendered + " rendered");
         out.flush();
     }
 

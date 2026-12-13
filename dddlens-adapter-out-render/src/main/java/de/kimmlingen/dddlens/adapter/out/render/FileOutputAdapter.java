@@ -1,5 +1,6 @@
 package de.kimmlingen.dddlens.adapter.out.render;
 
+import de.kimmlingen.dddlens.application.diagrams.model.DiagramText;
 import de.kimmlingen.dddlens.application.diagrams.model.RenderingEnvironment;
 import de.kimmlingen.dddlens.application.diagrams.port.out.OutputPort;
 import de.kimmlingen.dddlens.application.diagrams.service.DiagramNaming;
@@ -39,6 +40,7 @@ public class FileOutputAdapter implements OutputPort {
         final List<Path> written = new ArrayList<>();
         final Map<String, List<Map.Entry<String, String>>> sections = new LinkedHashMap<>();
         final Set<String> documentNames = documents.stream().map(Document::fileName).collect(Collectors.toSet());
+        boolean pages = false;
         for (final Diagram diagram : diagrams) {
             final String folder = naming.folder(diagram.spec().kind());
             final Path dir = directory.resolve(folder);
@@ -55,9 +57,13 @@ public class FileOutputAdapter implements OutputPort {
             if (formats.contains("html") && !diagram.nomnoml().isEmpty()) {
                 written.add(write(dir.resolve(id + ".html"), page(diagram, diagrams, output, labels)));
                 link = folder + "/" + id + ".html";
+                pages = true;
             }
             sections.computeIfAbsent(labels.get(DiagramNaming.sectionKey(diagram.spec().kind())), key -> new ArrayList<>())
                 .add(Map.entry(link, diagram.spec().title()));
+        }
+        if (pages) {
+            written.addAll(HtmlPages.writeAssets(directory));
         }
         // An overview with the images comes as document; otherwise the overview lists the diagrams.
         if (formats.contains("html") && !diagrams.isEmpty() && !documentNames.contains(DiagramNaming.INDEX)) {
@@ -82,6 +88,35 @@ public class FileOutputAdapter implements OutputPort {
      * {@inheritDoc}.
      */
     @Override
+    public List<Path> writeOverview(final Path directory, final List<DiagramText> diagrams,
+            final Map<String, String> links, final RenderingEnvironment environment) {
+        final DddlensConfiguration.OutputConfig output = environment.configuration().output();
+        final List<String> formats = output.formats();
+        if (!formats.contains("html") || diagrams.isEmpty()) {
+            return List.of();
+        }
+        // the same entries as the overview of the first run: the drawing page, else the image, else the text
+        final Map<String, List<Map.Entry<String, String>>> sections = new LinkedHashMap<>();
+        for (final DiagramText diagram : diagrams) {
+            final String image = diagram.path(".plantuml.svg");
+            String link = Files.isRegularFile(directory.resolve(image)) ? image : diagram.path(".puml");
+            if (!diagram.nomnoml().isEmpty()) {
+                link = diagram.path(".html");
+            }
+            sections.computeIfAbsent(diagram.section(), key -> new ArrayList<>())
+                .add(Map.entry(link, diagram.title()));
+        }
+        final String title = output.title().isEmpty() ? "dddlens" : output.title();
+        final String page = output.page().name();
+        return List.of(write(directory.resolve(DiagramNaming.INDEX), HtmlPages.index(title, sections,
+            output.language(), Files.isRegularFile(directory.resolve(page)) ? page : null,
+            Labels.of(output.language()).get("index.images"), links)));
+    }
+
+    /**
+     * {@inheritDoc}.
+     */
+    @Override
     public List<Path> writeDiagrams(final Path directory, final List<Diagram> diagrams,
             final RenderingEnvironment environment) {
         final DddlensConfiguration.OutputConfig output = environment.configuration().output();
@@ -89,6 +124,7 @@ public class FileOutputAdapter implements OutputPort {
         final Labels labels = Labels.of(output.language());
         final List<String> formats = output.formats();
         final List<Path> written = new ArrayList<>();
+        boolean pages = false;
         for (final Diagram diagram : diagrams) {
             final Path dir = directory.resolve(naming.folder(diagram.spec().kind()));
             final String id = diagram.spec().id();
@@ -100,7 +136,11 @@ public class FileOutputAdapter implements OutputPort {
             }
             if (formats.contains("html") && !diagram.nomnoml().isEmpty()) {
                 written.add(write(dir.resolve(id + ".html"), page(diagram, diagrams, output, labels)));
+                pages = true;
             }
+        }
+        if (pages) {
+            written.addAll(HtmlPages.writeAssets(directory));
         }
         return written.stream().sorted().toList();
     }

@@ -47,6 +47,59 @@ class UserSettingsAdapterTest {
     }
 
     @Test
+    @DisplayName("keeps the local Maven repository and the central folder beside the programs")
+    void shouldKeepTheMavenRepositoryAndTheCentralFolder() throws IOException {
+        final Path file = folder.resolve(".dddlens/settings.yaml");
+        final UserSettingsAdapter adapter = new UserSettingsAdapter(file, Map.of(), "Linux");
+
+        adapter.write(MachineSettings.NONE.withMavenRepository("/data/m2").withHome("/data/dddlens"));
+
+        assertThat(Files.readString(file, StandardCharsets.UTF_8)).contains("mavenRepository: \"/data/m2\"",
+            "home: \"/data/dddlens\"");
+        assertThat(adapter.read()).isEqualTo(new MachineSettings(null, null, null, "/data/m2", "/data/dddlens"));
+        if (System.getProperty("maven.repo.local") == null) {
+            assertThat(System.getProperty(UserSettingsAdapter.MAVEN_PROPERTY)).isNull();
+        }
+        adapter.write(adapter.read().withMavenRepository("").withHome(" "));
+        assertThat(adapter.read()).isEqualTo(MachineSettings.NONE);
+    }
+
+    @Test
+    @DisplayName("unpacks the native libraries below the cache of the central folder, unless the start names a place")
+    void shouldPrepareTheCachesAtTheStart() {
+        final String home = System.getProperty("dddlens.home");
+        final String jna = System.getProperty("jna.tmpdir");
+        final String polyglot = System.getProperty("polyglot.engine.userResourceCache");
+        final String temp = System.getProperty("java.io.tmpdir");
+        try {
+            System.setProperty("dddlens.home", folder.toString());
+            System.clearProperty("jna.tmpdir");
+            System.setProperty("polyglot.engine.userResourceCache", "given");
+            // the leftovers of the folder of this test only, not of the computer
+            System.setProperty("java.io.tmpdir", folder.toString());
+
+            UserSettingsAdapter.applyAtStart();
+
+            assertThat(System.getProperty("jna.tmpdir")).isEqualTo(folder.resolve("cache/native").toString());
+            assertThat(folder.resolve("cache/native")).isDirectory();
+            assertThat(System.getProperty("polyglot.engine.userResourceCache")).isEqualTo("given");
+        } finally {
+            restore("dddlens.home", home);
+            restore("jna.tmpdir", jna);
+            restore("polyglot.engine.userResourceCache", polyglot);
+            restore("java.io.tmpdir", temp);
+        }
+    }
+
+    private static void restore(final String property, final String value) {
+        if (value == null) {
+            System.clearProperty(property);
+        } else {
+            System.setProperty(property, value);
+        }
+    }
+
+    @Test
     @DisplayName("looks for dot on the path when none is set")
     void shouldFindDotOnThePath() throws IOException {
         final Path dot = Files.createFile(folder.resolve("dot"));

@@ -50,6 +50,7 @@ package "RunOptions" as F_RunOptions <<Model>> {
     {field} fetch: boolean
     {field} current: boolean
     {field} images: boolean
+    {field} cache: boolean
   }
   class "⟦app:app⟧ RepositorySettings" as C_RunOptions__RepositorySettings <<ApplicationModel>> {
     {field} localRepository: Path
@@ -241,6 +242,7 @@ class "⟦app:app⟧ WorkspacePreparationService" as C_WorkspacePreparationServi
   {field} + Workspace load(Path)
   {field} + WorkspacePreparationService.Preparation prepare(Application, RunOptions, WorkspacePreparationService.PreparationProgress)
   {field} + WorkspacePreparationService.Preparation prepare(Application, Path, RunOptions, WorkspacePreparationService.PreparationProgress)
+  {field} + List<ProcessModelSource> processSources(List, Path, RunOptions)
   {field} + Workspace select(Workspace, Set)
 }
 C_AnalyzeWorkspaceUseCase --> C_WorkspacePreparationService

@@ -1,7 +1,7 @@
 package de.kimmlingen.dddlens.spi;
 
 /**
- * The kinds of extensions.
+ * The kinds of extensions. New kinds are appended at the end, so that the order of the existing ones stays.
  */
 public enum ExtensionKind {
 
@@ -21,5 +21,14 @@ public enum ExtensionKind {
     EXPORT,
 
     /** Sets documentation pages in one format, e.g. Markdown. */
-    PAGE_FORMAT
+    PAGE_FORMAT,
+
+    /** Reads descriptions of deliveries and the resources they create, e.g. Helm charts. */
+    DEPLOYMENT,
+
+    /** Reads entries of a software catalogue, e.g. Backstage. */
+    CATALOG,
+
+    /** Reads the information of one engine in process models, e.g. the work types of the steps. */
+    PROCESS_MODEL
 }

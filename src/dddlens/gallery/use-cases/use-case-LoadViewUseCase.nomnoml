@@ -75,6 +75,7 @@ ui — dddlens-ui
 ]
 [<AF> Exploration <<Part>>|
 [<AS> ⟦app:app⟧ LoadViewHandler <<ApplicationService>> ]
+[<AS> ⟦app:app⟧ SourceLocationService <<ApplicationService>> ]
 [<AS> ⟦app:app⟧ StateSnapshotService <<ApplicationService>> ]
 [<AS> ⟦app:app⟧ ViewAssemblyService <<ApplicationService>> ]
 [<AS> ⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>> ]
@@ -82,25 +83,41 @@ ui — dddlens-ui
 ]
 [<AF> Domain <<Layer>>|
 [<AF> Frontends <<Part>>|
+[<DS> ⟦d:dom⟧ ApiPaths <<DomainService>> ]
 [<DS> ⟦d:dom⟧ FrontendReach <<DomainService>> ]
+]
+[<AF> Workspace and system <<Part>>|
+[<DS> ⟦d:dom⟧ DeploymentComparison <<DomainService>> ]
+[<DS> ⟦d:dom⟧ DeploymentSections <<DomainService>> ]
+[<DS> ⟦d:dom⟧ DurationText <<DomainService>> ]
+[<DS> ⟦d:dom⟧ ProcessLinks <<DomainService>> ]
+]
+[<AF> Adapter model <<Part>>|
+[<DS> ⟦d:dom⟧ ProcessVersions <<DomainService>> ]
+[<DS> ⟦d:dom⟧ WorkerProposal <<DomainService>> ]
+]
+[<AF> Diagrams <<Part>>|
+[<DS> ⟦d:dom⟧ SourceLinks <<DomainService>> ]
 ]
 ]
 [<AF> Outbound ports <<Layer>>|
+[<AF> Workspace and system <<Part>>|
+[<SP> ⟦out:app⟧ DeploymentSourcesPort <<SecondaryPort>> ]
+[<SP> ⟦out:app⟧ RunRecordPort <<SecondaryPort>> ]
+[<SP> ⟦out:app⟧ WorkspacePort <<SecondaryPort>> ]
+]
 [<AF> Comparison <<Part>>|
 [<SP> ⟦out:app⟧ ModelExportReaderPort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ SystemExportReaderPort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ TextFilePort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ WorkspaceRepositoryPort <<SecondaryPort>> ]
 ]
-[<AF> Workspace and system <<Part>>|
-[<SP> ⟦out:app⟧ RunRecordPort <<SecondaryPort>> ]
-[<SP> ⟦out:app⟧ WorkspacePort <<SecondaryPort>> ]
-]
 [<AF> Exploration <<Part>>|
 [<SP> ⟦out:app⟧ SourceFilePort <<SecondaryPort>> ]
 ]
 ]
 [<AF> Outbound adapters <<Layer>>|
+[<AD> ⟦a.out:aog⟧ DeploymentSourcesAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter <<Adapter>> ]
 [<AD> ⟦a.out:out⟧ ModelExportReaderAdapter <<Adapter>> ]
 [<AD> ⟦a.out:out⟧ RunRecordAdapter <<Adapter>> ]
@@ -121,6 +138,7 @@ ui — dddlens-ui
 [<AS>⟦app:app⟧ DiffService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ModelExportReaderPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ DiffService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ SystemExportReaderPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ DiffService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ TextFilePort <<SecondaryPort>>]
+[<SP>⟦out:app⟧ DeploymentSourcesPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aog⟧ DeploymentSourcesAdapter <<Adapter>>]
 [<PP>⟦in:app⟧ LoadViewUseCase <<PrimaryPort>>]  -> [<AS>⟦app:app⟧ LoadViewHandler <<ApplicationService>>]
 [<SP>⟦out:app⟧ SourceFilePort <<SecondaryPort>>]  -> [<AD>⟦a.out:jav⟧ SourceFileAdapter <<Adapter>>]
 [<AS>⟦app:app⟧ StateSnapshotService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspaceRepositoryPort <<SecondaryPort>>]
@@ -128,7 +146,11 @@ ui — dddlens-ui
 [<AS>⟦app:app⟧ StateSnapshotService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦app:app⟧ ViewAssemblyService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ TextFilePort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ ViewAssemblyService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ SourceFilePort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ ViewAssemblyService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ SourceLocationService <<ApplicationService>>]
+[<AS>⟦app:app⟧ ViewAssemblyService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ ApiPaths <<DomainService>>]
 [<AS>⟦app:app⟧ ViewAssemblyService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ FrontendReach <<DomainService>>]
+[<AS>⟦app:app⟧ ViewAssemblyService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ SourceLinks <<DomainService>>]
+[<AS>⟦app:app⟧ ViewAssemblyService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ ProcessLinks <<DomainService>>]
 [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ModelExportReaderPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ SystemExportReaderPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ TextFilePort <<SecondaryPort>>]
@@ -140,3 +162,4 @@ ui — dddlens-ui
 [<AS>⟦app:app⟧ LoadViewHandler <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<SP>⟦out:app⟧ RunRecordPort <<SecondaryPort>>]  -> [<AD>⟦a.out:out⟧ RunRecordAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ WorkspacePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aoy⟧ YamlWorkspaceAdapter <<Adapter>>]
+[<DS>⟦d:dom⟧ ProcessLinks <<DomainService>>]  -> [<DS>⟦d:dom⟧ DeploymentSections <<DomainService>>]

@@ -226,6 +226,8 @@ progress: WorkspaceProgress
 + BuiltModel buildModelTolerant(Path, AnalysisInput, boolean)
 + GeneratedOutput generate(BuiltModel, AnalysisInput, Path)
 + GeneratedOutput generate(BuiltModel, AnalysisInput, Path, boolean)
++ List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path)
++ List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path, Map)
 + Map<TypeRef, String> moduleOfType(TypeInventory)
 + ModuleFacts readModules(TypeInventory)
 + TypeInventory readTypes(AnalysisInput)
@@ -234,12 +236,15 @@ progress: WorkspaceProgress
 + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput, Map)
 + UseCaseKinds useCaseKinds(BuiltModel, AnalysisInput, Path)
 + List<UseCaseView> useCaseViews(BuiltModel, AnalysisInput, Path)
++ DocumentationService withProcesses(ProcessAnalysisService)
 ]
 // !!! de.kimmlingen.dddlens.application.diagrams.service.ImageRenderingService !!!
 [<AS> ⟦app:app⟧ ImageRenderingService <<ApplicationService>> |
 + ImageRenderingService.ImageOutcome render(List, List, ImageSettings, Function)
++ ImageRenderingService.ImageOutcome renderModels(List, List, ImageSettings)
 + ImageRenderingService.ImageOutcome renderTexts(List, List, ImageSettings)
 + String version()
++ T withoutCache(Supplier)
 + T withoutImages(Supplier)
 ]
 // !!! de.kimmlingen.dddlens.application.rolemodel.port.in.BuildArchitectureModelUseCase !!!
@@ -275,12 +280,14 @@ progress: WorkspaceProgress
 ]
 // !!! de.kimmlingen.dddlens.application.workspace.service.SystemOverviewService !!!
 [<AS> ⟦app:app⟧ SystemOverviewService <<ApplicationService>> |
++ SourceCopies copies(Workspace)
 + SystemResult create(Workspace, Collection)
 + SystemResult create(Workspace, Collection, List)
 + SystemResult create(Workspace, Collection, List, Map)
 + Optional<SystemModel> model(Workspace, Collection)
 + Optional<SystemModel> model(Workspace, Collection, List)
 + Optional<SystemModel> model(Workspace, Collection, List, Map)
++ DeploymentOutcome prepareDeployment(Workspace, Path, boolean)
 ]
 [<AF> RendererCoordinates <<Model>>|
 // !!! de.kimmlingen.dddlens.application.diagrams.model.RendererCoordinates !!!

@@ -38,5 +38,6 @@ diagrams:
   sequences: true
 
 output:
+  formats: [nomnoml, plantuml, html]   # without svg: no images, no renderers needed
   language: de
   fileNames: legacy-de

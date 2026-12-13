@@ -24,10 +24,14 @@ final class WorkspaceFiles {
     /** Stands for {@code ..} in the address of a file in an output folder outside the folder of the workspace. */
     static final String UP = "@up";
 
-    private static final Map<String, String> TYPES = Map.of(
-        "svg", "image/svg+xml", "html", "text/html; charset=utf-8", "md", "text/markdown; charset=utf-8",
-        "png", "image/png", "puml", "text/plain; charset=utf-8", "nomnoml", "text/plain; charset=utf-8",
-        "adoc", "text/plain; charset=utf-8", "json", "application/json", "log", "text/plain; charset=utf-8");
+    // js and txt for the scripts the diagram pages load from assets and their licence texts
+    private static final Map<String, String> TYPES = Map.ofEntries(Map.entry("svg", "image/svg+xml"),
+        Map.entry("html", "text/html; charset=utf-8"), Map.entry("md", "text/markdown; charset=utf-8"),
+        Map.entry("png", "image/png"), Map.entry("puml", "text/plain; charset=utf-8"),
+        Map.entry("nomnoml", "text/plain; charset=utf-8"), Map.entry("adoc", "text/plain; charset=utf-8"),
+        Map.entry("json", "application/json"), Map.entry("log", "text/plain; charset=utf-8"),
+        // the licences next to the scripts stay files only: other text files of the outputs are not served
+        Map.entry("js", "text/javascript; charset=utf-8"));
 
     private final UiUseCases useCases;
 

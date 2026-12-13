@@ -47,7 +47,9 @@ out — dddlens-output
 [<SP> ⟦out:app⟧ SystemDiagramPort <<SecondaryPort>> |
 |
 + List<Path> write(SystemModel, SystemSettings)
++ List<Path> write(SystemModel, SystemSettings, SourceCopies)
 + List<DiagramText> texts(SystemModel, SystemSettings)
++ List<DiagramText> texts(SystemModel, SystemSettings, SourceCopies)
 + List<Path> writeImages(List<Document>, Set<String>, SystemSettings)
 ]
 [<AD> ⟦a.out:aor⟧ SystemReportAdapter <<Adapter>> ]

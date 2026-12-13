@@ -24,10 +24,27 @@
 <h2>Summary</h2>
 <p>2 application(s), 1 external system(s), 2 connection(s), 2 relationship(s), 0 error(s), 2 warning(s), 3 note(s)</p>
 <h2>Diagrams</h2>
-<ul>
-<li>System – components: <a href="system-components.html">nomnoml</a> · <a href="system-components.puml">PlantUML</a></li>
-<li>System – context map: <a href="system-context-map.html">nomnoml</a> · <a href="system-context-map.puml">PlantUML</a></li>
-</ul>
+<p class="switch">Rendering: <label><input type="radio" name="rendering" value="default" checked> PlantUML</label> <label><input type="radio" name="rendering" value="alternative"> nomnoml</label></p>
+<h3>System – components</h3>
+<div class="figure">
+<a href="system-components.plantuml.svg" data-default="system-components.plantuml.svg" data-alternative="system-components.svg"><img src="system-components.plantuml.svg" alt="System – components" data-default="system-components.plantuml.svg" data-alternative="system-components.svg"></a>
+<p><a href="system-components.puml">PlantUML</a> · <a href="system-components.html">interactive (nomnoml)</a></p>
+</div>
+<h3>System – context map</h3>
+<div class="figure">
+<a href="system-context-map.plantuml.svg" data-default="system-context-map.plantuml.svg" data-alternative="system-context-map.svg"><img src="system-context-map.plantuml.svg" alt="System – context map" data-default="system-context-map.plantuml.svg" data-alternative="system-context-map.svg"></a>
+<p><a href="system-context-map.puml">PlantUML</a> · <a href="system-context-map.html">interactive (nomnoml)</a></p>
+</div>
+<script>
+  document.querySelectorAll('input[name="rendering"]').forEach(function (choice) {
+    choice.addEventListener('change', function () {
+      document.querySelectorAll('[data-alternative]').forEach(function (element) {
+        var path = element.getAttribute('data-' + choice.value);
+        element.setAttribute(element.tagName === 'IMG' ? 'src' : 'href', path);
+      });
+    });
+  });
+</script>
 <h2>Participants</h2>
 <table>
 <tr><th>Name</th><th>Kind</th><th>Classification</th><th>Status</th><th>Bounded contexts</th><th>offers</th><th>uses</th></tr>

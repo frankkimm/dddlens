@@ -60,6 +60,7 @@ package "ExportedModel" as F_ExportedModel <<Model>> {
     {field} revisionCommit: String
     {field} revisionDirty: boolean
     {field} code: CodeFacts
+    {field} revisionRepository: String
   }
   class "⟦d:dom⟧ ExportedType" as C_ExportedModel__ExportedType <<ValueObject>> {
     {field} name: String
@@ -101,6 +102,7 @@ package "ExportedModel" as F_ExportedModel <<Model>> {
     {field} diagrams: List<ExportedViews.Diagram>
     {field} typePartBases: SortedMap<String, String>
     {field} handoverPaths: List<ExportedViews.HandoverPath>
+    {field} processes: ProcessFacts
   }
   class "⟦d:dom⟧ ExportedRole" as C_ExportedModel__ExportedRole <<ValueObject>> {
     {field} family: String
@@ -310,6 +312,7 @@ class "⟦in:app⟧ Command" as C_Command <<DomainCommand>> {
   {field} application: String
   {field} type: String
   {field} ide: Ide
+  {field} file: SourceLocation
 }
 class "⟦in:app⟧ CompareCodeStatesUseCase" as C_CompareCodeStatesUseCase <<ApplicationService>> {
   {field} + CodeStatesDiff execute(CompareCodeStatesCommand)
@@ -335,6 +338,9 @@ class "⟦app:app⟧ DiffService" as C_DiffService <<ApplicationService>> {
   {field} + Optional<String> readFile(Path)
   {field} + ExportedModel readModel(String, String)
   {field} + ExportedSystem readSystem(String, String)
+}
+class "⟦in:app⟧ AssignProcessMessageUseCase" as C_AssignProcessMessageUseCase <<ApplicationService>> {
+  {field} + ProcessMessageResult execute(ProcessMessageCommand)
 }
 class "⟦in:app⟧ ChangeRulesUseCase" as C_ChangeRulesUseCase <<ApplicationService>> {
   {field} + RuleChangeResult execute(RuleCommand)
@@ -387,6 +393,9 @@ class "⟦app:app⟧ CorrectionService" as C_CorrectionService <<ApplicationServ
   {field} + CorrectionResult preview(CorrectionCommand)
   {field} + CorrectionResult save(CorrectionCommand)
 }
+class "⟦app:app⟧ ProcessMessageService" as C_ProcessMessageService <<ApplicationService>> {
+  {field} + ProcessMessageResult assign(ProcessMessageCommand)
+}
 class "⟦app:app⟧ RulesService" as C_RulesService <<ApplicationService>> {
   {field} + RulesService.Analysed analysed(String, DddlensConfiguration)
   {field} + View.Configuration configuration(String)
@@ -394,6 +403,9 @@ class "⟦app:app⟧ RulesService" as C_RulesService <<ApplicationService>> {
   {field} + Thread prepareInBackground()
   {field} + RuleChangeResult preview(RuleCommand)
   {field} + RuleChangeResult save(RuleCommand)
+}
+class "⟦in:app⟧ FetchChartDependenciesUseCase" as C_FetchChartDependenciesUseCase <<ApplicationService>> {
+  {field} + DependencyBuild execute(String, String, String)
 }
 class "⟦in:app⟧ LoadViewUseCase" as C_LoadViewUseCase <<ApplicationService>> {
   {field} + View execute(ViewQuery)
@@ -444,8 +456,14 @@ class "⟦app:app⟧ ComparisonService" as C_ComparisonService <<ApplicationServ
 class "⟦app:app⟧ HistoryService" as C_HistoryService <<ApplicationService>> {
   {field} + View.History history(String, int, int)
 }
+class "⟦in:app⟧ AddProcessSourceUseCase" as C_AddProcessSourceUseCase <<ApplicationService>> {
+  {field} + ProcessSourceResult execute(ProcessSourceCommand)
+}
 class "⟦in:app⟧ AssignChannelUseCase" as C_AssignChannelUseCase <<ApplicationService>> {
   {field} + ChannelDeclarationResult execute(ChannelAssignmentCommand)
+}
+class "⟦in:app⟧ AssignDeploymentUseCase" as C_AssignDeploymentUseCase <<ApplicationService>> {
+  {field} + DeploymentAssignmentResult execute(DeploymentAssignmentCommand)
 }
 class "⟦in:app⟧ ChangeSettingsUseCase" as C_ChangeSettingsUseCase <<ApplicationService>> {
   {field} + View.Settings execute(SettingsCommand)
@@ -482,6 +500,9 @@ class "⟦app:app⟧ PendingChangesService" as C_PendingChangesService <<Applica
 }
 class "⟦app:app⟧ PrefixService" as C_PrefixService <<ApplicationService>> {
   {field} + PrefixResult set(PrefixCommand)
+}
+class "⟦app:app⟧ ProcessSourceService" as C_ProcessSourceService <<ApplicationService>> {
+  {field} + ProcessSourceResult add(ProcessSourceCommand)
 }
 class "⟦app:app⟧ RecordingService" as C_RecordingService <<ApplicationService>> {
   {field} + RecordResult record(Set, boolean, String)
@@ -536,7 +557,9 @@ C_AccessCorrectionService --> C_RulesService
 C_AnalysisViewService --> C_WorkspaceSnapshotService
 C_CorrectionService --> C_WorkspaceSnapshotService
 C_CorrectionService --> C_AnalysisViewService
+C_ProcessMessageService --> C_WorkspaceSnapshotService
 C_RulesService --> C_WorkspaceSnapshotService
+C_AssignProcessMessageUseCase --> C_ProcessMessageService
 C_ChangeRulesUseCase --> C_RulesService
 C_CorrectAssignmentUseCase --> C_CorrectionService
 C_LoadAccessOptionsUseCase --> C_AccessCorrectionService
@@ -552,6 +575,7 @@ C_StartAnalysisUseCase --> C_AnalysisViewService
 C_StateSnapshotService --> C_WorkspaceSnapshotService
 C_StateSnapshotService --> C_DiffService
 C_WorkspaceSnapshotService --> C_ModelExportReaderPort
+C_FetchChartDependenciesUseCase --> C_WorkspaceSnapshotService
 C_LoadViewUseCase --> C_WorkspaceSnapshotService
 C_LoadViewUseCase --> C_StateSnapshotService
 C_OpenInIdeUseCase --> C_WorkspaceSnapshotService
@@ -571,10 +595,13 @@ C_LoadHistoryUseCase --> C_HistoryService
 C_ChannelDeclarationService --> C_WorkspaceSnapshotService
 C_PendingChangesService --> C_WorkspaceSnapshotService
 C_PrefixService --> C_WorkspaceSnapshotService
+C_ProcessSourceService --> C_WorkspaceSnapshotService
 C_RecordingService --> C_WorkspaceSnapshotService
 C_SettingsService --> C_WorkspaceSnapshotService
 C_SettingsService --> C_RecordingService
+C_AddProcessSourceUseCase --> C_ProcessSourceService
 C_AssignChannelUseCase --> C_ChannelDeclarationService
+C_AssignDeploymentUseCase --> C_WorkspaceSnapshotService
 C_ChangeSettingsUseCase --> C_SettingsService
 C_CommitChangesUseCase --> C_PendingChangesService
 C_DeclareExternalChannelUseCase --> C_ChannelDeclarationService

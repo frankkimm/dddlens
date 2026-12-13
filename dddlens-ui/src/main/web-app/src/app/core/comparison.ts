@@ -162,5 +162,7 @@ function subjectOf(path: string[]): ElementRef | undefined {
     return ref('APPLICATION', path[1], path[1]);
   }
   const kinds: Record<string, ElementKind> = { type: 'TYPE', part: 'PART', usecase: 'USE_CASE', interface: 'INTERFACE' };
-  return path.length === 4 && kinds[path[2]] ? ref(kinds[path[2]], path[1], path[3]) : undefined;
+  // an interface with a marked operation is still the interface
+  const interfaceWithOperation = path.length === 6 && path[2] === 'interface' && path[4] === 'op';
+  return (path.length === 4 || interfaceWithOperation) && kinds[path[2]] ? ref(kinds[path[2]], path[1], path[3]) : undefined;
 }

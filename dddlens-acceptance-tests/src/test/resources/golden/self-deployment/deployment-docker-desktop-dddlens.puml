@@ -1,0 +1,82 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam rectangleBorderColor #8a96a8
+skinparam rectangleBackgroundColor #ffffff
+skinparam frameBorderColor #326ce5
+skinparam packageBorderColor #c5cede
+skinparam packageFontStyle normal
+skinparam defaultFontName Arial
+sprite $res_application [48x48/16z] {
+lTE7YiGm40DGkLkq-_-llUumGe7Pgw9iUnEYdVZfLm80NzEFJo3aGLq6PpaJgSRWMtpYNlTDqYPoxHEkMz0suNe9jGdbLRLFY2-J6f-8l3D90n3ypFnKlpE_
+nHUcAT6tyCFe8xo91IwE4JY0iibT_FlBh_XzBvZaHEdHh-YPNv_1LuPqzBlxPmLkjpMlPGXd1n2svRwYsSPaM-eRW6KR2zjItr2XlvJZsurVQ1CDIpScszB_
+Pt5W7Xus1i2-BUCjHNjn7K_re-8ZavhZjzxEh1YlcPkQVNpHwmEDT_aya_AxFmP-8W68iFZpZ9Nn1OG3anxW7RXtzfJ0hREd2Kyx3-5fvmNnqZdjgftphjev
+xwgTqwxgKIqGRmCMvPg4_qTU
+}
+sprite $res_chart [48x48/16z] {
+lPE7QWKn30JNyhc8bl__sXGH3Wq2VAb3VpTol5hdvLUGfA_PpoUKU6YtuRCzcL0m_8FpX89hXuw9atsUKD2JNIQglQ2M2Uf6kqx0RzD9dSZwvGUwfEJFap_f
+RmV3R3ZOy5lzu-eEMlRvRSZSJODdIBVEJrCV_cuCDIJTVbxzaamsVOi_Pv_1bZTf-E8Qacz9ZsjSiOAfbWPCgcr5p31bCuBVN99AMvUwXp-RPDvreR7Ibia_
+_H7doD0OskBvGpm_6aDRk7_VC-xFnj0MzpFk_Q2nkotiVs3_Q4oIWz1cwXUDrSSSry3xmOA4_V1zagO8ZAUEzrz_JE_vyF-5zroILPR23rGo5tRIcPamwmtZ
+LJfrPguCwCVCI_2H-PYLcSzPcVcSbPcFMUdB2e9V1WhKoK7_3zu
+}
+sprite $res_configmap [48x48/16z] {
+ZPK73iCW40I7pgdv_wzDpqf8njv9ZmVkretZ5833XX--tI8QW6Vt-D01RktKG_G4NDiZ5aO2Rcnh191dd38piB6j4K2PSSaiW7nct391VWk3oZAzNm32GdwA
+BwFMEjuVAoE-fBzVrI7KzyTANGF0yEOVeFOjGEtVem2KC2cyTNg8qnH3bmCixM_sKeq_yetvvUUmoUXaisWSCFr-9a3uUGD8uSyVIQCzAefh1gP4-6HWRZhV
+xHyYlEib0ZWWkVEdpmLWHoXlNMVq9JgRTGNVCgHRTwm9qfLvWx8AA5PMSNDUj4LNPYEhWEba5P2Ch4xcB7tbVCsRYxx0XcE7eJy1
+}
+sprite $res_deployment [48x48/16z] {
+ZPG7ZYGX40IJmfRS_F-t9qwpeQw6GOJStMvaKudPpnP9-boZB_TsTQyXSRIR_wUHEDcfERGawMnt3tGI1_kSmBRXMuQHMErp0ZiFFpBo8o5X7n8Fl_e5HVlF
+zvhDhBJnQm797PhfZ_9Au2U7ZCt5WFJd5vPCYjHD0ObJHK-xG9VY-ENhpBdxTxAn550YF-6ScoQs552cAxz_vBj3rjJP1TOFynM79at_-RaSJkWzKF3hkkCc
+IM_VM3rCMyqiJSoia-UoBNxVd5eLbssT9w77Ghxs9Sy6KO3JMlPphBed_hyvhyo2K9XklG_UqQ7oat3Vs3xpY34n_vsaufEA7Yevy5woRv7qOOVeIEitIVE2
+ngyr--ddgNEZeLUpx11lCo_u2A_t_W_YUEXqXdrNY9qFNK6gVg06dSuNNPVEvwvhvtFNcyw67k7k1mRwWhQWhrpe_m
+}
+sprite $res_namespace [48x48/16z] {
+ZPG7ZWGX30IBx5QQ_x_sybamoPJ2fWAwPosEMm2ERVXZtsvI0zYpktxe0A6TkfoUW7TxQ64a8BRZ5K0stM8PUB735K0nlM85S1zJY4r-qmQLPVlz0q1Rk9-q
+HVhtgqS4Iun2gvHECX2S2e3_g-Y6uM_W5B_eXZmNMECttS2f04KlUUPD2jywVJxwIlLt7TQdR-zvTFRH3UNaP-tcLsPZs9YMiWvRUd_-CW05UMmMODvp17cK
+eCv7HtvbgOi26XGfd1yd0oQd1hu188VIoGQ2aUcLsiWc1pWWQPC4FmDQj4NvqNsY8phu1JGKCbpVkh4C3WVILbS7Ijnr1bem1ySAZBZh3DXMrxLpt3Nkd5rV
+WMowOAvVu87ZYGtz4m
+}
+sprite $res_persistentvolumeclaim [48x48/16z] {
+ZPK54kCm40HRi315_lzh3tImvSI9r47RBHYjuNe4u3e6M9pR9Xd0cUrQEC3MRgx_U0E-sw4RqO2zlMy1zDGZsO7Fzhu5C59VoG6KdzgIb6ywOFBO_Nu0q17_
+_QOZsZz_weNC36K-1u0eqUTK1sZhfmrLgu3xzAqlmyqZGk4snr37Ai1z-hDxwfKOz5i0XXOvGuyOeSLWJSUrIFZG_p_VeQQlO7Rm66OUcH5kCnrQBT-B7qfF
+Rm3kh9-qKCvK-VJoQ_sLltWxq7_xzkuNzmF61Ndk9u2AdI-eQkN8hTzWrcxN8rdzJ33zezFjiLwLos2ejZeUVPXvPaIuPVHRlTI1L96AqQXonR1GaJmlK2gZ
+wbK05pGTqjO5K14sZANN6Rt1brvNy8PO-l4TAodz97ChlpBliXPW-eALNfbFiXQGHrdBRqTPzvbxwJUUdtbP-YjyuFh4WVuJ
+}
+sprite $res_service [48x48/16z] {
+dPM7heGm3C3SXZQDrlt_rzuYYeY4-dBFMWn3Q-RZ5e176PowFSm6GCsUzcK2_6ctQS5imDvMIsW3QlR-2A0lksLre6RV7m78iYrBWF1nUyUw-CCA7AJJrmU0
+t7OXdIZybdmk9B_X_b7pFG2qvYluz6k-kT-oBsywNJwudmAGcsljJHdXepEh_WIVVistV_dT0bL740qiwAI7RN7B2c6G7ZPbg7F4ua3p2UtYQrgCfG1el_WD
+Zb_yWyYT8j94HCsES_5uoxvnHZ0IYoVpEohdJ2Sd8ouehBg_-53tWGUqgj--Bu0dp7wYPd8kYPdwnc-lV7H_eWjCr-CDtgEk5xzOww9xyvP6-DwynLi363jz
+9DsRIwsfkT2QcWkjXUOUUkR-dxUIdk2Mf6SA-Wi
+}
+sprite $res_values [48x48/16z] {
+lTI73Xin30DGol8ILl__QxDra6WKIYUnuqV0J7Btuwy4Z_oQ_hw1a2-r39lYZL9Zs2DbmtNV3qoDIbSDrnerDqwzekG6yyQQ6ydBD0ut8kzMH044Foi_izzs
+PS_nIlOxUGadWdUQfKZqQbSMT3oYmE01pjFHnFJxhkW7lE0dv3ja1x-YjzD3DSsou1jxdnqdD23yMkINsHoQVfOEm7yjycj2RTcaWyllx1SU4Qpiz-N5ihS6
+4JJBtiIzikzeYivUWV1hyNtWzw5V3C0YRxD3vpJooxsn_qZovduVtfQTVhiNC_f_lgFvfW8VhFInHyudylo6zXoVpFsp_pEM5LdXZGBUV6O7Vcu-8v7pvZEQ
+EM_c3EB5vWNslhdUIfkhhRIvtCgRYwtiqOw0F1KuYNCA_Zzo1m
+}
+rectangle "Sources" as sources {
+  rectangle "<$res_application{scale=0.5,color=#326ce5}> <size:9>APPLICATION</size>\n**dddlens-docker-desktop**" as n1
+  rectangle "<$res_chart{scale=0.5,color=#326ce5}> <size:9>CHART</size>\n**dddlens (chart version)**\n<size:10>charts/dddlens @ HEAD</size>" as n2
+  rectangle "<$res_values{scale=0.5,color=#326ce5}> <size:9>VALUES</size>\n**charts/dddlens/values-docker-desktop.yaml**\n<size:10>1. HEAD</size>" as n3
+}
+frame "<$res_namespace{scale=0.5,color=#326ce5}> dddlens" as n4 {
+  package "Workload" as n5 {
+    rectangle "<$res_deployment{scale=0.5,color=#326ce5}> <size:9>DEPLOYMENT</size>\n**dddlens-docker-desktop**\n<size:10>dddlens-ui:0.3.0</size>\n<size:10>1 replica</size>" as n6
+    rectangle "<$res_persistentvolumeclaim{scale=0.5,color=#326ce5}> <size:9>PERSISTENTVOLUMECLAIM</size>\n**dddlens-docker-desktop**\n<size:10>2Gi</size>" as n7
+  }
+  package "Service and access" as n8 {
+    rectangle "<$res_service{scale=0.5,color=#326ce5}> <size:9>SERVICE</size>\n**dddlens-docker-desktop**\n<size:10>ports 8686→http</size>" as n9
+  }
+  n5 -[hidden]down-> n8
+  package "Configuration" as n10 {
+    rectangle "<$res_configmap{scale=0.5,color=#326ce5}> <size:9>CONFIGMAP</size>\n**dddlens-docker-desktop**\n<size:10>1 key</size>" as n11
+  }
+  n8 -[hidden]down-> n10
+}
+n1 --> n2
+n3 --> n2
+n2 --> n4
+n6 --> n11
+n6 --> n7
+n9 --> n6
+@enduml

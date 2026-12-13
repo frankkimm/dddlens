@@ -65,6 +65,12 @@ public final class PlantUmlWriter {
         "Operation", "#FFF2CC",
         "Endpoint", "#F8CECC");
 
+    /** Colours of the process map; declared only in diagrams that use them. */
+    private static final Map<String, String> PROCESS_COLORS = Map.of(
+        "Process", "#FFF4E5",
+        "ProcessNotDeployed", "#FFFFFF",
+        "Application", "#DAE8FC");
+
     /** Colours of the hexagonal stereotypes; declared only in diagrams that use them. */
     private static final Map<String, String> HEXAGONAL_COLORS = Map.of(
         "PrimaryPort", "#D5E8D4",
@@ -135,10 +141,15 @@ public final class PlantUmlWriter {
                     colors.put(stereotype, color);
                 }
             });
+            PROCESS_COLORS.forEach((stereotype, color) -> {
+                if (stereotypes.contains(stereotype)) {
+                    colors.put(stereotype, color);
+                }
+            });
             colors.forEach((stereotype, color) -> out.add("  BackgroundColor<<" + stereotype + ">> " + color));
             out.add("}");
             // With "left to right direction" PlantUML rotates the direction words: "left" then means "down".
-            if (aggregatesLeft) {
+            if (aggregatesLeft || diagram.family() == ClassDiagram.Family.PROCESS_MAP) {
                 out.add("left to right direction");
             }
             for (final Item item : diagram.items()) {

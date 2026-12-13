@@ -7,19 +7,32 @@ import java.util.Objects;
  *
  * @param text the text; an empty literal for an empty cell
  * @param code {@code true} to set the text as code, e.g. a type name
- * @param link target of a link: an anchor of the page ({@code #…}) or a relative path; {@code null} for none
+ * @param link   target of a link: an anchor of the page ({@code #…}) or a relative path; {@code null} for none
+ * @param anchor anchor of the cell itself, so that links can point at its row; {@code null} for none
  */
-public record Cell(Text text, boolean code, String link) {
+public record Cell(Text text, boolean code, String link, String anchor) {
 
     /**
      * Validates the components.
      *
      * @param text text; required
      * @param code code or plain text
-     * @param link link or {@code null}
+     * @param link   link or {@code null}
+     * @param anchor anchor or {@code null}
      */
     public Cell {
         Objects.requireNonNull(text, "text");
+    }
+
+    /**
+     * Creates a cell without an anchor of its own.
+     *
+     * @param text text; required
+     * @param code code or plain text
+     * @param link link or {@code null}
+     */
+    public Cell(final Text text, final boolean code, final String link) {
+        this(text, code, link, null);
     }
 
     /**
@@ -60,6 +73,16 @@ public record Cell(Text text, boolean code, String link) {
      * @return the cell
      */
     public Cell linked(final String target) {
-        return new Cell(text, code, target);
+        return new Cell(text, code, target, anchor);
+    }
+
+    /**
+     * Returns this cell with an anchor of its own, e.g. for the row of a step of a process.
+     *
+     * @param target the anchor, lower case letters, digits and hyphens
+     * @return the cell
+     */
+    public Cell anchored(final String target) {
+        return new Cell(text, code, link, target);
     }
 }

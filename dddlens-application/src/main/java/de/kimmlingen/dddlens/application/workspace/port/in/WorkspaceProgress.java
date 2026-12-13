@@ -100,6 +100,31 @@ public interface WorkspaceProgress {
     }
 
     /**
+     * Reading, fetching and rendering the deliveries of the workspace begins.
+     */
+    default void deliveriesStarted() {
+    }
+
+    /**
+     * Tells how far reading the deliveries is.
+     *
+     * @param done  number of deliveries done
+     * @param total number of all deliveries
+     * @param item  the delivery being rendered now; {@code null} when done
+     */
+    default void deliveriesProgress(final int done, final int total, final String item) {
+    }
+
+    /**
+     * The deliveries of the workspace are read.
+     *
+     * @param deliveries number of deliveries read
+     * @param rendered   number of them rendered
+     */
+    default void deliveriesFinished(final int deliveries, final int rendered) {
+    }
+
+    /**
      * The system overview is done or was skipped, because the run covered selected applications only.
      *
      * @param result its result

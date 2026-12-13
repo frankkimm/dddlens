@@ -24,7 +24,7 @@ changed in the architecture ([diff.md](diff.md)).
 ```json
 {
   "formatVersion": 1,
-  "generator": { "dddlens": "0.2.0" },
+  "generator": { "dddlens": "0.3.0" },
   "language": "en",
   "application": {
     "basePackage": "com.example.shop",
@@ -91,7 +91,7 @@ The example is shortened to one line per small object; the file itself puts ever
 | `application.version` | text | version of the application (project version of the goal, version of the application in a workspace); left out if unknown |
 | `application.scope` | list of text | package patterns in scope, as configured |
 | `application.ignoredPackages` | list of text | package patterns left out, as configured |
-| `application.revision` | object | state of the documented project: `commit` (full hash) and `dirty` (uncommitted changes); left out unless the project folder is the root of a Git repository or the repository was fetched; the history of the web UI names it |
+| `application.revision` | object | state of the documented project: `commit` (full hash), `dirty` (uncommitted changes) and `repository` (web address of its repository without credentials, for links into the sources; left out if unknown); left out unless the project folder is the root of a Git repository or the repository was fetched; the history of the web UI names it |
 | `application.code` | object | key figures of the code, collected while reading the source folders of the analysed modules (main code, without tests and without code generated into `target` or `build`): `files` (source files), `lines` (lines with content, blank lines do not count) and `largest` (the five largest source files with `type` and `lines`, largest first); left out when only archives were read |
 | `types[]` | list | every type with a role and every type in scope without one, sorted by name |
 | `types[].name` | text | qualified name |
@@ -221,6 +221,7 @@ Without it the section is left out.
 | `persistence.entities[]` | persistence types with `table`, `members[]` (`kind`: `COLUMN`, `PRIMARY_KEY`, `EMBEDDED_KEY`, `COLLECTION`), `embeddedKeys[]` and `collectionTables[]` |
 | `persistence.foreignKeys[]` | foreign keys of the schema in order of their creation |
 | `mappings[]` | mappings of all recorded mappers: `mapper`, `source`, `target` |
+| `configuration[]` | the keys of the configuration the application reads, left out without any: `key`, `codeDefault` (the default the code names; left out without one) and `readers` (the places in the code, `<class>#<member>`; empty for a key only a placeholder `${…}` in `application.yaml`/`.properties` names) |
 
 ## Use cases
 
@@ -264,3 +265,45 @@ the shown adapters implement, one of outbound adapters the ports; with them the 
 controller at its interface and that of an adapter or group at its port, also with the adapters outside the scope. A
 diagram of an inbound adapter without offered interface belongs to the use cases the adapter calls. `implements` is
 left out for other diagrams; exports written before it show these images only at the adapters.
+
+## Processes
+
+With BPMN models ([processes.md](processes.md)) the export has a section `processes`; without any it is left out and
+the format version stays 1.
+
+| Path | Meaning |
+|---|---|
+| `processes.processes[]` | every process by key: `id`, `name`, `executable`, `deployed`, `deployedBy` (applications), `differences` (elements only some versions have) and `versions` |
+| `processes.processes[].versions[]` | one per model file, the leading one first: `path` (file in the project or the source), `application`, `source` (the model source of the workspace, left out for the project), `file` (the copy next to the export: `processes/<key>.bpmn`, `processes/<key>@<n>.bpmn`), `deployed`, `layout` (drawing or not), `notes`, `elements`, `flows`, `participants`, `messageFlows`, `messages`, `errors` |
+| `….elements[]` | `id`, `name`, `kind`, `eventDefinition`, `parent`, `attachedTo`, `workType`, `dynamic`, `retries`, `companions`, `assignment`, `timer`, `calledProcess`, `decision`, `message`, `error`, `reads`, `writes`, `line` and the `bindings` to the code (`application`, `type`, `method`, `workType`, `typeSource`, `origin`); empty fields are left out |
+| `processes.performers[]` | performers of the code: `type`, `method`, `workType`, `typeSource`, `kind` |
+| `processes.openPerformers[]` | registrations whose work type cannot be told, with `file`, `line` and `reason` |
+| `processes.deployments[]` | deployments in the code: `type`, `resources`, `processIds`, `source` |
+| `processes.uses[]` | further uses of processes in the code (start, message, signal): `type`, `method`, `kind`, `value`, `source` |
+| `processes.unusedPatterns` | patterns of the configuration that matched nothing |
+| `processes.messageLinks[]` | messages of the processes connected to a channel: `process`, `message`, `channel` or `contract`, `basis` (`name` or `configuration`) |
+| `processes.sends[]` | per performer the channels its code sends on, also through the types and adapters it reaches: `performer`, `channels` |
+| `processes.called[]` | processes a call activity starts that another application of the workspace holds: `process`, `application`, `key` |
+| `processLinks[]` (in `system.json`) | the process map: per process `application`, `process`, `name`, `deployed`, `performers`, `reached` (applications the performers call or whose channels they send on), `calls` (`element`, `process`, `application`, `key`), `messages` (`message`, `application`, `process`, `basis` `model` or `code`) , `stepCalls` (per step: `element`, `participant`, `kind` `application` or `external`, `interface` or `channel`, `client` and, where another application of the workspace calls, `caller`) and, for a deployed process, `deliveries` of its application (`environment`, `definition`, `chart`, `release`, `namespace`) |
+
+The copies of the models lie next to the export, so the web UI and the drawings read the same text the export
+describes. With `svg` the drawings lie beside them as `processes/<key>.bpmn.svg` ([rendering.md](rendering.md)).
+
+## Operations in `system.json`
+
+With deliveries in the workspace (`deployments`, see [operations.md](operations.md)), `system.json` carries two more
+sections; without them the file stays as it was.
+
+| Section | Content |
+|---|---|
+| `deployment.definitions[]` | the delivery definitions (Argo CD Application, ApplicationSet element, chart named in the workspace) with `kind`, sources, values in order and `origin` (repository, ref, file, line) |
+| `deployment.environments[]` | `id`, `parts`, `namespace`, `cluster` |
+| `deployment.deliveries[]` | per definition and environment: `chart` (repository, ref, commit, path, name, version), `values[]`, `namespace`, `applications`, `rendering`, `resources[]` with `kind`, `apiGroup`, `name`, `namespace`, `labels`, `references`, `template`, `line`, `application` and `concept` (its kind in `type`: `workload`, `service`, `access`, `configuration`, `secret`, `network-rule`, `call-permission`, `external-access`, `connection-rule`, `storage`, `scaling`, `described`; durations as text such as `5s`; a `secret` names its `keys` and with `extracted` the entries of a vault whose keys it takes over as a whole) and `processes`, the keys of the processes of the applications it delivers |
+| `deployment.properties[]` | per application the properties of the configuration it reads (see [operations.md](operations.md#properties-per-environment)), with `key`, `channels` (the channels that name the property), `readers` (the places in the code, `<class>#<member>`) and `values[]` per environment: `environment`, `value` (the resolved name, e.g. of a queue; never the value of a secret), `source` (`FILE`, `VARIABLE`, `CONFIGURATION`, `SECRET`, `DEFAULT` for the default of the code, `NONE`), `profile`, `place` (the line of the configuration file of the application, `<path>:<line>`, the path in its repository where the sources are known, else the name of the file), `variable`, `holder`, `origins` (the lines of the files of values in the order Helm applies them) and `entries` (the lines of the templates of the chart the value passes: the variable of the workload, the key of the ConfigMap or Secret). The values belong to the delivery, not to the model of the application, so they are here and not in `model.json` |
+| `deployment.reachability[]` | per application and environment the accesses from outside: `access`, `hosts`, `path`, the `operations` they reach and whether `management` endpoints are open |
+| `deployment.meshRules[]` | the rules of network and mesh at the connections of the code: `from`, `to`, `environment`, `kind`, `text` (e.g. `3 retries, timeout 2s`) and the `resource` that holds the rule |
+| `deployment.icons` | per resource kind the icon: `origin` (`OFFICIAL` or `OWN`), `svg`, `svgSmall`, `sprite` |
+| `deployment.trees[]` | the drawing of each tree of resources as pages and the web UI show it: `environment`, `application`, `sources`, `frames` with `rows` per group, `edges`; each card with `kind`, `name`, `lines`, `findings` and its `target` (`SOURCE`, `APPLICATION` or `PROCESS` with the key of the process; the processes of the application stand as cards of kind `Process` after the sources) |
+| `catalog` | `entries[]` of the software catalogue (Backstage) with `kind`, `name`, `owner`, `system`, `provides`, `consumes`, `file`, and `applications` (application → component) |
+
+Secrets appear with their name and keys only, never with values.

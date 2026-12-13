@@ -1,0 +1,176 @@
+// versions: dddlens ${dddlens.version} · dddlens ${dddlens.version}
+#.AF:visual=frame align=left
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.PP:fill=#D5E8D4 bold
+#.SP:fill=#FFE6CC bold
+#.PT:fill=#FFF2CC bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.E:fill=#88AAFF bold
+#.RM:fill=#FFCCE5 bold
+#.APM:fill=#E1D5E7 bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.LG:fill=#FFFFFF italic
+#.LGS:fill=#FFFFFF
+#font:Helvetica
+#direction:down
+#acycler: greedy
+#ranker: network-simplex
+#background: transparent
+[<LG> Legend |
+[<LGS> Roles |
+[<VO> ValueObject]
+[<V> Enum]
+[<DC> DomainCommand]
+[<AS> ApplicationService]
+[<DS> DomainService]
+]
+[<LGS> Layers |
+d — Domain
+app — Application
+in — Inbound port
+]
+[<LGS> Modules |
+app — dddlens-application
+dom — dddlens-domain
+]
+]
+// !!! de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceCommand !!!
+[<DC> ⟦in:app⟧ RunWorkspaceCommand <<DomainCommand>> |
+workspaceFile: Path
+applications: Set<String>
+options: RunOptions
+progress: WorkspaceProgress
+]
+// !!! de.kimmlingen.dddlens.application.deployment.service.DeploymentService !!!
+[<AS> ⟦app:app⟧ DeploymentService <<ApplicationService>> |
++ SystemModel apply(Workspace, SystemModel)
++ SourceCopies copies(Workspace)
++ void forget()
++ DeploymentOutcome prepare(Workspace, Path, boolean)
+]
+// !!! de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceUseCase !!!
+[<AS> ⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>> |
++ WorkspaceResult execute(RunWorkspaceCommand)
+]
+// !!! de.kimmlingen.dddlens.application.workspace.service.SystemOverviewService !!!
+[<AS> ⟦app:app⟧ SystemOverviewService <<ApplicationService>> |
++ SourceCopies copies(Workspace)
++ SystemResult create(Workspace, Collection)
++ SystemResult create(Workspace, Collection, List)
++ SystemResult create(Workspace, Collection, List, Map)
++ Optional<SystemModel> model(Workspace, Collection)
++ Optional<SystemModel> model(Workspace, Collection, List)
++ Optional<SystemModel> model(Workspace, Collection, List, Map)
++ DeploymentOutcome prepareDeployment(Workspace, Path, boolean)
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.ConfigurationFlow !!!
+[<DS> ⟦d:dom⟧ ConfigurationFlow <<DomainService>> |
++ ConfigurationFlow.Result flow(String, List, List, Function)
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeliveryCheck !!!
+[<DS> ⟦d:dom⟧ DeliveryCheck <<DomainService>> |
++ List<SystemFinding> duplicates(Collection)
++ SystemFinding missing(DeliveryDefinition, String, String)
++ List<SystemFinding> notDelivered(Collection, Set)
++ List<SystemFinding> rendered(Delivery)
++ String subject(Delivery, Resource)
+]
+// !!! de.kimmlingen.dddlens.domain.system.CatalogCheck !!!
+[<DS> ⟦d:dom⟧ CatalogCheck <<DomainService>> |
++ List<SystemFinding> check(SystemModel)
+]
+[<AF> ConfigurationFlow.Result <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.deployment.ConfigurationFlow$Result !!!
+[<VO> Result <<ValueObject>> |
+values: List<PropertyValues>
+findings: List<SystemFinding>
+]
+// !!! de.kimmlingen.dddlens.domain.system.SystemFinding !!!
+[<VO> ⟦d:dom⟧ SystemFinding <<ValueObject>> |
+severity: Severity
+category: SystemFinding.Category
+participant: String
+subject: String
+message: String
+]
+// !!! de.kimmlingen.dddlens.domain.finding.Severity !!!
+[<V> ⟦d:dom⟧ Severity <<Enum>> |
+ERROR
+WARNING
+INFO
+]
+// !!! de.kimmlingen.dddlens.domain.system.SystemFinding$Category !!!
+[<V> ⟦d:dom⟧ Category <<Enum>> |
+UNMATCHED_CLIENT
+IMAGE_NOT_RENDERED
+AMBIGUOUS_CLIENT
+UNMATCHED_OPERATION
+NO_HTTP_ENDPOINTS
+CONFLICTING_SUGGESTIONS
+TARGET_NOT_ANALYSED
+UNKNOWN_REFERENCE
+SELF_CALL
+OVERRIDDEN_DERIVATION
+INTERFACE_WITHOUT_CONSUMER
+RELATION_WITHOUT_KIND
+FOREIGN_CONCEPT_OWNER_UNKNOWN
+PLANNED_SYSTEM_CONNECTED
+TARGET_UNKNOWN
+CHANNEL_UNNAMED
+INTERFACE_UNRESOLVED
+FRONTEND_REPLACES_EXTERNAL
+FRONTEND_NOT_READ
+CONTRACT_PROBLEM
+CONTRACT_CHANNEL_UNUSED
+CHANNEL_WITHOUT_CONTRACT
+CHANNEL_AMBIGUOUS
+MESSAGE_TYPE_UNMATCHED
+CONTRACT_MESSAGE_UNUSED
+CHANNEL_WITHOUT_RECEIVER
+DISTRIBUTION_INCOMPATIBLE
+SHARED_POINT_TO_POINT
+DEPLOYMENT_NOT_RENDERED
+DEPLOYMENT_REFERENCE_MISSING
+VALUES_NOT_DELIVERED
+DEPLOYMENT_DUPLICATED
+DEPLOYMENT_UNASSIGNED
+DEPLOYMENT_AMBIGUOUS
+PROPERTY_WITHOUT_VALUE
+WORKLOAD_WITHOUT_LIMITS
+WORKLOAD_WITHOUT_PROBES
+IMAGE_WITHOUT_FIXED_STATE
+SERVICE_WITHOUT_WORKLOAD
+ACCESS_WITHOUT_ENDPOINT
+MANAGEMENT_ENDPOINT_EXPOSED
+CALL_WITHOUT_PERMISSION
+PERMISSION_WITHOUT_CALL
+RETRY_DUPLICATED
+TIMEOUT_DUPLICATED
+CATALOG_API_NOT_IN_CODE
+CODE_API_NOT_IN_CATALOG
+CATALOG_REFERENCE_MISSING
+CATALOG_IMAGE_WITHOUT_WORKLOAD
+CHART_DEPENDENCY_MISSING
+]
+[<VO>Result <<ValueObject>>]  +-[<label> findings 0..*] - [<VO>⟦d:dom⟧ SystemFinding <<ValueObject>>]
+[<VO>⟦d:dom⟧ SystemFinding <<ValueObject>>]  +-[<label> severity] - [<V>⟦d:dom⟧ Severity <<Enum>>]
+[<VO>⟦d:dom⟧ SystemFinding <<ValueObject>>]  +-[<label> category] - [<V>⟦d:dom⟧ Category <<Enum>>]
+]
+[<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ DeliveryCheck <<DomainService>>]
+[<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ ConfigurationFlow <<DomainService>>]
+[<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]
+[<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]
+[<DC>⟦in:app⟧ RunWorkspaceCommand <<DomainCommand>>]  --[<label> <<is processed by>> RunWorkspaceHandler.execute] --> [<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]
+[<DS>⟦d:dom⟧ ConfigurationFlow <<DomainService>>]  --[<label> <<provides>> ConfigurationFlow.flow] --> [<AF> ConfigurationFlow.Result <<Model>>]
+[<DS>⟦d:dom⟧ DeliveryCheck <<DomainService>>]  --[<label> <<provides>> DeliveryCheck.missing SystemFinding] --> [<AF> ConfigurationFlow.Result <<Model>>]
+[<DS>⟦d:dom⟧ DeliveryCheck <<DomainService>>]  --[<label> <<provides>> DeliveryCheck.duplicates SystemFinding] --> [<AF> ConfigurationFlow.Result <<Model>>]
+[<DS>⟦d:dom⟧ DeliveryCheck <<DomainService>>]  --[<label> <<provides>> DeliveryCheck.notDelivered SystemFinding] --> [<AF> ConfigurationFlow.Result <<Model>>]
+[<DS>⟦d:dom⟧ DeliveryCheck <<DomainService>>]  --[<label> <<provides>> DeliveryCheck.rendered SystemFinding] --> [<AF> ConfigurationFlow.Result <<Model>>]
+[<DS>⟦d:dom⟧ CatalogCheck <<DomainService>>]  --[<label> <<provides>> CatalogCheck.check SystemFinding] --> [<AF> ConfigurationFlow.Result <<Model>>]

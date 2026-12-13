@@ -64,7 +64,9 @@ class SourceEquivalenceAcceptanceTest {
                 directory: %s
                 config: %s
                 strict: true
-            """.formatted(slashes(ROOT), slashes(ROOT.resolve("src/dddlens/dddlens.yaml"))) + analysis;
+                excludeModules: [%s]
+            """.formatted(slashes(ROOT), slashes(ROOT.resolve("src/dddlens/dddlens.yaml")),
+            String.join(", ", SelfDescription.EXCLUDED)) + analysis;
 
         assertSameOutputs("self", application, List.of());
     }

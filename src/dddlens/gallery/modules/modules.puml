@@ -68,6 +68,10 @@ package "Outbound adapters" as F_Outbound_adapters <<Layer>> {
     --
     {method} SERIALIZATION
   }
+  class "dddlens-deployment" as C_Outbound_adapters__dddlens_deployment <<Module>> {
+    --
+    {method} SERIALIZATION
+  }
   class "dddlens-java" as C_Outbound_adapters__dddlens_java <<Module>> {
     --
     {method} SERIALIZATION
@@ -76,6 +80,8 @@ package "Outbound adapters" as F_Outbound_adapters <<Layer>> {
     --
     {method} SERIALIZATION
   }
+  class "dddlens-process" as C_Outbound_adapters__dddlens_process <<Module>>
+  class "dddlens-renderer-bpmn" as C_Outbound_adapters__dddlens_renderer_bpmn <<Module>>
   class "dddlens-renderer-nomnoml" as C_Outbound_adapters__dddlens_renderer_nomnoml <<Module>>
   class "dddlens-renderer-plantuml" as C_Outbound_adapters__dddlens_renderer_plantuml <<Module>>
   class "dddlens-typescript" as C_Outbound_adapters__dddlens_typescript <<Module>> {
@@ -97,6 +103,7 @@ C_Outbound_adapters__dddlens_adapter_out_process --> C_Application__dddlens_appl
 C_Outbound_adapters__dddlens_adapter_out_profiles --> C_Application__dddlens_application
 C_Outbound_adapters__dddlens_adapter_out_render --> C_Application__dddlens_application
 C_Outbound_adapters__dddlens_adapter_out_yaml --> C_Application__dddlens_application
+C_Outbound_adapters__dddlens_adapter_out_yaml --> C_Application__dddlens_spi
 C_Outbound_adapters__dddlens_api --> C_Application__dddlens_application
 C_Outbound_adapters__dddlens_api --> C_Application__dddlens_spi
 C_Application__dddlens_application --> C_Domain__dddlens_domain
@@ -111,12 +118,18 @@ C_Configuration__dddlens_bootstrap --> C_Outbound_adapters__dddlens_api
 C_Configuration__dddlens_bootstrap --> C_Application__dddlens_application
 C_Configuration__dddlens_bootstrap --> C_Outbound_adapters__dddlens_java
 C_Configuration__dddlens_bootstrap --> C_Outbound_adapters__dddlens_output
+C_Configuration__dddlens_bootstrap --> C_Outbound_adapters__dddlens_process
 C_Configuration__dddlens_bootstrap --> C_Outbound_adapters__dddlens_typescript
 C_Inbound_adapters__dddlens_cli --> C_Configuration__dddlens_bootstrap
+C_Outbound_adapters__dddlens_deployment --> C_Application__dddlens_application
+C_Outbound_adapters__dddlens_deployment --> C_Application__dddlens_spi
 C_Outbound_adapters__dddlens_java --> C_Application__dddlens_spi
 C_Inbound_adapters__dddlens_maven_plugin --> C_Configuration__dddlens_bootstrap
 C_Outbound_adapters__dddlens_output --> C_Application__dddlens_application
 C_Outbound_adapters__dddlens_output --> C_Application__dddlens_spi
+C_Outbound_adapters__dddlens_process --> C_Application__dddlens_application
+C_Outbound_adapters__dddlens_process --> C_Application__dddlens_spi
+C_Outbound_adapters__dddlens_renderer_bpmn --> C_Application__dddlens_application
 C_Outbound_adapters__dddlens_renderer_nomnoml --> C_Application__dddlens_application
 C_Outbound_adapters__dddlens_renderer_plantuml --> C_Application__dddlens_application
 C_Application__dddlens_spi --> C_Application__dddlens_application

@@ -69,6 +69,10 @@ class GitWizardAdaptersTest {
 
         Files.writeString(repository.resolve("pom.xml"), "<project><changed/></project>\n", StandardCharsets.UTF_8);
         assertThat(revisions.revision(repository)).contains(new ProjectRevisionPort.Revision(head(), true));
+
+        run(repository, "remote", "add", "origin", "git@github.com:example/shop.git");
+        assertThat(revisions.revision(repository)).contains(new ProjectRevisionPort.Revision(head(), true,
+            "git@github.com:example/shop.git"));
     }
 
     @Test

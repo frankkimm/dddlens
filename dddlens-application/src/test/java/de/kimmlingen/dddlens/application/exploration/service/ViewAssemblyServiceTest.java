@@ -3,16 +3,21 @@ package de.kimmlingen.dddlens.application.exploration.service;
 import de.kimmlingen.dddlens.application.comparison.port.out.TextFilePort;
 import de.kimmlingen.dddlens.application.error.DddlensException;
 import de.kimmlingen.dddlens.application.exploration.model.view.ApplicationCard;
+import de.kimmlingen.dddlens.application.exploration.model.view.DeploymentQuery;
+import de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView;
 import de.kimmlingen.dddlens.application.exploration.model.view.ElementRef;
 import de.kimmlingen.dddlens.application.exploration.model.view.View;
 import de.kimmlingen.dddlens.application.exploration.model.view.ViewQuery;
 import de.kimmlingen.dddlens.application.exploration.model.view.WorkspaceIndex;
 import de.kimmlingen.dddlens.application.exploration.model.view.WorkspaceSnapshot;
 import de.kimmlingen.dddlens.application.exploration.model.view.WorkspaceSnapshot.LoadedApplication;
+import de.kimmlingen.dddlens.application.model.view.DeploymentSamples;
 import de.kimmlingen.dddlens.application.model.view.ViewSamples;
 import de.kimmlingen.dddlens.domain.export.ExportedModel;
 import de.kimmlingen.dddlens.domain.export.ExportedViews;
 import de.kimmlingen.dddlens.domain.output.Document;
+import de.kimmlingen.dddlens.domain.process.StepCall;
+import de.kimmlingen.dddlens.domain.system.ProcessLink;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
@@ -238,7 +243,7 @@ class ViewAssemblyServiceTest {
             assertThat(place.ways()).singleElement().satisfies(way -> assertThat(way.channel().id())
                 .isEqualTo("shop.events"));
             assertThat(index.search("OrderPlaced", 10)).extracting(ElementRef::kind, ElementRef::id)
-                .containsExactly(tuple(ElementRef.Kind.CONTRACT_CHANNEL, key));
+                .containsExactly(tuple(ElementRef.Kind.MESSAGE, key));
             assertThat(index.search("order events", 10)).extracting(ElementRef::kind)
                 .contains(ElementRef.Kind.CONTRACT_CHANNEL);
             assertThatThrownBy(() -> service.assemble(withChannels, index, new ViewQuery.ContractChannel("x#y")))
@@ -275,6 +280,70 @@ class ViewAssemblyServiceTest {
             assertThat(same.edges()).extracting(View.Edge::from, View.Edge::to, View.Edge::label).containsExactly(
                 tuple("end0", "channel", "prod: publish-subscribe"), tuple("channel", "end1", "audit-queue"),
                 tuple("useCase0", "useCase1", "outbox"), tuple("useCase1", "end0", null));
+        }
+
+        @Test
+        @DisplayName("draws the process map with a frame per application, performers, calls, started processes and messages")
+        void shouldShowTheProcessMap() {
+            final de.kimmlingen.dddlens.domain.export.ExportedSystem system =
+                new de.kimmlingen.dddlens.domain.export.ExportedSystem("system", 1, null, null, null, null, null,
+                    null, null, null, null, null, List.of(new ProcessLink("order", "ordering", "Ordering", true,
+                        List.of("order", "billing"), List.of("stock"), List.of(new ProcessLink.Call("pay", "billing",
+                            "billing", "billing"), new ProcessLink.Call("lost", "archive", null, null)),
+                        List.of(new ProcessLink.Message("billed", "billing", "billing", ProcessLink.Basis.CODE))),
+                        new ProcessLink("billing", "billing", "Billing", false, null, null, null, null)), null);
+            final WorkspaceSnapshot withProcesses = new WorkspaceSnapshot(snapshot.workspace(),
+                snapshot.applications(), system, snapshot.stamps());
+
+            final View.ProcessMap map = (View.ProcessMap) service.assemble(withProcesses,
+                WorkspaceIndex.of(withProcesses), new ViewQuery.ProcessMap());
+            final View.ProcessMap empty = (View.ProcessMap) view(new ViewQuery.ProcessMap());
+
+            assertThat(map.processes()).hasSize(2);
+            // sorted by application: billing before order
+            final View.ProcessMapRow ordering = map.processes().get(1);
+            assertThat(ordering.process()).isEqualTo(new ElementRef(ElementRef.Kind.PROCESS, "order", "ordering",
+                "Ordering"));
+            assertThat(ordering.performers()).extracting(ElementRef::id).containsExactly("billing", "order");
+            assertThat(ordering.starts()).extracting(ElementRef::id).containsExactly("billing");
+            assertThat(ordering.missing()).containsExactly("archive");
+            assertThat(ordering.messages()).extracting(View.ProcessMapMessage::message,
+                message -> message.target().id(), View.ProcessMapMessage::basis)
+                .containsExactly(tuple("billed", "billing", "code"));
+            assertThat(map.processes().getFirst().deployed()).isFalse();
+            assertThat(map.nodes()).extracting(View.Node::id, View.Node::group, View.Node::style).contains(
+                tuple("app:order", null, "AGGREGATE"), tuple("order#ordering", "app:order", "ROOT"),
+                tuple("billing#billing", "app:billing", "PLANNED"), tuple("box:stock", "app:stock", "APPLICATION"));
+            assertThat(map.edges()).extracting(View.Edge::from, View.Edge::to, View.Edge::label, View.Edge::dashed)
+                .containsExactly(tuple("order#ordering", "billing#billing", "call", false),
+                    tuple("box:billing", "order#ordering", "performs", false),
+                    tuple("box:billing", "box:stock", "calls", false),
+                    tuple("box:order", "box:stock", "calls", false),
+                    tuple("order#ordering", "billing#billing", "billed", true));
+            assertThat(empty.processes()).isEmpty();
+            assertThat(empty.nodes()).isEmpty();
+        }
+
+        @Test
+        @DisplayName("draws an arrow from a process to each system its steps call, with interface or channel")
+        void shouldDrawTheSystemsTheStepsCall() {
+            final de.kimmlingen.dddlens.domain.export.ExportedSystem system =
+                new de.kimmlingen.dddlens.domain.export.ExportedSystem("system", 1, null, null, null, null, null,
+                    null, null, null, null, null, List.of(new ProcessLink("order", "ordering", "Ordering", true,
+                        List.of("order"), List.of("stock", "audit"), null, null, null, List.of(new StepCall(
+                            "ordering", "pick", "stock", true, "com.stock.StockApi", "com.order.StockClient", false,
+                            "order"), new StepCall("ordering", "pick", "ledger", false, "booked", null, true,
+                                "order")))), null);
+            final WorkspaceSnapshot withProcesses = new WorkspaceSnapshot(snapshot.workspace(),
+                snapshot.applications(), system, snapshot.stamps());
+
+            final View.ProcessMap map = (View.ProcessMap) service.assemble(withProcesses,
+                WorkspaceIndex.of(withProcesses), new ViewQuery.ProcessMap());
+
+            assertThat(map.edges()).extracting(View.Edge::from, View.Edge::to, View.Edge::label)
+                .containsExactly(tuple("order#ordering", "box:ledger", "booked"),
+                    tuple("order#ordering", "box:stock", "StockApi"),
+                    tuple("box:order", "box:audit", "calls"));
         }
 
         @Test
@@ -489,6 +558,19 @@ class ViewAssemblyServiceTest {
         }
 
         @Test
+        @DisplayName("shows an adapter outside the scope without roles instead of rejecting it")
+        void shouldShowAnAdapterOutsideTheScope() {
+            final View.Type adapter = (View.Type) view(new ViewQuery.Type("order", ViewSamples.PAYMENT_ADAPTER));
+            final View.Type inbound = (View.Type) view(new ViewQuery.Type("order", ViewSamples.CONTROLLER));
+            final View.Type client = (View.Type) view(new ViewQuery.Type("order", PAYMENT_CLIENT));
+
+            assertThat(adapter.roles()).isEmpty();
+            assertThat(adapter.kind()).isEqualTo("CLASS");
+            assertThat(inbound.ref().id()).isEqualTo(ViewSamples.CONTROLLER);
+            assertThat(client.ref().id()).isEqualTo(PAYMENT_CLIENT);
+        }
+
+        @Test
         @DisplayName("shows the diagram of the adapters at the port they implement and of a caller without interface "
             + "at its use case")
         void shouldShowAdapterDiagramsAtPortAndUseCase() {
@@ -546,5 +628,55 @@ class ViewAssemblyServiceTest {
                 .satisfies(group -> assertThat(group.hits()).extracting(View.SearchHit::role)
                     .contains("PRIMARY_PORT"));
         }
+    }
+
+    @Test
+    @DisplayName("verbindet erreichte Operationen mit dem Endpunkt der angebotenen Schnittstelle, Präfix und Platzhalter egal")
+    void shouldLinkReachedOperationsToEndpoints() {
+        final WorkspaceSnapshot delivered = DeploymentSamples.snapshot();
+
+        final DeploymentView.Reachability reachability = (DeploymentView.Reachability) service.assemble(delivered,
+            WorkspaceIndex.of(delivered), new DeploymentQuery.Reachability("order"));
+
+        assertThat(reachability.rows()).singleElement().satisfies(row -> assertThat(row.endpoints())
+            .containsExactly(new ElementRef(ElementRef.Kind.OPERATION, "order", "endpoint:" + ORDERS_API
+                + " GET /orders/{id}", "GET /api/orders/{orderId}")));
+    }
+
+    @Test
+    @DisplayName("findet die Zeile des Members, der eine Eigenschaft liest, sonst die der Deklaration")
+    void shouldFindTheLineOfTheReader() {
+        final String text = "package com.example;\n\n// timeout of the carrier\nclass CarrierClient {\n\n"
+            + "    @ConfigProperty(name = \"carrier.timeout\", defaultValue = \"5s\")\n    String timeout;\n}\n";
+
+        // the first line after the declaration that names the member: here its annotation
+        assertThat(ViewAssemblyService.memberLine(text, "com.example.CarrierClient", "timeout")).isEqualTo(6);
+        assertThat(ViewAssemblyService.memberLine(text, "com.example.CarrierClient", "url")).isEqualTo(4);
+    }
+
+    @Test
+    @DisplayName("lässt die Eigenschaften ohne bekannte Quellen der Anwendung ohne Links in die Quellen")
+    void shouldLeaveThePropertiesWithoutSourcesUnlinked() {
+        final WorkspaceSnapshot delivered = DeploymentSamples.snapshot();
+
+        final DeploymentView.Properties properties = (DeploymentView.Properties) service.assemble(delivered,
+            WorkspaceIndex.of(delivered), new DeploymentQuery.Properties("order"));
+
+        assertThat(properties.rows()).singleElement().satisfies(row -> {
+            assertThat(row.values()).extracting(DeploymentView.PropertyCell::configuration).containsOnlyNulls();
+            assertThat(row.readerSources()).isEmpty();
+        });
+    }
+
+    @Test
+    @DisplayName("findet die Endpunkte der angebotenen Schnittstellen mit ihrer Methode")
+    void shouldFindEndpoints() {
+        final View.Search search = (View.Search) view(new ViewQuery.Search("/orders/{id}", false));
+
+        assertThat(search.groups()).filteredOn(group -> group.kind() == ElementRef.Kind.OPERATION).singleElement()
+            .satisfies(group -> assertThat(group.hits()).singleElement().satisfies(hit -> {
+                assertThat(hit.ref()).isEqualTo(ElementRef.endpoint("order", ORDERS_API, "GET", "/orders/{id}"));
+                assertThat(hit.role()).isEqualTo("GET");
+            }));
     }
 }

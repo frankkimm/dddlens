@@ -1,8 +1,13 @@
 package de.kimmlingen.dddlens.application.exploration.model.view;
 
+import de.kimmlingen.dddlens.application.model.view.DeploymentSamples;
 import de.kimmlingen.dddlens.application.model.view.ViewSamples;
+import de.kimmlingen.dddlens.domain.export.ExportedSystem;
 import de.kimmlingen.dddlens.domain.export.ExportedViews;
+import de.kimmlingen.dddlens.domain.process.StepCall;
+import de.kimmlingen.dddlens.domain.system.ProcessLink;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -110,6 +115,116 @@ class WorkspaceIndexTest {
             .extracting(View.SearchHit::useCases).containsExactly(2);
         assertThat(group(index.searchGroups("bank", 5), ElementRef.Kind.EXTERNAL).hits())
             .extracting(View.SearchHit::useCases).containsExactly(1);
+    }
+
+    @Test
+    @DisplayName("finds the elements of contracts and of the system as elements of their own kind")
+    void shouldFindContractsChannelsAndExternalsByTheirKind() {
+        final WorkspaceIndex withContracts = WorkspaceIndex.of(withContracts());
+
+        assertThat(group(withContracts.searchGroups("OrderPlaced", 5), ElementRef.Kind.MESSAGE).hits())
+            .extracting(hit -> hit.ref().id(), hit -> hit.ref().label(), View.SearchHit::role)
+            .containsExactly(tuple("orders.yaml#orders", "OrderPlaced", "Bestellungen"));
+        assertThat(group(withContracts.searchGroups("publishOrder", 5), ElementRef.Kind.CONTRACT_OPERATION).hits())
+            .extracting(hit -> hit.ref().id(), View.SearchHit::role)
+            .containsExactly(tuple("orders.yaml#orders", "Bestellungen"));
+        assertThat(withContracts.searchGroups("OrderPlaced", 5)).extracting(View.SearchGroup::kind)
+            .doesNotContain(ElementRef.Kind.CONTRACT_CHANNEL);
+        assertThat(group(withContracts.searchGroups("Bestellungen", 5), ElementRef.Kind.CONTRACT_CHANNEL).hits())
+            .extracting(hit -> hit.ref().id()).containsExactly("orders.yaml#orders");
+        assertThat(group(withContracts.searchGroups("order-events", 5), ElementRef.Kind.CHANNEL).hits())
+            .extracting(hit -> hit.ref().id(), View.SearchHit::useCases).containsExactly(tuple("order-events", 0));
+        assertThat(group(withContracts.searchGroups("tax", 5), ElementRef.Kind.EXTERNAL).hits())
+            .extracting(hit -> hit.ref().id()).containsExactly("tax");
+    }
+
+    @Test
+    @DisplayName("lists the hits of every kind of element")
+    void shouldListEveryKindOfElement() {
+        assertThat(WorkspaceIndex.searchOrder()).containsExactlyInAnyOrder(ElementRef.Kind.values());
+    }
+
+    @Test
+    @DisplayName("finds processes, their versions, elements, messages, errors, work types and performers")
+    void shouldFindProcesses() {
+        final WorkspaceIndex withProcesses = WorkspaceIndex.of(withProcesses());
+
+        assertThat(group(withProcesses.searchGroups("Shipping", 5), ElementRef.Kind.PROCESS).hits())
+            .extracting(hit -> hit.ref().application(), hit -> hit.ref().id()).containsExactly(tuple("order",
+                "shipping"));
+        assertThat(group(withProcesses.searchGroups("Shipping", 5), ElementRef.Kind.PROCESS_VERSION).hits())
+            .extracting(hit -> hit.ref().id()).containsExactly("shipping@1");
+        assertThat(group(withProcesses.searchGroups("Pick goods", 5), ElementRef.Kind.PROCESS_STEP).hits())
+            .extracting(hit -> hit.ref().id(), View.SearchHit::role).containsExactly(tuple("shipping#pick",
+                "service-task"));
+        assertThat(group(withProcesses.searchGroups("shipping.pick", 5), ElementRef.Kind.WORK_TYPE).hits())
+            .extracting(hit -> hit.ref().id()).containsExactly("shipping#pick");
+        assertThat(group(withProcesses.searchGroups("parcel.sent", 5), ElementRef.Kind.PROCESS_MESSAGE).hits())
+            .extracting(hit -> hit.ref().id()).containsExactly("shipping#sent");
+        assertThat(group(withProcesses.searchGroups("NO_STOCK", 5), ElementRef.Kind.PROCESS_ERROR).hits())
+            .extracting(hit -> hit.ref().id()).containsExactly("shipping#failed");
+        assertThat(group(withProcesses.searchGroups("PickWorker", 5), ElementRef.Kind.PROCESS_PERFORMER).hits())
+            .extracting(hit -> hit.ref().id()).containsExactly("com.acme.order.PickWorker");
+        assertThat(withProcesses.searchGroups("Note", 5)).extracting(View.SearchGroup::kind)
+            .doesNotContain(ElementRef.Kind.PROCESS_STEP);
+    }
+
+    @Test
+    @DisplayName("notes next to a deployed process the environments its application is delivered to")
+    void shouldNoteTheEnvironmentsOfADeployedProcess() {
+        final WorkspaceSnapshot deployed = ViewSamples.withDeployedProcesses();
+        final WorkspaceSnapshot delivered = new WorkspaceSnapshot(deployed.workspace(), deployed.applications(),
+            DeploymentSamples.snapshot().system(), deployed.stamps());
+
+        assertThat(group(WorkspaceIndex.of(delivered).searchGroups("Shipping", 5), ElementRef.Kind.PROCESS).hits())
+            .extracting(View.SearchHit::role).containsExactly("prod, test");
+        assertThat(group(WorkspaceIndex.of(deployed).searchGroups("Shipping", 5), ElementRef.Kind.PROCESS).hits())
+            .extracting(View.SearchHit::role).containsOnlyNulls();
+        final WorkspaceSnapshot undeployed = ViewSamples.withProcesses();
+        assertThat(group(WorkspaceIndex.of(new WorkspaceSnapshot(undeployed.workspace(), undeployed.applications(),
+            DeploymentSamples.snapshot().system(), undeployed.stamps())).searchGroups("Shipping", 5),
+            ElementRef.Kind.PROCESS).hits()).extracting(View.SearchHit::role).containsOnlyNulls();
+    }
+
+    @Test
+    @DisplayName("notes next to a step the systems it calls, after the kind of its element")
+    void shouldNoteTheSystemsAStepCalls() {
+        final WorkspaceSnapshot base = ViewSamples.withProcesses();
+
+        final WorkspaceIndex index = WorkspaceIndex.of(withStepCalls(base, List.of(new StepCall("shipping", "pick",
+            "billing", true, "com.example.billing.api.PaymentApi", PAYMENT_CLIENT, false, "order"), new StepCall(
+                "shipping", "pick", "carrier", false, "parcels", null, true, "order"))));
+
+        assertThat(group(index.searchGroups("Pick goods", 5), ElementRef.Kind.PROCESS_STEP).hits())
+            .extracting(View.SearchHit::role).containsExactly("service-task → billing (PaymentApi), carrier (parcels)");
+    }
+
+    /** The workspace with a process map whose process shipping of order calls the given systems from its steps. */
+    static WorkspaceSnapshot withStepCalls(final WorkspaceSnapshot base, final List<StepCall> calls) {
+        final ExportedSystem system = base.system();
+        return new WorkspaceSnapshot(base.workspace(), base.applications(), new ExportedSystem(system.label(),
+            system.formatVersion(), system.participants(), system.interfaceRelations(), system.contextRelations(),
+            system.conceptLinks(), system.frontends(), system.channels(), system.contractChannels(),
+            system.contractDetails(), system.channelLinks(), system.findings(), List.of(new ProcessLink("order",
+                "shipping", "Shipping",
+                true, List.of("order"), List.of(), List.of(), List.of(), null, calls)), system.deployment()),
+            base.stamps());
+    }
+
+    private static WorkspaceSnapshot withProcesses() {
+        return ViewSamples.withProcesses();
+    }
+
+    private static WorkspaceSnapshot withContracts() {
+        final WorkspaceSnapshot base = ViewSamples.snapshot();
+        final ExportedSystem system = base.system();
+        final ExportedSystem extended = new ExportedSystem(system.label(), system.formatVersion(),
+            system.participants(), system.interfaceRelations(), system.contextRelations(), system.conceptLinks(),
+            system.frontends(), List.of(new ExportedSystem.Channel("order", "order-events", "kafka", "SEND", null,
+                null, Map.of(), List.of(), null, null, null, List.of())), List.of("orders.yaml#orders"),
+            List.of(new ExportedSystem.ContractChannelDetail("orders.yaml", "orders", "Bestellungen", null, null,
+                List.of("OrderPlaced"), List.of("publishOrder"))), List.of(), List.of());
+        return new WorkspaceSnapshot(base.workspace(), base.applications(), extended, base.stamps());
     }
 
     private static View.SearchGroup group(final List<View.SearchGroup> groups, final ElementRef.Kind kind) {

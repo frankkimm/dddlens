@@ -20,18 +20,21 @@ participant "⟦app:app⟧ WorkspaceSnapshotService" as P2 <<ApplicationService>
 participant "⟦a.out:aor⟧ TextFileAdapter" as P3 <<Adapter>>
 participant "⟦a.out:aoy⟧ YamlWorkspaceAdapter" as P4 <<Adapter>>
 participant "⟦a.out:aoy⟧ YamlLocations" as P5 <<Adapter>>
-participant "⟦a.out:aoy⟧ OutputSettingsReader" as P6 <<Adapter>>
-participant "⟦a.out:aoy⟧ DocumentationSettingsReader" as P7 <<Adapter>>
-participant "⟦a.out:out⟧ RunRecordAdapter" as P8 <<Adapter>>
-participant "⟦a.out:out⟧ ModelExportReaderAdapter" as P9 <<Adapter>>
-participant "⟦a.out:out⟧ JsonTree" as P10 <<Adapter>>
-participant "⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter" as P11 <<Adapter>>
-participant "⟦a.out:aog⟧ GitCommands" as P12 <<Adapter>>
-participant "⟦a.out:out⟧ SystemExportReaderAdapter" as P13 <<Adapter>>
-participant "⟦app:app⟧ SourceLocationService" as P14 <<ApplicationService>>
-participant "⟦a.out:jav⟧ SourceFileAdapter" as P15 <<Adapter>>
-participant "⟦a.out:aop2⟧ UserSettingsAdapter" as P16 <<Adapter>>
-participant "⟦a.out:aop2⟧ ProcessIdeLauncherAdapter" as P17 <<Adapter>>
+participant "⟦a.out:aoy⟧ ProcessSourcesReader" as P6 <<Adapter>>
+participant "⟦a.out:aoy⟧ OutputSettingsReader" as P7 <<Adapter>>
+participant "⟦a.out:aoy⟧ DocumentationSettingsReader" as P8 <<Adapter>>
+participant "⟦a.out:aoy⟧ DeploymentSettingsReader" as P9 <<Adapter>>
+participant "⟦a.out:out⟧ RunRecordAdapter" as P10 <<Adapter>>
+participant "⟦a.out:out⟧ ModelExportReaderAdapter" as P11 <<Adapter>>
+participant "⟦a.out:out⟧ JsonTree" as P12 <<Adapter>>
+participant "⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter" as P13 <<Adapter>>
+participant "⟦a.out:aog⟧ GitCommands" as P14 <<Adapter>>
+participant "⟦a.out:out⟧ SystemExportReaderAdapter" as P15 <<Adapter>>
+participant "⟦a.out:out⟧ DeploymentJson" as P16 <<Adapter>>
+participant "⟦app:app⟧ SourceLocationService" as P17 <<ApplicationService>>
+participant "⟦a.out:jav⟧ SourceFileAdapter" as P18 <<Adapter>>
+participant "⟦a.out:aop2⟧ UserSettingsAdapter" as P19 <<Adapter>>
+participant "⟦a.out:aop2⟧ ProcessIdeLauncherAdapter" as P20 <<Adapter>>
 [-> P1 : execute(Command)
 activate P1
 P1 -> P2 : current()
@@ -40,66 +43,71 @@ P2 -> P3 : modified(Path) [TextFilePort]
 P2 -> P4 : load(Path) [WorkspacePort]
 activate P4
 P4 -> P5 : entries()
-P4 -> P6 : formats()
-P4 -> P6 : images()
-P4 -> P6 : page()
-P4 -> P7 : read()
+P4 -> P6 : read()
+P4 -> P7 : formats()
+P4 -> P7 : images()
+P4 -> P7 : page()
+P4 -> P8 : read()
+P4 -> P9 : read()
 deactivate P4
 P2 -> P3 : modified(Path) [TextFilePort]
-P2 -> P8 : read(Path) [RunRecordPort]
+P2 -> P10 : read(Path) [RunRecordPort]
 P2 -> P3 : modified(Path) [TextFilePort]
 P2 -> P3 : read(Path) [TextFilePort]
-P2 -> P9 : read(String, String) [ModelExportReaderPort]
-activate P9
-P9 -> P10 : parse()
-P9 -> P10 : text()
-P9 -> P10 : texts()
-P9 -> P10 : list()
-deactivate P9
+P2 -> P11 : read(String, String) [ModelExportReaderPort]
+activate P11
+P11 -> P12 : parse()
+P11 -> P12 : text()
+P11 -> P12 : texts()
+P11 -> P12 : list()
+deactivate P11
 P2 -> P3 : modified(Path) [TextFilePort]
 P2 -> P3 : read(Path) [TextFilePort]
-P2 -> P9 : read(String, String) [ModelExportReaderPort]
+P2 -> P11 : read(String, String) [ModelExportReaderPort]
 P2 -> P3 : modified(Path) [TextFilePort]
-P2 -> P11 : locate(Path) [WorkspaceRepositoryPort]
-activate P11
-P11 -> P12 : run()
-deactivate P11
-P2 -> P11 : stateFile(Path) [WorkspaceRepositoryPort]
-activate P11
-P11 -> P12 : run()
-deactivate P11
-P2 -> P3 : read(Path) [TextFilePort]
-P2 -> P11 : resolve(Path, String) [WorkspaceRepositoryPort]
-activate P11
-P11 -> P12 : run()
-deactivate P11
-P2 -> P11 : fileAt(Path, String, String) [WorkspaceRepositoryPort]
-activate P11
-P11 -> P12 : run()
-deactivate P11
-P2 -> P3 : read(Path) [TextFilePort]
-P2 -> P13 : read(String, String) [SystemExportReaderPort]
+P2 -> P13 : locate(Path) [WorkspaceRepositoryPort]
 activate P13
-P13 -> P10 : parse()
-P13 -> P10 : text()
-P13 -> P10 : list()
-P13 -> P10 : texts()
+P13 -> P14 : run()
 deactivate P13
+P2 -> P13 : stateFile(Path) [WorkspaceRepositoryPort]
+activate P13
+P13 -> P14 : run()
+deactivate P13
+P2 -> P3 : read(Path) [TextFilePort]
+P2 -> P13 : resolve(Path, String) [WorkspaceRepositoryPort]
+activate P13
+P13 -> P14 : run()
+deactivate P13
+P2 -> P13 : fileAt(Path, String, String) [WorkspaceRepositoryPort]
+activate P13
+P13 -> P14 : run()
+deactivate P13
+P2 -> P3 : read(Path) [TextFilePort]
+P2 -> P15 : read(String, String) [SystemExportReaderPort]
+activate P15
+P15 -> P12 : parse()
+P15 -> P12 : text()
+P15 -> P12 : list()
+P15 -> P12 : texts()
+P15 -> P16 : deployment()
+P15 -> P16 : trees()
+P15 -> P16 : catalog()
+deactivate P15
 deactivate P2
-P1 -> P14 : locate(WorkspaceSnapshot, String, String)
-activate P14
-note right of P14 : internal: read,\nsource
-deactivate P14
 note right of P1 : internal: unknown
+P1 -> P17 : locate(WorkspaceSnapshot, String, String)
+activate P17
+note right of P17 : internal: read,\nsource
+deactivate P17
 P1 -> P3 : read(Path) [TextFilePort]
-P1 -> P14 : declarationLine(String, String, int)
-P1 -> P15 : locate(Path, String) [SourceFilePort]
-P1 -> P14 : declarationLine(String, String)
-activate P14
-note right of P14 : internal: declarationLine
-deactivate P14
-P1 -> P16 : program(Ide) [MachineSettingsPort]
-P1 -> P17 : open(Path, Ide, Path, int) [IdeLauncherPort]
+P1 -> P17 : declarationLine(String, String, int)
+P1 -> P18 : locate(Path, String) [SourceFilePort]
+P1 -> P17 : declarationLine(String, String)
+activate P17
+note right of P17 : internal: declarationLine
+deactivate P17
+P1 -> P19 : program(Ide) [MachineSettingsPort]
+P1 -> P20 : open(Path, Ide, Path, int) [IdeLauncherPort]
 deactivate P1
 legend top left
 <b>Legend</b>

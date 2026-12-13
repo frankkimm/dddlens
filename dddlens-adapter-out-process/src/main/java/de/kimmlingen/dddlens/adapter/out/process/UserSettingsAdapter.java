@@ -4,12 +4,15 @@ import de.kimmlingen.dddlens.application.error.DddlensException;
 import de.kimmlingen.dddlens.application.exploration.model.Ide;
 import de.kimmlingen.dddlens.application.exploration.model.MachineSettings;
 import de.kimmlingen.dddlens.application.exploration.port.out.MachineSettingsPort;
+import de.kimmlingen.dddlens.application.workspace.model.DddlensHome;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -34,6 +37,19 @@ public class UserSettingsAdapter implements MachineSettingsPort {
 
     private static final String VSCODE_KEY = "vscode";
 
+    private static final String MAVEN_KEY = "mavenRepository";
+
+    private static final String HOME_KEY = "home";
+
+    /** System property of Maven with the local repository; a value given at the start goes before the setting. */
+    static final String MAVEN_PROPERTY = "maven.repo.local";
+
+    /** The settings file, fixed at the start before the setting of the central folder applies. */
+    static final Path STARTED = DddlensHome.current().settings();
+
+    /** Whether the start named the local repository itself, so that the setting leaves it. */
+    private static final boolean MAVEN_GIVEN = System.getProperty(MAVEN_PROPERTY) != null;
+
     private static final List<String> USUAL_PLACES = List.of(
         "C:\\Program Files\\Graphviz\\bin", "C:\\Program Files (x86)\\Graphviz\\bin",
         "/opt/homebrew/bin", "/usr/local/bin", "/usr/bin");
@@ -48,7 +64,7 @@ public class UserSettingsAdapter implements MachineSettingsPort {
      * Creates the adapter for the user of the running process and applies the settings found.
      */
     public UserSettingsAdapter() {
-        this(Path.of(System.getProperty("user.home"), ".dddlens", "settings.yaml"), System.getenv(),
+        this(STARTED, System.getenv(),
             System.getProperty("os.name", ""));
         apply(read());
     }
@@ -78,13 +94,14 @@ public class UserSettingsAdapter implements MachineSettingsPort {
             final Map<String, String> values = new HashMap<>();
             for (final String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
                 final String trimmed = line.strip();
-                for (final String key : List.of(GRAPHVIZ_KEY, INTELLIJ_KEY, VSCODE_KEY)) {
+                for (final String key : List.of(GRAPHVIZ_KEY, INTELLIJ_KEY, VSCODE_KEY, MAVEN_KEY, HOME_KEY)) {
                     if (trimmed.startsWith(key + ":")) {
                         values.put(key, unquote(trimmed.substring(key.length() + 1).strip()));
                     }
                 }
             }
-            return new MachineSettings(values.get(GRAPHVIZ_KEY), values.get(INTELLIJ_KEY), values.get(VSCODE_KEY));
+            return new MachineSettings(values.get(GRAPHVIZ_KEY), values.get(INTELLIJ_KEY), values.get(VSCODE_KEY),
+                values.get(MAVEN_KEY), values.get(HOME_KEY));
         } catch (final IOException e) {
             return MachineSettings.NONE;
         }
@@ -99,6 +116,8 @@ public class UserSettingsAdapter implements MachineSettingsPort {
         line(lines, GRAPHVIZ_KEY, settings.graphvizDot());
         line(lines, INTELLIJ_KEY, settings.intellij());
         line(lines, VSCODE_KEY, settings.vscode());
+        line(lines, MAVEN_KEY, settings.mavenRepository());
+        line(lines, HOME_KEY, settings.home());
         try {
             Files.createDirectories(file.getParent());
             Files.write(file, lines, StandardCharsets.UTF_8);
@@ -176,6 +195,51 @@ public class UserSettingsAdapter implements MachineSettingsPort {
             System.clearProperty(GRAPHVIZ_PROPERTY);
         } else {
             System.setProperty(GRAPHVIZ_PROPERTY, settings.graphvizDot());
+        }
+        if (!MAVEN_GIVEN) {
+            if (settings.mavenRepository() == null) {
+                System.clearProperty(MAVEN_PROPERTY);
+            } else {
+                System.setProperty(MAVEN_PROPERTY, settings.mavenRepository());
+            }
+        }
+    }
+
+    /**
+     * Prepares the process at its start, before anything is fetched or cached: the central folder of the settings
+     * (unless the start or the environment names one), the local Maven repository, and the places where the native
+     * part of helm-java and GraalJS unpack what they need, below {@code cache/} instead of a new temporary folder per
+     * start; leftovers of processes that ended abruptly are removed from the folder for temporary files. Values the
+     * start gives as system properties stay.
+     */
+    public static void applyAtStart() {
+        final UserSettingsAdapter adapter = new UserSettingsAdapter();
+        final MachineSettings settings = adapter.read();
+        if (settings.home() != null && System.getProperty(DddlensHome.PROPERTY) == null
+            && System.getenv(DddlensHome.VARIABLE) == null) {
+            System.setProperty(DddlensHome.PROPERTY, settings.home());
+        }
+        final DddlensHome home = DddlensHome.current();
+        setIfAbsent("jna.tmpdir", home.cache("native").toString());
+        setIfAbsent("polyglot.engine.userResourceCache", home.cache("graaljs").toString());
+        final Path temp = Path.of(System.getProperty("java.io.tmpdir"));
+        try {
+            Files.createDirectories(temp);
+        } catch (final IOException e) {
+            // the folder of the start stays; writing to it fails later with its own message
+        }
+        TemporaryLeftovers.clean(temp, Instant.now(), temp.toAbsolutePath().normalize().startsWith(home.root())
+            ? Duration.ZERO : TemporaryLeftovers.AGE);
+    }
+
+    private static void setIfAbsent(final String property, final String folder) {
+        if (System.getProperty(property) == null) {
+            try {
+                Files.createDirectories(Path.of(folder));
+                System.setProperty(property, folder);
+            } catch (final IOException e) {
+                // without the folder the library keeps its own temporary one
+            }
         }
     }
 

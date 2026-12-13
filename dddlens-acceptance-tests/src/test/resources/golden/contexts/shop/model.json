@@ -18,6 +18,13 @@
         "enabled": true
       },
       {
+        "id": "argocd",
+        "kind": "deployment",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
         "id": "asciidoc",
         "kind": "page-format",
         "version": "${dddlens.version}",
@@ -25,8 +32,29 @@
         "enabled": true
       },
       {
+        "id": "backstage",
+        "kind": "catalog",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "helm",
+        "kind": "deployment",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
         "id": "html",
         "kind": "page-format",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "istio",
+        "kind": "deployment",
         "version": "${dddlens.version}",
         "origin": "built-in",
         "enabled": true
@@ -165,6 +193,13 @@
         "enabled": true
       },
       {
+        "id": "java-zeebe",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
         "id": "json",
         "kind": "export",
         "version": "${dddlens.version}",
@@ -172,8 +207,29 @@
         "enabled": true
       },
       {
+        "id": "kubernetes",
+        "kind": "deployment",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
         "id": "markdown",
         "kind": "page-format",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "openshift",
+        "kind": "deployment",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "process-zeebe",
+        "kind": "process-model",
         "version": "${dddlens.version}",
         "origin": "built-in",
         "enabled": true
@@ -1170,6 +1226,63 @@
           "line": 41
         }
       ]
+    }
+  ],
+  "diagrams": [
+    {
+      "kind": "DOMAIN_OVERVIEW",
+      "id": "overview",
+      "title": "Overview",
+      "nomnoml": "domain/overview.svg",
+      "plantUml": "domain/overview.plantuml.svg"
+    },
+    {
+      "kind": "DOMAIN_AGGREGATE",
+      "id": "aggregate-Invoice",
+      "title": "Aggregate Invoice",
+      "subject": "com.example.shop.domain.Invoice",
+      "nomnoml": "domain/aggregate-Invoice.svg",
+      "plantUml": "domain/aggregate-Invoice.plantuml.svg"
+    },
+    {
+      "kind": "DOMAIN_AGGREGATE",
+      "id": "aggregate-Order",
+      "title": "Aggregate Order",
+      "subject": "com.example.shop.domain.Order",
+      "nomnoml": "domain/aggregate-Order.svg",
+      "plantUml": "domain/aggregate-Order.plantuml.svg"
+    },
+    {
+      "kind": "DOMAIN_PARTITION",
+      "id": "context-Ordering",
+      "title": "Bounded context Ordering",
+      "subject": "Ordering",
+      "nomnoml": "domain/context-Ordering.svg",
+      "plantUml": "domain/context-Ordering.plantuml.svg"
+    },
+    {
+      "kind": "DOMAIN_PARTITION",
+      "id": "context-Billing",
+      "title": "Bounded context Billing",
+      "subject": "Billing",
+      "nomnoml": "domain/context-Billing.svg",
+      "plantUml": "domain/context-Billing.plantuml.svg"
+    },
+    {
+      "kind": "USE_CASE",
+      "id": "use-case-InvoiceService",
+      "title": "Use case InvoiceService",
+      "subject": "com.example.shop.application.InvoiceService",
+      "nomnoml": "use-cases/use-case-InvoiceService.svg",
+      "plantUml": "use-cases/use-case-InvoiceService.plantuml.svg"
+    },
+    {
+      "kind": "USE_CASE",
+      "id": "use-case-OrderService",
+      "title": "Use case OrderService",
+      "subject": "com.example.shop.application.OrderService",
+      "nomnoml": "use-cases/use-case-OrderService.svg",
+      "plantUml": "use-cases/use-case-OrderService.plantuml.svg"
     }
   ]
 }

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>de.kimmlingen.dddlens</groupId>
+        <artifactId>dddlens-parent</artifactId>
+        <version>0.3.0</version>
+    </parent>
+
+    <artifactId>dddlens-process-worker</artifactId>
+    <name>dddlens-process-worker</name>
+    <description>Optional workers of the process that brings the architecture documentation up to date, for a Zeebe
+        engine of one's own: each step calls a use case of the web UI server of dddlens over its REST interface.
+        Not part of the command line or the web UI; it needs no other module of dddlens.</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.camunda</groupId>
+            <artifactId>camunda-client-java</artifactId>
+        </dependency>
+        <dependency>
+            <!-- only the annotations: the client interface is implemented over the HTTP client of the JDK -->
+            <groupId>org.eclipse.microprofile.rest.client</groupId>
+            <artifactId>microprofile-rest-client-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.ws.rs</groupId>
+            <artifactId>jakarta.ws.rs-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+    </dependencies>
+</project>

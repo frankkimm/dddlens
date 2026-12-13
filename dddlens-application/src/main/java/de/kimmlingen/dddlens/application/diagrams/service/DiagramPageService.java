@@ -7,6 +7,7 @@ import de.kimmlingen.dddlens.application.diagrams.port.out.DiagramPagePort;
 import de.kimmlingen.dddlens.application.diagrams.port.out.ImagesPagePort;
 import de.kimmlingen.dddlens.application.service.Labels;
 import de.kimmlingen.dddlens.domain.diagram.ImageSource;
+import de.kimmlingen.dddlens.domain.diagram.OutputFormats;
 import de.kimmlingen.dddlens.domain.diagram.PageSettings;
 import de.kimmlingen.dddlens.domain.output.Document;
 import java.util.List;
@@ -22,7 +23,6 @@ import java.util.Set;
  */
 public class DiagramPageService {
 
-    private static final List<String> DEFAULT_FORMATS = List.of("nomnoml", "plantuml", "html");
 
     private final DiagramPagePort port;
 
@@ -63,7 +63,7 @@ public class DiagramPageService {
     public Optional<Document> page(final List<DiagramText> diagrams, final List<String> formats,
             final PageSettings page, final Set<String> images, final String title, final String subtitle,
             final Labels labels) {
-        final List<String> written = formats == null ? DEFAULT_FORMATS : formats;
+        final List<String> written = formats == null ? OutputFormats.DEFAULT : formats;
         if (!page.enabled() || !written.contains("svg") || diagrams.isEmpty()) {
             return Optional.empty();
         }
@@ -90,7 +90,7 @@ public class DiagramPageService {
     public Optional<Document> indexPage(final List<DiagramText> diagrams, final List<String> formats,
             final PageSettings page, final Set<String> images, final String title, final String subtitle,
             final Map<String, String> links, final Labels labels) {
-        final List<String> written = formats == null ? DEFAULT_FORMATS : formats;
+        final List<String> written = formats == null ? OutputFormats.DEFAULT : formats;
         if (imagesPort == null || !written.contains("html") || !written.contains("svg") || diagrams.isEmpty()) {
             return Optional.empty();
         }

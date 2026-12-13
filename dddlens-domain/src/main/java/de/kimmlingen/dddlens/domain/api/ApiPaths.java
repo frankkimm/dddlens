@@ -45,4 +45,41 @@ public final class ApiPaths {
     public static String shape(final String path) {
         return PLACEHOLDER.matcher(path).replaceAll("{}");
     }
+
+    /**
+     * Tells whether two operations written as {@code METHOD /path} are the same endpoint. The methods are equal apart
+     * from case; the paths are equal after normalising, whatever the names of their placeholders
+     * ({@code {oeId}} and {@code {id}}), or one path ends with the other one, so that a prefix of the application or
+     * of a gateway in front of it does not matter. The root path alone matches only itself.
+     *
+     * @param one   an operation, {@code METHOD /path}
+     * @param other another operation, {@code METHOD /path}
+     * @return whether both name the same endpoint
+     */
+    public static boolean sameOperation(final String one, final String other) {
+        if (one == null || other == null) {
+            return false;
+        }
+        final String[] first = split(one);
+        final String[] second = split(other);
+        if (!first[0].equalsIgnoreCase(second[0])) {
+            return false;
+        }
+        final String a = shape(normalise(first[1]));
+        final String b = shape(normalise(second[1]));
+        if (a.equals(b)) {
+            return true;
+        }
+        final String shorter = a.length() < b.length() ? a : b;
+        final String longer = a.length() < b.length() ? b : a;
+        return !"/".equals(shorter) && longer.endsWith(shorter);
+    }
+
+    /** Splits {@code METHOD /path} into method and path; without a method the method is empty. */
+    private static String[] split(final String operation) {
+        final String text = operation.strip();
+        final int space = text.indexOf(' ');
+        return space < 0 ? new String[] {"", text} : new String[] {text.substring(0, space), text.substring(space + 1)
+            .strip()};
+    }
 }

@@ -8,6 +8,8 @@ import de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration.Ad
 import de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration.ClassConfig;
 import de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration.RuleConfig;
 import de.kimmlingen.dddlens.domain.convention.Convention;
+import de.kimmlingen.dddlens.domain.diagram.ImageSettings;
+import de.kimmlingen.dddlens.domain.diagram.OutputFormats;
 import de.kimmlingen.dddlens.domain.model.TypeKind;
 import de.kimmlingen.dddlens.domain.role.Role;
 import java.io.IOException;
@@ -147,6 +149,10 @@ public class YamlConfigurationWriterAdapter implements ConfigurationWriterPort {
             diagrams(configuration.diagrams(), lines);
         }
         output(configuration.output(), lines);
+        if (!draft.commented().isEmpty()) {
+            lines.add("");
+            draft.commented().forEach(line -> lines.add(line.isEmpty() ? "#" : "# " + line));
+        }
         return String.join("\n", lines) + "\n";
     }
 
@@ -196,18 +202,28 @@ public class YamlConfigurationWriterAdapter implements ConfigurationWriterPort {
     }
 
     /**
-     * Writes formats and image sources when images are asked for; other output options keep their defaults.
+     * Writes formats and image sources when they differ from the defaults, so that a choice without images stays
+     * one; other output options keep their defaults.
      */
     private static void output(final DddlensConfiguration.OutputConfig output, final List<String> lines) {
-        if (output == null || !output.rendersImages()) {
+        if (output == null) {
+            return;
+        }
+        final boolean formats = !output.formats().equals(OutputFormats.DEFAULT);
+        final boolean sources = output.rendersImages() && !output.svg().sources().equals(ImageSettings.DEFAULT_SOURCES);
+        if (!formats && !sources && !output.documentation().enabled()) {
             return;
         }
         lines.add("");
         lines.add("output:");
-        lines.add("  formats: " + list(output.formats()));
-        lines.add("  svg:");
-        lines.add("    sources: " + list(output.svg().sources().stream()
-            .map(source -> source.name().toLowerCase(Locale.ROOT)).toList()));
+        if (formats) {
+            lines.add("  formats: " + list(output.formats()));
+        }
+        if (sources) {
+            lines.add("  svg:");
+            lines.add("    sources: " + list(output.svg().sources().stream()
+                .map(source -> source.name().toLowerCase(Locale.ROOT)).toList()));
+        }
         if (output.documentation().enabled()) {
             lines.add("  documentation:");
             lines.add("    enabled: true");

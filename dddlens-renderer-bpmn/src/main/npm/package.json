@@ -1,0 +1,16 @@
+{
+  "name": "dddlens-renderer-bpmn",
+  "private": true,
+  "description": "Bundles bpmn-js with svgdom for GraalJS; built by the Maven module dddlens-renderer-bpmn.",
+  "license": "Apache-2.0",
+  "scripts": {
+    "bundle": "esbuild entry-graal.js --bundle --format=esm --platform=neutral --main-fields=module,main --alias:node:path=./shims/path.js --alias:path=./shims/path.js --alias:node:url=./shims/url.js --alias:fontkit=./shims/fontkit.js --alias:node:fs=./shims/fs.js --alias:fs=./shims/fs.js --outfile=../../../target/classes/de/kimmlingen/dddlens/adapter/out/renderer/bpmn/bpmn-bundle.mjs"
+  },
+  "dependencies": {
+    "bpmn-js": "18.33.1",
+    "svgdom": "0.1.30"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

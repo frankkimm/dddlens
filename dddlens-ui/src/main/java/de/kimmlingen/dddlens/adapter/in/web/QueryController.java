@@ -4,6 +4,7 @@ import de.kimmlingen.dddlens.application.comparison.port.in.CheckCodeStateUseCas
 import de.kimmlingen.dddlens.application.comparison.port.in.LoadCodeStatesUseCase;
 import de.kimmlingen.dddlens.application.error.DddlensException;
 import de.kimmlingen.dddlens.application.exploration.model.ApplicationFiles;
+import de.kimmlingen.dddlens.application.exploration.model.view.DeploymentQuery;
 import de.kimmlingen.dddlens.application.exploration.model.view.ElementRef;
 import de.kimmlingen.dddlens.application.exploration.model.view.View;
 import de.kimmlingen.dddlens.application.exploration.model.view.ViewQuery;
@@ -74,7 +75,35 @@ final class QueryController {
         routes.get("/api/query/apps/{app}", ctx -> view(ctx, new ViewQuery.Application(ctx.pathParam("app"))));
         routes.get("/api/query/apps/{app}/channels", ctx -> view(ctx, new ViewQuery.Channels(
             ctx.pathParam("app"))));
+        routes.get("/api/query/apps/{app}/processes", ctx -> view(ctx, new ViewQuery.Processes(
+            ctx.pathParam("app"))));
+        routes.get("/api/query/apps/{app}/processes/{id}", ctx -> view(ctx, new ViewQuery.Process(
+            ctx.pathParam("app"), ctx.pathParam("id"))));
+        routes.get("/api/query/apps/{app}/processes/{id}/steps/{element}", ctx -> view(ctx,
+            new ViewQuery.ProcessStep(ctx.pathParam("app"), ctx.pathParam("id"), ctx.pathParam("element"))));
+        routes.get("/api/query/apps/{app}/performers", ctx -> view(ctx, new ViewQuery.Performers(
+            ctx.pathParam("app"))));
+        routes.get("/api/query/apps/{app}/processes/{id}/model", ctx -> view(ctx, new ViewQuery.ProcessModel(
+            ctx.pathParam("app"), ctx.pathParam("id"))));
         routes.get("/api/query/system/contract-channels", ctx -> view(ctx, new ViewQuery.ContractChannels()));
+        routes.get("/api/query/system/processes", ctx -> view(ctx, new ViewQuery.ProcessMap()));
+        routes.get("/api/query/apps/{app}/properties", ctx -> view(ctx, new DeploymentQuery.Properties(
+            ctx.pathParam("app"))));
+        routes.get("/api/query/apps/{app}/reachability", ctx -> view(ctx, new DeploymentQuery.Reachability(
+            ctx.pathParam("app"))));
+        routes.get("/api/query/deployment", ctx -> view(ctx, new DeploymentQuery.Overview()));
+        routes.get("/api/query/deployment/icons", ctx -> view(ctx, new DeploymentQuery.Icons()));
+        routes.get("/api/query/deployment/reachability", ctx -> view(ctx, new DeploymentQuery.Reachability(null)));
+        routes.get("/api/query/deployment/mesh", ctx -> view(ctx, new DeploymentQuery.Mesh()));
+        routes.get("/api/query/deployment/compare/{app}", ctx -> view(ctx, new DeploymentQuery.Comparison(
+            ctx.pathParam("app"), ctx.queryParam("from"), ctx.queryParam("to"))));
+        routes.get("/api/query/deployment/sources", ctx -> view(ctx, new DeploymentQuery.Source(
+            ctx.queryParam("repository"), ctx.queryParam("ref"), ctx.queryParam("path"))));
+        routes.get("/api/query/deployment/{environment}/{app}", ctx -> view(ctx, new DeploymentQuery.Tree(
+            ctx.pathParam("environment"), ctx.pathParam("app"))));
+        routes.get("/api/query/deployment/{environment}/{app}/resources/{namespace}/{kind}/{name}",
+            ctx -> view(ctx, new DeploymentQuery.Resource(ctx.pathParam("environment"), ctx.pathParam("app"),
+                ctx.pathParam("namespace"), ctx.pathParam("kind"), ctx.pathParam("name"))));
         routes.get("/api/query/system/contract-channels/{name}", ctx -> view(ctx, new ViewQuery.ContractChannel(
             ctx.pathParam("name"))));
         routes.get("/api/query/apps/{app}/types", ctx -> view(ctx, new ViewQuery.Types(ctx.pathParam("app"),

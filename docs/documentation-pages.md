@@ -30,23 +30,26 @@ links.
 
 | Section | Content and origin |
 |---|---|
-| Overview | name, version, key figures: aggregates, use cases, ports, adapters, types with role, findings |
+| Overview | name, version, key figures: aggregates, use cases, ports, adapters, types with role, findings; in a workspace after a run of all applications first a link to the overview page of the system |
 | Parts | only for a partitioned application: its parts with kind, classification and description |
 | Domain | per aggregate identity, entities, values and repository (from `IDENTIFIED_BY`, `CONTAINS`, the repository role); domain services and events; a subsection with the picture of each aggregate. Without aggregates the application models |
 | Use cases | per use case input, kind, implementation, outbound ports and endpoints from its view, the picture of the view and a link to its sequence |
 | Ports and adapters | inbound: port, adapter, interface; outbound: port, role, adapter, target (tables, client, channel); ports without adapter |
 | Interfaces | offered operations with method and path, used clients with their counterpart, message channels, and in a workspace the interfaces without a known consumer |
 | Persistence | tables with their persistence type and aggregate, foreign keys; a database whose tables are unknown |
+| Processes | per BPMN process its versions, who deploys it, the drawing (`processes/<key>.bpmn.svg`, with `svg`) whose elements link to their rows, steps with work type and performer, messages, errors, participants; see [processes](processes.md) |
 | Findings | severity, code, type, message |
 
 A partitioned application divides domain, use cases and persistence by part. Sections without content are left out,
-also from the table of contents. Anchors (`#domain`, `#use-cases`, `#aggregate-order`) do not change with the language.
+also from the table of contents. Anchors (`#domain`, `#use-cases`, `#aggregate-order`, `#process-<key>-<element>`) do not change with the language.
 
 ## Overview page
 
 Context map and components of the system, external systems, relations with their kind and origin, the applications
 with links to their pages and their state (a failed application keeps its page, marked stale), the interfaces without a
-known consumer and the findings of the system overview. It is written only by a run of all applications.
+known consumer, the process map with the processes of all applications ([processes](processes.md#process-map)) and the
+findings of the system overview. It is written only by a run of all applications; then every
+application page links back to it.
 
 ## Next to handwritten documentation
 
@@ -62,3 +65,11 @@ Markdown: link the pages from a handwritten page. AsciiDoc: the pages have no do
 ```asciidoc
 include::docs-generated/order-service.adoc[leveloffset=+1]
 ```
+
+## Links into the sources
+
+Places in the sources (a class, a line of a model, of a configuration file or of a chart) link to the web view of the
+Git host at the analysed commit, with the line (GitHub, GitLab, Bitbucket, Gitea, Azure DevOps). Without a known host,
+e.g. for a local folder without remote, the place stays text. Pages, catalogue, diagrams and JSON never name a folder
+of the machine that wrote them, neither a local copy nor the temporary folder in which dddlens compiles sources:
+they are read on other machines and published.

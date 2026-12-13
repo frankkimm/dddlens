@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>de.kimmlingen.dddlens</groupId>
+        <artifactId>dddlens-parent</artifactId>
+        <version>0.3.0</version>
+    </parent>
+
+    <artifactId>dddlens-renderer-bpmn</artifactId>
+    <name>dddlens-renderer-bpmn</name>
+    <description>Renderer of dddlens: BPMN models to SVG with bpmn-js 18.33.1 (bpmn.io licence) on svgdom 0.1.30 (MIT),
+        run by GraalJS without Node.js and without a browser, with the font Arimo (SIL Open Font License 1.1). The
+        JavaScript is bundled at build time from npm. Loaded on demand through Maven, never a dependency of command
+        line, plugin or bootstrap.</description>
+
+    <properties>
+        <node.version>v26.13.0</node.version>
+        <npm.version>11.20.0</npm.version>
+        <npm.directory>${project.basedir}/src/main/npm</npm.directory>
+    </properties>
+
+    <dependencies>
+        <!-- Provided by dddlens, which loads the renderer -->
+        <dependency>
+            <groupId>de.kimmlingen.dddlens</groupId>
+            <artifactId>dddlens-application</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.graalvm.polyglot</groupId>
+            <artifactId>polyglot</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.graalvm.polyglot</groupId>
+            <artifactId>js-community</artifactId>
+            <type>pom</type>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>com.github.eirslett</groupId>
+                <artifactId>frontend-maven-plugin</artifactId>
+                <configuration>
+                    <workingDirectory>${npm.directory}</workingDirectory>
+                    <installDirectory>${project.build.directory}</installDirectory>
+                    <nodeVersion>${node.version}</nodeVersion>
+                    <npmVersion>${npm.version}</npmVersion>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>install-node-and-npm</id>
+                        <goals>
+                            <goal>install-node-and-npm</goal>
+                        </goals>
+                        <phase>generate-resources</phase>
+                    </execution>
+                    <execution>
+                        <id>npm-ci</id>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <phase>generate-resources</phase>
+                        <configuration>
+                            <arguments>ci --no-audit --no-fund</arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <!-- Writes bpmn-bundle.mjs into target/classes next to the class of the renderer -->
+                        <id>npm-bundle</id>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <phase>process-resources</phase>
+                        <configuration>
+                            <arguments>run bundle</arguments>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>licences</id>
+                        <phase>process-resources</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.build.outputDirectory}/de/kimmlingen/dddlens/adapter/out/renderer/bpmn/licenses</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>${npm.directory}/node_modules</directory>
+                                    <includes>
+                                        <include>bpmn-js/LICENSE</include>
+                                        <include>diagram-js/LICENSE</include>
+                                        <include>svgdom/LICENSE.txt</include>
+                                    </includes>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>license-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <!-- GraalJS fails internal assertions of Truffle; outside the tests assertions are off anyway -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <enableAssertions>false</enableAssertions>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

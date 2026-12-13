@@ -92,7 +92,20 @@ public class WorkspaceIndexAdapter implements WorkspaceIndexPort {
                 .filter(page -> !page.equals(overview))
                 .map(page -> " <a href=\"" + HtmlPages.escapeHtml(link(directory, page)) + "\">images</a>")
                 .orElse("");
-        return "<p>System: " + HtmlPages.escapeHtml(outcome) + link + images + "</p>\n";
+        // with deliveries, the section on operations of the report
+        final String operations = system.report() == null || system.output() == null || !deliveries(system.output())
+            ? "" : " <a href=\"" + HtmlPages.escapeHtml(link(directory, html(system.report()))) + "#deployment\">"
+                + "operations</a>";
+        return "<p>System: " + HtmlPages.escapeHtml(outcome) + link + images + operations + "</p>\n";
+    }
+
+    /** Whether the system output holds a tree of resources. */
+    private static boolean deliveries(final Path output) {
+        try (var files = Files.list(output)) {
+            return files.anyMatch(file -> file.getFileName().toString().startsWith("deployment-"));
+        } catch (final IOException e) {
+            return false;
+        }
     }
 
     private static WorkspaceRow row(final Path directory, final ApplicationResult application) {

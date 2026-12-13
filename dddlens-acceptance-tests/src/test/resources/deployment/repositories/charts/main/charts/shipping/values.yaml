@@ -1,0 +1,3 @@
+image: example/shipping:latest
+queue: shipments-test
+carrierUrl: https://carrier.example.com

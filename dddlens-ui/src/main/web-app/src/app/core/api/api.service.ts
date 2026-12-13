@@ -1,14 +1,21 @@
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { ViewState } from '../view-state';
+import { viewInStates } from './view-in-states';
 import { Observable, firstValueFrom, map, shareReplay, switchMap } from 'rxjs';
 import type {
   AccessOptions, AccessRequest, AnalysisView, ApplicationView, BuildTest, CodeChanges, CodeComparison, CodeDiff,
   ApplicationFileContent, ApplicationFilesView, CodeStateCheck, CodeStates,
   ComparisonView, ConfigurationView, CopiesView, EffectiveConfigurationView, CorrectionRequest, CorrectionResult, FixOptions, FullRun, IdeOpened, ServerLogView,
-  ChannelDeclarationResult, ChannelsView, ContractChannelView, ContractChannelsView, FrontendElementView, FrontendView, HistoryView, InterfaceView, OperationView, PartView, SpecificationView, RouteView, PendingChanges, Problem, ReachView, RecordResult, RuleChangeResult,
-  RuleRequest, SearchView, SettingsView, Source, StatusView, SystemView, TypeView, TypesView, UseCaseView,
-  WizardAnalysis, WizardFrontend, WizardInspection, WizardProject, WizardSaved,
+  ChannelDeclarationResult, ChannelsView, ChartDependencies,
+  ProcessSourceRequest, ProcessSourceResult, ProcessesView, ProcessModelView,
+  ProcessStepView, PerformersView, ProcessMessageRequest, ProcessMessageResult, ProcessMapView, ProcessView,
+  ContractChannelView, ContractChannelsView, DeploymentIconsView, DeploymentAssignmentResult, DeploymentResourceView,
+  DeploymentSourceView, DeploymentTreeView, PropertiesView, ReachabilityView, MeshView, EnvironmentComparisonView,
+  DeploymentView, FrontendElementView, FrontendView, HistoryView, InterfaceView, OperationView, PartView,
+  SpecificationView, RouteView, PendingChanges, Problem, ReachView, RecordResult, RuleChangeResult,
+  RuleRequest, SearchView, SettingsView, MachineView, Source, StatusView, SystemView, TypeView, TypesView, UseCaseView,
+  WizardAnalysis, WizardDeployment, WizardFrontend, WizardInspection, WizardProject, WizardSaved,
 } from './types';
 
 /** Filters of the list of types; empty values let everything pass. */
@@ -97,6 +104,95 @@ export class ApiService {
     return this.view<SpecificationView>(`api/query/specifications/${segments(id)}`);
   }
 
+  /**
+   * The environment matrix with the definitions, the catalogue and the findings about deliveries.
+   *
+   * @param beside loaded beside the view on screen, e.g. for the navigation, without changing its mark
+   */
+  deployment(beside = false): Promise<DeploymentView> {
+    return this.view<DeploymentView>('api/query/deployment', new HttpParams(), beside);
+  }
+
+  /** The icons of the kinds of resources, loaded beside the view on screen. */
+  deploymentIcons(): Promise<DeploymentIconsView> {
+    return this.view<DeploymentIconsView>('api/query/deployment/icons', new HttpParams(), true);
+  }
+
+  /** The tree of resources of an application in an environment. */
+  deploymentTree(environment: string, app: string): Promise<DeploymentTreeView> {
+    return this.view<DeploymentTreeView>(`api/query/deployment/${enc(environment)}/${enc(app)}`);
+  }
+
+  /** One resource of the tree of an application in an environment. */
+  deploymentResource(environment: string, app: string, namespace: string, kind: string,
+    name: string): Promise<DeploymentResourceView> {
+    return this.view<DeploymentResourceView>(
+      `api/query/deployment/${enc(environment)}/${enc(app)}/resources/${enc(namespace)}/${enc(kind)}/${enc(name)}`);
+  }
+
+  /**
+   * The values of the properties of an application per environment it is delivered to.
+   *
+   * @param beside loaded beside the view on screen, without changing its mark
+   */
+  properties(app: string, beside = false): Promise<PropertiesView> {
+    return this.view<PropertiesView>(`api/query/apps/${enc(app)}/properties`, new HttpParams(), beside);
+  }
+
+  /** The differences of what is delivered of an application in two environments. */
+  environmentComparison(app: string, from: string, to: string): Promise<EnvironmentComparisonView> {
+    return this.view<EnvironmentComparisonView>(`api/query/deployment/compare/${enc(app)}`,
+      new HttpParams().set('from', from).set('to', to));
+  }
+
+  /**
+   * The rules of network and mesh at the connections of the system per environment.
+   *
+   * @param beside loaded beside the view on screen, without changing its mark
+   */
+  mesh(beside = false): Promise<MeshView> {
+    return this.view<MeshView>('api/query/deployment/mesh', new HttpParams(), beside);
+  }
+
+  /** The paths from outside to the operations of one application. */
+  reachability(app: string): Promise<ReachabilityView> {
+    return this.view<ReachabilityView>(`api/query/apps/${enc(app)}/reachability`);
+  }
+
+  /**
+   * The paths from outside to the operations of all applications.
+   *
+   * @param beside loaded beside the view on screen, without changing its mark
+   */
+  allReachability(beside = false): Promise<ReachabilityView> {
+    return this.view<ReachabilityView>('api/query/deployment/reachability', new HttpParams(), beside);
+  }
+
+  /** A file of a copy of a repository fetched for the deliveries. */
+  deploymentSource(repository: string, ref: string | null, path: string): Promise<DeploymentSourceView> {
+    let params = new HttpParams().set('repository', repository).set('path', path);
+    if (ref) {
+      params = params.set('ref', ref);
+    }
+    return this.view<DeploymentSourceView>('api/query/deployment/sources', params);
+  }
+
+  /** Opens a file of a copy of the deliveries in a development environment, at a line. */
+  openDeploymentSource(repository: string, ref: string | null, path: string, line: number,
+    ide: 'idea' | 'vscode'): Promise<IdeOpened> {
+    return this.post<IdeOpened>('api/command/deployment/sources/open', { ide, repository, ref, path, line });
+  }
+
+  /** Names images and charts of an application in the workspace file so that its deliveries are assigned to it. */
+  fetchChartDependencies(repository: string, ref: string | null, path: string): Promise<ChartDependencies> {
+    return this.post<ChartDependencies>('api/command/deployment/charts/dependencies', { repository, ref, path });
+  }
+
+  assignDeployment(application: string, images: string[], charts: string[]): Promise<DeploymentAssignmentResult> {
+    return this.post<DeploymentAssignmentResult>('api/command/workspace/deployment-assignments',
+      { application, images, charts });
+  }
+
   /** The contract channels of the workspace with their senders and receivers. */
   contractChannels(): Promise<ContractChannelsView> {
     return this.view<ContractChannelsView>('api/query/system/contract-channels');
@@ -110,6 +206,54 @@ export class ApiService {
   /** The message channels of an application with their contract channel. */
   channels(app: string): Promise<ChannelsView> {
     return this.view<ChannelsView>(`api/query/apps/${enc(app)}/channels`);
+  }
+
+  /** The BPMN processes of an application. */
+  processes(app: string): Promise<ProcessesView> {
+    return this.view<ProcessesView>(`api/query/apps/${enc(app)}/processes`);
+  }
+
+  /** One process, by its key, optionally with `@number` of a version. */
+  process(app: string, id: string): Promise<ProcessView> {
+    return this.view<ProcessView>(`api/query/apps/${enc(app)}/processes/${enc(id)}`);
+  }
+
+  /** The BPMN text of a version of a process, loaded beside the view on screen. */
+  processModel(app: string, id: string): Promise<ProcessModelView> {
+    return this.view<ProcessModelView>(`api/query/apps/${enc(app)}/processes/${enc(id)}/model`, new HttpParams(),
+      true);
+  }
+
+  /** One step of a process with the chains of its performers into the use cases. */
+  processStep(app: string, id: string, element: string): Promise<ProcessStepView> {
+    return this.view<ProcessStepView>(`api/query/apps/${enc(app)}/processes/${enc(id)}/steps/${enc(element)}`);
+  }
+
+  /**
+   * The process map of the system.
+   *
+   * @param beside loaded beside the view on screen, e.g. for the navigation, without changing its mark
+   */
+  processMap(beside = false): Promise<ProcessMapView> {
+    return this.view<ProcessMapView>('api/query/system/processes', new HttpParams(), beside);
+  }
+
+  /**
+   * The performers of an application, the open ones and a proposal for `processes.workers`; loaded beside the view
+   * on screen.
+   */
+  performers(app: string): Promise<PerformersView> {
+    return this.view<PerformersView>(`api/query/apps/${enc(app)}/performers`, new HttpParams(), true);
+  }
+
+  /** Assigns a message of a process to a channel in the configuration of the application. */
+  assignProcessMessage(request: ProcessMessageRequest): Promise<ProcessMessageResult> {
+    return this.post<ProcessMessageResult>('api/command/workspace/process-messages', request);
+  }
+
+  /** Adds a further source of process models to an application in the workspace file. */
+  addProcessSource(request: ProcessSourceRequest): Promise<ProcessSourceResult> {
+    return this.post<ProcessSourceResult>('api/command/workspace/processes', request);
   }
 
   /** Assigns a channel of the code to a contract channel in the workspace file. */
@@ -268,9 +412,29 @@ export class ApiService {
   }
 
   changeSettings(settings: { recording: boolean; quickRun: boolean; commitMessage: string | null; checkouts?: string | null;
-    graphvizDot?: string | null;
+    graphvizDot?: string | null; buildDependencies?: boolean | null;
     fingerprint: string }): Promise<SettingsView> {
     return this.post<SettingsView>('api/command/settings', settings);
+  }
+
+  /** The central folder of dddlens on this computer with its caches and start scripts. */
+  machine(): Promise<MachineView> {
+    return this.get<MachineView>('api/query/machine');
+  }
+
+  /** Keeps another local Maven repository or central folder; empty for the default, null leaves it. */
+  changeMachine(change: { mavenRepository?: string | null; home?: string | null }): Promise<MachineView> {
+    return this.post<MachineView>('api/command/machine', change);
+  }
+
+  /** Empties the caches in the central folder. */
+  clearMachineCache(): Promise<MachineView> {
+    return this.post<MachineView>('api/command/machine/cache/clear', {});
+  }
+
+  /** Writes the start scripts of the running program into bin/ of the central folder. */
+  installStartScripts(): Promise<MachineView> {
+    return this.post<MachineView>('api/command/machine/scripts', {});
   }
 
   pendingChanges(app: string): Promise<PendingChanges> {
@@ -325,9 +489,10 @@ export class ApiService {
   }
 
   saveWorkspace(documentation: string, projects: WizardProject[], createRepository: boolean,
-    replace: string[] = [], frontends: WizardFrontend[] = []): Promise<WizardSaved> {
+    replace: string[] = [], frontends: WizardFrontend[] = [],
+    deployments: WizardDeployment[] = []): Promise<WizardSaved> {
     return this.post<WizardSaved>('api/command/wizard/save', { documentation, projects, createRepository, replace,
-      frontends });
+      frontends, deployments });
   }
 
   generateConfiguration(app: string, profile: string | null): Promise<WizardAnalysis> {
@@ -351,27 +516,12 @@ export class ApiService {
 
   /**
    * Loads a view; during a comparison in the newer state, and an element missing there in the older state, which
-   * the frame then marks as removed.
+   * the frame then marks as removed. A view loaded beside the one on screen leaves that mark as it is.
    */
-  private async view<T>(url: string, params = new HttpParams()): Promise<T> {
-    const from = this.states.from();
-    const to = this.states.to();
-    if (!from || !to) {
-      this.states.removed.set(false);
-      return firstValueFrom(this.http.get<T>(url, { params }));
-    }
-    try {
-      const view = await firstValueFrom(this.http.get<T>(url, { params: params.set('state', to) }));
-      this.states.removed.set(false);
-      return view;
-    } catch (error: unknown) {
-      if (error instanceof HttpErrorResponse && error.status === 404) {
-        const view = await firstValueFrom(this.http.get<T>(url, { params: params.set('state', from) }));
-        this.states.removed.set(true);
-        return view;
-      }
-      throw error;
-    }
+  private view<T>(url: string, params = new HttpParams(), beside = false): Promise<T> {
+    return viewInStates((state) => firstValueFrom(this.http.get<T>(url,
+      { params: state ? params.set('state', state) : params })), this.states.from(), this.states.to(),
+    beside ? undefined : (removed) => this.states.removed.set(removed));
   }
 
   private get<T>(url: string): Promise<T> {

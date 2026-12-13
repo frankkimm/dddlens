@@ -138,7 +138,7 @@ const REJECTIONS: Record<string, TextKey> = {
             <button class="btn" type="button" (click)="fix.close()">{{ i18n.t('cancel') }}</button>
           </footer>
         } @else {
-          <div class="skeleton" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
+          <div class="skeleton" role="status" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
         }
       </aside>
     }`,

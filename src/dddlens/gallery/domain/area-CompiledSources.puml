@@ -225,6 +225,7 @@ class "⟦app:app⟧ WorkspacePreparationService" as C_WorkspacePreparationServi
   {field} + Workspace load(Path)
   {field} + WorkspacePreparationService.Preparation prepare(Application, RunOptions, WorkspacePreparationService.PreparationProgress)
   {field} + WorkspacePreparationService.Preparation prepare(Application, Path, RunOptions, WorkspacePreparationService.PreparationProgress)
+  {field} + List<ProcessModelSource> processSources(List, Path, RunOptions)
   {field} + Workspace select(Workspace, Set)
 }
 C_AnalyzeWorkspaceUseCase --> C_WorkspacePreparationService

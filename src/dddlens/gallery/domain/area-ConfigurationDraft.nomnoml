@@ -138,6 +138,7 @@ ruleComments: Map<String, String>
 classComments: Map<String, String>
 ignoreComments: Map<String, String>
 partitions: List<PartitionProposal>
+commented: List<String>
 ]
 ]
 [<SP>⟦out:app⟧ ConfigurationWriterPort <<SecondaryPort>>]  --[<label> <<uses>>] --> [<AF> ConfigurationDraft <<Model>>]

@@ -107,6 +107,19 @@ package "AccessOverrideService.Applied" as F_AccessOverrideService_Applied <<Mod
     {field} HANDOVER_CYCLE
     {field} ASYNCAPI_VERSION_UNSUPPORTED
     {field} REFERENCE_UNRESOLVED
+    {field} PROCESS_STEP_WITHOUT_CODE
+    {field} PERFORMER_WITHOUT_STEP
+    {field} PROCESS_WORK_TYPE_OPEN
+    {field} CALLED_PROCESS_MISSING
+    {field} MESSAGE_WITHOUT_SENDER
+    {field} PROCESS_ERROR_UNUSED
+    {field} PROCESS_ERROR_UNKNOWN
+    {field} PROCESS_ELEMENT_ID_UNKNOWN
+    {field} PROCESS_VARIABLE_UNSET
+    {field} PROCESS_MODEL_INCOMPLETE
+    {field} PROCESS_NOT_DEPLOYED
+    {field} PROCESS_MODEL_UNREADABLE
+    {field} PROCESS_PATTERN_UNUSED
   }
   class "⟦d:dom⟧ Severity" as C_AccessOverrideService_Applied__Severity <<Enum>> {
     {field} ERROR
@@ -285,10 +298,19 @@ class "⟦app:app⟧ DiagramRenderingService" as C_DiagramRenderingService <<App
 }
 class "⟦app:app⟧ DocumentationPagesService" as C_DocumentationPagesService <<ApplicationService>> {
   {field} + Page applicationPage(BuiltModel, GeneratedOutput, Provenance, List, DocumentationSettings)
+  {field} + Page applicationPage(BuiltModel, GeneratedOutput, Provenance, List, DocumentationSettings, String)
   {field} + Document architecturePage(BuiltModel, GeneratedOutput, Provenance, Path)
+  {field} + Document architecturePage(BuiltModel, GeneratedOutput, Provenance, Path, Path)
+  {field} + Document architecturePage(BuiltModel, GeneratedOutput, Provenance, Path, Path, Map)
   {field} + String relative(Path, Path)
   {field} + Document render(Page, DocumentationSettings, String, Path, Path, GeneratedOutput, DiagramNaming, Map)
+  {field} + Document render(Page, DocumentationSettings, String, Path, Path, GeneratedOutput, DiagramNaming, Map, PageSources)
+  {field} + Document render(Page, DocumentationSettings, String, Path, Path, GeneratedOutput, DiagramNaming, Map, Map)
+  {field} + Document render(Page, DocumentationSettings, String, Path, Path, GeneratedOutput, DiagramNaming, Map, Map, PageSources)
   {field} + Document render(Page, DocumentationSettings, String, Map, Map)
+  {field} + Document render(Page, DocumentationSettings, String, Map, Map, PageSources)
+  {field} + PageSources sources(Page, Provenance)
+  {field} + DocumentationPagesService withSourceFiles(BiFunction)
   {field} + List<Finding> write(Path, List, Set)
   {field} + List<Finding> writeApplication(BuiltModel, GeneratedOutput, Provenance, Path)
   {field} + PageWriteResult writePages(Path, List, Set)
@@ -300,6 +322,8 @@ class "⟦app:app⟧ DocumentationService" as C_DocumentationService <<Applicati
   {field} + BuiltModel buildModelTolerant(Path, AnalysisInput, boolean)
   {field} + GeneratedOutput generate(BuiltModel, AnalysisInput, Path)
   {field} + GeneratedOutput generate(BuiltModel, AnalysisInput, Path, boolean)
+  {field} + List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path)
+  {field} + List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path, Map)
   {field} + Map<TypeRef, String> moduleOfType(TypeInventory)
   {field} + ModuleFacts readModules(TypeInventory)
   {field} + TypeInventory readTypes(AnalysisInput)
@@ -308,6 +332,7 @@ class "⟦app:app⟧ DocumentationService" as C_DocumentationService <<Applicati
   {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput, Map)
   {field} + UseCaseKinds useCaseKinds(BuiltModel, AnalysisInput, Path)
   {field} + List<UseCaseView> useCaseViews(BuiltModel, AnalysisInput, Path)
+  {field} + DocumentationService withProcesses(ProcessAnalysisService)
 }
 class "⟦app:app⟧ UseCaseViewsService" as C_UseCaseViewsService <<ApplicationService>> {
   {field} + UseCaseViewsService.PortMethods portMethods(ArchitectureModel, RenderingEnvironment, TypeRef)
@@ -340,6 +365,7 @@ class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationS
 }
 class "⟦app:app⟧ WorkspacePagesService" as C_WorkspacePagesService <<ApplicationService>> {
   {field} + Map<String, List<Finding>> write(Workspace, List, Map, Map, Optional, String)
+  {field} + Map<String, List<Finding>> write(Workspace, List, Map, Map, Optional, String, SourceCopies)
 }
 class "⟦d:dom⟧ AccessOverrideService" as C_AccessOverrideService <<DomainService>> {
   {field} + AccessOverrideService.Applied apply(List, List)

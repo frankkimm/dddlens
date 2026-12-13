@@ -9,11 +9,15 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import net.bytebuddy.description.annotation.AnnotationDescription;
 import net.bytebuddy.description.annotation.AnnotationSource;
+import net.bytebuddy.description.method.MethodDescription;
+import net.bytebuddy.description.method.ParameterDescription;
 import net.bytebuddy.description.type.TypeDefinition;
 import net.bytebuddy.description.type.TypeDescription;
+import net.bytebuddy.pool.TypePool;
 
 /**
  * Shared type helpers for reading adapters: recognising own types, resolving generic types, reading annotations and
@@ -82,6 +86,51 @@ final class AdapterTypes {
      */
     ResolvedRoles roles(final TypeDescription type) {
         return model.rolesOf(TypeRef.of(type.getName()));
+    }
+
+    /**
+     * The type of a parameter; {@code null} if it cannot be resolved, e.g. a model generated during the build that the
+     * analysis of the sources does not have.
+     *
+     * @param parameter the parameter
+     * @return its type or {@code null}
+     */
+    static TypeDescription.Generic type(final ParameterDescription parameter) {
+        try {
+            return parameter.getType();
+        } catch (final IllegalStateException e) {
+            return null;
+        }
+    }
+
+    /**
+     * The return type of a method; {@code null} if it cannot be resolved.
+     *
+     * @param method the method
+     * @return its return type or {@code null}
+     */
+    static TypeDescription.Generic returnType(final MethodDescription method) {
+        try {
+            return method.getReturnType();
+        } catch (final IllegalStateException e) {
+            return null;
+        }
+    }
+
+    /**
+     * A type as written in a signature, also when it cannot be resolved: then the simple name of the missing type.
+     *
+     * @param type access to the type, e.g. {@code parameter::getType}
+     * @return the rendered type; {@code ?} if not even its name is known
+     */
+    static String rendered(final Supplier<? extends TypeDefinition> type) {
+        try {
+            return render(type.get());
+        } catch (final TypePool.Resolution.NoSuchTypeException e) {
+            return e.getName().replaceAll("[\\w$]+\\.", "");
+        } catch (final IllegalStateException e) {
+            return "?";
+        }
     }
 
     /**

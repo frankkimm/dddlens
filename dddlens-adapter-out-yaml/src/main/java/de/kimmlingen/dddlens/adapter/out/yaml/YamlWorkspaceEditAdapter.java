@@ -1,5 +1,9 @@
 package de.kimmlingen.dddlens.adapter.out.yaml;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import de.kimmlingen.dddlens.application.correction.model.EditableText;
 import de.kimmlingen.dddlens.application.error.DddlensException;
 import de.kimmlingen.dddlens.application.recording.port.out.WorkspaceEditPort;
@@ -7,6 +11,7 @@ import de.kimmlingen.dddlens.application.wizard.model.NewApplication;
 import de.kimmlingen.dddlens.application.wizard.model.NewFrontend;
 import de.kimmlingen.dddlens.application.wizard.model.Wizard;
 import de.kimmlingen.dddlens.domain.api.PrefixMapping;
+import de.kimmlingen.dddlens.domain.deployment.DeploymentSettings;
 import de.kimmlingen.dddlens.domain.system.ChannelUse;
 import de.kimmlingen.dddlens.domain.system.ExternalSystem;
 import de.kimmlingen.dddlens.domain.workspace.ApiSource;
@@ -20,6 +25,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.yaml.snakeyaml.error.YAMLException;
 
@@ -28,6 +34,15 @@ import org.yaml.snakeyaml.error.YAMLException;
  * workspace files and writes it only while the file has the content the change is based on.
  */
 public class YamlWorkspaceEditAdapter implements WorkspaceEditPort {
+
+    private static final ObjectMapper YAML = new ObjectMapper(new YAMLFactory())
+        .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
+        .enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY);
+
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    /** A section {@code deployments} at the top level. */
+    private static final Pattern DEPLOYMENTS = Pattern.compile("(?m)^deployments:");
 
     private final YamlConfigurationEditAdapter files = new YamlConfigurationEditAdapter();
     private final YamlWorkspaceAdapter reader = new YamlWorkspaceAdapter();
@@ -68,6 +83,23 @@ public class YamlWorkspaceEditAdapter implements WorkspaceEditPort {
     public String withCheckouts(final EditableText current, final String checkouts) {
         final String changed = YamlTextEditor.setScalar(current.text(), "checkouts",
             checkouts == null ? null : YamlConfigurationWriterAdapter.scalar(checkouts), "applications");
+        check(current.file(), changed);
+        return changed;
+    }
+
+    /**
+     * {@inheritDoc}. Switched on, the key goes, since on is the default.
+     */
+    @Override
+    public String withBuildDependencies(final EditableText current, final boolean build) {
+        final String changed;
+        try {
+            changed = YamlTextEditor.setSectionValue(current.text(), "deployments", "buildDependencies",
+                build ? null : "false");
+        } catch (final IllegalArgumentException | YAMLException e) {
+            throw new DddlensException(DddlensException.INVALID_WORKSPACE, "Cannot change the deliveries in "
+                + current.file() + ": " + e.getMessage(), e);
+        }
         check(current.file(), changed);
         return changed;
     }
@@ -139,6 +171,82 @@ public class YamlWorkspaceEditAdapter implements WorkspaceEditPort {
                 "output");
         } catch (final IllegalArgumentException | YAMLException e) {
             throw new DddlensException(DddlensException.INVALID_WORKSPACE, "Cannot add descriptions to "
+                + application + " in " + current.file() + ": " + e.getMessage(), e);
+        }
+        check(current.file(), changed);
+        return changed;
+    }
+
+    /**
+     * {@inheritDoc}. The sources are written as one flow list after {@code apis}, or at the end of the application.
+     */
+    @Override
+    public String withProcessSource(final EditableText current, final String application, final Object source) {
+        final List<JsonNode> entries = new ArrayList<>();
+        try {
+            final WorkspaceDocument document = YAML.readValue(current.text(), WorkspaceDocument.class);
+            document.applications().stream().filter(entry -> application.equals(entry.name())).findFirst()
+                .map(WorkspaceDocument.ApplicationDocument::processes).ifPresent(found -> {
+                    if (found != null) {
+                        entries.addAll(found);
+                    }
+                });
+        } catch (final IOException e) {
+            throw new DddlensException(DddlensException.INVALID_WORKSPACE, "Cannot read " + current.file() + ": "
+                + e.getMessage(), e);
+        }
+        final JsonNode added = JSON.valueToTree(source);
+        if (entries.contains(added)) {
+            return current.text();
+        }
+        entries.add(added);
+        // JSON is a flow form of YAML: the entries keep their content, only their own comments are lost
+        final String flow = entries.stream().map(entry -> entry.isTextual()
+            ? YamlConfigurationWriterAdapter.scalar(entry.asText()) : entry.toString())
+            .collect(Collectors.joining(", ", "[", "]"));
+        final String changed;
+        try {
+            changed = YamlTextEditor.setItemValue(current.text(), "applications", application, "processes", flow,
+                "apis");
+        } catch (final IllegalArgumentException | YAMLException e) {
+            throw new DddlensException(DddlensException.INVALID_WORKSPACE, "Cannot add a source of process models to "
+                + application + " in " + current.file() + ": " + e.getMessage(), e);
+        }
+        check(current.file(), changed);
+        return changed;
+    }
+
+    /**
+     * {@inheritDoc}. The names are written as one flow map after {@code apis}, or at the end of the application.
+     */
+    @Override
+    public String withDeploymentHints(final EditableText current, final String application,
+            final List<String> images, final List<String> charts) {
+        final java.util.Optional<de.kimmlingen.dddlens.domain.deployment.DeploymentSettings.Hints> known = reader
+            .parse(current.file(), current.text()).deployment().hints(application);
+        final List<String> allImages = new ArrayList<>(known.map(hints -> hints.images()).orElse(List.of()));
+        final List<String> allCharts = new ArrayList<>(known.map(hints -> hints.charts()).orElse(List.of()));
+        final int before = allImages.size() + allCharts.size();
+        images.stream().filter(image -> !allImages.contains(image)).forEach(allImages::add);
+        charts.stream().filter(chart -> !allCharts.contains(chart)).forEach(allCharts::add);
+        if (allImages.size() + allCharts.size() == before) {
+            return current.text();
+        }
+        final List<String> parts = new ArrayList<>();
+        if (!allImages.isEmpty()) {
+            parts.add("images: " + allImages.stream().map(YamlConfigurationWriterAdapter::scalar)
+                .collect(Collectors.joining(", ", "[", "]")));
+        }
+        if (!allCharts.isEmpty()) {
+            parts.add("charts: " + allCharts.stream().map(YamlConfigurationWriterAdapter::scalar)
+                .collect(Collectors.joining(", ", "[", "]")));
+        }
+        final String changed;
+        try {
+            changed = YamlTextEditor.setItemValue(current.text(), "applications", application, "deployment",
+                "{ " + String.join(", ", parts) + " }", "apis");
+        } catch (final IllegalArgumentException | YAMLException e) {
+            throw new DddlensException(DddlensException.INVALID_WORKSPACE, "Cannot assign deliveries to "
                 + application + " in " + current.file() + ": " + e.getMessage(), e);
         }
         check(current.file(), changed);
@@ -257,6 +365,46 @@ public class YamlWorkspaceEditAdapter implements WorkspaceEditPort {
         }
         check(file, changed);
         return changed;
+    }
+
+    /**
+     * {@inheritDoc}.
+     */
+    @Override
+    public String withDeployments(final Path file, final String text, final List<DeploymentSettings.Source> sources) {
+        if (sources.isEmpty() || DEPLOYMENTS.matcher(text).find()) {
+            return text;
+        }
+        final StringBuilder section = new StringBuilder(text.endsWith("\n") ? text : text + "\n")
+            .append("deployments:\n  sources:\n");
+        for (final DeploymentSettings.Source source : sources) {
+            section.append("    - repository: ").append(YamlConfigurationWriterAdapter.scalar(source.repository()))
+                .append('\n').append("      ref: ").append(YamlConfigurationWriterAdapter.scalar(source.ref()))
+                .append('\n');
+            if (!source.paths().isEmpty()) {
+                section.append("      paths:\n");
+                source.paths().forEach(path -> section.append("        - ").append(YamlConfigurationWriterAdapter
+                    .scalar(path)).append('\n'));
+            }
+            if (!source.charts().isEmpty()) {
+                section.append("      charts:\n");
+                for (final DeploymentSettings.ChartSetting chart : source.charts()) {
+                    section.append("        - path: ").append(YamlConfigurationWriterAdapter.scalar(chart.path()))
+                        .append('\n').append("          environments:\n");
+                    for (final DeploymentSettings.ChartEnvironment environment : chart.environments()) {
+                        section.append("            - name: ").append(YamlConfigurationWriterAdapter.scalar(
+                            environment.name())).append('\n');
+                        if (!environment.values().isEmpty()) {
+                            section.append("              values: [").append(String.join(", ", environment
+                                .values().stream().map(YamlConfigurationWriterAdapter::scalar).toList()))
+                                .append("]\n");
+                        }
+                    }
+                }
+            }
+        }
+        check(file, section.toString());
+        return section.toString();
     }
 
     /** The lines of a frontend in the workspace file, without the dash of the list item. */

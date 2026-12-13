@@ -15,7 +15,8 @@ public sealed interface View permits View.Status, View.System, View.Application,
         View.Configuration, View.EffectiveConfiguration, View.Settings, View.PendingChanges,
         View.History, View.Comparison, View.CodeChanges, View.CodeDiff, View.Frontend, View.Route,
         View.OperationDetail, View.Specification, View.FrontendElement, View.Channels, View.ContractChannels,
-        View.ContractChannel {
+        View.ContractChannel, View.Processes, View.ProcessDetail, View.ProcessModelText,
+        View.ProcessStep, View.Performers, View.ProcessMap, DeploymentView {
 
     /**
      * The contract channels of the workspace.
@@ -96,8 +97,11 @@ public sealed interface View permits View.Status, View.System, View.Application,
      * @param basis        what the assignment rests on, e.g. {@code address} or {@code workspace}
      * @param adapter      the class that sends or receives on the channel; {@code null} for an external system or
      *                     when it is not in the model
+     * @param environments the value of the key of the channel per environment as {@code environment: value}, from
+     *                     the deliveries; empty without them
      */
-    record ChannelEnd(ElementRef participant, ElementRef channel, String detail, String basis, ElementRef adapter) {
+    record ChannelEnd(ElementRef participant, ElementRef channel, String detail, String basis, ElementRef adapter,
+            List<String> environments) {
     }
 
     /**
@@ -913,11 +917,13 @@ public sealed interface View permits View.Status, View.System, View.Application,
      * @param intellijUsed  the program that opens files in IntelliJ IDEA now; {@code null} if there is none
      * @param vscode        path of the program of VS Code set for this computer; {@code null} if none is set
      * @param vscodeUsed    the program that opens files in VS Code now; {@code null} if there is none
+     * @param buildDependencies whether runs fetch missing dependencies of charts; {@code null} if the workspace
+     *                      names no deliveries
      */
     record Settings(boolean recording, boolean quickRun, String commitMessage, String repository, String branch,
             String blocked, String file, String fingerprint, String checkouts, boolean checkoutsSet,
             String graphvizDot, String graphvizUsed, String machineFile, String intellij, String intellijUsed,
-            String vscode, String vscodeUsed) implements View {
+            String vscode, String vscodeUsed, Boolean buildDependencies) implements View {
     }
 
     /**
@@ -1268,5 +1274,298 @@ public sealed interface View permits View.Status, View.System, View.Application,
     record ChannelRow(String name, String technology, String direction, ElementRef adapter, String configKey,
             List<String> values, List<ElementRef> messageTypes, String contractChannel, String basis,
             List<String> candidates, String contractTitle) {
+    }
+
+    /**
+     * The BPMN processes of an application.
+     *
+     * @param application the application
+     * @param processes   one row per process
+     */
+    record Processes(ElementRef application, List<ProcessRow> processes) implements View {
+    }
+
+    /**
+     * A process in the list of an application.
+     *
+     * @param ref        the process
+     * @param versions   number of versions
+     * @param deployed   {@code true} if a version is deployed
+     * @param steps      number of steps that hand work to code
+     * @param bound      number of those with a performer
+     * @param deployedBy the applications deploying it
+     */
+    record ProcessRow(ElementRef ref, int versions, boolean deployed, int steps, int bound, List<String> deployedBy) {
+    }
+
+    /**
+     * One process: its versions, the elements of the shown version with work type and performers, the
+     * participants and message flows, and its findings.
+     *
+     * @param ref          the process
+     * @param application  the application
+     * @param version      number of the shown version, from 1 for the leading one
+     * @param versions     all versions
+     * @param elements     the elements of the shown version in the order of the file
+     * @param participants participants of the collaboration
+     * @param messageFlows message flows of the collaboration
+     * @param deployedBy   the applications deploying it
+     * @param differences  elements only some versions have
+     * @param findings     findings about the process, as text
+     * @param messages     messages of the leading version with senders and channel
+     * @param errors       errors of the leading version with throwers
+     * @param variables    variables of the leading version with readers and writers
+     * @param deliveries   the environments and deliveries the application of a deployed process is delivered with
+     */
+    record ProcessDetail(ElementRef ref, ElementRef application, int version, List<ProcessVersionRow> versions,
+            List<ProcessElementRow> elements, List<ProcessParticipantRow> participants,
+            List<ProcessFlowRow> messageFlows, List<String> deployedBy, List<String> differences,
+            List<String> findings, List<ProcessMessageRow> messages, List<ProcessErrorRow> errors,
+            List<ProcessVariableRow> variables, List<ProcessDeliveryRow> deliveries) implements View {
+    }
+
+    /**
+     * A delivery of the application of a process into an environment.
+     *
+     * @param environment the environment
+     * @param definition  name of the definition of the delivery
+     * @param chart       the chart in the environment, leading to the tree of resources of the application there
+     * @param release     name the resources are rendered with
+     * @param namespace   target namespace
+     */
+    record ProcessDeliveryRow(ElementRef environment, String definition, ElementRef chart, String release,
+            String namespace) {
+    }
+
+    /**
+     * A message of a process.
+     *
+     * @param name     its name
+     * @param elements the elements naming it
+     * @param waits    {@code true} if an element waits for it
+     * @param external {@code true} if it comes from outside the model
+     * @param senders  the classes sending or correlating it
+     * @param channel  the channel or contract channel it goes through; {@code null} if unknown
+     * @param basis    how the channel is known: {@code name} or {@code configuration}; {@code null} without channel
+     */
+    record ProcessMessageRow(String name, List<ElementRef> elements, boolean waits, boolean external,
+            List<ElementRef> senders, ElementRef channel, String basis) {
+    }
+
+    /**
+     * An error of a process.
+     *
+     * @param code     its code
+     * @param elements the elements naming it
+     * @param throwers the classes throwing it
+     */
+    record ProcessErrorRow(String code, List<ElementRef> elements, List<ElementRef> throwers) {
+    }
+
+    /**
+     * A variable of a process.
+     *
+     * @param name    its name
+     * @param readers the elements reading it
+     * @param writers the elements and classes writing it
+     */
+    record ProcessVariableRow(String name, List<ElementRef> readers, List<ElementRef> writers) {
+    }
+
+    /**
+     * A version of a process.
+     *
+     * @param number   number, from 1 for the leading one
+     * @param label    the file, with its source if it comes from a further one
+     * @param leading  {@code true} for the leading version
+     * @param deployed {@code true} if deployed
+     * @param layout   {@code true} if the file carries a drawing
+     */
+    record ProcessVersionRow(int number, String label, boolean leading, boolean deployed, boolean layout) {
+    }
+
+    /**
+     * An element of a process.
+     *
+     * @param ref        the element, {@code PROCESS_STEP} with {@code key#element}
+     * @param kind       kind, e.g. {@code service-task}
+     * @param event      event definition of an event, e.g. {@code message}; {@code null} otherwise
+     * @param workType   work type handed to code; {@code null} without
+     * @param companions further work types, e.g. of listeners, with their event
+     * @param performers the code performing it
+     * @param line       line of the element in the file; 0 if unknown
+     * @param details    called process, decision, message, error, timer, attached element
+     * @param needsCode  {@code true} if the element hands work to code
+     * @param code       the classes sending, receiving or throwing the message or error the element names
+     * @param called     the process a call activity starts, in this or another application; {@code null} if
+     *                   unknown or not a call activity
+     * @param calls      the other systems of the workspace the code performing the step calls, known after the
+     *                   system overview
+     */
+    record ProcessElementRow(ElementRef ref, String kind, String event, String workType, List<String> companions,
+            List<ProcessPerformerRow> performers, int line, List<String> details, boolean needsCode,
+            List<ElementRef> code, ElementRef called, List<ProcessCallRow> calls) {
+    }
+
+    /**
+     * Another system a step calls: the code performing it reaches a client of an outbound adapter or a channel the
+     * system receives from.
+     *
+     * @param participant the application or external system called
+     * @param target      the offered interface of an application or the channel; {@code null} if not known
+     * @param client      the client the code calls it with; {@code null} for a channel
+     * @param label       the system with interface or channel for people, e.g. {@code inventory (StockApi)}
+     */
+    record ProcessCallRow(ElementRef participant, ElementRef target, ElementRef client, String label) {
+    }
+
+    /**
+     * The code performing a step.
+     *
+     * @param type        the class
+     * @param method      the method; empty if the class as a whole performs it
+     * @param application the application it belongs to
+     * @param basis       how its work type is named, e.g. {@code constant}
+     * @param line        first line of the method in the source file; 0 if unknown
+     * @param constant    the class declaring the constant that names the work type; {@code null} if none
+     */
+    record ProcessPerformerRow(ElementRef type, String method, String application, String basis, int line,
+            ElementRef constant) {
+    }
+
+    /**
+     * A participant of the collaboration of a process.
+     *
+     * @param id       identifier
+     * @param name     name; {@code null} without
+     * @param process  the process it runs; {@code null} for a participant outside
+     * @param external {@code true} for a participant without process in the file
+     */
+    record ProcessParticipantRow(String id, String name, String process, boolean external) {
+    }
+
+    /**
+     * A message flow between participants or elements.
+     *
+     * @param name name; {@code null} without
+     * @param from the sending participant or element, by its name
+     * @param to   the receiving participant or element, by its name
+     */
+    record ProcessFlowRow(String name, String from, String to) {
+    }
+
+    /**
+     * The text of a version of a process model, for drawing it in the browser.
+     *
+     * @param ref     the process
+     * @param version number of the version
+     * @param text    the BPMN text
+     */
+    record ProcessModelText(ElementRef ref, int version, String text) implements View {
+    }
+
+    /**
+     * One step of a process with what its performers lead to.
+     *
+     * @param ref     the step, {@code PROCESS_STEP} with {@code key#element}
+     * @param process the process
+     * @param element the element with its work type and performers
+     * @param chains  per performer of the own application the chain into the use cases
+     */
+    record ProcessStep(ElementRef ref, ElementRef process, ProcessElementRow element, List<StepChain> chains)
+            implements View {
+    }
+
+    /**
+     * What a performer of a step leads to: use cases, outbound ports, outbound adapters and their endpoints.
+     *
+     * @param performer the performing class
+     * @param method    the performing method; empty if the class as a whole performs it
+     * @param line      first line of the method in the source file; 0 if unknown
+     * @param useCases  the use cases it is or starts
+     * @param ports     the outbound ports they reach
+     * @param adapters  the outbound adapters behind them, e.g. clients
+     * @param endpoints tables, external systems and channels at the end
+     */
+    record StepChain(ElementRef performer, String method, int line, List<ElementRef> useCases, List<ElementRef> ports,
+            List<ElementRef> adapters, List<ElementRef> endpoints) {
+    }
+
+    /**
+     * The process map of the system: the processes of the applications in a column per application, with the
+     * applications performing their steps, the applications those call, the processes they start and the processes
+     * their messages reach.
+     *
+     * @param processes the processes, by application and key
+     * @param nodes     the drawing: a frame per application with its processes and the applications taking part
+     * @param edges     the lines of the drawing
+     */
+    record ProcessMap(List<ProcessMapRow> processes, List<Node> nodes, List<Edge> edges) implements View {
+    }
+
+    /**
+     * A process on the process map.
+     *
+     * @param process    the process
+     * @param deployed   whether its application deploys it
+     * @param performers the applications performing its steps
+     * @param reached    the applications or systems the performers call
+     * @param starts     the processes its call activities start
+     * @param missing    the processes it starts that no application of the workspace holds
+     * @param messages   the messages it or its performers send, as {@code message → process}
+     * @param deliveries the charts it is delivered with, one per environment, each leading to the tree of resources
+     */
+    record ProcessMapRow(ElementRef process, boolean deployed, List<ElementRef> performers, List<ElementRef> reached,
+            List<ElementRef> starts, List<String> missing, List<ProcessMapMessage> messages,
+            List<ElementRef> deliveries) {
+    }
+
+    /**
+     * A message from one process to another.
+     *
+     * @param message the name of the message
+     * @param target  the waiting process
+     * @param basis   {@code model} if the model throws it, {@code code} if code of a performer publishes it
+     */
+    record ProcessMapMessage(String message, ElementRef target, String basis) {
+    }
+
+    /**
+     * The performers of an application and those whose work type is known only at run time.
+     *
+     * @param application the application
+     * @param performers  the bound performers
+     * @param open        the open performers
+     * @param proposal    lines of a proposal for {@code processes.workers}; empty without open performers
+     */
+    record Performers(ElementRef application, List<PerformerRow> performers, List<OpenPerformerRow> open,
+            List<String> proposal) implements View {
+    }
+
+    /**
+     * A performer with the steps it performs.
+     *
+     * @param type     the class
+     * @param method   the method; empty if the class as a whole performs it
+     * @param line     first line of the method; 0 if unknown
+     * @param workType the work type or element it names
+     * @param basis    how the work type is named, e.g. {@code constant}
+     * @param steps    the steps it performs
+     * @param useCases the use cases it is or starts
+     */
+    record PerformerRow(ElementRef type, String method, int line, String workType, String basis,
+            List<ElementRef> steps, List<ElementRef> useCases) {
+    }
+
+    /**
+     * A performer whose work type is known only at run time.
+     *
+     * @param type   the class
+     * @param method the registering method
+     * @param file   the source file, relative to the source root
+     * @param line   the line of the registration; 0 if unknown
+     * @param reason why the work type stays open
+     */
+    record OpenPerformerRow(ElementRef type, String method, String file, int line, String reason) {
     }
 }

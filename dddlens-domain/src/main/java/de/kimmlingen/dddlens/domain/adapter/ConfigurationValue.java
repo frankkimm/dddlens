@@ -16,8 +16,10 @@ import java.util.regex.Pattern;
  * @param key    the key, e.g. {@code orders.topic}
  * @param values value per profile, the profile {@link #DEFAULT_PROFILE} for the value without profile; empty if the
  *               configuration files name the key nowhere
+ * @param places where each value is written per profile, as {@code <file>:<line>}, e.g.
+ *               {@code application.yaml:12}; empty if unknown. It does not take part in equality.
  */
-public record ConfigurationValue(String key, Map<String, String> values) {
+public record ConfigurationValue(String key, Map<String, String> values, Map<String, String> places) {
 
     /** Profile of the values that apply without a profile. */
     public static final String DEFAULT_PROFILE = "";
@@ -30,6 +32,7 @@ public record ConfigurationValue(String key, Map<String, String> values) {
      *
      * @param key    not blank
      * @param values {@code null} becomes empty
+     * @param places {@code null} becomes empty
      */
     public ConfigurationValue {
         if (key == null || key.isBlank()) {
@@ -42,6 +45,17 @@ public record ConfigurationValue(String key, Map<String, String> values) {
                 value == null ? "" : withoutEmptyDefault(value.strip())));
         }
         values = Collections.unmodifiableMap(sorted);
+        places = places == null ? Map.of() : Collections.unmodifiableMap(new TreeMap<>(places));
+    }
+
+    /**
+     * Creates a key with values whose places are not known.
+     *
+     * @param key    not blank
+     * @param values {@code null} becomes empty
+     */
+    public ConfigurationValue(final String key, final Map<String, String> values) {
+        this(key, values, null);
     }
 
     /**
@@ -83,7 +97,7 @@ public record ConfigurationValue(String key, Map<String, String> values) {
     public ConfigurationValue with(final Map<String, String> more) {
         final Map<String, String> merged = new TreeMap<>(more == null ? Map.of() : more);
         merged.putAll(values);
-        return new ConfigurationValue(key, merged);
+        return new ConfigurationValue(key, merged, places);
     }
 
     /**
@@ -122,5 +136,24 @@ public record ConfigurationValue(String key, Map<String, String> values) {
             return "${" + matcher.group(1) + "}";
         }
         return value;
+    }
+
+    /**
+     * Compares key and values; the places do not count, as the same value may be read from another copy of a file.
+     *
+     * @param other the other object
+     * @return whether key and values are equal
+     */
+    @Override
+    public boolean equals(final Object other) {
+        return other instanceof ConfigurationValue value && key.equals(value.key) && values.equals(value.values);
+    }
+
+    /**
+     * {@inheritDoc}.
+     */
+    @Override
+    public int hashCode() {
+        return 31 * key.hashCode() + values.hashCode();
     }
 }

@@ -49,6 +49,25 @@ public record ElementRef(Kind kind, String application, String id, String label)
         return new ElementRef(Kind.USE_CASE, application, entry, useCaseLabel(entry));
     }
 
+    /** Start of the identifier of an endpoint of an offered interface, to tell it from an operation of a specification. */
+    public static final String ENDPOINT = "endpoint:";
+
+    /**
+     * Creates the reference to an endpoint of an offered interface: an operation whose page is the interface with the
+     * operation marked. The identifier is {@code endpoint:<interface> <METHOD> <path>}.
+     *
+     * @param application application offering the interface
+     * @param type        qualified name of the interface
+     * @param method      HTTP method
+     * @param path        HTTP path
+     * @return the reference, labelled {@code METHOD /path}
+     */
+    public static ElementRef endpoint(final String application, final String type, final String method,
+            final String path) {
+        return new ElementRef(Kind.OPERATION, application, ENDPOINT + type + " " + method + " " + path,
+            method + " " + path);
+    }
+
     /**
      * Creates the reference to an application.
      *
@@ -130,6 +149,72 @@ public record ElementRef(Kind kind, String application, String id, String label)
         FRONTEND_ELEMENT,
 
         /** A channel of a contract, e.g. of an AsyncAPI description; the id is {@code specification#channel}. */
-        CONTRACT_CHANNEL
+        CONTRACT_CHANNEL,
+
+        /** A message of a contract channel; the id is the key of the channel, the label the name of the message. */
+        MESSAGE,
+
+        /**
+         * An operation of a contract channel, e.g. sending or receiving in an AsyncAPI description; the id is the key
+         * of the channel, the label the name of the operation.
+         */
+        CONTRACT_OPERATION,
+
+        /** A BPMN process of an application; the id is its key. */
+        PROCESS,
+
+        /** A version of a process, e.g. from a further source; the id is {@code key@number}, from 1 for the leading. */
+        PROCESS_VERSION,
+
+        /** An element of a process: step, event, gateway or call; the id is {@code key#element}. */
+        PROCESS_STEP,
+
+        /** A message of a process; the id is {@code key#element} of the first element using it. */
+        PROCESS_MESSAGE,
+
+        /** An error of a process; the id is {@code key#element} of the first element using it. */
+        PROCESS_ERROR,
+
+        /** A work type a step hands to code; the id is {@code key#element} of the first step naming it. */
+        WORK_TYPE,
+
+        /** The code performing steps of processes; the id is the qualified name of its class. */
+        PROCESS_PERFORMER,
+
+        /** An environment of the deliveries; the id is its name. */
+        ENVIRONMENT,
+
+        /** A definition of deliveries, e.g. of a GitOps tool; the id is its name. */
+        DELIVERY,
+
+        /** A rendered resource; the id is {@code environment/namespace/kind/name}. */
+        RESOURCE,
+
+        /** The chart of an application in an environment; the id is the environment. */
+        CHART,
+
+        /** A file of values of an application in an environment; the id is {@code environment/path}. */
+        VALUES_FILE,
+
+        /** A component of the software catalogue; the application is the one it describes, if any. */
+        CATALOG_ENTRY,
+
+        /** A product system of the software catalogue. */
+        PRODUCT_SYSTEM,
+
+        /** A business area of the software catalogue. */
+        BUSINESS_AREA,
+
+        /** An interface of the software catalogue. */
+        CATALOG_API,
+
+        /**
+         * A process in an environment it is delivered in, with the application whose models hold it; the id is the
+         * environment, the label names process and environment.
+         */
+        PROCESS_DELIVERY,
+
+        /** A key of the configuration an application reads; the id is the key. */
+        PROPERTY
     }
 }

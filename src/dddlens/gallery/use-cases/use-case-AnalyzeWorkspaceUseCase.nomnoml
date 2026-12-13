@@ -51,14 +51,16 @@ a.out — Outbound adapter
 aog — dddlens-adapter-out-git
 aop3 — dddlens-adapter-out-profiles
 aor — dddlens-adapter-out-render
+aoy — dddlens-adapter-out-yaml
 api — dddlens-api
 app — dddlens-application
 cli — dddlens-cli
 dom — dddlens-domain
-jav — dddlens-java
 ]
 [<LGS> Modules |
+jav — dddlens-java
 out — dddlens-output
+pro — dddlens-process
 ]
 ]
 [<AF> Callers <<Layer>>|
@@ -93,7 +95,7 @@ out — dddlens-output
 [<AF> Role model <<Part>>|
 [<AS> ⟦app:app⟧ ConventionReportService <<ApplicationService>> ]
 ]
-[<ND> + 33 more <<More>> ]
+[<ND> + 36 more <<More>> ]
 ]
 [<AF> Domain <<Layer>>|
 [<AF> Use case views <<Part>>|
@@ -103,7 +105,6 @@ out — dddlens-output
 [<DS> ⟦d:dom⟧ ConceptualDependencyDerivation <<DomainService>> ]
 [<DS> ⟦d:dom⟧ MainSubject <<DomainService>> ]
 [<DS> ⟦d:dom⟧ PartitionAssignmentService <<DomainService>> ]
-[<DS> ⟦d:dom⟧ PartitionRelationDerivation <<DomainService>> ]
 ]
 [<AF> Analysis <<Part>>|
 [<DS> ⟦d:dom⟧ ConfidenceRule <<DomainService>> ]
@@ -118,10 +119,13 @@ out — dddlens-output
 [<DS> ⟦d:dom⟧ ModuleLayerService <<DomainService>> ]
 [<DS> ⟦d:dom⟧ ModuleRuleService <<DomainService>> ]
 ]
+[<AF> Workspace and system <<Part>>|
+[<DS> ⟦d:dom⟧ DeploymentProposal <<DomainService>> ]
+]
 [<AF> Frontends <<Part>>|
 [<DS> ⟦d:dom⟧ FrontendDetection <<DomainService>> ]
 ]
-[<ND> + 10 more <<More>> ]
+[<ND> + 17 more <<More>> ]
 ]
 [<AF> Outbound ports <<Layer>>|
 [<AF> Adapter model <<Part>>|
@@ -139,15 +143,15 @@ out — dddlens-output
 [<SP> ⟦out:app⟧ ApiTextPort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ ArtifactResolutionPort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ BuildPort <<SecondaryPort>> ]
+[<SP> ⟦out:app⟧ DeploymentAnalysisPort <<SecondaryPort>> ]
+[<SP> ⟦out:app⟧ DeploymentSourcesPort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ FrontendFolderPort <<SecondaryPort>> ]
-[<SP> ⟦out:app⟧ ProjectRevisionPort <<SecondaryPort>> ]
-[<SP> ⟦out:app⟧ ProjectStructurePort <<SecondaryPort>> ]
 ]
 [<AF> Role model <<Part>>|
 [<SP> ⟦out:app⟧ ConfigurationPort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ ModulePomPort <<SecondaryPort>> ]
 ]
-[<ND> + 7 more <<More>> ]
+[<ND> + 10 more <<More>> ]
 ]
 [<AF> Outbound adapters <<Layer>>|
 [<AD> ⟦a.out:jav⟧ AdapterCodeAdapter <<Adapter>> ]
@@ -156,16 +160,16 @@ out — dddlens-output
 [<AD> ⟦a.out:aor⟧ AnalysisReportAdapter <<Adapter>> ]
 [<AD> ⟦a.out:api⟧ ApiTextAdapter <<Adapter>> ]
 [<AD> ⟦a.out:jav⟧ ApplicationSettingsAdapter <<Adapter>> ]
+[<AD> ⟦a.out:pro⟧ BpmnProcessModelAdapter <<Adapter>> ]
 [<AD> ⟦a.out:jav⟧ ClassFileInventoryAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aoy⟧ DeploymentExtensionsAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aog⟧ DeploymentSourcesAdapter <<Adapter>> ]
 [<AD> ⟦a.out:jav⟧ EcjSourceCompilationAdapter <<Adapter>> ]
 [<AD> ⟦a.out:api⟧ FrontendFolderAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aog⟧ GitCheckoutAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aog⟧ GitProjectRevisionAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aop3⟧ HexagonalApplicationProfileAdapter <<Adapter>> ]
-[<AD> ⟦a.out:aop3⟧ HexagonalProfileAdapter <<Adapter>> ]
-[<AD> ⟦a.out:jav⟧ JMoleculesRoleSourceAdapter <<Adapter>> ]
-[<AD> ⟦a.out:aop3⟧ LayeredProfileAdapter <<Adapter>> ]
-[<ND> + 10 more <<More>> ]
+[<ND> + 13 more <<More>> ]
 ]
 [<CT>⟦a.in:cli⟧ AnalyzeCommand <<Controller>>]  -> [<PP>⟦in:app⟧ AnalyzeWorkspaceUseCase <<PrimaryPort>>]
 [<AS>⟦app:app⟧ AdapterCode <<ApplicationService>>]  -> [<AS>⟦a.out:jav⟧ AdapterCodeAdapter.ClassFileAdapterCode <<ApplicationService>>]
@@ -179,8 +183,6 @@ out — dddlens-output
 [<SP>⟦out:app⟧ AnalysisExportPort <<SecondaryPort>>]  -> [<AD>⟦a.out:out⟧ AnalysisExportAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ AnalysisReportPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aor⟧ AnalysisReportAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ ArchitectureProfilePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aop3⟧ HexagonalApplicationProfileAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ ArchitectureProfilePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aop3⟧ HexagonalProfileAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ ArchitectureProfilePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aop3⟧ LayeredProfileAdapter <<Adapter>>]
 [<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ AnalysisExportPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ AnalysisReportPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ArchitectureProfilePort <<SecondaryPort>>]
@@ -195,10 +197,11 @@ out — dddlens-output
 [<AS>⟦app:app⟧ AnalyzeWorkspaceHandler <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ContractDiscoveryService <<ApplicationService>>]
 [<AS>⟦app:app⟧ AnalyzeWorkspaceHandler <<ApplicationService>>]  -> [<SP>⟦out:app⟧ FrontendFolderPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ AnalyzeWorkspaceHandler <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ FrontendDetection <<DomainService>>]
+[<SP>⟦out:app⟧ DeploymentAnalysisPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aoy⟧ DeploymentExtensionsAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ DeploymentSourcesPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aog⟧ DeploymentSourcesAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ ApiTextPort <<SecondaryPort>>]  -> [<AD>⟦a.out:api⟧ ApiTextAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ FrontendFolderPort <<SecondaryPort>>]  -> [<AD>⟦a.out:api⟧ FrontendFolderAdapter <<Adapter>>]
 [<AS>⟦app:app⟧ ConventionReportService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ DataAccessDerivation <<DomainService>>]
-[<SP>⟦out:app⟧ ProjectRevisionPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aog⟧ GitProjectRevisionAdapter <<Adapter>>]
 [<DS>⟦d:dom⟧ ModuleEvidence <<DomainService>>]  -> [<DS>⟦d:dom⟧ ConfidenceRule <<DomainService>>]
 [<DS>⟦d:dom⟧ ModuleEvidence <<DomainService>>]  -> [<DS>⟦d:dom⟧ ModuleLayerService <<DomainService>>]
 [<DS>⟦d:dom⟧ ModuleEvidence <<DomainService>>]  -> [<DS>⟦d:dom⟧ ModuleRuleService <<DomainService>>]

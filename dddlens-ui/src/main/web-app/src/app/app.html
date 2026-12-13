@@ -22,7 +22,7 @@
           <li role="presentation">
             <ul role="group" class="hit-group" [attr.aria-labelledby]="'hits-' + group.kind">
               <li role="presentation" class="hit-head" [id]="'hits-' + group.kind">{{ groupName(group.kind) }}</li>
-              @for (hit of group.hits; track hit.ref.kind + hit.ref.application + hit.ref.id) {
+              @for (hit of group.hits; track hit.ref.kind + hit.ref.application + hit.ref.id + hit.ref.label) {
                 @let i = indexOf(hit);
                 <li [id]="'hit-' + i" role="option" [attr.aria-selected]="i === active()" [class.active]="i === active()"
                   (mousedown)="$event.preventDefault(); choose(i)">
@@ -112,6 +112,21 @@
     @for (frontend of frontends(); track frontend) {
       <a class="nav" [routerLink]="['/frontend', frontend]" routerLinkActive="active">
         <span>{{ frontend }}</span><span class="count">{{ i18n.t('frontend') }}</span>
+      </a>
+    }
+    <!-- place of the group of system views (processes, then operations); each entry and the heading only with data,
+         see e2e/README.md -->
+    @if (processes() > 0 || operations()) {
+      <h2>{{ i18n.t('systemViews') }}</h2>
+    }
+    @if (processes() > 0) {
+      <a class="nav" routerLink="/processes" routerLinkActive="active">
+        <span>{{ i18n.t('processMap') }}</span><span class="count">{{ processCount() }}</span>
+      </a>
+    }
+    @if (operations()) {
+      <a class="nav" routerLink="/deployment" routerLinkActive="active">
+        <span>{{ i18n.t('ops.title') }}</span><span class="count">{{ environmentCount() }}</span>
       </a>
     }
     <h2>{{ i18n.t('tools') }}</h2>

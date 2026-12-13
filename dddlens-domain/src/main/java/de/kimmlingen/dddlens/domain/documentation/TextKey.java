@@ -191,6 +191,10 @@ public enum TextKey {
     METRIC_LINES,
     /** Row: the largest classes with their lines. */
     METRIC_LARGEST,
+    /** Row: the system the application belongs to. */
+    METRIC_SYSTEM,
+    /** Text of the link to the overview of the system. */
+    SYSTEM_OVERVIEW_LINK,
 
     /** The origin line of the overview: {@code {0} · dddlens {1}}. */
     GENERATED_FROM,
@@ -293,5 +297,165 @@ public enum TextKey {
     /** Severity: warning. */
     SEVERITY_WARNING,
     /** Severity: info. */
-    SEVERITY_INFO
+    SEVERITY_INFO,
+    /** Heading of {@link SectionId#PROCESSES}. */
+    SECTION_PROCESSES,
+    /** Heading of a process: {@code {0} ({1})} with name and key. */
+    SUB_PROCESS,
+    /** Introduction of the processes. */
+    PROCESSES_INTRO,
+    /** The leading version of a process, deployed: {@code {0}} the file. */
+    PROCESS_LEADING_DEPLOYED,
+    /** The leading version of a process, not deployed: {@code {0}} the file. */
+    PROCESS_LEADING,
+    /** A further version of a process, deployed: {@code {0}} the file. */
+    PROCESS_VERSION_DEPLOYED,
+    /** A further version of a process, not deployed: {@code {0}} the file. */
+    PROCESS_VERSION,
+    /** Who deploys a process: {@code {0}} the applications. */
+    PROCESS_DEPLOYED_BY,
+    /** Introduces the environments and deliveries the application of a process is delivered with. */
+    PROCESS_DELIVERED,
+    /** Column: definition of a delivery. */
+    COL_DELIVERY,
+    /** Column: release name of a delivery. */
+    COL_RELEASE,
+    /** Introduces the other participants of the system the steps of a process call. */
+    PROCESS_STEP_CALLS,
+    /** Column: what a step calls, e.g. {@code inventory (StockApi)}. */
+    COL_CALLS,
+    /** Column: the interface or channel a step reaches another participant over. */
+    COL_INTERFACE_OR_CHANNEL,
+    /** An element only some versions have: {@code {0}}. */
+    PROCESS_DIFFERENCE,
+    /** Caption of the drawing of a process: {@code {0}} its label. */
+    CAPTION_PROCESS,
+    /** Column: element of a process. */
+    COL_ELEMENT,
+    /** Column: work type. */
+    COL_WORK_TYPE,
+    /** Column: performer of a step. */
+    COL_PERFORMER,
+    /** Column: details. */
+    COL_DETAILS,
+    /** Column: the code sending a message. */
+    COL_SENDERS,
+    /** Column: error code. */
+    COL_ERROR,
+    /** Column: the code throwing an error. */
+    COL_THROWERS,
+    /** Column: variable. */
+    COL_VARIABLE,
+    /** Column: who reads a variable. */
+    COL_READERS,
+    /** Column: who writes a variable. */
+    COL_WRITERS,
+    /** Heading of {@link SectionId#PROCESS_MAP}. */
+    SECTION_PROCESS_MAP,
+    /** Caption of the process map of the system. */
+    CAPTION_PROCESS_MAP,
+    /** Column: process. */
+    COL_PROCESS,
+    /** Column: applications performing the steps of a process. */
+    COL_PERFORMED_BY,
+    /** Column: applications the performers call. */
+    COL_REACHES,
+    /** Column: processes a process starts. */
+    COL_STARTS,
+    /** Column: messages to other processes. */
+    COL_MESSAGES,
+    /** Heading of {@link SectionId#DEPLOYMENT}. */
+    SECTION_DEPLOYMENT,
+    /** Heading of {@link SectionId#ENVIRONMENT_PROPERTIES}. */
+    SECTION_ENVIRONMENT_PROPERTIES,
+    /** Heading of {@link SectionId#SYSTEM_DEPLOYMENT}. */
+    SECTION_SYSTEM_DEPLOYMENT,
+    /** Heading of {@link SectionId#CATALOG}. */
+    SECTION_CATALOG,
+    /** Column: environment. */
+    COL_ENVIRONMENT,
+    /** Column: chart with version. */
+    COL_CHART,
+    /** Column: images. */
+    COL_IMAGES,
+    /** Column: namespace. */
+    COL_NAMESPACE,
+    /** Column: resources. */
+    COL_RESOURCES,
+    /** Delivery whose chart was not rendered. */
+    DEPLOYMENT_NOT_RENDERED,
+    /** Caption of the tree of resources of an application in an environment; argument: application, environment. */
+    CAPTION_RESOURCE_TREE,
+    /** Column: entry of the catalogue. */
+    COL_ENTRY,
+    /** Column: who is responsible. */
+    COL_OWNER,
+    /** Column: file. */
+    COL_FILE,
+    /** Column: workload. */
+    COL_WORKLOAD,
+    /** Column: replicas. */
+    COL_REPLICAS,
+    /** Column: limits. */
+    COL_LIMITS,
+    /** Column: configuration property. */
+    COL_PROPERTY,
+    /** Property set by the configuration file of the application; arguments: profile, file with line. */
+    PROPERTY_FROM_FILE,
+    /** Property set by the configuration of the application at no known place; argument: profile. */
+    PROPERTY_FROM_PROFILE,
+    /** Property set by a variable of the workload; arguments: variable, configuration or secret with key. */
+    PROPERTY_FROM_VARIABLE,
+    /** Property without value. */
+    PROPERTY_WITHOUT_VALUE,
+    /** Property set by nothing, the code reads it with its default. */
+    PROPERTY_FROM_CODE_DEFAULT,
+    /** Column: the line of the configuration file of the application that names a property. */
+    COL_CONFIGURATION_FILE,
+    /** Column: who reads a property, channels and places in the code. */
+    COL_READ_BY,
+    /** Value of a secret, never shown. */
+    PROPERTY_SECRET_VALUE,
+    /** Column: probes. */
+    COL_PROBES,
+    /** Column: the access from outside, as kind and name. */
+    COL_ACCESS,
+    /** Column: hosts of an access. */
+    COL_HOSTS,
+    /** Column: operations reached. */
+    COL_OPERATIONS,
+    /** Column: whether management endpoints are reached. */
+    COL_MANAGEMENT,
+    /** An access that reaches no known operation. */
+    REACH_NO_OPERATION,
+    /** An access that reaches management endpoints. */
+    REACH_MANAGEMENT,
+    /** Introduction of the rules of network and mesh at the connections of the system. */
+    MESH_INTRO,
+    /** Introduction of the processes in the environments, with the versions they run in. */
+    PROCESS_ENVIRONMENTS_INTRO,
+    /** What is delivered in an environment, differing from the environment before. */
+    VERSION_DIFFERS,
+    /** Group of environments by the prefix of their names: prefix and number. */
+    ENVIRONMENT_GROUP,
+    /** Group of environments in one cluster: cluster and number. */
+    ENVIRONMENT_GROUP_CLUSTER,
+    /** Group of environments defined in one folder: folder and number. */
+    ENVIRONMENT_GROUP_FOLDER,
+    /** The environments without a cluster: number. */
+    ENVIRONMENT_GROUP_WITHOUT_CLUSTER,
+    /** The environments in no group: number. */
+    ENVIRONMENT_GROUP_FURTHER,
+    /** Column: a rule of network or mesh. */
+    COL_RULE,
+    /** Column: the resource that holds a rule. */
+    COL_RULE_RESOURCE,
+    /** Kind of rule: a permission to call. */
+    MESH_PERMISSION,
+    /** Kind of rule: a permission to call a host outside. */
+    MESH_EXTERNAL,
+    /** Kind of rule: retries, time limit or transport security of the connection. */
+    MESH_CONNECTION,
+    /** Kind of rule: a rule of the network. */
+    MESH_NETWORK
 }

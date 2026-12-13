@@ -50,6 +50,13 @@ applications: Set<String>
 options: RunOptions
 progress: WorkspaceProgress
 ]
+// !!! de.kimmlingen.dddlens.application.deployment.service.DeploymentService !!!
+[<AS> ⟦app:app⟧ DeploymentService <<ApplicationService>> |
++ SystemModel apply(Workspace, SystemModel)
++ SourceCopies copies(Workspace)
++ void forget()
++ DeploymentOutcome prepare(Workspace, Path, boolean)
+]
 // !!! de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceUseCase !!!
 [<AS> ⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>> |
 + WorkspaceResult execute(RunWorkspaceCommand)
@@ -57,7 +64,9 @@ progress: WorkspaceProgress
 // !!! de.kimmlingen.dddlens.application.workspace.port.out.SystemDiagramPort !!!
 [<SP> ⟦out:app⟧ SystemDiagramPort <<SecondaryPort>> |
 + List<DiagramText> texts(SystemModel, SystemSettings)
++ List<DiagramText> texts(SystemModel, SystemSettings, SourceCopies)
 + List<Path> write(SystemModel, SystemSettings)
++ List<Path> write(SystemModel, SystemSettings, SourceCopies)
 + List<Path> writeImages(List, Set, SystemSettings)
 ]
 // !!! de.kimmlingen.dddlens.application.workspace.port.out.SystemExportPort !!!
@@ -70,16 +79,28 @@ progress: WorkspaceProgress
 ]
 // !!! de.kimmlingen.dddlens.application.workspace.service.SystemOverviewService !!!
 [<AS> ⟦app:app⟧ SystemOverviewService <<ApplicationService>> |
++ SourceCopies copies(Workspace)
 + SystemResult create(Workspace, Collection)
 + SystemResult create(Workspace, Collection, List)
 + SystemResult create(Workspace, Collection, List, Map)
 + Optional<SystemModel> model(Workspace, Collection)
 + Optional<SystemModel> model(Workspace, Collection, List)
 + Optional<SystemModel> model(Workspace, Collection, List, Map)
++ DeploymentOutcome prepareDeployment(Workspace, Path, boolean)
+]
+// !!! de.kimmlingen.dddlens.domain.documentation.DeploymentSections !!!
+[<DS> ⟦d:dom⟧ DeploymentSections <<DomainService>> |
++ String readerLabel(String)
++ String treeLink(String, String)
++ Page withDeployment(Page, SystemModel, String, Set)
 ]
 // !!! de.kimmlingen.dddlens.domain.system.AnticorruptionLayerRule !!!
 [<DS> ⟦d:dom⟧ AnticorruptionLayerRule <<DomainService>> |
 + Optional<KindSuggestion> suggest(UsedInterface, ArchitectureModel)
+]
+// !!! de.kimmlingen.dddlens.domain.system.CatalogCheck !!!
+[<DS> ⟦d:dom⟧ CatalogCheck <<DomainService>> |
++ List<SystemFinding> check(SystemModel)
 ]
 // !!! de.kimmlingen.dddlens.domain.system.ChannelRelations !!!
 [<DS> ⟦d:dom⟧ ChannelRelations <<DomainService>> |
@@ -124,6 +145,9 @@ conceptualRelations: List<ConceptualRelation>
 channelRelations: List<ChannelRelation>
 frontends: List<AnalysedFrontend>
 contracts: SystemContracts
+processLinks: List<ProcessLink>
+deployment: DeploymentModel
+catalog: Catalog
 ]
 // !!! de.kimmlingen.dddlens.domain.system.SystemParticipant !!!
 [<VO> ⟦d:dom⟧ SystemParticipant <<ValueObject>> ]
@@ -199,6 +223,8 @@ evidence: List<String>
 [<VO>⟦d:dom⟧ ContextRelation <<ValueObject>>]  +-[<label> overridden 0..*] - [<VO>⟦d:dom⟧ KindSuggestion <<ValueObject>>]
 [<VO>⟦d:dom⟧ KindSuggestion <<ValueObject>>]  +-[<label> kind] - [<V>⟦d:dom⟧ RelationKind <<Enum>>]
 ]
+[<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> SystemModel <<Model>>]
+[<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]  --[<label> <<provides>> DeploymentService.apply] --> [<AF> SystemModel <<Model>>]
 [<SP>⟦out:app⟧ SystemDiagramPort <<SecondaryPort>>]  --[<label> <<uses>>] --> [<AF> SystemModel <<Model>>]
 [<SP>⟦out:app⟧ SystemExportPort <<SecondaryPort>>]  --[<label> <<uses>>] --> [<AF> SystemModel <<Model>>]
 [<SP>⟦out:app⟧ SystemReportPort <<SecondaryPort>>]  --[<label> <<uses>>] --> [<AF> SystemModel <<Model>>]
@@ -207,10 +233,13 @@ evidence: List<String>
 [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ SystemReportPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ SystemExportPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ FrontendContribution <<DomainService>>]
+[<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]
 [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  --[<label> <<provides>> SystemOverviewService.model] --> [<AF> SystemModel <<Model>>]
 [<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]
 [<DC>⟦in:app⟧ RunWorkspaceCommand <<DomainCommand>>]  --[<label> <<is processed by>> RunWorkspaceHandler.execute] --> [<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]
+[<DS>⟦d:dom⟧ DeploymentSections <<DomainService>>]  --[<label> <<uses>>] --> [<AF> SystemModel <<Model>>]
 [<DS>⟦d:dom⟧ AnticorruptionLayerRule <<DomainService>>]  --:> [<DS>⟦d:dom⟧ RelationKindRule <<DomainService>>]
+[<DS>⟦d:dom⟧ CatalogCheck <<DomainService>>]  --[<label> <<uses>>] --> [<AF> SystemModel <<Model>>]
 [<DS>⟦d:dom⟧ ChannelRelations <<DomainService>>]  --[<label> <<uses>> SystemContracts] --> [<AF> SystemModel <<Model>>]
 [<DS>⟦d:dom⟧ ConformistRule <<DomainService>>]  --:> [<DS>⟦d:dom⟧ RelationKindRule <<DomainService>>]
 [<DS>⟦d:dom⟧ FrontendContribution <<DomainService>>]  --[<label> <<uses>>] --> [<AF> SystemModel <<Model>>]

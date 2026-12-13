@@ -7,3 +7,6 @@ scope:
 # The three order variants render the same diagrams; the module would tell them apart, so only the layer is shown.
 display:
   origin: layer
+
+output:
+  formats: [nomnoml, plantuml, html]   # without svg: no images, no renderers needed

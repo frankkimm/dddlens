@@ -6,6 +6,7 @@ import de.kimmlingen.dddlens.application.analysis.service.ContractDiscoveryServi
 import de.kimmlingen.dddlens.application.comparison.port.out.WorkspaceRepositoryPort;
 import de.kimmlingen.dddlens.application.correction.model.EditableText;
 import de.kimmlingen.dddlens.application.correction.port.out.ConfigurationEditPort;
+import de.kimmlingen.dddlens.application.deployment.service.DeploymentDiscoveryService;
 import de.kimmlingen.dddlens.application.error.DddlensException;
 import de.kimmlingen.dddlens.application.exploration.model.view.WorkspaceSnapshot;
 import de.kimmlingen.dddlens.application.exploration.service.WorkspaceSnapshotService;
@@ -28,6 +29,7 @@ import de.kimmlingen.dddlens.application.workspace.port.out.WorkspacePort;
 import de.kimmlingen.dddlens.application.workspace.service.WorkspacePreparationService;
 import de.kimmlingen.dddlens.application.workspace.service.WorkspacePreparationService.Preparation;
 import de.kimmlingen.dddlens.domain.analysis.ConfigurationProposal;
+import de.kimmlingen.dddlens.domain.deployment.DeploymentSettings;
 import de.kimmlingen.dddlens.domain.frontend.FrontendDetection;
 import de.kimmlingen.dddlens.domain.wizard.ConfigPlace;
 import de.kimmlingen.dddlens.domain.wizard.ProjectDraft;
@@ -87,6 +89,7 @@ public class WizardService {
     private final AnalysisService analysis;
     private final FrontendFolderPort frontendFolders;
     private final ContractDiscoveryService contracts;
+    private final DeploymentDiscoveryService deployments;
     private final WizardPolicy policy = new WizardPolicy();
     private final FrontendDetection detection = new FrontendDetection();
     /** Configurations this wizard wrote, which a new analysis with another profile may replace. */
@@ -171,6 +174,38 @@ public class WizardService {
             final WorkspaceSnapshotService snapshots, final WorkspacePreparationService preparation,
             final AnalysisService analysis, final FrontendFolderPort frontendFolders,
             final ContractDiscoveryService contracts) {
+        this(folders, structures, remotes, builds, workspaces, workspaceFiles, repositories, recording,
+            configurations, snapshots, preparation, analysis, frontendFolders, contracts, null);
+    }
+
+    /**
+     * Creates the service that also proposes frontends, the AsyncAPI descriptions of an application and the
+     * sources of deliveries found in the projects.
+     *
+     * @param folders         looking at folders
+     * @param structures      reading Maven projects
+     * @param remotes         asking Git repositories for their states
+     * @param builds          running build commands
+     * @param workspaces      reading workspace files
+     * @param workspaceFiles  writing workspace files
+     * @param repositories    finding the repository of a folder
+     * @param recording       creating a repository
+     * @param configurations  replacing a configuration the wizard wrote
+     * @param snapshots       opening the workspace
+     * @param preparation     fetching and building an application
+     * @param analysis        the analysis that writes the first configuration
+     * @param frontendFolders looking at frontends and the ports of backends; {@code null} for none
+     * @param contracts       finding AsyncAPI descriptions; {@code null} for none
+     * @param deployments     finding definitions of deliveries and charts; {@code null} for none
+     */
+    public WizardService(final ProjectFolderPort folders, final ProjectStructurePort structures,
+            final RemoteRepositoryPort remotes, final BuildPort builds, final WorkspacePort workspaces,
+            final WorkspaceEditPort workspaceFiles, final WorkspaceRepositoryPort repositories,
+            final RecordingPort recording, final ConfigurationEditPort configurations,
+            final WorkspaceSnapshotService snapshots, final WorkspacePreparationService preparation,
+            final AnalysisService analysis, final FrontendFolderPort frontendFolders,
+            final ContractDiscoveryService contracts, final DeploymentDiscoveryService deployments) {
+        this.deployments = deployments;
         this.frontendFolders = frontendFolders;
         this.contracts = contracts;
         this.folders = Objects.requireNonNull(folders, "folders");
@@ -214,7 +249,7 @@ public class WizardService {
                 policy.kinds(facts).stream().map(kind -> new Wizard.Kind(kind.name(), kind.reliability().name(),
                     kind.builds())).toList(), draft == null ? null : project(draft), null));
         }
-        final List<Wizard.Found> withFrontends = frontends(found);
+        final List<Wizard.Found> withFrontends = deployments(documentation, frontends(found));
         final String repository = folder.exists() ? repositories.locate(documentation).map(Path::toString)
             .orElse(null) : null;
         return new Wizard.Inspection(documentation.toString(), folder.exists(),
@@ -261,6 +296,44 @@ public class WizardService {
                 project.kinds(), project.proposal(), entry));
         }
         return result;
+    }
+
+    /**
+     * Proposes the sources of deliveries among the found local folders: the folders with Argo CD definitions, or
+     * else the Helm charts, read at the state the folder has checked out.
+     */
+    private List<Wizard.Found> deployments(final Path documentation, final List<Wizard.Found> found) {
+        if (deployments == null) {
+            return found;
+        }
+        final List<Wizard.Found> result = new ArrayList<>();
+        for (final Wizard.Found project : found) {
+            if (project.remote() || !project.reachable()) {
+                result.add(project);
+                continue;
+            }
+            final Path directory = Path.of(project.location()).toAbsolutePath().normalize();
+            final String relative = documentation.toAbsolutePath().normalize().relativize(directory).toString()
+                .replace('\\', '/');
+            final Wizard.DeploymentEntry entry = deployments.propose(relative.isEmpty() ? "." : relative,
+                DeploymentDiscoveryService.CHECKED_OUT, directory).map(source -> new Wizard.DeploymentEntry(
+                    project.location(), source.repository(), source.ref(), source.paths(), source.charts().stream()
+                        .map(chart -> new Wizard.ChartEntry(chart.path(), chart.environments().stream().map(
+                            environment -> new Wizard.EnvironmentEntry(environment.name(), environment.values()))
+                            .toList())).toList())).orElse(null);
+            result.add(entry == null ? project : new Wizard.Found(project.location(), project.remote(),
+                project.reachable(), project.problem(), project.maven(), project.modules(), project.configFile(),
+                project.kinds(), project.proposal(), project.frontend(), entry));
+        }
+        return result;
+    }
+
+    /** The confirmed sources of deliveries as the workspace file names them. */
+    private static List<DeploymentSettings.Source> sources(final List<Wizard.DeploymentEntry> entries) {
+        return entries.stream().map(entry -> new DeploymentSettings.Source(entry.repository(), entry.ref(),
+            entry.paths(), entry.charts().stream().map(chart -> new DeploymentSettings.ChartSetting(chart.path(),
+                chart.environments().stream().map(environment -> new DeploymentSettings.ChartEnvironment(
+                    environment.name(), null, environment.values())).toList())).toList())).toList();
     }
 
     /**
@@ -336,12 +409,13 @@ public class WizardService {
         }
         if (existing) {
             final EditableText current = workspaceFiles.read(file);
-            workspaceFiles.write(file, current.fingerprint(), workspaceFiles.withFrontends(file,
-                workspaceFiles.withApplications(current, applications, save.replace()),
-                newFrontends(documentation, save.frontends())));
+            workspaceFiles.write(file, current.fingerprint(), workspaceFiles.withDeployments(file,
+                workspaceFiles.withFrontends(file, workspaceFiles.withApplications(current, applications,
+                    save.replace()), newFrontends(documentation, save.frontends())), sources(save.deployments())));
         } else {
-            workspaceFiles.create(file, workspaceFiles.withFrontends(file, workspaceFiles.newWorkspace(file,
-                applications), newFrontends(documentation, save.frontends())));
+            workspaceFiles.create(file, workspaceFiles.withDeployments(file, workspaceFiles.withFrontends(file,
+                workspaceFiles.newWorkspace(file, applications), newFrontends(documentation, save.frontends())),
+                sources(save.deployments())));
         }
         boolean created = false;
         if (save.createRepository() && repositories.locate(documentation).isEmpty()) {

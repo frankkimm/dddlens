@@ -18,6 +18,13 @@
         "enabled": true
       },
       {
+        "id": "argocd",
+        "kind": "deployment",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
         "id": "asciidoc",
         "kind": "page-format",
         "version": "${dddlens.version}",
@@ -25,8 +32,29 @@
         "enabled": true
       },
       {
+        "id": "backstage",
+        "kind": "catalog",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "helm",
+        "kind": "deployment",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
         "id": "html",
         "kind": "page-format",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "istio",
+        "kind": "deployment",
         "version": "${dddlens.version}",
         "origin": "built-in",
         "enabled": true
@@ -165,6 +193,13 @@
         "enabled": true
       },
       {
+        "id": "java-zeebe",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
         "id": "json",
         "kind": "export",
         "version": "${dddlens.version}",
@@ -172,8 +207,29 @@
         "enabled": true
       },
       {
+        "id": "kubernetes",
+        "kind": "deployment",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
         "id": "markdown",
         "kind": "page-format",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "openshift",
+        "kind": "deployment",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "process-zeebe",
+        "kind": "process-model",
         "version": "${dddlens.version}",
         "origin": "built-in",
         "enabled": true

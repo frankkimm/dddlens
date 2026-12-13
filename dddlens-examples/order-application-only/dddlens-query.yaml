@@ -20,3 +20,6 @@ classes:
 diagrams:
   sequences: true
   allUseCases: true
+
+output:
+  formats: [nomnoml, plantuml, html]   # without svg: no images, no renderers needed

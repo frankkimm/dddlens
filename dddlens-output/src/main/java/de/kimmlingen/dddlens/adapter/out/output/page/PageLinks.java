@@ -3,10 +3,13 @@ package de.kimmlingen.dddlens.adapter.out.output.page;
 import de.kimmlingen.dddlens.application.diagrams.port.out.DiagramFiles;
 import de.kimmlingen.dddlens.application.diagrams.port.out.PageContext;
 import de.kimmlingen.dddlens.domain.documentation.EmbedMode;
+import de.kimmlingen.dddlens.domain.source.SourceRef;
 
 /**
  * Resolves the targets of links and diagrams of a page against the files of the run. A link is an anchor of the page
- * ({@code #…}), a diagram ({@code diagram:<id>}), another page ({@code page:<id>}) or a relative path.
+ * ({@code #…}), a diagram ({@code diagram:<id>}), another page ({@code page:<id>}, also with an anchor
+ * {@code page:<id>#…}), a place in the sources
+ * ({@code source:…}, see {@link SourceRef}) or a relative path.
  */
 public final class PageLinks {
 
@@ -36,7 +39,17 @@ public final class PageLinks {
             return files == null ? null : files.linkTarget();
         }
         if (link.startsWith(PAGE)) {
-            return context.pageLinks().get(link.substring(PAGE.length()));
+            // a page with an anchor on it, e.g. a process on the page of another application
+            final String page = link.substring(PAGE.length());
+            final int hash = page.indexOf('#');
+            final String target = context.pageLinks().get(hash < 0 ? page : page.substring(0, hash));
+            return target == null || hash < 0 ? target : target + page.substring(hash);
+        }
+        if (link.startsWith(SourceRef.PREFIX)) {
+            return context.sources().target(link);
+        }
+        if (link.startsWith(SourceRef.PREFIX)) {
+            return context.sources().target(link);
         }
         return link;
     }

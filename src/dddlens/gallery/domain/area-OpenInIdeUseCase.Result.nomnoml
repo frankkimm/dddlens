@@ -41,6 +41,7 @@ app — dddlens-application
 application: String
 type: String
 ide: Ide
+file: SourceLocation
 ]
 // !!! de.kimmlingen.dddlens.application.exploration.port.in.OpenInIdeUseCase !!!
 [<AS> ⟦in:app⟧ OpenInIdeUseCase <<ApplicationService>> |

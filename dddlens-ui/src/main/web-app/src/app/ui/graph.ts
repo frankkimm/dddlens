@@ -8,7 +8,10 @@ import { NamePipe } from './format';
 import { MarkTag } from './mark';
 
 interface PlacedNode { node: DiagramNode; x: number; y: number; width: number; height: number; }
-interface PlacedEdge { points: string; dashed: boolean; label: string | null; lx: number; ly: number; }
+/** A line of the drawing; `mesh` holds the rules of network and mesh at the connection, shown beside it. */
+export type GraphEdge = DiagramEdge & { mesh?: string[] };
+
+interface PlacedEdge { points: string; dashed: boolean; label: string | null; lx: number; ly: number; mesh: string[]; }
 interface Drawing { width: number; height: number; nodes: PlacedNode[]; groups: PlacedNode[]; edges: PlacedEdge[]; }
 
 const BOX_WIDTH = 230;
@@ -31,7 +34,7 @@ export function heightOf(node: DiagramNode): number {
 }
 
 /** Arranges boxes and groups with ELK (layered); the lines run from the user to the used box. */
-async function arrange(nodes: DiagramNode[], edges: DiagramEdge[], direction: 'RIGHT' | 'DOWN'): Promise<Drawing> {
+async function arrange(nodes: DiagramNode[], edges: GraphEdge[], direction: 'RIGHT' | 'DOWN'): Promise<Drawing> {
   const groups = nodes.filter((node) => node.style === 'AGGREGATE');
   const children = (group: string | null) => nodes
     .filter((node) => node.style !== 'AGGREGATE' && node.group === group)
@@ -81,7 +84,7 @@ async function arrange(nodes: DiagramNode[], edges: DiagramEdge[], direction: 'R
     const middle = points[Math.floor(points.length / 2)];
     const source = edgesById.get(edge.id);
     return { points: points.map((p) => `${p.x},${p.y}`).join(' '), dashed: source?.dashed ?? false,
-      label: source?.label ?? null, lx: middle.x + 4, ly: middle.y - 4 };
+      label: source?.label ?? null, lx: middle.x + 4, ly: middle.y - 4, mesh: source?.mesh ?? [] };
   }));
   return { width: result.width ?? 0, height: result.height ?? 0, nodes: placed, groups: placedGroups, edges: placedEdges };
 }
@@ -111,6 +114,11 @@ async function arrange(nodes: DiagramNode[], edges: DiagramEdge[], direction: 'R
               @if (edge.label) { <text [attr.x]="edge.lx" [attr.y]="edge.ly" class="edge-label">{{ edge.label | name }}</text> }
             }
           </svg>
+          @for (edge of d.edges; track $index) {
+            @if (edge.mesh.length > 0) {
+              <span class="edge-mesh" [style.left.px]="edge.lx" [style.top.px]="edge.ly + 4" [attr.title]="edge.mesh.join('\\n')">{{ edge.mesh[0] }}@if (edge.mesh.length > 1) { (+{{ edge.mesh.length - 1 }}) }</span>
+            }
+          }
           @for (placed of d.nodes; track placed.node.id) {
             <a [class]="'box node ' + placed.node.style.toLowerCase()" [routerLink]="link(placed.node)"
               [style.left.px]="placed.x" [style.top.px]="placed.y" [style.width.px]="placed.width" [style.height.px]="placed.height">
@@ -119,13 +127,14 @@ async function arrange(nodes: DiagramNode[], edges: DiagramEdge[], direction: 'R
           }
         </div>
       } @else if (nodes().length > 0) {
-        <div class="skeleton" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
+        <div class="skeleton" role="status" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
       }
     </div>`,
   styles: `
     .diagram { position: relative; color: var(--muted); }
     .diagram svg { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
     .edge-label { font-size: 11px; fill: var(--fg); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+    .edge-mesh { position: absolute; z-index: 1; max-width: 220px; font-size: 10px; line-height: 1.2; padding: 1px 4px; border: 1px solid var(--accent); border-radius: 4px; background: var(--surface); color: var(--accent-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .group { position: absolute; border: 1.5px dashed var(--accent); border-radius: var(--radius-card); background: var(--accent-soft); text-decoration: none; }
     .group span { position: absolute; left: 10px; top: 6px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--accent-text); }
     .node { position: absolute; justify-content: center; overflow: hidden; }
@@ -137,7 +146,7 @@ async function arrange(nodes: DiagramNode[], edges: DiagramEdge[], direction: 'R
 })
 export class Graph {
   readonly nodes = input.required<DiagramNode[]>();
-  readonly edges = input.required<DiagramEdge[]>();
+  readonly edges = input.required<GraphEdge[]>();
   readonly label = input.required<string>();
   readonly direction = input<'RIGHT' | 'DOWN'>('RIGHT');
   protected readonly i18n = inject(I18n);

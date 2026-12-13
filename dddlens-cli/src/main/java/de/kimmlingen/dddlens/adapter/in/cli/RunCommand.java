@@ -88,6 +88,10 @@ public class RunCommand implements Callable<Integer>, UsesPlugins {
     @Option(names = "--no-fetch", description = "Fetch no repositories; use existing copies only.")
     private boolean noFetch;
 
+    @Option(names = "--no-cache", description = "Render the images of BPMN models again instead of taking them "
+        + "from cache/bpmn of the central folder (~/.dddlens or DDDLENS_HOME).")
+    private boolean noCache;
+
     @Option(names = "--current", description = "Analyse what the project directories have checked out, also where "
         + "the workspace file fixes a commit or tag.")
     private boolean current;
@@ -128,7 +132,8 @@ public class RunCommand implements Callable<Integer>, UsesPlugins {
         final Path file = (workspaceFile == null ? Path.of(DEFAULT_WORKSPACE) : workspaceFile).toAbsolutePath()
             .normalize();
         final RunOptions options = new RunOptions(noBuild, verbose, buildTimeout,
-            new RepositorySettings(localRepository, settings), source, checkouts, !noFetch, current);
+            new RepositorySettings(localRepository, settings), source, checkouts, !noFetch, current)
+            .withCache(!noCache);
         out.println("dddlens - workspace " + file);
         out.flush();
         final WorkspaceResult result;

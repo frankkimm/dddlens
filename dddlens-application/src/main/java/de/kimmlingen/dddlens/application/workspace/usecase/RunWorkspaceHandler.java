@@ -1,9 +1,11 @@
 package de.kimmlingen.dddlens.application.workspace.usecase;
 
+import de.kimmlingen.dddlens.application.deployment.model.DeploymentOutcome;
 import de.kimmlingen.dddlens.application.diagrams.model.GeneratedOutput;
 import de.kimmlingen.dddlens.application.error.DddlensException;
 import de.kimmlingen.dddlens.application.frontend.service.FrontendAnalysisService;
 import de.kimmlingen.dddlens.application.rolemodel.model.AnalysisInput;
+import de.kimmlingen.dddlens.application.rolemodel.model.ProcessModelSource;
 import de.kimmlingen.dddlens.application.rolemodel.model.BasisKind;
 import de.kimmlingen.dddlens.application.diagrams.model.RenderingEnvironment;
 import de.kimmlingen.dddlens.application.rolemodel.model.BuiltModel;
@@ -18,6 +20,7 @@ import de.kimmlingen.dddlens.application.workspace.port.in.WorkspaceProgress.Ste
 import de.kimmlingen.dddlens.application.workspace.port.out.RunRecordPort;
 import de.kimmlingen.dddlens.application.workspace.port.out.WorkspaceIndexPort;
 
+import de.kimmlingen.dddlens.application.diagrams.service.DiagramNaming;
 import de.kimmlingen.dddlens.application.diagrams.service.DocumentationService;
 import de.kimmlingen.dddlens.application.diagrams.service.ImageRenderingService;
 import de.kimmlingen.dddlens.application.workspace.service.SystemOverviewService;
@@ -27,9 +30,17 @@ import de.kimmlingen.dddlens.application.workspace.service.WorkspacePreparationS
 import de.kimmlingen.dddlens.application.workspace.service.WorkspacePreparationService.PreparationProgress;
 import de.kimmlingen.dddlens.domain.api.ApiSpecification;
 import de.kimmlingen.dddlens.domain.api.GeneratedEndpoints;
+import de.kimmlingen.dddlens.domain.deployment.Delivery;
 import de.kimmlingen.dddlens.domain.finding.Finding;
+import de.kimmlingen.dddlens.domain.model.ArchitectureModel;
+import de.kimmlingen.dddlens.domain.process.ProcessAssembly;
+import de.kimmlingen.dddlens.domain.process.ProcessBinding;
+import de.kimmlingen.dddlens.domain.process.ProcessDelivery;
+import de.kimmlingen.dddlens.domain.process.ProcessFacts;
+import de.kimmlingen.dddlens.domain.process.StepCall;
 import de.kimmlingen.dddlens.domain.frontend.AnalysedFrontend;
 import de.kimmlingen.dddlens.domain.system.ApplicationInput;
+import de.kimmlingen.dddlens.domain.system.ProcessLinks;
 import de.kimmlingen.dddlens.domain.system.SystemModel;
 import de.kimmlingen.dddlens.domain.usecase.CrossApplicationViewService;
 import de.kimmlingen.dddlens.domain.usecase.EndpointKind;
@@ -39,10 +50,12 @@ import de.kimmlingen.dddlens.domain.workspace.Application;
 import de.kimmlingen.dddlens.domain.workspace.ApplicationFailure;
 import de.kimmlingen.dddlens.domain.workspace.ApplicationResult;
 import de.kimmlingen.dddlens.domain.workspace.FailureStage;
+import de.kimmlingen.dddlens.domain.workspace.ProcessSource;
 import de.kimmlingen.dddlens.domain.workspace.RunRecord;
 import de.kimmlingen.dddlens.domain.workspace.SystemResult;
 import de.kimmlingen.dddlens.domain.workspace.Workspace;
 import de.kimmlingen.dddlens.domain.workspace.WorkspaceResult;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -51,6 +64,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * Runs a workspace: documents each application with the shared documentation flow, keeps failures to the
@@ -150,6 +165,10 @@ public class RunWorkspaceHandler implements RunWorkspaceUseCase {
      */
     @Override
     public WorkspaceResult execute(final RunWorkspaceCommand command) {
+        if (!command.options().cache()) {
+            return ImageRenderingService.withoutCache(() -> command.options().images() ? run(command)
+                : ImageRenderingService.withoutImages(() -> run(command)));
+        }
         return command.options().images() ? run(command) : ImageRenderingService.withoutImages(() -> run(command));
     }
 
@@ -163,7 +182,7 @@ public class RunWorkspaceHandler implements RunWorkspaceUseCase {
         for (final Application application : workspace.applications()) {
             progress.applicationStarted(application.name());
             final ApplicationResult result = document(application, workspace.checkouts(), command.options(),
-                progress, inputs, documented);
+                progress, inputs, documented, all.contracts(application.name()).processes());
             if (!inputs.containsKey(application.name())) {
                 inputs.put(application.name(), ApplicationInput.notAnalysed(application.name(),
                     result.failed() ? result.failure().stage().name().toLowerCase(Locale.ROOT) + " failed"
@@ -174,6 +193,11 @@ public class RunWorkspaceHandler implements RunWorkspaceUseCase {
         }
         final SystemResult system;
         final boolean complete = Workspace.complete(command.applications());
+        // a call activity, a performer or a message may live in another application, so only a run of all binds
+        // the processes across the workspace
+        if (complete) {
+            bindProcessesAcross(all, inputs, documented, results);
+        }
         // the calls of a frontend are matched with all applications, so only a run of all reads the frontends
         final List<AnalysedFrontend> read = complete && frontends != null
             ? frontends.analyse(all, inputs.values(), command.options().repository()) : List.of();
@@ -181,16 +205,20 @@ public class RunWorkspaceHandler implements RunWorkspaceUseCase {
         // the channels of all applications are assigned to the contracts, so only a run of all reads them
         final Map<String, List<ApiSpecification>> contracts = complete && frontends != null
             ? frontends.contracts(all, command.options().repository()) : Map.of();
+        Optional<SystemModel> systemModel = Optional.empty();
         if (complete) {
+            prepareDeployment(all, command.options(), progress);
             system = overview.create(all, inputs.values(), read, contracts);
+            systemModel = overview.model(all, inputs.values(), read, contracts);
+            systemModel.ifPresent(model -> withSystemFacts(documented, model));
             continueUseCases(all, inputs, documented, Map.of(), contracts);
+            linkSystem(documented, system);
         } else {
             system = SystemResult.skippedForSelection();
             continueUseCases(all, inputs, documented, notSelected(all, workspace, command.options(), inputs,
                 documented, progress), Map.of());
         }
-        writePages(all, workspace, documented, results, complete
-            ? overview.model(all, inputs.values(), read, contracts) : Optional.empty());
+        writePages(all, workspace, documented, results, systemModel);
         progress.systemFinished(system);
         final WorkspaceResult result = new WorkspaceResult(workspace.file(), results, null, system, read);
         if (runRecords != null) {
@@ -198,6 +226,109 @@ public class RunWorkspaceHandler implements RunWorkspaceUseCase {
                 all.applications().stream().map(Application::name).toList()));
         }
         return result.withIndex(indexPort.write(workspace.directory(), all, result));
+    }
+
+    /**
+     * Gives the processes of each documented application what only the system overview knows: the environments and
+     * deliveries of the application and the other participants its steps reach, so that the pages written again
+     * after the system overview name where a process runs and whom its steps call.
+     */
+    private static void withSystemFacts(final Map<String, DocumentedApplication> documented,
+            final SystemModel system) {
+        documented.replaceAll((name, entry) -> {
+            final ArchitectureModel model = entry.model().model();
+            if (model.processes().empty()) {
+                return entry;
+            }
+            final List<ProcessDelivery> deliveries = ProcessLinks.deliveries(system.deployment(), name);
+            final List<StepCall> stepCalls = system.processLinks().stream().filter(link -> link.application()
+                .equals(name)).flatMap(link -> link.stepCalls().stream()).toList();
+            if (deliveries.isEmpty() && stepCalls.isEmpty()) {
+                return entry;
+            }
+            return new DocumentedApplication(new BuiltModel(model.withProcesses(model.processes()
+                .withDeliveries(deliveries).withStepCalls(stepCalls)), entry.model().configuration()), entry.input(),
+                entry.output(), entry.findings(), entry.views(), entry.generated());
+        });
+    }
+
+    /**
+     * Binds the processes of every application against the code and processes of all others, so that a step performed
+     * in another application, a call of a process another application holds or a message another one sends raises
+     * no finding, and writes the outputs again of the applications whose bindings or findings change.
+     */
+    private void bindProcessesAcross(final Workspace workspace, final Map<String, ApplicationInput> inputs,
+            final Map<String, DocumentedApplication> documented, final List<ApplicationResult> results) {
+        final Map<String, ProcessFacts> processes = new LinkedHashMap<>();
+        documented.forEach((name, entry) -> processes.put(name, entry.model().model().processes()));
+        final Map<String, ProcessAssembly.Rebound> rebound = ProcessAssembly.acrossWorkspace(processes);
+        if (rebound.size() < 2) {
+            return;
+        }
+        rebound.forEach((name, again) -> {
+            final DocumentedApplication entry = documented.get(name);
+            final ArchitectureModel model = entry.model().model();
+            final boolean strict = workspace.application(name) != null && workspace.application(name).strict();
+            final Set<Finding> findings = new TreeSet<>(again.findings().stream()
+                .map(finding -> finding.inMode(strict)).toList());
+            final Set<Finding> before = new TreeSet<>(model.findings().stream()
+                .filter(finding -> ProcessBinding.CATEGORIES.contains(finding.category())).toList());
+            if (findings.equals(before) && again.facts().bindings().equals(model.processes().bindings())
+                && again.facts().called().isEmpty()) {
+                return;
+            }
+            final BuiltModel built = new BuiltModel(model.withProcesses(again.facts())
+                .withFindingsReplaced(ProcessBinding.CATEGORIES, findings), entry.model().configuration());
+            final GeneratedOutput generated;
+            try {
+                generated = documentation.generate(built, entry.input(), entry.output(), false);
+            } catch (final RuntimeException e) {
+                // the outputs of the first writing stay, with the bindings of the application on its own
+                return;
+            }
+            documented.put(name, new DocumentedApplication(built, entry.input(), entry.output(),
+                generated.findings(), generated.useCaseViews(), generated));
+            inputs.put(name, withHandovers(name, built, generated.useCaseViews()));
+            results.replaceAll(result -> result.name().equals(name) ? rewritten(result, generated) : result);
+        });
+    }
+
+    /** The result of an application whose outputs were written again. */
+    private static ApplicationResult rewritten(final ApplicationResult result, final GeneratedOutput generated) {
+        final boolean findingsOnly = result.failure() == null
+            || result.failure().stage() == FailureStage.FINDINGS;
+        if (!findingsOnly) {
+            return result;
+        }
+        final Path output = result.outputDirectory();
+        final ApplicationFailure failure = generated.successful() ? null
+            : ApplicationFailure.of(FailureStage.FINDINGS, generated.errorCount() + " error finding(s); see "
+                + WorkspacePreparationService.inOutput(output, generated.report()));
+        final Path index = generated.files().contains(output.resolve(INDEX)) ? output.resolve(INDEX) : null;
+        return new ApplicationResult(result.name(), output, failure, index, generated.report(), result.buildLog(),
+            result.buildDuration(), generated.files().size(), generated.errorCount(), generated.warningCount(),
+            generated.images(), result.fromSources());
+    }
+
+    /**
+     * Links the pages of the documented applications to the overview page of the system, once the run has written it;
+     * a system overview that failed leaves the pages without the link.
+     */
+    private void linkSystem(final Map<String, DocumentedApplication> documented, final SystemResult system) {
+        if (system.report() == null || !Files.isRegularFile(system.report())) {
+            return;
+        }
+        // the architecture pages of all applications, for links to processes another application holds
+        final Map<String, Path> pages = new LinkedHashMap<>();
+        documented.forEach((name, entry) -> {
+            final Path page = entry.output().resolve(DiagramNaming.of(entry.model().configuration().output())
+                .architecturePageFile());
+            if (Files.isRegularFile(page)) {
+                pages.put(name, page);
+            }
+        });
+        documented.values().stream().filter(entry -> entry.generated() != null).forEach(entry -> documentation
+            .linkSystem(entry.model(), entry.input(), entry.output(), entry.generated(), system.report(), pages));
     }
 
     /**
@@ -219,6 +350,18 @@ public class RunWorkspaceHandler implements RunWorkspaceUseCase {
         });
     }
 
+    /** Reads the deliveries of the workspace, if it names any, and tells the observer how far it is. */
+    private void prepareDeployment(final Workspace all, final RunOptions options, final WorkspaceProgress progress) {
+        if (!all.deployment().any()) {
+            return;
+        }
+        progress.deliveriesStarted();
+        final DeploymentOutcome outcome = WorkProgress.with(progress::deliveriesProgress,
+            () -> overview.prepareDeployment(all, options.checkouts(), options.fetch()));
+        progress.deliveriesFinished(outcome.deployment().deliveries().size(), (int) outcome.deployment()
+            .deliveries().stream().filter(delivery -> delivery.rendering() == Delivery.Rendering.RENDERED).count());
+    }
+
     /** Passes the progress of the work of a step on to the observer of the run. */
     private static WorkProgress counting(final WorkspaceProgress progress, final String application,
             final Step step) {
@@ -227,23 +370,24 @@ public class RunWorkspaceHandler implements RunWorkspaceUseCase {
 
     private ApplicationResult document(final Application application, final Path checkouts,
             final RunOptions options, final WorkspaceProgress progress, final Map<String, ApplicationInput> inputs,
-            final Map<String, DocumentedApplication> documented) {
+            final Map<String, DocumentedApplication> documented, final List<ProcessSource> processes) {
         try (Preparation prepared = WorkProgress.with(counting(progress, application.name(), Step.RESOLUTION),
             () -> preparation.prepare(application, checkouts, options, preparing(progress)))) {
-            return document(application, prepared, progress, inputs, documented);
+            return document(application, prepared, progress, inputs, documented,
+                processes.isEmpty() ? List.of() : preparation.processSources(processes, checkouts, options));
         }
     }
 
     private ApplicationResult document(final Application application, final Preparation prepared,
             final WorkspaceProgress progress, final Map<String, ApplicationInput> inputs,
-            final Map<String, DocumentedApplication> documented) {
+            final Map<String, DocumentedApplication> documented, final List<ProcessModelSource> processes) {
         final Path output = application.output().directory();
         final String name = application.name();
         final BuildRun build = prepared.build();
         if (prepared.failed()) {
             return failed(application, prepared.failure(), build);
         }
-        final AnalysisInput input = prepared.input();
+        final AnalysisInput input = prepared.input().withProcessSources(processes);
         final BuiltModel model;
         progress.stepStarted(name, Step.ANALYSIS);
         try {
@@ -292,7 +436,7 @@ public class RunWorkspaceHandler implements RunWorkspaceUseCase {
         results.stream().filter(ApplicationResult::failed).forEach(result -> failures.put(result.name(),
             result.failure().message()));
         final Map<String, List<Finding>> findings = pages.write(all, selected.applications(), documented,
-            failures, system, dddlensVersion);
+            failures, system, dddlensVersion, overview.copies(all));
         for (int index = 0; index < results.size(); index++) {
             final ApplicationResult result = results.get(index);
             final List<Finding> own = findings.get(result.name());

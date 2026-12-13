@@ -231,7 +231,8 @@ public final class DataAccessDerivation {
             link(relations, type, writes, RelationKind.WRITES_TO);
         }
         return new ArchitectureModel(model.types(), roles, relations, model.findings(), model.scope(),
-            model.adapters(), model.placements(), model.partitioning(), model.modules(), model.code());
+            model.adapters(), model.placements(), model.partitioning(), model.modules(), model.code(),
+            model.processes());
     }
 
     private static void link(final SortedSet<Relation> relations, final TypeRef type, final Set<TypeRef> targets,

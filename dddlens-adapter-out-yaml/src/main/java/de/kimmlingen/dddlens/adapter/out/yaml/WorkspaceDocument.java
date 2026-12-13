@@ -18,6 +18,8 @@ import java.util.List;
  * @param ui              settings of the web UI
  * @param plugins         extensions to load and to switch off
  * @param frontends       frontends of the system
+ * @param deployments     deliveries of the applications
+ * @param catalogs        further files of the software catalogue
  */
 record WorkspaceDocument(
         @JsonProperty(required = true) Integer version,
@@ -29,7 +31,9 @@ record WorkspaceDocument(
         DocumentationDocument documentation,
         UiDocument ui,
         PluginsDocument plugins,
-        List<FrontendDocument> frontends) {
+        List<FrontendDocument> frontends,
+        DeploymentsDocument deployments,
+        List<String> catalogs) {
 
     /**
      * A frontend.
@@ -127,6 +131,9 @@ record WorkspaceDocument(
      * @param apis       descriptions of interfaces the application implements or uses, as a path or a map with
      *                   {@code artifact} or {@code url}; optional
      * @param channels   channels of the code assigned to contract channels; optional
+     * @param processes  further sources of process models: a path, or a map with {@code repository} and optional
+     *                   {@code directory}, or with {@code artifact}; optional
+     * @param deployment images and charts that belong to the application; optional
      */
     record ApplicationDocument(
             @JsonProperty(required = true) String name,
@@ -147,7 +154,9 @@ record WorkspaceDocument(
             String commit,
             String tag,
             List<JsonNode> apis,
-            List<ChannelDocument> channels) {
+            List<ChannelDocument> channels,
+            List<JsonNode> processes,
+            DeploymentsDocument.HintsDocument deployment) {
     }
 
     /**

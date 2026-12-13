@@ -35,6 +35,7 @@ skinparam class {
   BackgroundColor<<QueryHandler>> #C0C0C0
   BackgroundColor<<ReadModel>> #FFCCE5
   BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<SecondaryPort>> #FFE6CC
   BackgroundColor<<Table>> #FFF2CC
   BackgroundColor<<ValueObject>> #FFFFCC
 }
@@ -58,9 +59,19 @@ package "DocumentedApplication" as F_DocumentedApplication <<Model>> {
     {field} images: Path
     {field} useCaseViews: List<UseCaseView>
     {field} diagrams: List<DiagramSpec>
+    {field} texts: List<DiagramText>
+  }
+  class "⟦app:app⟧ DiagramText" as C_DocumentedApplication__DiagramText <<ApplicationModel>> {
+    {field} id: String
+    {field} title: String
+    {field} section: String
+    {field} folder: String
+    {field} nomnoml: String
+    {field} plantUml: String
   }
   C_DocumentedApplication__DocumentedApplication *-- C_DocumentedApplication__BuiltModel : model
   C_DocumentedApplication__DocumentedApplication *-- C_DocumentedApplication__GeneratedOutput : generated
+  C_DocumentedApplication__GeneratedOutput *-- C_DocumentedApplication__DiagramText : texts 0..*
 }
 class "⟦in:app⟧ AnalyzeApplicationCommand" as C_AnalyzeApplicationCommand <<DomainCommand>> {
   {field} input: AnalysisInput
@@ -205,10 +216,19 @@ class "⟦in:app⟧ GenerateDiagramsUseCase" as C_GenerateDiagramsUseCase <<Appl
 }
 class "⟦app:app⟧ DocumentationPagesService" as C_DocumentationPagesService <<ApplicationService>> {
   {field} + Page applicationPage(BuiltModel, GeneratedOutput, Provenance, List, DocumentationSettings)
+  {field} + Page applicationPage(BuiltModel, GeneratedOutput, Provenance, List, DocumentationSettings, String)
   {field} + Document architecturePage(BuiltModel, GeneratedOutput, Provenance, Path)
+  {field} + Document architecturePage(BuiltModel, GeneratedOutput, Provenance, Path, Path)
+  {field} + Document architecturePage(BuiltModel, GeneratedOutput, Provenance, Path, Path, Map)
   {field} + String relative(Path, Path)
   {field} + Document render(Page, DocumentationSettings, String, Path, Path, GeneratedOutput, DiagramNaming, Map)
+  {field} + Document render(Page, DocumentationSettings, String, Path, Path, GeneratedOutput, DiagramNaming, Map, PageSources)
+  {field} + Document render(Page, DocumentationSettings, String, Path, Path, GeneratedOutput, DiagramNaming, Map, Map)
+  {field} + Document render(Page, DocumentationSettings, String, Path, Path, GeneratedOutput, DiagramNaming, Map, Map, PageSources)
   {field} + Document render(Page, DocumentationSettings, String, Map, Map)
+  {field} + Document render(Page, DocumentationSettings, String, Map, Map, PageSources)
+  {field} + PageSources sources(Page, Provenance)
+  {field} + DocumentationPagesService withSourceFiles(BiFunction)
   {field} + List<Finding> write(Path, List, Set)
   {field} + List<Finding> writeApplication(BuiltModel, GeneratedOutput, Provenance, Path)
   {field} + PageWriteResult writePages(Path, List, Set)
@@ -220,6 +240,8 @@ class "⟦app:app⟧ DocumentationService" as C_DocumentationService <<Applicati
   {field} + BuiltModel buildModelTolerant(Path, AnalysisInput, boolean)
   {field} + GeneratedOutput generate(BuiltModel, AnalysisInput, Path)
   {field} + GeneratedOutput generate(BuiltModel, AnalysisInput, Path, boolean)
+  {field} + List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path)
+  {field} + List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path, Map)
   {field} + Map<TypeRef, String> moduleOfType(TypeInventory)
   {field} + ModuleFacts readModules(TypeInventory)
   {field} + TypeInventory readTypes(AnalysisInput)
@@ -228,6 +250,7 @@ class "⟦app:app⟧ DocumentationService" as C_DocumentationService <<Applicati
   {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput, Map)
   {field} + UseCaseKinds useCaseKinds(BuiltModel, AnalysisInput, Path)
   {field} + List<UseCaseView> useCaseViews(BuiltModel, AnalysisInput, Path)
+  {field} + DocumentationService withProcesses(ProcessAnalysisService)
 }
 class "⟦in:app⟧ BuildArchitectureModelUseCase" as C_BuildArchitectureModelUseCase <<ApplicationService>> {
   {field} + BuildModelResult execute(BuildModelCommand)
@@ -253,8 +276,26 @@ class "⟦app:app⟧ WizardService" as C_WizardService <<ApplicationService>> {
 class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationService>> {
   {field} + WorkspaceResult execute(RunWorkspaceCommand)
 }
+class "⟦out:app⟧ SystemDiagramPort" as C_SystemDiagramPort <<SecondaryPort>> {
+  {field} + List<DiagramText> texts(SystemModel, SystemSettings)
+  {field} + List<DiagramText> texts(SystemModel, SystemSettings, SourceCopies)
+  {field} + List<Path> write(SystemModel, SystemSettings)
+  {field} + List<Path> write(SystemModel, SystemSettings, SourceCopies)
+  {field} + List<Path> writeImages(List, Set, SystemSettings)
+}
+class "⟦app:app⟧ SystemOverviewService" as C_SystemOverviewService <<ApplicationService>> {
+  {field} + SourceCopies copies(Workspace)
+  {field} + SystemResult create(Workspace, Collection)
+  {field} + SystemResult create(Workspace, Collection, List)
+  {field} + SystemResult create(Workspace, Collection, List, Map)
+  {field} + Optional<SystemModel> model(Workspace, Collection)
+  {field} + Optional<SystemModel> model(Workspace, Collection, List)
+  {field} + Optional<SystemModel> model(Workspace, Collection, List, Map)
+  {field} + DeploymentOutcome prepareDeployment(Workspace, Path, boolean)
+}
 class "⟦app:app⟧ WorkspacePagesService" as C_WorkspacePagesService <<ApplicationService>> {
   {field} + Map<String, List<Finding>> write(Workspace, List, Map, Map, Optional, String)
+  {field} + Map<String, List<Finding>> write(Workspace, List, Map, Map, Optional, String, SourceCopies)
 }
 C_AnalysisService --> C_DocumentationService
 C_AnalyzeApplicationUseCase --> C_AnalysisService
@@ -303,8 +344,11 @@ C_GenerateConfigurationUseCase --> C_WizardService
 C_InspectSourcesUseCase --> C_WizardService
 C_SaveWorkspaceUseCase --> C_WizardService
 C_TestBuildCommandUseCase --> C_WizardService
+C_SystemDiagramPort ..> C_DocumentedApplication__DocumentedApplication : «provides» SystemDiagramPort.texts DiagramText
+C_SystemOverviewService --> C_SystemDiagramPort
 C_WorkspacePagesService --> C_DocumentationPagesService
 C_RunWorkspaceUseCase --> C_DocumentationService
+C_RunWorkspaceUseCase --> C_SystemOverviewService
 C_RunWorkspaceUseCase --> C_WorkspacePagesService
 C_RunWorkspaceCommand ..> C_RunWorkspaceUseCase : «is processed by» RunWorkspaceHandler.execute
 legend top left
@@ -312,7 +356,8 @@ legend top left
 |= Roles |= Layers |= Modules |
 |<#FFB266> DomainCommand | app — Application | app — dddlens-application |
 |<#EEE8D5> ApplicationService | in — Inbound port |  |
-|<#FFFFFF> ApplicationModel |  |  |
+|<#FFFFFF> ApplicationModel | out — Outbound port |  |
+|<#FFE6CC> SecondaryPort |  |  |
 endlegend
 right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
 @enduml

@@ -249,6 +249,8 @@ class "⟦app:app⟧ DocumentationService" as C_DocumentationService <<Applicati
   {field} + BuiltModel buildModelTolerant(Path, AnalysisInput, boolean)
   {field} + GeneratedOutput generate(BuiltModel, AnalysisInput, Path)
   {field} + GeneratedOutput generate(BuiltModel, AnalysisInput, Path, boolean)
+  {field} + List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path)
+  {field} + List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path, Map)
   {field} + Map<TypeRef, String> moduleOfType(TypeInventory)
   {field} + ModuleFacts readModules(TypeInventory)
   {field} + TypeInventory readTypes(AnalysisInput)
@@ -257,6 +259,7 @@ class "⟦app:app⟧ DocumentationService" as C_DocumentationService <<Applicati
   {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput, Map)
   {field} + UseCaseKinds useCaseKinds(BuiltModel, AnalysisInput, Path)
   {field} + List<UseCaseView> useCaseViews(BuiltModel, AnalysisInput, Path)
+  {field} + DocumentationService withProcesses(ProcessAnalysisService)
 }
 class "⟦app:app⟧ UseCaseViewsService" as C_UseCaseViewsService <<ApplicationService>> {
   {field} + UseCaseViewsService.PortMethods portMethods(ArchitectureModel, RenderingEnvironment, TypeRef)
@@ -349,6 +352,10 @@ class "⟦d:dom⟧ DataAccessDerivation" as C_DataAccessDerivation <<DomainServi
 class "⟦d:dom⟧ ModuleLayerService" as C_ModuleLayerService <<DomainService>> {
   {field} + ModuleFacts assign(ModuleFacts, Map, ModuleSettings)
   {field} + Optional<ModuleLayer> layerOf(Role)
+}
+class "⟦d:dom⟧ PerformerReach" as C_PerformerReach <<DomainService>> {
+  {field} + List<MessageChannel> sent(ArchitectureModel, Set)
+  {field} + Set<TypeRef> types(ArchitectureModel, TypeRef)
 }
 class "⟦d:dom⟧ ModelValidator" as C_ModelValidator <<DomainService>> {
   {field} + boolean needsRole(TypeRef, Map)
@@ -453,6 +460,8 @@ C_DataAccessDerivation ..> F_RuleGeneralizer_Accepted : «provides» DataAccessD
 C_DataAccessDerivation ..> F_RuleGeneralizer_Accepted : «provides» DataAccessDerivation.adapterGroups TypeRef
 C_DataAccessDerivation ..> F_RuleGeneralizer_Accepted : «provides» DataAccessDerivation.adapterAggregate TypeRef
 C_ModuleLayerService ..> F_RuleGeneralizer_Accepted : «uses» Role
+C_PerformerReach ..> F_RuleGeneralizer_Accepted : «uses» TypeRef
+C_PerformerReach ..> F_RuleGeneralizer_Accepted : «provides» PerformerReach.types TypeRef
 C_ModelValidator ..> F_RuleGeneralizer_Accepted : «uses» TypeRef
 C_PlacementService ..> F_RuleGeneralizer_Accepted : «provides» PlacementService.placements TypeRef
 C_PlacementService ..> F_RuleGeneralizer_Accepted : «uses» TypeRef

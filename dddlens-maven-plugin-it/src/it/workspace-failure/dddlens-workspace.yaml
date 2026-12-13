@@ -6,3 +6,6 @@ applications:
   - name: order
     analysis: com.example.ws:order-app:1.0
     config: ../setup-apps/order-app/dddlens.yaml
+
+system:
+  formats: [nomnoml, plantuml, html]   # without svg: no images, no renderers needed

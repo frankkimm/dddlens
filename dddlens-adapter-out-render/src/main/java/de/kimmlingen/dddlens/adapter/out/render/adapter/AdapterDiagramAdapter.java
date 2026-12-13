@@ -59,7 +59,8 @@ public class AdapterDiagramAdapter implements AdapterDiagramPort {
         final ChannelNodes channels = new ChannelNodes(environment.contractChannels(),
             title -> labels.get("channel.contract", title), labels.get("edge.sends"), labels.get("edge.receives"));
         if (config.inPackage() != null) {
-            final InAdapterDiagrams in = new InAdapterDiagrams(nodes, labels.get("edge.provides"), channels);
+            final InAdapterDiagrams in = new InAdapterDiagrams(nodes, labels.get("edge.provides"), channels,
+                model.processes(), labels.get("edge.performs"));
             final List<InboundAdapterInfo> inbound = adapters.inbound();
             diagrams.add(diagram(naming, labels, DiagramKind.ADAPTER_IN_OVERVIEW, null, List.of(),
                 in.overview(inbound), environment, known, model));

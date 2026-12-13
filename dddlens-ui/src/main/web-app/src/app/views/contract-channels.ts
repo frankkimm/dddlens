@@ -42,7 +42,7 @@ import { RefLink } from '../ui/ref-link';
         }
       </section>
     } @else {
-      <div class="skeleton" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
+      <div class="skeleton" role="status" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
     }`,
   styles: `.title { font-size: 20px; margin-bottom: 8px; }`,
 })
@@ -98,7 +98,9 @@ export class ContractChannelsPage {
                       @if (end.channel.kind === 'CHANNEL') { <span class="mono"><dl-ref [ref]="end.channel" /></span> }
                       @else { <span class="mono">{{ end.channel.label }}</span> }
                       @if (end.adapter) { <br><dl-ref [ref]="end.adapter" /> }</td>
-                      <td [class.mono]="!!end.detail">{{ end.detail ?? '–' }}</td><td class="sub">{{ basis(end.basis) }}</td></tr>
+                      <td [class.mono]="!!end.detail">{{ end.detail ?? '–' }}
+                        @for (value of end.environments; track value) { <br><small class="mono sub">{{ value }}</small> }</td>
+                      <td class="sub">{{ basis(end.basis) }}</td></tr>
                   }
                 </tbody>
               </table>
@@ -139,7 +141,7 @@ export class ContractChannelsPage {
         }
       </div>
     } @else {
-      <div class="skeleton" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
+      <div class="skeleton" role="status" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
     }`,
   styles: `
     .title { font-size: 20px; margin-bottom: 4px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; overflow-wrap: anywhere; }

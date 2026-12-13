@@ -1,0 +1,16 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: shop-root
+  namespace: gitops
+spec:
+  project: default
+  source:
+    repoURL: https://git.example.com/shop/shop-deploy.git
+    targetRevision: main
+    path: apps/children
+    directory:
+      recurse: true
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: gitops

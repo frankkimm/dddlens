@@ -199,7 +199,7 @@ test('die Einstellungen nennen die Datei dieses Rechners und nehmen das Graphviz
   });
   await page.goto('/#/settings');
 
-  const machine = main(page).getByRole('region', { name: 'Dieser Rechner' });
+  const machine = main(page).getByRole('region', { name: 'Dieser Rechner', exact: true });
   await expect(machine).toContainText('settings.yaml');
   await expect(machine).toContainText('Gilt für alle Workspaces auf diesem Rechner');
   await machine.getByRole('button', { name: 'Durchsuchen …: Graphviz-Programm (dot)' }).click();

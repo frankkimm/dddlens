@@ -10,6 +10,7 @@ import de.kimmlingen.dddlens.application.exploration.port.out.MachineSettingsPor
 import de.kimmlingen.dddlens.application.exploration.service.WorkspaceSnapshotService;
 import de.kimmlingen.dddlens.application.recording.model.SettingsCommand;
 import de.kimmlingen.dddlens.application.recording.port.out.WorkspaceEditPort;
+import de.kimmlingen.dddlens.domain.deployment.DeploymentSettings;
 import de.kimmlingen.dddlens.domain.recording.RecordingPolicy;
 import de.kimmlingen.dddlens.domain.recording.RepositoryState;
 import de.kimmlingen.dddlens.domain.workspace.UiSettings;
@@ -57,7 +58,7 @@ public class SettingsService {
         final WorkspaceSnapshot snapshot = snapshot();
         final EditableText text = edits.read(snapshot.workspace().file());
         return view(snapshot.workspace().ui(), snapshot.workspace().file(), snapshot.workspace().checkouts(),
-            text.fingerprint());
+            text.fingerprint(), building(snapshot.workspace().deployment()));
     }
 
     /**
@@ -95,9 +96,20 @@ public class SettingsService {
             final Path base = file.toAbsolutePath().normalize().getParent();
             shown = base.resolve(folder == null ? Workspace.DEFAULT_CHECKOUTS : Path.of(folder)).normalize();
         }
+        Boolean building = building(workspace.deployment());
+        if (command.buildDependencies() != null && building != null) {
+            changed = edits.withBuildDependencies(new EditableText(file, changed, text.fingerprint(),
+                text.modified()), command.buildDependencies());
+            building = command.buildDependencies();
+        }
         final EditableText written = edits.write(file, command.fingerprint() == null ? text.fingerprint()
             : command.fingerprint(), changed);
-        return view(settings, file, shown, written.fingerprint());
+        return view(settings, file, shown, written.fingerprint(), building);
+    }
+
+    /** Whether runs fetch missing dependencies of charts; {@code null} without deliveries in the workspace. */
+    private static Boolean building(final DeploymentSettings deployment) {
+        return deployment.enabled() ? deployment.buildDependencies() : null;
     }
 
     /** A path of a program as it is kept: checked that it exists; empty to look for the program. */
@@ -136,7 +148,7 @@ public class SettingsService {
     }
 
     private View.Settings view(final UiSettings settings, final Path file, final Path checkouts,
-            final String fingerprint) {
+            final String fingerprint, final Boolean buildDependencies) {
         final Optional<RecordingService.Repository> repository = recording.repository();
         final RepositoryState state = repository.map(RecordingService.Repository::state)
             .orElse(RepositoryState.NONE);
@@ -148,7 +160,8 @@ public class SettingsService {
                 .resolve(Workspace.DEFAULT_CHECKOUTS).normalize()), machine.read().graphvizDot(),
             machine.graphvizDot().map(Path::toString).orElse(null), machine.location().toString(),
             machine.read().intellij(), machine.program(Ide.INTELLIJ).map(Path::toString).orElse(null),
-            machine.read().vscode(), machine.program(Ide.VSCODE).map(Path::toString).orElse(null));
+            machine.read().vscode(), machine.program(Ide.VSCODE).map(Path::toString).orElse(null),
+            buildDependencies);
     }
 
     private WorkspaceSnapshot snapshot() {

@@ -1,0 +1,21 @@
+# The workers of the process that brings the architecture documentation of dddlens up to date: an application of
+# its own in the self description, beside dddlens, whose web UI it calls over REST. One worker per step of the model.
+version: 1
+basePackage: de.kimmlingen.dddlens.worker
+scope:
+  packages: [domain.., application.., adapter.., bootstrap..]
+
+rules:
+  - { id: steps, package: application.steps, nameSuffix: Step, role: APPLICATION_SERVICE }
+  - { id: ports, package: application.port.out, kind: interface, role: OUTBOUND_SERVICE }
+  - { id: models, package: application.model, kind: record, role: APPLICATION_MODEL }
+  - { id: domain-model, package: domain, kind: record, role: VALUE_OBJECT }
+  - { id: adapters, package: adapter.out.., kind: class, nameSuffix: Adapter, role: SECONDARY_ADAPTER, priority: 10 }
+  - { id: workers, package: adapter.in.process, nameSuffix: Workers, role: PRIMARY_ADAPTER, priority: 10 }
+  - { id: adapter-helpers, package: adapter.., role: IGNORE }   # the client interface and its proxy belong to the adapter
+  - { id: composition-root, package: bootstrap, role: IGNORE }   # wires steps and adapters, no role of its own
+
+adapters:
+  out:
+    package: adapter.out..
+    portPackage: application.port.out..

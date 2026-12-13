@@ -3,9 +3,11 @@ package de.kimmlingen.dddlens.application.adaptermodel.service;
 import de.kimmlingen.dddlens.application.adaptermodel.port.out.AdapterSourcePort;
 import de.kimmlingen.dddlens.application.adaptermodel.port.out.ApplicationSettingsPort;
 import de.kimmlingen.dddlens.application.adaptermodel.port.out.SchemaPort;
+import de.kimmlingen.dddlens.application.process.service.ProcessCodeSettings;
 import de.kimmlingen.dddlens.application.rolemodel.model.AnalysisInput;
 import de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration;
 import de.kimmlingen.dddlens.domain.adapter.AdapterModel;
+import de.kimmlingen.dddlens.domain.adapter.ConfigurationRead;
 import de.kimmlingen.dddlens.domain.adapter.ConfigurationValue;
 import de.kimmlingen.dddlens.domain.adapter.MessageChannel;
 import de.kimmlingen.dddlens.domain.finding.Finding;
@@ -18,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeMap;
 
 /**
  * Adds the adapters at the edges of the application to the architecture model: the adapter information read from
@@ -67,11 +70,17 @@ public class AdapterModelService {
             final AnalysisInput input) {
         final DddlensConfiguration.AdaptersConfig adapters = configuration.adapters();
         AdapterModel adapterModel = adapterSourcePort.read(model, configuration, input);
+        // the configuration files are read once: every property the application reads is shown with its values
+        final Map<String, ConfigurationValue> settings = settingsPort.read(input);
         if (adapterModel.channels().stream().anyMatch(channel -> channel.configuration() != null
             || channel.destination() != null && channel.destination().choice() != null)) {
-            final Map<String, ConfigurationValue> settings = settingsPort.read(input);
             adapterModel = adapterModel.withChannels(channel -> withValues(channel, settings));
         }
+        if (ProcessCodeSettings.needsSettings(adapterModel.processCode())) {
+            adapterModel = adapterModel.withProcessCode(ProcessCodeSettings.resolve(adapterModel.processCode(),
+                settings));
+        }
+        adapterModel = withConfiguration(adapterModel, settings);
         if (adapters != null && adapters.outPackage() != null && adapters.portPackage() != null) {
             adapterModel = adapterModel.withForeignKeys(schemaPort.foreignKeys(input, adapters.liquibase()));
         }
@@ -100,6 +109,26 @@ public class AdapterModelService {
             .forEach(name -> findings.add(Finding.of(FindingCategory.ORPHAN_CONFIG_ENTRY, null,
                 "adapters.out.groups." + group + "[" + name + "] (outbound adapter)"))));
         return findings;
+    }
+
+    /**
+     * The keys of the configuration the application reads: those its code reads, with their values from the
+     * configuration files, and those the files give a placeholder {@code ${…}}, whose value comes from outside.
+     */
+    private static AdapterModel withConfiguration(final AdapterModel model,
+            final Map<String, ConfigurationValue> settings) {
+        final Map<String, ConfigurationRead> reads = new TreeMap<>();
+        model.configuration().forEach(read -> reads.merge(read.key(), read.withValues(settings.getOrDefault(
+            read.key(), read.setting())), ConfigurationRead::merge));
+        settings.values().stream().filter(AdapterModelService::placeholder)
+            .forEach(setting -> reads.putIfAbsent(setting.key(), new ConfigurationRead(setting, null, List.of())));
+        return reads.isEmpty() && model.configuration().isEmpty() ? model
+            : model.withConfiguration(List.copyOf(reads.values()));
+    }
+
+    /** Whether a key of the files takes its value from outside in some profile. */
+    private static boolean placeholder(final ConfigurationValue setting) {
+        return setting.values().values().stream().anyMatch(value -> value.contains("${"));
     }
 
     /**

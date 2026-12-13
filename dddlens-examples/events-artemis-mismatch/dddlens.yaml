@@ -16,3 +16,6 @@ adapters:
 
 conventions:
   diagramDefaults: false
+
+output:
+  formats: [nomnoml, plantuml, html]   # without svg: no images, no renderers needed

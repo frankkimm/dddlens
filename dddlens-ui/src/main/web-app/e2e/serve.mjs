@@ -11,11 +11,23 @@
 //                                    serves it, for the probes of frontends
 //   node serve.mjs events <port>     runs the stock service with its AsyncAPI description and two external systems in
 //                                    target/e2e-events and serves it, for the probes of contract channels
+//   node serve.mjs processes <port>  runs five applications with BPMN models in target/e2e-processes and serves it,
+//                                    for the probes of processes
+//   node serve.mjs deployment <port> runs two services delivered by Argo CD definitions and Helm charts from Git
+//                                    repositories in target/e2e-deployment and serves it, for the probes of operations
+//   node serve.mjs deployment-missing <port>
+//                                    the same workspace in target/e2e-deployment-missing, but the module for
+//                                    deliveries cannot be resolved (a Maven repository of its own without it): the
+//                                    UI starts all the same and explains it
+//   node serve.mjs deployment-many <port>
+//                                    one service delivered by Helm charts into eleven environments (dev-a … dev-f,
+//                                    test-1 … test-3, prod-eu, prod-us) in target/e2e-deployment-many: the tables of
+//                                    the environments are turned and grouped
 //   node serve.mjs empty <port>      serves the UI without a workspace (start page)
 // The jar comes from DDDLENS_UI_JAR or dddlens-ui/target, the examples from DDDLENS_EXAMPLES or dddlens-examples.
 import { spawn, spawnSync } from 'node:child_process';
 import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -33,6 +45,10 @@ export const probeWorkspace = join(workspace, 'e2e-workspace.yaml');
 /** The workspace of the probes of corrections, with its own copies of the configurations. */
 // the probes keep their own log of the server instead of the one of the user
 const LOG = `-Ddddlens.log=${join(target, 'e2e-log', 'server.log')}`;
+// the probes of the operations view keep their own central folder, so that clearing caches or writing start scripts
+// never touches the one of the user
+export const homeFolder = join(target, 'e2e-home');
+const HOME = `-Ddddlens.home=${homeFolder}`;
 
 export const editFolder = join(target, 'e2e-edit');
 
@@ -47,6 +63,20 @@ export const frontendFolder = join(target, 'e2e-frontend');
 
 /** The folder of the probes of events: the workspace of the stock service with its contract. */
 export const eventsFolder = join(target, 'e2e-events');
+
+/** The folder of the probes of processes: five applications with their BPMN models. */
+export const processesFolder = join(target, 'e2e-processes');
+/** The folder of the probes of operations: Git repositories of deliveries, their workspace and a Maven repository. */
+export const deploymentFolder = join(target, 'e2e-deployment');
+
+/** The folder of the probe of operations without the module for deliveries. */
+export const deploymentMissingFolder = join(target, 'e2e-deployment-missing');
+
+/** The folder of the probe of operations with many environments. */
+export const deploymentManyFolder = join(target, 'e2e-deployment-many');
+
+/** The fixtures of deliveries shared with the acceptance tests. */
+const deploymentFixtures = resolve(here, '../../../../../dddlens-acceptance-tests/src/test/resources/deployment');
 
 /** Removes a folder, also the files Git marks as read-only, which Windows and mvn clean would refuse to delete. */
 function removeTree(folder) {
@@ -149,6 +179,150 @@ function historyWorkspace() {
   record('cancel orders');
 }
 
+/** Builds a bare Git repository from a folder with one subfolder per branch and an optional tags.txt, like the
+ *  fixtures of the acceptance tests: each branch an orphan commit, main the default branch. */
+function gitRepository(source, repository) {
+  removeTree(repository);
+  const work = `${repository}.work`;
+  removeTree(work);
+  mkdirSync(repository, { recursive: true });
+  mkdirSync(work, { recursive: true });
+  const branches = readdirSync(source, { withFileTypes: true }).filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name).sort();
+  const first = branches.includes('main') ? 'main' : branches[0];
+  const git = (cwd, ...args) => {
+    const result = spawnSync('git', args, { cwd, stdio: 'ignore' });
+    if (result.status !== 0) {
+      throw new Error(`git ${args.join(' ')} failed in ${cwd}`);
+    }
+  };
+  git(repository, 'init', '--quiet', '--bare', `--initial-branch=${first}`);
+  git(work, 'init', '--quiet', `--initial-branch=${first}`);
+  for (const branch of branches) {
+    git(work, 'checkout', '--quiet', '--orphan', branch);
+    git(work, 'rm', '-rf', '--quiet', '--ignore-unmatch', '.');
+    cpSync(join(source, branch), work, { recursive: true });
+    git(work, 'add', '--all');
+    git(work, '-c', 'user.name=dddlens', '-c', 'user.email=dddlens@example.com', '-c', 'commit.gpgsign=false',
+      'commit', '--quiet', '--allow-empty', '-m', `state ${branch}`);
+    git(work, 'push', '--quiet', repository, `${branch}:refs/heads/${branch}`);
+  }
+  const tags = join(source, 'tags.txt');
+  if (existsSync(tags)) {
+    for (const line of readFileSync(tags, 'utf8').split(/\r?\n/)) {
+      const parts = line.trim().split(/\s+/);
+      if (parts.length === 2) {
+        git(repository, 'tag', parts[0], parts[1]);
+      }
+    }
+  }
+  removeTree(work);
+}
+
+/** Writes the workspace of the probes of operations: two applications from their sources, delivered by Argo CD
+ *  definitions from a Git repository with Helm charts from another, and a catalogue. */
+function deploymentWorkspace(folder = deploymentFolder) {
+  removeTree(folder);
+  mkdirSync(folder, { recursive: true });
+  const repositories = join(folder, 'repositories');
+  for (const name of ['charts', 'shop-deploy']) {
+    gitRepository(join(deploymentFixtures, 'repositories', name), join(repositories, `${name}.git`));
+  }
+  const path = (folder) => join(examples, folder).replaceAll('\\', '/');
+  const app = (name, folder) => `  - name: ${name}\n    version: 1.0.0\n    directory: ${path(folder)}\n`
+    + `    source: sources\n    config: ${path(folder)}/dddlens.yaml\n    output: out/${name}\n`;
+  // shipping deploys a model of its own (a copy of events-config with the shipping process and a class that deploys
+  // it), so that the page of a deployed process names the environments its application is delivered to
+  const shipping = join(folder, 'shipping-src');
+  cpSync(join(examples, 'events-config'), shipping, { recursive: true, filter: (source) => !/[\\/]target$/.test(source) });
+  mkdirSync(join(shipping, 'src', 'main', 'resources', 'processes'), { recursive: true });
+  cpSync(join(examples, 'process-annotation', 'src', 'main', 'resources', 'processes', 'shipping.bpmn'),
+    join(shipping, 'src', 'main', 'resources', 'processes', 'shipping.bpmn'));
+  writeFileSync(join(shipping, 'src', 'main', 'java', 'com', 'example', 'events', 'config', 'ShippingProcesses.java'),
+    'package com.example.events.config;\n\nimport io.camunda.client.annotation.Deployment;\n\n'
+    + '@Deployment(resources = "classpath*:/processes/*.bpmn")\npublic class ShippingProcesses {\n}\n');
+  // events-config does not depend on the Camunda client: the annotation comes as a source of its own, as the client
+  // declares it
+  const annotation = join(shipping, 'src', 'main', 'java', 'io', 'camunda', 'client', 'annotation');
+  mkdirSync(annotation, { recursive: true });
+  writeFileSync(join(annotation, 'Deployment.java'), 'package io.camunda.client.annotation;\n\n'
+    + 'import java.lang.annotation.Retention;\nimport java.lang.annotation.RetentionPolicy;\n\n'
+    + '@Retention(RetentionPolicy.RUNTIME)\npublic @interface Deployment {\n  String[] resources() default {};\n}\n');
+  // a repository of its own with an address on a Git host, so that the properties link into its sources at the commit
+  const shippingGit = (...args) => spawnSync('git', args, { cwd: shipping, stdio: 'ignore' });
+  shippingGit('init', '-q', '-b', 'main');
+  shippingGit('config', 'user.name', 'Probe');
+  shippingGit('config', 'user.email', 'probe@example.com');
+  shippingGit('config', 'commit.gpgsign', 'false');
+  shippingGit('add', '-A');
+  shippingGit('commit', '-q', '-m', 'shipping');
+  shippingGit('remote', 'add', 'origin', 'https://github.com/example/shipping.git');
+  const shippingApp = `  - name: shipping\n    version: 1.0.0\n    directory: ${shipping.replaceAll('\\', '/')}\n`
+    + `    source: sources\n    config: ${path('events-config')}/dddlens.yaml\n    output: out/shipping\n`;
+  const fixtures = deploymentFixtures.replaceAll('\\', '/');
+  writeFileSync(join(folder, 'dddlens-workspace.yaml'), 'version: 1\nsystem:\n  output: out/system\n'
+    // the process of order comes from a further source, so that the operations show it in the environments
+    + 'applications:\n' + app('order', 'order-adapters')
+    + `    processes:\n      - ${path('process-collaboration/src/main/resources/processes')}\n`
+    + app('payment', 'payment') + shippingApp
+    + `deployments:\n  sources:\n    - repository: ${repositories.replaceAll('\\', '/')}/shop-deploy.git\n`
+    + '      paths: [apps/]\n  repositories:\n    - from: https://git.example.com/shop/\n'
+    + `      to: ${repositories.replaceAll('\\', '/')}/\n`
+    + '  environments:\n    pattern: "shop-(?<stage>.+)"\n    from: namespace\n'
+    // the dependency of shipping stays missing: the probes stay offline
+    + '  buildDependencies: false\n'
+    + `catalogs:\n  - ${fixtures}/catalog/all.yaml\n  - ${fixtures}/catalog/components.yaml\n`);
+}
+
+/** The arguments that let the UI load the module for deliveries on demand from a Maven repository of the probes:
+ *  the module built in the reactor and its parent are installed there, everything else comes read-only from the
+ *  local repository of the user, which stays untouched. */
+function deploymentRepository(folder = deploymentFolder) {
+  const repository = join(folder, 'repository');
+  const module = resolve(here, '../../../../../dddlens-deployment');
+  const built = readdirSync(join(module, 'target')).find((name) => /^dddlens-deployment-[\d.]+(-SNAPSHOT)?\.jar$/.test(name));
+  if (!built) {
+    throw new Error('dddlens-deployment is not built; run mvn package for it first');
+  }
+  const mvn = (...args) => {
+    const result = spawnSync('mvn', ['-B', '-q', '-ntp', ...args], { stdio: 'inherit', shell: process.platform === 'win32' });
+    if (result.status !== 0) {
+      throw new Error(`mvn ${args.join(' ')} failed`);
+    }
+  };
+  const install = 'org.apache.maven.plugins:maven-install-plugin:3.1.3:install-file';
+  mvn(install, `-Dfile=${resolve(module, '../pom.xml')}`, `-DpomFile=${resolve(module, '../pom.xml')}`,
+    `-DlocalRepositoryPath=${repository}`);
+  mvn(install, `-Dfile=${join(module, 'target', built)}`, `-DpomFile=${join(module, 'pom.xml')}`,
+    `-DlocalRepositoryPath=${repository}`);
+  return [`-Dmaven.repo.local=${repository}`, `-Dmaven.repo.local.tail=${join(homedir(), '.m2', 'repository')}`];
+}
+
+/** Writes the workspace of the probe with many environments: the chart of order from its state main in the
+ *  environments dev-a … dev-f and test-1 … test-3, from the state release-1 in prod-eu and prod-us; the namespaces
+ *  name the environments. */
+function deploymentManyWorkspace() {
+  removeTree(deploymentManyFolder);
+  mkdirSync(deploymentManyFolder, { recursive: true });
+  const repositories = join(deploymentManyFolder, 'repositories');
+  gitRepository(join(deploymentFixtures, 'repositories', 'charts'), join(repositories, 'charts.git'));
+  const path = (folder) => join(examples, folder).replaceAll('\\', '/');
+  const environments = (names) => names.map((name) => `            - name: ${name}\n              namespace: ${name}\n`).join('');
+  const charts = repositories.replaceAll('\\', '/') + '/charts.git';
+  writeFileSync(join(deploymentManyFolder, 'dddlens-workspace.yaml'), 'version: 1\nsystem:\n  output: out/system\n'
+    + 'applications:\n  - name: order\n    version: 1.0.0\n'
+    + `    directory: ${path('order-adapters')}\n    source: sources\n    config: ${path('order-adapters')}/dddlens.yaml\n`
+    + '    output: out/order\n'
+    + `    processes:\n      - ${path('process-collaboration/src/main/resources/processes')}\n`
+    + '    deployment:\n      charts: [charts/order]\n'
+    + `deployments:\n  sources:\n    - repository: ${charts}\n      ref: main\n      charts:\n        - path: charts/order\n`
+    + '          environments:\n'
+    + environments(['dev-a', 'dev-b', 'dev-c', 'dev-d', 'dev-e', 'dev-f', 'test-1', 'test-2', 'test-3'])
+    + `    - repository: ${charts}\n      ref: release-1\n      charts:\n        - path: charts/order\n`
+    + '          environments:\n' + environments(['prod-eu', 'prod-us'])
+    + '  buildDependencies: false\n');
+}
+
 let server;
 if (mode === 'workspace') {
   const run = spawnSync('java', [LOG, '-jar', jar, 'dddlens-workspace.yaml', '--run-only'], { cwd: workspace, stdio: 'inherit' });
@@ -208,6 +382,57 @@ if (mode === 'workspace') {
     process.exit(run.status ?? 1);
   }
   server = spawn('java', [LOG, '-jar', jar, 'dddlens-workspace.yaml', '--no-browser', '--port', port], { cwd: eventsFolder, stdio: 'inherit' });
+} else if (mode === 'processes') {
+  // shipping carries a drawing (BPMNDI), invoicing binds its steps through use cases to a port and its adapter,
+  // ordering starts the payment process of payments, returns has a second version of its model in a folder of its own
+  removeTree(processesFolder);
+  mkdirSync(processesFolder, { recursive: true });
+  const path = (folder) => join(examples, folder).replaceAll('\\', '/');
+  // payments works on a copy of its configuration, which the probe of “Assign a channel …” writes to
+  cpSync(join(examples, 'process-messages', 'dddlens.yaml'), join(processesFolder, 'payments.yaml'));
+  const app = (name, folder, extra = '', config = `${path(folder)}/dddlens.yaml`) => `  - name: ${name}\n    version: 1.0.0\n    directory: ${path(folder)}\n`
+    + `    source: sources\n    config: ${config}\n    output: out/${name}\n` + extra;
+  writeFileSync(join(processesFolder, 'dddlens-workspace.yaml'), 'version: 1\nsystem:\n  output: out/system\n'
+    + 'applications:\n' + app('shipping', 'process-annotation') + app('invoicing', 'process-client') + app('ordering', 'process-collaboration')
+    + app('payments', 'process-messages', '', 'payments.yaml')
+    + app('returns', 'process-versions', `    processes:\n      - ${path('process-versions')}/models\n`)
+    // the step Book invoice of invoicing books at the ledger, a partner system its REST client calls
+    + 'externalSystems:\n  - { name: ledger, kind: partner }\nrelations:\n  - { from: invoicing, client: LedgerClient, to: ledger }\n');
+  const run = spawnSync('java', [LOG, '-jar', jar, 'dddlens-workspace.yaml', '--run-only'], { cwd: processesFolder, stdio: 'inherit' });
+  if (run.status !== 0) {
+    process.exit(run.status ?? 1);
+  }
+  server = spawn('java', [LOG, '-jar', jar, 'dddlens-workspace.yaml', '--no-browser', '--port', port], { cwd: processesFolder, stdio: 'inherit' });
+} else if (mode === 'deployment') {
+  deploymentWorkspace();
+  const run = spawnSync('java', [LOG, HOME, ...deploymentRepository(), '-jar', jar, 'dddlens-workspace.yaml', '--run-only'],
+    { cwd: deploymentFolder, stdio: 'inherit' });
+  if (run.status !== 0) {
+    process.exit(run.status ?? 1);
+  }
+  server = spawn('java', [LOG, HOME, ...deploymentRepository(), '-jar', jar, 'dddlens-workspace.yaml', '--no-browser',
+    '--port', port], { cwd: deploymentFolder, stdio: 'inherit' });
+} else if (mode === 'deployment-many') {
+  deploymentManyWorkspace();
+  const repository = deploymentRepository(deploymentManyFolder);
+  const run = spawnSync('java', [LOG, ...repository, '-jar', jar, 'dddlens-workspace.yaml', '--run-only'],
+    { cwd: deploymentManyFolder, stdio: 'inherit' });
+  if (run.status !== 0) {
+    process.exit(run.status ?? 1);
+  }
+  server = spawn('java', [LOG, ...repository, '-jar', jar, 'dddlens-workspace.yaml', '--no-browser', '--port', port],
+    { cwd: deploymentManyFolder, stdio: 'inherit' });
+} else if (mode === 'deployment-missing') {
+  // a Maven repository of its own without the module for deliveries and without the repository of the user as a
+  // fallback: a release build installs the module there, so it would be found. The examples are read from their
+  // sources and need no dependencies. The module cannot be resolved, as in a container without network access; the run
+  // reports it as a finding and therefore ends with an error status, which is expected here
+  deploymentWorkspace(deploymentMissingFolder);
+  const missing = [`-Dmaven.repo.local=${join(deploymentMissingFolder, 'repository')}`];
+  spawnSync('java', [LOG, ...missing, '-jar', jar, 'dddlens-workspace.yaml', '--run-only'],
+    { cwd: deploymentMissingFolder, stdio: 'inherit' });
+  server = spawn('java', [LOG, ...missing, '-jar', jar, 'dddlens-workspace.yaml', '--no-browser', '--port', port],
+    { cwd: deploymentMissingFolder, stdio: 'inherit' });
 } else if (mode === 'wizard') {
   // two copies of a Maven example the wizard adds, a documentation folder it creates; no workspace is open
   removeTree(wizardFolder);

@@ -16,7 +16,7 @@ import java.util.Set;
  */
 final class CallSiteCache {
 
-    private static final Read NOTHING = new Read(List.of(), Map.of(), List.of());
+    private static final Read NOTHING = new Read(List.of(), Map.of(), List.of(), List.of());
 
     private final CodeTypes code;
     private final Map<String, Map<String, String>> constants = new HashMap<>();
@@ -59,6 +59,16 @@ final class CallSiteCache {
      */
     List<Creation> creations(final String className) {
         return read(className).creations();
+    }
+
+    /**
+     * Returns the values the methods without parameters of a class return.
+     *
+     * @param className binary name of the class
+     * @return the values; empty if the class file cannot be found
+     */
+    List<CallSites.Return> returns(final String className) {
+        return read(className).returns();
     }
 
     /**

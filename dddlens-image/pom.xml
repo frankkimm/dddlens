@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>de.kimmlingen.dddlens</groupId>
+        <artifactId>dddlens-parent</artifactId>
+        <version>0.3.0</version>
+    </parent>
+
+    <artifactId>dddlens-image</artifactId>
+    <packaging>pom</packaging>
+    <name>dddlens-image</name>
+    <description>Container image of the web UI. Every build fills the Maven repository of the image with what dddlens
+        loads on demand and checks it offline; the profile container builds the image with the local Docker.</description>
+
+    <properties>
+        <dddlens.container.baseImage>eclipse-temurin:25-jre</dddlens.container.baseImage>
+        <dddlens.container.packages>apt-get</dddlens.container.packages>
+        <dddlens.container.image>dddlens-ui:${project.version}</dddlens.container.image>
+    </properties>
+
+    <!-- Provided: nothing of this goes into a jar. The web UI comes as its jar only; what dddlens loads on demand comes
+         with its dependencies into target/repository. A module of its own, so that the web UI does not depend on the
+         modules it loads on demand. -->
+    <dependencies>
+        <dependency>
+            <groupId>de.kimmlingen.dddlens</groupId>
+            <artifactId>dddlens-ui</artifactId>
+            <version>${project.version}</version>
+            <scope>provided</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>*</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>de.kimmlingen.dddlens</groupId>
+            <artifactId>dddlens-deployment</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>de.kimmlingen.dddlens</groupId>
+            <artifactId>dddlens-renderer-plantuml</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>de.kimmlingen.dddlens</groupId>
+            <artifactId>dddlens-renderer-nomnoml</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>de.kimmlingen.dddlens</groupId>
+            <artifactId>dddlens-renderer-bpmn</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.marcnuri.helm-java</groupId>
+            <artifactId>linux-amd64</artifactId>
+            <version>${helm-java.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.marcnuri.helm-java</groupId>
+            <artifactId>linux-arm64</artifactId>
+            <version>${helm-java.version}</version>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <!-- a Maven repository: jars and POMs with their parents in the layout of a repository -->
+                    <execution>
+                        <id>container-repository</id>
+                        <goals>
+                            <goal>copy-dependencies</goal>
+                        </goals>
+                        <phase>package</phase>
+                        <configuration>
+                            <includeScope>provided</includeScope>
+                            <excludeArtifactIds>dddlens-ui</excludeArtifactIds>
+                            <useRepositoryLayout>true</useRepositoryLayout>
+                            <copyPom>true</copyPom>
+                            <addParentPoms>true</addParentPoms>
+                            <outputDirectory>${project.build.directory}/repository</outputDirectory>
+                        </configuration>
+                    </execution>
+                    <!-- the parent of dddlens imports the BOM of JUnit; without it the POMs of dddlens do not build;
+                         the jar of the web UI for the image and for the check -->
+                    <execution>
+                        <id>container-files</id>
+                        <goals>
+                            <goal>copy</goal>
+                        </goals>
+                        <phase>package</phase>
+                        <configuration>
+                            <artifactItems>
+                                <artifactItem>
+                                    <groupId>org.junit</groupId>
+                                    <artifactId>junit-bom</artifactId>
+                                    <version>${junit.version}</version>
+                                    <type>pom</type>
+                                    <outputDirectory>${project.build.directory}/repository/org/junit/junit-bom/${junit.version}</outputDirectory>
+                                </artifactItem>
+                                <artifactItem>
+                                    <groupId>de.kimmlingen.dddlens</groupId>
+                                    <artifactId>dddlens-ui</artifactId>
+                                    <version>${project.version}</version>
+                                    <outputDirectory>${project.build.directory}</outputDirectory>
+                                    <destFileName>dddlens-ui.jar</destFileName>
+                                </artifactItem>
+                            </artifactItems>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>container-repository-files</id>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                        <phase>package</phase>
+                        <configuration>
+                            <target>
+                                <!-- the parent of the modules of dddlens: copy-dependencies takes parents only from a
+                                     repository, not from the build of the reactor -->
+                                <copy file="${project.basedir}/../pom.xml"
+                                    tofile="${project.build.directory}/repository/de/kimmlingen/dddlens/dddlens-parent/${project.version}/dddlens-parent-${project.version}.pom"/>
+                                <!-- what the image checks at its build: resolvable offline from its repository -->
+                                <echo file="${project.build.directory}/preloaded.txt"># loaded on demand
+de.kimmlingen.dddlens:dddlens-deployment:${project.version}
+de.kimmlingen.dddlens:dddlens-renderer-plantuml:${project.version}
+de.kimmlingen.dddlens:dddlens-renderer-nomnoml:${project.version}
+de.kimmlingen.dddlens:dddlens-renderer-bpmn:${project.version}
+com.marcnuri.helm-java:linux-amd64:${helm-java.version}
+com.marcnuri.helm-java:linux-arm64:${helm-java.version}
+</echo>
+                            </target>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <executions>
+                    <!-- the same check as in the image, in every build: complete offline, or the build fails -->
+                    <execution>
+                        <id>container-repository-check</id>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <phase>package</phase>
+                        <configuration>
+                            <executable>java</executable>
+                            <arguments>
+                                <argument>-cp</argument>
+                                <argument>${project.build.directory}/dddlens-ui.jar</argument>
+                                <argument>de.kimmlingen.dddlens.bootstrap.RepositoryCheck</argument>
+                                <argument>${project.build.directory}/repository</argument>
+                                <argument>${project.build.directory}/preloaded.txt</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <!-- The image with the local Docker, not part of the normal build:
+             mvn -Pui,container -pl dddlens-image -am package. Base image and the package manager that installs
+             Graphviz, git and the certificates are properties, e.g. -Ddddlens.container.baseImage=registry.example/java:25
+             -Ddddlens.container.packages=microdnf. -->
+        <profile>
+            <id>container</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>container-image</id>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <phase>package</phase>
+                                <configuration>
+                                    <executable>docker</executable>
+                                    <workingDirectory>${project.build.directory}</workingDirectory>
+                                    <arguments>
+                                        <argument>build</argument>
+                                        <argument>--file</argument>
+                                        <argument>${project.basedir}/../dddlens-ui/src/main/docker/Dockerfile</argument>
+                                        <argument>--build-arg</argument>
+                                        <argument>BASE_IMAGE=${dddlens.container.baseImage}</argument>
+                                        <argument>--build-arg</argument>
+                                        <argument>PACKAGES=${dddlens.container.packages}</argument>
+                                        <argument>--tag</argument>
+                                        <argument>${dddlens.container.image}</argument>
+                                        <argument>.</argument>
+                                    </arguments>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+</project>

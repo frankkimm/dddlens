@@ -1,33 +1,55 @@
 # Texts of the German overview image: element, English text, German text, separated by tabs.
 # Element * means every line. scripts/Overview.java applies the rules in this order.
-*	aria-label="dddlens overview: started from the Maven plugin, the command line, the web UI or its REST API, it reads code, frontends, roles and configuration, builds one role and architecture model, and writes diagrams, reports and a model export and shows them in the web UI; languages, technologies and formats are extensions behind a SPI; distributed on Maven Central"	aria-label="dddlens im Überblick: gestartet über Maven-Plugin, Kommandozeile, Web-UI oder ihre REST-API, liest Code, Frontends, Rollen und Konfiguration, baut ein Rollen- und Architekturmodell, schreibt Diagramme, Berichte und einen Modell-Export und zeigt sie in der Web-UI; Sprachen, Technologien und Formate sind Erweiterungen hinter einer SPI; bezogen über Maven Central"
-*	>makes the domain-driven design of Java applications and their frontends visible<	>macht das Domain-Driven Design von Java-Anwendungen und ihren Frontends sichtbar<
+*	aria-label="dddlens overview: started from the Maven plugin, the command line, the web UI or its REST API, also as a container in Kubernetes, it reads code, frontends, roles and configuration, BPMN processes and the deployments with their environments, builds one role and architecture model, and writes diagrams, reports and a model export and shows them in the web UI; languages, technologies and formats are extensions behind a SPI; distributed on Maven Central"	aria-label="dddlens im Überblick: gestartet über Maven-Plugin, Kommandozeile, Web-UI oder ihre REST-API, auch als Container in Kubernetes, liest Code, Frontends, Rollen und Konfiguration, BPMN-Prozesse und die Auslieferungen mit ihren Umgebungen, baut ein Rollen- und Architekturmodell, schreibt Diagramme, Berichte und einen Modell-Export und zeigt sie in der Web-UI; Sprachen, Technologien und Formate sind Erweiterungen hinter einer SPI; bezogen über Maven Central"
+*	>makes the architecture of Java systems visible, from the business process through the code to the pod<	>macht die Architektur von Java-Systemen sichtbar, vom Prozess über den Code bis zum Pod<
 *	>RUN IT<	>STARTEN<
 *	>Maven plugin<	>Maven-Plugin<
 *	>Command line<	>Kommandozeile<
-*	>Web UI<	>Web-UI<
+*	>Web UI <	>Web-UI <
+*	>jar · container image · Helm chart<	>Jar · Container-Image · Helm-Chart<
 *	>REST API <	>REST-API <
 *	>queries · commands · files · events<	>Abfragen · Befehle · Dateien · Ereignisse<
-*	>one process<	>ein Prozess<
+*	>one process, also as a pod in Kubernetes<	>ein Prozess, auch als Pod in Kubernetes<
 *	>starts a run<	>startet einen Lauf<
 *	>READS<	>LIEST<
 *	>Java classes (bytecode), built or not:<	>Java-Klassen (Bytecode), auch ohne Build:<
-*	>sources compiled with ECJ,<	>Quellen, kompiliert mit ECJ,<
-*	>or a git repository at a fixed commit<	>oder ein Git-Repository an festem Commit<
+*	>sources compiled with ECJ<	>Quellen, kompiliert mit ECJ<
 *	>TypeScript frontends: Angular · NgRx<	>TypeScript-Frontends: Angular · NgRx<
-*	>Roles declared in the code<	>Rollen im Code<
+*	>Roles in the code<	>Rollen im Code<
 *	>DomainLifeCycles marker interfaces<	>DomainLifeCycles-Marker-Interfaces<
 *	>jMolecules annotations<	>jMolecules-Annotationen<
 *	>Configuration<	>Konfiguration<
 *	>single classes<	>einzelne Klassen<
 *	>pattern rules · parts<	>Musterregeln · Teile<
 *	>conventions apply without entries<	>Konventionen gelten ohne Eintrag<
-*	>applications · frontends · relations · channels<	>Anwendungen · Frontends · Beziehungen · Kanäle<
-*	>Around the code<	>Rund um den Code<
+*	>applications · frontends · processes · deployments<	>Anwendungen · Frontends · Prozesse · Auslieferungen<
+*	>Argo CD applications · Helm charts<	>Argo-CD-Anwendungen · Helm-Charts<
+*	>values.yaml per environment · Kubernetes YAML<	>values.yaml je Umgebung · Kubernetes-YAML<
+*	>rendered locally per environment, no cluster<	>lokal je Umgebung gerendert, ohne Cluster<
+*	>Application code<	>Anwendungscode<
+*	>Contracts and schemas as code<	>Verträge und Schemas als Code<
+*	>Processes as code<	>Prozesse als Code<
+*	>Operations as code<	>Betrieb als Code<
+*	>processes · deployments · environments<	>Prozesse · Auslieferungen · Umgebungen<
+*	>processes: as modelled, process map<	>Prozesse: wie modelliert, Prozesslandkarte<
+*	>operations: resources per environment<	>Betrieb: Ressourcen je Umgebung<
+*	>SVG images by default · PlantUML · nomnoml · HTML<	>SVG-Bilder von Haus aus · PlantUML · nomnoml · HTML<
+*	>BPMN models as images, as modelled (bpmn-js)<	>BPMN-Modelle als Bilder, wie modelliert (bpmn-js)<
+*	>no Graphviz or Node.js · labels in English or German<	>ohne Graphviz und Node.js · Deutsch oder Englisch<
+*	>process → step → worker → use case<	>Prozess → Schritt → Worker → Use Case<
+*	>deployment → resource · values per environment<	>Auslieferung → Ressource · Werte je Umgebung<
+*	>search over the whole workspace<	>Suche über den ganzen Workspace<
+*	>REST API with the same queries and commands<	>REST-API mit denselben Abfragen und Befehlen<
+*	>Backstage catalogue · environment matrix<	>Backstage-Katalog · Umgebungsmatrix<
+*	>BPMN 2.0 models, also from other repositories<	>BPMN-2.0-Modelle, auch aus weiteren Repositorys<
+*	>Camunda 8 job workers, found in the code<	>Camunda-8-Job-Worker, im Code gefunden<
+*	>message events connected with channels<	>Nachrichten-Events mit Kanälen verbunden<
+*	>application.yaml · .properties per profile<	>application.yaml · .properties je Profil<
 *	>Liquibase changelogs → tables<	>Liquibase-Changelogs → Tabellen<
 *	>OpenAPI and AsyncAPI specs from a file, jar or URL<	>OpenAPI-/AsyncAPI-Specs aus Datei, Jar oder URL<
 *	>Maven artifacts, resolved on their own<	>Maven-Artefakte, selbst aufgelöst<
-*	>1–4: precedence of role sources, code wins over configuration<	>1–4: Rangfolge der Rollenquellen, Code vor Konfiguration<
+*	>everything as code, from Git at a fixed commit, also offline<	>alles als Code, aus Git an festem Commit, auch offline<
+*	>1–4: precedence, code first<	>1–4: Rangfolge, Code zuerst<
 *	>collects<	>sammelt<
 *	>ONE MODEL<	>EIN MODELL<
 *	>Role model<	>Rollenmodell<
@@ -55,8 +77,7 @@
 *	>proposed <tspan	>vorgeschlagene <tspan
 *	>entry page index.html per workspace<	>Einstiegsseite index.html je Workspace<
 *	>Formats<	>Formate<
-*	>rendered in-process, deterministic<	>selbst gerendert, deterministisch<
-*	>labels in English or German<	>Beschriftung Deutsch oder Englisch<
+*	>rendered by dddlens itself, deterministic<	>von dddlens selbst gerendert, deterministisch<
 *	>renders<	>zeichnet<
 *	>In the web UI<	>In der Web-UI<
 *	>system → frontend · part → use case → code<	>System → Frontend · Teil → Use Case → Code<

@@ -242,6 +242,7 @@ progress: WorkspaceProgress
 // !!! de.kimmlingen.dddlens.application.workspace.port.out.RepositoryCheckoutPort !!!
 [<SP> ⟦out:app⟧ RepositoryCheckoutPort <<SecondaryPort>> |
 + CheckedOutRepository checkout(RepositorySource, Path, boolean, Duration)
++ FetchedState checkoutRef(String, String, Path, boolean, Duration)
 ]
 // !!! de.kimmlingen.dddlens.application.workspace.service.WorkspacePreparationService !!!
 [<AS> ⟦app:app⟧ WorkspacePreparationService <<ApplicationService>> |
@@ -251,6 +252,7 @@ progress: WorkspaceProgress
 + Workspace load(Path)
 + WorkspacePreparationService.Preparation prepare(Application, RunOptions, WorkspacePreparationService.PreparationProgress)
 + WorkspacePreparationService.Preparation prepare(Application, Path, RunOptions, WorkspacePreparationService.PreparationProgress)
++ List<ProcessModelSource> processSources(List, Path, RunOptions)
 + Workspace select(Workspace, Set)
 ]
 [<AF> CheckedOutRepository <<Model>>|

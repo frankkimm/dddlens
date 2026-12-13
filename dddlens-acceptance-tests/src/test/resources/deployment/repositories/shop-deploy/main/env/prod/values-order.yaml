@@ -1,0 +1,9 @@
+replicas: 3
+image:
+  tag: "1.4.0"
+payment:
+  url: http://payment.shop-prod.svc:8080
+autoscaling:
+  enabled: true
+mesh:
+  enabled: true

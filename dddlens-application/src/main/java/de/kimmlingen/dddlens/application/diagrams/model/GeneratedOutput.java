@@ -17,9 +17,10 @@ import java.util.Objects;
  * @param images   page with the images of the diagrams; {@code null} if none was written
  * @param useCaseViews views of the use cases of the run, for their continuation in a workspace
  * @param diagrams     the diagrams of the run, for the documentation pages
+ * @param texts        the texts of the diagrams of the run, for the diagram page of the application
  */
 public record GeneratedOutput(List<Path> files, List<Finding> findings, Path report, Path images,
-        List<UseCaseView> useCaseViews, List<DiagramSpec> diagrams) {
+        List<UseCaseView> useCaseViews, List<DiagramSpec> diagrams, List<DiagramText> texts) {
 
     /**
      * Copies the lists; {@code null} becomes empty.
@@ -30,6 +31,7 @@ public record GeneratedOutput(List<Path> files, List<Finding> findings, Path rep
      * @param images   page with the images or {@code null}
      * @param useCaseViews views or {@code null}
      * @param diagrams     diagrams or {@code null}
+     * @param texts        texts or {@code null}
      */
     public GeneratedOutput {
         files = files == null ? List.of() : List.copyOf(files);
@@ -37,6 +39,22 @@ public record GeneratedOutput(List<Path> files, List<Finding> findings, Path rep
         Objects.requireNonNull(report, "report");
         useCaseViews = useCaseViews == null ? List.of() : List.copyOf(useCaseViews);
         diagrams = diagrams == null ? List.of() : List.copyOf(diagrams);
+        texts = texts == null ? List.of() : List.copyOf(texts);
+    }
+
+    /**
+     * Creates the output without the texts of the diagrams.
+     *
+     * @param files        written files
+     * @param findings     findings
+     * @param report       the assignment report
+     * @param images       page with the images or {@code null}
+     * @param useCaseViews views or {@code null}
+     * @param diagrams     diagrams or {@code null}
+     */
+    public GeneratedOutput(final List<Path> files, final List<Finding> findings, final Path report,
+            final Path images, final List<UseCaseView> useCaseViews, final List<DiagramSpec> diagrams) {
+        this(files, findings, report, images, useCaseViews, diagrams, null);
     }
 
     /**

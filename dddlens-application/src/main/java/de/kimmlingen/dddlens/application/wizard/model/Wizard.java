@@ -59,9 +59,96 @@ public final class Wizard {
      * @param kinds      the ways that suit it, the proposed first
      * @param proposal   the proposed values; {@code null} if the project cannot be used
      * @param frontend   the proposed entry of a frontend; {@code null} if the project is no frontend
+     * @param deployment the proposed source of deliveries; {@code null} if the project holds no definitions or charts
      */
     public record Found(String location, boolean remote, boolean reachable, String problem, boolean maven,
-            List<Module> modules, String configFile, List<Kind> kinds, Project proposal, FrontendEntry frontend) {
+            List<Module> modules, String configFile, List<Kind> kinds, Project proposal, FrontendEntry frontend,
+            DeploymentEntry deployment) {
+
+        /**
+         * A found folder without deliveries.
+         *
+         * @param location   as entered
+         * @param remote     an address of a repository
+         * @param reachable  the folder or repository can be read
+         * @param problem    why it cannot be used; {@code null} if it can
+         * @param maven      a Maven project
+         * @param modules    its modules
+         * @param configFile an existing configuration; {@code null} if none
+         * @param kinds      the ways that suit it
+         * @param proposal   the proposed values; {@code null} if it cannot be used
+         * @param frontend   the proposed entry of a frontend; {@code null} if none
+         */
+        public Found(final String location, final boolean remote, final boolean reachable, final String problem,
+                final boolean maven, final List<Module> modules, final String configFile, final List<Kind> kinds,
+                final Project proposal, final FrontendEntry frontend) {
+            this(location, remote, reachable, problem, maven, modules, configFile, kinds, proposal, frontend, null);
+        }
+    }
+
+    /**
+     * A source of deliveries to write into the workspace, under {@code deployments.sources}.
+     *
+     * @param location   the project folder it was found in
+     * @param repository the folder relative to the documentation folder, as the workspace file names it
+     * @param ref        the state to read, {@code HEAD} for the one checked out
+     * @param paths      the folders with definitions of deliveries; empty with charts
+     * @param charts     the charts delivered without a definition; empty with definitions
+     */
+    public record DeploymentEntry(String location, String repository, String ref, List<String> paths,
+            List<ChartEntry> charts) {
+
+        /**
+         * Copies the lists.
+         *
+         * @param location   the folder
+         * @param repository the repository
+         * @param ref        the state
+         * @param paths      {@code null} becomes empty
+         * @param charts     {@code null} becomes empty
+         */
+        public DeploymentEntry {
+            paths = paths == null ? List.of() : List.copyOf(paths);
+            charts = charts == null ? List.of() : List.copyOf(charts);
+        }
+    }
+
+    /**
+     * A chart of a source of deliveries.
+     *
+     * @param path         its folder in the repository
+     * @param environments the environments, each with its files of values
+     */
+    public record ChartEntry(String path, List<EnvironmentEntry> environments) {
+
+        /**
+         * Copies the list.
+         *
+         * @param path         the folder
+         * @param environments {@code null} becomes empty
+         */
+        public ChartEntry {
+            environments = environments == null ? List.of() : List.copyOf(environments);
+        }
+    }
+
+    /**
+     * An environment of a chart.
+     *
+     * @param name   the name of the environment
+     * @param values the files of values in the order Helm applies them
+     */
+    public record EnvironmentEntry(String name, List<String> values) {
+
+        /**
+         * Copies the list.
+         *
+         * @param name   the name
+         * @param values {@code null} becomes empty
+         */
+        public EnvironmentEntry {
+            values = values == null ? List.of() : List.copyOf(values);
+        }
     }
 
     /**
@@ -147,9 +234,10 @@ public final class Wizard {
      * @param createRepository create a Git repository in the documentation folder; only on the choice of the user
      * @param replace          names of applications this wizard added before and the projects now correct
      * @param frontends        the confirmed frontends
+     * @param deployments      the confirmed sources of deliveries
      */
     public record Save(String documentation, List<Project> projects, boolean createRepository,
-            List<String> replace, List<FrontendEntry> frontends) {
+            List<String> replace, List<FrontendEntry> frontends, List<DeploymentEntry> deployments) {
 
         /**
          * Copies the list.
@@ -159,11 +247,13 @@ public final class Wizard {
          * @param createRepository any
          * @param replace       {@code null} becomes empty
          * @param frontends     {@code null} becomes empty
+         * @param deployments   {@code null} becomes empty
          */
         public Save {
             projects = projects == null ? List.of() : List.copyOf(projects);
             replace = replace == null ? List.of() : List.copyOf(replace);
             frontends = frontends == null ? List.of() : List.copyOf(frontends);
+            deployments = deployments == null ? List.of() : List.copyOf(deployments);
         }
 
         /**
@@ -176,7 +266,7 @@ public final class Wizard {
          */
         public Save(final String documentation, final List<Project> projects, final boolean createRepository,
                 final List<String> replace) {
-            this(documentation, projects, createRepository, replace, null);
+            this(documentation, projects, createRepository, replace, null, null);
         }
     }
 

@@ -6,11 +6,11 @@
 
     <groupId>de.kimmlingen.dddlens</groupId>
     <artifactId>dddlens-parent</artifactId>
-    <version>0.2.0</version>
+    <version>0.3.0</version>
     <packaging>pom</packaging>
 
     <name>dddlens</name>
-    <description>Makes the domain-driven design of a Java application visible: merges roles from code markers,
+    <description>Makes the architecture of Java systems visible, from the business process through the code to the pod: merges roles from code markers,
         jMolecules annotations and YAML configuration into one model and renders diagrams from it.</description>
     <url>https://github.com/frankkimm/dddlens</url>
     <inceptionYear>2026</inceptionYear>
@@ -47,6 +47,8 @@
         <module>dddlens-java</module>
         <module>dddlens-output</module>
         <module>dddlens-api</module>
+        <module>dddlens-process</module>
+        <module>dddlens-deployment</module>
         <module>dddlens-typescript-runtime</module>
         <module>dddlens-typescript</module>
         <module>dddlens-adapter-out-render</module>
@@ -56,9 +58,12 @@
         <module>dddlens-adapter-out-profiles</module>
         <module>dddlens-renderer-plantuml</module>
         <module>dddlens-renderer-nomnoml</module>
+        <module>dddlens-renderer-bpmn</module>
         <module>dddlens-bootstrap</module>
         <module>dddlens-cli</module>
         <module>dddlens-ui</module>
+        <module>dddlens-image</module>
+        <module>dddlens-process-worker</module>
         <module>dddlens-maven-plugin</module>
         <module>dddlens-maven-plugin-it</module>
         <module>dddlens-examples</module>
@@ -80,6 +85,10 @@
         <plantuml.version>1.2025.10</plantuml.version>
         <graalvm.version>25.0.2</graalvm.version>
         <vizjs.version>3.31.0</vizjs.version>
+        <!-- Rendering of Helm charts in the module loaded on demand for deliveries; never bundled (Apache-2.0) -->
+        <helm-java.version>0.0.23</helm-java.version>
+        <!-- Only for building the icons of the resources: rasterising SVG for the PlantUML sprites (Apache-2.0) -->
+        <batik.version>1.20</batik.version>
         <byte-buddy.version>1.17.8</byte-buddy.version>
         <jackson.version>2.20.0</jackson.version>
         <snakeyaml.version>2.4</snakeyaml.version>
@@ -89,12 +98,14 @@
         <mapstruct.version>1.6.3</mapstruct.version>
         <microprofile-rest-client.version>4.0</microprofile-rest-client.version>
         <microprofile-config.version>3.1</microprofile-config.version>
+        <smallrye-config.version>3.15.1</smallrye-config.version>
         <jakarta-ws-rs.version>4.0.0</jakarta-ws-rs.version>
         <spring.version>6.1.18</spring.version>
         <spring-data.version>3.3.4</spring-data.version>
         <spring-cloud-openfeign.version>4.1.4</spring-cloud-openfeign.version>
         <jakarta-jms.version>3.1.0</jakarta-jms.version>
         <spring-kafka.version>3.2.10</spring-kafka.version>
+        <camunda.version>8.9.9</camunda.version>
         <smallrye-reactive-messaging.version>4.24.0</smallrye-reactive-messaging.version>
         <maven.version>3.9.11</maven.version>
         <maven-plugin-tools.version>3.16.0</maven-plugin-tools.version>
@@ -125,6 +136,8 @@
         <maven-assembly-plugin.version>3.7.1</maven-assembly-plugin.version>
         <jacoco-maven-plugin.version>0.8.14</jacoco-maven-plugin.version>
         <maven-shade-plugin.version>3.6.0</maven-shade-plugin.version>
+        <maven-antrun-plugin.version>3.1.0</maven-antrun-plugin.version>
+        <exec-maven-plugin.version>3.5.0</exec-maven-plugin.version>
         <frontend-maven-plugin.version>1.15.1</frontend-maven-plugin.version>
     </properties>
 
@@ -184,6 +197,31 @@
             </dependency>
             <dependency>
                 <groupId>de.kimmlingen.dddlens</groupId>
+                <artifactId>dddlens-process</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>de.kimmlingen.dddlens</groupId>
+                <artifactId>dddlens-deployment</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.marcnuri.helm-java</groupId>
+                <artifactId>helm-java</artifactId>
+                <version>${helm-java.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.xmlgraphics</groupId>
+                <artifactId>batik-transcoder</artifactId>
+                <version>${batik.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.xmlgraphics</groupId>
+                <artifactId>batik-codec</artifactId>
+                <version>${batik.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>de.kimmlingen.dddlens</groupId>
                 <artifactId>dddlens-typescript</artifactId>
                 <version>${project.version}</version>
             </dependency>
@@ -205,6 +243,11 @@
             <dependency>
                 <groupId>de.kimmlingen.dddlens</groupId>
                 <artifactId>dddlens-renderer-nomnoml</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>de.kimmlingen.dddlens</groupId>
+                <artifactId>dddlens-renderer-bpmn</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
@@ -359,6 +402,18 @@
                 <artifactId>microprofile-config-api</artifactId>
                 <version>${microprofile-config.version}</version>
             </dependency>
+            <!-- only the annotations of @ConfigMapping for the examples; nothing of it runs -->
+            <dependency>
+                <groupId>io.smallrye.config</groupId>
+                <artifactId>smallrye-config-core</artifactId>
+                <version>${smallrye-config.version}</version>
+                <exclusions>
+                    <exclusion>
+                        <groupId>*</groupId>
+                        <artifactId>*</artifactId>
+                    </exclusion>
+                </exclusions>
+            </dependency>
             <dependency>
                 <groupId>jakarta.ws.rs</groupId>
                 <artifactId>jakarta.ws.rs-api</artifactId>
@@ -374,6 +429,29 @@
                 <groupId>org.springframework</groupId>
                 <artifactId>spring-context</artifactId>
                 <version>${spring.version}</version>
+            </dependency>
+            <!-- Only for the examples of processes; they are compiled, never run, so nothing else of the clients comes in. -->
+            <dependency>
+                <groupId>io.camunda</groupId>
+                <artifactId>camunda-client-java</artifactId>
+                <version>${camunda.version}</version>
+                <exclusions>
+                    <exclusion>
+                        <groupId>*</groupId>
+                        <artifactId>*</artifactId>
+                    </exclusion>
+                </exclusions>
+            </dependency>
+            <dependency>
+                <groupId>io.camunda</groupId>
+                <artifactId>camunda-spring-boot-starter</artifactId>
+                <version>${camunda.version}</version>
+                <exclusions>
+                    <exclusion>
+                        <groupId>*</groupId>
+                        <artifactId>*</artifactId>
+                    </exclusion>
+                </exclusions>
             </dependency>
             <dependency>
                 <groupId>org.springframework</groupId>
@@ -597,6 +675,16 @@
                     <version>${maven-shade-plugin.version}</version>
                 </plugin>
                 <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-antrun-plugin</artifactId>
+                    <version>${maven-antrun-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.codehaus.mojo</groupId>
+                    <artifactId>exec-maven-plugin</artifactId>
+                    <version>${exec-maven-plugin.version}</version>
+                </plugin>
+                <plugin>
                     <groupId>com.github.eirslett</groupId>
                     <artifactId>frontend-maven-plugin</artifactId>
                     <version>${frontend-maven-plugin.version}</version>
@@ -723,6 +811,7 @@
                             <waitUntil>published</waitUntil>
                             <excludeArtifacts>
                                 <excludeArtifact>dddlens-test-support</excludeArtifact>
+                                <excludeArtifact>dddlens-image</excludeArtifact>
                             </excludeArtifacts>
                         </configuration>
                     </plugin>

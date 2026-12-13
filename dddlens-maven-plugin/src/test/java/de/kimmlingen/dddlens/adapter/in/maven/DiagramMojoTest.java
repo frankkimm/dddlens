@@ -32,6 +32,9 @@ class DiagramMojoTest {
           packages: [fixture..]
         rules:
           - { package: fixture, role: VALUE_OBJECT }
+        # without svg: outside of a Maven build there is no repository system to load the renderers from
+        output:
+          formats: [nomnoml, plantuml, html]
         """;
 
     private static final String AGGREGATE_WITHOUT_IDENTITY = VALUES + """

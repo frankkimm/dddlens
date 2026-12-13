@@ -1,6 +1,7 @@
 package de.kimmlingen.dddlens.application.workspace.service;
 
 import de.kimmlingen.dddlens.application.diagrams.port.out.DiagramFiles;
+import de.kimmlingen.dddlens.application.diagrams.port.out.PageSources;
 import de.kimmlingen.dddlens.application.diagrams.port.out.PageWriteResult;
 import de.kimmlingen.dddlens.application.diagrams.service.DiagramNaming;
 import de.kimmlingen.dddlens.application.diagrams.service.DocumentationPagesService;
@@ -8,7 +9,9 @@ import de.kimmlingen.dddlens.application.rolemodel.model.Provenance;
 import de.kimmlingen.dddlens.application.workspace.model.DocumentedApplication;
 import de.kimmlingen.dddlens.domain.api.ApiSpecification;
 import de.kimmlingen.dddlens.domain.api.ContractChannel;
+import de.kimmlingen.dddlens.domain.deployment.ResourceTreeDrawing;
 import de.kimmlingen.dddlens.domain.documentation.ApplicationPageAssembler;
+import de.kimmlingen.dddlens.domain.documentation.DeploymentSections;
 import de.kimmlingen.dddlens.domain.documentation.DocumentationSettings;
 import de.kimmlingen.dddlens.domain.documentation.Page;
 import de.kimmlingen.dddlens.domain.documentation.PageHeader;
@@ -17,6 +20,7 @@ import de.kimmlingen.dddlens.domain.documentation.SystemPageInput;
 import de.kimmlingen.dddlens.domain.finding.Finding;
 import de.kimmlingen.dddlens.domain.finding.FindingCategory;
 import de.kimmlingen.dddlens.domain.output.Document;
+import de.kimmlingen.dddlens.domain.source.SourceCopies;
 import de.kimmlingen.dddlens.domain.system.SystemContracts;
 import de.kimmlingen.dddlens.domain.system.SystemModel;
 import de.kimmlingen.dddlens.domain.system.UnusedInterfaces;
@@ -53,7 +57,7 @@ public class WorkspacePagesService {
     }
 
     /**
-     * Writes the pages.
+     * Writes the pages without copies of fetched repositories.
      *
      * @param workspace      the workspace with its settings
      * @param applications   the applications of the run, in their order
@@ -66,7 +70,26 @@ public class WorkspacePagesService {
     public Map<String, List<Finding>> write(final Workspace workspace, final List<Application> applications,
             final Map<String, DocumentedApplication> documented, final Map<String, String> failures,
             final Optional<SystemModel> system, final String dddlensVersion) {
+        return write(workspace, applications, documented, failures, system, dddlensVersion, SourceCopies.NONE);
+    }
+
+    /**
+     * Writes the pages.
+     *
+     * @param workspace      the workspace with its settings
+     * @param applications   the applications of the run, in their order
+     * @param documented     what the run of each documented application left, by name
+     * @param failures       why the run of an application failed, by name
+     * @param system         the system model after a run of all applications; empty otherwise
+     * @param dddlensVersion version of dddlens; {@code null} if unknown
+     * @param copies         the copies of the repositories the run fetched, for the links into their files
+     * @return findings of writing, by the name of the application they concern; the overview page under its name
+     */
+    public Map<String, List<Finding>> write(final Workspace workspace, final List<Application> applications,
+            final Map<String, DocumentedApplication> documented, final Map<String, String> failures,
+            final Optional<SystemModel> system, final String dddlensVersion, final SourceCopies copies) {
         final DocumentationSettings settings = workspace.documentation();
+        final PageSources sources = new PageSources(null, null, null, null, copies);
         if (!settings.enabled()) {
             return Map.of();
         }
@@ -76,6 +99,16 @@ public class WorkspacePagesService {
         final Map<String, String> links = new LinkedHashMap<>();
         workspace.applications().forEach(application -> links.put(ApplicationPageAssembler.pageId(
             application.name()), ApplicationPageAssembler.pageId(application.name()) + extension));
+        // the overview page of the system is written only after a run of all applications
+        final String systemPage = system.isPresent() ? settings.indexName() : null;
+        if (systemPage != null) {
+            links.put(systemPage, systemPage + extension);
+        }
+        // the trees of resources are written with the system; the pages of the system and of the applications link them
+        final Map<String, DiagramFiles> trees = new LinkedHashMap<>();
+        system.ifPresent(model -> model.deployment().placements().forEach(placement -> systemDiagram(target,
+            workspace.system().output(), ResourceTreeDrawing.id(placement.environment(),
+                placement.application()), trees)));
         final List<Document> written = new ArrayList<>();
         final Map<String, String> owners = new LinkedHashMap<>();
         final UnusedInterfaces unused = new UnusedInterfaces();
@@ -85,10 +118,13 @@ public class WorkspacePagesService {
                 continue;
             }
             final Provenance provenance = new Provenance(application.name(), application.version(), dddlensVersion);
-            final Page page = pages.applicationPage(entry.model(), entry.generated(), provenance,
-                system.map(model -> unused.of(model, application.name())).orElse(null), settings);
+            final Page page = DeploymentSections.withDeployment(pages.applicationPage(entry.model(),
+                entry.generated(), provenance, system.map(model -> unused.of(model, application.name()))
+                    .orElse(null), settings, systemPage), system.orElse(null), application.name(),
+                settings.sections());
             final Document document = pages.render(page, settings, language, target, entry.output(),
-                entry.generated(), DiagramNaming.of(entry.model().configuration().output()), links);
+                entry.generated(), DiagramNaming.of(entry.model().configuration().output()), links, trees,
+                withCopies(pages.sources(page, entry.input().provenance()), copies));
             written.add(document);
             owners.put(document.fileName(), application.name());
         }
@@ -115,11 +151,12 @@ public class WorkspacePagesService {
                     }
                 }
             }
+            diagrams.putAll(trees);
             final Page page = new SystemPageAssembler().assemble(new SystemPageInput(settings.indexName(),
                 new PageHeader(workspace.directory().getFileName().toString(), null, null, dddlensVersion),
                 system.get(), entries, unused.find(system.get()), contextMap, components, settings.sections(),
-                contractChannels));
-            final Document index = pages.render(page, settings, language, diagrams, links);
+                contractChannels, systemDiagram(target, systemOutput, "system-process-map", diagrams)));
+            final Document index = pages.render(page, settings, language, diagrams, links, sources);
             written.add(index);
             owners.put(index.fileName(), settings.indexName());
         }
@@ -133,6 +170,11 @@ public class WorkspacePagesService {
                 Finding.of(FindingCategory.FOREIGN_FILE_IN_TARGET, null, target.resolve(foreign).toString()));
         }
         return findings;
+    }
+
+    /** The sources of the project of a page, together with the copies of the repositories the run fetched. */
+    private static PageSources withCopies(final PageSources own, final SourceCopies copies) {
+        return new PageSources(own.repository(), own.commit(), own.copy(), own.types(), copies);
     }
 
     private static String systemDiagram(final Path target, final Path systemOutput, final String name,

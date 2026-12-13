@@ -14,4 +14,5 @@ de.kimmlingen.dddlens.adapter.out.java.spring.data.SpringDataTechnology
 de.kimmlingen.dddlens.adapter.out.java.spring.web.SpringWebTechnology
 de.kimmlingen.dddlens.adapter.out.java.libraries.LibrariesTechnology
 de.kimmlingen.dddlens.adapter.out.java.spring.SpringTechnology
+de.kimmlingen.dddlens.adapter.out.java.zeebe.ZeebeTechnology
 de.kimmlingen.dddlens.adapter.out.java.jmolecules.JMoleculesRoleSourceAdapter

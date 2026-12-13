@@ -1,5 +1,7 @@
 package de.kimmlingen.dddlens.application.workspace.service;
 
+import de.kimmlingen.dddlens.application.deployment.model.DeploymentOutcome;
+import de.kimmlingen.dddlens.application.deployment.service.DeploymentService;
 import de.kimmlingen.dddlens.application.diagrams.model.DiagramText;
 import de.kimmlingen.dddlens.application.diagrams.service.DiagramPageService;
 import de.kimmlingen.dddlens.application.diagrams.service.ImageRenderingService;
@@ -15,6 +17,7 @@ import de.kimmlingen.dddlens.domain.system.ApplicationInput;
 import de.kimmlingen.dddlens.domain.api.ApiSpecification;
 import de.kimmlingen.dddlens.domain.system.FrontendContribution;
 import de.kimmlingen.dddlens.domain.system.SystemAssembler;
+import de.kimmlingen.dddlens.domain.source.SourceCopies;
 import de.kimmlingen.dddlens.domain.system.SystemFinding;
 import de.kimmlingen.dddlens.domain.system.SystemModel;
 import de.kimmlingen.dddlens.domain.system.SystemSettings;
@@ -45,6 +48,7 @@ public class SystemOverviewService {
     private final ImageRenderingService images;
     private final DiagramPageService pages;
     private final FrontendContribution contribution = new FrontendContribution();
+    private final DeploymentService deployment;
 
     /**
      * Creates the service.
@@ -72,6 +76,24 @@ public class SystemOverviewService {
     public SystemOverviewService(final SystemAssembler assembler, final SystemDiagramPort diagrams,
             final SystemReportPort report, final SystemExportPort export, final ImageRenderingService images,
             final DiagramPageService pages) {
+        this(assembler, diagrams, report, export, images, pages, null);
+    }
+
+    /**
+     * Creates the service that also adds the deliveries and the catalogue of the workspace.
+     *
+     * @param assembler  assembles the system
+     * @param diagrams   writes the diagrams
+     * @param report     writes the report
+     * @param export     writes the export
+     * @param images     renders the images, {@code null} for none
+     * @param pages      puts together the diagram page, {@code null} for none
+     * @param deployment adds deliveries and catalogue, {@code null} for none
+     */
+    public SystemOverviewService(final SystemAssembler assembler, final SystemDiagramPort diagrams,
+            final SystemReportPort report, final SystemExportPort export, final ImageRenderingService images,
+            final DiagramPageService pages, final DeploymentService deployment) {
+        this.deployment = deployment;
         this.pages = pages;
         this.images = images;
         this.assembler = Objects.requireNonNull(assembler, "assembler");
@@ -84,11 +106,12 @@ public class SystemOverviewService {
      * Renders and writes the images of the diagrams of the system; images that cannot be rendered become findings
      * of the system.
      */
-    private SystemModel withImages(final SystemModel system, final SystemSettings settings) {
+    private SystemModel withImages(final SystemModel system, final SystemSettings settings,
+            final SourceCopies copies) {
         if (images == null) {
             return system;
         }
-        final List<DiagramText> texts = diagrams.texts(system, settings);
+        final List<DiagramText> texts = diagrams.texts(system, settings, copies);
         final ImageRenderingService.ImageOutcome outcome = images.renderTexts(texts, settings.formats(),
             settings.svg());
         final List<Document> written = new ArrayList<>(outcome.images());
@@ -143,8 +166,8 @@ public class SystemOverviewService {
             final List<AnalysedFrontend> frontends, final Map<String, List<ApiSpecification>> contracts) {
         try {
             final SystemModel system = assembler.assemble(workspace, inputs, contracts);
-            return system.unknownReferences().isEmpty() ? Optional.of(contribution.apply(system, frontends,
-                workspace.relations()))
+            return system.unknownReferences().isEmpty() ? Optional.of(delivered(workspace,
+                contribution.apply(system, frontends, workspace.relations())))
                 : Optional.empty();
         } catch (final RuntimeException e) {
             return Optional.empty();
@@ -198,11 +221,16 @@ public class SystemOverviewService {
                 + workspace.file().getFileName() + ": " + system.unknownReferences().stream()
                     .map(SystemFinding::message).collect(Collectors.joining("; ")));
         }
-        system = contribution.apply(system, frontends, workspace.relations());
+        try {
+            system = delivered(workspace, contribution.apply(system, frontends, workspace.relations()));
+        } catch (final RuntimeException e) {
+            return SystemResult.failed(output, failure(e));
+        }
         final Path page;
         try {
-            diagrams.write(system, workspace.system());
-            final SystemModel reported = withImages(system, workspace.system());
+            final SourceCopies copies = copies(workspace);
+            diagrams.write(system, workspace.system(), copies);
+            final SystemModel reported = withImages(system, workspace.system(), copies);
             export.write(reported, workspace.system());
             page = report.write(reported, workspace.system());
             system = reported;
@@ -228,5 +256,36 @@ public class SystemOverviewService {
         return exception.getClass().getSimpleName() + (trace.length == 0 ? ""
             : " at " + trace[0].getClassName().substring(trace[0].getClassName().lastIndexOf('.') + 1) + "."
                 + trace[0].getMethodName() + ":" + trace[0].getLineNumber());
+    }
+
+    /**
+     * The copies of the repositories the last run fetched for the deliveries of the workspace.
+     *
+     * @param workspace the whole workspace
+     * @return the copies; none without deliveries
+     */
+    public SourceCopies copies(final Workspace workspace) {
+        return deployment == null ? SourceCopies.NONE : deployment.copies(workspace);
+    }
+
+    /**
+     * Fetches and renders the deliveries of the workspace with the options of the run, before the system is
+     * assembled; without it the first system of a run gathers them with the defaults.
+     *
+     * @param workspace the whole workspace
+     * @param checkouts folder for copies; {@code null} for that of the workspace
+     * @param fetch     {@code false} to use existing copies only
+     * @return what was gathered; empty if the workspace names no deliveries
+     */
+    public DeploymentOutcome prepareDeployment(final Workspace workspace, final Path checkouts, final boolean fetch) {
+        if (deployment != null && workspace.deployment().any()) {
+            return deployment.prepare(workspace, checkouts, fetch);
+        }
+        return DeploymentOutcome.NONE;
+    }
+
+    /** Adds the deliveries and the catalogue of the workspace, if it names any. */
+    private SystemModel delivered(final Workspace workspace, final SystemModel system) {
+        return deployment == null ? system : deployment.apply(workspace, system);
     }
 }

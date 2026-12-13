@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" id="D" targetNamespace="x">
+  <process id="draft" name="Draft" isExecutable="false">
+    <serviceTask id="Task_empty" name="Empty">
+      <extensionElements>
+        <zeebe:taskDefinition type="" retries="" />
+        <zeebe:properties><zeebe:property /></zeebe:properties>
+      </extensionElements>
+    </serviceTask>
+    <receiveTask id="Task_wait" messageRef="Message_1x8d9q" />
+    <scriptTask id="Task_script">
+      <extensionElements><zeebe:script expression="=a + b" resultVariable="sum" /></extensionElements>
+    </scriptTask>
+    <manualTask id="Task_manual" /><sendTask id="Task_send" /><task id="Task_plain" />
+    <parallelGateway id="G1" /><inclusiveGateway id="G2" /><eventBasedGateway id="G3" /><complexGateway id="G4" />
+    <intermediateThrowEvent id="Throw_signal"><signalEventDefinition /></intermediateThrowEvent>
+    <intermediateCatchEvent id="Catch_date"><timerEventDefinition><timeDate>2027-01-01T00:00:00Z</timeDate></timerEventDefinition></intermediateCatchEvent>
+    <intermediateCatchEvent id="Catch_cycle"><timerEventDefinition><timeCycle>R3/PT1H</timeCycle></timerEventDefinition></intermediateCatchEvent>
+    <endEvent id="End_terminate"><terminateEventDefinition /></endEvent>
+    <endEvent id="End_escalation"><escalationEventDefinition /></endEvent>
+    <intermediateCatchEvent id="Catch_condition"><conditionalEventDefinition /></intermediateCatchEvent>
+    <intermediateThrowEvent id="Throw_link"><linkEventDefinition /></intermediateThrowEvent>
+    <intermediateThrowEvent id="Throw_compensate"><compensateEventDefinition /></intermediateThrowEvent>
+    <endEvent id="End_cancel"><cancelEventDefinition /></endEvent>
+    <transaction id="Tx" /><adHocSubProcess id="AdHoc" />
+  </process>
+  <message id="Message_1x8d9q" name="Message_1x8d9q"><extensionElements><zeebe:subscription correlationKey="" /></extensionElements></message>
+</definitions>

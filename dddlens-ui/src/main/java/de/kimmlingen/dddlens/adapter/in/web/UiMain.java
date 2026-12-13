@@ -61,6 +61,7 @@ public final class UiMain {
             System.exit(INVALID_INPUT);
             return;
         }
+        DddlensRunner.prepareMachine();
         ServerLog.install(ServerLog.file());
         System.exit(run(options, out));
     }
@@ -123,7 +124,8 @@ public final class UiMain {
             runner.clearCopies(), runner.loadCodeStates(), runner.checkCodeState(),
             runner.choosePath(), runner.loadApplicationFiles(), runner.readApplicationFile(), runner.checkPathDialog(),
             runner.openInIde(), runner.loadEffectiveConfiguration(), runner.setPrefix(), runner.assignChannel(),
-            runner.declareExternalChannel());
+            runner.declareExternalChannel(), runner.addProcessSource(),
+            runner.assignProcessMessage(), runner.assignDeployment(), runner.fetchChartDependencies());
         if (options.workspace() != null) {
             try {
                 useCases.openWorkspace().execute(options.workspace());
@@ -132,7 +134,8 @@ public final class UiMain {
                 return new Started(null, INVALID_INPUT);
             }
         }
-        final UiServer server = new UiServer(options.host(), options.port(), useCases, ServerLog.file());
+        final UiServer server = new UiServer(options.host(), options.port(), useCases, ServerLog.file(),
+            DddlensRunner.machine());
         final int port;
         try {
             port = server.start();

@@ -1,5 +1,6 @@
 package de.kimmlingen.dddlens.adapter.in.web;
 
+import de.kimmlingen.dddlens.application.workspace.model.DddlensHome;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
@@ -24,7 +25,7 @@ import java.util.logging.LogRecord;
 import java.util.logging.Logger;
 
 /**
- * The log of the server: everything from INFO on goes to {@code .dddlens/logs/server.log} in the folder of the user,
+ * The log of the server: everything from INFO on goes to {@code logs/server.log} in the central folder of dddlens,
  * warnings and errors also to the terminal. Past {@value #LIMIT} bytes the file becomes {@code server.log.1}, the
  * older ones move on, and {@value #KEPT} of them stay.
  */
@@ -42,6 +43,17 @@ final class ServerLog {
     /** Loggers whose messages below a warning are of no interest, e.g. a warning for every type not found. */
     private static final List<String> QUIET = List.of("sootup", "org.eclipse.jetty", "io.javalin");
 
+    /**
+     * Loggers whose warnings are of no interest either: the Maven resolver creates every lock name mapper at its start,
+     * among them one that asks for the name of the host and warns with a stack trace where it has none, e.g. in a
+     * container without network, although dddlens never uses that mapper.
+     */
+    static final List<String> SILENT = List.of(
+        "org.eclipse.aether.internal.impl.synccontext.named.DiscriminatingNameMapper");
+
+    /** The configured loggers; the logging keeps loggers only weakly, and a collected one would lose its level. */
+    private static final List<Logger> CONFIGURED = new ArrayList<>();
+
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS");
 
     private ServerLog() {
@@ -58,7 +70,7 @@ final class ServerLog {
     static Path file() {
         final String set = System.getProperty(PROPERTY);
         return set != null && !set.isBlank() ? Path.of(set)
-            : Path.of(System.getProperty("user.home"), ".dddlens", "logs", "server.log");
+            : DddlensHome.current().logs().resolve("server.log");
     }
 
     /**
@@ -84,8 +96,23 @@ final class ServerLog {
         } catch (final UncheckedIOException e) {
             System.err.println("dddlens ui: no log in " + file + ": " + e.getCause().getMessage());
         }
+        quiet();
+    }
+
+    /**
+     * Raises the level of the loggers in {@link #QUIET} to warnings and of those in {@link #SILENT} to errors.
+     */
+    static synchronized void quiet() {
+        CONFIGURED.clear();
         for (final String quiet : QUIET) {
-            Logger.getLogger(quiet).setLevel(Level.WARNING);
+            final Logger logger = Logger.getLogger(quiet);
+            logger.setLevel(Level.WARNING);
+            CONFIGURED.add(logger);
+        }
+        for (final String silent : SILENT) {
+            final Logger logger = Logger.getLogger(silent);
+            logger.setLevel(Level.SEVERE);
+            CONFIGURED.add(logger);
         }
     }
 

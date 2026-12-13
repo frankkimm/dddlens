@@ -19,3 +19,6 @@ classes:
   - { class: model.Period, role: VALUE_OBJECT }
   - { class: repository.BookRepository, role: REPOSITORY, aggregate: model.Book }
   - { class: repository.LoanRepository, role: REPOSITORY, aggregate: model.Loan }
+
+output:
+  formats: [nomnoml, plantuml, html]   # without svg: no images, no renderers needed

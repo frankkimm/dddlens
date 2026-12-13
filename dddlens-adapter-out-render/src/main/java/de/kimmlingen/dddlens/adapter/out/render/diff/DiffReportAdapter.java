@@ -5,6 +5,7 @@ import de.kimmlingen.dddlens.application.comparison.model.DiffOutput;
 import de.kimmlingen.dddlens.application.comparison.model.WorkspaceDiff;
 import de.kimmlingen.dddlens.application.comparison.port.out.DiffReportPort;
 import de.kimmlingen.dddlens.application.service.Labels;
+import de.kimmlingen.dddlens.domain.deployment.DeploymentComparison;
 import de.kimmlingen.dddlens.domain.diff.ChangeKind;
 import de.kimmlingen.dddlens.domain.diff.DiffCondition;
 import de.kimmlingen.dddlens.domain.diff.DiffSummary;
@@ -27,6 +28,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -297,7 +299,16 @@ public class DiffReportAdapter implements DiffReportPort {
                 + (change.link().fromPartition().isEmpty() ? "" : " [" + change.link().fromPartition() + "]"),
                 change.link().to(), change.link().concepts());
         }
-        for (final MarkdownSection section : List.of(participants, connections, relationships, concepts)) {
+        final MarkdownSection deployment = section("###", labels, "diff.system.deployment", "diff.system.environment",
+            "diff.relationFrom", "diff.system.aspect", "diff.system.subject", "diff.before", "diff.after");
+        for (final DeploymentComparison.Difference change : diff.deployment()) {
+            deployment.row(change.environment() == null ? "–" : change.environment(), change.application(),
+                change.aspect().name().toLowerCase(Locale.ROOT), code(change.subject()),
+                change.before() == null ? "–" : code(change.before()),
+                change.after() == null ? "–" : code(change.after()));
+        }
+        for (final MarkdownSection section : List.of(participants, connections, relationships, concepts,
+            deployment)) {
             if (section.hasContent()) {
                 sections.add(section);
             }

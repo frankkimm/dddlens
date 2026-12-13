@@ -81,7 +81,6 @@ package "Domain" as F_Domain <<Layer>> {
     class "⟦d:dom⟧ ConceptualDependencyDerivation" as C_Parts__ConceptualDependencyDerivation <<DomainService>>
     class "⟦d:dom⟧ MainSubject" as C_Parts__MainSubject <<DomainService>>
     class "⟦d:dom⟧ PartitionAssignmentService" as C_Parts__PartitionAssignmentService <<DomainService>>
-    class "⟦d:dom⟧ PartitionRelationDerivation" as C_Parts__PartitionRelationDerivation <<DomainService>>
   }
   package "Analysis" as F_Analysis <<Part>> {
     class "⟦d:dom⟧ ConfidenceRule" as C_Analysis__ConfidenceRule <<DomainService>>
@@ -95,6 +94,9 @@ package "Domain" as F_Domain <<Layer>> {
     class "⟦d:dom⟧ ModuleCutService" as C_Role_model__ModuleCutService <<DomainService>>
     class "⟦d:dom⟧ ModuleLayerService" as C_Role_model__ModuleLayerService <<DomainService>>
     class "⟦d:dom⟧ ModuleRuleService" as C_Role_model__ModuleRuleService <<DomainService>>
+  }
+  package "Workspace and system" as F_Workspace_and_system <<Part>> {
+    class "⟦d:dom⟧ DeploymentProposal" as C_Workspace_and_system__DeploymentProposal <<DomainService>>
   }
   package "Frontends" as F_Frontends <<Part>> {
     class "⟦d:dom⟧ FrontendDetection" as C_Frontends__FrontendDetection <<DomainService>>
@@ -116,9 +118,9 @@ package "Outbound ports" as F_Outbound_ports <<Layer>> {
     class "⟦out:app⟧ ApiTextPort" as C_Workspace_and_system__ApiTextPort <<SecondaryPort>>
     class "⟦out:app⟧ ArtifactResolutionPort" as C_Workspace_and_system__ArtifactResolutionPort <<SecondaryPort>>
     class "⟦out:app⟧ BuildPort" as C_Workspace_and_system__BuildPort <<SecondaryPort>>
+    class "⟦out:app⟧ DeploymentAnalysisPort" as C_Workspace_and_system__DeploymentAnalysisPort <<SecondaryPort>>
+    class "⟦out:app⟧ DeploymentSourcesPort" as C_Workspace_and_system__DeploymentSourcesPort <<SecondaryPort>>
     class "⟦out:app⟧ FrontendFolderPort" as C_Workspace_and_system__FrontendFolderPort <<SecondaryPort>>
-    class "⟦out:app⟧ ProjectRevisionPort" as C_Workspace_and_system__ProjectRevisionPort <<SecondaryPort>>
-    class "⟦out:app⟧ ProjectStructurePort" as C_Workspace_and_system__ProjectStructurePort <<SecondaryPort>>
   }
   package "Role model" as F_Role_model <<Part>> {
     class "⟦out:app⟧ ConfigurationPort" as C_Role_model__ConfigurationPort <<SecondaryPort>>
@@ -132,15 +134,15 @@ package "Outbound adapters" as F_Outbound_adapters <<Layer>> {
   class "⟦a.out:aor⟧ AnalysisReportAdapter" as C_Outbound_adapters__AnalysisReportAdapter <<Adapter>>
   class "⟦a.out:api⟧ ApiTextAdapter" as C_Outbound_adapters__ApiTextAdapter <<Adapter>>
   class "⟦a.out:jav⟧ ApplicationSettingsAdapter" as C_Outbound_adapters__ApplicationSettingsAdapter <<Adapter>>
+  class "⟦a.out:pro⟧ BpmnProcessModelAdapter" as C_Outbound_adapters__BpmnProcessModelAdapter <<Adapter>>
   class "⟦a.out:jav⟧ ClassFileInventoryAdapter" as C_Outbound_adapters__ClassFileInventoryAdapter <<Adapter>>
+  class "⟦a.out:aoy⟧ DeploymentExtensionsAdapter" as C_Outbound_adapters__DeploymentExtensionsAdapter <<Adapter>>
+  class "⟦a.out:aog⟧ DeploymentSourcesAdapter" as C_Outbound_adapters__DeploymentSourcesAdapter <<Adapter>>
   class "⟦a.out:jav⟧ EcjSourceCompilationAdapter" as C_Outbound_adapters__EcjSourceCompilationAdapter <<Adapter>>
   class "⟦a.out:api⟧ FrontendFolderAdapter" as C_Outbound_adapters__FrontendFolderAdapter <<Adapter>>
   class "⟦a.out:aog⟧ GitCheckoutAdapter" as C_Outbound_adapters__GitCheckoutAdapter <<Adapter>>
   class "⟦a.out:aog⟧ GitProjectRevisionAdapter" as C_Outbound_adapters__GitProjectRevisionAdapter <<Adapter>>
   class "⟦a.out:aop3⟧ HexagonalApplicationProfileAdapter" as C_Outbound_adapters__HexagonalApplicationProfileAdapter <<Adapter>>
-  class "⟦a.out:aop3⟧ HexagonalProfileAdapter" as C_Outbound_adapters__HexagonalProfileAdapter <<Adapter>>
-  class "⟦a.out:jav⟧ JMoleculesRoleSourceAdapter" as C_Outbound_adapters__JMoleculesRoleSourceAdapter <<Adapter>>
-  class "⟦a.out:aop3⟧ LayeredProfileAdapter" as C_Outbound_adapters__LayeredProfileAdapter <<Adapter>>
 }
 C_Callers__AnalyzeCommand --> C_Analysis__AnalyzeWorkspaceUseCase
 C_Application__AdapterCode --> C_Application__AdapterCodeAdapter_ClassFileAdapterCode
@@ -154,8 +156,6 @@ C_Analysis__AnalyzeWorkspaceUseCase --> C_Analysis__AnalyzeWorkspaceHandler
 C_Analysis__AnalysisExportPort --> C_Outbound_adapters__AnalysisExportAdapter
 C_Analysis__AnalysisReportPort --> C_Outbound_adapters__AnalysisReportAdapter
 C_Analysis__ArchitectureProfilePort --> C_Outbound_adapters__HexagonalApplicationProfileAdapter
-C_Analysis__ArchitectureProfilePort --> C_Outbound_adapters__HexagonalProfileAdapter
-C_Analysis__ArchitectureProfilePort --> C_Outbound_adapters__LayeredProfileAdapter
 C_Analysis__AnalysisService --> C_Analysis__AnalysisExportPort
 C_Analysis__AnalysisService --> C_Analysis__AnalysisReportPort
 C_Analysis__AnalysisService --> C_Analysis__ArchitectureProfilePort
@@ -170,10 +170,11 @@ C_Analysis__AnalyzeWorkspaceHandler --> C_Analysis__AnalysisService
 C_Analysis__AnalyzeWorkspaceHandler --> C_Analysis__ContractDiscoveryService
 C_Analysis__AnalyzeWorkspaceHandler --> C_Workspace_and_system__FrontendFolderPort
 C_Analysis__AnalyzeWorkspaceHandler --> C_Frontends__FrontendDetection
+C_Workspace_and_system__DeploymentAnalysisPort --> C_Outbound_adapters__DeploymentExtensionsAdapter
+C_Workspace_and_system__DeploymentSourcesPort --> C_Outbound_adapters__DeploymentSourcesAdapter
 C_Workspace_and_system__ApiTextPort --> C_Outbound_adapters__ApiTextAdapter
 C_Workspace_and_system__FrontendFolderPort --> C_Outbound_adapters__FrontendFolderAdapter
 C_Role_model__ConventionReportService --> C_Role_model__DataAccessDerivation
-C_Workspace_and_system__ProjectRevisionPort --> C_Outbound_adapters__GitProjectRevisionAdapter
 C_Analysis__ModuleEvidence --> C_Analysis__ConfidenceRule
 C_Analysis__ModuleEvidence --> C_Role_model__ModuleLayerService
 C_Analysis__ModuleEvidence --> C_Role_model__ModuleRuleService
@@ -184,14 +185,14 @@ C_Role_model__ModuleRuleService --> C_Role_model__LibraryGroups
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |= Modules |
-|<#EEE8D5> ApplicationService | d — Domain | aog — dddlens-adapter-out-git | out — dddlens-output |
-|<#E0E0E0> DomainService | app — Application | aop3 — dddlens-adapter-out-profiles |  |
-|<#D5E8D4> PrimaryPort | in — Inbound port | aor — dddlens-adapter-out-render |  |
-|<#FFE6CC> SecondaryPort | out — Outbound port | api — dddlens-api |  |
-|<#D5E8D4> Controller | a.in — Inbound adapter | app — dddlens-application |  |
-|<#F8CECC> Adapter | a.out — Outbound adapter | cli — dddlens-cli |  |
-|<#FFFFFF> More |  | dom — dddlens-domain |  |
-|  |  | jav — dddlens-java |  |
+|<#EEE8D5> ApplicationService | d — Domain | aog — dddlens-adapter-out-git | jav — dddlens-java |
+|<#E0E0E0> DomainService | app — Application | aop3 — dddlens-adapter-out-profiles | out — dddlens-output |
+|<#D5E8D4> PrimaryPort | in — Inbound port | aor — dddlens-adapter-out-render | pro — dddlens-process |
+|<#FFE6CC> SecondaryPort | out — Outbound port | aoy — dddlens-adapter-out-yaml |  |
+|<#D5E8D4> Controller | a.in — Inbound adapter | api — dddlens-api |  |
+|<#F8CECC> Adapter | a.out — Outbound adapter | app — dddlens-application |  |
+|<#FFFFFF> More |  | cli — dddlens-cli |  |
+|  |  | dom — dddlens-domain |  |
 endlegend
 right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
 @enduml

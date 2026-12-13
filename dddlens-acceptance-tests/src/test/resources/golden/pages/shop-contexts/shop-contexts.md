@@ -22,7 +22,7 @@ shop-contexts 1.0.0 · dddlens ${dddlens.version}
 
 ## Parts
 
-[Parts of the application](../domain/overview.html)
+![Parts of the application](../domain/overview.plantuml.svg)
 
 | Part | Kind | Classification | Description |
 |---|---|---|---|
@@ -54,13 +54,13 @@ shop-contexts 1.0.0 · dddlens ${dddlens.version}
 
 ### Aggregate Invoice
 
-[Aggregate Invoice](../domain/aggregate-Invoice.html)
+![Aggregate Invoice](../domain/aggregate-Invoice.plantuml.svg)
 
 <a id="aggregate-order"></a>
 
 ### Aggregate Order
 
-[Aggregate Order](../domain/aggregate-Order.html)
+![Aggregate Order](../domain/aggregate-Order.plantuml.svg)
 
 <a id="use-cases"></a>
 
@@ -86,13 +86,13 @@ shop-contexts 1.0.0 · dddlens ${dddlens.version}
 
 ### InvoiceService
 
-[Use case InvoiceService](../use-cases/use-case-InvoiceService.html)
+![Use case InvoiceService](../use-cases/use-case-InvoiceService.plantuml.svg)
 
 <a id="use-case-orderservice"></a>
 
 ### OrderService
 
-[Use case OrderService](../use-cases/use-case-OrderService.html)
+![Use case OrderService](../use-cases/use-case-OrderService.plantuml.svg)
 
 <a id="ports-and-adapters"></a>
 

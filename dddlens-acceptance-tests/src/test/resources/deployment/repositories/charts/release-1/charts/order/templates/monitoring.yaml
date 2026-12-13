@@ -1,0 +1,22 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  selector:
+    matchLabels:
+      app: order
+  endpoints:
+    - port: http
+      path: /q/metrics
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  groups:
+    - name: order
+      rules:
+        - alert: OrderErrors
+          expr: rate(http_server_requests_seconds_count{status="500"}[5m]) > 1

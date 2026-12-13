@@ -1,6 +1,7 @@
 package de.kimmlingen.dddlens.domain.system;
 
 import de.kimmlingen.dddlens.domain.diagram.ImageSettings;
+import de.kimmlingen.dddlens.domain.diagram.OutputFormats;
 import de.kimmlingen.dddlens.domain.diagram.PageSettings;
 import java.nio.file.Path;
 import java.util.List;
@@ -13,7 +14,7 @@ import java.util.Objects;
  * @param explicitOutput {@code true} if the workspace file names the output directory
  * @param language       language of the labels ({@code de} or {@code en}), or {@code null} for the default
  * @param strict         {@code true} if findings of the system count as errors
- * @param formats        formats of the system diagrams, {@code null} for the output as without this setting
+ * @param formats        formats of the system diagrams; without this setting {@link OutputFormats#DEFAULT}
  * @param svg            how the images of the system diagrams are rendered; used only with the format {@code svg}
  * @param page           diagram page of the system; written only with the format {@code svg}
  * @param useCaseDepth   how far the views of the use cases continue into other applications; 0 for not at all
@@ -37,7 +38,7 @@ public record SystemSettings(Path output, boolean explicitOutput, String languag
      * @param explicitOutput named in the workspace file
      * @param language       language or {@code null}
      * @param strict         strict mode
-     * @param formats        formats or {@code null}
+     * @param formats        formats; {@code null} becomes {@link OutputFormats#DEFAULT}
      * @param svg            image settings; {@code null} becomes the defaults
      * @param page           diagram page; {@code null} becomes the default page
      * @param useCaseDepth   depth of the continuation; not negative
@@ -49,7 +50,7 @@ public record SystemSettings(Path output, boolean explicitOutput, String languag
         }
         output = output.normalize();
         language = language == null || language.isBlank() ? null : language.strip();
-        formats = formats == null ? null : List.copyOf(formats);
+        formats = formats == null ? OutputFormats.DEFAULT : List.copyOf(formats);
         svg = svg == null ? ImageSettings.defaults() : svg;
         page = page == null ? PageSettings.defaults() : page;
         if (useCaseDepth < 0) {
@@ -74,7 +75,7 @@ public record SystemSettings(Path output, boolean explicitOutput, String languag
     }
 
     /**
-     * Creates settings without formats, images and page.
+     * Creates settings with the default formats, images and page.
      *
      * @param output         absolute output directory
      * @param explicitOutput named in the workspace file

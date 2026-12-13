@@ -50,15 +50,18 @@ a.out — Outbound adapter
 [<LGS> Modules |
 aog — dddlens-adapter-out-git
 aor — dddlens-adapter-out-render
+aoy — dddlens-adapter-out-yaml
 api — dddlens-api
 app — dddlens-application
 cli — dddlens-cli
 dom — dddlens-domain
 jav — dddlens-java
-mp — dddlens-maven-plugin
 ]
 [<LGS> Modules |
+mp — dddlens-maven-plugin
 out — dddlens-output
+pro — dddlens-process
+rb — dddlens-renderer-bpmn
 ui — dddlens-ui
 ]
 ]
@@ -86,6 +89,7 @@ ui — dddlens-ui
 ]
 [<AF> Workspace and system <<Part>>|
 [<AS> ⟦app:app⟧ CodeFactsService <<ApplicationService>> ]
+[<AS> ⟦app:app⟧ DeploymentService <<ApplicationService>> ]
 ]
 [<AF> Role model <<Part>>|
 [<AS> ⟦app:app⟧ ConventionReportService <<ApplicationService>> ]
@@ -94,9 +98,8 @@ ui — dddlens-ui
 [<AF> Diagrams <<Part>>|
 [<AS> ⟦app:app⟧ DiagramPageService <<ApplicationService>> ]
 [<AS> ⟦app:app⟧ DiagramRenderingService <<ApplicationService>> ]
-[<AS> ⟦app:app⟧ DiagramSelectionService <<ApplicationService>> ]
 ]
-[<ND> + 37 more <<More>> ]
+[<ND> + 40 more <<More>> ]
 ]
 [<AF> Domain <<Layer>>|
 [<AF> Use case views <<Part>>|
@@ -104,11 +107,14 @@ ui — dddlens-ui
 ]
 [<AF> Workspace and system <<Part>>|
 [<DS> ⟦d:dom⟧ AnticorruptionLayerRule <<DomainService>> ]
+[<DS> ⟦d:dom⟧ CatalogCheck <<DomainService>> ]
 [<DS> ⟦d:dom⟧ ChannelAssignmentService <<DomainService>> ]
 [<DS> ⟦d:dom⟧ ChannelRelations <<DomainService>> ]
+[<DS> ⟦d:dom⟧ ConfigurationFlow <<DomainService>> ]
 [<DS> ⟦d:dom⟧ ConformistRule <<DomainService>> ]
 [<DS> ⟦d:dom⟧ CrossApplicationViewService <<DomainService>> ]
-[<DS> ⟦d:dom⟧ FrontendContribution <<DomainService>> ]
+[<DS> ⟦d:dom⟧ DeliveryCheck <<DomainService>> ]
+[<DS> ⟦d:dom⟧ DeploymentSections <<DomainService>> ]
 ]
 [<AF> Frontends <<Part>>|
 [<DS> ⟦d:dom⟧ ApiMatchingService <<DomainService>> ]
@@ -116,17 +122,14 @@ ui — dddlens-ui
 ]
 [<AF> Diagrams <<Part>>|
 [<DS> ⟦d:dom⟧ ApplicationPageAssembler <<DomainService>> ]
-[<DS> ⟦d:dom⟧ DiagramContent <<DomainService>> ]
-[<DS> ⟦d:dom⟧ DisplaySettings <<DomainService>> ]
 ]
 [<AF> Parts <<Part>>|
 [<DS> ⟦d:dom⟧ ConceptualDependencyDerivation <<DomainService>> ]
 ]
 [<AF> Role model <<Part>>|
 [<DS> ⟦d:dom⟧ DataAccessDerivation <<DomainService>> ]
-[<DS> ⟦d:dom⟧ FailureChain <<DomainService>> ]
 ]
-[<ND> + 24 more <<More>> ]
+[<ND> + 39 more <<More>> ]
 ]
 [<AF> Outbound ports <<Layer>>|
 [<AF> Adapter model <<Part>>|
@@ -138,23 +141,23 @@ ui — dddlens-ui
 [<SP> ⟦out:app⟧ AdapterDiagramPort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ DiagramPagePort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ DiagramRenderPort <<SecondaryPort>> ]
-[<SP> ⟦out:app⟧ DocumentationPagePort <<SecondaryPort>> ]
 ]
 [<AF> Workspace and system <<Part>>|
 [<SP> ⟦out:app⟧ ApiDescriptionPort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ ApiTextPort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ ArtifactResolutionPort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ BuildPort <<SecondaryPort>> ]
-[<SP> ⟦out:app⟧ FrontendSourcePort <<SecondaryPort>> ]
+[<SP> ⟦out:app⟧ CatalogPort <<SecondaryPort>> ]
+[<SP> ⟦out:app⟧ DeploymentAnalysisPort <<SecondaryPort>> ]
+[<SP> ⟦out:app⟧ DeploymentSourcesPort <<SecondaryPort>> ]
 ]
 [<AF> Analysis <<Part>>|
 [<SP> ⟦out:app⟧ ArchitectureProfilePort <<SecondaryPort>> ]
 ]
 [<AF> Role model <<Part>>|
 [<SP> ⟦out:app⟧ ConfigurationPort <<SecondaryPort>> ]
-[<SP> ⟦out:app⟧ EnhancementPort <<SecondaryPort>> ]
 ]
-[<ND> + 25 more <<More>> ]
+[<ND> + 30 more <<More>> ]
 ]
 [<AF> Outbound adapters <<Layer>>|
 [<AD> ⟦a.out:jav⟧ AdapterCodeAdapter <<Adapter>> ]
@@ -164,15 +167,15 @@ ui — dddlens-ui
 [<AD> ⟦a.out:jav⟧ ApplicationSettingsAdapter <<Adapter>> ]
 [<AD> ⟦a.out:out⟧ AsciiDocPageAdapter <<Adapter>> ]
 [<AD> ⟦a.out:api⟧ AsyncApiExtension <<Adapter>> ]
+[<AD> ⟦a.out:rb⟧ BpmnImageRenderAdapter <<Adapter>> ]
+[<AD> ⟦a.out:pro⟧ BpmnProcessModelAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aoy⟧ CatalogExtensionsAdapter <<Adapter>> ]
 [<AD> ⟦a.out:jav⟧ ClassFileInventoryAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aoy⟧ DeploymentExtensionsAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aog⟧ DeploymentSourcesAdapter <<Adapter>> ]
 [<AD> ⟦a.out:jav⟧ DlcSequenceDiagramAdapter <<Adapter>> ]
 [<AD> ⟦a.out:jav⟧ EcjSourceCompilationAdapter <<Adapter>> ]
-[<AD> ⟦a.out:jav⟧ EnhancementAdapter <<Adapter>> ]
-[<AD> ⟦a.out:aor⟧ FileOutputAdapter <<Adapter>> ]
-[<AD> ⟦a.out:aor⟧ GeneratedPagesOutputAdapter <<Adapter>> ]
-[<AD> ⟦a.out:aog⟧ GitCheckoutAdapter <<Adapter>> ]
-[<AD> ⟦a.out:aog⟧ GitProjectRevisionAdapter <<Adapter>> ]
-[<ND> + 33 more <<More>> ]
+[<ND> + 39 more <<More>> ]
 ]
 [<CT>⟦a.in:cli⟧ RunCommand <<Controller>>]  -> [<PP>⟦in:app⟧ RunWorkspaceUseCase <<PrimaryPort>>]
 [<CT>⟦a.in:mp⟧ WorkspaceMojo <<Controller>>]  -> [<PP>⟦in:app⟧ RunWorkspaceUseCase <<PrimaryPort>>]
@@ -183,20 +186,22 @@ ui — dddlens-ui
 [<SP>⟦out:app⟧ ApplicationSettingsPort <<SecondaryPort>>]  -> [<AD>⟦a.out:jav⟧ ApplicationSettingsAdapter <<Adapter>>]
 [<AS>⟦app:app⟧ AdapterModelService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ AdapterSourcePort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ AdapterModelService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ApplicationSettingsPort <<SecondaryPort>>]
+[<SP>⟦out:app⟧ CatalogPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aoy⟧ CatalogExtensionsAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ DeploymentAnalysisPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aoy⟧ DeploymentExtensionsAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ DeploymentSourcesPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aog⟧ DeploymentSourcesAdapter <<Adapter>>]
+[<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ CatalogPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ DeploymentAnalysisPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ DeploymentSourcesPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ ConfigurationFlow <<DomainService>>]
+[<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ DeliveryCheck <<DomainService>>]
+[<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ CatalogCheck <<DomainService>>]
 [<SP>⟦out:app⟧ AdapterDiagramPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aor⟧ AdapterDiagramAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ DocumentationPagePort <<SecondaryPort>>]  -> [<AD>⟦a.out:out⟧ AsciiDocPageAdapter <<Adapter>>]
 [<AS>⟦app:app⟧ DiagramPageService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ DiagramPagePort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ DiagramRenderingService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ AdapterDiagramPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ DiagramRenderingService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ DiagramRenderPort <<SecondaryPort>>]
-[<AS>⟦app:app⟧ DiagramRenderingService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DiagramSelectionService <<ApplicationService>>]
-[<AS>⟦app:app⟧ DiagramRenderingService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ EnhancementPort <<SecondaryPort>>]
-[<AS>⟦app:app⟧ DiagramRenderingService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ DisplaySettings <<DomainService>>]
-[<AS>⟦app:app⟧ DiagramRenderingService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ FailureChain <<DomainService>>]
-[<AS>⟦app:app⟧ DiagramSelectionService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ DiagramContent <<DomainService>>]
-[<AS>⟦app:app⟧ DiagramSelectionService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ DisplaySettings <<DomainService>>]
 [<SP>⟦out:app⟧ ApiDescriptionPort <<SecondaryPort>>]  -> [<AD>⟦a.out:api⟧ AsyncApiExtension <<Adapter>>]
 [<SP>⟦out:app⟧ ApiTextPort <<SecondaryPort>>]  -> [<AD>⟦a.out:api⟧ ApiTextAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ EnhancementPort <<SecondaryPort>>]  -> [<AD>⟦a.out:jav⟧ EnhancementAdapter <<Adapter>>]
 [<AS>⟦app:app⟧ ConventionReportService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ConventionService <<ApplicationService>>]
 [<AS>⟦app:app⟧ ConventionReportService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ DataAccessDerivation <<DomainService>>]
 [<DS>⟦d:dom⟧ ApiMatchingService <<DomainService>>]  -> [<DS>⟦d:dom⟧ ApiPaths <<DomainService>>]
+[<DS>⟦d:dom⟧ DeploymentSections <<DomainService>>]  -> [<DS>⟦d:dom⟧ ApiPaths <<DomainService>>]

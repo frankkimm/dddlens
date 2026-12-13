@@ -116,13 +116,46 @@ class WizardAcceptanceTest {
 
         final Wizard.Saved saved = runner.saveWorkspace().execute(new Wizard.Save(documentation.toString(),
             List.of(withKind(orders.proposal(), "SOURCES", orders.proposal().name())), false, List.of(),
-            List.of(web)));
+            List.of(web), List.of()));
 
         assertThat(saved.problems()).isEmpty();
         assertThat(Files.readString(documentation.resolve("dddlens-workspace.yaml"), StandardCharsets.UTF_8))
             .contains("frontends:", "name: shop-web", "directory: ../shop-web", "- ../shop-web/api/orders-api.yaml",
                 "{ prefix: /api/orders-service, application: " + orders.proposal().name() + ", rewrite: \"\" }")
             .doesNotContain("/api/payment-service");
+    }
+
+    @Test
+    @DisplayName("proposes the charts of a project with an environment per file of values and writes them")
+    void shouldProposeAndWriteDeliveries() throws IOException {
+        Files.createDirectories(project.resolve("helm/order/templates"));
+        Files.writeString(project.resolve("helm/order/Chart.yaml"), "apiVersion: v2\nname: order\nversion: 1.0.0\n",
+            StandardCharsets.UTF_8);
+        Files.writeString(project.resolve("helm/order/values.yaml"), "replicas: 1\n", StandardCharsets.UTF_8);
+        Files.writeString(project.resolve("helm/order/values-prod.yaml"), "replicas: 3\n", StandardCharsets.UTF_8);
+
+        final Wizard.Inspection inspection = runner.inspectSources().execute(new Wizard.Sources(
+            documentation.toString(), List.of(project.toString())));
+
+        final Wizard.Found orders = inspection.projects().getFirst();
+        final Wizard.DeploymentEntry delivery = orders.deployment();
+        assertThat(delivery).isNotNull();
+        assertThat(delivery.repository()).isEqualTo("../order-adapters");
+        assertThat(delivery.ref()).isEqualTo("HEAD");
+        assertThat(delivery.charts()).singleElement().satisfies(chart -> {
+            assertThat(chart.path()).isEqualTo("helm/order");
+            assertThat(chart.environments()).extracting(Wizard.EnvironmentEntry::name).containsExactly("prod");
+        });
+
+        final Wizard.Saved saved = runner.saveWorkspace().execute(new Wizard.Save(documentation.toString(),
+            List.of(withKind(orders.proposal(), "SOURCES", "orders")), false, List.of(), List.of(),
+            List.of(delivery)));
+
+        assertThat(saved.problems()).isEmpty();
+        assertThat(Files.readString(documentation.resolve("dddlens-workspace.yaml"), StandardCharsets.UTF_8))
+            .contains("deployments:\n  sources:\n    - repository: ../order-adapters\n      ref: HEAD\n",
+                "        - path: helm/order\n", "            - name: prod\n",
+                "              values: [helm/order/values-prod.yaml]\n");
     }
 
     @Test

@@ -13,9 +13,10 @@ import java.util.List;
  * @param basis           where the classes come from, for reports and exports
  * @param code            key figures of the code of the analysed modules, collected while reading the project;
  *                        {@code null} if no sources were read, e.g. for archives
+ * @param processSources  further sources of process models, e.g. named by the workspace
  */
 public record AnalysisInput(List<Path> analysisEntries, List<Path> classpath, Provenance provenance,
-        InputBasis basis, CodeFacts code) {
+        InputBasis basis, CodeFacts code, List<ProcessModelSource> processSources) {
 
     /**
      * Copies the lists.
@@ -25,12 +26,38 @@ public record AnalysisInput(List<Path> analysisEntries, List<Path> classpath, Pr
      * @param provenance      name and version; {@code null} becomes unknown
      * @param basis           basis; {@code null} becomes {@link InputBasis#REPOSITORY}
      * @param code            figures or {@code null}
+     * @param processSources  sources of process models; {@code null} becomes empty
      */
     public AnalysisInput {
+        processSources = processSources == null ? List.of() : List.copyOf(processSources);
         analysisEntries = analysisEntries == null ? List.of() : List.copyOf(analysisEntries);
         classpath = classpath == null ? List.of() : List.copyOf(classpath);
         provenance = provenance == null ? Provenance.UNKNOWN : provenance;
         basis = basis == null ? InputBasis.REPOSITORY : basis;
+    }
+
+    /**
+     * Creates an input without further sources of process models.
+     *
+     * @param analysisEntries analysed entries
+     * @param classpath       dependencies
+     * @param provenance      name and version
+     * @param basis           basis
+     * @param code            figures or {@code null}
+     */
+    public AnalysisInput(final List<Path> analysisEntries, final List<Path> classpath, final Provenance provenance,
+            final InputBasis basis, final CodeFacts code) {
+        this(analysisEntries, classpath, provenance, basis, code, null);
+    }
+
+    /**
+     * Returns this input with further sources of process models.
+     *
+     * @param sources the sources
+     * @return the input
+     */
+    public AnalysisInput withProcessSources(final List<ProcessModelSource> sources) {
+        return new AnalysisInput(analysisEntries, classpath, provenance, basis, code, sources);
     }
 
     /**
@@ -77,7 +104,8 @@ public record AnalysisInput(List<Path> analysisEntries, List<Path> classpath, Pr
     public AnalysisInput withApplication(final String name, final String version) {
         return new AnalysisInput(analysisEntries, classpath,
             new Provenance(name, version, provenance.dddlensVersion(), provenance.revisionCommit(),
-                provenance.revisionDirty()), basis, code);
+                provenance.revisionDirty(), provenance.sourceRepository(), provenance.sourceDirectory()), basis,
+            code, processSources);
     }
 
     /**
@@ -87,7 +115,7 @@ public record AnalysisInput(List<Path> analysisEntries, List<Path> classpath, Pr
      * @return the input
      */
     public AnalysisInput withBasis(final InputBasis newBasis) {
-        return new AnalysisInput(analysisEntries, classpath, provenance, newBasis, code);
+        return new AnalysisInput(analysisEntries, classpath, provenance, newBasis, code, processSources);
     }
 
     /**
@@ -98,7 +126,20 @@ public record AnalysisInput(List<Path> analysisEntries, List<Path> classpath, Pr
      * @return the input
      */
     public AnalysisInput withRevision(final String commit, final boolean dirty) {
-        return new AnalysisInput(analysisEntries, classpath, provenance.withRevision(commit, dirty), basis, code);
+        return new AnalysisInput(analysisEntries, classpath, provenance.withRevision(commit, dirty), basis, code,
+            processSources);
+    }
+
+    /**
+     * Returns this input with the origin of its sources, for links into them.
+     *
+     * @param repository address of the repository; {@code null} if unknown
+     * @param directory  folder of the copy the project was read from; {@code null} if unknown
+     * @return the input
+     */
+    public AnalysisInput withSources(final String repository, final Path directory) {
+        return new AnalysisInput(analysisEntries, classpath, provenance.withSources(repository, directory), basis,
+            code, processSources);
     }
 
     /**
@@ -108,6 +149,6 @@ public record AnalysisInput(List<Path> analysisEntries, List<Path> classpath, Pr
      * @return the input
      */
     public AnalysisInput withCode(final CodeFacts newCode) {
-        return new AnalysisInput(analysisEntries, classpath, provenance, basis, newCode);
+        return new AnalysisInput(analysisEntries, classpath, provenance, basis, newCode, processSources);
     }
 }

@@ -49,6 +49,9 @@ package "SystemModel" as F_SystemModel <<Model>> {
     {field} channelRelations: List<ChannelRelation>
     {field} frontends: List<AnalysedFrontend>
     {field} contracts: SystemContracts
+    {field} processLinks: List<ProcessLink>
+    {field} deployment: DeploymentModel
+    {field} catalog: Catalog
   }
   class "⟦d:dom⟧ SystemParticipant" as C_SystemModel__SystemParticipant <<ValueObject>>
   class "⟦d:dom⟧ InterfaceRelation" as C_SystemModel__InterfaceRelation <<ValueObject>> {
@@ -120,12 +123,20 @@ class "⟦in:app⟧ RunWorkspaceCommand" as C_RunWorkspaceCommand <<DomainComman
   {field} options: RunOptions
   {field} progress: WorkspaceProgress
 }
+class "⟦app:app⟧ DeploymentService" as C_DeploymentService <<ApplicationService>> {
+  {field} + SystemModel apply(Workspace, SystemModel)
+  {field} + SourceCopies copies(Workspace)
+  {field} + void forget()
+  {field} + DeploymentOutcome prepare(Workspace, Path, boolean)
+}
 class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationService>> {
   {field} + WorkspaceResult execute(RunWorkspaceCommand)
 }
 class "⟦out:app⟧ SystemDiagramPort" as C_SystemDiagramPort <<SecondaryPort>> {
   {field} + List<DiagramText> texts(SystemModel, SystemSettings)
+  {field} + List<DiagramText> texts(SystemModel, SystemSettings, SourceCopies)
   {field} + List<Path> write(SystemModel, SystemSettings)
+  {field} + List<Path> write(SystemModel, SystemSettings, SourceCopies)
   {field} + List<Path> writeImages(List, Set, SystemSettings)
 }
 class "⟦out:app⟧ SystemExportPort" as C_SystemExportPort <<SecondaryPort>> {
@@ -135,15 +146,25 @@ class "⟦out:app⟧ SystemReportPort" as C_SystemReportPort <<SecondaryPort>> {
   {field} + Path write(SystemModel, SystemSettings)
 }
 class "⟦app:app⟧ SystemOverviewService" as C_SystemOverviewService <<ApplicationService>> {
+  {field} + SourceCopies copies(Workspace)
   {field} + SystemResult create(Workspace, Collection)
   {field} + SystemResult create(Workspace, Collection, List)
   {field} + SystemResult create(Workspace, Collection, List, Map)
   {field} + Optional<SystemModel> model(Workspace, Collection)
   {field} + Optional<SystemModel> model(Workspace, Collection, List)
   {field} + Optional<SystemModel> model(Workspace, Collection, List, Map)
+  {field} + DeploymentOutcome prepareDeployment(Workspace, Path, boolean)
+}
+class "⟦d:dom⟧ DeploymentSections" as C_DeploymentSections <<DomainService>> {
+  {field} + String readerLabel(String)
+  {field} + String treeLink(String, String)
+  {field} + Page withDeployment(Page, SystemModel, String, Set)
 }
 class "⟦d:dom⟧ AnticorruptionLayerRule" as C_AnticorruptionLayerRule <<DomainService>> {
   {field} + Optional<KindSuggestion> suggest(UsedInterface, ArchitectureModel)
+}
+class "⟦d:dom⟧ CatalogCheck" as C_CatalogCheck <<DomainService>> {
+  {field} + List<SystemFinding> check(SystemModel)
 }
 class "⟦d:dom⟧ ChannelRelations" as C_ChannelRelations <<DomainService>> {
   {field} + ChannelRelations.Result connect(Map, SystemContracts, List, BiPredicate)
@@ -170,6 +191,8 @@ class "⟦d:dom⟧ CrossApplicationViewService" as C_CrossApplicationViewService
   {field} + Map<String, List<UseCaseView>> extend(Map, SystemModel, int)
   {field} + Map<String, List<UseCaseView>> withContractChannels(Map, SystemModel)
 }
+C_DeploymentService ..> C_SystemModel__SystemModel : «uses»
+C_DeploymentService ..> C_SystemModel__SystemModel : «provides» DeploymentService.apply
 C_SystemDiagramPort ..> C_SystemModel__SystemModel : «uses»
 C_SystemExportPort ..> C_SystemModel__SystemModel : «uses»
 C_SystemReportPort ..> C_SystemModel__SystemModel : «uses»
@@ -178,10 +201,13 @@ C_SystemOverviewService --> C_SystemDiagramPort
 C_SystemOverviewService --> C_SystemReportPort
 C_SystemOverviewService --> C_SystemExportPort
 C_SystemOverviewService --> C_FrontendContribution
+C_SystemOverviewService --> C_DeploymentService
 C_SystemOverviewService ..> C_SystemModel__SystemModel : «provides» SystemOverviewService.model
 C_RunWorkspaceUseCase --> C_SystemOverviewService
 C_RunWorkspaceCommand ..> C_RunWorkspaceUseCase : «is processed by» RunWorkspaceHandler.execute
+C_DeploymentSections ..> C_SystemModel__SystemModel : «uses»
 C_AnticorruptionLayerRule ..|> C_RelationKindRule
+C_CatalogCheck ..> C_SystemModel__SystemModel : «uses»
 C_ChannelRelations ..> C_SystemModel__SystemModel : «uses» SystemContracts
 C_ConformistRule ..|> C_RelationKindRule
 C_FrontendContribution ..> C_SystemModel__SystemModel : «uses»

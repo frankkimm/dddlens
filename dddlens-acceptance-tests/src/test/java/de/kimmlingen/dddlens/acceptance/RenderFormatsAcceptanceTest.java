@@ -146,7 +146,7 @@ class RenderFormatsAcceptanceTest {
     @DisplayName("resolves no renderer and writes no image without the format svg")
     void shouldResolveNothingWithoutSvg() throws IOException {
         final ClasspathRenderers renderers = new ClasspathRenderers(Set.of());
-        final Path output = run(renderers, "", "images-none");
+        final Path output = run(renderers, "\n\noutput:\n  formats: [nomnoml, plantuml, html]\n", "images-none");
 
         assertThat(renderers.provided()).isEmpty();
         assertThat(files(output, ".svg")).isEmpty();

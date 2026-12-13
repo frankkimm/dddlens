@@ -91,4 +91,15 @@ public interface LanguageExtension extends DddlensExtension {
      * @return the hints
      */
     TechnologyHints hints();
+
+    /**
+     * Names the environment variables that set a configuration property, in the order they are looked up. A language
+     * without such a rule keeps the default, which names none.
+     *
+     * @param key the key of the property, e.g. {@code shipments.queue}
+     * @return the names of the variables, e.g. {@code SHIPMENTS_QUEUE}
+     */
+    default java.util.List<String> environmentNames(final String key) {
+        return java.util.List.of();
+    }
 }

@@ -85,8 +85,6 @@ dom — dddlens-domain
 [<VO> ⟦in:app⟧ QuickRunUseCase.Result <<Area>> ]
 ]
 [<AF> Diagrams <<Part>>|
-// !!! de.kimmlingen.dddlens.application.diagrams.model.DiagramText !!!
-[<VO> ⟦app:app⟧ DiagramText <<Area>> ]
 // !!! de.kimmlingen.dddlens.application.diagrams.model.PageTexts !!!
 [<VO> PageTexts <<Area>> ]
 // !!! de.kimmlingen.dddlens.application.diagrams.model.RenderedImage !!!
@@ -111,14 +109,16 @@ dom — dddlens-domain
 [<VO> ⟦d:dom⟧ Page <<Area>> ]
 // !!! de.kimmlingen.dddlens.domain.output.Document !!!
 [<VO> ⟦d:dom⟧ Document <<Area>> ]
+// !!! de.kimmlingen.dddlens.domain.source.SourceCopies !!!
+[<VO> ⟦d:dom⟧ SourceCopies <<Area>> ]
 ]
 [<AF> Exploration <<Part>>|
-// !!! de.kimmlingen.dddlens.application.exploration.model.MachineSettings !!!
-[<VO> ⟦app:app⟧ MachineSettings <<Area>> ]
 // !!! de.kimmlingen.dddlens.application.exploration.model.view.WorkspaceIndex !!!
 [<VO> ⟦app:app⟧ WorkspaceIndex <<Area>> ]
 // !!! de.kimmlingen.dddlens.application.exploration.model.view.WorkspaceSnapshot !!!
 [<VO> ⟦app:app⟧ WorkspaceSnapshot <<Area>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.port.in.ManageMachineUseCase$Result !!!
+[<VO> ⟦in:app⟧ ManageMachineUseCase.Result <<Area>> ]
 // !!! de.kimmlingen.dddlens.application.exploration.port.in.OpenInIdeUseCase$Result !!!
 [<VO> ⟦in:app⟧ OpenInIdeUseCase.Result <<Area>> ]
 ]
@@ -173,6 +173,10 @@ dom — dddlens-domain
 [<VO> ⟦d:dom⟧ UseCaseViewSettings <<Area>> ]
 ]
 [<AF> Workspace and system <<Part>>|
+// !!! de.kimmlingen.dddlens.application.deployment.model.DeploymentOutcome !!!
+[<VO> ⟦app:app⟧ DeploymentOutcome <<Area>> ]
+// !!! de.kimmlingen.dddlens.application.deployment.model.FetchedState !!!
+[<VO> ⟦app:app⟧ FetchedState <<Area>> ]
 // !!! de.kimmlingen.dddlens.application.workspace.model.BuildRun !!!
 [<VO> ⟦app:app⟧ BuildRun <<Area>> ]
 // !!! de.kimmlingen.dddlens.application.workspace.model.CheckedOutRepository !!!
@@ -191,6 +195,22 @@ dom — dddlens-domain
 [<VO> ⟦in:app⟧ CompiledInput <<Area>> ]
 // !!! de.kimmlingen.dddlens.application.workspace.port.out.ProjectRevisionPort$Revision !!!
 [<VO> ⟦out:app⟧ ProjectRevisionPort.Revision <<Area>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.ChartRequest !!!
+[<VO> ChartRequest <<Area>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.ConfigurationFlow$Result !!!
+[<VO> ⟦d:dom⟧ ConfigurationFlow.Result <<Area>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.DefinitionFiles !!!
+[<VO> ⟦d:dom⟧ DefinitionFiles <<Area>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.DependencyBuild !!!
+[<VO> DependencyBuild <<Area>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeploymentAssignment !!!
+[<VO> ⟦d:dom⟧ DeploymentAssignment <<Area>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.MeshCheck$Result !!!
+[<VO> ⟦d:dom⟧ MeshCheck.Result <<Area>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.Reachability$Result !!!
+[<VO> ⟦d:dom⟧ Reachability.Result <<Area>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.RenderResult !!!
+[<VO> RenderResult <<Area>> ]
 // !!! de.kimmlingen.dddlens.domain.system.ChannelAssignmentService$Decision !!!
 [<VO> ⟦d:dom⟧ ChannelAssignmentService.Decision <<Area>> ]
 // !!! de.kimmlingen.dddlens.domain.system.SystemModel !!!
@@ -210,11 +230,15 @@ dom — dddlens-domain
 [<VO>⟦app:app⟧ ConfigurationDraft <<Area>>]  --> [<VO>⟦in:app⟧ BuildModelResult <<Area>>]
 [<VO>⟦app:app⟧ ConfigurationDraft <<Area>>]  --> [<VO>⟦d:dom⟧ ConfigurationProposal <<Area>>]
 [<VO>⟦in:app⟧ AnalysisResult <<Area>>]  --> [<VO>⟦d:dom⟧ ConfigurationProposal <<Area>>]
+[<VO>⟦in:app⟧ WorkspaceAnalysisResult <<Area>>]  --> [<VO>⟦d:dom⟧ Workspace <<Area>>]
 [<VO>⟦app:app⟧ CodeStatesDiff <<Area>>]  --> [<VO>⟦d:dom⟧ ModelDiff <<Area>>]
 [<VO>⟦app:app⟧ CodeStatesDiff <<Area>>]  --> [<VO>⟦d:dom⟧ Document <<Area>>]
 [<VO>⟦app:app⟧ WorkspaceDiff <<Area>>]  --> [<VO>⟦d:dom⟧ SystemDiff <<Area>>]
 [<VO>⟦app:app⟧ WorkspaceDiff <<Area>>]  --> [<VO>⟦d:dom⟧ Document <<Area>>]
 [<VO>⟦app:app⟧ WorkspaceDiff <<Area>>]  --> [<VO>⟦d:dom⟧ ModelDiff <<Area>>]
+[<VO>⟦app:app⟧ DeploymentOutcome <<Area>>]  --> [<VO>⟦d:dom⟧ ExportedSystem <<Area>>]
+[<VO>⟦app:app⟧ DeploymentOutcome <<Area>>]  --> [<VO>⟦d:dom⟧ DeploymentAssignment <<Area>>]
+[<VO>⟦app:app⟧ DeploymentOutcome <<Area>>]  --> [<VO>⟦d:dom⟧ ConfigurationFlow.Result <<Area>>]
 [<VO>⟦app:app⟧ RenderingEnvironment <<Area>>]  --> [<VO>⟦in:app⟧ BuildModelResult <<Area>>]
 [<VO>⟦app:app⟧ RenderingEnvironment <<Area>>]  --> [<VO>⟦in:app⟧ CompiledInput <<Area>>]
 [<VO>⟦app:app⟧ RenderingEnvironment <<Area>>]  --> [<VO>⟦d:dom⟧ ArchitectureModel <<Area>>]
@@ -222,6 +246,7 @@ dom — dddlens-domain
 [<VO>⟦app:app⟧ RenderingEnvironment <<Area>>]  --> [<VO>⟦d:dom⟧ CrossApplicationViewService.Called <<Area>>]
 [<VO>⟦in:app⟧ GenerationResult <<Area>>]  --> [<VO>⟦d:dom⟧ AccessOverrideService.Applied <<Area>>]
 [<VO>⟦out:app⟧ PageContext <<Area>>]  --> [<VO>⟦d:dom⟧ Workspace <<Area>>]
+[<VO>⟦out:app⟧ PageContext <<Area>>]  --> [<VO>⟦d:dom⟧ SourceCopies <<Area>>]
 [<VO>⟦app:app⟧ WorkspaceSnapshot <<Area>>]  --> [<VO>⟦d:dom⟧ Workspace <<Area>>]
 [<VO>⟦app:app⟧ WorkspaceSnapshot <<Area>>]  --> [<VO>⟦d:dom⟧ ExportedSystem <<Area>>]
 [<VO>⟦app:app⟧ WorkspaceSnapshot <<Area>>]  --> [<VO>⟦d:dom⟧ ExportedModel <<Area>>]
@@ -268,6 +293,13 @@ dom — dddlens-domain
 [<VO>⟦d:dom⟧ PartitionAssignmentService.Result <<Area>>]  --> [<VO>⟦d:dom⟧ AccessOverrideService.Applied <<Area>>]
 [<VO>⟦d:dom⟧ PartitionRelationDerivation.Result <<Area>>]  --> [<VO>⟦d:dom⟧ SystemParticipant.ApplicationParticipant <<Area>>]
 [<VO>⟦d:dom⟧ PartitionRelationDerivation.Result <<Area>>]  --> [<VO>⟦d:dom⟧ AccessOverrideService.Applied <<Area>>]
+[<VO>⟦d:dom⟧ ConfigurationFlow.Result <<Area>>]  --> [<VO>⟦d:dom⟧ ExportedSystem <<Area>>]
+[<VO>⟦d:dom⟧ ConfigurationFlow.Result <<Area>>]  --> [<VO>⟦d:dom⟧ AccessOverrideService.Applied <<Area>>]
+[<VO>⟦d:dom⟧ MeshCheck.Result <<Area>>]  --> [<VO>⟦d:dom⟧ ExportedSystem <<Area>>]
+[<VO>⟦d:dom⟧ MeshCheck.Result <<Area>>]  --> [<VO>⟦d:dom⟧ ConfigurationFlow.Result <<Area>>]
+[<VO>⟦d:dom⟧ Reachability.Result <<Area>>]  --> [<VO>⟦d:dom⟧ ExportedSystem <<Area>>]
+[<VO>⟦d:dom⟧ Reachability.Result <<Area>>]  --> [<VO>⟦d:dom⟧ ConfigurationFlow.Result <<Area>>]
+[<VO>RenderResult <<Area>>]  --> [<VO>⟦d:dom⟧ ExportedSystem <<Area>>]
 [<VO>⟦d:dom⟧ Diagram <<Area>>]  --> [<VO>⟦d:dom⟧ RuleGeneralizer.Accepted <<Area>>]
 [<VO>⟦d:dom⟧ EnhancementPlan <<Area>>]  --> [<VO>⟦d:dom⟧ ArchitectureModel <<Area>>]
 [<VO>⟦d:dom⟧ ModelDiff <<Area>>]  --> [<VO>⟦d:dom⟧ ExportedModel <<Area>>]
@@ -278,6 +310,8 @@ dom — dddlens-domain
 [<VO>⟦d:dom⟧ ApplicationPageInput <<Area>>]  --> [<VO>⟦d:dom⟧ CrossApplicationViewService.Called <<Area>>]
 [<VO>⟦d:dom⟧ ApplicationPageInput <<Area>>]  --> [<VO>⟦d:dom⟧ SystemParticipant.ApplicationParticipant <<Area>>]
 [<VO>⟦d:dom⟧ ExportedModel <<Area>>]  --> [<VO>⟦d:dom⟧ ArchitectureModel <<Area>>]
+[<VO>⟦d:dom⟧ ExportedSystem <<Area>>]  --> [<VO>⟦d:dom⟧ ArchitectureModel <<Area>>]
+[<VO>⟦d:dom⟧ ExportedSystem <<Area>>]  --> [<VO>⟦d:dom⟧ DeploymentAssignment <<Area>>]
 [<VO>⟦d:dom⟧ ExportedSystem <<Area>>]  --> [<VO>⟦d:dom⟧ ChannelAssignmentService.Decision <<Area>>]
 [<VO>⟦d:dom⟧ FrontendReach.Reached <<Area>>]  --> [<VO>⟦d:dom⟧ ExportedSystem <<Area>>]
 [<VO>⟦d:dom⟧ ArchitectureModel <<Area>>]  --> [<VO>⟦d:dom⟧ AccessOverrideService.Applied <<Area>>]
@@ -291,7 +325,9 @@ dom — dddlens-domain
 [<VO>⟦d:dom⟧ PrecedenceRule.Resolution <<Area>>]  --> [<VO>⟦d:dom⟧ ArchitectureModel <<Area>>]
 [<VO>⟦d:dom⟧ PrecedenceRule.Resolution <<Area>>]  --> [<VO>⟦d:dom⟧ AccessOverrideService.Applied <<Area>>]
 [<VO>⟦d:dom⟧ ChannelAssignmentService.Decision <<Area>>]  --> [<VO>⟦d:dom⟧ AccessOverrideService.Applied <<Area>>]
+[<VO>⟦d:dom⟧ SystemModel <<Area>>]  --> [<VO>⟦d:dom⟧ ConfigurationFlow.Result <<Area>>]
 [<VO>⟦d:dom⟧ SystemModel <<Area>>]  --> [<VO>⟦d:dom⟧ ExportedSystem <<Area>>]
+[<VO>⟦d:dom⟧ SystemModel <<Area>>]  --> [<VO>⟦d:dom⟧ DeploymentAssignment <<Area>>]
 [<VO>⟦d:dom⟧ SystemModel <<Area>>]  --> [<VO>⟦d:dom⟧ SystemParticipant.ApplicationParticipant <<Area>>]
 [<VO>⟦d:dom⟧ SystemModel <<Area>>]  --> [<VO>⟦d:dom⟧ RuleGeneralizer.Accepted <<Area>>]
 [<VO>⟦d:dom⟧ SystemParticipant.ApplicationParticipant <<Area>>]  --> [<VO>⟦d:dom⟧ RuleGeneralizer.Accepted <<Area>>]
@@ -307,5 +343,6 @@ dom — dddlens-domain
 [<VO>⟦d:dom⟧ UseCaseViewSettings <<Area>>]  --> [<VO>⟦d:dom⟧ RuleGeneralizer.Accepted <<Area>>]
 [<VO>⟦d:dom⟧ Workspace <<Area>>]  --> [<VO>⟦d:dom⟧ SystemParticipant.ApplicationParticipant <<Area>>]
 [<VO>⟦d:dom⟧ Workspace <<Area>>]  --> [<VO>⟦d:dom⟧ Page <<Area>>]
+[<VO>⟦d:dom⟧ Workspace <<Area>>]  --> [<VO>⟦d:dom⟧ DeploymentAssignment <<Area>>]
 [<VO>⟦d:dom⟧ WorkspaceResult <<Area>>]  --> [<VO>⟦d:dom⟧ ExportedSystem <<Area>>]
 [<VO>⟦d:dom⟧ WorkspaceResult <<Area>>]  --> [<VO>⟦d:dom⟧ RunRecord <<Area>>]

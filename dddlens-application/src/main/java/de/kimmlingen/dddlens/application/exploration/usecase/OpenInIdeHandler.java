@@ -8,6 +8,7 @@ import de.kimmlingen.dddlens.application.exploration.port.in.OpenInIdeUseCase;
 import de.kimmlingen.dddlens.application.exploration.port.out.IdeLauncherPort;
 import de.kimmlingen.dddlens.application.exploration.port.out.MachineSettingsPort;
 import de.kimmlingen.dddlens.application.exploration.port.out.SourceFilePort;
+import de.kimmlingen.dddlens.application.exploration.service.DeploymentSourceLocator;
 import de.kimmlingen.dddlens.application.exploration.service.SourceLocationService;
 import de.kimmlingen.dddlens.application.exploration.service.WorkspaceSnapshotService;
 import java.nio.file.Path;
@@ -28,6 +29,7 @@ public class OpenInIdeHandler implements OpenInIdeUseCase {
     private final MachineSettingsPort machine;
     private final IdeLauncherPort launcher;
     private final SourceLocationService locations = new SourceLocationService();
+    private final DeploymentSourceLocator copies;
 
     /**
      * Creates the handler.
@@ -37,14 +39,17 @@ public class OpenInIdeHandler implements OpenInIdeUseCase {
      * @param files     reading it
      * @param machine   the programs of this computer
      * @param launcher  starting a program
+     * @param copies    finding a file in a copy of the deliveries; {@code null} without
      */
     public OpenInIdeHandler(final WorkspaceSnapshotService snapshots, final SourceFilePort sources,
-            final TextFilePort files, final MachineSettingsPort machine, final IdeLauncherPort launcher) {
+            final TextFilePort files, final MachineSettingsPort machine, final IdeLauncherPort launcher,
+            final DeploymentSourceLocator copies) {
         this.snapshots = Objects.requireNonNull(snapshots, "snapshots");
         this.sources = Objects.requireNonNull(sources, "sources");
         this.files = Objects.requireNonNull(files, "files");
         this.machine = Objects.requireNonNull(machine, "machine");
         this.launcher = Objects.requireNonNull(launcher, "launcher");
+        this.copies = copies;
     }
 
     /**
@@ -56,7 +61,14 @@ public class OpenInIdeHandler implements OpenInIdeUseCase {
             DddlensException.INVALID_WORKSPACE, "No workspace is open"));
         final Path file;
         final int line;
-        if (snapshot.application(command.application()).isEmpty()
+        if (command.file() != null) {
+            if (copies == null) {
+                throw unknown("file " + command.file().path());
+            }
+            file = copies.locate(snapshot, command.file().repository(), command.file().ref(), command.file()
+                .path()).file();
+            line = Math.max(1, command.file().line());
+        } else if (snapshot.application(command.application()).isEmpty()
             && locations.isFrontend(snapshot, command.application())) {
             final SourceLocationService.Located located = locations.locate(snapshot, command.application(),
                 command.type()).orElseThrow(() -> unknown("source of " + command.type() + " of "

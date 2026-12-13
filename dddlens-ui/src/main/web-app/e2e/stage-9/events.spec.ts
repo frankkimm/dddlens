@@ -56,6 +56,22 @@ test('die Kanäle einer Anwendung zeigen Schlüssel, Werte und den Vertragskanal
   expect((await new AxeBuilder({ page }).include('main').analyze()).violations).toEqual([]);
 });
 
+test('die Suche nennt Vertragskanäle und Nachrichten als eigene Arten und führt zum Vertragskanal', async ({ page }) => {
+  await page.goto('/#/system');
+  await page.keyboard.press('Control+K');
+  await page.keyboard.type('StockChanged');
+  const messages = page.getByRole('group', { name: 'Nachrichten der Verträge' });
+  const message = messages.getByRole('option', { name: /^StockChanged/ });
+  await expect(message).toBeVisible();
+  await message.dispatchEvent('mousedown');
+  await expect(page).toHaveURL(/\/contract-channel\//);
+  await expect(main(page).getByRole('heading', { level: 1 })).toContainText('stock.events');
+
+  await page.getByRole('combobox', { name: 'Suchen' }).fill('stock.events');
+  await expect(page.getByRole('group', { name: 'Vertragskanäle' }).getByRole('option').first())
+    .toBeVisible();
+});
+
 test('„Beheben …“ schreibt den Empfang eines externen Systems mit Queue in die Workspace-Datei', async ({ page }) => {
   await openStockEvents(page);
   const fix = main(page).locator('section', { has: page.getByRole('heading', { name: /^Beheben: externes System/ }) });

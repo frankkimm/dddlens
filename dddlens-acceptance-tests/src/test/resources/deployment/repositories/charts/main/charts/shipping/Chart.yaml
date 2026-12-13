@@ -1,0 +1,10 @@
+apiVersion: v2
+name: shipping
+description: Shipments of the shop
+version: 0.3.0
+appVersion: "0.9.0"
+dependencies:
+  # not in the folder charts/: rendered without it, reported as a finding
+  - name: postgresql
+    version: 12.1.0
+    repository: https://charts.example.com

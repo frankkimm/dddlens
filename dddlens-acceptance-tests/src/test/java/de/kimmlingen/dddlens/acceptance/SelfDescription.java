@@ -35,6 +35,9 @@ final class SelfDescription {
     /** The workspace file of the self description, the only place that says what belongs to it. */
     static final Path WORKSPACE = ROOT.resolve("src/dddlens/dddlens-workspace.yaml");
 
+    /** Modules of the build the self description leaves out ({@code excludeModules} of its workspace). */
+    static final List<String> EXCLUDED = excluded();
+
     /**
      * Modules of dddlens described by the self description, in the order of the reactor: as dddlens takes them from
      * the workspace file, every module of the root POM with sources except those it excludes.
@@ -60,21 +63,28 @@ final class SelfDescription {
     private static List<String> modules() {
         try {
             final String pom = Files.readString(ROOT.resolve("pom.xml"), StandardCharsets.UTF_8);
-            final Matcher excluded = Pattern.compile("excludeModules:\\s*\\[([^\\]]*)]")
-                .matcher(Files.readString(WORKSPACE, StandardCharsets.UTF_8));
-            final List<String> exclusions = excluded.find()
-                ? List.of(excluded.group(1).split(",")).stream().map(String::strip).toList() : List.of();
             final List<String> modules = new ArrayList<>();
             final Matcher module = Pattern.compile("<module>([^<]+)</module>").matcher(pom);
             while (module.find()) {
                 final String name = module.group(1).strip();
-                if (!exclusions.contains(name) && Files.isDirectory(ROOT.resolve(name).resolve("src/main/java"))) {
+                if (!EXCLUDED.contains(name) && Files.isDirectory(ROOT.resolve(name).resolve("src/main/java"))) {
                     modules.add(name);
                 }
             }
             return List.copyOf(modules);
         } catch (final IOException e) {
             throw new UncheckedIOException("cannot read the modules of the self description", e);
+        }
+    }
+
+    private static List<String> excluded() {
+        try {
+            final Matcher excluded = Pattern.compile("excludeModules:\\s*\\[([^\\]]*)]")
+                .matcher(Files.readString(WORKSPACE, StandardCharsets.UTF_8));
+            return excluded.find()
+                ? List.of(excluded.group(1).split(",")).stream().map(String::strip).toList() : List.of();
+        } catch (final IOException e) {
+            throw new UncheckedIOException("cannot read the workspace of the self description", e);
         }
     }
 

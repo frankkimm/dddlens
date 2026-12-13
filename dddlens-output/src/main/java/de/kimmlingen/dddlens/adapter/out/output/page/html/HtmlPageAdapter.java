@@ -50,6 +50,8 @@ public class HtmlPageAdapter implements PageFormatExtension {
         figure { margin: 12px 0; overflow-x: auto; }
         figure img { max-width: 100%; height: auto; background: #ffffff; }
         figcaption { color: var(--muted); font-size: 13px; }
+        details.group { margin: 8px 0; }
+        details.group > summary { cursor: pointer; font-weight: 600; padding: 2px 0; }
         """;
 
     /**
@@ -123,6 +125,13 @@ public class HtmlPageAdapter implements PageFormatExtension {
                 html.append("</ol>\n");
             }
             case Block.DiagramRef diagram -> html.append(diagram(diagram, context));
+            case Block.Group group -> {
+                // open at first, so that the page reads like the others; the reader closes what is not of interest
+                html.append("<details class=\"group\" open>\n<summary>").append(escape(text(group.title(), context)))
+                    .append("</summary>\n");
+                group.blocks().forEach(inner -> block(inner, context, html));
+                html.append("</details>\n");
+            }
             case Block.Table table -> table(table, context, html);
         }
     }
@@ -167,7 +176,8 @@ public class HtmlPageAdapter implements PageFormatExtension {
         }
         final String shown = cell.code() ? "<code>" + escape(raw) + "</code>" : escape(raw);
         final String target = PageLinks.target(cell.link(), context);
-        return target == null ? shown : "<a href=\"" + escape(target) + "\">" + shown + "</a>";
+        return (cell.anchor() == null ? "" : "<span id=\"" + escape(cell.anchor()) + "\"></span>")
+            + (target == null ? shown : "<a href=\"" + escape(target) + "\">" + shown + "</a>");
     }
 
     private static String heading(final int level, final String title, final String anchor) {

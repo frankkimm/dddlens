@@ -4,3 +4,5 @@ dddlens-cli
 dddlens-ui
 dddlens-renderer-plantuml
 dddlens-renderer-nomnoml
+dddlens-renderer-bpmn
+dddlens-deployment

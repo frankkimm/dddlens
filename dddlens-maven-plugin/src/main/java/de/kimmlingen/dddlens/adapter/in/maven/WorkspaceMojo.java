@@ -91,7 +91,13 @@ public class WorkspaceMojo extends AbstractMojo {
         this.runWorkspace = () -> new DddlensRunner(plugins()).runWorkspace();
     }
 
-    private PluginSettings plugins() {
+    /**
+     * The extensions of the run: those of the plugin and of the workspace file; a workspace that names deliveries
+     * demands the module for them, which is then resolved like the renderers from the repositories of the build.
+     *
+     * @return the settings
+     */
+    PluginSettings plugins() {
         final PluginSettings own = MojoPlugins.settings(plugin, disabledPlugins);
         return workspaceFile == null || !Files.isRegularFile(workspaceFile) ? own
             : DddlensRunner.plugins(workspaceFile).and(own);

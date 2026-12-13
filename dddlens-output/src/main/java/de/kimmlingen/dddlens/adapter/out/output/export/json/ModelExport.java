@@ -26,10 +26,11 @@ import java.util.Map;
  * @param modules         the Maven modules; left out with fewer than two analysed modules
  * @param diagrams        the diagrams with their images; left out without images
  * @param handoverPaths   paths of handovers over tables to the channels; left out without any
+ * @param processes       the BPMN processes with their versions, elements and performers; left out without any
  */
 @JsonPropertyOrder({"formatVersion", "generator", "language", "application", "basis", "types", "relations",
     "findings", "adapters", "partitionKind", "partitions", "foreignConcepts", "useCases", "handoverPaths",
-    "modules", "diagrams"})
+    "modules", "diagrams", "processes"})
 record ModelExport(int formatVersion, @JsonInclude(JsonInclude.Include.NON_NULL) GeneratorExport generator,
         String language, ApplicationExport application, @JsonInclude(JsonInclude.Include.NON_NULL) BasisExport basis,
         List<TypeExport> types,
@@ -41,7 +42,8 @@ record ModelExport(int formatVersion, @JsonInclude(JsonInclude.Include.NON_NULL)
         @JsonInclude(JsonInclude.Include.NON_NULL) List<UseCasesExport.UseCaseExport> useCases,
         @JsonInclude(JsonInclude.Include.NON_NULL) ModulesExport modules,
         @JsonInclude(JsonInclude.Include.NON_NULL) List<DiagramExport> diagrams,
-        @JsonInclude(JsonInclude.Include.NON_NULL) List<UseCasesExport.HandoverPathExport> handoverPaths) {
+        @JsonInclude(JsonInclude.Include.NON_NULL) List<UseCasesExport.HandoverPathExport> handoverPaths,
+        @JsonInclude(JsonInclude.Include.NON_NULL) ProcessesExport processes) {
 
     /** Version of the format written by this adapter. */
     static final int FORMAT_VERSION = 1;
@@ -120,11 +122,13 @@ record ModelExport(int formatVersion, @JsonInclude(JsonInclude.Include.NON_NULL)
     /**
      * State of the documented project.
      *
-     * @param commit full commit
-     * @param dirty  the project had uncommitted changes
+     * @param commit     full commit
+     * @param dirty      the project had uncommitted changes
+     * @param repository web address of the repository of the project, without credentials; {@code null} if unknown
      */
-    @JsonPropertyOrder({"commit", "dirty"})
-    record RevisionExport(String commit, boolean dirty) {
+    @JsonPropertyOrder({"commit", "dirty", "repository"})
+    record RevisionExport(String commit, boolean dirty,
+            @JsonInclude(JsonInclude.Include.NON_NULL) String repository) {
     }
 
     /**

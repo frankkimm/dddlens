@@ -109,6 +109,20 @@ class WorkspaceIndexAdapterTest {
     }
 
     @Test
+    @DisplayName("links the section on operations of the report when the system has trees of resources")
+    void shouldLinkOperations() throws IOException {
+        Files.createDirectories(dir.resolve("system"));
+        Files.writeString(dir.resolve("system/deployment-test-order.html"), "");
+
+        final Path page = adapter.write(dir, workspace(dir, "order"), new WorkspaceResult(
+            dir.resolve("dddlens-workspace.yaml"), List.of(), null, new SystemResult(dir.resolve("system"),
+                dir.resolve("system/system.html"), 0, 0, null, false)));
+
+        assertThat(Files.readString(page, StandardCharsets.UTF_8))
+            .contains("<a href=\"system/system.html#deployment\">operations</a></p>");
+    }
+
+    @Test
     @DisplayName("reports a page that cannot be written")
     void shouldReportUnwritablePage() throws IOException {
         final Path blocker = Files.writeString(dir.resolve("file"), "");

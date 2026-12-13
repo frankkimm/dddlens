@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:zeebe="http://camunda.org/schema/zeebe/1.0"
+                  id="Definitions_billing" targetNamespace="http://example.com/billing">
+  <bpmn:process id="billing" name="Billing" isExecutable="true">
+    <bpmn:startEvent id="Start_billed" name="Bill sent" />
+    <bpmn:serviceTask id="Task_collect" name="Collect amount">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="billing-collect" />
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_paid" name="Paid?" />
+    <bpmn:serviceTask id="Task_remind" name="Remind customer">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="billing-remind" />
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_cancel" name="Cancel contract">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="billing-cancel" />
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_paid" name="Paid" />
+    <bpmn:endEvent id="End_cancelled" name="Cancelled" />
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_billed" targetRef="Task_collect" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_collect" targetRef="Gateway_paid" />
+    <bpmn:sequenceFlow id="Flow_3" name="yes" sourceRef="Gateway_paid" targetRef="End_paid">
+      <bpmn:conditionExpression>=paid</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_4" name="no" sourceRef="Gateway_paid" targetRef="Task_remind">
+      <bpmn:conditionExpression>=not(paid)</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_remind" targetRef="Task_cancel" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_cancel" targetRef="End_cancelled" />
+  </bpmn:process>
+</bpmn:definitions>

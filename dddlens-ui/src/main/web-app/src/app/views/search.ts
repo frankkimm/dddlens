@@ -25,7 +25,7 @@ import { ProblemNote } from '../ui/problem-note';
           <section class="card" [attr.aria-labelledby]="'group-' + group.kind">
             <h2 class="h3" [id]="'group-' + group.kind">{{ name(group.kind) }} ({{ group.hits.length }})</h2>
             <ul class="hits">
-              @for (hit of group.hits; track hit.ref.kind + hit.ref.application + hit.ref.id) {
+              @for (hit of group.hits; track hit.ref.kind + hit.ref.application + hit.ref.id + hit.ref.label) {
                 <li><a [routerLink]="link(hit.ref)">{{ hit.ref.label }}</a> <span class="sub">{{ note(hit) }}</span></li>
               }
             </ul>
@@ -33,7 +33,7 @@ import { ProblemNote } from '../ui/problem-note';
         }
       </div>
     } @else {
-      <div class="skeleton" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
+      <div class="skeleton" role="status" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
     }`,
   styles: `
     .title { font-size: 20px; margin: 0; overflow-wrap: anywhere; }

@@ -13,6 +13,7 @@ import { HandoverWays } from '../ui/handover-ways';
 import { ProblemNote } from '../ui/problem-note';
 import { MarkTag } from '../ui/mark';
 import { RefLink } from '../ui/ref-link';
+import { PerformedSteps } from '../ui/performed-steps';
 import { SourceCode } from '../ui/source-code';
 
 /** A line between two boxes, as a path of the drawing over the columns. */
@@ -24,7 +25,7 @@ interface Line { d: string; via: boolean; }
  */
 @Component({
   selector: 'dl-use-case',
-  imports: [RouterLink, RefLink, ProblemNote, NamePipe, MarkTag, SourceCode, HandoverWays],
+  imports: [RouterLink, RefLink, ProblemNote, NamePipe, MarkTag, SourceCode, HandoverWays, PerformedSteps],
   template: `
     @if (view.problem(); as problem) {
       <dl-problem [problem]="problem" />
@@ -37,6 +38,7 @@ interface Line { d: string; via: boolean; }
             @if (v.input) { · {{ i18n.t('input') }} <dl-ref [ref]="v.input" /> }</p>
           <a class="btn small" [routerLink]="['/app', app(), 'files']" [queryParams]="{ file: 'export', find: v.ref.id }">
             {{ i18n.t('showInExport') }}</a>
+          <dl-performed-steps [app]="app()" [id]="v.ref.id" [useCase]="true" />
         </section>
         <section class="card scroll-x" [attr.aria-label]="i18n.t('useCase')">
           <div class="path" #path>
@@ -137,7 +139,7 @@ interface Line { d: string; via: boolean; }
         }
       </div>
     } @else {
-      <div class="skeleton" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
+      <div class="skeleton" role="status" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
     }`,
   styles: `
     .title { font-size: 20px; margin-bottom: 4px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; overflow-wrap: anywhere; }

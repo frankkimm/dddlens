@@ -4,6 +4,7 @@ import de.kimmlingen.dddlens.domain.diff.SystemDiff.ConceptLinkChange;
 import de.kimmlingen.dddlens.domain.diff.SystemDiff.ContextRelationChange;
 import de.kimmlingen.dddlens.domain.diff.SystemDiff.InterfaceRelationChange;
 import de.kimmlingen.dddlens.domain.diff.SystemDiff.ParticipantChange;
+import de.kimmlingen.dddlens.domain.deployment.DeploymentComparison;
 import de.kimmlingen.dddlens.domain.export.ExportedSystem;
 import de.kimmlingen.dddlens.domain.export.ExportedSystem.ContextLink;
 import de.kimmlingen.dddlens.domain.export.ExportedSystem.InterfaceLink;
@@ -34,7 +35,8 @@ public final class SystemDiffService {
         Objects.requireNonNull(from, "from");
         Objects.requireNonNull(to, "to");
         return new SystemDiff(from.label(), to.label(), participants(from, to), interfaceRelations(from, to),
-            contextRelations(from, to), conceptLinks(from, to));
+            contextRelations(from, to), conceptLinks(from, to), DeploymentComparison.compareStates(
+                from.deployment().model(), to.deployment().model()));
     }
 
     private static List<ParticipantChange> participants(final ExportedSystem from, final ExportedSystem to) {

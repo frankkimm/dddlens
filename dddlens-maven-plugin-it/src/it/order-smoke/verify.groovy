@@ -8,3 +8,5 @@ def woven = new File(output, 'enhanced-classes/com/example/smoke/Order.class')
 assert woven.isFile()
 assert order.bytes != woven.bytes
 assert new File(output, 'domain/overview.nomnoml').text.contains('Order')
+// images by default: the renderers come through the repository system of the running build
+assert new File(output, 'domain/overview.svg').isFile()

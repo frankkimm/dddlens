@@ -6,6 +6,7 @@ import de.kimmlingen.dddlens.domain.convention.ConventionSettings;
 import de.kimmlingen.dddlens.domain.diagram.DisplayProfile;
 import de.kimmlingen.dddlens.domain.diagram.DisplaySettings;
 import de.kimmlingen.dddlens.domain.diagram.ImageSettings;
+import de.kimmlingen.dddlens.domain.diagram.OutputFormats;
 import de.kimmlingen.dddlens.domain.diagram.PageSettings;
 import de.kimmlingen.dddlens.domain.documentation.DocumentationSettings;
 import de.kimmlingen.dddlens.domain.model.ClassLinks;
@@ -50,12 +51,13 @@ import java.util.stream.Collectors;
  * @param mavenModules settings of the Maven modules: diagram, check, layers, library groups
  * @param conventions which conventions hold; all unless the section {@code conventions} switches some off
  * @param tables      settings of single tables by table name
+ * @param processes   business processes: whether models are read, patterns of performers and deployments
  */
 public record DddlensConfiguration(int version, String basePackage, ScopeConfig scope, SourcesConfig sources,
         HeuristicsConfig heuristics, List<RuleConfig> rules, List<ClassConfig> classes, AdaptersConfig adapters,
         DiagramsConfig diagrams, OutputConfig output, DisplaySettings display, List<LayerConfig> layers,
         Map<String, String> modules, PartitionsConfig partitions, ModuleSettings mavenModules,
-        ConventionSettings conventions, Map<String, TableConfig> tables) {
+        ConventionSettings conventions, Map<String, TableConfig> tables, ProcessesConfig processes) {
 
     /**
      * Settings of a table.
@@ -111,6 +113,48 @@ public record DddlensConfiguration(int version, String basePackage, ScopeConfig 
         return result;
     }
 
+    /**
+     * Creates a configuration without the section {@code processes}.
+     *
+     * @param version      format version
+     * @param basePackage  base package
+     * @param scope        scope
+     * @param sources      sources
+     * @param heuristics   heuristics
+     * @param rules        rules
+     * @param classes      single assignments
+     * @param adapters     adapters
+     * @param diagrams     diagrams
+     * @param output       output
+     * @param display      display options
+     * @param layers       layers
+     * @param modules      module abbreviations
+     * @param partitions   partitions
+     * @param mavenModules Maven module settings
+     * @param conventions  conventions
+     * @param tables       settings of tables
+     */
+    public DddlensConfiguration(final int version, final String basePackage, final ScopeConfig scope,
+            final SourcesConfig sources, final HeuristicsConfig heuristics, final List<RuleConfig> rules,
+            final List<ClassConfig> classes, final AdaptersConfig adapters, final DiagramsConfig diagrams,
+            final OutputConfig output, final DisplaySettings display, final List<LayerConfig> layers,
+            final Map<String, String> modules, final PartitionsConfig partitions, final ModuleSettings mavenModules,
+            final ConventionSettings conventions, final Map<String, TableConfig> tables) {
+        this(version, basePackage, scope, sources, heuristics, rules, classes, adapters, diagrams, output, display,
+            layers, modules, partitions, mavenModules, conventions, tables, null);
+    }
+
+    /**
+     * Returns this configuration with another section {@code processes}.
+     *
+     * @param newProcesses the section
+     * @return the configuration
+     */
+    public DddlensConfiguration withProcesses(final ProcessesConfig newProcesses) {
+        return new DddlensConfiguration(version, basePackage, scope, sources, heuristics, rules, classes, adapters,
+            diagrams, output, display, layers, modules, partitions, mavenModules, conventions, tables, newProcesses);
+    }
+
     /** Supported format version. */
     public static final int SUPPORTED_VERSION = 1;
 
@@ -134,8 +178,10 @@ public record DddlensConfiguration(int version, String basePackage, ScopeConfig 
      * @param mavenModules Maven module settings; {@code null} uses {@link ModuleSettings#defaults()}
      * @param conventions conventions; {@code null} lets all hold
      * @param tables      settings of tables; {@code null} becomes empty
+     * @param processes   processes; {@code null} uses {@link ProcessesConfig#DEFAULTS}
      */
     public DddlensConfiguration {
+        processes = processes == null ? ProcessesConfig.DEFAULTS : processes;
         tables = tables == null ? Map.of() : java.util.Collections.unmodifiableMap(new TreeMap<>(tables));
         basePackage = basePackage == null ? "" : basePackage;
         scope = scope == null ? new ScopeConfig(null, null, null) : scope;
@@ -282,7 +328,7 @@ public record DddlensConfiguration(int version, String basePackage, ScopeConfig 
      */
     public DddlensConfiguration withPartitions(final PartitionsConfig newPartitions) {
         return new DddlensConfiguration(version, basePackage, scope, sources, heuristics, rules, classes, adapters,
-            diagrams, output, display, layers, modules, newPartitions, mavenModules, conventions, tables);
+            diagrams, output, display, layers, modules, newPartitions, mavenModules, conventions, tables, processes);
     }
 
     /**
@@ -294,7 +340,7 @@ public record DddlensConfiguration(int version, String basePackage, ScopeConfig 
      */
     public DddlensConfiguration withRules(final List<RuleConfig> newRules, final List<ClassConfig> newClasses) {
         return new DddlensConfiguration(version, basePackage, scope, sources, heuristics, newRules, newClasses,
-            adapters, diagrams, output, display, layers, modules, partitions, mavenModules, conventions, tables);
+            adapters, diagrams, output, display, layers, modules, partitions, mavenModules, conventions, tables, processes);
     }
 
     /**
@@ -305,7 +351,7 @@ public record DddlensConfiguration(int version, String basePackage, ScopeConfig 
      */
     public DddlensConfiguration withConventions(final ConventionSettings newConventions) {
         return new DddlensConfiguration(version, basePackage, scope, sources, heuristics, rules, classes, adapters,
-            diagrams, output, display, layers, modules, partitions, mavenModules, newConventions, tables);
+            diagrams, output, display, layers, modules, partitions, mavenModules, newConventions, tables, processes);
     }
 
     /**
@@ -316,7 +362,7 @@ public record DddlensConfiguration(int version, String basePackage, ScopeConfig 
      */
     public DddlensConfiguration withScope(final ScopeConfig newScope) {
         return new DddlensConfiguration(version, basePackage, newScope, sources, heuristics, rules, classes, adapters,
-            diagrams, output, display, layers, modules, partitions, mavenModules, conventions, tables);
+            diagrams, output, display, layers, modules, partitions, mavenModules, conventions, tables, processes);
     }
 
     /**
@@ -327,7 +373,7 @@ public record DddlensConfiguration(int version, String basePackage, ScopeConfig 
      */
     public DddlensConfiguration withDisplay(final DisplaySettings newDisplay) {
         return new DddlensConfiguration(version, basePackage, scope, sources, heuristics, rules, classes, adapters,
-            diagrams, output, newDisplay, layers, modules, partitions, mavenModules, conventions, tables);
+            diagrams, output, newDisplay, layers, modules, partitions, mavenModules, conventions, tables, processes);
     }
 
     /**
@@ -345,7 +391,7 @@ public record DddlensConfiguration(int version, String basePackage, ScopeConfig 
             output.layout(), output.fileNames(), output.overviewName(), output.title(), output.reportName(), true,
             output.svg(), output.page(), null);
         return new DddlensConfiguration(version, basePackage, scope, sources, heuristics, rules, classes, adapters,
-            lean, text, display, layers, modules, partitions, mavenModules, conventions, tables);
+            lean, text, display, layers, modules, partitions, mavenModules, conventions, tables, processes);
     }
 
     /**
@@ -884,7 +930,7 @@ public record DddlensConfiguration(int version, String basePackage, ScopeConfig 
          * Applies defaults.
          *
          * @param directory    directory
-         * @param formats      formats; {@code null} becomes nomnoml, plantuml, html
+         * @param formats      formats; {@code null} becomes {@link OutputFormats#DEFAULT}, nomnoml, plantuml, html, svg
          * @param language     language; {@code null} becomes {@code en}
          * @param layout       layout; {@code null} becomes {@code TOP_DOWN}
          * @param fileNames    naming scheme; {@code null} becomes {@code default}
@@ -898,7 +944,7 @@ public record DddlensConfiguration(int version, String basePackage, ScopeConfig 
          * @param documentation documentation pages; {@code null} becomes switched off
          */
         public OutputConfig {
-            formats = formats == null ? List.of("nomnoml", "plantuml", "html") : List.copyOf(formats);
+            formats = formats == null ? OutputFormats.DEFAULT : List.copyOf(formats);
             language = language == null ? "en" : language;
             layout = layout == null ? "TOP_DOWN" : layout;
             fileNames = fileNames == null ? "default" : fileNames;

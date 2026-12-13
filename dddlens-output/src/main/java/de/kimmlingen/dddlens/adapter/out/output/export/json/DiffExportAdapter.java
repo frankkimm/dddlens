@@ -242,6 +242,16 @@ public class DiffExportAdapter implements DiffExportPort {
             entry.put("concepts", change.link().concepts());
             return entry;
         }).toList());
+        result.put("deployment", diff.deployment().stream().map(change -> {
+            final Map<String, Object> entry = new LinkedHashMap<>();
+            entry.put("environment", change.environment());
+            entry.put("application", change.application());
+            entry.put("aspect", change.aspect().name().toLowerCase(Locale.ROOT));
+            entry.put("subject", change.subject());
+            entry.put("before", change.before());
+            entry.put("after", change.after());
+            return entry;
+        }).toList());
         return result;
     }
 

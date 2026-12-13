@@ -232,6 +232,8 @@ progress: WorkspaceProgress
 + BuiltModel buildModelTolerant(Path, AnalysisInput, boolean)
 + GeneratedOutput generate(BuiltModel, AnalysisInput, Path)
 + GeneratedOutput generate(BuiltModel, AnalysisInput, Path, boolean)
++ List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path)
++ List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path, Map)
 + Map<TypeRef, String> moduleOfType(TypeInventory)
 + ModuleFacts readModules(TypeInventory)
 + TypeInventory readTypes(AnalysisInput)
@@ -240,6 +242,7 @@ progress: WorkspaceProgress
 + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput, Map)
 + UseCaseKinds useCaseKinds(BuiltModel, AnalysisInput, Path)
 + List<UseCaseView> useCaseViews(BuiltModel, AnalysisInput, Path)
++ DocumentationService withProcesses(ProcessAnalysisService)
 ]
 // !!! de.kimmlingen.dddlens.application.diagrams.service.UseCaseViewsService !!!
 [<AS> ⟦app:app⟧ UseCaseViewsService <<ApplicationService>> |
@@ -349,6 +352,11 @@ progress: WorkspaceProgress
 [<DS> ⟦d:dom⟧ ModuleLayerService <<DomainService>> |
 + ModuleFacts assign(ModuleFacts, Map, ModuleSettings)
 + Optional<ModuleLayer> layerOf(Role)
+]
+// !!! de.kimmlingen.dddlens.domain.process.PerformerReach !!!
+[<DS> ⟦d:dom⟧ PerformerReach <<DomainService>> |
++ List<MessageChannel> sent(ArchitectureModel, Set)
++ Set<TypeRef> types(ArchitectureModel, TypeRef)
 ]
 // !!! de.kimmlingen.dddlens.domain.service.ModelValidator !!!
 [<DS> ⟦d:dom⟧ ModelValidator <<DomainService>> |
@@ -520,6 +528,8 @@ ANNOTATION
 [<DS>⟦d:dom⟧ DataAccessDerivation <<DomainService>>]  --[<label> <<provides>> DataAccessDerivation.adapterGroups TypeRef] --> [<AF> RuleGeneralizer.Accepted <<Model>>]
 [<DS>⟦d:dom⟧ DataAccessDerivation <<DomainService>>]  --[<label> <<provides>> DataAccessDerivation.adapterAggregate TypeRef] --> [<AF> RuleGeneralizer.Accepted <<Model>>]
 [<DS>⟦d:dom⟧ ModuleLayerService <<DomainService>>]  --[<label> <<uses>> Role] --> [<AF> RuleGeneralizer.Accepted <<Model>>]
+[<DS>⟦d:dom⟧ PerformerReach <<DomainService>>]  --[<label> <<uses>> TypeRef] --> [<AF> RuleGeneralizer.Accepted <<Model>>]
+[<DS>⟦d:dom⟧ PerformerReach <<DomainService>>]  --[<label> <<provides>> PerformerReach.types TypeRef] --> [<AF> RuleGeneralizer.Accepted <<Model>>]
 [<DS>⟦d:dom⟧ ModelValidator <<DomainService>>]  --[<label> <<uses>> TypeRef] --> [<AF> RuleGeneralizer.Accepted <<Model>>]
 [<DS>⟦d:dom⟧ PlacementService <<DomainService>>]  --[<label> <<provides>> PlacementService.placements TypeRef] --> [<AF> RuleGeneralizer.Accepted <<Model>>]
 [<DS>⟦d:dom⟧ PlacementService <<DomainService>>]  --[<label> <<uses>> TypeRef] --> [<AF> RuleGeneralizer.Accepted <<Model>>]

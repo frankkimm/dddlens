@@ -9,12 +9,17 @@ import de.kimmlingen.dddlens.application.exploration.model.view.CorrectionResult
 import de.kimmlingen.dddlens.application.exploration.model.view.RuleChangeResult;
 import de.kimmlingen.dddlens.application.exploration.port.in.OpenInIdeUseCase;
 import de.kimmlingen.dddlens.application.recording.model.ChannelAssignmentCommand;
+import de.kimmlingen.dddlens.application.recording.model.DeploymentAssignmentCommand;
 import de.kimmlingen.dddlens.application.recording.model.ExternalChannelCommand;
 import de.kimmlingen.dddlens.application.recording.model.PrefixCommand;
+import de.kimmlingen.dddlens.application.recording.model.ProcessSourceCommand;
+import de.kimmlingen.dddlens.application.correction.model.ProcessMessageCommand;
 import de.kimmlingen.dddlens.application.recording.model.SettingsCommand;
 import de.kimmlingen.dddlens.application.wizard.model.PathKind;
 import de.kimmlingen.dddlens.application.wizard.model.Wizard;
 import de.kimmlingen.dddlens.application.wizard.port.in.ChoosePathUseCase;
+import de.kimmlingen.dddlens.domain.deployment.DependencyBuild;
+import de.kimmlingen.dddlens.domain.source.SourceLocation;
 import io.javalin.config.RoutesConfig;
 import io.javalin.http.Context;
 import java.nio.file.Path;
@@ -24,6 +29,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Function;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -109,6 +115,48 @@ final class CommandController {
             ctx.json(useCases.assignChannel().execute(new ChannelAssignmentCommand(request.application(),
                 request.key(), request.contract())));
         });
+        routes.post("/api/command/workspace/processes", ctx -> {
+            if (useCases.addProcessSource() == null) {
+                throw new DddlensException(DddlensException.INVALID_INPUT, "Adding process sources is not offered");
+            }
+            final ProcessSourceRequest request = ctx.bodyAsClass(ProcessSourceRequest.class);
+            final ProcessSourceCommand command;
+            try {
+                command = new ProcessSourceCommand(request.application(), request.path(), request.repository(),
+                    request.commit(), request.directory(), request.artifact());
+            } catch (final IllegalArgumentException | NullPointerException e) {
+                throw new DddlensException(DddlensException.INVALID_INPUT, e.getMessage(), e);
+            }
+            ctx.json(useCases.addProcessSource().execute(command));
+        });
+        routes.post("/api/command/workspace/process-messages", ctx -> {
+            if (useCases.assignProcessMessage() == null) {
+                throw new DddlensException(DddlensException.INVALID_INPUT, "Assigning messages is not offered");
+            }
+            final ProcessMessageRequest request = ctx.bodyAsClass(ProcessMessageRequest.class);
+            final ProcessMessageCommand command;
+            try {
+                command = new ProcessMessageCommand(request.application(), request.message(), request.channel(),
+                    request.contract());
+            } catch (final IllegalArgumentException e) {
+                throw new DddlensException(DddlensException.INVALID_INPUT, e.getMessage(), e);
+            }
+            ctx.json(useCases.assignProcessMessage().execute(command));
+        });
+        routes.post("/api/command/workspace/deployment-assignments", ctx -> {
+            if (useCases.assignDeployment() == null) {
+                throw new DddlensException(DddlensException.INVALID_INPUT, "Assigning deliveries is not offered");
+            }
+            final DeploymentAssignmentRequest request = ctx.bodyAsClass(DeploymentAssignmentRequest.class);
+            final DeploymentAssignmentCommand command;
+            try {
+                command = new DeploymentAssignmentCommand(request == null ? null : request.application(),
+                    request == null ? null : request.images(), request == null ? null : request.charts());
+            } catch (final IllegalArgumentException e) {
+                throw new DddlensException(DddlensException.INVALID_INPUT, e.getMessage());
+            }
+            ctx.json(useCases.assignDeployment().execute(command));
+        });
         routes.post("/api/command/workspace/external-systems/{name}/receives", ctx -> externalChannel(ctx, false));
         routes.post("/api/command/workspace/external-systems/{name}/sends", ctx -> externalChannel(ctx, true));
         routes.post("/api/command/runs", ctx -> {
@@ -170,37 +218,32 @@ final class CommandController {
             final SettingsRequest request = ctx.bodyAsClass(SettingsRequest.class);
             ctx.json(useCases.changeSettings().execute(new SettingsCommand(request.recording(), request.quickRun(),
                 request.commitMessage(), request.fingerprint(), request.checkouts(), request.graphvizDot(),
-                request.intellij(), request.vscode())));
+                request.intellij(), request.vscode(), request.buildDependencies())));
         });
         routes.post("/api/command/apps/{app}/types/{id}/open", ctx -> {
             final IdeRequest ideRequest = ctx.bodyAsClass(IdeRequest.class);
-            final Ide ide = ideRequest == null ? null : switch (String.valueOf(ideRequest.ide())) {
-                case "idea" -> Ide.INTELLIJ;
-                case "vscode" -> Ide.VSCODE;
-                default -> null;
-            };
-            if (ide == null) {
-                throw new DddlensException(DddlensException.INVALID_INPUT,
-                    "The development environment is idea or vscode");
-            }
-            if (useCases.openInIde() == null) {
-                throw new DddlensException(DddlensException.INVALID_INPUT,
-                    "Opening in a development environment is not offered");
-            }
-            final OpenInIdeUseCase.Result result = useCases.openInIde().execute(new OpenInIdeUseCase.Command(
+            open(ctx, ideRequest == null ? null : ideRequest.ide(), ide -> new OpenInIdeUseCase.Command(
                 ctx.pathParam("app"), ctx.pathParam("id"), ide));
-            if (result.opened()) {
-                LOG.info("opened {}:{} with {}", result.file(), result.line(), result.program());
-            } else {
-                LOG.warn("no program for {} found to open {}", ide.label(), result.file());
+        });
+        routes.post("/api/command/deployment/sources/open", ctx -> {
+            final SourceOpenRequest request = ctx.bodyAsClass(SourceOpenRequest.class);
+            if (request == null || blank(request.repository()) || blank(request.path())) {
+                throw new DddlensException(DddlensException.INVALID_INPUT, "A file needs a repository and a path");
             }
-            final Map<String, Object> body = new LinkedHashMap<>();
-            body.put("opened", result.opened());
-            body.put("ide", ide.label());
-            body.put("program", result.program());
-            body.put("file", result.file());
-            body.put("line", result.line());
-            ctx.json(body);
+            open(ctx, request.ide(), ide -> OpenInIdeUseCase.Command.file(new SourceLocation(request.repository(),
+                request.ref(), null, request.path(), request.line()), ide));
+        });
+        routes.post("/api/command/deployment/charts/dependencies", ctx -> {
+            if (useCases.fetchChartDependencies() == null) {
+                throw new DddlensException(DddlensException.INVALID_INPUT, "Fetching dependencies is not offered");
+            }
+            final ChartDependenciesRequest request = ctx.bodyAsClass(ChartDependenciesRequest.class);
+            if (request == null || blank(request.repository()) || blank(request.path())) {
+                throw new DddlensException(DddlensException.INVALID_INPUT, "A chart needs a repository and a path");
+            }
+            final DependencyBuild built = useCases.fetchChartDependencies().execute(request.repository(),
+                request.ref(), request.path());
+            ctx.json(Map.of("outcome", built.outcome().name(), "message", built.message()));
         });
         routes.post("/api/command/apps/{app}/changes/discard", ctx -> {
             final SettingsRequest request = ctx.bodyAsClass(SettingsRequest.class);
@@ -223,6 +266,36 @@ final class CommandController {
     /**
      * Declares that an external system sends to or receives from a contract channel.
      */
+    /** Opens a type or a file in the development environment named in the request and answers what was opened. */
+    private void open(final Context ctx, final String name, final Function<Ide, OpenInIdeUseCase.Command> command) {
+        final Ide ide = switch (String.valueOf(name)) {
+            case "idea" -> Ide.INTELLIJ;
+            case "vscode" -> Ide.VSCODE;
+            default -> null;
+        };
+        if (ide == null) {
+            throw new DddlensException(DddlensException.INVALID_INPUT,
+                "The development environment is idea or vscode");
+        }
+        if (useCases.openInIde() == null) {
+            throw new DddlensException(DddlensException.INVALID_INPUT,
+                "Opening in a development environment is not offered");
+        }
+        final OpenInIdeUseCase.Result result = useCases.openInIde().execute(command.apply(ide));
+        if (result.opened()) {
+            LOG.info("opened {}:{} with {}", result.file(), result.line(), result.program());
+        } else {
+            LOG.warn("no program for {} found to open {}", ide.label(), result.file());
+        }
+        final Map<String, Object> body = new LinkedHashMap<>();
+        body.put("opened", result.opened());
+        body.put("ide", ide.label());
+        body.put("program", result.program());
+        body.put("file", result.file());
+        body.put("line", result.line());
+        ctx.json(body);
+    }
+
     private void externalChannel(final Context ctx, final boolean sends) {
         if (useCases.declareExternalChannel() == null) {
             throw new DddlensException(DddlensException.INVALID_INPUT, "Declaring channels is not offered");
@@ -362,6 +435,41 @@ final class CommandController {
     }
 
     /**
+     * Body of adding a further source of process models to an application.
+     *
+     * @param application the application
+     * @param path        a folder or file relative to the workspace file
+     * @param repository  URL of a Git repository
+     * @param commit      commit or tag in the repository
+     * @param directory   folder in the repository
+     * @param artifact    Maven coordinate of an artifact
+     */
+    record ProcessSourceRequest(String application, String path, String repository, String commit,
+            String directory, String artifact) {
+    }
+
+    /**
+     * Body of assigning a message of a process to a channel.
+     *
+     * @param application the application
+     * @param message     the name of the message
+     * @param channel     a channel of the application, or {@code null}
+     * @param contract    a contract channel, or {@code null}
+     */
+    record ProcessMessageRequest(String application, String message, String channel, String contract) {
+    }
+
+    /**
+     * Body of naming images and charts of an application for its deliveries.
+     *
+     * @param application the application
+     * @param images      names of images to add
+     * @param charts      paths or names of charts to add
+     */
+    record DeploymentAssignmentRequest(String application, List<String> images, List<String> charts) {
+    }
+
+    /**
      * Body of declaring a channel of an external system.
      *
      * @param contract     the contract channel
@@ -379,14 +487,26 @@ final class CommandController {
     }
 
     /**
+     * Request to open a file of a copy of the deliveries in a development environment.
+     *
+     * @param ide        {@code idea} or {@code vscode}
+     * @param repository address of the repository as named in the deliveries
+     * @param ref        branch, tag or commit as named
+     * @param path       the file in the repository
+     * @param line       the line, from 1; 0 for the file
+     */
+    record SourceOpenRequest(String ide, String repository, String ref, String path, int line) {
+    }
+
+    /**
      * A full run or recording as the browser asks for it.
      *
      * @param applications the applications; empty for all
      * @param record       {@code true} to record the outputs as a commit afterwards
      * @param message      text of the user for the commit; {@code null} for none
      * @param build        {@code false} to take the classes as they are, without build; {@code null} builds
-     * @param source       {@code sources} to compile the sources without build; {@code null} or {@code classes}
-     *                     otherwise
+     * @param source       {@code sources} to compile the sources without build, {@code classes} to read only the
+     *                     compiled classes; {@code null} for the source the workspace file sets for each application
      * @param current      {@code true} to analyse what the project directories have checked out, also where the
      *                     workspace file fixes a state
      * @param images       {@code false} to render no images and keep those of earlier runs; {@code null} renders
@@ -435,6 +555,16 @@ final class CommandController {
     }
 
     /**
+     * A chart of the deliveries whose dependencies are to be fetched.
+     *
+     * @param repository address of the repository as named in the deliveries
+     * @param ref        branch, tag or commit as named
+     * @param path       the folder of the chart in the repository
+     */
+    record ChartDependenciesRequest(String repository, String ref, String path) {
+    }
+
+    /**
      * Settings of the web UI or the fingerprint of a file, as the browser sends them.
      *
      * @param recording     record full runs as a commit
@@ -445,9 +575,10 @@ final class CommandController {
      * @param graphvizDot   path of the Graphviz program for this computer; empty to look for it; {@code null} leaves it
      * @param intellij      path of the program of IntelliJ IDEA; empty to look for it; {@code null} leaves it
      * @param vscode        path of the program of VS Code; empty to look for it; {@code null} leaves it
+     * @param buildDependencies whether runs fetch missing dependencies of charts; {@code null} leaves it as it is
      */
     record SettingsRequest(boolean recording, boolean quickRun, String commitMessage, String fingerprint,
-            String checkouts, String graphvizDot, String intellij, String vscode) {
+            String checkouts, String graphvizDot, String intellij, String vscode, Boolean buildDependencies) {
     }
 
     /**

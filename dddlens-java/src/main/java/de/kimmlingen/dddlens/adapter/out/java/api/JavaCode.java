@@ -93,6 +93,26 @@ public interface JavaCode {
     }
 
     /**
+     * Returns the values the methods without parameters of a type return, e.g. the job type an implementation of an
+     * interface names in {@code type()}.
+     *
+     * @param type the type
+     * @return the values in order of the methods; empty if the code is unknown
+     */
+    default List<ReturnValue> returns(final JavaType type) {
+        return List.of();
+    }
+
+    /**
+     * A value a method without parameters returns.
+     *
+     * @param method name of the method
+     * @param value  what is known of the value
+     */
+    record ReturnValue(String method, CallSite.Argument value) {
+    }
+
+    /**
      * Returns the value of a {@code static final} text field, or of a {@code final} text field whose initial value
      * is a constant.
      *

@@ -9,9 +9,9 @@ public final class SpiVersion {
     public static final int MAJOR = 0;
 
     /** Minor version. */
-    public static final int MINOR = 2;
+    public static final int MINOR = 3;
 
-    /** The version as text, e.g. {@code 0.2}. */
+    /** The version as text, e.g. {@code 0.3}. */
     public static final String CURRENT = MAJOR + "." + MINOR;
 
     private SpiVersion() {
@@ -21,7 +21,7 @@ public final class SpiVersion {
      * Tells whether an extension built for a version can be loaded: same major version and a minor version not newer
      * than the current one; before 1.0 the version must match exactly.
      *
-     * @param version version the extension was built for, e.g. {@code 0.2}
+     * @param version version the extension was built for, e.g. {@code 0.3}
      * @return {@code true} if it can be loaded
      */
     public static boolean supports(final String version) {

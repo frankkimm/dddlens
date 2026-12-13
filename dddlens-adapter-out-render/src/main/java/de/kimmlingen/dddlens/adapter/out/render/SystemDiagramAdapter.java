@@ -5,6 +5,7 @@ import de.kimmlingen.dddlens.application.error.DddlensException;
 import de.kimmlingen.dddlens.application.workspace.port.out.SystemDiagramPort;
 import de.kimmlingen.dddlens.domain.frontend.AnalysedFrontend;
 import de.kimmlingen.dddlens.domain.output.Document;
+import de.kimmlingen.dddlens.domain.source.SourceCopies;
 import de.kimmlingen.dddlens.domain.system.SystemModel;
 import de.kimmlingen.dddlens.domain.system.SystemSettings;
 import java.io.IOException;
@@ -35,6 +36,14 @@ public class SystemDiagramAdapter implements SystemDiagramPort {
      */
     @Override
     public List<Path> write(final SystemModel system, final SystemSettings settings) {
+        return write(system, settings, SourceCopies.NONE);
+    }
+
+    /**
+     * {@inheritDoc}.
+     */
+    @Override
+    public List<Path> write(final SystemModel system, final SystemSettings settings, final SourceCopies copies) {
         final SystemTexts texts = SystemTexts.of(settings);
         final SystemDiagrams diagrams = new SystemDiagrams(system, texts);
         final Path directory = settings.output();
@@ -55,6 +64,16 @@ public class SystemDiagramAdapter implements SystemDiagramPort {
             written.addAll(write(directory, channel.name(), channel.nomnomlText(), channel.plantUmlText(),
                 channel.title(), texts, settings.formats(), channel.links()));
         }
+        ProcessMapDiagram.of(system, texts).ifPresent(map -> written.addAll(write(directory, map.name(),
+            map.nomnomlText(), map.plantUmlText(), map.title(), texts, settings.formats(), map.links())));
+        for (final FrontendDiagrams.Texts tree : new DeploymentDiagrams(system, texts, copies).diagrams()) {
+            written.addAll(write(directory, tree.name(), tree.nomnomlText(), tree.plantUmlText(), tree.title(),
+                texts, settings.formats(), tree.links()));
+        }
+        // the diagram pages load their scripts from next to the overview page
+        if (settings.formats() == null || settings.formats().contains("html")) {
+            written.addAll(HtmlPages.writeAssets(directory));
+        }
         return written.stream().sorted().toList();
     }
 
@@ -69,6 +88,15 @@ public class SystemDiagramAdapter implements SystemDiagramPort {
      */
     @Override
     public List<DiagramText> texts(final SystemModel system, final SystemSettings settings) {
+        return texts(system, settings, SourceCopies.NONE);
+    }
+
+    /**
+     * {@inheritDoc}.
+     */
+    @Override
+    public List<DiagramText> texts(final SystemModel system, final SystemSettings settings,
+            final SourceCopies copies) {
         final SystemDiagrams diagrams = new SystemDiagrams(system, SystemTexts.of(settings));
         final List<DiagramText> all = new ArrayList<>(List.of(new DiagramText(COMPONENTS,
             SystemTexts.of(settings).get("components"), "", "", diagrams.componentsNomnoml(),
@@ -78,6 +106,10 @@ public class SystemDiagramAdapter implements SystemDiagramPort {
             "", frontend.nomnomlText(), frontend.plantUmlText())));
         new ContractChannelDiagrams(system, SystemTexts.of(settings)).diagrams().forEach(channel -> all.add(
             new DiagramText(channel.name(), channel.title(), "", "", channel.nomnomlText(), channel.plantUmlText())));
+        ProcessMapDiagram.of(system, SystemTexts.of(settings)).ifPresent(map -> all.add(new DiagramText(map.name(),
+            map.title(), "", "", map.nomnomlText(), map.plantUmlText())));
+        new DeploymentDiagrams(system, SystemTexts.of(settings), copies).diagrams().forEach(tree -> all.add(
+            new DiagramText(tree.name(), tree.title(), "", "", tree.nomnomlText(), tree.plantUmlText())));
         return all;
     }
 
@@ -101,7 +133,7 @@ public class SystemDiagramAdapter implements SystemDiagramPort {
 
     /**
      * Writes a diagram in the formats asked for; the page links the PlantUML form, if written, and leads from the
-     * boxes named in the links to the pages of other diagrams of the system, if written.
+     * boxes named in the links to the pages of other diagrams of the system, if written, or into the sources.
      */
     private static List<Path> write(final Path directory, final String name, final String nomnoml,
             final String plantUml, final String title, final SystemTexts texts, final List<String> formats,
@@ -116,7 +148,8 @@ public class SystemDiagramAdapter implements SystemDiagramPort {
         }
         if (formats == null || formats.contains("html")) {
             final Map<String, String> pages = new LinkedHashMap<>();
-            links.forEach((box, target) -> pages.put(box, target + ".html"));
+            // a link into the sources is a whole address; others name the page of another diagram
+            links.forEach((box, target) -> pages.put(box, target.contains(":/") ? target : target + ".html"));
             written.add(text(directory.resolve(name + ".html"), HtmlPages.page(nomnoml, title, "index.html",
                 texts.get("back"), texts.get("loading"), texts.get("failed"), texts.language(),
                 withPlantUml ? name + ".puml" : null, pages)));

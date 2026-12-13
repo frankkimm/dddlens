@@ -6,6 +6,7 @@ import de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration;
 import de.kimmlingen.dddlens.domain.adapter.AdapterModel;
 import de.kimmlingen.dddlens.domain.adapter.AdapterType;
 import de.kimmlingen.dddlens.domain.adapter.AdapterType.TypeField;
+import de.kimmlingen.dddlens.domain.adapter.ConfigurationRead;
 import de.kimmlingen.dddlens.domain.adapter.Direction;
 import de.kimmlingen.dddlens.domain.adapter.InboundAdapterInfo;
 import de.kimmlingen.dddlens.domain.adapter.InboundAdapterInfo.ServiceCall;
@@ -27,6 +28,7 @@ import de.kimmlingen.dddlens.domain.adapter.PersistenceEntity;
 import de.kimmlingen.dddlens.domain.model.ArchitectureModel;
 import de.kimmlingen.dddlens.domain.model.PackagePattern;
 import de.kimmlingen.dddlens.domain.model.TypeRef;
+import de.kimmlingen.dddlens.domain.process.ProcessCode;
 import de.kimmlingen.dddlens.domain.role.ResolvedRoles;
 import de.kimmlingen.dddlens.domain.role.Role;
 import java.nio.charset.StandardCharsets;
@@ -65,6 +67,7 @@ final class AdapterFactsReader {
     private final Set<TypeRef> known;
     private final boolean configured;
     private final JavaTechnologies technologies;
+    private final ProcessCode configuredProcesses;
 
     private final Map<String, AdapterType> structures = new LinkedHashMap<>();
     private final Map<String, PersistenceEntity> entities = new LinkedHashMap<>();
@@ -83,6 +86,22 @@ final class AdapterFactsReader {
      */
     AdapterFactsReader(final CodeTypes code, final JavaTechnologies technologies,
             final DddlensConfiguration configuration, final ArchitectureModel model) {
+        this(code, technologies, configuration, model, ProcessCode.NONE);
+    }
+
+    /**
+     * Creates the reader with performers and deployments the configuration of the processes describes.
+     *
+     * @param code                class files of the application
+     * @param technologies        the Java technologies of the run over the code
+     * @param configuration       configuration
+     * @param model               model with the roles of the types
+     * @param configuredProcesses what the patterns of the section {@code processes} found
+     */
+    AdapterFactsReader(final CodeTypes code, final JavaTechnologies technologies,
+            final DddlensConfiguration configuration, final ArchitectureModel model,
+            final ProcessCode configuredProcesses) {
+        this.configuredProcesses = configuredProcesses;
         final String base = configuration.basePackage();
         this.configured = configuration.adapters() != null;
         this.types = new AdapterTypes(code, base, configured ? pattern(base, configuration.adapters()
@@ -135,6 +154,15 @@ final class AdapterFactsReader {
                 inboundTypes.putIfAbsent(type.getName(), type);
             }
         }
+        // the performers of the steps of processes are inbound adapters as listeners are
+        final ProcessCode processCode = technologies.processes().and(configuredProcesses);
+        processCode.performers().stream().map(performer -> performer.type().qualifiedName())
+            .filter(name -> !excluded.contains(name)).forEach(name -> {
+                final TypeDescription type = types.code().types().get(name);
+                if (type != null && !type.isInterface()) {
+                    inboundTypes.putIfAbsent(name, type);
+                }
+            });
         final List<InboundAdapterInfo> inbound = new ArrayList<>();
         inboundTypes.values().forEach(adapter -> inbound.add(inbound(adapter,
             received.getOrDefault(adapter.getName(), List.of()))));
@@ -153,6 +181,7 @@ final class AdapterFactsReader {
         final List<ClientUse> clients = new ArrayList<>();
         final List<MessageChannel> sent = new ArrayList<>();
         final List<Serialization> serializations = new ArrayList<>();
+        final Map<String, ConfigurationRead> configuration = new java.util.TreeMap<>();
         for (final TypeDescription type : types.code().types().values()) {
             if (technologies.declared(type) && !usedByAdapters.contains(TypeRef.of(type.getName()))) {
                 clients.add(client(type));
@@ -160,11 +189,14 @@ final class AdapterFactsReader {
             technologies.programmatic(type).ifPresent(clients::add);
             sent.addAll(technologies.sent(type));
             serializations.addAll(technologies.serializations(type));
+            technologies.configurationReads(type).forEach(read -> configuration.merge(read.key(), read,
+                ConfigurationRead::merge));
         }
         return new AdapterModel(new TreeSet<>(known), new ArrayList<>(structures.values()), inbound, outbound,
             new ArrayList<>(entities.values()), List.of(), new ArrayList<>(mappers.values()), clients,
             sent.stream().distinct().toList(), new DatabaseAccess(types.code(), technologies).read().orElse(null))
-            .withConflicts(technologies.conflicts()).withSerializations(serializations);
+            .withConflicts(technologies.conflicts()).withSerializations(serializations).withProcessCode(processCode)
+            .withConfiguration(List.copyOf(configuration.values()));
     }
 
     // ---------------------------------------------------------------------------------------------- inbound
@@ -210,7 +242,7 @@ final class AdapterFactsReader {
                 continue;
             }
             for (final ParameterDescription parameter : method.getParameters()) {
-                types.ownTypes(parameter.getType()).stream().filter(types::apiModel)
+                types.ownTypes(AdapterTypes.type(parameter)).stream().filter(types::apiModel)
                     .forEach(model -> requestModels.add(structure(model)));
             }
         }
@@ -308,10 +340,10 @@ final class AdapterFactsReader {
                 continue;
             }
             for (final ParameterDescription parameter : method.getParameters()) {
-                types.ownTypes(parameter.getType())
+                types.ownTypes(AdapterTypes.type(parameter))
                     .forEach(input -> signature.add(new SignatureType(Direction.INPUT, structure(input))));
             }
-            types.ownTypes(method.getReturnType())
+            types.ownTypes(AdapterTypes.returnType(method))
                 .forEach(result -> signature.add(new SignatureType(Direction.OUTPUT, structure(result))));
         }
         return signature;
@@ -361,7 +393,8 @@ final class AdapterFactsReader {
         if (declared.isPresent()) {
             return new ClientUse(structure(client), technologies.clientOperations(client, declared.get().path()),
                 models(List.of(client)), declared.get().url(),
-                declared.get().name() == null ? client.getSimpleName() : declared.get().name(), ClientStyle.DECLARATIVE);
+                declared.get().name() == null ? client.getSimpleName() : declared.get().name(), ClientStyle.DECLARATIVE,
+                ClientResilienceReader.of(client));
         }
         final List<TypeDescription> apis = new ArrayList<>();
         apis.add(client);
@@ -372,7 +405,8 @@ final class AdapterFactsReader {
         apis.forEach(api -> operations(api, clientPath.orElseGet(() -> typePath(api))).stream()
             .filter(operation -> !operations.contains(operation))
             .forEach(operations::add));
-        return new ClientUse(structure(client), operations, models(apis));
+        return new ClientUse(structure(client), operations, models(apis), null, null, ClientStyle.DECLARATIVE,
+            ClientResilienceReader.of(client));
     }
 
     /**
@@ -385,10 +419,10 @@ final class AdapterFactsReader {
                 if (!method.isMethod() || method.isStatic() || method.isSynthetic() || method.isBridge()) {
                     continue;
                 }
-                method.getParameters().forEach(parameter -> types.ownTypes(parameter.getType()).stream()
+                method.getParameters().forEach(parameter -> types.ownTypes(AdapterTypes.type(parameter)).stream()
                     .filter(this::partnerModel)
                     .forEach(model -> models.add(new ModelUse(structure(model), Direction.INPUT))));
-                types.ownTypes(method.getReturnType()).stream().filter(this::partnerModel)
+                types.ownTypes(AdapterTypes.returnType(method)).stream().filter(this::partnerModel)
                     .forEach(model -> models.add(new ModelUse(structure(model), Direction.OUTPUT)));
             }
         }
@@ -577,10 +611,11 @@ final class AdapterFactsReader {
             return type.getDeclaredMethods().stream()
                 .filter(method -> method.isMethod() && method.isPublic() && !method.isStatic()
                     && !method.isSynthetic() && !method.isBridge())
-                .map(method -> new Operation(method.getName(), AdapterTypes.render(method.getReturnType()),
+                .map(method -> new Operation(method.getName(), AdapterTypes.rendered(method::getReturnType),
                     method.getParameters().stream()
                         .map(parameter -> new Parameter(parameter.isNamed() ? parameter.getName() : null,
-                            AdapterTypes.render(parameter.getType()), AdapterTypes.basic(parameter.getType())))
+                            AdapterTypes.rendered(parameter::getType),
+                            AdapterTypes.type(parameter) != null && AdapterTypes.basic(AdapterTypes.type(parameter))))
                         .toList(),
                     technologies.endpoint(method, typePath).orElse(null)))
                 .toList();

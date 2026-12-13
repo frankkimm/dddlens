@@ -1,5 +1,7 @@
 package de.kimmlingen.dddlens.domain.system;
 
+import de.kimmlingen.dddlens.domain.catalog.Catalog;
+import de.kimmlingen.dddlens.domain.deployment.DeploymentModel;
 import de.kimmlingen.dddlens.domain.finding.Severity;
 import de.kimmlingen.dddlens.domain.frontend.AnalysedFrontend;
 import java.util.Comparator;
@@ -18,11 +20,15 @@ import java.util.Objects;
  * @param channelRelations    connections of applications over named message channels, sorted
  * @param frontends           the frontends read in the run, with their match
  * @param contracts           the contracts of the applications and the assignments of their channels
+ * @param processLinks        the process map: the processes of the applications with what they reach, sorted
+ * @param deployment          how the applications are delivered; empty if the workspace names no deliveries
+ * @param catalog             the entries of the software catalogue read for the workspace
  */
 public record SystemModel(List<SystemParticipant> participants, List<InterfaceRelation> interfaceRelations,
         List<ContextRelation> contextRelations, List<SystemFinding> findings,
         List<ConceptualRelation> conceptualRelations, List<ChannelRelation> channelRelations,
-        List<AnalysedFrontend> frontends, SystemContracts contracts) {
+        List<AnalysedFrontend> frontends, SystemContracts contracts, List<ProcessLink> processLinks,
+        DeploymentModel deployment, Catalog catalog) {
 
     /**
      * Copies and sorts the lists.
@@ -35,8 +41,13 @@ public record SystemModel(List<SystemParticipant> participants, List<InterfaceRe
      * @param channelRelations    connections over channels; {@code null} becomes empty
      * @param frontends           the frontends read in the run, with their match; {@code null} becomes empty
      * @param contracts           contracts; {@code null} becomes none
+     * @param processLinks        process map; {@code null} becomes empty
+     * @param deployment          deliveries; {@code null} becomes none
+     * @param catalog             catalogue; {@code null} becomes none
      */
     public SystemModel {
+        deployment = deployment == null ? DeploymentModel.NONE : deployment;
+        catalog = catalog == null ? Catalog.NONE : catalog;
         participants = participants == null ? List.of()
             : participants.stream().sorted(Comparator.comparing(SystemParticipant::name)).toList();
         interfaceRelations = interfaceRelations == null ? List.of() : interfaceRelations.stream().sorted().toList();
@@ -47,6 +58,61 @@ public record SystemModel(List<SystemParticipant> participants, List<InterfaceRe
         channelRelations = channelRelations == null ? List.of() : channelRelations.stream().sorted().toList();
         frontends = frontends == null ? List.of() : List.copyOf(frontends);
         contracts = contracts == null ? SystemContracts.NONE : contracts;
+        processLinks = processLinks == null ? List.of() : processLinks.stream().sorted().toList();
+    }
+
+    /**
+     * Creates a system without process map, deliveries and catalogue.
+     *
+     * @param participants        participants
+     * @param interfaceRelations  connections
+     * @param contextRelations    relationships
+     * @param findings            findings
+     * @param conceptualRelations conceptual dependencies
+     * @param channelRelations    connections over channels
+     * @param frontends           the frontends read in the run
+     * @param contracts           contracts
+     */
+    public SystemModel(final List<SystemParticipant> participants, final List<InterfaceRelation> interfaceRelations,
+            final List<ContextRelation> contextRelations, final List<SystemFinding> findings,
+            final List<ConceptualRelation> conceptualRelations, final List<ChannelRelation> channelRelations,
+            final List<AnalysedFrontend> frontends, final SystemContracts contracts) {
+        this(participants, interfaceRelations, contextRelations, findings, conceptualRelations, channelRelations,
+            frontends, contracts, null, null, null);
+    }
+
+    /**
+     * Returns this system with its process map.
+     *
+     * @param links the processes of the applications with what they reach; with deliveries they name those of
+     *              their application
+     * @return the system
+     */
+    public SystemModel withProcessLinks(final List<ProcessLink> links) {
+        final List<ProcessLink> delivered = links == null || deployment == null || deployment.isEmpty() ? links
+            : links.stream().map(link -> link.withDeliveries(link.deployed()
+                ? ProcessLinks.deliveries(deployment, link.application()) : List.of())).toList();
+        return new SystemModel(participants, interfaceRelations, contextRelations, findings, conceptualRelations,
+            channelRelations, frontends, contracts, delivered, deployment, catalog);
+    }
+    /**
+     * Returns this system with its deliveries, its catalogue and the findings about them.
+     *
+     * @param delivered  the deliveries
+     * @param entries    the catalogue
+     * @param additional findings about deliveries and catalogue
+     * @return the system
+     */
+    public SystemModel withDeployment(final DeploymentModel delivered, final Catalog entries,
+            final List<SystemFinding> additional) {
+        final List<SystemFinding> all = new java.util.ArrayList<>(findings);
+        all.addAll(additional);
+        // the processes name the environments and deliveries of their application
+        final List<ProcessLink> links = processLinks == null || delivered == null ? processLinks
+            : processLinks.stream().map(link -> link.withDeliveries(link.deployed()
+                ? ProcessLinks.deliveries(delivered, link.application()) : List.of())).toList();
+        return new SystemModel(participants, interfaceRelations, contextRelations, all, conceptualRelations,
+            channelRelations, frontends, contracts, links, delivered, entries);
     }
 
     /**
@@ -144,6 +210,6 @@ public record SystemModel(List<SystemParticipant> participants, List<InterfaceRe
         final List<SystemFinding> all = new java.util.ArrayList<>(findings);
         all.addAll(additional);
         return new SystemModel(participants, interfaceRelations, contextRelations, all, conceptualRelations,
-            channelRelations, frontends, contracts);
+            channelRelations, frontends, contracts, processLinks, deployment, catalog);
     }
 }

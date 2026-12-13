@@ -43,6 +43,7 @@ a.out — Outbound adapter
 [<LGS> Modules |
 aor — dddlens-adapter-out-render
 app — dddlens-application
+dep — dddlens-deployment
 dom — dddlens-domain
 ]
 ]
@@ -62,6 +63,8 @@ dom — dddlens-domain
 [<DC> ⟦in:app⟧ ShowEffectiveConfigurationCommand <<DomainCommand>> ]
 // !!! de.kimmlingen.dddlens.application.diagrams.port.in.GenerateDiagramsCommand !!!
 [<DC> ⟦in:app⟧ GenerateDiagramsCommand <<DomainCommand>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.port.in.ManageMachineUseCase$Command !!!
+[<DC> ⟦in:app⟧ Command <<DomainCommand>> ]
 // !!! de.kimmlingen.dddlens.application.exploration.port.in.OpenInIdeUseCase$Command !!!
 [<DC> ⟦in:app⟧ Command <<DomainCommand>> ]
 // !!! de.kimmlingen.dddlens.application.rolemodel.port.in.BuildModelCommand !!!
@@ -130,6 +133,8 @@ dom — dddlens-domain
 [<AS> ⟦app:app⟧ CodeStatesService <<ApplicationService>> ]
 // !!! de.kimmlingen.dddlens.application.comparison.service.DiffService !!!
 [<AS> ⟦app:app⟧ DiffService <<ApplicationService>> ]
+// !!! de.kimmlingen.dddlens.application.correction.port.in.AssignProcessMessageUseCase !!!
+[<AS> ⟦in:app⟧ AssignProcessMessageUseCase <<ApplicationService>> ]
 // !!! de.kimmlingen.dddlens.application.correction.port.in.ChangeRulesUseCase !!!
 [<AS> ⟦in:app⟧ ChangeRulesUseCase <<ApplicationService>> ]
 // !!! de.kimmlingen.dddlens.application.correction.port.in.CorrectAssignmentUseCase !!!
@@ -166,8 +171,20 @@ dom — dddlens-domain
 [<AS> ⟦app:app⟧ AnalysisViewService <<ApplicationService>> ]
 // !!! de.kimmlingen.dddlens.application.correction.service.CorrectionService !!!
 [<AS> ⟦app:app⟧ CorrectionService <<ApplicationService>> ]
+// !!! de.kimmlingen.dddlens.application.correction.service.ProcessMessageService !!!
+[<AS> ⟦app:app⟧ ProcessMessageService <<ApplicationService>> ]
 // !!! de.kimmlingen.dddlens.application.correction.service.RulesService !!!
 [<AS> ⟦app:app⟧ RulesService <<ApplicationService>> ]
+// !!! de.kimmlingen.dddlens.application.deployment.port.out.CatalogPort !!!
+[<SP> ⟦out:app⟧ CatalogPort <<SecondaryPort>> ]
+// !!! de.kimmlingen.dddlens.application.deployment.port.out.DeploymentAnalysisPort !!!
+[<SP> ⟦out:app⟧ DeploymentAnalysisPort <<SecondaryPort>> ]
+// !!! de.kimmlingen.dddlens.application.deployment.port.out.DeploymentSourcesPort !!!
+[<SP> ⟦out:app⟧ DeploymentSourcesPort <<SecondaryPort>> ]
+// !!! de.kimmlingen.dddlens.application.deployment.service.DeploymentDiscoveryService !!!
+[<AS> ⟦app:app⟧ DeploymentDiscoveryService <<ApplicationService>> ]
+// !!! de.kimmlingen.dddlens.application.deployment.service.DeploymentService !!!
+[<AS> ⟦app:app⟧ DeploymentService <<ApplicationService>> ]
 // !!! de.kimmlingen.dddlens.application.diagrams.port.in.GenerateDiagramsUseCase !!!
 [<AS> ⟦in:app⟧ GenerateDiagramsUseCase <<ApplicationService>> ]
 // !!! de.kimmlingen.dddlens.application.diagrams.port.out.AdapterDiagramPort !!!
@@ -178,6 +195,8 @@ dom — dddlens-domain
 [<SP> ⟦out:app⟧ DiagramRenderPort <<SecondaryPort>> ]
 // !!! de.kimmlingen.dddlens.application.diagrams.port.out.DocumentationPagePort !!!
 [<SP> ⟦out:app⟧ DocumentationPagePort <<SecondaryPort>> ]
+// !!! de.kimmlingen.dddlens.application.diagrams.port.out.ImageCachePort !!!
+[<SP> ⟦out:app⟧ ImageCachePort <<SecondaryPort>> ]
 // !!! de.kimmlingen.dddlens.application.diagrams.port.out.ImageRenderPort !!!
 [<SP> ⟦out:app⟧ ImageRenderPort <<SecondaryPort>> ]
 // !!! de.kimmlingen.dddlens.application.diagrams.port.out.ImagesPagePort !!!
@@ -214,10 +233,14 @@ dom — dddlens-domain
 [<AS> ⟦app:app⟧ ImageRenderingService <<ApplicationService>> ]
 // !!! de.kimmlingen.dddlens.application.diagrams.service.UseCaseViewsService !!!
 [<AS> ⟦app:app⟧ UseCaseViewsService <<ApplicationService>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.port.in.FetchChartDependenciesUseCase !!!
+[<AS> ⟦in:app⟧ FetchChartDependenciesUseCase <<ApplicationService>> ]
 // !!! de.kimmlingen.dddlens.application.exploration.port.in.LoadApplicationFilesUseCase !!!
 [<AS> ⟦in:app⟧ LoadApplicationFilesUseCase <<ApplicationService>> ]
 // !!! de.kimmlingen.dddlens.application.exploration.port.in.LoadViewUseCase !!!
 [<AS> ⟦in:app⟧ LoadViewUseCase <<ApplicationService>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.port.in.ManageMachineUseCase !!!
+[<AS> ⟦in:app⟧ ManageMachineUseCase <<ApplicationService>> ]
 // !!! de.kimmlingen.dddlens.application.exploration.port.in.OpenInIdeUseCase !!!
 [<AS> ⟦in:app⟧ OpenInIdeUseCase <<ApplicationService>> ]
 // !!! de.kimmlingen.dddlens.application.exploration.port.in.OpenWorkspaceUseCase !!!
@@ -228,6 +251,8 @@ dom — dddlens-domain
 [<AS> ⟦in:app⟧ ReadSourceFileUseCase <<ApplicationService>> ]
 // !!! de.kimmlingen.dddlens.application.exploration.port.out.IdeLauncherPort !!!
 [<SP> ⟦out:app⟧ IdeLauncherPort <<SecondaryPort>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.port.out.MachineFolderPort !!!
+[<SP> ⟦out:app⟧ MachineFolderPort <<SecondaryPort>> ]
 // !!! de.kimmlingen.dddlens.application.exploration.port.out.MachineSettingsPort !!!
 [<SP> ⟦out:app⟧ MachineSettingsPort <<SecondaryPort>> ]
 // !!! de.kimmlingen.dddlens.application.exploration.port.out.SourceFilePort !!!
@@ -270,8 +295,16 @@ dom — dddlens-domain
 [<AS> ⟦app:app⟧ ComparisonService <<ApplicationService>> ]
 // !!! de.kimmlingen.dddlens.application.history.service.HistoryService !!!
 [<AS> ⟦app:app⟧ HistoryService <<ApplicationService>> ]
+// !!! de.kimmlingen.dddlens.application.process.port.out.ProcessModelPort !!!
+[<SP> ⟦out:app⟧ ProcessModelPort <<SecondaryPort>> ]
+// !!! de.kimmlingen.dddlens.application.process.service.ProcessAnalysisService !!!
+[<AS> ⟦app:app⟧ ProcessAnalysisService <<ApplicationService>> ]
+// !!! de.kimmlingen.dddlens.application.recording.port.in.AddProcessSourceUseCase !!!
+[<AS> ⟦in:app⟧ AddProcessSourceUseCase <<ApplicationService>> ]
 // !!! de.kimmlingen.dddlens.application.recording.port.in.AssignChannelUseCase !!!
 [<AS> ⟦in:app⟧ AssignChannelUseCase <<ApplicationService>> ]
+// !!! de.kimmlingen.dddlens.application.recording.port.in.AssignDeploymentUseCase !!!
+[<AS> ⟦in:app⟧ AssignDeploymentUseCase <<ApplicationService>> ]
 // !!! de.kimmlingen.dddlens.application.recording.port.in.ChangeSettingsUseCase !!!
 [<AS> ⟦in:app⟧ ChangeSettingsUseCase <<ApplicationService>> ]
 // !!! de.kimmlingen.dddlens.application.recording.port.in.CommitChangesUseCase !!!
@@ -298,6 +331,8 @@ dom — dddlens-domain
 [<AS> ⟦app:app⟧ PendingChangesService <<ApplicationService>> ]
 // !!! de.kimmlingen.dddlens.application.recording.service.PrefixService !!!
 [<AS> ⟦app:app⟧ PrefixService <<ApplicationService>> ]
+// !!! de.kimmlingen.dddlens.application.recording.service.ProcessSourceService !!!
+[<AS> ⟦app:app⟧ ProcessSourceService <<ApplicationService>> ]
 // !!! de.kimmlingen.dddlens.application.recording.service.RecordingService !!!
 [<AS> ⟦app:app⟧ RecordingService <<ApplicationService>> ]
 // !!! de.kimmlingen.dddlens.application.recording.service.SettingsService !!!
@@ -426,10 +461,30 @@ dom — dddlens-domain
 [<DS> ⟦d:dom⟧ RuleImpact <<DomainService>> ]
 // !!! de.kimmlingen.dddlens.domain.correction.RulePolicy !!!
 [<DS> ⟦d:dom⟧ RulePolicy <<DomainService>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.ConceptOrder !!!
+[<DS> ⟦d:dom⟧ ConceptOrder <<DomainService>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.ConfigurationFlow !!!
+[<DS> ⟦d:dom⟧ ConfigurationFlow <<DomainService>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeliveryCheck !!!
+[<DS> ⟦d:dom⟧ DeliveryCheck <<DomainService>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeploymentComparison !!!
+[<DS> ⟦d:dom⟧ DeploymentComparison <<DomainService>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeploymentProposal !!!
+[<DS> ⟦d:dom⟧ DeploymentProposal <<DomainService>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.DurationText !!!
+[<DS> ⟦d:dom⟧ DurationText <<DomainService>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.MeshCheck !!!
+[<DS> ⟦d:dom⟧ MeshCheck <<DomainService>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.Reachability !!!
+[<DS> ⟦d:dom⟧ Reachability <<DomainService>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.TemplateLines !!!
+[<DS> ⟦d:dom⟧ TemplateLines <<DomainService>> ]
 // !!! de.kimmlingen.dddlens.domain.diagram.DiagramContent !!!
 [<DS> ⟦d:dom⟧ DiagramContent <<DomainService>> ]
 // !!! de.kimmlingen.dddlens.domain.diagram.DisplaySettings !!!
 [<DS> ⟦d:dom⟧ DisplaySettings <<DomainService>> ]
+// !!! de.kimmlingen.dddlens.domain.diagram.OutputFormats !!!
+[<DS> ⟦d:dom⟧ OutputFormats <<DomainService>> ]
 // !!! de.kimmlingen.dddlens.domain.diagram.SequenceEntries !!!
 [<DS> ⟦d:dom⟧ SequenceEntries <<DomainService>> ]
 // !!! de.kimmlingen.dddlens.domain.diff.ModelDiffService !!!
@@ -440,6 +495,10 @@ dom — dddlens-domain
 [<DS> ⟦d:dom⟧ ViewsDiffService <<DomainService>> ]
 // !!! de.kimmlingen.dddlens.domain.documentation.ApplicationPageAssembler !!!
 [<DS> ⟦d:dom⟧ ApplicationPageAssembler <<DomainService>> ]
+// !!! de.kimmlingen.dddlens.domain.documentation.DeploymentSections !!!
+[<DS> ⟦d:dom⟧ DeploymentSections <<DomainService>> ]
+// !!! de.kimmlingen.dddlens.domain.documentation.ProcessSection !!!
+[<DS> ⟦d:dom⟧ ProcessSection <<DomainService>> ]
 // !!! de.kimmlingen.dddlens.domain.documentation.SystemPageAssembler !!!
 [<DS> ⟦d:dom⟧ SystemPageAssembler <<DomainService>> ]
 // !!! de.kimmlingen.dddlens.domain.frontend.FrontendDetection !!!
@@ -462,6 +521,22 @@ dom — dddlens-domain
 [<DS> ⟦d:dom⟧ ModuleRuleService <<DomainService>> ]
 // !!! de.kimmlingen.dddlens.domain.module.TechnologyHints$Builder !!!
 [<DS> Builder <<DomainService>> ]
+// !!! de.kimmlingen.dddlens.domain.process.PerformerReach !!!
+[<DS> ⟦d:dom⟧ PerformerReach <<DomainService>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessAssembly !!!
+[<DS> ⟦d:dom⟧ ProcessAssembly <<DomainService>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessBinding !!!
+[<DS> ⟦d:dom⟧ ProcessBinding <<DomainService>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessMessages !!!
+[<DS> ⟦d:dom⟧ ProcessMessages <<DomainService>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessParts !!!
+[<DS> ⟦d:dom⟧ ProcessParts <<DomainService>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessVersions !!!
+[<DS> ⟦d:dom⟧ ProcessVersions <<DomainService>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ResourcePattern !!!
+[<DS> ⟦d:dom⟧ ResourcePattern <<DomainService>> ]
+// !!! de.kimmlingen.dddlens.domain.process.WorkerProposal !!!
+[<DS> ⟦d:dom⟧ WorkerProposal <<DomainService>> ]
 // !!! de.kimmlingen.dddlens.domain.recording.RecordingPolicy !!!
 [<DS> ⟦d:dom⟧ RecordingPolicy <<DomainService>> ]
 // !!! de.kimmlingen.dddlens.domain.service.FailureChain !!!
@@ -472,8 +547,12 @@ dom — dddlens-domain
 [<DS> ⟦d:dom⟧ PlacementService <<DomainService>> ]
 // !!! de.kimmlingen.dddlens.domain.service.PrecedenceRule !!!
 [<DS> ⟦d:dom⟧ PrecedenceRule <<DomainService>> ]
+// !!! de.kimmlingen.dddlens.domain.source.SourceLinks !!!
+[<DS> ⟦d:dom⟧ SourceLinks <<DomainService>> ]
 // !!! de.kimmlingen.dddlens.domain.system.AnticorruptionLayerRule !!!
 [<DS> ⟦d:dom⟧ AnticorruptionLayerRule <<DomainService>> ]
+// !!! de.kimmlingen.dddlens.domain.system.CatalogCheck !!!
+[<DS> ⟦d:dom⟧ CatalogCheck <<DomainService>> ]
 // !!! de.kimmlingen.dddlens.domain.system.ChannelAssignmentService !!!
 [<DS> ⟦d:dom⟧ ChannelAssignmentService <<DomainService>> ]
 // !!! de.kimmlingen.dddlens.domain.system.ChannelRelations !!!
@@ -484,6 +563,8 @@ dom — dddlens-domain
 [<DS> ⟦d:dom⟧ FrontendContribution <<DomainService>> ]
 // !!! de.kimmlingen.dddlens.domain.system.InterfaceMatcher !!!
 [<DS> ⟦d:dom⟧ InterfaceMatcher <<DomainService>> ]
+// !!! de.kimmlingen.dddlens.domain.system.ProcessLinks !!!
+[<DS> ⟦d:dom⟧ ProcessLinks <<DomainService>> ]
 // !!! de.kimmlingen.dddlens.domain.system.RelationKindRule !!!
 [<DS> ⟦d:dom⟧ RelationKindRule <<DomainService>> ]
 // !!! de.kimmlingen.dddlens.domain.system.SystemAssembler !!!
@@ -633,6 +714,14 @@ dom — dddlens-domain
 // !!! de.kimmlingen.dddlens.application.correction.model.EditableText !!!
 [<APM> ⟦app:app⟧ EditableText <<ApplicationModel>> ]
 ]
+[<AF> ProcessMessageCommand <<Model>>|
+// !!! de.kimmlingen.dddlens.application.correction.model.ProcessMessageCommand !!!
+[<APM> ⟦app:app⟧ ProcessMessageCommand <<ApplicationModel>> ]
+]
+[<AF> ProcessMessageResult <<Model>>|
+// !!! de.kimmlingen.dddlens.application.correction.model.ProcessMessageResult !!!
+[<APM> ⟦app:app⟧ ProcessMessageResult <<ApplicationModel>> ]
+]
 [<AF> RuleCommand <<Model>>|
 // !!! de.kimmlingen.dddlens.application.correction.model.RuleCommand !!!
 [<APM> ⟦app:app⟧ RuleCommand <<ApplicationModel>> ]
@@ -650,17 +739,28 @@ dom — dddlens-domain
 // !!! de.kimmlingen.dddlens.application.correction.port.in.QuickRunUseCase$Result !!!
 [<APM> Result <<ApplicationModel>> ]
 ]
+[<AF> DeploymentOutcome <<Model>>|
+// !!! de.kimmlingen.dddlens.application.deployment.model.DeploymentOutcome !!!
+[<APM> ⟦app:app⟧ DeploymentOutcome <<ApplicationModel>> ]
+]
+[<AF> FetchedState <<Model>>|
+// !!! de.kimmlingen.dddlens.application.deployment.model.FetchedState !!!
+[<APM> ⟦app:app⟧ FetchedState <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.deployment.model.FetchedState$Status !!!
+[<V> ⟦app:app⟧ Status <<Enum>> ]
+[<APM>⟦app:app⟧ FetchedState <<ApplicationModel>>]  +-[<label> status] - [<V>⟦app:app⟧ Status <<Enum>>]
+]
 [<AF> DiagramImages <<Model>>|
 // !!! de.kimmlingen.dddlens.application.diagrams.model.DiagramImages !!!
 [<APM> ⟦app:app⟧ DiagramImages <<ApplicationModel>> ]
 ]
-[<AF> DiagramText <<Model>>|
-// !!! de.kimmlingen.dddlens.application.diagrams.model.DiagramText !!!
-[<APM> ⟦app:app⟧ DiagramText <<ApplicationModel>> ]
-]
 [<AF> ImageRequest <<Model>>|
 // !!! de.kimmlingen.dddlens.application.diagrams.model.ImageRequest !!!
 [<APM> ⟦app:app⟧ ImageRequest <<ApplicationModel>> ]
+]
+[<AF> ModelImage <<Model>>|
+// !!! de.kimmlingen.dddlens.application.diagrams.model.ModelImage !!!
+[<APM> ⟦app:app⟧ ModelImage <<ApplicationModel>> ]
 ]
 [<AF> PageEntry <<Model>>|
 // !!! de.kimmlingen.dddlens.application.diagrams.model.PageEntry !!!
@@ -691,7 +791,10 @@ dom — dddlens-domain
 [<APM> ⟦out:app⟧ PageContext <<ApplicationModel>> ]
 // !!! de.kimmlingen.dddlens.application.diagrams.port.out.DiagramFiles !!!
 [<APM> ⟦out:app⟧ DiagramFiles <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.diagrams.port.out.PageSources !!!
+[<APM> ⟦out:app⟧ PageSources <<ApplicationModel>> ]
 [<APM>⟦out:app⟧ PageContext <<ApplicationModel>>]  +-[<label> diagrams 0..*] - [<APM>⟦out:app⟧ DiagramFiles <<ApplicationModel>>]
+[<APM>⟦out:app⟧ PageContext <<ApplicationModel>>]  +-[<label> sources] - [<APM>⟦out:app⟧ PageSources <<ApplicationModel>>]
 ]
 [<AF> PageWriteResult <<Model>>|
 // !!! de.kimmlingen.dddlens.application.diagrams.port.out.PageWriteResult !!!
@@ -711,10 +814,6 @@ dom — dddlens-domain
 // !!! de.kimmlingen.dddlens.application.exploration.model.ApplicationFiles$Content !!!
 [<APM> ⟦app:app⟧ Content <<ApplicationModel>> ]
 ]
-[<AF> MachineSettings <<Model>>|
-// !!! de.kimmlingen.dddlens.application.exploration.model.MachineSettings !!!
-[<APM> ⟦app:app⟧ MachineSettings <<ApplicationModel>> ]
-]
 [<AF> QuickRunOutputs <<Model>>|
 // !!! de.kimmlingen.dddlens.application.exploration.model.QuickRunOutputs !!!
 [<APM> ⟦app:app⟧ QuickRunOutputs <<ApplicationModel>> ]
@@ -722,6 +821,158 @@ dom — dddlens-domain
 [<AF> CorrectionResult <<Model>>|
 // !!! de.kimmlingen.dddlens.application.exploration.model.view.CorrectionResult !!!
 [<APM> ⟦app:app⟧ CorrectionResult <<ApplicationModel>> ]
+]
+[<AF> DeploymentQuery <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentQuery !!!
+[<APM> ⟦app:app⟧ DeploymentQuery <<ApplicationModel>> ]
+]
+[<AF> DeploymentQuery.Comparison <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentQuery$Comparison !!!
+[<APM> Comparison <<ApplicationModel>> ]
+]
+[<AF> DeploymentQuery.Icons <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentQuery$Icons !!!
+[<APM> ⟦a.out:dep⟧ Icons <<ApplicationModel>> ]
+]
+[<AF> DeploymentQuery.Mesh <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentQuery$Mesh !!!
+[<APM> ⟦app:app⟧ Mesh <<ApplicationModel>> ]
+]
+[<AF> DeploymentQuery.Overview <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentQuery$Overview !!!
+[<APM> ⟦app:app⟧ Overview <<ApplicationModel>> ]
+]
+[<AF> DeploymentQuery.Properties <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentQuery$Properties !!!
+[<APM> ⟦app:app⟧ Properties <<ApplicationModel>> ]
+]
+[<AF> DeploymentQuery.Reachability <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentQuery$Reachability !!!
+[<APM> ⟦d:dom⟧ Reachability <<ApplicationModel>> ]
+]
+[<AF> DeploymentQuery.Resource <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentQuery$Resource !!!
+[<APM> ⟦d:dom⟧ Resource <<ApplicationModel>> ]
+]
+[<AF> DeploymentQuery.Source <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentQuery$Source !!!
+[<APM> Source <<ApplicationModel>> ]
+]
+[<AF> DeploymentQuery.Tree <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentQuery$Tree !!!
+[<APM> ⟦app:app⟧ Tree <<ApplicationModel>> ]
+]
+[<AF> DeploymentSearch <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentSearch !!!
+[<APM> ⟦app:app⟧ DeploymentSearch <<ApplicationModel>> ]
+]
+[<AF> DeploymentView <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView !!!
+[<APM> ⟦app:app⟧ DeploymentView <<ApplicationModel>> ]
+]
+[<AF> DeploymentView.Comparison <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView$Comparison !!!
+[<APM> Comparison <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView$DifferenceRow !!!
+[<APM> ⟦app:app⟧ DifferenceRow <<ApplicationModel>> ]
+[<APM>Comparison <<ApplicationModel>>]  +-[<label> rows 0..*] - [<APM>⟦app:app⟧ DifferenceRow <<ApplicationModel>>]
+]
+[<AF> DeploymentView.Icons <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView$Icons !!!
+[<APM> ⟦a.out:dep⟧ Icons <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView$Icon !!!
+[<APM> ⟦app:app⟧ Icon <<ApplicationModel>> ]
+[<APM>⟦a.out:dep⟧ Icons <<ApplicationModel>>]  +-[<label> icons 0..*] - [<APM>⟦app:app⟧ Icon <<ApplicationModel>>]
+]
+[<AF> DeploymentView.Mesh <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView$Mesh !!!
+[<APM> ⟦app:app⟧ Mesh <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView$MeshRow !!!
+[<APM> ⟦app:app⟧ MeshRow <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView$FindingRow !!!
+[<APM> ⟦app:app⟧ FindingRow <<ApplicationModel>> ]
+[<APM>⟦app:app⟧ Mesh <<ApplicationModel>>]  +-[<label> rows 0..*] - [<APM>⟦app:app⟧ MeshRow <<ApplicationModel>>]
+[<APM>⟦app:app⟧ Mesh <<ApplicationModel>>]  +-[<label> findings 0..*] - [<APM>⟦app:app⟧ FindingRow <<ApplicationModel>>]
+]
+[<AF> DeploymentView.Overview <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView$Overview !!!
+[<APM> ⟦app:app⟧ Overview <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView$EnvironmentColumn !!!
+[<APM> ⟦app:app⟧ EnvironmentColumn <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView$MatrixRow !!!
+[<APM> ⟦app:app⟧ MatrixRow <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView$ProcessRow !!!
+[<APM> ⟦app:app⟧ ProcessRow <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView$DefinitionRow !!!
+[<APM> ⟦app:app⟧ DefinitionRow <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView$CatalogRow !!!
+[<APM> ⟦app:app⟧ CatalogRow <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView$EnvironmentLayout !!!
+[<APM> ⟦app:app⟧ EnvironmentLayout <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView$MatrixCell !!!
+[<APM> ⟦app:app⟧ MatrixCell <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView$SourceLink !!!
+[<APM> ⟦app:app⟧ SourceLink <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView$CatalogLink !!!
+[<APM> ⟦app:app⟧ CatalogLink <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView$EnvironmentGroup !!!
+[<APM> ⟦app:app⟧ EnvironmentGroup <<ApplicationModel>> ]
+[<APM>⟦app:app⟧ Overview <<ApplicationModel>>]  +-[<label> environments 0..*] - [<APM>⟦app:app⟧ EnvironmentColumn <<ApplicationModel>>]
+[<APM>⟦app:app⟧ Overview <<ApplicationModel>>]  +-[<label> rows 0..*] - [<APM>⟦app:app⟧ MatrixRow <<ApplicationModel>>]
+[<APM>⟦app:app⟧ Overview <<ApplicationModel>>]  +-[<label> processes 0..*] - [<APM>⟦app:app⟧ ProcessRow <<ApplicationModel>>]
+[<APM>⟦app:app⟧ Overview <<ApplicationModel>>]  +-[<label> definitions 0..*] - [<APM>⟦app:app⟧ DefinitionRow <<ApplicationModel>>]
+[<APM>⟦app:app⟧ Overview <<ApplicationModel>>]  +-[<label> catalog 0..*] - [<APM>⟦app:app⟧ CatalogRow <<ApplicationModel>>]
+[<APM>⟦app:app⟧ Overview <<ApplicationModel>>]  +-[<label> layout] - [<APM>⟦app:app⟧ EnvironmentLayout <<ApplicationModel>>]
+[<APM>⟦app:app⟧ MatrixRow <<ApplicationModel>>]  +-[<label> cells 0..*] - [<APM>⟦app:app⟧ MatrixCell <<ApplicationModel>>]
+[<APM>⟦app:app⟧ ProcessRow <<ApplicationModel>>]  +-[<label> cells 0..*] - [<APM>⟦app:app⟧ MatrixCell <<ApplicationModel>>]
+[<APM>⟦app:app⟧ DefinitionRow <<ApplicationModel>>]  +-[<label> source] - [<APM>⟦app:app⟧ SourceLink <<ApplicationModel>>]
+[<APM>⟦app:app⟧ CatalogRow <<ApplicationModel>>]  +-[<label> links 0..*] - [<APM>⟦app:app⟧ CatalogLink <<ApplicationModel>>]
+[<APM>⟦app:app⟧ EnvironmentLayout <<ApplicationModel>>]  +-[<label> groups 0..*] - [<APM>⟦app:app⟧ EnvironmentGroup <<ApplicationModel>>]
+]
+[<AF> DeploymentView.Properties <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView$Properties !!!
+[<APM> ⟦app:app⟧ Properties <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView$PropertyRow !!!
+[<APM> ⟦app:app⟧ PropertyRow <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView$PropertyCell !!!
+[<APM> ⟦app:app⟧ PropertyCell <<ApplicationModel>> ]
+[<APM>⟦app:app⟧ Properties <<ApplicationModel>>]  +-[<label> rows 0..*] - [<APM>⟦app:app⟧ PropertyRow <<ApplicationModel>>]
+[<APM>⟦app:app⟧ PropertyRow <<ApplicationModel>>]  +-[<label> values 0..*] - [<APM>⟦app:app⟧ PropertyCell <<ApplicationModel>>]
+]
+[<AF> DeploymentView.Reachability <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView$Reachability !!!
+[<APM> ⟦d:dom⟧ Reachability <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView$AccessRow !!!
+[<APM> ⟦app:app⟧ AccessRow <<ApplicationModel>> ]
+[<APM>⟦d:dom⟧ Reachability <<ApplicationModel>>]  +-[<label> rows 0..*] - [<APM>⟦app:app⟧ AccessRow <<ApplicationModel>>]
+]
+[<AF> DeploymentView.ResourceDetail <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView$ResourceDetail !!!
+[<APM> ⟦app:app⟧ ResourceDetail <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView$Fact !!!
+[<APM> ⟦app:app⟧ Fact <<ApplicationModel>> ]
+[<APM>⟦app:app⟧ ResourceDetail <<ApplicationModel>>]  +-[<label> details 0..*] - [<APM>⟦app:app⟧ Fact <<ApplicationModel>>]
+]
+[<AF> DeploymentView.SourceFile <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView$SourceFile !!!
+[<APM> SourceFile <<ApplicationModel>> ]
+]
+[<AF> DeploymentView.Tree <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView$Tree !!!
+[<APM> ⟦app:app⟧ Tree <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView$TreeCard !!!
+[<APM> ⟦app:app⟧ TreeCard <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView$TreeFrame !!!
+[<APM> ⟦app:app⟧ TreeFrame <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView$TreeEdge !!!
+[<APM> ⟦app:app⟧ TreeEdge <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView$TreeRow !!!
+[<APM> ⟦app:app⟧ TreeRow <<ApplicationModel>> ]
+[<APM>⟦app:app⟧ Tree <<ApplicationModel>>]  +-[<label> sources 0..*] - [<APM>⟦app:app⟧ TreeCard <<ApplicationModel>>]
+[<APM>⟦app:app⟧ Tree <<ApplicationModel>>]  +-[<label> frames 0..*] - [<APM>⟦app:app⟧ TreeFrame <<ApplicationModel>>]
+[<APM>⟦app:app⟧ Tree <<ApplicationModel>>]  +-[<label> edges 0..*] - [<APM>⟦app:app⟧ TreeEdge <<ApplicationModel>>]
+[<APM>⟦app:app⟧ TreeFrame <<ApplicationModel>>]  +-[<label> rows 0..*] - [<APM>⟦app:app⟧ TreeRow <<ApplicationModel>>]
+[<APM>⟦app:app⟧ TreeRow <<ApplicationModel>>]  +-[<label> cards 0..*] - [<APM>⟦app:app⟧ TreeCard <<ApplicationModel>>]
 ]
 [<AF> RecordResult <<Model>>|
 // !!! de.kimmlingen.dddlens.application.exploration.model.view.RecordResult !!!
@@ -852,8 +1103,8 @@ dom — dddlens-domain
 // !!! de.kimmlingen.dddlens.application.exploration.model.view.View$Comparison !!!
 [<APM> Comparison <<ApplicationModel>> ]
 // !!! de.kimmlingen.dddlens.application.exploration.model.view.View$Difference !!!
-[<APM> ⟦app:app⟧ Difference <<ApplicationModel>> ]
-[<APM>Comparison <<ApplicationModel>>]  +-[<label> differences 0..*] - [<APM>⟦app:app⟧ Difference <<ApplicationModel>>]
+[<APM> Difference <<ApplicationModel>> ]
+[<APM>Comparison <<ApplicationModel>>]  +-[<label> differences 0..*] - [<APM>Difference <<ApplicationModel>>]
 ]
 [<AF> View.Configuration <<Model>>|
 // !!! de.kimmlingen.dddlens.application.exploration.model.view.View$Configuration !!!
@@ -968,6 +1219,78 @@ dom — dddlens-domain
 [<AF> View.PendingChanges <<Model>>|
 // !!! de.kimmlingen.dddlens.application.exploration.model.view.View$PendingChanges !!!
 [<APM> ⟦app:app⟧ PendingChanges <<ApplicationModel>> ]
+]
+[<AF> View.Performers <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.View$Performers !!!
+[<APM> ⟦app:app⟧ Performers <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.View$PerformerRow !!!
+[<APM> ⟦app:app⟧ PerformerRow <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.View$OpenPerformerRow !!!
+[<APM> ⟦app:app⟧ OpenPerformerRow <<ApplicationModel>> ]
+[<APM>⟦app:app⟧ Performers <<ApplicationModel>>]  +-[<label> performers 0..*] - [<APM>⟦app:app⟧ PerformerRow <<ApplicationModel>>]
+[<APM>⟦app:app⟧ Performers <<ApplicationModel>>]  +-[<label> open 0..*] - [<APM>⟦app:app⟧ OpenPerformerRow <<ApplicationModel>>]
+]
+[<AF> View.ProcessDetail <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.View$ProcessDetail !!!
+[<APM> ⟦app:app⟧ ProcessDetail <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.View$ProcessVersionRow !!!
+[<APM> ⟦app:app⟧ ProcessVersionRow <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.View$ProcessElementRow !!!
+[<APM> ⟦app:app⟧ ProcessElementRow <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.View$ProcessParticipantRow !!!
+[<APM> ⟦app:app⟧ ProcessParticipantRow <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.View$ProcessFlowRow !!!
+[<APM> ⟦app:app⟧ ProcessFlowRow <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.View$ProcessMessageRow !!!
+[<APM> ⟦app:app⟧ ProcessMessageRow <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.View$ProcessErrorRow !!!
+[<APM> ⟦app:app⟧ ProcessErrorRow <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.View$ProcessVariableRow !!!
+[<APM> ⟦app:app⟧ ProcessVariableRow <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.View$ProcessDeliveryRow !!!
+[<APM> ⟦app:app⟧ ProcessDeliveryRow <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.View$ProcessPerformerRow !!!
+[<APM> ⟦app:app⟧ ProcessPerformerRow <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.View$ProcessCallRow !!!
+[<APM> ⟦app:app⟧ ProcessCallRow <<ApplicationModel>> ]
+[<APM>⟦app:app⟧ ProcessDetail <<ApplicationModel>>]  +-[<label> versions 0..*] - [<APM>⟦app:app⟧ ProcessVersionRow <<ApplicationModel>>]
+[<APM>⟦app:app⟧ ProcessDetail <<ApplicationModel>>]  +-[<label> elements 0..*] - [<APM>⟦app:app⟧ ProcessElementRow <<ApplicationModel>>]
+[<APM>⟦app:app⟧ ProcessDetail <<ApplicationModel>>]  +-[<label> participants 0..*] - [<APM>⟦app:app⟧ ProcessParticipantRow <<ApplicationModel>>]
+[<APM>⟦app:app⟧ ProcessDetail <<ApplicationModel>>]  +-[<label> messageFlows 0..*] - [<APM>⟦app:app⟧ ProcessFlowRow <<ApplicationModel>>]
+[<APM>⟦app:app⟧ ProcessDetail <<ApplicationModel>>]  +-[<label> messages 0..*] - [<APM>⟦app:app⟧ ProcessMessageRow <<ApplicationModel>>]
+[<APM>⟦app:app⟧ ProcessDetail <<ApplicationModel>>]  +-[<label> errors 0..*] - [<APM>⟦app:app⟧ ProcessErrorRow <<ApplicationModel>>]
+[<APM>⟦app:app⟧ ProcessDetail <<ApplicationModel>>]  +-[<label> variables 0..*] - [<APM>⟦app:app⟧ ProcessVariableRow <<ApplicationModel>>]
+[<APM>⟦app:app⟧ ProcessDetail <<ApplicationModel>>]  +-[<label> deliveries 0..*] - [<APM>⟦app:app⟧ ProcessDeliveryRow <<ApplicationModel>>]
+[<APM>⟦app:app⟧ ProcessElementRow <<ApplicationModel>>]  +-[<label> performers 0..*] - [<APM>⟦app:app⟧ ProcessPerformerRow <<ApplicationModel>>]
+[<APM>⟦app:app⟧ ProcessElementRow <<ApplicationModel>>]  +-[<label> calls 0..*] - [<APM>⟦app:app⟧ ProcessCallRow <<ApplicationModel>>]
+]
+[<AF> View.ProcessMap <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.View$ProcessMap !!!
+[<APM> ⟦app:app⟧ ProcessMap <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.View$ProcessMapRow !!!
+[<APM> ⟦app:app⟧ ProcessMapRow <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.View$ProcessMapMessage !!!
+[<APM> ⟦app:app⟧ ProcessMapMessage <<ApplicationModel>> ]
+[<APM>⟦app:app⟧ ProcessMap <<ApplicationModel>>]  +-[<label> processes 0..*] - [<APM>⟦app:app⟧ ProcessMapRow <<ApplicationModel>>]
+[<APM>⟦app:app⟧ ProcessMapRow <<ApplicationModel>>]  +-[<label> messages 0..*] - [<APM>⟦app:app⟧ ProcessMapMessage <<ApplicationModel>>]
+]
+[<AF> View.ProcessModelText <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.View$ProcessModelText !!!
+[<APM> ⟦app:app⟧ ProcessModelText <<ApplicationModel>> ]
+]
+[<AF> View.ProcessStep <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.View$ProcessStep !!!
+[<APM> ⟦app:app⟧ ProcessStep <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.View$StepChain !!!
+[<APM> ⟦app:app⟧ StepChain <<ApplicationModel>> ]
+[<APM>⟦app:app⟧ ProcessStep <<ApplicationModel>>]  +-[<label> chains 0..*] - [<APM>⟦app:app⟧ StepChain <<ApplicationModel>>]
+]
+[<AF> View.Processes <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.View$Processes !!!
+[<APM> ⟦app:app⟧ Processes <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.View$ProcessRow !!!
+[<APM> ⟦app:app⟧ ProcessRow <<ApplicationModel>> ]
+[<APM>⟦app:app⟧ Processes <<ApplicationModel>>]  +-[<label> processes 0..*] - [<APM>⟦app:app⟧ ProcessRow <<ApplicationModel>>]
 ]
 [<AF> View.Reach <<Model>>|
 // !!! de.kimmlingen.dddlens.application.exploration.model.view.View$Reach !!!
@@ -1101,6 +1424,30 @@ dom — dddlens-domain
 // !!! de.kimmlingen.dddlens.application.exploration.model.view.ViewQuery$Part !!!
 [<APM> ⟦app:app⟧ Part <<ApplicationModel>> ]
 ]
+[<AF> ViewQuery.Performers <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.ViewQuery$Performers !!!
+[<APM> ⟦app:app⟧ Performers <<ApplicationModel>> ]
+]
+[<AF> ViewQuery.Process <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.ViewQuery$Process !!!
+[<APM> ⟦d:dom⟧ Process <<ApplicationModel>> ]
+]
+[<AF> ViewQuery.ProcessMap <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.ViewQuery$ProcessMap !!!
+[<APM> ⟦app:app⟧ ProcessMap <<ApplicationModel>> ]
+]
+[<AF> ViewQuery.ProcessModel <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.ViewQuery$ProcessModel !!!
+[<APM> ⟦d:dom⟧ ProcessModel <<ApplicationModel>> ]
+]
+[<AF> ViewQuery.ProcessStep <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.ViewQuery$ProcessStep !!!
+[<APM> ⟦app:app⟧ ProcessStep <<ApplicationModel>> ]
+]
+[<AF> ViewQuery.Processes <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.model.view.ViewQuery$Processes !!!
+[<APM> ⟦app:app⟧ Processes <<ApplicationModel>> ]
+]
 [<AF> ViewQuery.Reach <<Model>>|
 // !!! de.kimmlingen.dddlens.application.exploration.model.view.ViewQuery$Reach !!!
 [<APM> ⟦d:dom⟧ Reach <<ApplicationModel>> ]
@@ -1148,6 +1495,19 @@ dom — dddlens-domain
 [<APM> ⟦app:app⟧ LoadedApplication <<ApplicationModel>> ]
 [<APM>⟦app:app⟧ WorkspaceSnapshot <<ApplicationModel>>]  +-[<label> applications 0..*] - [<APM>⟦app:app⟧ LoadedApplication <<ApplicationModel>>]
 ]
+[<AF> ManageMachineUseCase.Result <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.port.in.ManageMachineUseCase$Result !!!
+[<APM> Result <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.MachineSettings !!!
+[<APM> ⟦app:app⟧ MachineSettings <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.MachineFolder !!!
+[<APM> ⟦app:app⟧ MachineFolder <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.exploration.model.StartScripts !!!
+[<APM> ⟦app:app⟧ StartScripts <<ApplicationModel>> ]
+[<APM>Result <<ApplicationModel>>]  +-[<label> settings] - [<APM>⟦app:app⟧ MachineSettings <<ApplicationModel>>]
+[<APM>Result <<ApplicationModel>>]  +-[<label> folder] - [<APM>⟦app:app⟧ MachineFolder <<ApplicationModel>>]
+[<APM>⟦app:app⟧ MachineFolder <<ApplicationModel>>]  +-[<label> scripts] - [<APM>⟦app:app⟧ StartScripts <<ApplicationModel>>]
+]
 [<AF> OpenInIdeUseCase.Result <<Model>>|
 // !!! de.kimmlingen.dddlens.application.exploration.port.in.OpenInIdeUseCase$Result !!!
 [<APM> Result <<ApplicationModel>> ]
@@ -1178,6 +1538,14 @@ dom — dddlens-domain
 // !!! de.kimmlingen.dddlens.application.recording.model.ChannelDeclarationResult !!!
 [<APM> ⟦app:app⟧ ChannelDeclarationResult <<ApplicationModel>> ]
 ]
+[<AF> DeploymentAssignmentCommand <<Model>>|
+// !!! de.kimmlingen.dddlens.application.recording.model.DeploymentAssignmentCommand !!!
+[<APM> ⟦app:app⟧ DeploymentAssignmentCommand <<ApplicationModel>> ]
+]
+[<AF> DeploymentAssignmentResult <<Model>>|
+// !!! de.kimmlingen.dddlens.application.recording.model.DeploymentAssignmentResult !!!
+[<APM> ⟦app:app⟧ DeploymentAssignmentResult <<ApplicationModel>> ]
+]
 [<AF> ExternalChannelCommand <<Model>>|
 // !!! de.kimmlingen.dddlens.application.recording.model.ExternalChannelCommand !!!
 [<APM> ⟦app:app⟧ ExternalChannelCommand <<ApplicationModel>> ]
@@ -1189,6 +1557,14 @@ dom — dddlens-domain
 [<AF> PrefixResult <<Model>>|
 // !!! de.kimmlingen.dddlens.application.recording.model.PrefixResult !!!
 [<APM> ⟦app:app⟧ PrefixResult <<ApplicationModel>> ]
+]
+[<AF> ProcessSourceCommand <<Model>>|
+// !!! de.kimmlingen.dddlens.application.recording.model.ProcessSourceCommand !!!
+[<APM> ⟦app:app⟧ ProcessSourceCommand <<ApplicationModel>> ]
+]
+[<AF> ProcessSourceResult <<Model>>|
+// !!! de.kimmlingen.dddlens.application.recording.model.ProcessSourceResult !!!
+[<APM> ⟦app:app⟧ ProcessSourceResult <<ApplicationModel>> ]
 ]
 [<AF> SettingsCommand <<Model>>|
 // !!! de.kimmlingen.dddlens.application.recording.model.SettingsCommand !!!
@@ -1205,8 +1581,8 @@ dom — dddlens-domain
 // !!! de.kimmlingen.dddlens.application.rolemodel.model.ModulePom !!!
 [<APM> ⟦app:app⟧ ModulePom <<ApplicationModel>> ]
 // !!! de.kimmlingen.dddlens.application.rolemodel.model.ModulePom$Dependency !!!
-[<APM> ⟦app:app⟧ Dependency <<ApplicationModel>> ]
-[<APM>⟦app:app⟧ ModulePom <<ApplicationModel>>]  +-[<label> dependencies 0..*] - [<APM>⟦app:app⟧ Dependency <<ApplicationModel>>]
+[<APM> Dependency <<ApplicationModel>> ]
+[<APM>⟦app:app⟧ ModulePom <<ApplicationModel>>]  +-[<label> dependencies 0..*] - [<APM>Dependency <<ApplicationModel>>]
 ]
 [<AF> PluginSettings <<Model>>|
 // !!! de.kimmlingen.dddlens.application.rolemodel.model.PluginSettings !!!
@@ -1253,6 +1629,8 @@ dom — dddlens-domain
 [<APM> ⟦app:app⟧ PartitionsConfig <<ApplicationModel>> ]
 // !!! de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration$TableConfig !!!
 [<APM> ⟦app:app⟧ TableConfig <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.rolemodel.model.ProcessesConfig !!!
+[<APM> ⟦app:app⟧ ProcessesConfig <<ApplicationModel>> ]
 // !!! de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration$UseCasesConfig !!!
 [<APM> ⟦app:app⟧ UseCasesConfig <<ApplicationModel>> ]
 // !!! de.kimmlingen.dddlens.application.parts.model.PartitionsConfig$PartitionConfig !!!
@@ -1261,8 +1639,16 @@ dom — dddlens-domain
 [<APM> ⟦app:app⟧ RelationConfig <<ApplicationModel>> ]
 // !!! de.kimmlingen.dddlens.application.parts.model.PartitionsConfig$ForeignConceptConfig !!!
 [<APM> ⟦app:app⟧ ForeignConceptConfig <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.rolemodel.model.ProcessesConfig$WorkerPattern !!!
+[<APM> ⟦app:app⟧ WorkerPattern <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.rolemodel.model.ProcessesConfig$DeploymentPattern !!!
+[<APM> ⟦app:app⟧ DeploymentPattern <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.rolemodel.model.ProcessesConfig$MessageMapping !!!
+[<APM> ⟦app:app⟧ MessageMapping <<ApplicationModel>> ]
 // !!! de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration$AccessConfig !!!
 [<APM> ⟦app:app⟧ AccessConfig <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.rolemodel.model.ProcessesConfig$WorkerPattern$Kind !!!
+[<V> Kind <<Enum>> ]
 [<APM>⟦in:app⟧ BuildModelResult <<ApplicationModel>>]  +-[<label> configuration] - [<APM>⟦app:app⟧ DddlensConfiguration <<ApplicationModel>>]
 [<APM>⟦app:app⟧ DddlensConfiguration <<ApplicationModel>>]  +-[<label> scope] - [<APM>⟦app:app⟧ ScopeConfig <<ApplicationModel>>]
 [<APM>⟦app:app⟧ DddlensConfiguration <<ApplicationModel>>]  +-[<label> sources] - [<APM>⟦app:app⟧ SourcesConfig <<ApplicationModel>>]
@@ -1275,11 +1661,16 @@ dom — dddlens-domain
 [<APM>⟦app:app⟧ DddlensConfiguration <<ApplicationModel>>]  +-[<label> layers 0..*] - [<APM>⟦app:app⟧ LayerConfig <<ApplicationModel>>]
 [<APM>⟦app:app⟧ DddlensConfiguration <<ApplicationModel>>]  +-[<label> partitions] - [<APM>⟦app:app⟧ PartitionsConfig <<ApplicationModel>>]
 [<APM>⟦app:app⟧ DddlensConfiguration <<ApplicationModel>>]  +-[<label> tables 0..*] - [<APM>⟦app:app⟧ TableConfig <<ApplicationModel>>]
+[<APM>⟦app:app⟧ DddlensConfiguration <<ApplicationModel>>]  +-[<label> processes] - [<APM>⟦app:app⟧ ProcessesConfig <<ApplicationModel>>]
 [<APM>⟦app:app⟧ DiagramsConfig <<ApplicationModel>>]  +-[<label> useCases] - [<APM>⟦app:app⟧ UseCasesConfig <<ApplicationModel>>]
 [<APM>⟦app:app⟧ PartitionsConfig <<ApplicationModel>>]  +-[<label> entries 0..*] - [<APM>⟦app:app⟧ PartitionConfig <<ApplicationModel>>]
 [<APM>⟦app:app⟧ PartitionsConfig <<ApplicationModel>>]  +-[<label> relations 0..*] - [<APM>⟦app:app⟧ RelationConfig <<ApplicationModel>>]
 [<APM>⟦app:app⟧ PartitionsConfig <<ApplicationModel>>]  +-[<label> concepts 0..*] - [<APM>⟦app:app⟧ ForeignConceptConfig <<ApplicationModel>>]
+[<APM>⟦app:app⟧ ProcessesConfig <<ApplicationModel>>]  +-[<label> workers 0..*] - [<APM>⟦app:app⟧ WorkerPattern <<ApplicationModel>>]
+[<APM>⟦app:app⟧ ProcessesConfig <<ApplicationModel>>]  +-[<label> deployments 0..*] - [<APM>⟦app:app⟧ DeploymentPattern <<ApplicationModel>>]
+[<APM>⟦app:app⟧ ProcessesConfig <<ApplicationModel>>]  +-[<label> messages 0..*] - [<APM>⟦app:app⟧ MessageMapping <<ApplicationModel>>]
 [<APM>⟦app:app⟧ UseCasesConfig <<ApplicationModel>>]  +-[<label> access 0..*] - [<APM>⟦app:app⟧ AccessConfig <<ApplicationModel>>]
+[<APM>⟦app:app⟧ WorkerPattern <<ApplicationModel>>]  +-[<label> kind] - [<V>Kind <<Enum>>]
 ]
 [<AF> NewApplication <<Model>>|
 // !!! de.kimmlingen.dddlens.application.wizard.model.NewApplication !!!
@@ -1317,14 +1708,23 @@ dom — dddlens-domain
 [<APM> ⟦app:app⟧ Project <<ApplicationModel>> ]
 // !!! de.kimmlingen.dddlens.application.wizard.model.Wizard$FrontendEntry !!!
 [<APM> ⟦app:app⟧ FrontendEntry <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.wizard.model.Wizard$DeploymentEntry !!!
+[<APM> ⟦app:app⟧ DeploymentEntry <<ApplicationModel>> ]
 // !!! de.kimmlingen.dddlens.application.wizard.model.Wizard$Prefix !!!
 [<APM> ⟦app:app⟧ Prefix <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.wizard.model.Wizard$ChartEntry !!!
+[<APM> ⟦app:app⟧ ChartEntry <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.wizard.model.Wizard$EnvironmentEntry !!!
+[<APM> EnvironmentEntry <<ApplicationModel>> ]
 [<APM>⟦app:app⟧ Inspection <<ApplicationModel>>]  +-[<label> projects 0..*] - [<APM>Found <<ApplicationModel>>]
 [<APM>Found <<ApplicationModel>>]  +-[<label> modules 0..*] - [<APM>Module <<ApplicationModel>>]
 [<APM>Found <<ApplicationModel>>]  +-[<label> kinds 0..*] - [<APM>Kind <<ApplicationModel>>]
 [<APM>Found <<ApplicationModel>>]  +-[<label> proposal] - [<APM>⟦app:app⟧ Project <<ApplicationModel>>]
 [<APM>Found <<ApplicationModel>>]  +-[<label> frontend] - [<APM>⟦app:app⟧ FrontendEntry <<ApplicationModel>>]
+[<APM>Found <<ApplicationModel>>]  +-[<label> deployment] - [<APM>⟦app:app⟧ DeploymentEntry <<ApplicationModel>>]
 [<APM>⟦app:app⟧ FrontendEntry <<ApplicationModel>>]  +-[<label> prefixes 0..*] - [<APM>⟦app:app⟧ Prefix <<ApplicationModel>>]
+[<APM>⟦app:app⟧ DeploymentEntry <<ApplicationModel>>]  +-[<label> charts 0..*] - [<APM>⟦app:app⟧ ChartEntry <<ApplicationModel>>]
+[<APM>⟦app:app⟧ ChartEntry <<ApplicationModel>>]  +-[<label> environments 0..*] - [<APM>EnvironmentEntry <<ApplicationModel>>]
 ]
 [<AF> Wizard.Save <<Model>>|
 // !!! de.kimmlingen.dddlens.application.wizard.model.Wizard$Save !!!
@@ -1377,6 +1777,10 @@ dom — dddlens-domain
 // !!! de.kimmlingen.dddlens.application.workspace.model.CompiledSources !!!
 [<APM> ⟦app:app⟧ CompiledSources <<ApplicationModel>> ]
 ]
+[<AF> DddlensHome <<Model>>|
+// !!! de.kimmlingen.dddlens.application.workspace.model.DddlensHome !!!
+[<APM> ⟦app:app⟧ DddlensHome <<ApplicationModel>> ]
+]
 [<AF> DocumentedApplication <<Model>>|
 // !!! de.kimmlingen.dddlens.application.workspace.model.DocumentedApplication !!!
 [<APM> ⟦app:app⟧ DocumentedApplication <<ApplicationModel>> ]
@@ -1384,8 +1788,11 @@ dom — dddlens-domain
 [<APM> ⟦app:app⟧ BuiltModel <<ApplicationModel>> ]
 // !!! de.kimmlingen.dddlens.application.diagrams.model.GeneratedOutput !!!
 [<APM> ⟦app:app⟧ GeneratedOutput <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.diagrams.model.DiagramText !!!
+[<APM> ⟦app:app⟧ DiagramText <<ApplicationModel>> ]
 [<APM>⟦app:app⟧ DocumentedApplication <<ApplicationModel>>]  +-[<label> model] - [<APM>⟦app:app⟧ BuiltModel <<ApplicationModel>>]
 [<APM>⟦app:app⟧ DocumentedApplication <<ApplicationModel>>]  +-[<label> generated] - [<APM>⟦app:app⟧ GeneratedOutput <<ApplicationModel>>]
+[<APM>⟦app:app⟧ GeneratedOutput <<ApplicationModel>>]  +-[<label> texts 0..*] - [<APM>⟦app:app⟧ DiagramText <<ApplicationModel>>]
 ]
 [<AF> ProjectStructure <<Model>>|
 // !!! de.kimmlingen.dddlens.application.workspace.model.ProjectStructure !!!
@@ -1406,7 +1813,10 @@ dom — dddlens-domain
 [<APM> ⟦in:app⟧ CompiledInput <<ApplicationModel>> ]
 // !!! de.kimmlingen.dddlens.application.rolemodel.model.AnalysisInput !!!
 [<APM> ⟦app:app⟧ AnalysisInput <<ApplicationModel>> ]
+// !!! de.kimmlingen.dddlens.application.rolemodel.model.ProcessModelSource !!!
+[<APM> ⟦app:app⟧ ProcessModelSource <<ApplicationModel>> ]
 [<APM>⟦in:app⟧ CompiledInput <<ApplicationModel>>]  +-[<label> input] - [<APM>⟦app:app⟧ AnalysisInput <<ApplicationModel>>]
+[<APM>⟦app:app⟧ AnalysisInput <<ApplicationModel>>]  +-[<label> processSources 0..*] - [<APM>⟦app:app⟧ ProcessModelSource <<ApplicationModel>>]
 ]
 [<AF> ProjectRevisionPort.Revision <<Model>>|
 // !!! de.kimmlingen.dddlens.application.workspace.port.out.ProjectRevisionPort$Revision !!!
@@ -1635,6 +2045,10 @@ dom — dddlens-domain
 // !!! de.kimmlingen.dddlens.domain.correction.ConfigurationChange$SetAccess !!!
 [<VO> ⟦d:dom⟧ SetAccess <<ValueObject>> ]
 ]
+[<AF> ConfigurationChange.SetProcessMessage <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.correction.ConfigurationChange$SetProcessMessage !!!
+[<VO> ⟦d:dom⟧ SetProcessMessage <<ValueObject>> ]
+]
 [<AF> ConfigurationChange.UpsertClassEntry <<Model>>|
 // !!! de.kimmlingen.dddlens.domain.correction.ConfigurationChange$UpsertClassEntry !!!
 [<VO> ⟦d:dom⟧ UpsertClassEntry <<ValueObject>> ]
@@ -1730,6 +2144,193 @@ dom — dddlens-domain
 // !!! de.kimmlingen.dddlens.domain.correction.RulePolicy$Facts$Rule !!!
 [<VO> Rule <<ValueObject>> ]
 [<VO>⟦d:dom⟧ Facts <<ValueObject>>]  +-[<label> rules 0..*] - [<VO>Rule <<ValueObject>>]
+]
+[<AF> ChartRequest <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.deployment.ChartRequest !!!
+[<VO> ChartRequest <<ValueObject>> ]
+]
+[<AF> ConfigurationFlow.Placed <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.deployment.ConfigurationFlow$Placed !!!
+[<VO> ⟦d:dom⟧ Placed <<ValueObject>> ]
+]
+[<AF> ConfigurationFlow.Property <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.deployment.ConfigurationFlow$Property !!!
+[<VO> ⟦d:dom⟧ Property <<ValueObject>> ]
+]
+[<AF> ConfigurationFlow.Result <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.deployment.ConfigurationFlow$Result !!!
+[<VO> Result <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.system.SystemFinding !!!
+[<VO> ⟦d:dom⟧ SystemFinding <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.system.SystemFinding$Category !!!
+[<V> ⟦d:dom⟧ Category <<Enum>> ]
+[<VO>Result <<ValueObject>>]  +-[<label> findings 0..*] - [<VO>⟦d:dom⟧ SystemFinding <<ValueObject>>]
+[<VO>⟦d:dom⟧ SystemFinding <<ValueObject>>]  +-[<label> category] - [<V>⟦d:dom⟧ Category <<Enum>>]
+]
+[<AF> DefinitionFiles <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.deployment.DefinitionFiles !!!
+[<VO> ⟦d:dom⟧ DefinitionFiles <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.DefinitionFiles$File !!!
+[<VO> File <<ValueObject>> ]
+[<VO>⟦d:dom⟧ DefinitionFiles <<ValueObject>>]  +-[<label> files 0..*] - [<VO>File <<ValueObject>>]
+]
+[<AF> DependencyBuild <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.deployment.DependencyBuild !!!
+[<VO> DependencyBuild <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.DependencyBuild$Outcome !!!
+[<V> Outcome <<Enum>> ]
+[<VO>DependencyBuild <<ValueObject>>]  +-[<label> outcome] - [<V>Outcome <<Enum>>]
+]
+[<AF> DeploymentAssignment <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.deployment.DeploymentAssignment !!!
+[<VO> ⟦d:dom⟧ DeploymentAssignment <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeploymentSettings$Hints !!!
+[<VO> ⟦d:dom⟧ Hints <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.catalog.Catalog !!!
+[<VO> ⟦d:dom⟧ Catalog <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.catalog.CatalogEntry !!!
+[<VO> ⟦d:dom⟧ CatalogEntry <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.catalog.CatalogEntry$Kind !!!
+[<V> Kind <<Enum>> ]
+// !!! de.kimmlingen.dddlens.domain.catalog.CatalogEntry$Assignment !!!
+[<VO> Assignment <<ValueObject>> ]
+[<VO>⟦d:dom⟧ DeploymentAssignment <<ValueObject>>]  +-[<label> hints 0..*] - [<VO>⟦d:dom⟧ Hints <<ValueObject>>]
+[<VO>⟦d:dom⟧ DeploymentAssignment <<ValueObject>>]  +-[<label> catalog] - [<VO>⟦d:dom⟧ Catalog <<ValueObject>>]
+[<VO>⟦d:dom⟧ Catalog <<ValueObject>>]  +-[<label> entries 0..*] - [<VO>⟦d:dom⟧ CatalogEntry <<ValueObject>>]
+[<VO>⟦d:dom⟧ CatalogEntry <<ValueObject>>]  +-[<label> kind] - [<V>Kind <<Enum>>]
+[<VO>⟦d:dom⟧ CatalogEntry <<ValueObject>>]  +-[<label> assignment] - [<VO>Assignment <<ValueObject>>]
+]
+[<AF> DeploymentAssignment.Result <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.deployment.DeploymentAssignment$Result !!!
+[<VO> Result <<ValueObject>> ]
+]
+[<AF> DeploymentModel.Placement <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.deployment.DeploymentModel$Placement !!!
+[<VO> ⟦d:dom⟧ Placement <<ValueObject>> ]
+]
+[<AF> EnvironmentGroups <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.deployment.EnvironmentGroups !!!
+[<VO> ⟦d:dom⟧ EnvironmentGroups <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.EnvironmentGroups$Basis !!!
+[<V> ⟦d:dom⟧ Basis <<Enum>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.EnvironmentGroups$Group !!!
+[<VO> ⟦d:dom⟧ Group <<ValueObject>> ]
+[<VO>⟦d:dom⟧ EnvironmentGroups <<ValueObject>>]  +-[<label> basis] - [<V>⟦d:dom⟧ Basis <<Enum>>]
+[<VO>⟦d:dom⟧ EnvironmentGroups <<ValueObject>>]  +-[<label> groups 0..*] - [<VO>⟦d:dom⟧ Group <<ValueObject>>]
+]
+[<AF> EnvironmentMatrix <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.deployment.EnvironmentMatrix !!!
+[<VO> ⟦d:dom⟧ EnvironmentMatrix <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.Environment !!!
+[<VO> ⟦d:dom⟧ Environment <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.EnvironmentMatrix$Row !!!
+[<VO> ⟦d:dom⟧ Row <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.EnvironmentMatrix$Cell !!!
+[<VO> ⟦d:dom⟧ Cell <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.Delivery$Rendering !!!
+[<V> ⟦d:dom⟧ Rendering <<Enum>> ]
+[<VO>⟦d:dom⟧ EnvironmentMatrix <<ValueObject>>]  +-[<label> environments 0..*] - [<VO>⟦d:dom⟧ Environment <<ValueObject>>]
+[<VO>⟦d:dom⟧ EnvironmentMatrix <<ValueObject>>]  +-[<label> rows 0..*] - [<VO>⟦d:dom⟧ Row <<ValueObject>>]
+[<VO>⟦d:dom⟧ Row <<ValueObject>>]  +-[<label> cells 0..*] - [<VO>⟦d:dom⟧ Cell <<ValueObject>>]
+[<VO>⟦d:dom⟧ Cell <<ValueObject>>]  +-[<label> rendering] - [<V>⟦d:dom⟧ Rendering <<Enum>>]
+]
+[<AF> MeshCheck.Call <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.deployment.MeshCheck$Call !!!
+[<VO> Call <<ValueObject>> ]
+]
+[<AF> MeshCheck.Result <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.deployment.MeshCheck$Result !!!
+[<VO> Result <<ValueObject>> ]
+]
+[<AF> Reachability.Result <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.deployment.Reachability$Result !!!
+[<VO> Result <<ValueObject>> ]
+]
+[<AF> RenderResult <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.deployment.RenderResult !!!
+[<VO> RenderResult <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.RenderResult$Failure !!!
+[<V> Failure <<Enum>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.RenderResult$Dependency !!!
+[<VO> Dependency <<ValueObject>> ]
+[<VO>RenderResult <<ValueObject>>]  +-[<label> failure] - [<V>Failure <<Enum>>]
+[<VO>RenderResult <<ValueObject>>]  +-[<label> omitted 0..*] - [<VO>Dependency <<ValueObject>>]
+]
+[<AF> ResourceConcept.Access <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceConcept$Access !!!
+[<VO> ⟦d:dom⟧ Access <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceConcept$AccessKind !!!
+[<V> ⟦d:dom⟧ AccessKind <<Enum>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceConcept$AccessRule !!!
+[<VO> ⟦d:dom⟧ AccessRule <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceConcept$Retries !!!
+[<VO> ⟦d:dom⟧ Retries <<ValueObject>> ]
+[<VO>⟦d:dom⟧ Access <<ValueObject>>]  +-[<label> kind] - [<V>⟦d:dom⟧ AccessKind <<Enum>>]
+[<VO>⟦d:dom⟧ Access <<ValueObject>>]  +-[<label> rules 0..*] - [<VO>⟦d:dom⟧ AccessRule <<ValueObject>>]
+[<VO>⟦d:dom⟧ Access <<ValueObject>>]  +-[<label> retries] - [<VO>⟦d:dom⟧ Retries <<ValueObject>>]
+]
+[<AF> ResourceConcept.CallPermission <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceConcept$CallPermission !!!
+[<VO> ⟦d:dom⟧ CallPermission <<ValueObject>> ]
+]
+[<AF> ResourceConcept.ConfigSource <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceConcept$ConfigSource !!!
+[<VO> ⟦d:dom⟧ ConfigSource <<ValueObject>> ]
+]
+[<AF> ResourceConcept.ConnectionRule <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceConcept$ConnectionRule !!!
+[<VO> ⟦d:dom⟧ ConnectionRule <<ValueObject>> ]
+]
+[<AF> ResourceConcept.Described <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceConcept$Described !!!
+[<VO> ⟦d:dom⟧ Described <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceGroup !!!
+[<V> ⟦d:dom⟧ ResourceGroup <<Enum>> ]
+[<VO>⟦d:dom⟧ Described <<ValueObject>>]  +-[<label> in] - [<V>⟦d:dom⟧ ResourceGroup <<Enum>>]
+]
+[<AF> ResourceConcept.ExternalAccess <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceConcept$ExternalAccess !!!
+[<VO> ⟦d:dom⟧ ExternalAccess <<ValueObject>> ]
+]
+[<AF> ResourceConcept.NetworkRule <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceConcept$NetworkRule !!!
+[<VO> ⟦d:dom⟧ NetworkRule <<ValueObject>> ]
+]
+[<AF> ResourceConcept.Scaling <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceConcept$Scaling !!!
+[<VO> ⟦d:dom⟧ Scaling <<ValueObject>> ]
+]
+[<AF> ResourceConcept.SecretRef <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceConcept$SecretRef !!!
+[<VO> ⟦d:dom⟧ SecretRef <<ValueObject>> ]
+]
+[<AF> ResourceConcept.ServiceEndpoint <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceConcept$ServiceEndpoint !!!
+[<VO> ⟦d:dom⟧ ServiceEndpoint <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceConcept$ServicePort !!!
+[<VO> ⟦d:dom⟧ ServicePort <<ValueObject>> ]
+[<VO>⟦d:dom⟧ ServiceEndpoint <<ValueObject>>]  +-[<label> ports 0..*] - [<VO>⟦d:dom⟧ ServicePort <<ValueObject>>]
+]
+[<AF> ResourceConcept.Storage <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceConcept$Storage !!!
+[<VO> ⟦d:dom⟧ Storage <<ValueObject>> ]
+]
+[<AF> ResourceConcept.Workload <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceConcept$Workload !!!
+[<VO> ⟦d:dom⟧ Workload <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.ImageRef !!!
+[<VO> ⟦d:dom⟧ ImageRef <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceConcept$Probe !!!
+[<VO> ⟦d:dom⟧ Probe <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceConcept$EnvironmentEntry !!!
+[<VO> EnvironmentEntry <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceConcept$KeyRef !!!
+[<VO> ⟦d:dom⟧ KeyRef <<ValueObject>> ]
+[<VO>⟦d:dom⟧ Workload <<ValueObject>>]  +-[<label> image] - [<VO>⟦d:dom⟧ ImageRef <<ValueObject>>]
+[<VO>⟦d:dom⟧ Workload <<ValueObject>>]  +-[<label> probes 0..*] - [<VO>⟦d:dom⟧ Probe <<ValueObject>>]
+[<VO>⟦d:dom⟧ Workload <<ValueObject>>]  +-[<label> environment 0..*] - [<VO>EnvironmentEntry <<ValueObject>>]
+[<VO>EnvironmentEntry <<ValueObject>>]  +-[<label> secretRef] - [<VO>⟦d:dom⟧ KeyRef <<ValueObject>>]
+[<VO>EnvironmentEntry <<ValueObject>>]  +-[<label> configRef] - [<VO>⟦d:dom⟧ KeyRef <<ValueObject>>]
 ]
 [<AF> Diagram <<Model>>|
 // !!! de.kimmlingen.dddlens.domain.diagram.Diagram !!!
@@ -1831,10 +2432,16 @@ dom — dddlens-domain
 [<VO> ⟦d:dom⟧ ContextRelationChange <<ValueObject>> ]
 // !!! de.kimmlingen.dddlens.domain.diff.SystemDiff$ConceptLinkChange !!!
 [<VO> ⟦d:dom⟧ ConceptLinkChange <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeploymentComparison$Difference !!!
+[<VO> Difference <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeploymentComparison$Aspect !!!
+[<V> ⟦d:dom⟧ Aspect <<Enum>> ]
 [<VO>⟦d:dom⟧ SystemDiff <<ValueObject>>]  +-[<label> participants 0..*] - [<VO>⟦d:dom⟧ ParticipantChange <<ValueObject>>]
 [<VO>⟦d:dom⟧ SystemDiff <<ValueObject>>]  +-[<label> interfaceRelations 0..*] - [<VO>⟦d:dom⟧ InterfaceRelationChange <<ValueObject>>]
 [<VO>⟦d:dom⟧ SystemDiff <<ValueObject>>]  +-[<label> contextRelations 0..*] - [<VO>⟦d:dom⟧ ContextRelationChange <<ValueObject>>]
 [<VO>⟦d:dom⟧ SystemDiff <<ValueObject>>]  +-[<label> conceptLinks 0..*] - [<VO>⟦d:dom⟧ ConceptLinkChange <<ValueObject>>]
+[<VO>⟦d:dom⟧ SystemDiff <<ValueObject>>]  +-[<label> deployment 0..*] - [<VO>Difference <<ValueObject>>]
+[<VO>Difference <<ValueObject>>]  +-[<label> aspect] - [<V>⟦d:dom⟧ Aspect <<Enum>>]
 ]
 [<AF> ViewsDiff <<Model>>|
 // !!! de.kimmlingen.dddlens.domain.diff.ViewsDiff !!!
@@ -1869,6 +2476,13 @@ dom — dddlens-domain
 // !!! de.kimmlingen.dddlens.domain.documentation.Block$DiagramRef !!!
 [<VO> ⟦d:dom⟧ DiagramRef <<ValueObject>> ]
 ]
+[<AF> Block.Group <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.documentation.Block$Group !!!
+[<VO> ⟦d:dom⟧ Group <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.documentation.Block !!!
+[<VO> ⟦d:dom⟧ Block <<ValueObject>> ]
+[<VO>⟦d:dom⟧ Group <<ValueObject>>]  +-[<label> blocks 0..*] - [<VO>⟦d:dom⟧ Block <<ValueObject>>]
+]
 [<AF> Block.Notice <<Model>>|
 // !!! de.kimmlingen.dddlens.domain.documentation.Block$Notice !!!
 [<VO> ⟦d:dom⟧ Notice <<ValueObject>> ]
@@ -1894,12 +2508,13 @@ dom — dddlens-domain
 [<VO> ⟦d:dom⟧ Section <<ValueObject>> ]
 // !!! de.kimmlingen.dddlens.domain.documentation.SectionId !!!
 [<V> ⟦d:dom⟧ SectionId <<Enum>> ]
-// !!! de.kimmlingen.dddlens.domain.documentation.Block !!!
-[<VO> ⟦d:dom⟧ Block <<ValueObject>> ]
 [<VO>⟦d:dom⟧ Page <<ValueObject>>]  +-[<label> header] - [<VO>⟦d:dom⟧ PageHeader <<ValueObject>>]
 [<VO>⟦d:dom⟧ Page <<ValueObject>>]  +-[<label> sections 0..*] - [<VO>⟦d:dom⟧ Section <<ValueObject>>]
 [<VO>⟦d:dom⟧ Section <<ValueObject>>]  +-[<label> id] - [<V>⟦d:dom⟧ SectionId <<Enum>>]
-[<VO>⟦d:dom⟧ Section <<ValueObject>>]  +-[<label> blocks 0..*] - [<VO>⟦d:dom⟧ Block <<ValueObject>>]
+]
+[<AF> ProcessSection.UseCaseLink <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.documentation.ProcessSection$UseCaseLink !!!
+[<VO> ⟦d:dom⟧ UseCaseLink <<ValueObject>> ]
 ]
 [<AF> SystemPageInput <<Model>>|
 // !!! de.kimmlingen.dddlens.domain.documentation.SystemPageInput !!!
@@ -2033,12 +2648,24 @@ dom — dddlens-domain
 [<VO> ⟦d:dom⟧ ChannelLink <<ValueObject>> ]
 // !!! de.kimmlingen.dddlens.domain.export.ExportedSystem$Finding !!!
 [<VO> ⟦d:dom⟧ Finding <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.system.ProcessLink !!!
+[<VO> ⟦d:dom⟧ ProcessLink <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.export.ExportedDeployment !!!
+[<VO> ⟦d:dom⟧ ExportedDeployment <<ValueObject>> ]
 // !!! de.kimmlingen.dddlens.domain.frontend.FrontendApplication !!!
 [<VO> ⟦d:dom⟧ FrontendApplication <<ValueObject>> ]
 // !!! de.kimmlingen.dddlens.domain.api.ApiMatch !!!
 [<VO> ⟦d:dom⟧ ApiMatch <<ValueObject>> ]
 // !!! de.kimmlingen.dddlens.domain.system.ContractChannelDrawing !!!
 [<VO> ⟦d:dom⟧ ContractChannelDrawing <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.system.ProcessLink$Call !!!
+[<VO> Call <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.system.ProcessLink$Message !!!
+[<VO> ⟦d:dom⟧ Message <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeploymentModel !!!
+[<VO> ⟦d:dom⟧ DeploymentModel <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceTreeDrawing !!!
+[<VO> ⟦d:dom⟧ ResourceTreeDrawing <<ValueObject>> ]
 // !!! de.kimmlingen.dddlens.domain.frontend.Route !!!
 [<VO> ⟦d:dom⟧ Route <<ValueObject>> ]
 // !!! de.kimmlingen.dddlens.domain.frontend.FrontendComponent !!!
@@ -2059,6 +2686,26 @@ dom — dddlens-domain
 [<VO> End <<ValueObject>> ]
 // !!! de.kimmlingen.dddlens.domain.system.ContractChannelDrawing$Step !!!
 [<VO> Step <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.system.ProcessLink$Basis !!!
+[<V> ⟦d:dom⟧ Basis <<Enum>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeliveryDefinition !!!
+[<VO> ⟦d:dom⟧ DeliveryDefinition <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.Delivery !!!
+[<VO> ⟦d:dom⟧ Delivery <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceIcon !!!
+[<VO> ⟦d:dom⟧ ResourceIcon <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.PropertyValues !!!
+[<VO> ⟦d:dom⟧ PropertyValues <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.Reachability$Reach !!!
+[<VO> ⟦d:dom⟧ Reach <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.MeshCheck$MeshRule !!!
+[<VO> ⟦d:dom⟧ MeshRule <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceTreeDrawing$Card !!!
+[<VO> ⟦d:dom⟧ Card <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceTreeDrawing$Frame !!!
+[<VO> ⟦a.out:aor⟧ Frame <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceTreeDrawing$Edge !!!
+[<VO> ⟦a.out:aor⟧ Edge <<ValueObject>> ]
 // !!! de.kimmlingen.dddlens.domain.frontend.SourceLocation !!!
 [<VO> ⟦d:dom⟧ SourceLocation <<ValueObject>> ]
 // !!! de.kimmlingen.dddlens.domain.frontend.StoreElement$Kind !!!
@@ -2066,6 +2713,38 @@ dom — dddlens-domain
 // !!! de.kimmlingen.dddlens.domain.api.ApiEndpoint !!!
 [<VO> ⟦d:dom⟧ ApiEndpoint <<ValueObject>> ]
 // !!! de.kimmlingen.dddlens.domain.api.ApiFinding$Kind !!!
+[<V> Kind <<Enum>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeliveryDefinition$Kind !!!
+[<V> Kind <<Enum>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeliveryDefinition$Source !!!
+[<VO> Source <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeliveryDefinition$Origin !!!
+[<VO> Origin <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.Delivery$ChartSource !!!
+[<VO> ⟦d:dom⟧ ChartSource <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.Delivery$ValuesSource !!!
+[<VO> ⟦d:dom⟧ ValuesSource <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.Resource !!!
+[<VO> ⟦d:dom⟧ Resource <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceIcon$Origin !!!
+[<V> Origin <<Enum>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.PropertyValues$EnvironmentValue !!!
+[<VO> ⟦d:dom⟧ EnvironmentValue <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.MeshCheck$Kind !!!
+[<V> Kind <<Enum>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceTreeDrawing$Target !!!
+[<VO> Target <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceTreeDrawing$Row !!!
+[<VO> ⟦d:dom⟧ Row <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeliveryDefinition$ValuesReference !!!
+[<VO> ⟦d:dom⟧ ValuesReference <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceConcept !!!
+[<VO> ⟦d:dom⟧ ResourceConcept <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.PropertyValues$Source !!!
+[<V> Source <<Enum>> ]
+// !!! de.kimmlingen.dddlens.domain.source.SourceLocation !!!
+[<VO> ⟦d:dom⟧ SourceLocation <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.ResourceTreeDrawing$Target$Kind !!!
 [<V> Kind <<Enum>> ]
 [<VO>⟦d:dom⟧ ExportedSystem <<ValueObject>>]  +-[<label> participants 0..*] - [<VO>⟦d:dom⟧ Participant <<ValueObject>>]
 [<VO>⟦d:dom⟧ ExportedSystem <<ValueObject>>]  +-[<label> interfaceRelations 0..*] - [<VO>⟦d:dom⟧ InterfaceLink <<ValueObject>>]
@@ -2076,9 +2755,15 @@ dom — dddlens-domain
 [<VO>⟦d:dom⟧ ExportedSystem <<ValueObject>>]  +-[<label> contractDetails 0..*] - [<VO>⟦d:dom⟧ ContractChannelDetail <<ValueObject>>]
 [<VO>⟦d:dom⟧ ExportedSystem <<ValueObject>>]  +-[<label> channelLinks 0..*] - [<VO>⟦d:dom⟧ ChannelLink <<ValueObject>>]
 [<VO>⟦d:dom⟧ ExportedSystem <<ValueObject>>]  +-[<label> findings 0..*] - [<VO>⟦d:dom⟧ Finding <<ValueObject>>]
+[<VO>⟦d:dom⟧ ExportedSystem <<ValueObject>>]  +-[<label> processLinks 0..*] - [<VO>⟦d:dom⟧ ProcessLink <<ValueObject>>]
+[<VO>⟦d:dom⟧ ExportedSystem <<ValueObject>>]  +-[<label> deployment] - [<VO>⟦d:dom⟧ ExportedDeployment <<ValueObject>>]
 [<VO>⟦d:dom⟧ AnalysedFrontend <<ValueObject>>]  +-[<label> frontend] - [<VO>⟦d:dom⟧ FrontendApplication <<ValueObject>>]
 [<VO>⟦d:dom⟧ AnalysedFrontend <<ValueObject>>]  +-[<label> match] - [<VO>⟦d:dom⟧ ApiMatch <<ValueObject>>]
 [<VO>⟦d:dom⟧ ContractChannelDetail <<ValueObject>>]  +-[<label> drawing] - [<VO>⟦d:dom⟧ ContractChannelDrawing <<ValueObject>>]
+[<VO>⟦d:dom⟧ ProcessLink <<ValueObject>>]  +-[<label> calls 0..*] - [<VO>Call <<ValueObject>>]
+[<VO>⟦d:dom⟧ ProcessLink <<ValueObject>>]  +-[<label> messages 0..*] - [<VO>⟦d:dom⟧ Message <<ValueObject>>]
+[<VO>⟦d:dom⟧ ExportedDeployment <<ValueObject>>]  +-[<label> model] - [<VO>⟦d:dom⟧ DeploymentModel <<ValueObject>>]
+[<VO>⟦d:dom⟧ ExportedDeployment <<ValueObject>>]  +-[<label> trees 0..*] - [<VO>⟦d:dom⟧ ResourceTreeDrawing <<ValueObject>>]
 [<VO>⟦d:dom⟧ FrontendApplication <<ValueObject>>]  +-[<label> routes 0..*] - [<VO>⟦d:dom⟧ Route <<ValueObject>>]
 [<VO>⟦d:dom⟧ FrontendApplication <<ValueObject>>]  +-[<label> components 0..*] - [<VO>⟦d:dom⟧ FrontendComponent <<ValueObject>>]
 [<VO>⟦d:dom⟧ FrontendApplication <<ValueObject>>]  +-[<label> services 0..*] - [<VO>⟦d:dom⟧ FrontendService <<ValueObject>>]
@@ -2090,6 +2775,16 @@ dom — dddlens-domain
 [<VO>⟦d:dom⟧ ContractChannelDrawing <<ValueObject>>]  +-[<label> senders 0..*] - [<VO>End <<ValueObject>>]
 [<VO>⟦d:dom⟧ ContractChannelDrawing <<ValueObject>>]  +-[<label> receivers 0..*] - [<VO>End <<ValueObject>>]
 [<VO>⟦d:dom⟧ ContractChannelDrawing <<ValueObject>>]  +-[<label> steps 0..*] - [<VO>Step <<ValueObject>>]
+[<VO>⟦d:dom⟧ Message <<ValueObject>>]  +-[<label> basis] - [<V>⟦d:dom⟧ Basis <<Enum>>]
+[<VO>⟦d:dom⟧ DeploymentModel <<ValueObject>>]  +-[<label> definitions 0..*] - [<VO>⟦d:dom⟧ DeliveryDefinition <<ValueObject>>]
+[<VO>⟦d:dom⟧ DeploymentModel <<ValueObject>>]  +-[<label> deliveries 0..*] - [<VO>⟦d:dom⟧ Delivery <<ValueObject>>]
+[<VO>⟦d:dom⟧ DeploymentModel <<ValueObject>>]  +-[<label> icons 0..*] - [<VO>⟦d:dom⟧ ResourceIcon <<ValueObject>>]
+[<VO>⟦d:dom⟧ DeploymentModel <<ValueObject>>]  +-[<label> properties 0..*] - [<VO>⟦d:dom⟧ PropertyValues <<ValueObject>>]
+[<VO>⟦d:dom⟧ DeploymentModel <<ValueObject>>]  +-[<label> reachability 0..*] - [<VO>⟦d:dom⟧ Reach <<ValueObject>>]
+[<VO>⟦d:dom⟧ DeploymentModel <<ValueObject>>]  +-[<label> meshRules 0..*] - [<VO>⟦d:dom⟧ MeshRule <<ValueObject>>]
+[<VO>⟦d:dom⟧ ResourceTreeDrawing <<ValueObject>>]  +-[<label> sources 0..*] - [<VO>⟦d:dom⟧ Card <<ValueObject>>]
+[<VO>⟦d:dom⟧ ResourceTreeDrawing <<ValueObject>>]  +-[<label> frames 0..*] - [<VO>⟦a.out:aor⟧ Frame <<ValueObject>>]
+[<VO>⟦d:dom⟧ ResourceTreeDrawing <<ValueObject>>]  +-[<label> edges 0..*] - [<VO>⟦a.out:aor⟧ Edge <<ValueObject>>]
 [<VO>⟦d:dom⟧ Route <<ValueObject>>]  +-[<label> source] - [<VO>⟦d:dom⟧ SourceLocation <<ValueObject>>]
 [<VO>⟦d:dom⟧ FrontendComponent <<ValueObject>>]  +-[<label> source] - [<VO>⟦d:dom⟧ SourceLocation <<ValueObject>>]
 [<VO>⟦d:dom⟧ FrontendService <<ValueObject>>]  +-[<label> source] - [<VO>⟦d:dom⟧ SourceLocation <<ValueObject>>]
@@ -2101,6 +2796,25 @@ dom — dddlens-domain
 [<VO>⟦d:dom⟧ OperationTarget <<ValueObject>>]  +-[<label> endpoint] - [<VO>⟦d:dom⟧ ApiEndpoint <<ValueObject>>]
 [<VO>⟦d:dom⟧ OperationTarget <<ValueObject>>]  +-[<label> callers 0..*] - [<VO>⟦d:dom⟧ ApiCall <<ValueObject>>]
 [<VO>⟦d:dom⟧ ApiFinding <<ValueObject>>]  +-[<label> kind] - [<V>Kind <<Enum>>]
+[<VO>⟦d:dom⟧ DeliveryDefinition <<ValueObject>>]  +-[<label> kind] - [<V>Kind <<Enum>>]
+[<VO>⟦d:dom⟧ DeliveryDefinition <<ValueObject>>]  +-[<label> sources 0..*] - [<VO>Source <<ValueObject>>]
+[<VO>⟦d:dom⟧ DeliveryDefinition <<ValueObject>>]  +-[<label> origin] - [<VO>Origin <<ValueObject>>]
+[<VO>⟦d:dom⟧ Delivery <<ValueObject>>]  +-[<label> chart] - [<VO>⟦d:dom⟧ ChartSource <<ValueObject>>]
+[<VO>⟦d:dom⟧ Delivery <<ValueObject>>]  +-[<label> values 0..*] - [<VO>⟦d:dom⟧ ValuesSource <<ValueObject>>]
+[<VO>⟦d:dom⟧ Delivery <<ValueObject>>]  +-[<label> resources 0..*] - [<VO>⟦d:dom⟧ Resource <<ValueObject>>]
+[<VO>⟦d:dom⟧ ResourceIcon <<ValueObject>>]  +-[<label> origin] - [<V>Origin <<Enum>>]
+[<VO>⟦d:dom⟧ PropertyValues <<ValueObject>>]  +-[<label> values 0..*] - [<VO>⟦d:dom⟧ EnvironmentValue <<ValueObject>>]
+[<VO>⟦d:dom⟧ MeshRule <<ValueObject>>]  +-[<label> kind] - [<V>Kind <<Enum>>]
+[<VO>⟦d:dom⟧ Card <<ValueObject>>]  +-[<label> target] - [<VO>Target <<ValueObject>>]
+[<VO>⟦a.out:aor⟧ Frame <<ValueObject>>]  +-[<label> rows 0..*] - [<VO>⟦d:dom⟧ Row <<ValueObject>>]
+[<VO>Source <<ValueObject>>]  +-[<label> values 0..*] - [<VO>⟦d:dom⟧ ValuesReference <<ValueObject>>]
+[<VO>⟦d:dom⟧ Resource <<ValueObject>>]  +-[<label> concept] - [<VO>⟦d:dom⟧ ResourceConcept <<ValueObject>>]
+[<VO>⟦d:dom⟧ EnvironmentValue <<ValueObject>>]  +-[<label> source] - [<V>Source <<Enum>>]
+[<VO>⟦d:dom⟧ EnvironmentValue <<ValueObject>>]  +-[<label> origins 0..*] - [<VO>⟦d:dom⟧ SourceLocation <<ValueObject>>]
+[<VO>⟦d:dom⟧ EnvironmentValue <<ValueObject>>]  +-[<label> entries 0..*] - [<VO>⟦d:dom⟧ SourceLocation <<ValueObject>>]
+[<VO>Target <<ValueObject>>]  +-[<label> kind] - [<V>Kind <<Enum>>]
+[<VO>Target <<ValueObject>>]  +-[<label> source] - [<VO>⟦d:dom⟧ SourceLocation <<ValueObject>>]
+[<VO>⟦d:dom⟧ Row <<ValueObject>>]  +-[<label> cards 0..*] - [<VO>⟦d:dom⟧ Card <<ValueObject>>]
 ]
 [<AF> ExportedType.RolePair <<Model>>|
 // !!! de.kimmlingen.dddlens.domain.export.ExportedType$RolePair !!!
@@ -2155,6 +2869,8 @@ dom — dddlens-domain
 [<VO> ⟦d:dom⟧ ModuleFacts <<ValueObject>> ]
 // !!! de.kimmlingen.dddlens.domain.model.CodeFacts !!!
 [<VO> ⟦d:dom⟧ CodeFacts <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessFacts !!!
+[<VO> ⟦d:dom⟧ ProcessFacts <<ValueObject>> ]
 // !!! de.kimmlingen.dddlens.domain.model.FieldInfo !!!
 [<VO> ⟦d:dom⟧ FieldInfo <<ValueObject>> ]
 // !!! de.kimmlingen.dddlens.domain.model.MethodInfo !!!
@@ -2208,7 +2924,19 @@ dom — dddlens-domain
 // !!! de.kimmlingen.dddlens.domain.module.ModuleCut !!!
 [<VO> ⟦d:dom⟧ ModuleCut <<ValueObject>> ]
 // !!! de.kimmlingen.dddlens.domain.model.CodeFacts$SourceFile !!!
-[<VO> ⟦d:dom⟧ SourceFile <<ValueObject>> ]
+[<VO> SourceFile <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessFacts$StepBinding !!!
+[<VO> ⟦d:dom⟧ StepBinding <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.process.MessageLink !!!
+[<VO> ⟦d:dom⟧ MessageLink <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessFacts$SentChannels !!!
+[<VO> ⟦d:dom⟧ SentChannels <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessFacts$CalledProcess !!!
+[<VO> ⟦d:dom⟧ CalledProcess <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessDelivery !!!
+[<VO> ⟦d:dom⟧ ProcessDelivery <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.process.StepCall !!!
+[<VO> ⟦d:dom⟧ StepCall <<ValueObject>> ]
 // !!! de.kimmlingen.dddlens.domain.model.CallSite !!!
 [<VO> CallSite <<ValueObject>> ]
 // !!! de.kimmlingen.dddlens.domain.role.RoleAssignment !!!
@@ -2247,6 +2975,10 @@ dom — dddlens-domain
 [<V> Kind <<Enum>> ]
 // !!! de.kimmlingen.dddlens.domain.module.ModuleCut$Unit !!!
 [<VO> ⟦d:dom⟧ Unit <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessFacts$StepBinding$Origin !!!
+[<V> Origin <<Enum>> ]
+// !!! de.kimmlingen.dddlens.domain.process.MessageLink$Basis !!!
+[<V> ⟦d:dom⟧ Basis <<Enum>> ]
 // !!! de.kimmlingen.dddlens.domain.role.RoleDetails !!!
 [<VO> ⟦d:dom⟧ RoleDetails <<ValueObject>> ]
 // !!! de.kimmlingen.dddlens.domain.role.RoleSource !!!
@@ -2272,6 +3004,7 @@ dom — dddlens-domain
 [<VO>⟦d:dom⟧ ArchitectureModel <<ValueObject>>]  +-[<label> partitioning] - [<VO>⟦d:dom⟧ Partitioning <<ValueObject>>]
 [<VO>⟦d:dom⟧ ArchitectureModel <<ValueObject>>]  +-[<label> modules] - [<VO>⟦d:dom⟧ ModuleFacts <<ValueObject>>]
 [<VO>⟦d:dom⟧ ArchitectureModel <<ValueObject>>]  +-[<label> code] - [<VO>⟦d:dom⟧ CodeFacts <<ValueObject>>]
+[<VO>⟦d:dom⟧ ArchitectureModel <<ValueObject>>]  +-[<label> processes] - [<VO>⟦d:dom⟧ ProcessFacts <<ValueObject>>]
 [<VO>⟦d:dom⟧ TypeInfo <<ValueObject>>]  +-[<label> fields 0..*] - [<VO>⟦d:dom⟧ FieldInfo <<ValueObject>>]
 [<VO>⟦d:dom⟧ TypeInfo <<ValueObject>>]  +-[<label> methods 0..*] - [<VO>⟦d:dom⟧ MethodInfo <<ValueObject>>]
 [<VO>⟦d:dom⟧ ResolvedRoles <<ValueObject>>]  +-[<label> ddd] - [<VO>⟦d:dom⟧ ResolvedRole <<ValueObject>>]
@@ -2300,7 +3033,13 @@ dom — dddlens-domain
 [<VO>⟦d:dom⟧ ModuleFacts <<ValueObject>>]  +-[<label> dependencies 0..*] - [<VO>⟦d:dom⟧ ModuleDependency <<ValueObject>>]
 [<VO>⟦d:dom⟧ ModuleFacts <<ValueObject>>]  +-[<label> violations 0..*] - [<VO>⟦d:dom⟧ ModuleViolation <<ValueObject>>]
 [<VO>⟦d:dom⟧ ModuleFacts <<ValueObject>>]  +-[<label> cut] - [<VO>⟦d:dom⟧ ModuleCut <<ValueObject>>]
-[<VO>⟦d:dom⟧ CodeFacts <<ValueObject>>]  +-[<label> largest 0..*] - [<VO>⟦d:dom⟧ SourceFile <<ValueObject>>]
+[<VO>⟦d:dom⟧ CodeFacts <<ValueObject>>]  +-[<label> largest 0..*] - [<VO>SourceFile <<ValueObject>>]
+[<VO>⟦d:dom⟧ ProcessFacts <<ValueObject>>]  +-[<label> bindings 0..*] - [<VO>⟦d:dom⟧ StepBinding <<ValueObject>>]
+[<VO>⟦d:dom⟧ ProcessFacts <<ValueObject>>]  +-[<label> messages 0..*] - [<VO>⟦d:dom⟧ MessageLink <<ValueObject>>]
+[<VO>⟦d:dom⟧ ProcessFacts <<ValueObject>>]  +-[<label> sends 0..*] - [<VO>⟦d:dom⟧ SentChannels <<ValueObject>>]
+[<VO>⟦d:dom⟧ ProcessFacts <<ValueObject>>]  +-[<label> called 0..*] - [<VO>⟦d:dom⟧ CalledProcess <<ValueObject>>]
+[<VO>⟦d:dom⟧ ProcessFacts <<ValueObject>>]  +-[<label> deliveries 0..*] - [<VO>⟦d:dom⟧ ProcessDelivery <<ValueObject>>]
+[<VO>⟦d:dom⟧ ProcessFacts <<ValueObject>>]  +-[<label> stepCalls 0..*] - [<VO>⟦d:dom⟧ StepCall <<ValueObject>>]
 [<VO>⟦d:dom⟧ FieldInfo <<ValueObject>>]  +-[<label> cardinality] - [<V>⟦d:dom⟧ Cardinality <<Enum>>]
 [<VO>⟦d:dom⟧ MethodInfo <<ValueObject>>]  +-[<label> calls 0..*] - [<VO>CallSite <<ValueObject>>]
 [<VO>⟦d:dom⟧ ResolvedRole <<ValueObject>>]  +-[<label> effective] - [<VO>⟦d:dom⟧ RoleAssignment <<ValueObject>>]
@@ -2323,6 +3062,8 @@ dom — dddlens-domain
 [<VO>⟦d:dom⟧ ModuleViolation <<ValueObject>>]  +-[<label> kind] - [<V>Kind <<Enum>>]
 [<VO>⟦d:dom⟧ ModuleCut <<ValueObject>>]  +-[<label> subjects 0..*] - [<VO>⟦d:dom⟧ Unit <<ValueObject>>]
 [<VO>⟦d:dom⟧ ModuleCut <<ValueObject>>]  +-[<label> shared 0..*] - [<VO>⟦d:dom⟧ Unit <<ValueObject>>]
+[<VO>⟦d:dom⟧ StepBinding <<ValueObject>>]  +-[<label> origin] - [<V>Origin <<Enum>>]
+[<VO>⟦d:dom⟧ MessageLink <<ValueObject>>]  +-[<label> basis] - [<V>⟦d:dom⟧ Basis <<Enum>>]
 [<VO>⟦d:dom⟧ RoleAssignment <<ValueObject>>]  +-[<label> details] - [<VO>⟦d:dom⟧ RoleDetails <<ValueObject>>]
 [<VO>⟦d:dom⟧ RoleAssignment <<ValueObject>>]  +-[<label> source] - [<VO>⟦d:dom⟧ RoleSource <<ValueObject>>]
 [<VO>⟦d:dom⟧ ServiceCall <<ValueObject>>]  +-[<label> signature 0..*] - [<VO>⟦d:dom⟧ SignatureType <<ValueObject>>]
@@ -2359,6 +3100,120 @@ dom — dddlens-domain
 // !!! de.kimmlingen.dddlens.domain.output.Document !!!
 [<VO> ⟦d:dom⟧ Document <<ValueObject>> ]
 ]
+[<AF> ProcessAssembly.Rebound <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.process.ProcessAssembly$Rebound !!!
+[<VO> ⟦d:dom⟧ Rebound <<ValueObject>> ]
+]
+[<AF> ProcessBinding.Applied <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.process.ProcessBinding$Applied !!!
+[<VO> ⟦d:dom⟧ Applied <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessFacts$ProcessEntry !!!
+[<VO> ⟦d:dom⟧ ProcessEntry <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessCode !!!
+[<VO> ⟦d:dom⟧ ProcessCode <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessFacts$ProcessVersion !!!
+[<VO> ⟦d:dom⟧ ProcessVersion <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessCode$Performer !!!
+[<VO> ⟦d:dom⟧ Performer <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessCode$ProcessDeployment !!!
+[<VO> ⟦d:dom⟧ ProcessDeployment <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessCode$ProcessCodeUse !!!
+[<VO> ⟦d:dom⟧ ProcessCodeUse <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessCode$OpenPerformer !!!
+[<VO> ⟦d:dom⟧ OpenPerformer <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessModel !!!
+[<VO> ⟦d:dom⟧ ProcessModel <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.process.Process !!!
+[<VO> ⟦d:dom⟧ Process <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessCode$NamedValue !!!
+[<VO> ⟦d:dom⟧ NamedValue <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessCode$Performer$Kind !!!
+[<V> Kind <<Enum>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessCode$TypeSource !!!
+[<V> ⟦d:dom⟧ TypeSource <<Enum>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessCode$ProcessCodeUse$Kind !!!
+[<V> Kind <<Enum>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessModel$Origin !!!
+[<VO> Origin <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessParts$Participant !!!
+[<VO> ⟦d:dom⟧ Participant <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessParts$MessageFlow !!!
+[<VO> ⟦d:dom⟧ MessageFlow <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessParts$ProcessMessage !!!
+[<VO> ⟦d:dom⟧ ProcessMessage <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessParts$ProcessError !!!
+[<VO> ⟦d:dom⟧ ProcessError <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessElement !!!
+[<VO> ⟦d:dom⟧ ProcessElement <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessParts$ProcessFlow !!!
+[<VO> ⟦d:dom⟧ ProcessFlow <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ElementKind !!!
+[<V> ⟦d:dom⟧ ElementKind <<Enum>> ]
+// !!! de.kimmlingen.dddlens.domain.process.EventDefinition !!!
+[<V> ⟦d:dom⟧ EventDefinition <<Enum>> ]
+// !!! de.kimmlingen.dddlens.domain.process.Work !!!
+[<VO> ⟦d:dom⟧ Work <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.process.Timer !!!
+[<VO> ⟦d:dom⟧ Timer <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.process.Work$Companion !!!
+[<VO> ⟦d:dom⟧ Companion <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.process.Work$Assignment !!!
+[<VO> Assignment <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.process.Timer$Kind !!!
+[<V> Kind <<Enum>> ]
+[<VO>⟦d:dom⟧ Applied <<ValueObject>>]  +-[<label> entries 0..*] - [<VO>⟦d:dom⟧ ProcessEntry <<ValueObject>>]
+[<VO>⟦d:dom⟧ Applied <<ValueObject>>]  +-[<label> code] - [<VO>⟦d:dom⟧ ProcessCode <<ValueObject>>]
+[<VO>⟦d:dom⟧ ProcessEntry <<ValueObject>>]  +-[<label> leading] - [<VO>⟦d:dom⟧ ProcessVersion <<ValueObject>>]
+[<VO>⟦d:dom⟧ ProcessEntry <<ValueObject>>]  +-[<label> others 0..*] - [<VO>⟦d:dom⟧ ProcessVersion <<ValueObject>>]
+[<VO>⟦d:dom⟧ ProcessCode <<ValueObject>>]  +-[<label> performers 0..*] - [<VO>⟦d:dom⟧ Performer <<ValueObject>>]
+[<VO>⟦d:dom⟧ ProcessCode <<ValueObject>>]  +-[<label> deployments 0..*] - [<VO>⟦d:dom⟧ ProcessDeployment <<ValueObject>>]
+[<VO>⟦d:dom⟧ ProcessCode <<ValueObject>>]  +-[<label> uses 0..*] - [<VO>⟦d:dom⟧ ProcessCodeUse <<ValueObject>>]
+[<VO>⟦d:dom⟧ ProcessCode <<ValueObject>>]  +-[<label> openPerformers 0..*] - [<VO>⟦d:dom⟧ OpenPerformer <<ValueObject>>]
+[<VO>⟦d:dom⟧ ProcessVersion <<ValueObject>>]  +-[<label> model] - [<VO>⟦d:dom⟧ ProcessModel <<ValueObject>>]
+[<VO>⟦d:dom⟧ ProcessVersion <<ValueObject>>]  +-[<label> process] - [<VO>⟦d:dom⟧ Process <<ValueObject>>]
+[<VO>⟦d:dom⟧ Performer <<ValueObject>>]  +-[<label> workType] - [<VO>⟦d:dom⟧ NamedValue <<ValueObject>>]
+[<VO>⟦d:dom⟧ Performer <<ValueObject>>]  +-[<label> kind] - [<V>Kind <<Enum>>]
+[<VO>⟦d:dom⟧ ProcessDeployment <<ValueObject>>]  +-[<label> source] - [<V>⟦d:dom⟧ TypeSource <<Enum>>]
+[<VO>⟦d:dom⟧ ProcessCodeUse <<ValueObject>>]  +-[<label> kind] - [<V>Kind <<Enum>>]
+[<VO>⟦d:dom⟧ ProcessCodeUse <<ValueObject>>]  +-[<label> source] - [<V>⟦d:dom⟧ TypeSource <<Enum>>]
+[<VO>⟦d:dom⟧ ProcessModel <<ValueObject>>]  +-[<label> origin] - [<VO>Origin <<ValueObject>>]
+[<VO>⟦d:dom⟧ ProcessModel <<ValueObject>>]  +-[<label> processes 0..*] - [<VO>⟦d:dom⟧ Process <<ValueObject>>]
+[<VO>⟦d:dom⟧ ProcessModel <<ValueObject>>]  +-[<label> participants 0..*] - [<VO>⟦d:dom⟧ Participant <<ValueObject>>]
+[<VO>⟦d:dom⟧ ProcessModel <<ValueObject>>]  +-[<label> messageFlows 0..*] - [<VO>⟦d:dom⟧ MessageFlow <<ValueObject>>]
+[<VO>⟦d:dom⟧ ProcessModel <<ValueObject>>]  +-[<label> messages 0..*] - [<VO>⟦d:dom⟧ ProcessMessage <<ValueObject>>]
+[<VO>⟦d:dom⟧ ProcessModel <<ValueObject>>]  +-[<label> errors 0..*] - [<VO>⟦d:dom⟧ ProcessError <<ValueObject>>]
+[<VO>⟦d:dom⟧ Process <<ValueObject>>]  +-[<label> elements 0..*] - [<VO>⟦d:dom⟧ ProcessElement <<ValueObject>>]
+[<VO>⟦d:dom⟧ Process <<ValueObject>>]  +-[<label> flows 0..*] - [<VO>⟦d:dom⟧ ProcessFlow <<ValueObject>>]
+[<VO>⟦d:dom⟧ NamedValue <<ValueObject>>]  +-[<label> source] - [<V>⟦d:dom⟧ TypeSource <<Enum>>]
+[<VO>⟦d:dom⟧ ProcessElement <<ValueObject>>]  +-[<label> kind] - [<V>⟦d:dom⟧ ElementKind <<Enum>>]
+[<VO>⟦d:dom⟧ ProcessElement <<ValueObject>>]  +-[<label> eventDefinition] - [<V>⟦d:dom⟧ EventDefinition <<Enum>>]
+[<VO>⟦d:dom⟧ ProcessElement <<ValueObject>>]  +-[<label> work] - [<VO>⟦d:dom⟧ Work <<ValueObject>>]
+[<VO>⟦d:dom⟧ ProcessElement <<ValueObject>>]  +-[<label> timer] - [<VO>⟦d:dom⟧ Timer <<ValueObject>>]
+[<VO>⟦d:dom⟧ Work <<ValueObject>>]  +-[<label> companions 0..*] - [<VO>⟦d:dom⟧ Companion <<ValueObject>>]
+[<VO>⟦d:dom⟧ Work <<ValueObject>>]  +-[<label> assignment] - [<VO>Assignment <<ValueObject>>]
+[<VO>⟦d:dom⟧ Timer <<ValueObject>>]  +-[<label> kind] - [<V>Kind <<Enum>>]
+]
+[<AF> ProcessBinding.Located <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.process.ProcessBinding$Located !!!
+[<VO> Located <<ValueObject>> ]
+]
+[<AF> ProcessConnections <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.process.ProcessConnections !!!
+[<VO> ⟦d:dom⟧ ProcessConnections <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessConnections$MessageUse !!!
+[<VO> ⟦d:dom⟧ MessageUse <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessConnections$ErrorUse !!!
+[<VO> ⟦d:dom⟧ ErrorUse <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessConnections$VariableUse !!!
+[<VO> ⟦d:dom⟧ VariableUse <<ValueObject>> ]
+[<VO>⟦d:dom⟧ ProcessConnections <<ValueObject>>]  +-[<label> messages 0..*] - [<VO>⟦d:dom⟧ MessageUse <<ValueObject>>]
+[<VO>⟦d:dom⟧ ProcessConnections <<ValueObject>>]  +-[<label> errors 0..*] - [<VO>⟦d:dom⟧ ErrorUse <<ValueObject>>]
+[<VO>⟦d:dom⟧ ProcessConnections <<ValueObject>>]  +-[<label> variables 0..*] - [<VO>⟦d:dom⟧ VariableUse <<ValueObject>>]
+]
+[<AF> ProcessMessages.Mapping <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.process.ProcessMessages$Mapping !!!
+[<VO> Mapping <<ValueObject>> ]
+]
 [<AF> RecordingPolicy.Recorded <<Model>>|
 // !!! de.kimmlingen.dddlens.domain.recording.RecordingPolicy$Recorded !!!
 [<VO> ⟦d:dom⟧ Recorded <<ValueObject>> ]
@@ -2374,6 +3229,17 @@ dom — dddlens-domain
 [<AF> PrecedenceRule.Resolution <<Model>>|
 // !!! de.kimmlingen.dddlens.domain.service.PrecedenceRule$Resolution !!!
 [<VO> ⟦d:dom⟧ Resolution <<ValueObject>> ]
+]
+[<AF> SourceCopies <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.source.SourceCopies !!!
+[<VO> ⟦d:dom⟧ SourceCopies <<ValueObject>> ]
+]
+[<AF> SourceRef <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.source.SourceRef !!!
+[<VO> ⟦d:dom⟧ SourceRef <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.source.SourceRef$Kind !!!
+[<V> Kind <<Enum>> ]
+[<VO>⟦d:dom⟧ SourceRef <<ValueObject>>]  +-[<label> kind] - [<V>Kind <<Enum>>]
 ]
 [<AF> ChannelAssignmentService.Decision <<Model>>|
 // !!! de.kimmlingen.dddlens.domain.system.ChannelAssignmentService$Decision !!!
@@ -2413,16 +3279,10 @@ dom — dddlens-domain
 [<VO> Result <<ValueObject>> ]
 // !!! de.kimmlingen.dddlens.domain.system.ChannelAssignment !!!
 [<VO> ⟦d:dom⟧ ChannelAssignment <<ValueObject>> ]
-// !!! de.kimmlingen.dddlens.domain.system.SystemFinding !!!
-[<VO> ⟦d:dom⟧ SystemFinding <<ValueObject>> ]
 // !!! de.kimmlingen.dddlens.domain.system.ChannelChoice !!!
 [<VO> ⟦d:dom⟧ ChannelChoice <<ValueObject>> ]
-// !!! de.kimmlingen.dddlens.domain.system.SystemFinding$Category !!!
-[<V> ⟦d:dom⟧ Category <<Enum>> ]
 [<VO>Result <<ValueObject>>]  +-[<label> assignments 0..*] - [<VO>⟦d:dom⟧ ChannelAssignment <<ValueObject>>]
-[<VO>Result <<ValueObject>>]  +-[<label> findings 0..*] - [<VO>⟦d:dom⟧ SystemFinding <<ValueObject>>]
 [<VO>Result <<ValueObject>>]  +-[<label> choices 0..*] - [<VO>⟦d:dom⟧ ChannelChoice <<ValueObject>>]
-[<VO>⟦d:dom⟧ SystemFinding <<ValueObject>>]  +-[<label> category] - [<V>⟦d:dom⟧ Category <<Enum>>]
 ]
 [<AF> ChannelRelations.End <<Model>>|
 // !!! de.kimmlingen.dddlens.domain.system.ChannelRelations$End !!!
@@ -2466,6 +3326,17 @@ dom — dddlens-domain
 // !!! de.kimmlingen.dddlens.domain.system.InterfaceRelation$OperationMatch !!!
 [<VO> ⟦d:dom⟧ OperationMatch <<ValueObject>> ]
 [<VO>⟦d:dom⟧ Derived <<ValueObject>>]  +-[<label> matches 0..*] - [<VO>⟦d:dom⟧ OperationMatch <<ValueObject>>]
+]
+[<AF> ProcessEnvironments <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.system.ProcessEnvironments !!!
+[<VO> ⟦d:dom⟧ ProcessEnvironments <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.system.ProcessEnvironments$Row !!!
+[<VO> ⟦d:dom⟧ Row <<ValueObject>> ]
+[<VO>⟦d:dom⟧ ProcessEnvironments <<ValueObject>>]  +-[<label> rows 0..*] - [<VO>⟦d:dom⟧ Row <<ValueObject>>]
+]
+[<AF> ProcessLinks.ChannelReceivers <<Model>>|
+// !!! de.kimmlingen.dddlens.domain.system.ProcessLinks$ChannelReceivers !!!
+[<VO> ⟦d:dom⟧ ChannelReceivers <<ValueObject>> ]
 ]
 [<AF> SystemModel <<Model>>|
 // !!! de.kimmlingen.dddlens.domain.system.SystemModel !!!
@@ -2518,10 +3389,14 @@ dom — dddlens-domain
 [<VO> ⟦d:dom⟧ DatabaseUse <<ValueObject>> ]
 // !!! de.kimmlingen.dddlens.domain.usecase.HandoverDerivation$HandoverPath !!!
 [<VO> ⟦d:dom⟧ HandoverPath <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.adapter.ConfigurationRead !!!
+[<VO> ⟦d:dom⟧ ConfigurationRead <<ValueObject>> ]
 // !!! de.kimmlingen.dddlens.domain.adapter.Operation !!!
 [<VO> ⟦d:dom⟧ Operation <<ValueObject>> ]
 // !!! de.kimmlingen.dddlens.domain.adapter.InterfaceKind !!!
 [<V> ⟦d:dom⟧ InterfaceKind <<Enum>> ]
+// !!! de.kimmlingen.dddlens.domain.adapter.ClientResilience !!!
+[<VO> ⟦d:dom⟧ ClientResilience <<ValueObject>> ]
 // !!! de.kimmlingen.dddlens.domain.system.RelationKind !!!
 [<V> ⟦d:dom⟧ RelationKind <<Enum>> ]
 // !!! de.kimmlingen.dddlens.domain.context.UsageEvidence !!!
@@ -2542,6 +3417,8 @@ dom — dddlens-domain
 [<VO> ⟦d:dom⟧ EntryPoint <<ValueObject>> ]
 // !!! de.kimmlingen.dddlens.domain.usecase.HandoverDerivation$Handover !!!
 [<VO> ⟦d:dom⟧ Handover <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.adapter.ConfigurationRead$Reader !!!
+[<VO> ⟦d:dom⟧ Reader <<ValueObject>> ]
 // !!! de.kimmlingen.dddlens.domain.adapter.Operation$Parameter !!!
 [<VO> Parameter <<ValueObject>> ]
 // !!! de.kimmlingen.dddlens.domain.adapter.HttpEndpoint !!!
@@ -2551,7 +3428,7 @@ dom — dddlens-domain
 // !!! de.kimmlingen.dddlens.domain.adapter.Destination$Distribution !!!
 [<V> ⟦d:dom⟧ Distribution <<Enum>> ]
 // !!! de.kimmlingen.dddlens.domain.adapter.Destination$Choice !!!
-[<VO> ⟦d:dom⟧ Choice <<ValueObject>> ]
+[<VO> Choice <<ValueObject>> ]
 // !!! de.kimmlingen.dddlens.domain.usecase.EntryKind !!!
 [<V> ⟦d:dom⟧ EntryKind <<Enum>> ]
 [<VO>⟦d:dom⟧ ApplicationParticipant <<ValueObject>>]  +-[<label> offered 0..*] - [<VO>⟦d:dom⟧ OfferedInterface <<ValueObject>>]
@@ -2562,9 +3439,11 @@ dom — dddlens-domain
 [<VO>⟦d:dom⟧ ApplicationParticipant <<ValueObject>>]  +-[<label> channels 0..*] - [<VO>⟦d:dom⟧ MessageChannel <<ValueObject>>]
 [<VO>⟦d:dom⟧ ApplicationParticipant <<ValueObject>>]  +-[<label> database] - [<VO>⟦d:dom⟧ DatabaseUse <<ValueObject>>]
 [<VO>⟦d:dom⟧ ApplicationParticipant <<ValueObject>>]  +-[<label> handoverPaths 0..*] - [<VO>⟦d:dom⟧ HandoverPath <<ValueObject>>]
+[<VO>⟦d:dom⟧ ApplicationParticipant <<ValueObject>>]  +-[<label> configuration 0..*] - [<VO>⟦d:dom⟧ ConfigurationRead <<ValueObject>>]
 [<VO>⟦d:dom⟧ OfferedInterface <<ValueObject>>]  +-[<label> operations 0..*] - [<VO>⟦d:dom⟧ Operation <<ValueObject>>]
 [<VO>⟦d:dom⟧ OfferedInterface <<ValueObject>>]  +-[<label> kind] - [<V>⟦d:dom⟧ InterfaceKind <<Enum>>]
 [<VO>⟦d:dom⟧ UsedInterface <<ValueObject>>]  +-[<label> operations 0..*] - [<VO>⟦d:dom⟧ Operation <<ValueObject>>]
+[<VO>⟦d:dom⟧ UsedInterface <<ValueObject>>]  +-[<label> resilience] - [<VO>⟦d:dom⟧ ClientResilience <<ValueObject>>]
 [<VO>⟦d:dom⟧ BoundedContext <<ValueObject>>]  +-[<label> classification] - [<V>⟦d:dom⟧ Classification <<Enum>>]
 [<VO>⟦d:dom⟧ InternalPartitionRelation <<ValueObject>>]  +-[<label> kind] - [<V>⟦d:dom⟧ RelationKind <<Enum>>]
 [<VO>⟦d:dom⟧ InternalPartitionRelation <<ValueObject>>]  +-[<label> evidence 0..*] - [<VO>⟦d:dom⟧ UsageEvidence <<ValueObject>>]
@@ -2577,17 +3456,19 @@ dom — dddlens-domain
 [<VO>⟦d:dom⟧ HandoverPath <<ValueObject>>]  +-[<label> sender] - [<VO>⟦d:dom⟧ EntryPoint <<ValueObject>>]
 [<VO>⟦d:dom⟧ HandoverPath <<ValueObject>>]  +-[<label> handovers 0..*] - [<VO>⟦d:dom⟧ Handover <<ValueObject>>]
 [<VO>⟦d:dom⟧ HandoverPath <<ValueObject>>]  +-[<label> triggers 0..*] - [<VO>⟦d:dom⟧ EntryPoint <<ValueObject>>]
+[<VO>⟦d:dom⟧ ConfigurationRead <<ValueObject>>]  +-[<label> setting] - [<VO>⟦d:dom⟧ ConfigurationValue <<ValueObject>>]
+[<VO>⟦d:dom⟧ ConfigurationRead <<ValueObject>>]  +-[<label> readers 0..*] - [<VO>⟦d:dom⟧ Reader <<ValueObject>>]
 [<VO>⟦d:dom⟧ Operation <<ValueObject>>]  +-[<label> parameters 0..*] - [<VO>Parameter <<ValueObject>>]
 [<VO>⟦d:dom⟧ Operation <<ValueObject>>]  +-[<label> http] - [<VO>⟦d:dom⟧ HttpEndpoint <<ValueObject>>]
 [<VO>⟦d:dom⟧ UsageEvidence <<ValueObject>>]  +-[<label> kind] - [<V>Kind <<Enum>>]
 [<VO>⟦d:dom⟧ Destination <<ValueObject>>]  +-[<label> distribution 0..*] - [<V>⟦d:dom⟧ Distribution <<Enum>>]
-[<VO>⟦d:dom⟧ Destination <<ValueObject>>]  +-[<label> choice] - [<VO>⟦d:dom⟧ Choice <<ValueObject>>]
+[<VO>⟦d:dom⟧ Destination <<ValueObject>>]  +-[<label> choice] - [<VO>Choice <<ValueObject>>]
 [<VO>⟦d:dom⟧ EntryPoint <<ValueObject>>]  +-[<label> kind] - [<V>⟦d:dom⟧ EntryKind <<Enum>>]
 [<VO>⟦d:dom⟧ Handover <<ValueObject>>]  +-[<label> writer] - [<VO>⟦d:dom⟧ EntryPoint <<ValueObject>>]
 [<VO>⟦d:dom⟧ Handover <<ValueObject>>]  +-[<label> reader] - [<VO>⟦d:dom⟧ EntryPoint <<ValueObject>>]
-[<VO>⟦d:dom⟧ Choice <<ValueObject>>]  +-[<label> setting] - [<VO>⟦d:dom⟧ ConfigurationValue <<ValueObject>>]
-[<VO>⟦d:dom⟧ Choice <<ValueObject>>]  +-[<label> whenEqual] - [<V>⟦d:dom⟧ Distribution <<Enum>>]
-[<VO>⟦d:dom⟧ Choice <<ValueObject>>]  +-[<label> otherwise] - [<V>⟦d:dom⟧ Distribution <<Enum>>]
+[<VO>Choice <<ValueObject>>]  +-[<label> setting] - [<VO>⟦d:dom⟧ ConfigurationValue <<ValueObject>>]
+[<VO>Choice <<ValueObject>>]  +-[<label> whenEqual] - [<V>⟦d:dom⟧ Distribution <<Enum>>]
+[<VO>Choice <<ValueObject>>]  +-[<label> otherwise] - [<V>⟦d:dom⟧ Distribution <<Enum>>]
 ]
 [<AF> SystemParticipant.ExternalParticipant <<Model>>|
 // !!! de.kimmlingen.dddlens.domain.system.SystemParticipant$ExternalParticipant !!!
@@ -2752,6 +3633,8 @@ dom — dddlens-domain
 [<VO> ⟦d:dom⟧ Frontend <<ValueObject>> ]
 // !!! de.kimmlingen.dddlens.domain.workspace.ApplicationContracts !!!
 [<VO> ⟦d:dom⟧ ApplicationContracts <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeploymentSettings !!!
+[<VO> ⟦d:dom⟧ DeploymentSettings <<ValueObject>> ]
 // !!! de.kimmlingen.dddlens.domain.workspace.ArtifactCoordinate !!!
 [<VO> ⟦d:dom⟧ ArtifactCoordinate <<ValueObject>> ]
 // !!! de.kimmlingen.dddlens.domain.workspace.OutputLocation !!!
@@ -2778,6 +3661,14 @@ dom — dddlens-domain
 [<VO> ⟦d:dom⟧ RepositorySource <<ValueObject>> ]
 // !!! de.kimmlingen.dddlens.domain.workspace.ApplicationContracts$ChannelDeclaration !!!
 [<VO> ⟦d:dom⟧ ChannelDeclaration <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.workspace.ProcessSource !!!
+[<VO> ⟦d:dom⟧ ProcessSource <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeploymentSettings$Source !!!
+[<VO> Source <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeploymentSettings$RepositoryMapping !!!
+[<VO> ⟦d:dom⟧ RepositoryMapping <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.EnvironmentNaming !!!
+[<VO> ⟦d:dom⟧ EnvironmentNaming <<ValueObject>> ]
 // !!! de.kimmlingen.dddlens.domain.workspace.SourceSelection !!!
 [<V> ⟦d:dom⟧ SourceSelection <<Enum>> ]
 // !!! de.kimmlingen.dddlens.domain.workspace.FixedState !!!
@@ -2792,6 +3683,14 @@ dom — dddlens-domain
 [<V> ⟦d:dom⟧ ImageIsolation <<Enum>> ]
 // !!! de.kimmlingen.dddlens.domain.workspace.ApiSource$Kind !!!
 [<V> Kind <<Enum>> ]
+// !!! de.kimmlingen.dddlens.domain.workspace.ProcessSource$Kind !!!
+[<V> Kind <<Enum>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeploymentSettings$ChartSetting !!!
+[<VO> ⟦d:dom⟧ ChartSetting <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.EnvironmentNaming$Basis !!!
+[<V> ⟦d:dom⟧ Basis <<Enum>> ]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeploymentSettings$ChartEnvironment !!!
+[<VO> ⟦d:dom⟧ ChartEnvironment <<ValueObject>> ]
 [<VO>⟦d:dom⟧ Workspace <<ValueObject>>]  +-[<label> applications 0..*] - [<VO>⟦d:dom⟧ Application <<ValueObject>>]
 [<VO>⟦d:dom⟧ Workspace <<ValueObject>>]  +-[<label> system] - [<VO>⟦d:dom⟧ SystemSettings <<ValueObject>>]
 [<VO>⟦d:dom⟧ Workspace <<ValueObject>>]  +-[<label> relations 0..*] - [<VO>⟦d:dom⟧ DeclaredRelation <<ValueObject>>]
@@ -2799,6 +3698,7 @@ dom — dddlens-domain
 [<VO>⟦d:dom⟧ Workspace <<ValueObject>>]  +-[<label> ui] - [<VO>⟦d:dom⟧ UiSettings <<ValueObject>>]
 [<VO>⟦d:dom⟧ Workspace <<ValueObject>>]  +-[<label> frontends 0..*] - [<VO>⟦d:dom⟧ Frontend <<ValueObject>>]
 [<VO>⟦d:dom⟧ Workspace <<ValueObject>>]  +-[<label> contracts 0..*] - [<VO>⟦d:dom⟧ ApplicationContracts <<ValueObject>>]
+[<VO>⟦d:dom⟧ Workspace <<ValueObject>>]  +-[<label> deployment] - [<VO>⟦d:dom⟧ DeploymentSettings <<ValueObject>>]
 [<VO>⟦d:dom⟧ Application <<ValueObject>>]  +-[<label> analysis 0..*] - [<VO>⟦d:dom⟧ ArtifactCoordinate <<ValueObject>>]
 [<VO>⟦d:dom⟧ Application <<ValueObject>>]  +-[<label> classpath 0..*] - [<VO>⟦d:dom⟧ ArtifactCoordinate <<ValueObject>>]
 [<VO>⟦d:dom⟧ Application <<ValueObject>>]  +-[<label> output] - [<VO>⟦d:dom⟧ OutputLocation <<ValueObject>>]
@@ -2814,6 +3714,10 @@ dom — dddlens-domain
 [<VO>⟦d:dom⟧ Frontend <<ValueObject>>]  +-[<label> repository] - [<VO>⟦d:dom⟧ RepositorySource <<ValueObject>>]
 [<VO>⟦d:dom⟧ ApplicationContracts <<ValueObject>>]  +-[<label> apis 0..*] - [<VO>⟦d:dom⟧ ApiSource <<ValueObject>>]
 [<VO>⟦d:dom⟧ ApplicationContracts <<ValueObject>>]  +-[<label> channels 0..*] - [<VO>⟦d:dom⟧ ChannelDeclaration <<ValueObject>>]
+[<VO>⟦d:dom⟧ ApplicationContracts <<ValueObject>>]  +-[<label> processes 0..*] - [<VO>⟦d:dom⟧ ProcessSource <<ValueObject>>]
+[<VO>⟦d:dom⟧ DeploymentSettings <<ValueObject>>]  +-[<label> sources 0..*] - [<VO>Source <<ValueObject>>]
+[<VO>⟦d:dom⟧ DeploymentSettings <<ValueObject>>]  +-[<label> repositories 0..*] - [<VO>⟦d:dom⟧ RepositoryMapping <<ValueObject>>]
+[<VO>⟦d:dom⟧ DeploymentSettings <<ValueObject>>]  +-[<label> environments] - [<VO>⟦d:dom⟧ EnvironmentNaming <<ValueObject>>]
 [<VO>⟦d:dom⟧ ProjectSource <<ValueObject>>]  +-[<label> repository] - [<VO>⟦d:dom⟧ RepositorySource <<ValueObject>>]
 [<VO>⟦d:dom⟧ ProjectSource <<ValueObject>>]  +-[<label> selection] - [<V>⟦d:dom⟧ SourceSelection <<Enum>>]
 [<VO>⟦d:dom⟧ ProjectSource <<ValueObject>>]  +-[<label> fixed] - [<VO>⟦d:dom⟧ FixedState <<ValueObject>>]
@@ -2823,6 +3727,11 @@ dom — dddlens-domain
 [<VO>⟦d:dom⟧ ImageSettings <<ValueObject>>]  +-[<label> isolation] - [<V>⟦d:dom⟧ ImageIsolation <<Enum>>]
 [<VO>⟦d:dom⟧ PageSettings <<ValueObject>>]  +-[<label> source] - [<V>⟦d:dom⟧ ImageSource <<Enum>>]
 [<VO>⟦d:dom⟧ ApiSource <<ValueObject>>]  +-[<label> kind] - [<V>Kind <<Enum>>]
+[<VO>⟦d:dom⟧ ProcessSource <<ValueObject>>]  +-[<label> kind] - [<V>Kind <<Enum>>]
+[<VO>⟦d:dom⟧ ProcessSource <<ValueObject>>]  +-[<label> repository] - [<VO>⟦d:dom⟧ RepositorySource <<ValueObject>>]
+[<VO>Source <<ValueObject>>]  +-[<label> charts 0..*] - [<VO>⟦d:dom⟧ ChartSetting <<ValueObject>>]
+[<VO>⟦d:dom⟧ EnvironmentNaming <<ValueObject>>]  +-[<label> from] - [<V>⟦d:dom⟧ Basis <<Enum>>]
+[<VO>⟦d:dom⟧ ChartSetting <<ValueObject>>]  +-[<label> environments 0..*] - [<VO>⟦d:dom⟧ ChartEnvironment <<ValueObject>>]
 ]
 [<AF> WorkspaceResult <<Model>>|
 // !!! de.kimmlingen.dddlens.domain.workspace.WorkspaceResult !!!
@@ -2848,6 +3757,7 @@ dom — dddlens-domain
 [<AF> ConfigurationDraft <<Model>>]  --[<label> configuration DddlensConfiguration] --> [<AF> BuildModelResult <<Model>>]
 [<AF> ConfigurationDraft <<Model>>]  --[<label> partitions PartitionProposal] --> [<AF> ConfigurationProposal <<Model>>]
 [<AF> AnalysisResult <<Model>>]  --[<label> status AnalysisStatus] --> [<AF> ConfigurationProposal <<Model>>]
+[<AF> WorkspaceAnalysisResult <<Model>>]  --[<label> deployments Source] --> [<AF> Workspace <<Model>>]
 [<AF> CodeStates <<Model>>]  --[<label> head CodeState] --> [<AF> CodeStates.Check <<Model>>]
 [<AF> CodeStates <<Model>>]  --[<label> commits CodeState] --> [<AF> CodeStates.Check <<Model>>]
 [<AF> CodeStates <<Model>>]  --[<label> branches CodeState] --> [<AF> CodeStates.Check <<Model>>]
@@ -2859,6 +3769,9 @@ dom — dddlens-domain
 [<AF> WorkspaceDiff <<Model>>]  --[<label> report] --> [<AF> Document <<Model>>]
 [<AF> WorkspaceDiff <<Model>>]  --[<label> export] --> [<AF> Document <<Model>>]
 [<AF> WorkspaceDiff <<Model>>]  --[<label> diff] --> [<AF> ModelDiff <<Model>>]
+[<AF> DeploymentOutcome <<Model>>]  --[<label> deployment DeploymentModel] --> [<AF> ExportedSystem <<Model>>]
+[<AF> DeploymentOutcome <<Model>>]  --[<label> catalog Catalog] --> [<AF> DeploymentAssignment <<Model>>]
+[<AF> DeploymentOutcome <<Model>>]  --[<label> findings SystemFinding] --> [<AF> ConfigurationFlow.Result <<Model>>]
 [<AF> RenderingEnvironment <<Model>>]  --[<label> configuration DddlensConfiguration] --> [<AF> BuildModelResult <<Model>>]
 [<AF> RenderingEnvironment <<Model>>]  --[<label> input AnalysisInput] --> [<AF> CompiledInput <<Model>>]
 [<AF> RenderingEnvironment <<Model>>]  --[<label> placements TypePlacement] --> [<AF> ArchitectureModel <<Model>>]
@@ -2866,8 +3779,29 @@ dom — dddlens-domain
 [<AF> RenderingEnvironment <<Model>>]  --[<label> useCaseViews UseCaseView] --> [<AF> CrossApplicationViewService.Called <<Model>>]
 [<AF> GenerationResult <<Model>>]  --[<label> findings Finding] --> [<AF> AccessOverrideService.Applied <<Model>>]
 [<AF> PageContext <<Model>>]  --[<label> embed EmbedMode] --> [<AF> Workspace <<Model>>]
+[<AF> PageContext <<Model>>]  --[<label> copies] --> [<AF> SourceCopies <<Model>>]
 [<AF> ApplicationFiles.Content <<Model>>]  --[<label> file File] --> [<AF> ApplicationFiles <<Model>>]
 [<AF> CorrectionResult <<Model>>]  --[<label> excerpt ExcerptLine] --> [<AF> View.CodeDiff <<Model>>]
+[<AF> DeploymentView.Comparison <<Model>>]  --[<label> application ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> DeploymentView.Overview <<Model>>]  --[<label> findings FindingRow] --> [<AF> DeploymentView.Mesh <<Model>>]
+[<AF> DeploymentView.Overview <<Model>>]  --[<label> application ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> DeploymentView.Overview <<Model>>]  --[<label> process ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> DeploymentView.Properties <<Model>>]  --[<label> application ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> DeploymentView.Properties <<Model>>]  --[<label> findings FindingRow] --> [<AF> DeploymentView.Mesh <<Model>>]
+[<AF> DeploymentView.Properties <<Model>>]  --[<label> readers ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> DeploymentView.Properties <<Model>>]  --[<label> readerSources SourceLink] --> [<AF> DeploymentView.Overview <<Model>>]
+[<AF> DeploymentView.Properties <<Model>>]  --[<label> origins SourceLink] --> [<AF> DeploymentView.Overview <<Model>>]
+[<AF> DeploymentView.Properties <<Model>>]  --[<label> entries SourceLink] --> [<AF> DeploymentView.Overview <<Model>>]
+[<AF> DeploymentView.Properties <<Model>>]  --[<label> configuration SourceLink] --> [<AF> DeploymentView.Overview <<Model>>]
+[<AF> DeploymentView.Reachability <<Model>>]  --[<label> application ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> DeploymentView.Reachability <<Model>>]  --[<label> findings FindingRow] --> [<AF> DeploymentView.Mesh <<Model>>]
+[<AF> DeploymentView.Reachability <<Model>>]  --[<label> endpoints ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> DeploymentView.ResourceDetail <<Model>>]  --[<label> application ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> DeploymentView.ResourceDetail <<Model>>]  --[<label> source SourceLink] --> [<AF> DeploymentView.Overview <<Model>>]
+[<AF> DeploymentView.ResourceDetail <<Model>>]  --[<label> findings FindingRow] --> [<AF> DeploymentView.Mesh <<Model>>]
+[<AF> DeploymentView.Tree <<Model>>]  --[<label> application ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> DeploymentView.Tree <<Model>>]  --[<label> files FileLink] --> [<AF> View.Application <<Model>>]
+[<AF> DeploymentView.Tree <<Model>>]  --[<label> source SourceLink] --> [<AF> DeploymentView.Overview <<Model>>]
 [<AF> RuleChangeResult <<Model>>]  --[<label> hits ElementRef] --> [<AF> View.AccessOptions <<Model>>]
 [<AF> RuleChangeResult <<Model>>]  --[<label> excerpt ExcerptLine] --> [<AF> View.CodeDiff <<Model>>]
 [<AF> RuleChangeResult <<Model>>]  --[<label> type ElementRef] --> [<AF> View.AccessOptions <<Model>>]
@@ -2946,6 +3880,46 @@ dom — dddlens-domain
 [<AF> View.Part <<Model>>]  --[<label> files FileLink] --> [<AF> View.Application <<Model>>]
 [<AF> View.PendingChanges <<Model>>]  --[<label> application ElementRef] --> [<AF> View.AccessOptions <<Model>>]
 [<AF> View.PendingChanges <<Model>>]  --[<label> excerpt ExcerptLine] --> [<AF> View.CodeDiff <<Model>>]
+[<AF> View.Performers <<Model>>]  --[<label> application ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.Performers <<Model>>]  --[<label> type ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.Performers <<Model>>]  --[<label> steps ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.Performers <<Model>>]  --[<label> useCases ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.ProcessDetail <<Model>>]  --[<label> ref ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.ProcessDetail <<Model>>]  --[<label> application ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.ProcessDetail <<Model>>]  --[<label> code ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.ProcessDetail <<Model>>]  --[<label> called ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.ProcessDetail <<Model>>]  --[<label> elements ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.ProcessDetail <<Model>>]  --[<label> senders ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.ProcessDetail <<Model>>]  --[<label> channel ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.ProcessDetail <<Model>>]  --[<label> throwers ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.ProcessDetail <<Model>>]  --[<label> readers ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.ProcessDetail <<Model>>]  --[<label> writers ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.ProcessDetail <<Model>>]  --[<label> environment ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.ProcessDetail <<Model>>]  --[<label> chart ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.ProcessDetail <<Model>>]  --[<label> type ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.ProcessDetail <<Model>>]  --[<label> constant ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.ProcessDetail <<Model>>]  --[<label> participant ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.ProcessDetail <<Model>>]  --[<label> target ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.ProcessDetail <<Model>>]  --[<label> client ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.ProcessMap <<Model>>]  --[<label> nodes Node] --> [<AF> View.Application <<Model>>]
+[<AF> View.ProcessMap <<Model>>]  --[<label> edges Edge] --> [<AF> View.Application <<Model>>]
+[<AF> View.ProcessMap <<Model>>]  --[<label> process ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.ProcessMap <<Model>>]  --[<label> performers ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.ProcessMap <<Model>>]  --[<label> reached ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.ProcessMap <<Model>>]  --[<label> starts ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.ProcessMap <<Model>>]  --[<label> deliveries ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.ProcessMap <<Model>>]  --[<label> target ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.ProcessModelText <<Model>>]  --[<label> ref ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.ProcessStep <<Model>>]  --[<label> ref ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.ProcessStep <<Model>>]  --[<label> process ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.ProcessStep <<Model>>]  --[<label> element ProcessElementRow] --> [<AF> View.ProcessDetail <<Model>>]
+[<AF> View.ProcessStep <<Model>>]  --[<label> performer ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.ProcessStep <<Model>>]  --[<label> useCases ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.ProcessStep <<Model>>]  --[<label> ports ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.ProcessStep <<Model>>]  --[<label> adapters ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.ProcessStep <<Model>>]  --[<label> endpoints ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.Processes <<Model>>]  --[<label> application ElementRef] --> [<AF> View.AccessOptions <<Model>>]
+[<AF> View.Processes <<Model>>]  --[<label> ref ElementRef] --> [<AF> View.AccessOptions <<Model>>]
 [<AF> View.Reach <<Model>>]  --[<label> ref ElementRef] --> [<AF> View.AccessOptions <<Model>>]
 [<AF> View.Reach <<Model>>]  --[<label> application ElementRef] --> [<AF> View.AccessOptions <<Model>>]
 [<AF> View.Reach <<Model>>]  --[<label> useCase ElementRef] --> [<AF> View.AccessOptions <<Model>>]
@@ -3030,6 +4004,7 @@ dom — dddlens-domain
 [<AF> NewFrontend <<Model>>]  --[<label> prefixes Prefix] --> [<AF> Wizard.Inspection <<Model>>]
 [<AF> Wizard.Save <<Model>>]  --[<label> projects Project] --> [<AF> Wizard.Inspection <<Model>>]
 [<AF> Wizard.Save <<Model>>]  --[<label> frontends FrontendEntry] --> [<AF> Wizard.Inspection <<Model>>]
+[<AF> Wizard.Save <<Model>>]  --[<label> deployments DeploymentEntry] --> [<AF> Wizard.Inspection <<Model>>]
 [<AF> CheckedOutRepository <<Model>>]  --[<label> source RepositorySource] --> [<AF> Workspace <<Model>>]
 [<AF> CompiledSources <<Model>>]  --[<label> report SourceReport] --> [<AF> AnalysisOutcome <<Model>>]
 [<AF> DocumentedApplication <<Model>>]  --[<label> input AnalysisInput] --> [<AF> CompiledInput <<Model>>]
@@ -3116,6 +4091,20 @@ dom — dddlens-domain
 [<AF> RuleImpact.Impact <<Model>>]  --[<label> type TypeRef] --> [<AF> RuleGeneralizer.Accepted <<Model>>]
 [<AF> RuleImpact.Impact <<Model>>]  --[<label> before Role] --> [<AF> RuleGeneralizer.Accepted <<Model>>]
 [<AF> RuleImpact.Impact <<Model>>]  --[<label> after Role] --> [<AF> RuleGeneralizer.Accepted <<Model>>]
+[<AF> ConfigurationFlow.Placed <<Model>>]  --[<label> delivery Delivery] --> [<AF> ExportedSystem <<Model>>]
+[<AF> ConfigurationFlow.Placed <<Model>>]  --[<label> resource Resource] --> [<AF> ExportedSystem <<Model>>]
+[<AF> ConfigurationFlow.Property <<Model>>]  --[<label> setting ConfigurationValue] --> [<AF> SystemParticipant.ApplicationParticipant <<Model>>]
+[<AF> ConfigurationFlow.Result <<Model>>]  --[<label> values PropertyValues] --> [<AF> ExportedSystem <<Model>>]
+[<AF> ConfigurationFlow.Result <<Model>>]  --[<label> severity Severity] --> [<AF> AccessOverrideService.Applied <<Model>>]
+[<AF> DeploymentAssignment.Result <<Model>>]  --[<label> deliveries Delivery] --> [<AF> ExportedSystem <<Model>>]
+[<AF> DeploymentAssignment.Result <<Model>>]  --[<label> findings SystemFinding] --> [<AF> ConfigurationFlow.Result <<Model>>]
+[<AF> MeshCheck.Call <<Model>>]  --[<label> resilience ClientResilience] --> [<AF> SystemParticipant.ApplicationParticipant <<Model>>]
+[<AF> MeshCheck.Result <<Model>>]  --[<label> rules MeshRule] --> [<AF> ExportedSystem <<Model>>]
+[<AF> MeshCheck.Result <<Model>>]  --[<label> findings SystemFinding] --> [<AF> ConfigurationFlow.Result <<Model>>]
+[<AF> Reachability.Result <<Model>>]  --[<label> reaches Reach] --> [<AF> ExportedSystem <<Model>>]
+[<AF> Reachability.Result <<Model>>]  --[<label> findings SystemFinding] --> [<AF> ConfigurationFlow.Result <<Model>>]
+[<AF> RenderResult <<Model>>]  --[<label> resources Resource] --> [<AF> ExportedSystem <<Model>>]
+[<AF> ResourceConcept.ConnectionRule <<Model>>]  --[<label> retries Retries] --> [<AF> ResourceConcept.Access <<Model>>]
 [<AF> Diagram <<Model>>]  --[<label> legendRoles Role] --> [<AF> RuleGeneralizer.Accepted <<Model>>]
 [<AF> Diagram <<Model>>]  --[<label> focus TypeRef] --> [<AF> RuleGeneralizer.Accepted <<Model>>]
 [<AF> Diagram <<Model>>]  --[<label> flowsFrom TypeRef] --> [<AF> RuleGeneralizer.Accepted <<Model>>]
@@ -3143,18 +4132,27 @@ dom — dddlens-domain
 [<AF> ApplicationPageInput <<Model>>]  --[<label> sections SectionId] --> [<AF> Page <<Model>>]
 [<AF> ApplicationPageInput <<Model>>]  --[<label> handovers HandoverPath] --> [<AF> SystemParticipant.ApplicationParticipant <<Model>>]
 [<AF> Block.DiagramRef <<Model>>]  --[<label> caption Text] --> [<AF> Block.BulletList <<Model>>]
+[<AF> Block.Group <<Model>>]  --[<label> title Text] --> [<AF> Block.BulletList <<Model>>]
 [<AF> Block.Notice <<Model>>]  --[<label> text Text] --> [<AF> Block.BulletList <<Model>>]
 [<AF> Block.Paragraph <<Model>>]  --[<label> text Text] --> [<AF> Block.BulletList <<Model>>]
 [<AF> Block.Steps <<Model>>]  --[<label> title Text] --> [<AF> Block.BulletList <<Model>>]
 [<AF> Block.Table <<Model>>]  --[<label> columns Text] --> [<AF> Block.BulletList <<Model>>]
 [<AF> Page <<Model>>]  --[<label> title Text] --> [<AF> Block.BulletList <<Model>>]
+[<AF> Page <<Model>>]  --[<label> blocks Block] --> [<AF> Block.Group <<Model>>]
 [<AF> SystemPageInput <<Model>>]  --[<label> header PageHeader] --> [<AF> Page <<Model>>]
 [<AF> SystemPageInput <<Model>>]  --[<label> system] --> [<AF> SystemModel <<Model>>]
 [<AF> SystemPageInput <<Model>>]  --[<label> applications] --> [<AF> SystemPageInput.ApplicationEntry <<Model>>]
 [<AF> SystemPageInput <<Model>>]  --[<label> unused] --> [<AF> UnusedInterface <<Model>>]
 [<AF> SystemPageInput <<Model>>]  --[<label> sections SectionId] --> [<AF> Page <<Model>>]
 [<AF> ExportedModel <<Model>>]  --[<label> code CodeFacts] --> [<AF> ArchitectureModel <<Model>>]
+[<AF> ExportedModel <<Model>>]  --[<label> processes ProcessFacts] --> [<AF> ArchitectureModel <<Model>>]
+[<AF> ExportedSystem <<Model>>]  --[<label> deliveries ProcessDelivery] --> [<AF> ArchitectureModel <<Model>>]
+[<AF> ExportedSystem <<Model>>]  --[<label> stepCalls StepCall] --> [<AF> ArchitectureModel <<Model>>]
+[<AF> ExportedSystem <<Model>>]  --[<label> catalog Catalog] --> [<AF> DeploymentAssignment <<Model>>]
+[<AF> ExportedSystem <<Model>>]  --[<label> environments Environment] --> [<AF> EnvironmentMatrix <<Model>>]
 [<AF> ExportedSystem <<Model>>]  --[<label> operation ApiOperation] --> [<AF> ChannelAssignmentService.Decision <<Model>>]
+[<AF> ExportedSystem <<Model>>]  --[<label> rendering Rendering] --> [<AF> EnvironmentMatrix <<Model>>]
+[<AF> ExportedSystem <<Model>>]  --[<label> group ResourceGroup] --> [<AF> ResourceConcept.Described <<Model>>]
 [<AF> FrontendReach.Reached <<Model>>]  --[<label> calls ApiCall] --> [<AF> ExportedSystem <<Model>>]
 [<AF> ArchitectureModel <<Model>>]  --[<label> findings Finding] --> [<AF> AccessOverrideService.Applied <<Model>>]
 [<AF> ArchitectureModel <<Model>>]  --[<label> type TypeRef] --> [<AF> RuleGeneralizer.Accepted <<Model>>]
@@ -3167,7 +4165,12 @@ dom — dddlens-domain
 [<AF> ArchitectureModel <<Model>>]  --[<label> analysedTypes TypeRef] --> [<AF> RuleGeneralizer.Accepted <<Model>>]
 [<AF> ArchitectureModel <<Model>>]  --[<label> sent MessageChannel] --> [<AF> SystemParticipant.ApplicationParticipant <<Model>>]
 [<AF> ArchitectureModel <<Model>>]  --[<label> database DatabaseUse] --> [<AF> SystemParticipant.ApplicationParticipant <<Model>>]
+[<AF> ArchitectureModel <<Model>>]  --[<label> processCode ProcessCode] --> [<AF> ProcessBinding.Applied <<Model>>]
+[<AF> ArchitectureModel <<Model>>]  --[<label> configuration ConfigurationRead] --> [<AF> SystemParticipant.ApplicationParticipant <<Model>>]
 [<AF> ArchitectureModel <<Model>>]  --[<label> relations InternalPartitionRelation] --> [<AF> SystemParticipant.ApplicationParticipant <<Model>>]
+[<AF> ArchitectureModel <<Model>>]  --[<label> models ProcessModel] --> [<AF> ProcessBinding.Applied <<Model>>]
+[<AF> ArchitectureModel <<Model>>]  --[<label> code ProcessCode] --> [<AF> ProcessBinding.Applied <<Model>>]
+[<AF> ArchitectureModel <<Model>>]  --[<label> entries ProcessEntry] --> [<AF> ProcessBinding.Applied <<Model>>]
 [<AF> ArchitectureModel <<Model>>]  --[<label> parameterTypes TypeRef] --> [<AF> RuleGeneralizer.Accepted <<Model>>]
 [<AF> ArchitectureModel <<Model>>]  --[<label> returnType TypeRef] --> [<AF> RuleGeneralizer.Accepted <<Model>>]
 [<AF> ArchitectureModel <<Model>>]  --[<label> operations Operation] --> [<AF> SystemParticipant.ApplicationParticipant <<Model>>]
@@ -3182,10 +4185,12 @@ dom — dddlens-domain
 [<AF> ArchitectureModel <<Model>>]  --[<label> mapper TypeRef] --> [<AF> RuleGeneralizer.Accepted <<Model>>]
 [<AF> ArchitectureModel <<Model>>]  --[<label> uses TypeRef] --> [<AF> RuleGeneralizer.Accepted <<Model>>]
 [<AF> ArchitectureModel <<Model>>]  --[<label> client TypeRef] --> [<AF> RuleGeneralizer.Accepted <<Model>>]
+[<AF> ArchitectureModel <<Model>>]  --[<label> resilience ClientResilience] --> [<AF> SystemParticipant.ApplicationParticipant <<Model>>]
 [<AF> ArchitectureModel <<Model>>]  --[<label> messages TypeRef] --> [<AF> RuleGeneralizer.Accepted <<Model>>]
 [<AF> ArchitectureModel <<Model>>]  --[<label> types TypeRef] --> [<AF> RuleGeneralizer.Accepted <<Model>>]
 [<AF> ArchitectureModel <<Model>>]  --[<label> concepts TypeRef] --> [<AF> RuleGeneralizer.Accepted <<Model>>]
 [<AF> ArchitectureModel <<Model>>]  --[<label> usedBy TypeRef] --> [<AF> RuleGeneralizer.Accepted <<Model>>]
+[<AF> ArchitectureModel <<Model>>]  --[<label> performer Performer] --> [<AF> ProcessBinding.Applied <<Model>>]
 [<AF> ArchitectureModel <<Model>>]  --[<label> owner TypeRef] --> [<AF> RuleGeneralizer.Accepted <<Model>>]
 [<AF> ArchitectureModel <<Model>>]  --[<label> role Role] --> [<AF> RuleGeneralizer.Accepted <<Model>>]
 [<AF> ArchitectureModel <<Model>>]  --[<label> ownTypes TypeRef] --> [<AF> RuleGeneralizer.Accepted <<Model>>]
@@ -3208,23 +4213,33 @@ dom — dddlens-domain
 [<AF> ModuleSettings <<Model>>]  --[<label> layers ModuleLayer] --> [<AF> ArchitectureModel <<Model>>]
 [<AF> ModuleSettings <<Model>>]  --[<label> libraryGroups LibraryGroup] --> [<AF> ArchitectureModel <<Model>>]
 [<AF> TechnologyHints <<Model>>]  --[<label> libraryGroups LibraryGroup] --> [<AF> ArchitectureModel <<Model>>]
+[<AF> ProcessAssembly.Rebound <<Model>>]  --[<label> facts ProcessFacts] --> [<AF> ArchitectureModel <<Model>>]
+[<AF> ProcessAssembly.Rebound <<Model>>]  --[<label> findings Finding] --> [<AF> AccessOverrideService.Applied <<Model>>]
+[<AF> ProcessBinding.Applied <<Model>>]  --[<label> type TypeRef] --> [<AF> RuleGeneralizer.Accepted <<Model>>]
+[<AF> ProcessBinding.Located <<Model>>]  --[<label> performer Performer] --> [<AF> ProcessBinding.Applied <<Model>>]
+[<AF> ProcessConnections <<Model>>]  --[<label> link MessageLink] --> [<AF> ArchitectureModel <<Model>>]
 [<AF> ModelValidator.Validation <<Model>>]  --[<label> roles ResolvedRoles] --> [<AF> ArchitectureModel <<Model>>]
 [<AF> ModelValidator.Validation <<Model>>]  --[<label> findings Finding] --> [<AF> AccessOverrideService.Applied <<Model>>]
 [<AF> PrecedenceRule.Resolution <<Model>>]  --[<label> roles ResolvedRoles] --> [<AF> ArchitectureModel <<Model>>]
 [<AF> PrecedenceRule.Resolution <<Model>>]  --[<label> findings Finding] --> [<AF> AccessOverrideService.Applied <<Model>>]
 [<AF> ChannelAssignmentService.Decision <<Model>>]  --[<label> findings Finding] --> [<AF> AccessOverrideService.Applied <<Model>>]
+[<AF> ChannelAssignmentService.Result <<Model>>]  --[<label> findings SystemFinding] --> [<AF> ConfigurationFlow.Result <<Model>>]
 [<AF> ChannelAssignmentService.Result <<Model>>]  --[<label> basis Basis] --> [<AF> ChannelAssignmentService.Decision <<Model>>]
-[<AF> ChannelAssignmentService.Result <<Model>>]  --[<label> severity Severity] --> [<AF> AccessOverrideService.Applied <<Model>>]
 [<AF> ChannelRelations.End <<Model>>]  --[<label> distribution Distribution] --> [<AF> SystemParticipant.ApplicationParticipant <<Model>>]
-[<AF> ChannelRelations.Result <<Model>>]  --[<label> findings SystemFinding] --> [<AF> ChannelAssignmentService.Result <<Model>>]
+[<AF> ChannelRelations.Result <<Model>>]  --[<label> findings SystemFinding] --> [<AF> ConfigurationFlow.Result <<Model>>]
 [<AF> ChannelRelations.Result <<Model>>]  --[<label> technology Technology] --> [<AF> SystemParticipant.ApplicationParticipant <<Model>>]
 [<AF> ChannelRelations.Result <<Model>>]  --[<label> basis Basis] --> [<AF> ChannelRelations.End <<Model>>]
 [<AF> InterfaceMatcher.Result <<Model>>]  --[<label> withEndpoint Operation] --> [<AF> SystemParticipant.ApplicationParticipant <<Model>>]
 [<AF> InterfaceMatcher.Target <<Model>>]  --[<label> offered OfferedInterface] --> [<AF> SystemParticipant.ApplicationParticipant <<Model>>]
 [<AF> InterfaceMatcher.Target <<Model>>]  --[<label> operation Operation] --> [<AF> SystemParticipant.ApplicationParticipant <<Model>>]
-[<AF> SystemModel <<Model>>]  --[<label> findings SystemFinding] --> [<AF> ChannelAssignmentService.Result <<Model>>]
+[<AF> ProcessEnvironments <<Model>>]  --[<label> environments Environment] --> [<AF> EnvironmentMatrix <<Model>>]
+[<AF> ProcessEnvironments <<Model>>]  --[<label> cells Cell] --> [<AF> EnvironmentMatrix <<Model>>]
+[<AF> SystemModel <<Model>>]  --[<label> findings SystemFinding] --> [<AF> ConfigurationFlow.Result <<Model>>]
 [<AF> SystemModel <<Model>>]  --[<label> channelRelations ChannelRelation] --> [<AF> ChannelRelations.Result <<Model>>]
 [<AF> SystemModel <<Model>>]  --[<label> frontends AnalysedFrontend] --> [<AF> ExportedSystem <<Model>>]
+[<AF> SystemModel <<Model>>]  --[<label> processLinks ProcessLink] --> [<AF> ExportedSystem <<Model>>]
+[<AF> SystemModel <<Model>>]  --[<label> deployment DeploymentModel] --> [<AF> ExportedSystem <<Model>>]
+[<AF> SystemModel <<Model>>]  --[<label> catalog Catalog] --> [<AF> DeploymentAssignment <<Model>>]
 [<AF> SystemModel <<Model>>]  --[<label> kind RelationKind] --> [<AF> SystemParticipant.ApplicationParticipant <<Model>>]
 [<AF> SystemModel <<Model>>]  --[<label> concepts TypeRef] --> [<AF> RuleGeneralizer.Accepted <<Model>>]
 [<AF> SystemModel <<Model>>]  --[<label> usedBy TypeRef] --> [<AF> RuleGeneralizer.Accepted <<Model>>]
@@ -3271,6 +4286,7 @@ dom — dddlens-domain
 [<AF> Workspace <<Model>>]  --[<label> kind RelationKind] --> [<AF> SystemParticipant.ApplicationParticipant <<Model>>]
 [<AF> Workspace <<Model>>]  --[<label> location SourceLocation] --> [<AF> InterfaceRelation.Declared <<Model>>]
 [<AF> Workspace <<Model>>]  --[<label> sections SectionId] --> [<AF> Page <<Model>>]
+[<AF> Workspace <<Model>>]  --[<label> hints Hints] --> [<AF> DeploymentAssignment <<Model>>]
 [<AF> WorkspaceResult <<Model>>]  --[<label> frontends AnalysedFrontend] --> [<AF> ExportedSystem <<Model>>]
 [<AF> WorkspaceResult <<Model>>]  --[<label> stage FailureStage] --> [<AF> RunRecord <<Model>>]
 [<SP>⟦out:app⟧ AdapterCodePort <<SecondaryPort>>]  --[<label> <<uses>>] --> [<AF> RenderingEnvironment <<Model>>]
@@ -3323,6 +4339,7 @@ dom — dddlens-domain
 [<AS>⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]
 [<AS>⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>>]  -> [<SP>⟦out:app⟧ FrontendFolderPort <<SecondaryPort>>]
 [<AS>⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ContractDiscoveryService <<ApplicationService>>]
+[<AS>⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DeploymentDiscoveryService <<ApplicationService>>]
 [<DC>⟦in:app⟧ AnalyzeWorkspaceCommand <<DomainCommand>>]  --[<label> <<is processed by>> AnalyzeWorkspaceHandler.execute] --> [<AS>⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>>]
 [<AS>⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>>]  --[<label> <<provides>> AnalyzeWorkspaceHandler.execute] --> [<AF> WorkspaceAnalysisResult <<Model>>]
 [<SP>⟦out:app⟧ DiffExportPort <<SecondaryPort>>]  --[<label> <<uses>>] --> [<AF> ModelDiff <<Model>>]
@@ -3422,6 +4439,10 @@ dom — dddlens-domain
 [<AS>⟦app:app⟧ CorrectionService <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> CorrectionCommand <<Model>>]
 [<AS>⟦app:app⟧ CorrectionService <<ApplicationService>>]  --[<label> <<provides>> CorrectionService.preview] --> [<AF> CorrectionResult <<Model>>]
 [<AS>⟦app:app⟧ CorrectionService <<ApplicationService>>]  --[<label> <<provides>> CorrectionService.save] --> [<AF> CorrectionResult <<Model>>]
+[<AS>⟦app:app⟧ ProcessMessageService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
+[<AS>⟦app:app⟧ ProcessMessageService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ConfigurationEditPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ ProcessMessageService <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> ProcessMessageCommand <<Model>>]
+[<AS>⟦app:app⟧ ProcessMessageService <<ApplicationService>>]  --[<label> <<provides>> ProcessMessageService.assign] --> [<AF> ProcessMessageResult <<Model>>]
 [<AS>⟦app:app⟧ RulesService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦app:app⟧ RulesService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]
 [<AS>⟦app:app⟧ RulesService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]
@@ -3436,6 +4457,9 @@ dom — dddlens-domain
 [<AS>⟦app:app⟧ RulesService <<ApplicationService>>]  --[<label> <<provides>> RulesService.preview] --> [<AF> RuleChangeResult <<Model>>]
 [<AS>⟦app:app⟧ RulesService <<ApplicationService>>]  --[<label> <<provides>> RulesService.save] --> [<AF> RuleChangeResult <<Model>>]
 [<AS>⟦app:app⟧ RulesService <<ApplicationService>>]  --[<label> <<uses>> DddlensConfiguration] --> [<AF> BuildModelResult <<Model>>]
+[<AS>⟦in:app⟧ AssignProcessMessageUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ProcessMessageService <<ApplicationService>>]
+[<AS>⟦in:app⟧ AssignProcessMessageUseCase <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> ProcessMessageCommand <<Model>>]
+[<AS>⟦in:app⟧ AssignProcessMessageUseCase <<ApplicationService>>]  --[<label> <<provides>> AssignProcessMessageHandler.execute] --> [<AF> ProcessMessageResult <<Model>>]
 [<AS>⟦in:app⟧ ChangeRulesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ RulesService <<ApplicationService>>]
 [<AS>⟦in:app⟧ ChangeRulesUseCase <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> RuleCommand <<Model>>]
 [<AS>⟦in:app⟧ ChangeRulesUseCase <<ApplicationService>>]  --[<label> <<provides>> ChangeRulesHandler.execute] --> [<AF> RuleChangeResult <<Model>>]
@@ -3480,6 +4504,34 @@ dom — dddlens-domain
 [<AS>⟦in:app⟧ StartAnalysisUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisViewService <<ApplicationService>>]
 [<AS>⟦in:app⟧ StartAnalysisUseCase <<ApplicationService>>]  --[<label> <<provides>> StartAnalysisHandler.execute] --> [<AF> View.Analysis <<Model>>]
 [<AS>⟦in:app⟧ StartAnalysisUseCase <<ApplicationService>>]  --[<label> <<provides>> StartAnalysisHandler.execute] --> [<AF> View <<Model>>]
+[<SP>⟦out:app⟧ CatalogPort <<SecondaryPort>>]  --[<label> <<provides>> CatalogPort.entries CatalogEntry] --> [<AF> DeploymentAssignment <<Model>>]
+[<SP>⟦out:app⟧ DeploymentAnalysisPort <<SecondaryPort>>]  --[<label> <<uses>>] --> [<AF> DefinitionFiles <<Model>>]
+[<SP>⟦out:app⟧ DeploymentAnalysisPort <<SecondaryPort>>]  --[<label> <<provides>> DeploymentAnalysisPort.definitions DeliveryDefinition] --> [<AF> ExportedSystem <<Model>>]
+[<SP>⟦out:app⟧ DeploymentAnalysisPort <<SecondaryPort>>]  --[<label> <<uses>>] --> [<AF> ChartRequest <<Model>>]
+[<SP>⟦out:app⟧ DeploymentAnalysisPort <<SecondaryPort>>]  --[<label> <<provides>> DeploymentAnalysisPort.render] --> [<AF> RenderResult <<Model>>]
+[<SP>⟦out:app⟧ DeploymentAnalysisPort <<SecondaryPort>>]  --[<label> <<provides>> DeploymentAnalysisPort.buildDependencies] --> [<AF> DependencyBuild <<Model>>]
+[<SP>⟦out:app⟧ DeploymentAnalysisPort <<SecondaryPort>>]  --[<label> <<provides>> DeploymentAnalysisPort.icons ResourceIcon] --> [<AF> ExportedSystem <<Model>>]
+[<SP>⟦out:app⟧ DeploymentSourcesPort <<SecondaryPort>>]  --[<label> <<provides>> DeploymentSourcesPort.fetch] --> [<AF> FetchedState <<Model>>]
+[<SP>⟦out:app⟧ DeploymentSourcesPort <<SecondaryPort>>]  --[<label> <<provides>> DeploymentSourcesPort.files] --> [<AF> DefinitionFiles <<Model>>]
+[<SP>⟦out:app⟧ DeploymentSourcesPort <<SecondaryPort>>]  --[<label> <<provides>> DeploymentSourcesPort.files File] --> [<AF> DefinitionFiles <<Model>>]
+[<AS>⟦app:app⟧ DeploymentDiscoveryService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ DeploymentSourcesPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ DeploymentDiscoveryService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ DeploymentAnalysisPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ DeploymentDiscoveryService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ DeploymentProposal <<DomainService>>]
+[<AS>⟦app:app⟧ DeploymentDiscoveryService <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> Workspace <<Model>>]
+[<AS>⟦app:app⟧ DeploymentDiscoveryService <<ApplicationService>>]  --[<label> <<provides>> DeploymentDiscoveryService.propose DeploymentSettings] --> [<AF> Workspace <<Model>>]
+[<AS>⟦app:app⟧ DeploymentDiscoveryService <<ApplicationService>>]  --[<label> <<provides>> DeploymentDiscoveryService.propose Source] --> [<AF> Workspace <<Model>>]
+[<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ DeploymentSourcesPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ DeploymentAnalysisPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ CatalogPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ DeliveryCheck <<DomainService>>]
+[<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ ConfigurationFlow <<DomainService>>]
+[<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ Reachability <<DomainService>>]
+[<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ MeshCheck <<DomainService>>]
+[<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> Workspace <<Model>>]
+[<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]  --[<label> <<provides>> DeploymentService.prepare] --> [<AF> DeploymentOutcome <<Model>>]
+[<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> SystemModel <<Model>>]
+[<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]  --[<label> <<provides>> DeploymentService.apply] --> [<AF> SystemModel <<Model>>]
+[<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]  --[<label> <<provides>> DeploymentService.copies] --> [<AF> SourceCopies <<Model>>]
 [<SP>⟦out:app⟧ AdapterDiagramPort <<SecondaryPort>>]  --[<label> <<uses>>] --> [<AF> ArchitectureModel <<Model>>]
 [<SP>⟦out:app⟧ AdapterDiagramPort <<SecondaryPort>>]  --[<label> <<uses>>] --> [<AF> RenderingEnvironment <<Model>>]
 [<SP>⟦out:app⟧ AdapterDiagramPort <<SecondaryPort>>]  --[<label> <<provides>> AdapterDiagramPort.render] --> [<AF> Diagram <<Model>>]
@@ -3545,13 +4597,15 @@ dom — dddlens-domain
 [<AS>⟦app:app⟧ DocumentationPagesService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ DocumentationPagePort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ DocumentationPagesService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ PageOutputPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ DocumentationPagesService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ ApplicationPageAssembler <<DomainService>>]
+[<AS>⟦app:app⟧ DocumentationPagesService <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> Page <<Model>>]
+[<AS>⟦app:app⟧ DocumentationPagesService <<ApplicationService>>]  --[<label> <<uses>> Provenance] --> [<AF> AnalysisOutcome <<Model>>]
+[<AS>⟦app:app⟧ DocumentationPagesService <<ApplicationService>>]  --[<label> <<provides>> DocumentationPagesService.sources PageSources] --> [<AF> PageContext <<Model>>]
 [<AS>⟦app:app⟧ DocumentationPagesService <<ApplicationService>>]  --[<label> <<uses>> BuiltModel] --> [<AF> DocumentedApplication <<Model>>]
 [<AS>⟦app:app⟧ DocumentationPagesService <<ApplicationService>>]  --[<label> <<uses>> GeneratedOutput] --> [<AF> DocumentedApplication <<Model>>]
-[<AS>⟦app:app⟧ DocumentationPagesService <<ApplicationService>>]  --[<label> <<uses>> Provenance] --> [<AF> AnalysisOutcome <<Model>>]
 [<AS>⟦app:app⟧ DocumentationPagesService <<ApplicationService>>]  --[<label> <<uses>> DocumentationSettings] --> [<AF> Workspace <<Model>>]
 [<AS>⟦app:app⟧ DocumentationPagesService <<ApplicationService>>]  --[<label> <<provides>> DocumentationPagesService.applicationPage] --> [<AF> Page <<Model>>]
-[<AS>⟦app:app⟧ DocumentationPagesService <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> Page <<Model>>]
 [<AS>⟦app:app⟧ DocumentationPagesService <<ApplicationService>>]  --[<label> <<provides>> DocumentationPagesService.render] --> [<AF> Document <<Model>>]
+[<AS>⟦app:app⟧ DocumentationPagesService <<ApplicationService>>]  --[<label> <<uses>> PageSources] --> [<AF> PageContext <<Model>>]
 [<AS>⟦app:app⟧ DocumentationPagesService <<ApplicationService>>]  --[<label> <<provides>> DocumentationPagesService.architecturePage] --> [<AF> Document <<Model>>]
 [<AS>⟦app:app⟧ DocumentationPagesService <<ApplicationService>>]  --[<label> <<provides>> DocumentationPagesService.write Finding] --> [<AF> AccessOverrideService.Applied <<Model>>]
 [<AS>⟦app:app⟧ DocumentationPagesService <<ApplicationService>>]  --[<label> <<provides>> DocumentationPagesService.writeApplication Finding] --> [<AF> AccessOverrideService.Applied <<Model>>]
@@ -3567,6 +4621,7 @@ dom — dddlens-domain
 [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ImageRenderingService <<ApplicationService>>]
 [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DiagramPageService <<ApplicationService>>]
 [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DocumentationPagesService <<ApplicationService>>]
+[<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ProcessAnalysisService <<ApplicationService>>]
 [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  --[<label> <<uses>> AnalysisInput] --> [<AF> CompiledInput <<Model>>]
 [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  --[<label> <<provides>> DocumentationService.buildModel BuiltModel] --> [<AF> DocumentedApplication <<Model>>]
 [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  --[<label> <<uses>> DddlensConfiguration] --> [<AF> BuildModelResult <<Model>>]
@@ -3581,6 +4636,7 @@ dom — dddlens-domain
 [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  --[<label> <<uses>> GeneratedOutput] --> [<AF> DocumentedApplication <<Model>>]
 [<AS>⟦app:app⟧ ImageRenderingService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ RendererProvisionPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ ImageRenderingService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ImageRenderPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ ImageRenderingService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ImageCachePort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ ImageRenderingService <<ApplicationService>>]  --[<label> <<uses>> ImageSettings] --> [<AF> Workspace <<Model>>]
 [<AS>⟦app:app⟧ UseCaseViewsService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ AdapterCodePort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ UseCaseViewsService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ UseCaseViewService <<DomainService>>]
@@ -3591,8 +4647,11 @@ dom — dddlens-domain
 [<AS>⟦in:app⟧ GenerateDiagramsUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]
 [<DC>⟦in:app⟧ GenerateDiagramsCommand <<DomainCommand>>]  --[<label> <<is processed by>> GenerateDiagramsHandler.execute] --> [<AS>⟦in:app⟧ GenerateDiagramsUseCase <<ApplicationService>>]
 [<AS>⟦in:app⟧ GenerateDiagramsUseCase <<ApplicationService>>]  --[<label> <<provides>> GenerateDiagramsHandler.execute] --> [<AF> GenerationResult <<Model>>]
-[<SP>⟦out:app⟧ MachineSettingsPort <<SecondaryPort>>]  --[<label> <<provides>> MachineSettingsPort.read] --> [<AF> MachineSettings <<Model>>]
-[<SP>⟦out:app⟧ MachineSettingsPort <<SecondaryPort>>]  --[<label> <<uses>>] --> [<AF> MachineSettings <<Model>>]
+[<SP>⟦out:app⟧ MachineFolderPort <<SecondaryPort>>]  --[<label> <<provides>> MachineFolderPort.describe MachineFolder] --> [<AF> ManageMachineUseCase.Result <<Model>>]
+[<SP>⟦out:app⟧ MachineFolderPort <<SecondaryPort>>]  --[<label> <<provides>> MachineFolderPort.clearCache MachineFolder] --> [<AF> ManageMachineUseCase.Result <<Model>>]
+[<SP>⟦out:app⟧ MachineFolderPort <<SecondaryPort>>]  --[<label> <<provides>> MachineFolderPort.installStartScripts StartScripts] --> [<AF> ManageMachineUseCase.Result <<Model>>]
+[<SP>⟦out:app⟧ MachineSettingsPort <<SecondaryPort>>]  --[<label> <<provides>> MachineSettingsPort.read MachineSettings] --> [<AF> ManageMachineUseCase.Result <<Model>>]
+[<SP>⟦out:app⟧ MachineSettingsPort <<SecondaryPort>>]  --[<label> <<uses>> MachineSettings] --> [<AF> ManageMachineUseCase.Result <<Model>>]
 [<AS>⟦app:app⟧ ApplicationFilesService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]
 [<AS>⟦app:app⟧ ApplicationFilesService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ TextFilePort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ ApplicationFilesService <<ApplicationService>>]  --[<label> <<provides>> ApplicationFilesService.list] --> [<AF> ApplicationFiles <<Model>>]
@@ -3623,6 +4682,9 @@ dom — dddlens-domain
 [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]  --[<label> <<provides>> WorkspaceSnapshotService.open] --> [<AF> WorkspaceSnapshot <<Model>>]
 [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]  --[<label> <<provides>> WorkspaceSnapshotService.current] --> [<AF> WorkspaceSnapshot <<Model>>]
 [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]  --[<label> <<provides>> WorkspaceSnapshotService.index] --> [<AF> WorkspaceIndex <<Model>>]
+[<AS>⟦in:app⟧ FetchChartDependenciesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
+[<AS>⟦in:app⟧ FetchChartDependenciesUseCase <<ApplicationService>>]  -> [<SP>⟦out:app⟧ DeploymentAnalysisPort <<SecondaryPort>>]
+[<AS>⟦in:app⟧ FetchChartDependenciesUseCase <<ApplicationService>>]  --[<label> <<provides>> FetchChartDependenciesHandler.execute] --> [<AF> DependencyBuild <<Model>>]
 [<AS>⟦in:app⟧ LoadApplicationFilesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ApplicationFilesService <<ApplicationService>>]
 [<AS>⟦in:app⟧ LoadApplicationFilesUseCase <<ApplicationService>>]  --[<label> <<provides>> LoadApplicationFilesHandler.execute] --> [<AF> ApplicationFiles <<Model>>]
 [<AS>⟦in:app⟧ LoadViewUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
@@ -3630,6 +4692,10 @@ dom — dddlens-domain
 [<AS>⟦in:app⟧ LoadViewUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ StateSnapshotService <<ApplicationService>>]
 [<AS>⟦in:app⟧ LoadViewUseCase <<ApplicationService>>]  --[<label> <<uses>> ViewQuery] --> [<AF> ViewQuery.At <<Model>>]
 [<AS>⟦in:app⟧ LoadViewUseCase <<ApplicationService>>]  --[<label> <<provides>> LoadViewHandler.execute] --> [<AF> View <<Model>>]
+[<AS>⟦in:app⟧ ManageMachineUseCase <<ApplicationService>>]  -> [<SP>⟦out:app⟧ MachineSettingsPort <<SecondaryPort>>]
+[<AS>⟦in:app⟧ ManageMachineUseCase <<ApplicationService>>]  -> [<SP>⟦out:app⟧ MachineFolderPort <<SecondaryPort>>]
+[<DC>⟦in:app⟧ Command <<DomainCommand>>]  --[<label> <<is processed by>> ManageMachineHandler.execute] --> [<AS>⟦in:app⟧ ManageMachineUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ ManageMachineUseCase <<ApplicationService>>]  --[<label> <<provides>> ManageMachineHandler.execute] --> [<AF> ManageMachineUseCase.Result <<Model>>]
 [<AS>⟦in:app⟧ OpenInIdeUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦in:app⟧ OpenInIdeUseCase <<ApplicationService>>]  -> [<SP>⟦out:app⟧ SourceFilePort <<SecondaryPort>>]
 [<AS>⟦in:app⟧ OpenInIdeUseCase <<ApplicationService>>]  -> [<SP>⟦out:app⟧ TextFilePort <<SecondaryPort>>]
@@ -3697,6 +4763,11 @@ dom — dddlens-domain
 [<AS>⟦in:app⟧ LoadHistoryUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ HistoryService <<ApplicationService>>]
 [<AS>⟦in:app⟧ LoadHistoryUseCase <<ApplicationService>>]  --[<label> <<provides>> LoadHistoryHandler.execute] --> [<AF> View.History <<Model>>]
 [<AS>⟦in:app⟧ LoadHistoryUseCase <<ApplicationService>>]  --[<label> <<provides>> LoadHistoryHandler.execute] --> [<AF> View <<Model>>]
+[<AS>⟦app:app⟧ ProcessAnalysisService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ProcessModelPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ ProcessAnalysisService <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> ArchitectureModel <<Model>>]
+[<AS>⟦app:app⟧ ProcessAnalysisService <<ApplicationService>>]  --[<label> <<uses>> DddlensConfiguration] --> [<AF> BuildModelResult <<Model>>]
+[<AS>⟦app:app⟧ ProcessAnalysisService <<ApplicationService>>]  --[<label> <<uses>> AnalysisInput] --> [<AF> CompiledInput <<Model>>]
+[<AS>⟦app:app⟧ ProcessAnalysisService <<ApplicationService>>]  --[<label> <<provides>> ProcessAnalysisService.analyse] --> [<AF> ArchitectureModel <<Model>>]
 [<SP>⟦out:app⟧ RecordingPort <<SecondaryPort>>]  --[<label> <<provides>> RecordingPort.state] --> [<AF> RepositoryState <<Model>>]
 [<SP>⟦out:app⟧ WorkspaceEditPort <<SecondaryPort>>]  --[<label> <<provides>> WorkspaceEditPort.read] --> [<AF> EditableText <<Model>>]
 [<SP>⟦out:app⟧ WorkspaceEditPort <<SecondaryPort>>]  --[<label> <<uses>>] --> [<AF> EditableText <<Model>>]
@@ -3723,6 +4794,10 @@ dom — dddlens-domain
 [<AS>⟦app:app⟧ PrefixService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspaceEditPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ PrefixService <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> PrefixCommand <<Model>>]
 [<AS>⟦app:app⟧ PrefixService <<ApplicationService>>]  --[<label> <<provides>> PrefixService.set] --> [<AF> PrefixResult <<Model>>]
+[<AS>⟦app:app⟧ ProcessSourceService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
+[<AS>⟦app:app⟧ ProcessSourceService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspaceEditPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ ProcessSourceService <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> ProcessSourceCommand <<Model>>]
+[<AS>⟦app:app⟧ ProcessSourceService <<ApplicationService>>]  --[<label> <<provides>> ProcessSourceService.add] --> [<AF> ProcessSourceResult <<Model>>]
 [<AS>⟦app:app⟧ RecordingService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦app:app⟧ RecordingService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspaceRepositoryPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ RecordingService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ RecordingPort <<SecondaryPort>>]
@@ -3739,9 +4814,16 @@ dom — dddlens-domain
 [<AS>⟦app:app⟧ SettingsService <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> SettingsCommand <<Model>>]
 [<AS>⟦app:app⟧ SettingsService <<ApplicationService>>]  --[<label> <<provides>> SettingsService.change] --> [<AF> View.Settings <<Model>>]
 [<AS>⟦app:app⟧ SettingsService <<ApplicationService>>]  --[<label> <<provides>> SettingsService.change] --> [<AF> View <<Model>>]
+[<AS>⟦in:app⟧ AddProcessSourceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ProcessSourceService <<ApplicationService>>]
+[<AS>⟦in:app⟧ AddProcessSourceUseCase <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> ProcessSourceCommand <<Model>>]
+[<AS>⟦in:app⟧ AddProcessSourceUseCase <<ApplicationService>>]  --[<label> <<provides>> AddProcessSourceHandler.execute] --> [<AF> ProcessSourceResult <<Model>>]
 [<AS>⟦in:app⟧ AssignChannelUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ChannelDeclarationService <<ApplicationService>>]
 [<AS>⟦in:app⟧ AssignChannelUseCase <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> ChannelAssignmentCommand <<Model>>]
 [<AS>⟦in:app⟧ AssignChannelUseCase <<ApplicationService>>]  --[<label> <<provides>> AssignChannelHandler.execute] --> [<AF> ChannelDeclarationResult <<Model>>]
+[<AS>⟦in:app⟧ AssignDeploymentUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
+[<AS>⟦in:app⟧ AssignDeploymentUseCase <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspaceEditPort <<SecondaryPort>>]
+[<AS>⟦in:app⟧ AssignDeploymentUseCase <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> DeploymentAssignmentCommand <<Model>>]
+[<AS>⟦in:app⟧ AssignDeploymentUseCase <<ApplicationService>>]  --[<label> <<provides>> AssignDeploymentHandler.execute] --> [<AF> DeploymentAssignmentResult <<Model>>]
 [<AS>⟦in:app⟧ ChangeSettingsUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ SettingsService <<ApplicationService>>]
 [<AS>⟦in:app⟧ ChangeSettingsUseCase <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> SettingsCommand <<Model>>]
 [<AS>⟦in:app⟧ ChangeSettingsUseCase <<ApplicationService>>]  --[<label> <<provides>> ChangeSettingsHandler.execute] --> [<AF> View.Settings <<Model>>]
@@ -3838,6 +4920,7 @@ dom — dddlens-domain
 [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]
 [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ FrontendFolderPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ContractDiscoveryService <<ApplicationService>>]
+[<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DeploymentDiscoveryService <<ApplicationService>>]
 [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ WizardPolicy <<DomainService>>]
 [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ FrontendDetection <<DomainService>>]
 [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> Wizard.Sources <<Model>>]
@@ -3876,12 +4959,14 @@ dom — dddlens-domain
 [<SP>⟦out:app⟧ ProjectStructurePort <<SecondaryPort>>]  --[<label> <<provides>> ProjectStructurePort.read] --> [<AF> ProjectStructure <<Model>>]
 [<SP>⟦out:app⟧ RepositoryCheckoutPort <<SecondaryPort>>]  --[<label> <<uses>> RepositorySource] --> [<AF> Workspace <<Model>>]
 [<SP>⟦out:app⟧ RepositoryCheckoutPort <<SecondaryPort>>]  --[<label> <<provides>> RepositoryCheckoutPort.checkout] --> [<AF> CheckedOutRepository <<Model>>]
+[<SP>⟦out:app⟧ RepositoryCheckoutPort <<SecondaryPort>>]  --[<label> <<provides>> RepositoryCheckoutPort.checkoutRef] --> [<AF> FetchedState <<Model>>]
 [<SP>⟦out:app⟧ RunRecordPort <<SecondaryPort>>]  --[<label> <<provides>> RunRecordPort.read] --> [<AF> RunRecord <<Model>>]
 [<SP>⟦out:app⟧ SourceCompilationPort <<SecondaryPort>>]  --[<label> <<provides>> SourceCompilationPort.compile] --> [<AF> CompiledSources <<Model>>]
 [<SP>⟦out:app⟧ StateCopiesPort <<SecondaryPort>>]  --[<label> <<provides>> StateCopiesPort.list StateCopy] --> [<AF> ClearedCopies <<Model>>]
 [<SP>⟦out:app⟧ SystemDiagramPort <<SecondaryPort>>]  --[<label> <<uses>>] --> [<AF> SystemModel <<Model>>]
 [<SP>⟦out:app⟧ SystemDiagramPort <<SecondaryPort>>]  --[<label> <<uses>> SystemSettings] --> [<AF> Workspace <<Model>>]
-[<SP>⟦out:app⟧ SystemDiagramPort <<SecondaryPort>>]  --[<label> <<provides>> SystemDiagramPort.texts] --> [<AF> DiagramText <<Model>>]
+[<SP>⟦out:app⟧ SystemDiagramPort <<SecondaryPort>>]  --[<label> <<uses>>] --> [<AF> SourceCopies <<Model>>]
+[<SP>⟦out:app⟧ SystemDiagramPort <<SecondaryPort>>]  --[<label> <<provides>> SystemDiagramPort.texts DiagramText] --> [<AF> DocumentedApplication <<Model>>]
 [<SP>⟦out:app⟧ SystemExportPort <<SecondaryPort>>]  --[<label> <<uses>>] --> [<AF> SystemModel <<Model>>]
 [<SP>⟦out:app⟧ SystemExportPort <<SecondaryPort>>]  --[<label> <<uses>> SystemSettings] --> [<AF> Workspace <<Model>>]
 [<SP>⟦out:app⟧ SystemReportPort <<SecondaryPort>>]  --[<label> <<uses>>] --> [<AF> SystemModel <<Model>>]
@@ -3904,12 +4989,16 @@ dom — dddlens-domain
 [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ImageRenderingService <<ApplicationService>>]
 [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DiagramPageService <<ApplicationService>>]
 [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ FrontendContribution <<DomainService>>]
+[<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]
 [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> Workspace <<Model>>]
 [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  --[<label> <<provides>> SystemOverviewService.model] --> [<AF> SystemModel <<Model>>]
 [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  --[<label> <<provides>> SystemOverviewService.create SystemResult] --> [<AF> WorkspaceResult <<Model>>]
+[<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  --[<label> <<provides>> SystemOverviewService.copies] --> [<AF> SourceCopies <<Model>>]
+[<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  --[<label> <<provides>> SystemOverviewService.prepareDeployment] --> [<AF> DeploymentOutcome <<Model>>]
 [<AS>⟦app:app⟧ WorkspacePagesService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DocumentationPagesService <<ApplicationService>>]
 [<AS>⟦app:app⟧ WorkspacePagesService <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> Workspace <<Model>>]
 [<AS>⟦app:app⟧ WorkspacePagesService <<ApplicationService>>]  --[<label> <<provides>> WorkspacePagesService.write Finding] --> [<AF> AccessOverrideService.Applied <<Model>>]
+[<AS>⟦app:app⟧ WorkspacePagesService <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> SourceCopies <<Model>>]
 [<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspacePort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ BuildPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ArtifactResolutionPort <<SecondaryPort>>]
@@ -3921,6 +5010,7 @@ dom — dddlens-domain
 [<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]  --[<label> <<provides>> WorkspacePreparationService.select] --> [<AF> Workspace <<Model>>]
 [<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]  --[<label> <<uses>> Application] --> [<AF> Workspace <<Model>>]
 [<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> RunOptions <<Model>>]
+[<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]  --[<label> <<provides>> WorkspacePreparationService.processSources ProcessModelSource] --> [<AF> CompiledInput <<Model>>]
 [<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]  --[<label> <<uses>> RepositorySource] --> [<AF> Workspace <<Model>>]
 [<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]  --[<label> <<provides>> WorkspacePreparationService.checkout] --> [<AF> CheckedOutRepository <<Model>>]
 [<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]  --[<label> <<uses>> FailureStage] --> [<AF> RunRecord <<Model>>]
@@ -3986,6 +5076,22 @@ dom — dddlens-domain
 [<DS>⟦d:dom⟧ RulePolicy <<DomainService>>]  --[<label> <<uses>>] --> [<AF> RuleChange <<Model>>]
 [<DS>⟦d:dom⟧ RulePolicy <<DomainService>>]  --[<label> <<uses>>] --> [<AF> RulePolicy.Facts <<Model>>]
 [<DS>⟦d:dom⟧ RulePolicy <<DomainService>>]  --[<label> <<provides>> RulePolicy.decide] --> [<AF> CorrectionPolicy.Decision <<Model>>]
+[<DS>⟦d:dom⟧ ConfigurationFlow <<DomainService>>]  --[<label> <<provides>> ConfigurationFlow.flow] --> [<AF> ConfigurationFlow.Result <<Model>>]
+[<DS>⟦d:dom⟧ DeliveryCheck <<DomainService>>]  --[<label> <<uses>> DeliveryDefinition] --> [<AF> ExportedSystem <<Model>>]
+[<DS>⟦d:dom⟧ DeliveryCheck <<DomainService>>]  --[<label> <<provides>> DeliveryCheck.missing SystemFinding] --> [<AF> ConfigurationFlow.Result <<Model>>]
+[<DS>⟦d:dom⟧ DeliveryCheck <<DomainService>>]  --[<label> <<provides>> DeliveryCheck.duplicates SystemFinding] --> [<AF> ConfigurationFlow.Result <<Model>>]
+[<DS>⟦d:dom⟧ DeliveryCheck <<DomainService>>]  --[<label> <<provides>> DeliveryCheck.notDelivered SystemFinding] --> [<AF> ConfigurationFlow.Result <<Model>>]
+[<DS>⟦d:dom⟧ DeliveryCheck <<DomainService>>]  --[<label> <<uses>> Delivery] --> [<AF> ExportedSystem <<Model>>]
+[<DS>⟦d:dom⟧ DeliveryCheck <<DomainService>>]  --[<label> <<provides>> DeliveryCheck.rendered SystemFinding] --> [<AF> ConfigurationFlow.Result <<Model>>]
+[<DS>⟦d:dom⟧ DeliveryCheck <<DomainService>>]  --[<label> <<uses>> Resource] --> [<AF> ExportedSystem <<Model>>]
+[<DS>⟦d:dom⟧ DeploymentComparison <<DomainService>>]  --[<label> <<uses>> DeploymentModel] --> [<AF> ExportedSystem <<Model>>]
+[<DS>⟦d:dom⟧ DeploymentComparison <<DomainService>>]  --[<label> <<provides>> DeploymentComparison.compare Difference] --> [<AF> SystemDiff <<Model>>]
+[<DS>⟦d:dom⟧ DeploymentComparison <<DomainService>>]  --[<label> <<provides>> DeploymentComparison.compareStates Difference] --> [<AF> SystemDiff <<Model>>]
+[<DS>⟦d:dom⟧ DeploymentProposal <<DomainService>>]  --[<label> <<provides>> DeploymentProposal.propose DeploymentSettings] --> [<AF> Workspace <<Model>>]
+[<DS>⟦d:dom⟧ DeploymentProposal <<DomainService>>]  --[<label> <<provides>> DeploymentProposal.propose Source] --> [<AF> Workspace <<Model>>]
+[<DS>⟦d:dom⟧ MeshCheck <<DomainService>>]  --[<label> <<provides>> MeshCheck.check] --> [<AF> MeshCheck.Result <<Model>>]
+[<DS>⟦d:dom⟧ Reachability <<DomainService>>]  --[<label> <<provides>> Reachability.analyse] --> [<AF> Reachability.Result <<Model>>]
+[<DS>⟦d:dom⟧ TemplateLines <<DomainService>>]  --[<label> <<provides>> TemplateLines.locate Resource] --> [<AF> ExportedSystem <<Model>>]
 [<DS>⟦d:dom⟧ DiagramContent <<DomainService>>]  --[<label> <<uses>>] --> [<AF> ArchitectureModel <<Model>>]
 [<DS>⟦d:dom⟧ DiagramContent <<DomainService>>]  --[<label> <<provides>> DiagramContent.forOverview] --> [<AF> DiagramScope <<Model>>]
 [<DS>⟦d:dom⟧ DiagramContent <<DomainService>>]  --[<label> <<uses>> TypeRef] --> [<AF> RuleGeneralizer.Accepted <<Model>>]
@@ -4011,6 +5117,9 @@ dom — dddlens-domain
 [<DS>⟦d:dom⟧ ViewsDiffService <<DomainService>>]  --[<label> <<provides>> ViewsDiffService.compare] --> [<AF> ViewsDiff <<Model>>]
 [<DS>⟦d:dom⟧ ApplicationPageAssembler <<DomainService>>]  --[<label> <<uses>>] --> [<AF> ApplicationPageInput <<Model>>]
 [<DS>⟦d:dom⟧ ApplicationPageAssembler <<DomainService>>]  --[<label> <<provides>> ApplicationPageAssembler.assemble] --> [<AF> Page <<Model>>]
+[<DS>⟦d:dom⟧ DeploymentSections <<DomainService>>]  --[<label> <<uses>>] --> [<AF> Page <<Model>>]
+[<DS>⟦d:dom⟧ DeploymentSections <<DomainService>>]  --[<label> <<uses>>] --> [<AF> SystemModel <<Model>>]
+[<DS>⟦d:dom⟧ DeploymentSections <<DomainService>>]  --[<label> <<provides>> DeploymentSections.withDeployment] --> [<AF> Page <<Model>>]
 [<DS>⟦d:dom⟧ SystemPageAssembler <<DomainService>>]  --[<label> <<uses>>] --> [<AF> SystemPageInput <<Model>>]
 [<DS>⟦d:dom⟧ SystemPageAssembler <<DomainService>>]  --[<label> <<provides>> SystemPageAssembler.assemble] --> [<AF> Page <<Model>>]
 [<DS>⟦d:dom⟧ FrontendDetection <<DomainService>>]  --[<label> <<uses>>] --> [<AF> FrontendDetection.Folder <<Model>>]
@@ -4044,6 +5153,7 @@ dom — dddlens-domain
 [<DS>⟦d:dom⟧ ModuleRuleService <<DomainService>>]  --[<label> <<uses>>] --> [<AF> ModuleSettings <<Model>>]
 [<DS>⟦d:dom⟧ ModuleRuleService <<DomainService>>]  --[<label> <<provides>> ModuleRuleService.check ModuleFacts] --> [<AF> ArchitectureModel <<Model>>]
 [<DS>⟦d:dom⟧ ModuleRuleService <<DomainService>>]  --[<label> <<provides>> ModuleRuleService.suggested ModuleLayer] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>Builder <<DomainService>>]  --[<label> <<provides>> Builder.management] --> [<AF> TechnologyHints <<Model>>]
 [<DS>Builder <<DomainService>>]  --[<label> <<provides>> Builder.technical] --> [<AF> TechnologyHints <<Model>>]
 [<DS>Builder <<DomainService>>]  --[<label> <<provides>> Builder.markers] --> [<AF> TechnologyHints <<Model>>]
 [<DS>Builder <<DomainService>>]  --[<label> <<uses>> LibraryGroup] --> [<AF> ArchitectureModel <<Model>>]
@@ -4054,6 +5164,23 @@ dom — dddlens-domain
 [<DS>Builder <<DomainService>>]  --[<label> <<provides>> Builder.persistence] --> [<AF> TechnologyHints <<Model>>]
 [<DS>Builder <<DomainService>>]  --[<label> <<provides>> Builder.persistenceLibrary] --> [<AF> TechnologyHints <<Model>>]
 [<DS>Builder <<DomainService>>]  --[<label> <<provides>> Builder.build] --> [<AF> TechnologyHints <<Model>>]
+[<DS>⟦d:dom⟧ PerformerReach <<DomainService>>]  --[<label> <<uses>>] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ PerformerReach <<DomainService>>]  --[<label> <<uses>> TypeRef] --> [<AF> RuleGeneralizer.Accepted <<Model>>]
+[<DS>⟦d:dom⟧ PerformerReach <<DomainService>>]  --[<label> <<provides>> PerformerReach.types TypeRef] --> [<AF> RuleGeneralizer.Accepted <<Model>>]
+[<DS>⟦d:dom⟧ PerformerReach <<DomainService>>]  --[<label> <<provides>> PerformerReach.sent MessageChannel] --> [<AF> SystemParticipant.ApplicationParticipant <<Model>>]
+[<DS>⟦d:dom⟧ ProcessAssembly <<DomainService>>]  --[<label> <<uses>> ProcessCode] --> [<AF> ProcessBinding.Applied <<Model>>]
+[<DS>⟦d:dom⟧ ProcessAssembly <<DomainService>>]  --[<label> <<provides>> ProcessAssembly.assemble ProcessFacts] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ ProcessAssembly <<DomainService>>]  --[<label> <<uses>> ProcessFacts] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ ProcessAssembly <<DomainService>>]  --[<label> <<provides>> ProcessAssembly.rebind] --> [<AF> ProcessAssembly.Rebound <<Model>>]
+[<DS>⟦d:dom⟧ ProcessAssembly <<DomainService>>]  --[<label> <<provides>> ProcessAssembly.acrossWorkspace] --> [<AF> ProcessAssembly.Rebound <<Model>>]
+[<DS>⟦d:dom⟧ ProcessBinding <<DomainService>>]  --[<label> <<uses>>] --> [<AF> ProcessBinding.Applied <<Model>>]
+[<DS>⟦d:dom⟧ ProcessBinding <<DomainService>>]  --[<label> <<provides>> ProcessBinding.bind ProcessFacts] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ ProcessBinding <<DomainService>>]  --[<label> <<provides>> ProcessBinding.bind StepBinding] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ ProcessMessages <<DomainService>>]  --[<label> <<uses>> ProcessEntry] --> [<AF> ProcessBinding.Applied <<Model>>]
+[<DS>⟦d:dom⟧ ProcessMessages <<DomainService>>]  --[<label> <<uses>> ProcessFacts] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ ProcessMessages <<DomainService>>]  --[<label> <<provides>> ProcessMessages.link MessageLink] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ ProcessVersions <<DomainService>>]  --[<label> <<provides>> ProcessVersions.group ProcessEntry] --> [<AF> ProcessBinding.Applied <<Model>>]
+[<DS>⟦d:dom⟧ ProcessVersions <<DomainService>>]  --[<label> <<provides>> ProcessVersions.group ProcessFacts] --> [<AF> ArchitectureModel <<Model>>]
 [<DS>⟦d:dom⟧ RecordingPolicy <<DomainService>>]  --[<label> <<uses>>] --> [<AF> RepositoryState <<Model>>]
 [<DS>⟦d:dom⟧ ModelValidator <<DomainService>>]  --[<label> <<uses>> TypeRef] --> [<AF> RuleGeneralizer.Accepted <<Model>>]
 [<DS>⟦d:dom⟧ ModelValidator <<DomainService>>]  --[<label> <<uses>> Scope] --> [<AF> ArchitectureModel <<Model>>]
@@ -4064,6 +5191,8 @@ dom — dddlens-domain
 [<DS>⟦d:dom⟧ PlacementService <<DomainService>>]  --[<label> <<provides>> PlacementService.layer Layer] --> [<AF> ArchitectureModel <<Model>>]
 [<DS>⟦d:dom⟧ PrecedenceRule <<DomainService>>]  --[<label> <<provides>> PrecedenceRule.resolve] --> [<AF> PrecedenceRule.Resolution <<Model>>]
 [<DS>⟦d:dom⟧ AnticorruptionLayerRule <<DomainService>>]  --:> [<DS>⟦d:dom⟧ RelationKindRule <<DomainService>>]
+[<DS>⟦d:dom⟧ CatalogCheck <<DomainService>>]  --[<label> <<uses>>] --> [<AF> SystemModel <<Model>>]
+[<DS>⟦d:dom⟧ CatalogCheck <<DomainService>>]  --[<label> <<provides>> CatalogCheck.check SystemFinding] --> [<AF> ConfigurationFlow.Result <<Model>>]
 [<DS>⟦d:dom⟧ ChannelAssignmentService <<DomainService>>]  --[<label> <<provides>> ChannelAssignmentService.assign] --> [<AF> ChannelAssignmentService.Result <<Model>>]
 [<DS>⟦d:dom⟧ ChannelRelations <<DomainService>>]  --[<label> <<uses>> SystemContracts] --> [<AF> SystemModel <<Model>>]
 [<DS>⟦d:dom⟧ ChannelRelations <<DomainService>>]  --[<label> <<provides>> ChannelRelations.connect] --> [<AF> ChannelRelations.Result <<Model>>]
@@ -4072,6 +5201,10 @@ dom — dddlens-domain
 [<DS>⟦d:dom⟧ FrontendContribution <<DomainService>>]  --[<label> <<provides>> FrontendContribution.apply] --> [<AF> SystemModel <<Model>>]
 [<DS>⟦d:dom⟧ InterfaceMatcher <<DomainService>>]  --[<label> <<uses>> UsedInterface] --> [<AF> SystemParticipant.ApplicationParticipant <<Model>>]
 [<DS>⟦d:dom⟧ InterfaceMatcher <<DomainService>>]  --[<label> <<provides>> InterfaceMatcher.match] --> [<AF> InterfaceMatcher.Result <<Model>>]
+[<DS>⟦d:dom⟧ ProcessLinks <<DomainService>>]  --[<label> <<provides>> ProcessLinks.of ProcessLink] --> [<AF> ExportedSystem <<Model>>]
+[<DS>⟦d:dom⟧ ProcessLinks <<DomainService>>]  --[<label> <<uses>>] --> [<AF> ProcessLinks.ChannelReceivers <<Model>>]
+[<DS>⟦d:dom⟧ ProcessLinks <<DomainService>>]  --[<label> <<uses>> DeploymentModel] --> [<AF> ExportedSystem <<Model>>]
+[<DS>⟦d:dom⟧ ProcessLinks <<DomainService>>]  --[<label> <<provides>> ProcessLinks.deliveries ProcessDelivery] --> [<AF> ArchitectureModel <<Model>>]
 [<DS>⟦d:dom⟧ RelationKindRule <<DomainService>>]  --[<label> <<uses>> UsedInterface] --> [<AF> SystemParticipant.ApplicationParticipant <<Model>>]
 [<DS>⟦d:dom⟧ RelationKindRule <<DomainService>>]  --[<label> <<uses>>] --> [<AF> ArchitectureModel <<Model>>]
 [<DS>⟦d:dom⟧ RelationKindRule <<DomainService>>]  --[<label> <<provides>> RelationKindRule.suggest KindSuggestion] --> [<AF> SystemModel <<Model>>]

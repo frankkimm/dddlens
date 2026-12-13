@@ -7,6 +7,199 @@ still change.
 Changes are collected under the next version, marked _unreleased_; the release puts its date there. The release
 workflow takes the section of the tagged version as the text of the GitHub release.
 
+## [0.3.0] – 2026-12-13
+
+### Added
+
+#### BPMN processes
+
+- **Process models.** dddlens reads the BPMN 2.0 models of an application (`*.bpmn`, `*.bpmn20.xml` among its
+  classes and resources, in archives, and from further sources the workspace names under `applications[].processes`:
+  folders, copies of repositories, artifacts). Models with the same process identifier, or else the same name, are
+  versions of one process; the deployed version leads. New extension kind `PROCESS_MODEL` for the dialect of an
+  engine; shipped is `process-zeebe` (Camunda 8). Documents with a document type are rejected.
+- **Binding to the code.** The technology `java-zeebe` finds the job workers of the Java client and the Spring SDK
+  (annotation, registration, also over implementations of an interface), deployments, published messages, started
+  processes, thrown errors, set variables and named elements; the section `processes` of `dddlens.yaml` describes
+  workers and deployments of a project of its own by configuration keys. Performers become inbound adapters. New
+  findings `DDDLENS-140` to `DDDLENS-152` (step without code, performer without step, open work type, missing called
+  process, message without sender, unused and unknown errors, unknown element, unset variable, incomplete model, not
+  deployed process, unreadable model, unused pattern).
+- **Messages, errors and variables.** The report, the architecture page and the process page connect the messages of
+  a process with the code publishing or correlating them and with the channel or contract channel they go through
+  (by name, or assigned under `processes.messages`; the web app writes the entry with *Assign a channel …*), the
+  errors with the code throwing them and the variables with the elements and code reading and writing them.
+- **Process pictures.** Static outputs show each model as drawn by its modeller, rendered with bpmn-js in the new
+  module `dddlens-renderer-bpmn` (cached in `cache/bpmn` of the central folder, `~/.dddlens` or `DDDLENS_HOME`;
+  `--no-cache` renders again); a model without a drawing of its own (BPMNDI) gets no picture, and its page in the web app says why.
+- **Process map.** The system overview gets a diagram `system-process-map` and a section *Process map*: the
+  processes in a column per application, the applications performing their steps and those they call, the processes
+  a call activity starts and the processes their messages reach, also over the clients an outbound adapter uses;
+  `system.json` carries them as `processLinks`.
+- **Web app.** Process list and process page per application with the model in a viewer (versions, markers, a click
+  on a step opens its page; a large model starts readable at its upper left corner, a model without drawing says
+  why), step pages with the chain from performer to use cases, ports, adapters and their ends (the ports from the
+  relations of the performer, also when one use case interface serves all steps),
+  open performers with a proposal for `processes.workers`, the process map of the system under *System views*, and
+  search for processes, steps, messages, errors, work types and performers.
+- **Reached over channels.** A performer of a step also reaches the applications that receive from a channel its
+  code sends on, through all it depends on; the process map, the process page, the step chain, the web app, every
+  diagram language and `system.json` show them as they show the applications reached over interfaces. The export
+  lists the channels per performer under `processes.sends[]`.
+- **Calls across applications.** A run of the whole workspace binds the processes of all applications against each
+  other. A call activity starting a process of another application raises no finding and leads to it on the process
+  page, in the viewer, on the page of the element and on the process map (`processes.called[]` in the export);
+  `DDDLENS-143` remains for a process found nowhere in the workspace. `page:` links may carry an anchor.
+- **Where a process runs.** A deployed process names the environments its application is delivered to, with delivery,
+  chart, release and namespace, on its page, on the process map, in the web app and in `system.json`
+  (`processLinks[].deliveries`); each environment leads to the tree of resources there.
+- **Systems a step calls.** Each step names the applications, partner systems and channels the code of its performer
+  calls over ports, adapters and clients ("Calls: ledger"), with the client, the application page and the sequence
+  diagram of the use case: on the process page, in the web app (selected element, list of steps, step page, note at
+  the element in the drawing), in the search, as an edge process → system on the process map and in `system.json`
+  (`processLinks[].stepCalls`).
+- **A process of dddlens itself.** The new module `dddlens-process-worker` holds the Zeebe process "Architektur-
+  dokumentation aktualisieren" (message start `commit-gepusht` with the workspace as correlation key, a nightly timer
+  for documentation, analysis per application with error boundary, review by a user task, a called process for the
+  sub-charts) and one worker per step that calls the web UI server of dddlens over REST. A host opens and closes the
+  workers in its own process (`WorkerMain.open`); the self description shows it as an application of its own. The
+  module is not part of the command line or the web UI.
+
+#### Operations view
+
+- **Running in an isolated network.** The image carries the modules, renderers and native libraries of Helm dddlens
+  loads on demand in a Maven repository of its own. Every build of `dddlens-image` checks it offline, and so does the
+  build of the image. The chart `charts/dddlens` takes the Maven settings with an internal mirror, Git access by token
+  or SSH key with known hosts, internal chart repositories and certificate authorities of one's own from Secrets,
+  configurations of the applications as ConfigMap,
+  and `extraEnv`, `extraVolumes`, `extraVolumeMounts`
+  ([kubernetes.md](docs/kubernetes.md#running-in-an-isolated-network)). Without network the log stays free of the
+  warning of the Maven resolver about the missing host name, and the start of the image no longer warns about `cp -n`.
+- **Configuration in the repository of the application.** `config: repo:<path>` names a `dddlens.yaml` in the
+  repository of the application, in the copy of `repository` or in `directory` ([workspace.md](docs/workspace.md)).
+- **Deliveries.** Argo CD definitions, Helm charts with their values per environment and plain manifests are read
+  from Git and rendered locally; every resource is assigned to an application and keeps its file and line.
+  Tree of resources per application and environment with icons, configuration values per environment,
+  reachability from outside, network and mesh rules at the connections of the system diagram, the environment
+  matrix grouped by product system and the comparison of two environments. See [docs/operations.md](docs/operations.md).
+  New keys of the workspace file: `deployments` (`sources`, `repositories`, `environments`, `timeout`, `helm`,
+  `buildDependencies`), `catalogs` and `applications[].deployment` (`images`, `charts`)
+  ([workspace.md](docs/workspace.md#workspace-file), [operations.md](docs/operations.md#workspace)). New findings
+  `DDDLENS-160` to `DDDLENS-181` (delivery not rendered, missing reference, values file not delivered, duplicated
+  delivery, unassigned or ambiguous workload, property without value, workload without limits or probes, image
+  without fixed state, service without workload, access without endpoint, exposed management endpoint, call without
+  permission, permission without call, duplicated retry or timeout, interface only in the catalogue or only in the
+  code, missing catalogue reference, catalogued image without workload, missing dependency chart).
+- **Processes in the environments.** Below the environment matrix a table names per process of a delivered
+  application the version that delivers it in each environment and marks a version that differs from the environment
+  before; the process leads to its section on the page of the application, each cell to the tree of resources. The
+  tree shows the processes of the application as cards, `system.json` names them per delivery (`processes`) and the
+  search finds a process also in the environments it is delivered in.
+- **Docker Desktop in the mode kind.** `dddlens-ui/src/main/docker/load-into-cluster.sh` loads the image built
+  locally into the nodes of Docker Desktop in the mode kind or into a cluster of kind, where the pod otherwise ends
+  in `ErrImageNeverPull` ([kubernetes.md](docs/kubernetes.md)). Where Docker Desktop hides the containers of its
+  nodes, the script says to turn on *Show system containers* instead of loading nothing. The guide names `helm` and
+  `kubectl` as prerequisites.
+- **All properties per environment.** The properties per environment take every key the code reads
+  (`@ConfigProperty`, Spring `@Value`, `@ConfigMapping`) and every key `application.yaml`/`.properties` fills
+  with a placeholder, not only those of channels. „Read by“ names channel or class and member; a key with a default
+  in the code no longer counts as without value. New in `model.json`: `adapters.configuration`; in `system.json`:
+  `deployment.properties[].readers` and the source `DEFAULT`.
+- **Links to every origin of a property value.** Each property per environment links where its value comes from. That
+  covers the line of `application.yaml`/`application-<profile>.yaml`/`.properties` in the sources of the application,
+  together with the default of a `${…:default}`. It also covers the entries of the chart's templates the value passes
+  (the variable of the workload, the key of the ConfigMap or Secret), the line of the values file that wins, and the
+  member that reads the property. Links lead to the Git host at the analysed commit, with the line. They appear on the pages (new column „Configuration file“), in the Web UI (flow of the value, „↗“
+  next to the reader) and in `system.json`. In `system.json` the `place` names the file by its path in the
+  repository, and the new field is `entries`. In `model.json` the new field is `application.revision.repository`.
+- **Operations in the reachability.** An operation reached from outside leads to its offered interface, the operation
+  marked and focused; the page of the application links it to the section of the interface. The search finds the
+  endpoints of offered interfaces as operations with their method. Paths match whatever the names of their
+  placeholders and with a prefix of the application or a gateway, see [operations.md](docs/operations.md#operations-reached-from-outside).
+- **Many environments.** From 8 environments on the environment matrix and the processes in the environments
+  have one row per environment, grouped by cluster, start of the name or folder of the definitions; the groups open
+  and close in the web UI and in the HTML pages, Markdown shows a title per group. See
+  [docs/operations.md](docs/operations.md).
+- **Fetching dependency charts.** A run fetches the missing dependency charts of a chart once into its copy, like
+  `helm dependency build` with the configuration of Helm of the user, and renders them along; a failure names its
+  reason (unreachable, unauthorized, unknown chart, timeout) in the finding `chart-dependency-missing`.
+  `deployments.buildDependencies: false` and the settings of the web UI switch it off; the tree offers fetching on
+  demand. See [docs/operations.md](docs/operations.md).
+- **Backstage catalogue.** `catalog-info.yaml` with Component, System, Domain, API and Location; owner, lifecycle
+  and interfaces on the pages; the interfaces of the catalogue are compared with those of the code.
+- **Deliveries in the architecture diff.** Charts, images, values and resources per environment between two states.
+- **Charts and plain manifests named in the workspace file.** `deployments.sources[].charts` delivers charts without
+  an Argo CD definition, also a folder or a single file of plain manifests such as the rules of a service mesh.
+- **Proposed deliveries.** `dddlens analyze` and the wizard of the web UI propose the section `deployments` from the
+  Argo CD definitions or the Helm charts found in the projects.
+- **dddlens in Kubernetes.** Container image of the web UI (profile `container`, base image of your own with
+  `apt-get`, `apk` or `microdnf`; Graphviz, git and the certificates included) and the chart `charts/dddlens`. See [docs/kubernetes.md](docs/kubernetes.md).
+
+#### Central folder
+
+- **One folder per computer.** Settings, the log of the server, start scripts and all caches of dddlens lie in
+  `~/.dddlens`, or in the folder the system property `dddlens.home`, the environment variable `DDDLENS_HOME` or the
+  settings name. Native libraries and GraalJS resources are unpacked there once, Helm keeps its downloads there, and
+  leftovers of aborted runs in the folder for temporary files are removed at the start.
+- **This computer in the web UI.** The settings show the central folder, the size of its caches with *Clear cache*,
+  the local Maven repository (changeable) and *Set up start scripts*; `dddlens install` does the same on the command
+  line. dddlens shows how to add `bin/` to the `PATH`, but never changes it.
+- **Container and chart.** The image uses `/var/lib/dddlens` as central folder on a volume, with the local Maven
+  repository, the temporary files and `XDG_CACHE_HOME` below it; the chart puts it on its volume (`home.path`).
+
+### Changed
+
+- **Images by default.** Without `output.formats` dddlens now writes `[nomnoml, plantuml, html, svg]`, so the
+  first run already shows pictures; the same holds for the system output of a workspace and for the configurations
+  `dddlens analyze` and the wizard propose. `svg.sources` defaults to `[plantuml, nomnoml]`, also when `svg` is
+  named without sources. To switch images off, name the formats without `svg`, e.g. `formats: [nomnoml, plantuml, html]`
+  ([rendering.md](docs/rendering.md#images)).
+
+- **Value tracing.** The Java analysis follows a value also into the return values of a method without parameters
+  (once per implementation of an interface), into components of records passed to a constructor, into the keys of
+  maps and from a parameter to the arguments the class hands to it, e.g. a helper that registers a worker per job
+  type; used for work types, error codes and variables.
+- **Extension points 0.3.** `SpiVersion.CURRENT` is 0.3; extensions built for 0.2 must be rebuilt against it. New
+  kinds of extensions: `DEPLOYMENT` (descriptions of deliveries and the resources they create), `CATALOG`
+  (entries of a software catalogue) and `PROCESS_MODEL` (the dialect of an engine in process models,
+  `ProcessModelExtension`); a technology of Java gets the hook `processes(JavaCode)` for the performers of steps and
+  what its code does with processes ([extensions.md](docs/extensions.md#version-of-the-extension-points)).
+
+### Fixed
+
+- **No folders of the machine in the outputs.** A place in the sources without a known Git host stays text on the
+  pages, in the catalogue and in the drawings instead of linking a `file:` address of the local copy. A BPMN model
+  found among the classes compiled from the sources in a temporary folder (`source: sources`) names its file among the
+  resources of the project and links to the Git host like the other models
+  ([documentation pages](docs/documentation-pages.md#links-into-the-sources)).
+- **Pages work without internet access.** The diagram pages of the outputs loaded nomnoml and graphre from
+  cdn.jsdelivr.net and stayed empty without internet access, e.g. in a closed network or a cluster. dddlens now
+  writes both scripts with their licence texts into the folder `assets` next to the outputs, and the pages load them
+  from there; the web UI serves them. No generated page loads scripts, style sheets, images or fonts from the net.
+- **A run without build through the API follows the workspace file.** `POST /api/command/runs` with `build: false`
+  and without `source` analysed the compiled classes only, even where the workspace file sets `source: sources`
+  for an application; it now takes the source the workspace file sets, as `dddlens run --no-build` does.
+  `source: classes` still reads only the classes.
+- **Way from an application to its system.** After a run of all applications of a workspace, the pages of each
+  application link the overview of the system it belongs to: the overview in the browser (`index.html`) and the
+  architecture page name it below the title or in the overview table, and the documentation pages of the workspace
+  link the application page to the overview page of the system. The link appears only once the overview was written,
+  so a failed system overview or a run of selected applications leaves no link into nothing. Before, an application
+  documented in a workspace of its own (as in the showcase) could not reach its system overview with its contract
+  channels.
+- **Search finds every kind of element under its own heading.** The search of the web UI (Ctrl K) listed frontends,
+  routes, components and services, descriptions of interfaces, their operations and contract channels under the
+  heading "Types"; each kind now has its own heading. Messages and operations of contract channels are kinds of their
+  own, noted with their channel and leading to it, instead of hits of the channel. Channels found in the code and
+  external systems of the workspace file are found even when no use case reaches them. Every kind of element needs a
+  heading and a page to go to, or the build fails.
+- **Adapters outside the scope have a page.** Use case, interface and step pages link the adapters of an application
+  also when the scope of the analysis leaves them out; their page showed "unknown type" and now shows the source and
+  the relations without roles.
+- **Unresolvable types in signatures of clients and ports.** A generated model missing from the class path, e.g. of
+  an API whose specification is not built, no longer stops the analysis of the adapters; the operation names the type
+  by its simple name.
+
 ## [0.2.0] – 2026-12-11
 
 ### Added
@@ -131,5 +324,6 @@ First public release: Maven plugin, command line and web UI; roles from DomainLi
 `dddlens.yaml`; domain, adapter, sequence and system diagrams; report, architecture diff and model export; analysis
 without a build, from sources and from git repositories; workspaces of several applications.
 
+[0.3.0]: https://github.com/frankkimm/dddlens/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/frankkimm/dddlens/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/frankkimm/dddlens/releases/tag/v0.1.0

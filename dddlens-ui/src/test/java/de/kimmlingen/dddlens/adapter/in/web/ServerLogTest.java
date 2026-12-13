@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.logging.Level;
 import java.util.logging.LogRecord;
+import java.util.logging.Logger;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -36,6 +37,19 @@ class ServerLogTest {
         assertThat(text).contains("SEVERE  FullRuns - run r1 failed").contains("IllegalStateException: broken");
         assertThat(ServerLog.tail(file, 1)).hasSize(1);
         assertThat(ServerLog.tail(folder.resolve("none.log"), 10)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("unterdrückt die Warnung des Maven-Resolvers zum fehlenden Hostnamen, Fehler bleiben sichtbar")
+    void shouldSilenceTheWarningAboutAMissingHostName() {
+        ServerLog.quiet();
+
+        final Logger mapper = Logger.getLogger(
+            "org.eclipse.aether.internal.impl.synccontext.named.DiscriminatingNameMapper");
+        assertThat(mapper.isLoggable(Level.WARNING)).isFalse();
+        assertThat(mapper.isLoggable(Level.SEVERE)).isTrue();
+        assertThat(Logger.getLogger("io.javalin").isLoggable(Level.WARNING)).isTrue();
+        assertThat(Logger.getLogger("io.javalin").isLoggable(Level.INFO)).isFalse();
     }
 
     @Test

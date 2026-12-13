@@ -71,6 +71,9 @@ out — dddlens-output
 ]
 ]
 [<AF> Domain <<Layer>>|
+[<AF> Workspace and system <<Part>>|
+[<DS> ⟦d:dom⟧ DeploymentComparison <<DomainService>> ]
+]
 [<AF> Comparison <<Part>>|
 [<DS> ⟦d:dom⟧ ModelDiffService <<DomainService>> ]
 [<DS> ⟦d:dom⟧ SystemDiffService <<DomainService>> ]
@@ -115,3 +118,4 @@ out — dddlens-output
 [<AS>⟦app:app⟧ CompareWorkspaceHandler <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspaceRepositoryPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ CompareWorkspaceHandler <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspaceTextPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ CompareWorkspaceHandler <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DiffService <<ApplicationService>>]
+[<DS>⟦d:dom⟧ SystemDiffService <<DomainService>>]  -> [<DS>⟦d:dom⟧ DeploymentComparison <<DomainService>>]

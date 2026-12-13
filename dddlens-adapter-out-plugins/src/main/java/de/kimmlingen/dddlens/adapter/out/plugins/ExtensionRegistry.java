@@ -33,6 +33,7 @@ public final class ExtensionRegistry implements ExtensionContext {
     private final Map<Path, String> sources;
     private final Set<String> disabled;
     private final String dddlensVersion;
+    private final Map<String, String> unavailable;
     private final Map<Class<?>, List<LoadedExtension>> byType = new LinkedHashMap<>();
     private final Map<String, LoadedExtension> byId = new LinkedHashMap<>();
     private final Set<DddlensExtension> initialised = java.util.Collections.newSetFromMap(
@@ -49,6 +50,24 @@ public final class ExtensionRegistry implements ExtensionContext {
      */
     public ExtensionRegistry(final ClassLoader loader, final Map<Path, ExtensionOrigin> external,
             final Map<Path, String> sources, final Set<String> disabled, final String dddlensVersion) {
+        this(loader, external, sources, disabled, dddlensVersion, null);
+    }
+
+    /**
+     * Creates the registry with the modules of dddlens the run needs but could not load.
+     *
+     * @param loader         class loader that sees dddlens and the jars of the user
+     * @param external       jars of the user with their origin; {@code null} for none
+     * @param sources        Maven coordinates of the jars of the user, as named; {@code null} for none
+     * @param disabled       identifiers of extensions the user switched off; {@code null} for none
+     * @param dddlensVersion version of dddlens
+     * @param unavailable    per Maven coordinate of a module why it could not be loaded; {@code null} for none
+     */
+    public ExtensionRegistry(final ClassLoader loader, final Map<Path, ExtensionOrigin> external,
+            final Map<Path, String> sources, final Set<String> disabled, final String dddlensVersion,
+            final Map<String, String> unavailable) {
+        this.unavailable = unavailable == null ? Map.of() : java.util.Collections.unmodifiableMap(
+            new LinkedHashMap<>(unavailable));
         this.loader = loader;
         this.external = normalise(external);
         this.sources = sources == null ? Map.of() : normaliseKeys(sources);
@@ -108,6 +127,26 @@ public final class ExtensionRegistry implements ExtensionContext {
     @Override
     public String dddlensVersion() {
         return dddlensVersion;
+    }
+
+    /**
+     * The modules of dddlens the run needs but could not load, e.g. without network access.
+     *
+     * @return per Maven coordinate why it could not be loaded, in the order they were asked for
+     */
+    public Map<String, String> unavailable() {
+        return unavailable;
+    }
+
+    /**
+     * Why a module of dddlens could not be loaded.
+     *
+     * @param module the artifact of the module, e.g. {@code dddlens-deployment}
+     * @return the reason; empty if the module was loaded or not needed
+     */
+    public String unavailable(final String module) {
+        return unavailable.entrySet().stream().filter(entry -> entry.getKey().contains(":" + module + ":"))
+            .map(Map.Entry::getValue).findFirst().orElse("");
     }
 
     /**

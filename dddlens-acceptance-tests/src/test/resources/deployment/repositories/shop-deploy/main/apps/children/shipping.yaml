@@ -1,0 +1,17 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: shipping-test
+  namespace: gitops
+spec:
+  project: default
+  source:
+    repoURL: https://git.example.com/shop/charts.git
+    targetRevision: main
+    path: charts/shipping
+    helm:
+      valueFiles:
+        - values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: shop-test

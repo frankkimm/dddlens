@@ -36,6 +36,7 @@ import java.util.Map;
  * @param conventions      conventions switched on or off by their identifier
  * @param profile          architecture profile whose rules hold without entries; optional
  * @param tables           settings of single tables by table name, e.g. whether one is a handover
+ * @param processes        business processes: whether models are read, patterns of performers and deployments
  */
 record ConfigurationDocument(
         @JsonProperty(required = true) Integer version,
@@ -58,7 +59,53 @@ record ConfigurationDocument(
         MavenModulesDocument mavenModules,
         Map<String, Boolean> conventions,
         String profile,
-        Map<String, TableDocument> tables) {
+        Map<String, TableDocument> tables,
+        ProcessesDocument processes) {
+
+    /**
+     * Section {@code processes}.
+     *
+     * @param enabled     whether process models are read; optional, default true
+     * @param workers     patterns of performers
+     * @param deployments patterns of deployed models
+     * @param messages    messages mapped onto channels
+     */
+    record ProcessesDocument(Boolean enabled, List<WorkerDocument> workers, List<DeploymentDocument> deployments,
+            List<MessageDocument> messages) {
+    }
+
+    /**
+     * A pattern of performers.
+     *
+     * @param implementing type whose implementations perform
+     * @param key          method whose value is the key
+     * @param workType     configuration key of the work type
+     * @param method       performing method
+     * @param registeredBy registering class
+     * @param kind         step, companion or jump
+     */
+    record WorkerDocument(String implementing, String key, String workType, String method, String registeredBy,
+            String kind) {
+    }
+
+    /**
+     * A pattern of deployed models.
+     *
+     * @param configuration configuration key with *
+     * @param kind          resource or processId
+     */
+    record DeploymentDocument(String configuration, String kind) {
+    }
+
+    /**
+     * A message mapped onto a channel.
+     *
+     * @param message  name of the message
+     * @param channel  channel
+     * @param contract channel of a contract
+     */
+    record MessageDocument(String message, String channel, String contract) {
+    }
 
     /**
      * Settings of a table.
@@ -421,9 +468,10 @@ record ConfigurationDocument(
      * @param versions   versions of the rendering libraries by library name
      * @param timeout    time limit for one diagram, e.g. {@code 60s}
      * @param isolation  separation of the renderers from the build
+     * @param cache      {@code false} to render the images of process models every time; {@code null} for the cache
      */
     record SvgDocument(List<String> sources, String layout, String background, Map<String, String> versions,
-            String timeout, String isolation) {
+            String timeout, String isolation, Boolean cache) {
     }
 
     /**

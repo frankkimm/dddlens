@@ -104,7 +104,8 @@ public final class FrontendContribution {
         findings.removeIf(finding -> finding.category() == SystemFinding.Category.INTERFACE_WITHOUT_CONSUMER
             && used.contains(finding.subject()));
         return new SystemModel(participants, relations, context.stream().sorted().toList(), findings,
-            system.conceptualRelations(), system.channelRelations(), frontends, system.contracts());
+            system.conceptualRelations(), system.channelRelations(), frontends, system.contracts(),
+            system.processLinks(), system.deployment(), system.catalog());
     }
 
     /** Per backend the frontend calls: the relationship of the context map. */

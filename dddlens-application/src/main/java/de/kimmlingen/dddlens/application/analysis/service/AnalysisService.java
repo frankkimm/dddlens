@@ -50,6 +50,8 @@ import de.kimmlingen.dddlens.domain.diagram.ImageSource;
 import de.kimmlingen.dddlens.domain.diagram.SequenceEntries;
 import de.kimmlingen.dddlens.domain.documentation.DocumentationSettings;
 import de.kimmlingen.dddlens.domain.model.ArchitectureModel;
+import de.kimmlingen.dddlens.domain.process.ProcessCode;
+import de.kimmlingen.dddlens.domain.process.WorkerProposal;
 import de.kimmlingen.dddlens.domain.model.PackagePattern;
 import de.kimmlingen.dddlens.domain.model.Scope;
 import de.kimmlingen.dddlens.domain.model.TypeInfo;
@@ -229,11 +231,12 @@ public class AnalysisService {
                 existingProblem = e.getMessage();
             }
             writer.write(draft(proposal, configuration, built.configuration().conventions().report(), labels,
-                !partsDeclared), proposalPath);
+                !partsDeclared).withCommented(processes(built.model(), labels)), proposalPath);
             proposalFile = proposalPath;
         } else {
             final ConfigurationDraft draft = draft(proposal, configuration,
-                built.configuration().conventions().report(), labels, true);
+                built.configuration().conventions().report(), labels, true).withCommented(processes(built.model(),
+                    labels));
             try {
                 writer.write(draft, configFile);
                 configurationWritten = configFile;
@@ -518,6 +521,26 @@ public class AnalysisService {
             + (missing.isEmpty() ? "" : "; proposed but not declared: " + String.join(", ", missing))
             + (additional.isEmpty() ? "" : "; declared but not proposed: " + String.join(", ", additional));
         return proposal.withPartitions(proposal.partitions(), note);
+    }
+
+    /**
+     * The commented lines about processes: where models in other repositories go, and a pattern for each class
+     * registering performers whose work type is known only at run time; none if the code does nothing with processes.
+     */
+    private static List<String> processes(final ArchitectureModel model, final Labels labels) {
+        final ProcessCode code = model.processes() != null && !model.processes().code().empty()
+            ? model.processes().code() : model.adapters() == null ? ProcessCode.NONE : model.adapters().processCode();
+        if (code.empty()) {
+            return List.of();
+        }
+        final List<String> lines = new ArrayList<>();
+        lines.add(labels.get("analysis.processes.sources"));
+        final List<String> proposal = WorkerProposal.lines(code.openPerformers());
+        if (!proposal.isEmpty()) {
+            lines.add(labels.get("analysis.processes.workers"));
+            lines.addAll(proposal);
+        }
+        return lines;
     }
 
     /**

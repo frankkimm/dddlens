@@ -16,7 +16,7 @@ mvn -Pui clean install -DskipTests
 Start the jar in the folder with the workspace file:
 
 ```bash
-java -jar <dddlens>/dddlens-ui/target/dddlens-ui-0.2.0.jar dddlens-workspace.yaml
+java -jar <dddlens>/dddlens-ui/target/dddlens-ui-0.3.0.jar dddlens-workspace.yaml
 ```
 
 | Option | Meaning |
@@ -62,16 +62,24 @@ applications that call each other, one of them from sources, one that fails.
 | Contract channels | `#/contract-channels` | the channels of the AsyncAPI descriptions of the workspace with address, senders and receivers ([events.md](events.md)) |
 | Contract channel | `#/contract-channel/<description>#<channel>` | description, address, messages and operations; the drawing of the channel, the same as its diagram (use cases over the tables of the handover paths, senders and receivers with their adapters, distribution and queues), each box leading to its page, and the diagram files; senders and receivers with their channel in the code, distribution or subscription and the basis of the assignment; handover paths with their triggers; findings. _Fix …_ declares that an external system of the workspace receives from or sends to the channel, with the queue it reads through |
 | Channels | `#/app/<name>/channels` | the message channels of an application with key, values per profile, message types and contract channel; _Assign_ writes the assignment of a channel to a contract channel into the workspace file |
+| Processes | `#/app/<name>/processes` | the BPMN processes of an application with versions, deployment and the state of their steps; open performers with a proposal for `processes.workers` ([processes.md](processes.md)) |
+| Process | `#/app/<name>/process/<key>` | the model in a viewer with its versions, markers for steps without code, a click on a step opens its page; steps, messages (*Assign a channel …* writes `processes.messages`), errors, variables and findings |
+| Step | `#/app/<name>/process/<key>/step/<element>` | work type, performers with their code and per performer the chain into use cases, ports, adapters and their ends |
+| Process map | `#/processes` | the processes of all applications in a column per application with performers, called applications, started processes and messages; also a section of the system view, listed under *System views* |
 | Files | `#/app/<name>/files` | configuration (`dddlens.yaml`), workspace file and the JSON outputs of the last run, e.g. the model export, read only; `?file=<name>` (`export` for the model export) and `&find=<text>` lead to a place |
+| Operations | `#/deployment` | the environment matrix: per application and environment chart with version, images, state of rendering, number of resources and findings; a cell that differs from the environment before is marked; the definitions of deliveries with a link to their source, the software catalogue and the findings about deliveries ([operations.md](operations.md)). _Fix …_ at a workload of no or of several applications names its image or chart under `applications[].deployment` of the chosen application in the workspace file, effective with the next full run. The side bar shows the entry under *System views* only when the workspace names deliveries |
+| Resources of an application | `#/deployment/<environment>/<application>` | switch of the environment on top, then the tabs *Resources*, *Properties per environment* (`…/properties`) and *Reachability* (`…/reachability`); the tab stays when the environment changes. *Resources* draws the sources (definition, chart, values in the order Helm applies them) and per namespace a frame with one row per group, one card per resource with its icon, its key facts and its findings; a click on a card shows its meaning, the facts, the template with line and labels, and _Show code_ the file of the template, chart, values or definition from the copy the run fetched, at its line, read-only with _Open in IDE_ and a link to the page of the file on its Git host |
 
 Every address can be kept as a bookmark; Back and Forward of the browser go through the views. After a step sideways
 (e.g. from a use case to the application it calls) the way shows *← back to* the view you came from.
 
-`Ctrl K` (`⌘ K`) searches applications, use cases, types, interfaces, parts and targets of all applications, and
-contract channels by name, title and message. The hits
-are grouped by kind, at most five each. Every hit has a second line: a type, use case or interface its role, a part its
+`Ctrl K` (`⌘ K`) searches every kind of element by name: applications, use cases, types, interfaces, parts, tables,
+channels found in the code, external systems, frontends with their routes, components and services, descriptions of
+interfaces with their operations, contract channels with their messages and operations, and with deliveries their
+environments, definitions, charts, values files, resources, the processes in the environments they are delivered in and the entries of the software catalogue. The hits are grouped by
+kind under a heading of their own, at most five each; a message or operation of a contract leads to its channel. Every hit has a second line: a type, use case or interface its role, a part its
 classification, an application the number of its use cases, a table, channel or external system the number of use
-cases reaching it, and the application it belongs to. Where more types match, *show N types in …* opens the list of
+cases reaching it, a message or operation of a contract its channel, and the application it belongs to. Where more types match, *show N types in …* opens the list of
 types of that application filtered by the query; for the other kinds *and N more · show all* opens the page of all hits
 (`#/search?q=…`) at that kind. The type view of an adapter shows its adapter diagram, for a group of outbound adapters
 the diagram of the group.
@@ -93,6 +101,37 @@ and named there: the Graphviz program `dot` that lays out large diagrams ([rende
 program of the development environment chosen for *Open in IDE*: IntelliJ IDEA (`idea64.exe`, `idea.cmd`, `idea`,
 also in the scripts of the JetBrains Toolbox) or VS Code (`code.cmd`, `code`). The section also names the log of the
 server and links to it. A dialog of the system ends by itself when the server is gone or after 15 minutes.
+
+*This computer: central folder*, also without an open workspace, shows the central folder of dddlens and where it
+comes from (see below), the size of its caches with *Clear cache*, and the local Maven repository the renderers and
+dependencies are resolved into; empty, it is the one of Maven (`~/.m2/repository` or the Maven settings), otherwise it
+is used from then on. A central folder set here applies from the next start. *Set up start scripts* writes `dddlens`
+and `dddlens-ui` (shell script and `.cmd`) for the running archive into `bin/` of the central folder; dddlens never
+changes the `PATH` itself and shows the line that adds the folder, or that it is there already. The command line does
+the same with `dddlens install`.
+
+### Central folder (DDDLENS_HOME)
+
+Everything dddlens keeps on a computer lies in one folder, `~/.dddlens` unless the system property `dddlens.home`,
+the environment variable `DDDLENS_HOME` or the setting above names another (in this order):
+
+| Below the folder | Holds |
+|---|---|
+| `settings.yaml` | the settings of *This computer* |
+| `logs/` | the log of the server |
+| `bin/` | the start scripts of *Set up start scripts* or `dddlens install` |
+| `cache/bpmn` | rendered images of processes ([rendering.md](rendering.md)) |
+| `cache/native`, `cache/graaljs` | native libraries of Helm and the resources of GraalJS, unpacked once instead of into the folder for temporary files on every start |
+| `cache/helm` | charts Helm fetched for dependencies (`HELM_CACHE_HOME`, unless set) |
+
+At its start dddlens removes what processes of it that ended abruptly left in the folder for temporary files
+(`dddlens-*`, e.g. compiled sources, jobs of the renderers, charts): older than 12 hours in a folder other programs share,
+all of them when the folder for temporary files lies below the central folder, as in the container; each run removes
+its own anyway.
+The container image sets `DDDLENS_HOME=/var/lib/dddlens` as a volume and points the local Maven repository
+(`/var/lib/dddlens/m2`), the temporary files (`/var/lib/dddlens/tmp`) and `XDG_CACHE_HOME` there; the chart puts the
+folder on its volume (value `home.path`, [kubernetes.md](kubernetes.md)), so a new pod finds renderers, charts and
+caches again and nothing grows in the file system of the container.
 
 The server writes its log to `~/.dddlens/logs/server.log`: its start with version and address, the workspace opened,
 start and end of each full run with its options and times, the outcome of each application, and failed requests with
@@ -217,7 +256,8 @@ application), after an optional text of the user. *Record state* records later, 
 
 The settings of the workspace (record runs, quick run after a correction, template of the commit message) are under
 *Settings* and are written into the section `ui` of the workspace file ([workspace.md](workspace.md)); runs from the
-command line ignore it.
+command line ignore it. A workspace with deliveries also shows whether runs fetch missing dependency charts; this
+switch is `deployments.buildDependencies` and holds for runs from the command line too ([operations.md](operations.md)).
 
 *Open changes* of an application shows the difference of its `dddlens.yaml` to the last commit of the repository it
 lies in, e.g. after corrections, with a full run to take them over or *Discard* to restore the committed file.

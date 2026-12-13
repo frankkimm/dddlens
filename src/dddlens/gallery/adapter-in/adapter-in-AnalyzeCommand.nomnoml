@@ -73,6 +73,7 @@ workspaceFile: Path
 applications: List<ApplicationAnalysis>
 frontends: List<FrontendProposal>
 contracts: List<ContractProposal>
+deployments: List<Source>
 ]
 
 [<API>⟦a.in:cli⟧ UsesPlugins <<Api>>]  <:-- [<PA>⟦a.in:cli⟧ AnalyzeCommand <<PrimaryAdapter>>]

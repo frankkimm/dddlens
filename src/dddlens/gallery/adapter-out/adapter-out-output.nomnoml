@@ -64,6 +64,7 @@ out — dddlens-output
 |
 + List<Path> write(Path, List<Diagram>, List<Document>, Set<String>, RenderingEnvironment)
 + List<Path> writeDiagrams(Path, List<Diagram>, RenderingEnvironment)
++ List<Path> writeOverview(Path, List<DiagramText>, Map<String, String>, RenderingEnvironment)
 ]
 [<AD> ⟦a.out:aor⟧ ModelSequenceDiagramAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ ModelSequenceDiagramPort <<SecondaryPort>> |

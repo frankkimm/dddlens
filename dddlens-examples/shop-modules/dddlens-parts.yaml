@@ -41,3 +41,6 @@ partitions:
     modules: [shipping-adapter, shipping-application, shipping-domain]
 contextRelations:
   - { from: shipping, to: catalog, kind: customer-supplier }
+
+output:
+  formats: [nomnoml, plantuml, html]   # without svg: no images, no renderers needed

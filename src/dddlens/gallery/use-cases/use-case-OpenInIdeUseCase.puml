@@ -56,6 +56,11 @@ package "Application" as F_Application <<Layer>> {
   }
 }
 package "Outbound ports" as F_Outbound_ports <<Layer>> {
+  package "Workspace and system" as F_Workspace_and_system <<Part>> {
+    class "⟦out:app⟧ DeploymentSourcesPort" as C_Workspace_and_system__DeploymentSourcesPort <<SecondaryPort>>
+    class "⟦out:app⟧ RunRecordPort" as C_Workspace_and_system__RunRecordPort <<SecondaryPort>>
+    class "⟦out:app⟧ WorkspacePort" as C_Workspace_and_system__WorkspacePort <<SecondaryPort>>
+  }
   package "Exploration" as F_Exploration <<Part>> {
     class "⟦out:app⟧ IdeLauncherPort" as C_Exploration__IdeLauncherPort <<SecondaryPort>>
     class "⟦out:app⟧ MachineSettingsPort" as C_Exploration__MachineSettingsPort <<SecondaryPort>>
@@ -67,12 +72,9 @@ package "Outbound ports" as F_Outbound_ports <<Layer>> {
     class "⟦out:app⟧ TextFilePort" as C_Comparison__TextFilePort <<SecondaryPort>>
     class "⟦out:app⟧ WorkspaceRepositoryPort" as C_Comparison__WorkspaceRepositoryPort <<SecondaryPort>>
   }
-  package "Workspace and system" as F_Workspace_and_system <<Part>> {
-    class "⟦out:app⟧ RunRecordPort" as C_Workspace_and_system__RunRecordPort <<SecondaryPort>>
-    class "⟦out:app⟧ WorkspacePort" as C_Workspace_and_system__WorkspacePort <<SecondaryPort>>
-  }
 }
 package "Outbound adapters" as F_Outbound_adapters <<Layer>> {
+  class "⟦a.out:aog⟧ DeploymentSourcesAdapter" as C_Outbound_adapters__DeploymentSourcesAdapter <<Adapter>>
   class "⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter" as C_Outbound_adapters__GitWorkspaceRepositoryAdapter <<Adapter>>
   class "⟦a.out:out⟧ ModelExportReaderAdapter" as C_Outbound_adapters__ModelExportReaderAdapter <<Adapter>>
   class "⟦a.out:aop2⟧ ProcessIdeLauncherAdapter" as C_Outbound_adapters__ProcessIdeLauncherAdapter <<Adapter>>
@@ -88,6 +90,7 @@ C_Comparison__ModelExportReaderPort --> C_Outbound_adapters__ModelExportReaderAd
 C_Comparison__SystemExportReaderPort --> C_Outbound_adapters__SystemExportReaderAdapter
 C_Comparison__TextFilePort --> C_Outbound_adapters__TextFileAdapter
 C_Comparison__WorkspaceRepositoryPort --> C_Outbound_adapters__GitWorkspaceRepositoryAdapter
+C_Workspace_and_system__DeploymentSourcesPort --> C_Outbound_adapters__DeploymentSourcesAdapter
 C_Exploration__OpenInIdeUseCase --> C_Exploration__OpenInIdeHandler
 C_Exploration__IdeLauncherPort --> C_Outbound_adapters__ProcessIdeLauncherAdapter
 C_Exploration__MachineSettingsPort --> C_Outbound_adapters__UserSettingsAdapter

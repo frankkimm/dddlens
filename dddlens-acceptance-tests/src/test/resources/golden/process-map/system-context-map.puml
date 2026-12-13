@@ -1,0 +1,16 @@
+@startuml
+left to right direction
+title System – context map
+rectangle "invoicing" <<bounded context>> as p1 #D5E8D4
+rectangle "ledger" <<partner>> as p2 #EAEAEA
+rectangle "ordering" <<bounded context>> as p3 #D5E8D4
+rectangle "payments" <<bounded context>> as p4 #D5E8D4
+p1 "D" --> "U" p2
+legend top left
+|= Legend |
+|<#D5E8D4> Bounded context (application) |
+|<#EAEAEA> partner system |
+| U — upstream (is used) |
+| D — downstream (uses) |
+endlegend
+@enduml

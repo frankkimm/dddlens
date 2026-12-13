@@ -1,0 +1,14 @@
+# Shipping service whose job workers carry the job type in an annotation; the models lie among its resources.
+version: 1
+basePackage: com.example.shipping
+scope:
+  packages: [domain.., application..]
+
+rules:
+  - { id: use-cases, package: application.port.in, nameSuffix: UseCase, role: APPLICATION_SERVICE }
+
+classes:
+  - { class: domain.Shipment, role: VALUE_OBJECT }
+
+output:
+  formats: [nomnoml, plantuml, html]   # without svg: no images, no renderers needed

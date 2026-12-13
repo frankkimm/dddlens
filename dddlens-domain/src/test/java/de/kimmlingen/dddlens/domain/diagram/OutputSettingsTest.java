@@ -15,16 +15,17 @@ class OutputSettingsTest {
     void shouldApplyTheDefaultsOfTheImages() {
         final ImageSettings settings = ImageSettings.defaults();
 
-        assertThat(settings.sources()).containsExactly(ImageSource.PLANTUML);
+        assertThat(settings.sources()).containsExactly(ImageSource.PLANTUML, ImageSource.NOMNOML);
         assertThat(settings.layout()).isEqualTo(ImageLayout.GRAPHVIZ);
         assertThat(settings.background()).isEqualTo(ImageBackground.WHITE);
         assertThat(settings.versions()).isEmpty();
         assertThat(settings.timeout()).isEqualTo(Duration.ofSeconds(60));
         assertThat(settings.isolation()).isEqualTo(ImageIsolation.PROCESS);
         assertThat(settings.renders(ImageSource.PLANTUML)).isTrue();
-        assertThat(settings.renders(ImageSource.NOMNOML)).isFalse();
+        assertThat(settings.renders(ImageSource.NOMNOML)).isTrue();
         assertThat(new ImageSettings(Set.of(), null, null, null, null, null).sources())
-            .containsExactly(ImageSource.PLANTUML);
+            .containsExactly(ImageSource.PLANTUML, ImageSource.NOMNOML);
+        assertThat(OutputFormats.DEFAULT).containsExactly("nomnoml", "plantuml", "html", "svg");
     }
 
     @Test

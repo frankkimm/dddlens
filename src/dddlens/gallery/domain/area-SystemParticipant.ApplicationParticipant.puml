@@ -51,6 +51,7 @@ package "SystemParticipant.ApplicationParticipant" as F_SystemParticipant_Applic
     {field} channels: List<MessageChannel>
     {field} database: DatabaseUse
     {field} handoverPaths: List<HandoverDerivation.HandoverPath>
+    {field} configuration: List<ConfigurationRead>
   }
   class "⟦d:dom⟧ OfferedInterface" as C_SystemParticipant_ApplicationParticipant__OfferedInterface <<ValueObject>> {
     {field} application: String
@@ -67,6 +68,7 @@ package "SystemParticipant.ApplicationParticipant" as F_SystemParticipant_Applic
     {field} models: List<TypeRef>
     {field} target: String
     {field} name: String
+    {field} resilience: ClientResilience
   }
   class "⟦d:dom⟧ Classification" as C_SystemParticipant_ApplicationParticipant__Classification <<Enum>> {
     {field} CORE
@@ -109,6 +111,11 @@ package "SystemParticipant.ApplicationParticipant" as F_SystemParticipant_Applic
     {field} triggers: List<EntryPoint>
     {field} messageTypes: List<TypeRef>
   }
+  class "⟦d:dom⟧ ConfigurationRead" as C_SystemParticipant_ApplicationParticipant__ConfigurationRead <<ValueObject>> {
+    {field} setting: ConfigurationValue
+    {field} codeDefault: String
+    {field} readers: List<ConfigurationRead.Reader>
+  }
   class "⟦d:dom⟧ Operation" as C_SystemParticipant_ApplicationParticipant__Operation <<ValueObject>> {
     {field} name: String
     {field} returnType: String
@@ -121,6 +128,10 @@ package "SystemParticipant.ApplicationParticipant" as F_SystemParticipant_Applic
     {field} WEB
     {field} CHANNEL
     {field} DATABASE
+  }
+  class "⟦d:dom⟧ ClientResilience" as C_SystemParticipant_ApplicationParticipant__ClientResilience <<ValueObject>> {
+    {field} retries: Integer
+    {field} timeout: Duration
   }
   class "⟦d:dom⟧ RelationKind" as C_SystemParticipant_ApplicationParticipant__RelationKind <<Enum>> {
     {field} PARTNERSHIP
@@ -151,6 +162,7 @@ package "SystemParticipant.ApplicationParticipant" as F_SystemParticipant_Applic
   class "⟦d:dom⟧ ConfigurationValue" as C_SystemParticipant_ApplicationParticipant__ConfigurationValue <<ValueObject>> {
     {field} key: String
     {field} values: Map<String, String>
+    {field} places: Map<String, String>
   }
   class "⟦d:dom⟧ Destination" as C_SystemParticipant_ApplicationParticipant__Destination <<ValueObject>> {
     {field} address: String
@@ -175,6 +187,10 @@ package "SystemParticipant.ApplicationParticipant" as F_SystemParticipant_Applic
     {field} writer: EntryPoint
     {field} reader: EntryPoint
   }
+  class "⟦d:dom⟧ Reader" as C_SystemParticipant_ApplicationParticipant__Reader <<ValueObject>> {
+    {field} type: TypeRef
+    {field} member: String
+  }
   class "Parameter" as C_SystemParticipant_ApplicationParticipant__Parameter <<ValueObject>> {
     {field} name: String
     {field} type: String
@@ -197,7 +213,7 @@ package "SystemParticipant.ApplicationParticipant" as F_SystemParticipant_Applic
     {field} POINT_TO_POINT
     {field} PUBLISH_SUBSCRIBE
   }
-  class "⟦d:dom⟧ Choice" as C_SystemParticipant_ApplicationParticipant__Choice <<ValueObject>> {
+  class "Choice" as C_SystemParticipant_ApplicationParticipant__Choice <<ValueObject>> {
     {field} setting: ConfigurationValue
     {field} value: String
     {field} whenEqual: Destination.Distribution
@@ -216,9 +232,11 @@ package "SystemParticipant.ApplicationParticipant" as F_SystemParticipant_Applic
   C_SystemParticipant_ApplicationParticipant__ApplicationParticipant *-- C_SystemParticipant_ApplicationParticipant__MessageChannel : channels 0..*
   C_SystemParticipant_ApplicationParticipant__ApplicationParticipant *-- C_SystemParticipant_ApplicationParticipant__DatabaseUse : database
   C_SystemParticipant_ApplicationParticipant__ApplicationParticipant *-- C_SystemParticipant_ApplicationParticipant__HandoverPath : handoverPaths 0..*
+  C_SystemParticipant_ApplicationParticipant__ApplicationParticipant *-- C_SystemParticipant_ApplicationParticipant__ConfigurationRead : configuration 0..*
   C_SystemParticipant_ApplicationParticipant__OfferedInterface *-- C_SystemParticipant_ApplicationParticipant__Operation : operations 0..*
   C_SystemParticipant_ApplicationParticipant__OfferedInterface *-- C_SystemParticipant_ApplicationParticipant__InterfaceKind : kind
   C_SystemParticipant_ApplicationParticipant__UsedInterface *-- C_SystemParticipant_ApplicationParticipant__Operation : operations 0..*
+  C_SystemParticipant_ApplicationParticipant__UsedInterface *-- C_SystemParticipant_ApplicationParticipant__ClientResilience : resilience
   C_SystemParticipant_ApplicationParticipant__BoundedContext *-- C_SystemParticipant_ApplicationParticipant__Classification : classification
   C_SystemParticipant_ApplicationParticipant__InternalPartitionRelation *-- C_SystemParticipant_ApplicationParticipant__RelationKind : kind
   C_SystemParticipant_ApplicationParticipant__InternalPartitionRelation *-- C_SystemParticipant_ApplicationParticipant__UsageEvidence : evidence 0..*
@@ -231,6 +249,8 @@ package "SystemParticipant.ApplicationParticipant" as F_SystemParticipant_Applic
   C_SystemParticipant_ApplicationParticipant__HandoverPath *-- C_SystemParticipant_ApplicationParticipant__EntryPoint : sender
   C_SystemParticipant_ApplicationParticipant__HandoverPath *-- C_SystemParticipant_ApplicationParticipant__Handover : handovers 0..*
   C_SystemParticipant_ApplicationParticipant__HandoverPath *-- C_SystemParticipant_ApplicationParticipant__EntryPoint : triggers 0..*
+  C_SystemParticipant_ApplicationParticipant__ConfigurationRead *-- C_SystemParticipant_ApplicationParticipant__ConfigurationValue : setting
+  C_SystemParticipant_ApplicationParticipant__ConfigurationRead *-- C_SystemParticipant_ApplicationParticipant__Reader : readers 0..*
   C_SystemParticipant_ApplicationParticipant__Operation *-- C_SystemParticipant_ApplicationParticipant__Parameter : parameters 0..*
   C_SystemParticipant_ApplicationParticipant__Operation *-- C_SystemParticipant_ApplicationParticipant__HttpEndpoint : http
   C_SystemParticipant_ApplicationParticipant__UsageEvidence *-- C_SystemParticipant_ApplicationParticipant__Kind : kind
@@ -397,6 +417,8 @@ class "⟦app:app⟧ DocumentationService" as C_DocumentationService <<Applicati
   {field} + BuiltModel buildModelTolerant(Path, AnalysisInput, boolean)
   {field} + GeneratedOutput generate(BuiltModel, AnalysisInput, Path)
   {field} + GeneratedOutput generate(BuiltModel, AnalysisInput, Path, boolean)
+  {field} + List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path)
+  {field} + List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path, Map)
   {field} + Map<TypeRef, String> moduleOfType(TypeInventory)
   {field} + ModuleFacts readModules(TypeInventory)
   {field} + TypeInventory readTypes(AnalysisInput)
@@ -405,6 +427,7 @@ class "⟦app:app⟧ DocumentationService" as C_DocumentationService <<Applicati
   {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput, Map)
   {field} + UseCaseKinds useCaseKinds(BuiltModel, AnalysisInput, Path)
   {field} + List<UseCaseView> useCaseViews(BuiltModel, AnalysisInput, Path)
+  {field} + DocumentationService withProcesses(ProcessAnalysisService)
 }
 class "⟦in:app⟧ BuildArchitectureModelUseCase" as C_BuildArchitectureModelUseCase <<ApplicationService>> {
   {field} + BuildModelResult execute(BuildModelCommand)
@@ -444,16 +467,22 @@ class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationS
   {field} + WorkspaceResult execute(RunWorkspaceCommand)
 }
 class "⟦app:app⟧ SystemOverviewService" as C_SystemOverviewService <<ApplicationService>> {
+  {field} + SourceCopies copies(Workspace)
   {field} + SystemResult create(Workspace, Collection)
   {field} + SystemResult create(Workspace, Collection, List)
   {field} + SystemResult create(Workspace, Collection, List, Map)
   {field} + Optional<SystemModel> model(Workspace, Collection)
   {field} + Optional<SystemModel> model(Workspace, Collection, List)
   {field} + Optional<SystemModel> model(Workspace, Collection, List, Map)
+  {field} + DeploymentOutcome prepareDeployment(Workspace, Path, boolean)
 }
 class "⟦d:dom⟧ PartitionRelationDerivation" as C_PartitionRelationDerivation <<DomainService>> {
   {field} + PartitionRelationDerivation.Result derive(ArchitectureModel, PartitionAssignments, List)
   {field} + int pairs(InternalPartitionRelation)
+}
+class "⟦d:dom⟧ PerformerReach" as C_PerformerReach <<DomainService>> {
+  {field} + List<MessageChannel> sent(ArchitectureModel, Set)
+  {field} + Set<TypeRef> types(ArchitectureModel, TypeRef)
 }
 class "⟦d:dom⟧ AnticorruptionLayerRule" as C_AnticorruptionLayerRule <<DomainService>> {
   {field} + Optional<KindSuggestion> suggest(UsedInterface, ArchitectureModel)
@@ -520,6 +549,7 @@ C_RunWorkspaceUseCase --> C_DocumentationService
 C_RunWorkspaceUseCase --> C_SystemOverviewService
 C_RunWorkspaceCommand ..> C_RunWorkspaceUseCase : «is processed by» RunWorkspaceHandler.execute
 C_PartitionRelationDerivation ..> F_SystemParticipant_ApplicationParticipant : «uses» InternalPartitionRelation
+C_PerformerReach ..> F_SystemParticipant_ApplicationParticipant : «provides» PerformerReach.sent MessageChannel
 C_AnticorruptionLayerRule ..|> C_RelationKindRule
 C_ConformistRule ..|> C_RelationKindRule
 C_InterfaceMatcher ..> F_SystemParticipant_ApplicationParticipant : «uses» UsedInterface

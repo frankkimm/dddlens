@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:zeebe="http://camunda.org/schema/zeebe/1.0"
+                  id="Definitions_ordering" targetNamespace="http://example.com/ordering">
+  <bpmn:collaboration id="Collaboration_ordering">
+    <bpmn:participant id="Pool_shop" name="Order service" processRef="ordering" />
+    <bpmn:participant id="Pool_customer" name="Customer" />
+    <bpmn:messageFlow id="MessageFlow_order" name="Order" sourceRef="Pool_customer" targetRef="Start_ordered" />
+    <bpmn:messageFlow id="MessageFlow_confirmation" name="Confirmation" sourceRef="Task_confirm"
+                      targetRef="Pool_customer" />
+    <bpmn:messageFlow id="MessageFlow_cancel" name="Cancellation" sourceRef="Pool_customer"
+                      targetRef="Boundary_cancelled" />
+  </bpmn:collaboration>
+  <bpmn:message id="Message_ordered" name="order.placed" />
+  <bpmn:message id="Message_cancelled" name="order.cancelled">
+    <bpmn:extensionElements>
+      <zeebe:subscription correlationKey="=orderId" />
+    </bpmn:extensionElements>
+  </bpmn:message>
+  <bpmn:process id="ordering" name="Ordering" isExecutable="true">
+    <bpmn:startEvent id="Start_ordered" name="Order placed">
+      <bpmn:messageEventDefinition messageRef="Message_ordered" />
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Task_confirm" name="Confirm order">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="order.confirm" />
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:callActivity id="Call_payment" name="Collect payment">
+      <bpmn:extensionElements>
+        <zeebe:calledElement processId="payment" propagateAllChildVariables="false" />
+      </bpmn:extensionElements>
+    </bpmn:callActivity>
+    <bpmn:boundaryEvent id="Boundary_cancelled" name="Cancelled" attachedToRef="Call_payment">
+      <bpmn:messageEventDefinition messageRef="Message_cancelled" />
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="Boundary_late" name="Three days" cancelActivity="false" attachedToRef="Call_payment">
+      <bpmn:timerEventDefinition>
+        <bpmn:timeDuration>P3D</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:serviceTask id="Task_remind" name="Remind customer">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="order.remind" />
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_paid" name="Paid" />
+    <bpmn:endEvent id="End_cancelled" name="Cancelled" />
+    <bpmn:endEvent id="End_reminded" name="Reminded" />
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_ordered" targetRef="Task_confirm" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_confirm" targetRef="Call_payment" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Call_payment" targetRef="End_paid" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Boundary_cancelled" targetRef="End_cancelled" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Boundary_late" targetRef="Task_remind" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_remind" targetRef="End_reminded" />
+  </bpmn:process>
+</bpmn:definitions>

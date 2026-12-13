@@ -1,0 +1,138 @@
+// versions: dddlens ${dddlens.version} · dddlens ${dddlens.version}
+#.AF:visual=frame align=left
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.PP:fill=#D5E8D4 bold
+#.SP:fill=#FFE6CC bold
+#.PT:fill=#FFF2CC bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.E:fill=#88AAFF bold
+#.RM:fill=#FFCCE5 bold
+#.APM:fill=#E1D5E7 bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.LG:fill=#FFFFFF italic
+#.LGS:fill=#FFFFFF
+#font:Helvetica
+#direction:down
+#acycler: greedy
+#ranker: network-simplex
+#background: transparent
+[<LG> Legend |
+[<LGS> Roles |
+[<DC> DomainCommand]
+[<AS> ApplicationService]
+[<APM> ApplicationModel]
+[<SP> SecondaryPort]
+]
+[<LGS> Layers |
+app — Application
+in — Inbound port
+out — Outbound port
+]
+[<LGS> Modules |
+app — dddlens-application
+]
+]
+// !!! de.kimmlingen.dddlens.application.exploration.port.in.ManageMachineUseCase$Command !!!
+[<DC> ⟦in:app⟧ Command <<DomainCommand>> |
+action: ManageMachineUseCase.Action
+mavenRepository: String
+home: String
+]
+// !!! de.kimmlingen.dddlens.application.exploration.port.in.OpenInIdeUseCase$Command !!!
+[<DC> ⟦in:app⟧ Command <<DomainCommand>> |
+application: String
+type: String
+ide: Ide
+file: SourceLocation
+]
+// !!! de.kimmlingen.dddlens.application.exploration.port.in.ManageMachineUseCase !!!
+[<AS> ⟦in:app⟧ ManageMachineUseCase <<ApplicationService>> |
++ ManageMachineUseCase.Result execute(ManageMachineUseCase.Command)
+]
+// !!! de.kimmlingen.dddlens.application.exploration.port.in.OpenInIdeUseCase !!!
+[<AS> ⟦in:app⟧ OpenInIdeUseCase <<ApplicationService>> |
++ OpenInIdeUseCase.Result execute(OpenInIdeUseCase.Command)
+]
+// !!! de.kimmlingen.dddlens.application.exploration.port.out.MachineFolderPort !!!
+[<SP> ⟦out:app⟧ MachineFolderPort <<SecondaryPort>> |
++ MachineFolder clearCache()
++ MachineFolder describe()
++ StartScripts installStartScripts()
+]
+// !!! de.kimmlingen.dddlens.application.exploration.port.out.MachineSettingsPort !!!
+[<SP> ⟦out:app⟧ MachineSettingsPort <<SecondaryPort>> |
++ Optional<Path> graphvizDot()
++ Path location()
++ Optional<Path> program(Ide)
++ MachineSettings read()
++ void write(MachineSettings)
+]
+// !!! de.kimmlingen.dddlens.application.recording.port.in.ChangeSettingsUseCase !!!
+[<AS> ⟦in:app⟧ ChangeSettingsUseCase <<ApplicationService>> |
++ View.Settings execute(SettingsCommand)
+]
+// !!! de.kimmlingen.dddlens.application.recording.port.in.LoadSettingsUseCase !!!
+[<AS> ⟦in:app⟧ LoadSettingsUseCase <<ApplicationService>> |
++ View.Settings execute()
+]
+// !!! de.kimmlingen.dddlens.application.recording.service.SettingsService !!!
+[<AS> ⟦app:app⟧ SettingsService <<ApplicationService>> |
++ View.Settings change(SettingsCommand)
++ boolean quickRun()
++ View.Settings settings()
+]
+[<AF> ManageMachineUseCase.Result <<Model>>|
+// !!! de.kimmlingen.dddlens.application.exploration.port.in.ManageMachineUseCase$Result !!!
+[<APM> Result <<ApplicationModel>> |
+settings: MachineSettings
+folder: MachineFolder
+]
+// !!! de.kimmlingen.dddlens.application.exploration.model.MachineSettings !!!
+[<APM> ⟦app:app⟧ MachineSettings <<ApplicationModel>> |
+graphvizDot: String
+intellij: String
+vscode: String
+mavenRepository: String
+home: String
+]
+// !!! de.kimmlingen.dddlens.application.exploration.model.MachineFolder !!!
+[<APM> ⟦app:app⟧ MachineFolder <<ApplicationModel>> |
+home: Path
+origin: String
+cache: Path
+cacheBytes: long
+mavenRepository: Path
+scripts: StartScripts
+]
+// !!! de.kimmlingen.dddlens.application.exploration.model.StartScripts !!!
+[<APM> ⟦app:app⟧ StartScripts <<ApplicationModel>> |
+folder: Path
+written: List<Path>
+pathHint: String
+onPath: boolean
+]
+[<APM>Result <<ApplicationModel>>]  +-[<label> settings] - [<APM>⟦app:app⟧ MachineSettings <<ApplicationModel>>]
+[<APM>Result <<ApplicationModel>>]  +-[<label> folder] - [<APM>⟦app:app⟧ MachineFolder <<ApplicationModel>>]
+[<APM>⟦app:app⟧ MachineFolder <<ApplicationModel>>]  +-[<label> scripts] - [<APM>⟦app:app⟧ StartScripts <<ApplicationModel>>]
+]
+[<SP>⟦out:app⟧ MachineFolderPort <<SecondaryPort>>]  --[<label> <<provides>> MachineFolderPort.describe MachineFolder] --> [<AF> ManageMachineUseCase.Result <<Model>>]
+[<SP>⟦out:app⟧ MachineFolderPort <<SecondaryPort>>]  --[<label> <<provides>> MachineFolderPort.clearCache MachineFolder] --> [<AF> ManageMachineUseCase.Result <<Model>>]
+[<SP>⟦out:app⟧ MachineFolderPort <<SecondaryPort>>]  --[<label> <<provides>> MachineFolderPort.installStartScripts StartScripts] --> [<AF> ManageMachineUseCase.Result <<Model>>]
+[<SP>⟦out:app⟧ MachineSettingsPort <<SecondaryPort>>]  --[<label> <<provides>> MachineSettingsPort.read MachineSettings] --> [<AF> ManageMachineUseCase.Result <<Model>>]
+[<SP>⟦out:app⟧ MachineSettingsPort <<SecondaryPort>>]  --[<label> <<uses>> MachineSettings] --> [<AF> ManageMachineUseCase.Result <<Model>>]
+[<AS>⟦in:app⟧ ManageMachineUseCase <<ApplicationService>>]  -> [<SP>⟦out:app⟧ MachineSettingsPort <<SecondaryPort>>]
+[<AS>⟦in:app⟧ ManageMachineUseCase <<ApplicationService>>]  -> [<SP>⟦out:app⟧ MachineFolderPort <<SecondaryPort>>]
+[<DC>⟦in:app⟧ Command <<DomainCommand>>]  --[<label> <<is processed by>> ManageMachineHandler.execute] --> [<AS>⟦in:app⟧ ManageMachineUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ ManageMachineUseCase <<ApplicationService>>]  --[<label> <<provides>> ManageMachineHandler.execute] --> [<AF> ManageMachineUseCase.Result <<Model>>]
+[<AS>⟦in:app⟧ OpenInIdeUseCase <<ApplicationService>>]  -> [<SP>⟦out:app⟧ MachineSettingsPort <<SecondaryPort>>]
+[<DC>⟦in:app⟧ Command <<DomainCommand>>]  --[<label> <<is processed by>> OpenInIdeHandler.execute] --> [<AS>⟦in:app⟧ OpenInIdeUseCase <<ApplicationService>>]
+[<AS>⟦app:app⟧ SettingsService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ MachineSettingsPort <<SecondaryPort>>]
+[<AS>⟦in:app⟧ ChangeSettingsUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ SettingsService <<ApplicationService>>]
+[<AS>⟦in:app⟧ LoadSettingsUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ SettingsService <<ApplicationService>>]

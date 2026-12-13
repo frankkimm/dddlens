@@ -26,8 +26,5 @@ diagrams:
   sequences: true
 
 output:
-  formats: [nomnoml, plantuml, html, svg]
-  svg:
-    sources: [plantuml, nomnoml]
   documentation:
     enabled: true

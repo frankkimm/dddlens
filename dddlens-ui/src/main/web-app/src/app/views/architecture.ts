@@ -37,7 +37,7 @@ const PAGES = ['/architecture.html', '/architektur.html'];
           <p class="sub">{{ i18n.t('noArchitecturePage') }}</p></section>
       }
     } @else {
-      <div class="skeleton" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
+      <div class="skeleton" role="status" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
     }`,
   styles: `
     .frame { display: flex; flex-direction: column; height: calc(100vh - 150px); min-height: 420px;

@@ -15,6 +15,7 @@ import de.kimmlingen.dddlens.application.rolemodel.model.PluginSettings;
 import de.kimmlingen.dddlens.application.workspace.port.out.WorkspacePort;
 import de.kimmlingen.dddlens.domain.api.PrefixMapping;
 import de.kimmlingen.dddlens.domain.context.Classification;
+import de.kimmlingen.dddlens.domain.deployment.DeploymentSettings;
 import de.kimmlingen.dddlens.domain.diagram.ImageSettings;
 import de.kimmlingen.dddlens.domain.system.ChannelUse;
 import de.kimmlingen.dddlens.domain.system.DeclaredRelation;
@@ -61,6 +62,12 @@ public class YamlWorkspaceAdapter implements WorkspacePort, WorkspaceTextPort {
     /** Supported format version. */
     public static final int SUPPORTED_VERSION = 1;
 
+    /** Module of dddlens that analyses deliveries. */
+    public static final String DEPLOYMENT_MODULE = "dddlens-deployment";
+
+    /** Prefix of {@code config} for a configuration file in the repository of the application. */
+    static final String IN_REPOSITORY = "repo:";
+
     private static final String CONFIG_FILE = "dddlens.yaml";
 
     private final ObjectMapper mapper = new ObjectMapper(new YAMLFactory())
@@ -103,15 +110,19 @@ public class YamlWorkspaceAdapter implements WorkspacePort, WorkspaceTextPort {
         }
         final List<JsonLocation> locations = locations(text, "applications");
         final Path directory = absolute.getParent();
+        // the folder of the copies, as the workspace will name it, for configurations inside a repository
+        final Path checkouts = directory.resolve(document.checkouts() == null ? Workspace.DEFAULT_CHECKOUTS
+            : Path.of(document.checkouts())).normalize();
         final List<Application> applications = new ArrayList<>();
         final List<ApplicationContracts> contracts = new ArrayList<>();
         for (int index = 0; index < document.applications().size(); index++) {
             final WorkspaceDocument.ApplicationDocument entry = document.applications().get(index);
             try {
-                applications.add(toApplication(directory, entry));
+                applications.add(toApplication(directory, checkouts, entry));
                 contracts.add(new ApplicationContracts(entry.name(), apiSources(entry.apis()),
                     entry.channels() == null ? null : entry.channels().stream().map(channel ->
-                        new ApplicationContracts.ChannelDeclaration(channel.key(), channel.contract())).toList()));
+                        new ApplicationContracts.ChannelDeclaration(channel.key(), channel.contract())).toList(),
+                    ProcessSourcesReader.read(directory, entry.processes())));
             } catch (final IllegalArgumentException e) {
                 throw invalid(absolute.getFileName() + at(locations, index) + " (applications[" + index + "]): "
                     + e.getMessage(), e);
@@ -126,7 +137,8 @@ public class YamlWorkspaceAdapter implements WorkspacePort, WorkspaceTextPort {
                 document.checkouts() == null ? null : path(directory, document.checkouts()),
                 new DocumentationSettingsReader(mapper, absolute.getFileName().toString(), text, true)
                     .read(document.documentation()).resolvedAgainst(directory), ui(document.ui()),
-                frontends(absolute, directory, document.frontends()), contracts);
+                frontends(absolute, directory, document.frontends()), contracts, deployment(absolute, directory, text,
+                    document));
         } catch (final IllegalArgumentException e) {
             throw invalid(absolute.getFileName() + ": " + e.getMessage(), e);
         }
@@ -143,13 +155,14 @@ public class YamlWorkspaceAdapter implements WorkspacePort, WorkspaceTextPort {
         return workspace;
     }
 
-    private static Application toApplication(final Path directory, final WorkspaceDocument.ApplicationDocument doc) {
+    private static Application toApplication(final Path directory, final Path checkouts,
+            final WorkspaceDocument.ApplicationDocument doc) {
         final String name = doc.name();
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("name must not be blank");
         }
-        final Path config = doc.config() == null ? directory.resolve(name).resolve(CONFIG_FILE)
-            : path(directory, doc.config());
+        final ProjectSource project = project(directory, doc);
+        final Path config = configFile(directory, checkouts, name, doc.config(), project);
         final OutputLocation output = doc.output() == null
             ? new OutputLocation(directory.resolve(name), false)
             : new OutputLocation(path(directory, doc.output()), true);
@@ -157,7 +170,41 @@ public class YamlWorkspaceAdapter implements WorkspacePort, WorkspaceTextPort {
             doc.build().command(), duration(doc.build().timeout()));
         return new Application(name, doc.version(), coordinates(doc.analysis()), coordinates(doc.classpath()),
             config, output, build, doc.strict() != null && doc.strict(), doc.pathPrefix(),
-            classification(doc.classification()), project(directory, doc), doc.basePackage());
+            classification(doc.classification()), project, doc.basePackage());
+    }
+
+    /**
+     * The configuration file of an application: by default {@code <name>/dddlens.yaml} next to the workspace file,
+     * a path relative to the workspace file, or with the prefix {@value #IN_REPOSITORY} a path in the repository of
+     * the application: in the copy of a {@code repository}, else in the project directory. A run of a fixed state
+     * moves it into the copy of that state. The one place that resolves where a configuration lies.
+     *
+     * @param directory folder of the workspace file
+     * @param checkouts folder of the copies of the repositories
+     * @param name      name of the application
+     * @param config    the value of {@code config}, or {@code null}
+     * @param project   project directory or repository of the application
+     * @return the absolute configuration file
+     */
+    static Path configFile(final Path directory, final Path checkouts, final String name, final String config,
+            final ProjectSource project) {
+        if (config == null) {
+            return directory.resolve(name).resolve(CONFIG_FILE);
+        }
+        if (!config.startsWith(IN_REPOSITORY)) {
+            return path(directory, config);
+        }
+        final String inside = config.substring(IN_REPOSITORY.length()).strip();
+        if (inside.isEmpty() || inside.startsWith("/") || inside.startsWith("\\") || Path.of(inside).isAbsolute()) {
+            throw new IllegalArgumentException("config " + IN_REPOSITORY + " needs a relative path in the repository, "
+                + "e.g. " + IN_REPOSITORY + CONFIG_FILE);
+        }
+        final Path root = project.repository() != null ? checkouts.resolve(project.repository().checkoutPath())
+            : project.directory();
+        if (root == null) {
+            throw new IllegalArgumentException("config " + config + " needs a repository or a directory");
+        }
+        return root.resolve(inside).normalize();
     }
 
     /**
@@ -329,6 +376,14 @@ public class YamlWorkspaceAdapter implements WorkspacePort, WorkspaceTextPort {
         } catch (final JsonProcessingException e) {
             throw invalid(describe(absolute, e), e);
         }
+        if (document.deployments() != null) {
+            // the analysis of deliveries lives in a module of its own, loaded only for a workspace that needs it
+            return pluginsOf(document, absolute).demanding(DEPLOYMENT_MODULE);
+        }
+        return pluginsOf(document, absolute);
+    }
+
+    private PluginSettings pluginsOf(final WorkspaceDocument document, final Path absolute) {
         if (document.plugins() == null) {
             return PluginSettings.NONE;
         }
@@ -372,6 +427,15 @@ public class YamlWorkspaceAdapter implements WorkspacePort, WorkspaceTextPort {
     private static List<ChannelUse> channelUses(final List<WorkspaceDocument.ChannelUseDocument> entries) {
         return entries == null ? List.of() : entries.stream()
             .map(entry -> new ChannelUse(entry.contract(), entry.subscription())).toList();
+    }
+
+    /** Reads the deliveries, the files of the catalogue and the hints of the applications. */
+    private DeploymentSettings deployment(final Path file, final Path directory, final String text,
+            final WorkspaceDocument document) {
+        final Map<String, DeploymentsDocument.HintsDocument> hints = new java.util.LinkedHashMap<>();
+        document.applications().forEach(entry -> hints.put(entry.name(), entry.deployment()));
+        return new DeploymentSettingsReader(mapper, file.getFileName().toString(), text, directory)
+            .read(document.deployments(), document.catalogs(), hints);
     }
 
     /**

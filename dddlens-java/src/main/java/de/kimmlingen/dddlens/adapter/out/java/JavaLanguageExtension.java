@@ -6,6 +6,7 @@ import de.kimmlingen.dddlens.adapter.out.java.api.JavaTechnology;
 import de.kimmlingen.dddlens.adapter.out.java.dlc.DlcSequenceDiagramAdapter;
 import de.kimmlingen.dddlens.adapter.out.java.liquibase.LiquibaseForeignKeysAdapter;
 import de.kimmlingen.dddlens.adapter.out.java.settings.ApplicationSettingsAdapter;
+import de.kimmlingen.dddlens.adapter.out.java.settings.EnvironmentNames;
 import de.kimmlingen.dddlens.adapter.out.java.sources.EcjSourceCompilationAdapter;
 import de.kimmlingen.dddlens.adapter.out.java.sources.SourceFileAdapter;
 import de.kimmlingen.dddlens.application.adaptermodel.port.out.AdapterCodePort;
@@ -100,6 +101,12 @@ public class JavaLanguageExtension implements LanguageExtension {
     @Override
     public SourceFilePort sourceFiles() {
         return new SourceFileAdapter();
+    }
+
+    /** {@inheritDoc}. The rules of MicroProfile Config, which Quarkus follows, and of Spring. */
+    @Override
+    public List<String> environmentNames(final String key) {
+        return EnvironmentNames.of(key);
     }
 
     @Override

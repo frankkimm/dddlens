@@ -43,7 +43,9 @@ class "⟦a.out:aor⟧ SystemDiagramAdapter" as C_SystemDiagramAdapter <<Adapter
 class "⟦out:app⟧ SystemDiagramPort" as C_SystemDiagramPort <<SecondaryPort>> {
   --
   {method} +List<Path> write(SystemModel, SystemSettings)
+  {method} +List<Path> write(SystemModel, SystemSettings, SourceCopies)
   {method} +List<DiagramText> texts(SystemModel, SystemSettings)
+  {method} +List<DiagramText> texts(SystemModel, SystemSettings, SourceCopies)
   {method} +List<Path> writeImages(List<Document>, Set<String>, SystemSettings)
 }
 class "⟦a.out:aor⟧ SystemReportAdapter" as C_SystemReportAdapter <<Adapter>>

@@ -2,6 +2,8 @@ package de.kimmlingen.dddlens.bootstrap;
 
 import de.kimmlingen.dddlens.adapter.out.api.ApiTextAdapter;
 import de.kimmlingen.dddlens.adapter.out.api.FrontendFolderAdapter;
+import de.kimmlingen.dddlens.adapter.out.bpmn.BpmnProcessModelAdapter;
+import de.kimmlingen.dddlens.adapter.out.git.DeploymentSourcesAdapter;
 import de.kimmlingen.dddlens.adapter.out.git.GitCheckoutAdapter;
 import de.kimmlingen.dddlens.adapter.out.git.GitCodeChangesAdapter;
 import de.kimmlingen.dddlens.adapter.out.git.GitHistoryAdapter;
@@ -18,6 +20,7 @@ import de.kimmlingen.dddlens.adapter.out.maven.MimaArtifactResolutionAdapter;
 import de.kimmlingen.dddlens.adapter.out.maven.renderer.MimaRendererProvisionAdapter;
 import de.kimmlingen.dddlens.adapter.out.plugins.ExtensionRegistry;
 import de.kimmlingen.dddlens.adapter.out.plugins.LoadedExtension;
+import de.kimmlingen.dddlens.adapter.out.process.MachineFolderAdapter;
 import de.kimmlingen.dddlens.adapter.out.process.NativePathDialogAdapter;
 import de.kimmlingen.dddlens.adapter.out.process.ProcessBuildAdapter;
 import de.kimmlingen.dddlens.adapter.out.process.ProcessIdeLauncherAdapter;
@@ -25,6 +28,7 @@ import de.kimmlingen.dddlens.adapter.out.process.UserSettingsAdapter;
 import de.kimmlingen.dddlens.adapter.out.profiles.application.HexagonalApplicationProfileAdapter;
 import de.kimmlingen.dddlens.adapter.out.profiles.hexagonal.HexagonalProfileAdapter;
 import de.kimmlingen.dddlens.adapter.out.profiles.layered.LayeredProfileAdapter;
+import de.kimmlingen.dddlens.adapter.out.render.cache.FileImageCacheAdapter;
 import de.kimmlingen.dddlens.adapter.out.render.FileOutputAdapter;
 import de.kimmlingen.dddlens.adapter.out.render.HtmlImagesPageAdapter;
 import de.kimmlingen.dddlens.adapter.out.render.MarkdownDiagramPageAdapter;
@@ -48,6 +52,8 @@ import de.kimmlingen.dddlens.adapter.out.yaml.YamlConfigurationWriterAdapter;
 import de.kimmlingen.dddlens.adapter.out.yaml.YamlRoleSourceAdapter;
 import de.kimmlingen.dddlens.adapter.out.yaml.YamlWorkspaceAdapter;
 import de.kimmlingen.dddlens.adapter.out.yaml.YamlWorkspaceEditAdapter;
+import de.kimmlingen.dddlens.adapter.out.yaml.deployment.CatalogExtensionsAdapter;
+import de.kimmlingen.dddlens.adapter.out.yaml.deployment.DeploymentExtensionsAdapter;
 import de.kimmlingen.dddlens.application.adaptermodel.service.AdapterModelService;
 import de.kimmlingen.dddlens.application.analysis.port.in.AnalyzeApplicationUseCase;
 import de.kimmlingen.dddlens.application.analysis.port.in.AnalyzeWorkspaceUseCase;
@@ -100,6 +106,8 @@ import de.kimmlingen.dddlens.application.correction.usecase.QuickRunHandler;
 import de.kimmlingen.dddlens.application.correction.usecase.SetAccessHandler;
 import de.kimmlingen.dddlens.application.correction.usecase.ShowEffectiveConfigurationHandler;
 import de.kimmlingen.dddlens.application.correction.usecase.StartAnalysisHandler;
+import de.kimmlingen.dddlens.application.deployment.service.DeploymentDiscoveryService;
+import de.kimmlingen.dddlens.application.deployment.service.DeploymentService;
 import de.kimmlingen.dddlens.application.diagrams.port.in.GenerateDiagramsCommand;
 import de.kimmlingen.dddlens.application.diagrams.port.in.GenerateDiagramsUseCase;
 import de.kimmlingen.dddlens.application.diagrams.port.in.GenerationResult;
@@ -115,21 +123,26 @@ import de.kimmlingen.dddlens.application.diagrams.service.UseCaseViewsService;
 import de.kimmlingen.dddlens.application.diagrams.usecase.GenerateDiagramsHandler;
 import de.kimmlingen.dddlens.application.exploration.port.in.LoadApplicationFilesUseCase;
 import de.kimmlingen.dddlens.application.exploration.port.in.LoadViewUseCase;
+import de.kimmlingen.dddlens.application.exploration.port.in.ManageMachineUseCase;
 import de.kimmlingen.dddlens.application.exploration.port.in.OpenInIdeUseCase;
 import de.kimmlingen.dddlens.application.exploration.port.in.OpenWorkspaceUseCase;
 import de.kimmlingen.dddlens.application.exploration.port.in.ReadApplicationFileUseCase;
 import de.kimmlingen.dddlens.application.exploration.port.in.ReadSourceFileUseCase;
+import de.kimmlingen.dddlens.application.exploration.port.in.FetchChartDependenciesUseCase;
 import de.kimmlingen.dddlens.application.exploration.port.out.SourceFilePort;
 import de.kimmlingen.dddlens.application.exploration.service.ApplicationFilesService;
+import de.kimmlingen.dddlens.application.exploration.service.DeploymentSourceLocator;
 import de.kimmlingen.dddlens.application.exploration.service.StateSnapshotService;
 import de.kimmlingen.dddlens.application.exploration.service.ViewAssemblyService;
 import de.kimmlingen.dddlens.application.exploration.service.WorkspaceSnapshotService;
 import de.kimmlingen.dddlens.application.exploration.usecase.LoadApplicationFilesHandler;
 import de.kimmlingen.dddlens.application.exploration.usecase.LoadViewHandler;
+import de.kimmlingen.dddlens.application.exploration.usecase.ManageMachineHandler;
 import de.kimmlingen.dddlens.application.exploration.usecase.OpenInIdeHandler;
 import de.kimmlingen.dddlens.application.exploration.usecase.OpenWorkspaceHandler;
 import de.kimmlingen.dddlens.application.exploration.usecase.ReadApplicationFileHandler;
 import de.kimmlingen.dddlens.application.exploration.usecase.ReadSourceFileHandler;
+import de.kimmlingen.dddlens.application.exploration.usecase.FetchChartDependenciesHandler;
 import de.kimmlingen.dddlens.application.frontend.service.FrontendAnalysisService;
 import de.kimmlingen.dddlens.application.history.port.in.LoadCodeChangesUseCase;
 import de.kimmlingen.dddlens.application.history.port.in.LoadCodeDiffUseCase;
@@ -142,6 +155,7 @@ import de.kimmlingen.dddlens.application.history.usecase.LoadCodeChangesHandler;
 import de.kimmlingen.dddlens.application.history.usecase.LoadCodeDiffHandler;
 import de.kimmlingen.dddlens.application.history.usecase.LoadComparisonHandler;
 import de.kimmlingen.dddlens.application.history.usecase.LoadHistoryHandler;
+import de.kimmlingen.dddlens.application.process.service.ProcessAnalysisService;
 import de.kimmlingen.dddlens.application.recording.port.in.ChangeSettingsUseCase;
 import de.kimmlingen.dddlens.application.recording.port.in.CommitChangesUseCase;
 import de.kimmlingen.dddlens.application.recording.port.in.DiscardChangesUseCase;
@@ -149,10 +163,18 @@ import de.kimmlingen.dddlens.application.recording.port.in.LoadPendingChangesUse
 import de.kimmlingen.dddlens.application.recording.port.in.LoadSettingsUseCase;
 import de.kimmlingen.dddlens.application.recording.port.in.RecordStateUseCase;
 import de.kimmlingen.dddlens.application.recording.port.in.SetPrefixUseCase;
+import de.kimmlingen.dddlens.application.recording.port.in.AddProcessSourceUseCase;
 import de.kimmlingen.dddlens.application.recording.port.in.AssignChannelUseCase;
+import de.kimmlingen.dddlens.application.recording.port.in.AssignDeploymentUseCase;
 import de.kimmlingen.dddlens.application.recording.port.in.DeclareExternalChannelUseCase;
 import de.kimmlingen.dddlens.application.recording.service.ChannelDeclarationService;
+import de.kimmlingen.dddlens.application.recording.service.ProcessSourceService;
+import de.kimmlingen.dddlens.application.correction.port.in.AssignProcessMessageUseCase;
+import de.kimmlingen.dddlens.application.correction.service.ProcessMessageService;
+import de.kimmlingen.dddlens.application.correction.usecase.AssignProcessMessageHandler;
+import de.kimmlingen.dddlens.application.recording.usecase.AddProcessSourceHandler;
 import de.kimmlingen.dddlens.application.recording.usecase.AssignChannelHandler;
+import de.kimmlingen.dddlens.application.recording.usecase.AssignDeploymentHandler;
 import de.kimmlingen.dddlens.application.recording.usecase.DeclareExternalChannelHandler;
 import de.kimmlingen.dddlens.application.recording.service.PendingChangesService;
 import de.kimmlingen.dddlens.application.recording.service.PrefixService;
@@ -210,7 +232,10 @@ import de.kimmlingen.dddlens.spi.ExportExtension;
 import de.kimmlingen.dddlens.spi.FrontendLanguageExtension;
 import de.kimmlingen.dddlens.spi.LanguageExtension;
 import de.kimmlingen.dddlens.spi.PageFormatExtension;
+import de.kimmlingen.dddlens.spi.ProcessModelExtension;
 import de.kimmlingen.dddlens.spi.RoleSourceExtension;
+import de.kimmlingen.dddlens.spi.catalog.CatalogExtension;
+import de.kimmlingen.dddlens.spi.deployment.DeploymentExtension;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Path;
@@ -274,7 +299,9 @@ public final class DddlensRunner {
     private final OpenWorkspaceUseCase openWorkspace;
 
     private final ReadSourceFileUseCase readSourceFile;
+    private final FetchChartDependenciesUseCase fetchChartDependencies;
     private final OpenInIdeUseCase openInIde;
+    private final ManageMachineUseCase manageMachine = machine();
 
     private final PreviewCorrectionUseCase previewCorrection;
 
@@ -293,6 +320,9 @@ public final class DddlensRunner {
     private final SetPrefixUseCase setPrefix;
     private final AssignChannelUseCase assignChannel;
     private final DeclareExternalChannelUseCase declareExternalChannel;
+    private final AddProcessSourceUseCase addProcessSource;
+    private final AssignProcessMessageUseCase assignProcessMessage;
+    private final AssignDeploymentUseCase assignDeployment;
 
     private final PreviewRuleChangeUseCase previewRuleChange;
 
@@ -325,6 +355,16 @@ public final class DddlensRunner {
      */
     public DddlensRunner() {
         this(new MimaArtifactResolutionAdapter());
+    }
+
+    /**
+     * Prepares the process at its start, before anything is fetched or cached: the central folder of dddlens
+     * ({@code DDDLENS_HOME}, else the settings of this computer, else {@code ~/.dddlens}), the local Maven repository
+     * of the settings and the caches of the native libraries below that folder. The command line and the web UI call
+     * it first.
+     */
+    public static void prepareMachine() {
+        UserSettingsAdapter.applyAtStart();
     }
 
     /**
@@ -395,7 +435,8 @@ public final class DddlensRunner {
     public DddlensRunner(final ArtifactResolutionPort artifactResolution, final RendererProvisionPort renderers,
             final List<ArchitectureProfilePort> furtherProfiles, final PluginSettings plugins) {
         // One image rendering for all applications and the system, so that each renderer is provided once.
-        final ImageRenderingService images = new ImageRenderingService(renderers, version());
+        final ImageRenderingService images = new ImageRenderingService(renderers, version(),
+            new FileImageCacheAdapter());
         final DiagramPageService pages = new DiagramPageService(new MarkdownDiagramPageAdapter(),
             new HtmlImagesPageAdapter());
         final ExtensionRegistry extensions = PluginLoading.registry(plugins == null ? PluginSettings.NONE : plugins,
@@ -419,13 +460,14 @@ public final class DddlensRunner {
             new UseCaseDiagramAdapter(), new ModuleDiagramAdapter());
         final DocumentationPagesService documentationPages = new DocumentationPagesService(
             List.copyOf(extensions.extensions(PageFormatExtension.class)),
-            new GeneratedPagesOutputAdapter());
+            new GeneratedPagesOutputAdapter()).withSourceFiles(language.sourceFiles()::locate);
         final DocumentationService documentation = new DocumentationService(new YamlConfigurationAdapter(),
             language.typeInventory(),
             new ModelAssemblyService(roleSources, new MavenModulePomAdapter(), hints, profiles),
             new AdapterModelService(language.adapterSource(), language.schema(), language.settings()), rendering,
             new ReportAdapter(extensions::extensionsFound), modelExports, new FileOutputAdapter(), version(), images,
-            pages, documentationPages);
+            pages, documentationPages).withProcesses(new ProcessAnalysisService(new BpmnProcessModelAdapter(
+                List.copyOf(extensions.extensions(ProcessModelExtension.class)))));
         this.buildModel = new BuildArchitectureModelHandler(documentation);
         this.generateDiagrams = new GenerateDiagramsHandler(documentation);
         final WorkspacePreparationService preparation = new WorkspacePreparationService(new YamlWorkspaceAdapter(),
@@ -435,7 +477,12 @@ public final class DddlensRunner {
         this.runWorkspace = new RunWorkspaceHandler(preparation, documentation, new WorkspaceIndexAdapter(),
             new SystemOverviewService(
                 new SystemAssembler(List.of(new ConformistRule(), new AnticorruptionLayerRule())),
-                new SystemDiagramAdapter(), new SystemReportAdapter(), exports.systemExport(), images, pages),
+                new SystemDiagramAdapter(), new SystemReportAdapter(), exports.systemExport(), images, pages,
+                new DeploymentService(new DeploymentSourcesAdapter(new GitCheckoutAdapter()),
+                    new DeploymentExtensionsAdapter(extensions.extensions(DeploymentExtension.class),
+                        extensions.unavailable(YamlWorkspaceAdapter.DEPLOYMENT_MODULE)),
+                    new CatalogExtensionsAdapter(extensions.extensions(CatalogExtension.class)),
+                    language::environmentNames, hints.managementPaths())),
             new WorkspacePagesService(documentationPages), version(), exports.runRecord(),
             new FrontendAnalysisService(extensions.extensions(FrontendLanguageExtension.class),
                 extensions.extensions(ApiDescriptionExtension.class), new ApiTextAdapter(), artifactResolution,
@@ -445,8 +492,12 @@ public final class DddlensRunner {
             exports.analysisExport(), new TextFileAdapter(), language.schema(), version());
         this.analyzeApplication = new AnalyzeApplicationHandler(analysis);
         final ContractDiscoveryService contractDiscovery = new ContractDiscoveryService(new ApiTextAdapter());
+        final DeploymentDiscoveryService deploymentDiscovery = new DeploymentDiscoveryService(
+            new DeploymentSourcesAdapter(new GitCheckoutAdapter()),
+            new DeploymentExtensionsAdapter(extensions.extensions(DeploymentExtension.class),
+                extensions.unavailable(YamlWorkspaceAdapter.DEPLOYMENT_MODULE)));
         this.analyzeWorkspace = new AnalyzeWorkspaceHandler(preparation, analysis,
-            new FrontendFolderAdapter(new ApplicationSettingsAdapter()), contractDiscovery);
+            new FrontendFolderAdapter(new ApplicationSettingsAdapter()), contractDiscovery, deploymentDiscovery);
         final DiffService diffs = new DiffService(exports.modelReader(), exports.systemReader(),
             new TextFileAdapter(), new DiffReportAdapter(), exports.diffExport());
         this.compareModels = new CompareModelsHandler(diffs);
@@ -471,7 +522,9 @@ public final class DddlensRunner {
         final WorkspaceSnapshotService snapshots = new WorkspaceSnapshotService(new YamlWorkspaceAdapter(), textFiles,
             exports.modelReader(), exports.systemReader(), exports.runRecord(),
             new GitWorkspaceRepositoryAdapter());
-        final ViewAssemblyService views = new ViewAssemblyService(textFiles, sourceFiles);
+        final DeploymentSourceLocator copies = new DeploymentSourceLocator(new DeploymentSourcesAdapter(
+            new GitCheckoutAdapter()));
+        final ViewAssemblyService views = new ViewAssemblyService(textFiles, sourceFiles, copies);
         final AnalysisViewService analyses = new AnalysisViewService(snapshots, preparation, analysis);
         final CorrectionService corrections = new CorrectionService(snapshots, new YamlConfigurationAdapter(),
             new YamlConfigurationEditAdapter(), analyses);
@@ -501,6 +554,11 @@ public final class DddlensRunner {
             new YamlWorkspaceEditAdapter());
         this.assignChannel = new AssignChannelHandler(channelDeclarations);
         this.declareExternalChannel = new DeclareExternalChannelHandler(channelDeclarations);
+        this.addProcessSource = new AddProcessSourceHandler(new ProcessSourceService(snapshots,
+            new YamlWorkspaceEditAdapter()));
+        this.assignProcessMessage = new AssignProcessMessageHandler(new ProcessMessageService(snapshots,
+            new YamlConfigurationEditAdapter()));
+        this.assignDeployment = new AssignDeploymentHandler(snapshots, new YamlWorkspaceEditAdapter());
         this.loadSettings = new LoadSettingsHandler(settings);
         this.changeSettings = new ChangeSettingsHandler(settings);
         final PendingChangesService pending = new PendingChangesService(snapshots, new GitWorkspaceRepositoryAdapter(),
@@ -519,7 +577,7 @@ public final class DddlensRunner {
             new GitRemoteRepositoryAdapter(), new ProcessBuildAdapter(), new YamlWorkspaceAdapter(),
             new YamlWorkspaceEditAdapter(), new GitWorkspaceRepositoryAdapter(), new GitRecordingAdapter(),
             new YamlConfigurationEditAdapter(), snapshots, preparation, analysis,
-            new FrontendFolderAdapter(new ApplicationSettingsAdapter()), contractDiscovery);
+            new FrontendFolderAdapter(new ApplicationSettingsAdapter()), contractDiscovery, deploymentDiscovery);
         this.inspectSources = new InspectSourcesHandler(wizard);
         this.testBuildCommand = new TestBuildCommandHandler(wizard);
         this.saveWorkspace = new SaveWorkspaceHandler(wizard);
@@ -530,8 +588,11 @@ public final class DddlensRunner {
         this.startAnalysis = new StartAnalysisHandler(analyses);
         this.openWorkspace = new OpenWorkspaceHandler(snapshots, views, rules::prepareInBackground);
         this.readSourceFile = new ReadSourceFileHandler(snapshots, sourceFiles, textFiles);
+        this.fetchChartDependencies = new FetchChartDependenciesHandler(snapshots, copies,
+            new DeploymentExtensionsAdapter(extensions.extensions(DeploymentExtension.class),
+                extensions.unavailable(YamlWorkspaceAdapter.DEPLOYMENT_MODULE)));
         this.openInIde = new OpenInIdeHandler(snapshots, sourceFiles, textFiles, new UserSettingsAdapter(),
-            new ProcessIdeLauncherAdapter());
+            new ProcessIdeLauncherAdapter(), copies);
         extensions.checkDisabled();
         this.extensions = extensions.loaded().stream().map(LoadedExtension::info).toList();
     }
@@ -783,12 +844,39 @@ public final class DddlensRunner {
     }
 
     /**
+     * Returns the wired use case that adds a further source of process models to an application, for the web UI.
+     *
+     * @return the use case
+     */
+    public AddProcessSourceUseCase addProcessSource() {
+        return addProcessSource;
+    }
+
+    /**
+     * Returns the use case that assigns a message of a process to a channel.
+     *
+     * @return the use case
+     */
+    public AssignProcessMessageUseCase assignProcessMessage() {
+        return assignProcessMessage;
+    }
+
+    /**
      * Returns the wired use case that assigns a channel of the code to a contract channel, for the web UI.
      *
      * @return the use case
      */
     public AssignChannelUseCase assignChannel() {
         return assignChannel;
+    }
+
+    /**
+     * Returns the wired use case that names images and charts of an application for its deliveries, for the web UI.
+     *
+     * @return the use case
+     */
+    public AssignDeploymentUseCase assignDeployment() {
+        return assignDeployment;
     }
 
     /**
@@ -837,6 +925,15 @@ public final class DddlensRunner {
     }
 
     /**
+     * Returns the use case that fetches the dependencies of a chart of the deliveries into its copy.
+     *
+     * @return the use case
+     */
+    public FetchChartDependenciesUseCase fetchChartDependencies() {
+        return fetchChartDependencies;
+    }
+
+    /**
      * Returns the wired use case that opens the source of a type of the open workspace in a development environment,
      * for the web UI.
      *
@@ -844,6 +941,26 @@ public final class DddlensRunner {
      */
     public OpenInIdeUseCase openInIde() {
         return openInIde;
+    }
+
+    /**
+     * Returns the wired use case that shows and changes the central folder of dddlens on this computer, for the web
+     * UI.
+     *
+     * @return the use case
+     */
+    public ManageMachineUseCase manageMachine() {
+        return manageMachine;
+    }
+
+    /**
+     * Wires the use case for the central folder of dddlens on this computer; it needs no workspace, so the command
+     * line uses it without a runner.
+     *
+     * @return the use case
+     */
+    public static ManageMachineUseCase machine() {
+        return new ManageMachineHandler(new UserSettingsAdapter(), new MachineFolderAdapter());
     }
 
     /**

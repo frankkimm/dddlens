@@ -45,7 +45,7 @@ applications:
 | `applications[].version` | no | text | version of the artifacts that do not name one |
 | `applications[].analysis` | yes, unless `directory` or `repository` | list of `g:a[:v]` | artifacts whose classes are analysed; with a project the modules analysed, by default all modules with sources |
 | `applications[].classpath` | no | list of `g:a[:v]` | further artifacts for the class path |
-| `applications[].config` | no | path | the `dddlens.yaml` of the application |
+| `applications[].config` | no | path | the `dddlens.yaml` of the application, relative to the workspace file; with the prefix `repo:` a path in the repository of the application (`config: repo:src/dddlens/dddlens.yaml`): in the copy of `repository`, else in `directory`; a run of a fixed state takes it from that state. `repo:` fetches nothing of its own: it reads the copy dddlens keeps of the repository anyway (clone, then fetch), with the access of the Git configuration (in a cluster from a Secret); offline the state of that copy counts |
 | `applications[].output` | no | path | output directory; unique |
 | `applications[].build.directory` | if `build` | path | project folder the command runs in |
 | `applications[].build.command` | if `build` | text | command, run by the system shell |
@@ -58,8 +58,12 @@ applications:
 | `applications[].basePackage` | no | package name | base package the analysis takes instead of determining it, e.g. when the repository also holds libraries of its own; a `--base-package` given on the command line wins |
 | `applications[].excludeModules` | no | list of artifacts | modules of the project (`directory` or `repository`) that are neither analysed nor on the class path and do not appear among the modules, e.g. a module for local experiments; an excluded module that collects others excludes them too |
 | `applications[].apis` | no | list of paths, URLs or `artifact:` coordinates | OpenAPI and AsyncAPI descriptions the application carries out or uses, recognised by their content; a jar with `META-INF/openapi.yaml` or `META-INF/asyncapi.yaml` ([events.md](events.md#asyncapi-as-contract)) |
+| `applications[].processes` | no | list of paths, `repository` with `url` and `commit`/`tag` (optional `directory`), or `artifact:` coordinates | further sources of BPMN models of the application, e.g. the repository of its modellers ([processes.md](processes.md#where-the-models-come-from)) |
 | `applications[].channels` | no | list of `key` and `contract` | assigns a channel of the code (configuration key or name) to a contract channel, where message type and address do not decide; written by _Fix …_ in the web UI ([events.md](events.md#assigning-channels)) |
+| `applications[].deployment` | no | `images`, `charts` | images and charts of the application, only when catalogue and image name are not enough to assign the resources of its deliveries ([operations.md](operations.md)) |
 | `checkouts` | no | path | folder for fetched repositories; default `.dddlens/repositories` |
+| `deployments` | no | `sources`, `repositories`, `environments`, `timeout`, `helm`, `buildDependencies` | how the applications are delivered: Argo CD definitions or charts with values per environment, read from Git and rendered locally ([operations.md](operations.md)) |
+| `catalogs` | no | list of paths | further files of a software catalogue (Backstage `catalog-info.yaml`) besides the one in the folder of each application ([operations.md](operations.md)) |
 | `ui.recording` | no | `true`, `false` | web UI only: record a full run as one commit; default `true` |
 | `ui.quickRun` | no | `true`, `false` | web UI only: run an application quickly after a correction; default `true` |
 | `ui.commitMessage` | no | text | web UI only: template of the commit message with `{applications}`, `{revision}`, `{workspace}` |
@@ -104,7 +108,18 @@ java -jar dddlens-cli.jar run [<workspace-file>] [options]
 | `-v`, `--verbose` | off | pass the build output on line by line |
 | `--local-repository <path>` | from `settings.xml` | other local Maven repository |
 | `--settings <path>` | `~/.m2/settings.xml` | other Maven settings |
+| `--source <auto\|classes\|sources>` | as in the workspace file | read classes or sources for all applications ([sources.md](sources.md)) |
+| `--checkouts <directory>` | `.dddlens/repositories` next to the workspace file | folder for fetched repositories |
+| `--no-fetch` | off | fetch no repositories; use existing copies only |
+| `--no-cache` | off | render the images of BPMN models again instead of taking them from `cache/bpmn` of the central folder |
+| `--plugin <coordinate\|jar>` (repeatable) | – | load an extension: Maven coordinate `groupId:artifactId:version` or a jar ([extensions.md](extensions.md)) |
+| `--disable-plugin <id>` (repeatable) | – | switch an extension off by its identifier, e.g. `java-kafka` |
 | `-h`, `--help`; `-V`, `--version` | – | help, version |
+
+`dddlens install` writes the start scripts of the command line into `bin/` of the central folder of dddlens
+(`~/.dddlens` or `DDDLENS_HOME`) and shows how to add that folder to the `PATH`; it never changes the `PATH` itself.
+It needs the command line started from its archive. The web UI offers the same under *This computer*
+([ui.md](ui.md#central-folder-dddlens_home)).
 
 While the run is going on, every finished build and application stays as a line, as does every application read
 only for the use case continuations and the system overview. On a terminal a status line below them shows the
@@ -345,6 +360,14 @@ The section `frontends` names the frontends that call the applications: their pr
 interfaces they call and which application serves which prefix of their addresses. dddlens reads their sources and
 puts them into the system overview with the connections their code proves; an external system of kind `frontend`
 with the same name is replaced. See [frontends.md](frontends.md).
+
+## Deliveries
+
+The section `deployments` names where the definitions of deliveries and the charts lie. dddlens reads them from
+Git, renders the charts with their values per environment on this computer and assigns every resource to an
+application: tree of resources, configuration values per environment, reachability from outside, network and mesh
+rules at the connections of the system overview, environment matrix and comparison of two environments. Nothing runs
+against a cluster. A workspace without `deployments` loads nothing of it. See [operations.md](operations.md).
 
 ## Security
 

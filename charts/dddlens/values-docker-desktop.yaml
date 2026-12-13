@@ -1,0 +1,18 @@
+# Docker Desktop with Kubernetes: the image built locally (mvn -Pui,container -pl dddlens-image -am package) is used
+# without a registry; a small volume of the default storage class. In the mode kind of Docker Desktop (and with kind)
+# the nodes do not see the local images: load it first with dddlens-ui/src/main/docker/load-into-cluster.sh, else
+# the pod ends in ErrImageNeverPull (docs/kubernetes.md).
+image:
+  tag: "0.3.0"
+  pullPolicy: Never
+
+persistence:
+  size: 2Gi
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 768Mi
+  limits:
+    cpu: "2"
+    memory: 2Gi

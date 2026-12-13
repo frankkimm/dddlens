@@ -1,0 +1,23 @@
+# Every way of access in an isolated network at once, as in docs/kubernetes.md
+maven:
+  settingsSecret: dddlens-maven
+git:
+  credentialsSecret: dddlens-git
+  sshSecret: dddlens-ssh
+helm:
+  repositoriesSecret: dddlens-helm
+certificates:
+  secret: dddlens-ca
+configurations:
+  shop: |
+    version: 1
+    basePackage: com.example.shop
+extraEnv:
+  - name: HTTPS_PROXY
+    value: http://proxy.example.com:3128
+extraVolumes:
+  - name: tools
+    emptyDir: {}
+extraVolumeMounts:
+  - name: tools
+    mountPath: /opt/tools

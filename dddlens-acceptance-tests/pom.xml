@@ -6,7 +6,7 @@
     <parent>
         <groupId>de.kimmlingen.dddlens</groupId>
         <artifactId>dddlens-parent</artifactId>
-        <version>0.2.0</version>
+        <version>0.3.0</version>
     </parent>
 
     <artifactId>dddlens-acceptance-tests</artifactId>
@@ -64,6 +64,15 @@
             <artifactId>dddlens-api</artifactId>
         </dependency>
         <dependency>
+            <!-- on the class path, so that the runs of the tests do not load it on demand -->
+            <groupId>de.kimmlingen.dddlens</groupId>
+            <artifactId>dddlens-deployment</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>de.kimmlingen.dddlens</groupId>
+            <artifactId>dddlens-process</artifactId>
+        </dependency>
+        <dependency>
             <groupId>de.kimmlingen.dddlens</groupId>
             <artifactId>dddlens-adapter-out-maven</artifactId>
         </dependency>
@@ -100,6 +109,11 @@
         <dependency>
             <groupId>de.kimmlingen.dddlens</groupId>
             <artifactId>dddlens-renderer-nomnoml</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>de.kimmlingen.dddlens</groupId>
+            <artifactId>dddlens-renderer-bpmn</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -224,6 +238,48 @@
         <dependency>
             <groupId>de.kimmlingen.dddlens</groupId>
             <artifactId>example-events-outbox</artifactId>
+            <version>${project.version}</version>
+            <type>pom</type>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>de.kimmlingen.dddlens</groupId>
+            <artifactId>example-process-annotation</artifactId>
+            <version>${project.version}</version>
+            <type>pom</type>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>de.kimmlingen.dddlens</groupId>
+            <artifactId>example-process-client</artifactId>
+            <version>${project.version}</version>
+            <type>pom</type>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>de.kimmlingen.dddlens</groupId>
+            <artifactId>example-process-pattern</artifactId>
+            <version>${project.version}</version>
+            <type>pom</type>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>de.kimmlingen.dddlens</groupId>
+            <artifactId>example-process-collaboration</artifactId>
+            <version>${project.version}</version>
+            <type>pom</type>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>de.kimmlingen.dddlens</groupId>
+            <artifactId>example-process-versions</artifactId>
+            <version>${project.version}</version>
+            <type>pom</type>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>de.kimmlingen.dddlens</groupId>
+            <artifactId>example-process-messages</artifactId>
             <version>${project.version}</version>
             <type>pom</type>
             <scope>test</scope>

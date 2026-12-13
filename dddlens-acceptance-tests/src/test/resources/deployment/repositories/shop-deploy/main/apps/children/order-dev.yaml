@@ -1,0 +1,14 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: order-dev
+  namespace: gitops
+spec:
+  project: default
+  source:
+    repoURL: https://git.example.com/shop/charts.git
+    targetRevision: dev
+    path: charts/order
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: shop-dev

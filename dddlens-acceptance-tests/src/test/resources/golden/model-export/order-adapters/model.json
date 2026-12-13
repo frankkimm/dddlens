@@ -18,6 +18,13 @@
         "enabled": true
       },
       {
+        "id": "argocd",
+        "kind": "deployment",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
         "id": "asciidoc",
         "kind": "page-format",
         "version": "${dddlens.version}",
@@ -25,8 +32,29 @@
         "enabled": true
       },
       {
+        "id": "backstage",
+        "kind": "catalog",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "helm",
+        "kind": "deployment",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
         "id": "html",
         "kind": "page-format",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "istio",
+        "kind": "deployment",
         "version": "${dddlens.version}",
         "origin": "built-in",
         "enabled": true
@@ -165,6 +193,13 @@
         "enabled": true
       },
       {
+        "id": "java-zeebe",
+        "kind": "technology",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
         "id": "json",
         "kind": "export",
         "version": "${dddlens.version}",
@@ -172,8 +207,29 @@
         "enabled": true
       },
       {
+        "id": "kubernetes",
+        "kind": "deployment",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
         "id": "markdown",
         "kind": "page-format",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "openshift",
+        "kind": "deployment",
+        "version": "${dddlens.version}",
+        "origin": "built-in",
+        "enabled": true
+      },
+      {
+        "id": "process-zeebe",
+        "kind": "process-model",
         "version": "${dddlens.version}",
         "origin": "built-in",
         "enabled": true
@@ -1316,6 +1372,94 @@
           "line": 34
         }
       ]
+    }
+  ],
+  "diagrams": [
+    {
+      "kind": "SEQUENCE",
+      "id": "sequence-PlaceOrder",
+      "title": "Sequence PlaceOrder",
+      "subject": "com.example.shop.application.port.in.PlaceOrderUseCase",
+      "plantUml": "sequences/sequence-PlaceOrder.plantuml.svg"
+    },
+    {
+      "kind": "DOMAIN_OVERVIEW",
+      "id": "overview",
+      "title": "Overview",
+      "nomnoml": "domain/overview.svg",
+      "plantUml": "domain/overview.plantuml.svg"
+    },
+    {
+      "kind": "DOMAIN_AGGREGATE",
+      "id": "aggregate-Order",
+      "title": "Aggregate Order",
+      "subject": "com.example.shop.domain.Order",
+      "nomnoml": "domain/aggregate-Order.svg",
+      "plantUml": "domain/aggregate-Order.plantuml.svg"
+    },
+    {
+      "kind": "ADAPTER_IN_OVERVIEW",
+      "id": "adapter-in-overview",
+      "title": "Inbound adapter overview",
+      "nomnoml": "adapter-in/adapter-in-overview.svg",
+      "plantUml": "adapter-in/adapter-in-overview.plantuml.svg"
+    },
+    {
+      "kind": "ADAPTER_IN_DETAIL",
+      "id": "adapter-in-OrdersController",
+      "title": "Inbound adapter OrdersController",
+      "subject": "com.example.shop.adapter.in.rest.OrdersController",
+      "implements": [
+        "com.example.shop.api.rest.OrdersApi"
+      ],
+      "nomnoml": "adapter-in/adapter-in-OrdersController.svg",
+      "plantUml": "adapter-in/adapter-in-OrdersController.plantuml.svg"
+    },
+    {
+      "kind": "ADAPTER_OUT_OVERVIEW",
+      "id": "adapter-out-overview",
+      "title": "Outbound adapter overview",
+      "nomnoml": "adapter-out/adapter-out-overview.svg",
+      "plantUml": "adapter-out/adapter-out-overview.plantuml.svg"
+    },
+    {
+      "kind": "ADAPTER_OUT_DETAIL",
+      "id": "adapter-out-Orders",
+      "title": "Outbound adapter Orders",
+      "subject": "com.example.shop.adapter.out.persistence.OrderPersistenceAdapter",
+      "implements": [
+        "com.example.shop.application.port.out.OrderQueryPort",
+        "com.example.shop.application.port.out.OrderRepository"
+      ],
+      "nomnoml": "adapter-out/adapter-out-Orders.svg",
+      "plantUml": "adapter-out/adapter-out-Orders.plantuml.svg"
+    },
+    {
+      "kind": "ADAPTER_OUT_DETAIL",
+      "id": "adapter-out-other",
+      "title": "Outbound adapter other",
+      "subject": "com.example.shop.adapter.out.payment.PaymentClientAdapter",
+      "implements": [
+        "com.example.shop.application.port.out.PaymentPort"
+      ],
+      "nomnoml": "adapter-out/adapter-out-other.svg",
+      "plantUml": "adapter-out/adapter-out-other.plantuml.svg"
+    },
+    {
+      "kind": "USE_CASE",
+      "id": "use-case-FindOrderUseCase",
+      "title": "Use case FindOrderUseCase",
+      "subject": "com.example.shop.application.port.in.FindOrderUseCase",
+      "nomnoml": "use-cases/use-case-FindOrderUseCase.svg",
+      "plantUml": "use-cases/use-case-FindOrderUseCase.plantuml.svg"
+    },
+    {
+      "kind": "USE_CASE",
+      "id": "use-case-PlaceOrderUseCase",
+      "title": "Use case PlaceOrderUseCase",
+      "subject": "com.example.shop.application.port.in.PlaceOrderUseCase",
+      "nomnoml": "use-cases/use-case-PlaceOrderUseCase.svg",
+      "plantUml": "use-cases/use-case-PlaceOrderUseCase.plantuml.svg"
     }
   ]
 }

@@ -117,7 +117,7 @@ final class OutputSettingsReader {
                 doc.background(), ImageBackground::ofFileName),
             new TreeMap<>(versions), timeout,
             doc.isolation() == null ? null : value(List.of("svg", "isolation"), "svg.isolation", doc.isolation(),
-                ImageIsolation::ofFileName));
+                ImageIsolation::ofFileName), doc.cache() == null || doc.cache());
     }
 
     /**
@@ -134,7 +134,7 @@ final class OutputSettingsReader {
      */
     PageSettings page(final ConfigurationDocument.PageDocument doc, final List<String> formats,
             final ImageSettings images, final String fileNames) {
-        final boolean svg = formats != null && formats.contains(DddlensConfiguration.OutputConfig.SVG);
+        final boolean svg = formats == null || formats.contains(DddlensConfiguration.OutputConfig.SVG);
         final String defaultName = DddlensConfiguration.OutputConfig.defaultPageName(fileNames);
         if (doc == null) {
             return new PageSettings(true, defaultPage(images), defaultName);

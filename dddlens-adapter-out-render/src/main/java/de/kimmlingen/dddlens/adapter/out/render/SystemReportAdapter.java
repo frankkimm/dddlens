@@ -10,6 +10,12 @@ import de.kimmlingen.dddlens.domain.api.ApiSpecification;
 import de.kimmlingen.dddlens.domain.api.ContractChannel;
 import de.kimmlingen.dddlens.domain.context.BoundedContext;
 import de.kimmlingen.dddlens.domain.context.InternalPartitionRelation;
+import de.kimmlingen.dddlens.domain.catalog.CatalogEntry;
+import de.kimmlingen.dddlens.domain.deployment.Delivery;
+import de.kimmlingen.dddlens.domain.deployment.DeploymentModel;
+import de.kimmlingen.dddlens.domain.deployment.Environment;
+import de.kimmlingen.dddlens.domain.deployment.EnvironmentMatrix;
+import de.kimmlingen.dddlens.domain.deployment.ResourceTreeDrawing;
 import de.kimmlingen.dddlens.domain.diagram.ImageSource;
 import de.kimmlingen.dddlens.domain.finding.Severity;
 import de.kimmlingen.dddlens.domain.frontend.AnalysedFrontend;
@@ -41,6 +47,7 @@ import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
@@ -109,6 +116,14 @@ public class SystemReportAdapter implements SystemReportPort {
         if (!system.frontends().isEmpty()) {
             body.append(section(texts.get("frontends")));
             system.frontends().forEach(frontend -> body.append(frontend(frontend, settings, texts)));
+        }
+        if (!system.deployment().placements().isEmpty()) {
+            body.append("<h2 id=\"deployment\">").append(escape(texts.get("deployment"))).append("</h2>\n")
+                .append(deployment(system, settings, texts));
+        }
+        if (system.catalog().entries().stream().anyMatch(entry -> entry.kind() != CatalogEntry.Kind.LOCATION)) {
+            body.append("<h2 id=\"catalog\">").append(escape(texts.get("catalog"))).append("</h2>\n")
+                .append(catalog(system, texts));
         }
         body.append(section(texts.get("findings"))).append(findings(system, texts));
         return SystemDiagramAdapter.text(settings.output().resolve(FILE_NAME),
@@ -414,6 +429,7 @@ public class SystemReportAdapter implements SystemReportPort {
         for (final SystemFinding finding : system.findings()) {
             rows.append("<tr><td").append(finding.severity() == Severity.ERROR ? " class=\"error\"" : "").append('>')
                 .append(finding.severity().name().toLowerCase(Locale.ROOT)).append("</td><td>")
+                .append(finding.category().code().map(code -> code + " ").orElse(""))
                 .append(finding.category().label()).append("</td><td>").append(escape(finding.participant()))
                 .append("</td><td>").append(escape(finding.subject())).append("</td><td>")
                 .append(escape(finding.message())).append("</td></tr>\n");
@@ -476,6 +492,72 @@ public class SystemReportAdapter implements SystemReportPort {
         final int shown = Math.min(entries.size(), EVIDENCE_SHOWN);
         return String.join(", ", entries.subList(0, shown)) + (entries.size() > shown
             ? " (+" + (entries.size() - shown) + ")" : "");
+    }
+
+    /**
+     * The environment matrix with chart, version and images per application and environment, each cell linked to the
+     * tree of resources, and the list of the trees in their written forms.
+     */
+    private static String deployment(final SystemModel system, final SystemSettings settings,
+            final SystemTexts texts) {
+        final DeploymentModel model = system.deployment();
+        final EnvironmentMatrix matrix = EnvironmentMatrix.of(model, system.catalog());
+        final boolean grouped = matrix.rows().stream().anyMatch(row -> row.system() != null);
+        final StringBuilder rows = new StringBuilder("<tr>")
+            .append(grouped ? "<th>" + escape(texts.get("catalogSystem")) + "</th>" : "")
+            .append("<th>").append(escape(texts.get("application"))).append("</th>");
+        model.environments().forEach(environment -> rows.append("<th>").append(escape(environment.id()))
+            .append("</th>"));
+        rows.append("</tr>\n");
+        final StringBuilder trees = new StringBuilder("<ul>\n");
+        for (final EnvironmentMatrix.Row matrixRow : matrix.rows()) {
+            final String application = matrixRow.application();
+            final List<String> cells = new ArrayList<>();
+            if (grouped) {
+                cells.add(escape(Objects.toString(matrixRow.system(), "")));
+            }
+            cells.add(escape(application));
+            for (final Environment environment : model.environments()) {
+                final List<Delivery> deliveries = model.deliveries(environment.id(), application);
+                final String name = ResourceTreeDrawing.id(environment.id(), application);
+                final String shown = deliveries.stream().map(delivery -> delivery.chart().name() + " "
+                    + delivery.chart().version() + (delivery.rendering() == Delivery.Rendering.RENDERED ? ""
+                        : " (" + texts.get("notRendered") + ")")).collect(Collectors.joining(", "));
+                cells.add(deliveries.isEmpty() ? "" : existing(settings, name + ".html") == null ? escape(shown)
+                    : anchor(name + ".html", shown));
+                if (!deliveries.isEmpty()) {
+                    trees.append(systemDiagram(settings, name, application + " – " + environment.id()));
+                }
+            }
+            rows.append(row(cells.toArray(String[]::new)));
+        }
+        return table(rows) + trees.append("</ul>\n") + mesh(model, texts);
+    }
+
+    /** The entries of the software catalogue with kind, product system, owner, lifecycle, interfaces and file. */
+    private static String catalog(final SystemModel system, final SystemTexts texts) {
+        final StringBuilder rows = new StringBuilder(header(texts, "catalogEntry", "meshKind", "catalogSystem",
+            "catalogOwner", "catalogLifecycle", "catalogApis", "catalogFile"));
+        system.catalog().entries().stream().filter(entry -> entry.kind() != CatalogEntry.Kind.LOCATION)
+            .forEach(entry -> rows.append(row(escape(entry.title() == null ? entry.name() : entry.title()),
+                escape(entry.kind().name().toLowerCase(Locale.ROOT)), escape(Objects.toString(entry.system(), "")),
+                escape(Objects.toString(entry.owner(), "")), escape(Objects.toString(entry.lifecycle(), "")),
+                escape(String.join(", ", entry.provides()) + (entry.consumes().isEmpty() ? "" : " ← "
+                    + String.join(", ", entry.consumes()))), "<code>" + escape(entry.place()) + "</code>")));
+        return table(rows);
+    }
+
+    /** The rules of network and mesh at the connections of the system; empty without rules. */
+    private static String mesh(final DeploymentModel model, final SystemTexts texts) {
+        if (model.meshRules().isEmpty()) {
+            return "";
+        }
+        final StringBuilder rows = new StringBuilder(header(texts, "from", "to", "meshEnvironment", "meshKind",
+            "meshRule", "meshResource"));
+        model.meshRules().forEach(rule -> rows.append(row(escape(rule.from()), escape(rule.to()),
+            escape(rule.environment()), escape(texts.get("mesh." + rule.kind().name().toLowerCase(Locale.ROOT))),
+            escape(rule.text()), "<code>" + escape(rule.resource()) + "</code>")));
+        return "<h3>" + escape(texts.get("mesh")) + "</h3>\n" + table(rows);
     }
 
     private static String section(final String title) {

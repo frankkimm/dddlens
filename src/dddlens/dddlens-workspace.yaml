@@ -10,14 +10,42 @@ system:
   formats: [nomnoml, plantuml, html, svg]   # svg: the system and frontend diagrams also as images, as the application
 applications:
   - name: dddlens
-    version: 0.2.0
+    version: 0.3.0
     directory: ../..
     source: sources
     # helpers of the tests, the examples and the tests themselves are no part of dddlens
-    excludeModules: [dddlens-test-support, dddlens-examples, dddlens-maven-plugin-it, dddlens-acceptance-tests]
+    # the workers of the own process are an application of their own, below
+    excludeModules: [dddlens-test-support, dddlens-examples, dddlens-maven-plugin-it, dddlens-acceptance-tests,
+      dddlens-process-worker]
     config: dddlens.yaml
     output: target/self
     strict: true
+    # the chart of dddlens names the image dddlens-ui, not the name of the application
+    deployment:
+      images: [dddlens-ui]
+  # The workers of the process that brings this documentation up to date (BPMN in its resources): each step
+  # calls the web UI of dddlens over REST, which the system view shows as relation between both applications.
+  - name: dddlens-process-worker
+    version: 0.3.0
+    directory: ../../dddlens-process-worker
+    source: sources
+    config: ../../dddlens-process-worker/dddlens.yaml
+    output: target/process-worker
+    strict: true
+# The chart of dddlens itself (charts/dddlens), read from the state this repository has checked out: its tree of
+# resources per environment appears in the operations view, see docs/kubernetes.md.
+deployments:
+  sources:
+    - repository: ../..
+      ref: HEAD
+      charts:
+        - path: charts/dddlens
+          environments:
+            - name: default
+              namespace: dddlens
+            - name: docker-desktop
+              namespace: dddlens
+              values: [charts/dddlens/values-docker-desktop.yaml]
 documentation:
   enabled: true
   directory: target/self/architecture

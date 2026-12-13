@@ -9,6 +9,7 @@ import de.kimmlingen.dddlens.application.analysis.port.in.WorkspaceAnalysisResul
 import de.kimmlingen.dddlens.application.analysis.port.in.WorkspaceAnalysisResult.ApplicationAnalysis;
 import de.kimmlingen.dddlens.application.analysis.service.AnalysisService;
 import de.kimmlingen.dddlens.application.analysis.service.ContractDiscoveryService;
+import de.kimmlingen.dddlens.application.deployment.service.DeploymentDiscoveryService;
 import de.kimmlingen.dddlens.application.error.DddlensException;
 import de.kimmlingen.dddlens.application.frontend.port.out.FrontendFolderPort;
 import de.kimmlingen.dddlens.application.workspace.port.in.WorkspaceProgress.Step;
@@ -46,6 +47,7 @@ public class AnalyzeWorkspaceHandler implements AnalyzeWorkspaceUseCase {
     private final AnalysisService analysis;
     private final FrontendFolderPort frontendFolders;
     private final ContractDiscoveryService contracts;
+    private final DeploymentDiscoveryService deployments;
 
     /**
      * Creates the handler without looking for frontends.
@@ -58,6 +60,7 @@ public class AnalyzeWorkspaceHandler implements AnalyzeWorkspaceUseCase {
         this.analysis = Objects.requireNonNull(analysis, "analysis");
         this.frontendFolders = null;
         this.contracts = null;
+        this.deployments = null;
     }
 
     /**
@@ -74,6 +77,26 @@ public class AnalyzeWorkspaceHandler implements AnalyzeWorkspaceUseCase {
         this.analysis = Objects.requireNonNull(analysis, "analysis");
         this.frontendFolders = frontendFolders;
         this.contracts = contracts;
+        this.deployments = null;
+    }
+
+    /**
+     * Creates the handler that also proposes descriptions of interfaces and the sources of deliveries.
+     *
+     * @param preparation     loading of the workspace, build and resolution of an application
+     * @param analysis        the shared analysis flow
+     * @param frontendFolders looking at frontends and the ports of backends; {@code null} for none
+     * @param contracts       finding AsyncAPI descriptions in projects and dependencies; {@code null} for none
+     * @param deployments     finding definitions of deliveries and charts in the projects; {@code null} for none
+     */
+    public AnalyzeWorkspaceHandler(final WorkspacePreparationService preparation, final AnalysisService analysis,
+            final FrontendFolderPort frontendFolders, final ContractDiscoveryService contracts,
+            final DeploymentDiscoveryService deployments) {
+        this.preparation = Objects.requireNonNull(preparation, "preparation");
+        this.analysis = Objects.requireNonNull(analysis, "analysis");
+        this.frontendFolders = frontendFolders;
+        this.contracts = contracts;
+        this.deployments = deployments;
     }
 
     /**
@@ -105,7 +128,8 @@ public class AnalyzeWorkspaceHandler implements AnalyzeWorkspaceUseCase {
             }
             results.add(result);
         }
-        return new WorkspaceAnalysisResult(workspace.file(), results, frontends(workspace), proposals);
+        return new WorkspaceAnalysisResult(workspace.file(), results, frontends(workspace), proposals,
+            deployments == null ? List.of() : deployments.propose(workspace));
     }
 
     /**

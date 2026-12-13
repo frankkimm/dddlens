@@ -247,6 +247,7 @@ progress: WorkspaceProgress
 + Workspace load(Path)
 + WorkspacePreparationService.Preparation prepare(Application, RunOptions, WorkspacePreparationService.PreparationProgress)
 + WorkspacePreparationService.Preparation prepare(Application, Path, RunOptions, WorkspacePreparationService.PreparationProgress)
++ List<ProcessModelSource> processSources(List, Path, RunOptions)
 + Workspace select(Workspace, Set)
 ]
 [<AF> ProjectRevisionPort.Revision <<Model>>|
@@ -254,6 +255,7 @@ progress: WorkspaceProgress
 [<APM> ⟦d:dom⟧ Revision <<ApplicationModel>> |
 commit: String
 dirty: boolean
+remote: String
 ]
 ]
 [<AS>⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]

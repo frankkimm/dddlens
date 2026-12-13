@@ -4,6 +4,7 @@ import de.kimmlingen.dddlens.application.correction.model.EditableText;
 import de.kimmlingen.dddlens.application.wizard.model.NewApplication;
 import de.kimmlingen.dddlens.application.wizard.model.NewFrontend;
 import de.kimmlingen.dddlens.domain.api.PrefixMapping;
+import de.kimmlingen.dddlens.domain.deployment.DeploymentSettings;
 import de.kimmlingen.dddlens.domain.workspace.ApiSource;
 import de.kimmlingen.dddlens.domain.workspace.UiSettings;
 import java.nio.file.Path;
@@ -48,6 +49,15 @@ public interface WorkspaceEditPort {
      *         valid workspace file
      */
     String withCheckouts(EditableText current, String checkouts);
+
+    /**
+     * Switches fetching the missing dependencies of charts during runs on or off in the section {@code deployments}.
+     *
+     * @param current the file as read
+     * @param build   {@code true} to fetch them, which is the default and leaves the key out
+     * @return the new text, comments and order kept
+     */
+    String withBuildDependencies(EditableText current, boolean build);
 
     /**
      * Writes new content while the file still has the content it was read with.
@@ -107,6 +117,19 @@ public interface WorkspaceEditPort {
     String withFrontends(Path file, String text, List<NewFrontend> frontends);
 
     /**
+     * Adds sources of deliveries to the text of a workspace file as a new section {@code deployments}; a file that
+     * has the section already stays as it is.
+     *
+     * @param file    where the file lies, to check relative paths
+     * @param text    the text of the file
+     * @param sources the sources of deliveries
+     * @return the changed text, checked to be a valid workspace file
+     * @throws de.kimmlingen.dddlens.application.error.DddlensException with {@code INVALID_WORKSPACE} if the result
+     *                                                                   is not valid
+     */
+    String withDeployments(Path file, String text, List<DeploymentSettings.Source> sources);
+
+    /**
      * Sets the prefixes of a frontend of a workspace file; the other keys of the frontend and their comments stay.
      *
      * @param current  the file as read
@@ -146,6 +169,20 @@ public interface WorkspaceEditPort {
     String withApis(EditableText current, String application, List<ApiSource> apis);
 
     /**
+     * Adds images and charts to the entry {@code deployment} of an application, so that its deliveries are assigned to
+     * it; names it lists already stay as they are.
+     *
+     * @param current     the file as read
+     * @param application the name of the application
+     * @param images      names of images to add
+     * @param charts      paths or names of charts to add
+     * @return the changed text, checked to be a valid workspace file
+     * @throws de.kimmlingen.dddlens.application.error.DddlensException with {@code INVALID_WORKSPACE} if the result
+     *                                                                   is not valid
+     */
+    String withDeploymentHints(EditableText current, String application, List<String> images, List<String> charts);
+
+    /**
      * Declares a contract channel an external system sends to or receives from; an earlier declaration of the same
      * channel in the same direction is replaced.
      *
@@ -160,6 +197,21 @@ public interface WorkspaceEditPort {
      */
     String withExternalChannel(EditableText current, String system, boolean sends, String contract,
             String subscription);
+
+    /**
+     * Adds a further source of process models to the entry {@code processes} of an application; an equal entry is
+     * not added twice, the other entries and the comments of the file stay.
+     *
+     * @param current     the file as read
+     * @param application the name of the application
+     * @param source      the source as written in the file: a path relative to the workspace file, or a map with
+     *                    {@code repository} ({@code url} and {@code commit} or {@code tag}) and {@code directory}, or
+     *                    with {@code artifact}
+     * @return the changed text, checked to be a valid workspace file
+     * @throws de.kimmlingen.dddlens.application.error.DddlensException with {@code INVALID_WORKSPACE} if the result
+     *                                                                   is not valid
+     */
+    String withProcessSource(EditableText current, String application, Object source);
 
     /**
      * Creates a file that does not exist yet, completely or not at all.

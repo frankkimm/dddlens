@@ -66,12 +66,18 @@ ui — dddlens-ui
 ]
 ]
 [<AF> Application <<Layer>>|
+[<AF> Workspace and system <<Part>>|
+[<AS> ⟦app:app⟧ DeploymentDiscoveryService <<ApplicationService>> ]
+]
 [<AF> Wizard <<Part>>|
 [<AS> ⟦app:app⟧ InspectSourcesHandler <<ApplicationService>> ]
 [<AS> ⟦app:app⟧ WizardService <<ApplicationService>> ]
 ]
 ]
 [<AF> Domain <<Layer>>|
+[<AF> Workspace and system <<Part>>|
+[<DS> ⟦d:dom⟧ DeploymentProposal <<DomainService>> ]
+]
 [<AF> Frontends <<Part>>|
 [<DS> ⟦d:dom⟧ FrontendDetection <<DomainService>> ]
 ]
@@ -81,6 +87,8 @@ ui — dddlens-ui
 ]
 [<AF> Outbound ports <<Layer>>|
 [<AF> Workspace and system <<Part>>|
+[<SP> ⟦out:app⟧ DeploymentAnalysisPort <<SecondaryPort>> ]
+[<SP> ⟦out:app⟧ DeploymentSourcesPort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ FrontendFolderPort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ ProjectStructurePort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ WorkspacePort <<SecondaryPort>> ]
@@ -94,6 +102,8 @@ ui — dddlens-ui
 ]
 ]
 [<AF> Outbound adapters <<Layer>>|
+[<AD> ⟦a.out:aoy⟧ DeploymentExtensionsAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aog⟧ DeploymentSourcesAdapter <<Adapter>> ]
 [<AD> ⟦a.out:api⟧ FrontendFolderAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aog⟧ GitRemoteRepositoryAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter <<Adapter>> ]
@@ -103,11 +113,17 @@ ui — dddlens-ui
 ]
 [<CT>⟦a.in:ui⟧ QueryController <<Controller>>]  -> [<PP>⟦in:app⟧ InspectSourcesUseCase <<PrimaryPort>>]
 [<SP>⟦out:app⟧ WorkspaceRepositoryPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ DeploymentAnalysisPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aoy⟧ DeploymentExtensionsAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ DeploymentSourcesPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aog⟧ DeploymentSourcesAdapter <<Adapter>>]
+[<AS>⟦app:app⟧ DeploymentDiscoveryService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ DeploymentAnalysisPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ DeploymentDiscoveryService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ DeploymentSourcesPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ DeploymentDiscoveryService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ DeploymentProposal <<DomainService>>]
 [<SP>⟦out:app⟧ FrontendFolderPort <<SecondaryPort>>]  -> [<AD>⟦a.out:api⟧ FrontendFolderAdapter <<Adapter>>]
 [<PP>⟦in:app⟧ InspectSourcesUseCase <<PrimaryPort>>]  -> [<AS>⟦app:app⟧ InspectSourcesHandler <<ApplicationService>>]
 [<SP>⟦out:app⟧ ProjectFolderPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aor⟧ ProjectFolderAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ RemoteRepositoryPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aog⟧ GitRemoteRepositoryAdapter <<Adapter>>]
 [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspaceRepositoryPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DeploymentDiscoveryService <<ApplicationService>>]
 [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ FrontendFolderPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ProjectFolderPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ RemoteRepositoryPort <<SecondaryPort>>]

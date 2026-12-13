@@ -61,6 +61,10 @@ SERIALIZATION
 |
 SERIALIZATION
 ]
+[<SA> dddlens-deployment <<Module>> |
+|
+SERIALIZATION
+]
 [<SA> dddlens-java <<Module>> |
 |
 SERIALIZATION
@@ -69,6 +73,8 @@ SERIALIZATION
 |
 SERIALIZATION
 ]
+[<SA> dddlens-process <<Module>> ]
+[<SA> dddlens-renderer-bpmn <<Module>> ]
 [<SA> dddlens-renderer-nomnoml <<Module>> ]
 [<SA> dddlens-renderer-plantuml <<Module>> ]
 [<SA> dddlens-typescript <<Module>> |
@@ -90,6 +96,7 @@ SERIALIZATION
 [<SA>dddlens-adapter-out-profiles <<Module>>]  -> [<AS>dddlens-application <<Module>>]
 [<SA>dddlens-adapter-out-render <<Module>>]  -> [<AS>dddlens-application <<Module>>]
 [<SA>dddlens-adapter-out-yaml <<Module>>]  -> [<AS>dddlens-application <<Module>>]
+[<SA>dddlens-adapter-out-yaml <<Module>>]  -> [<AS>dddlens-spi <<Module>>]
 [<SA>dddlens-api <<Module>>]  -> [<AS>dddlens-application <<Module>>]
 [<SA>dddlens-api <<Module>>]  -> [<AS>dddlens-spi <<Module>>]
 [<AS>dddlens-application <<Module>>]  -> [<AR>dddlens-domain <<Module>>]
@@ -104,12 +111,18 @@ SERIALIZATION
 [<ND>dddlens-bootstrap <<Module>>]  -> [<AS>dddlens-application <<Module>>]
 [<ND>dddlens-bootstrap <<Module>>]  -> [<SA>dddlens-java <<Module>>]
 [<ND>dddlens-bootstrap <<Module>>]  -> [<SA>dddlens-output <<Module>>]
+[<ND>dddlens-bootstrap <<Module>>]  -> [<SA>dddlens-process <<Module>>]
 [<ND>dddlens-bootstrap <<Module>>]  -> [<SA>dddlens-typescript <<Module>>]
 [<PA>dddlens-cli <<Module>>]  -> [<ND>dddlens-bootstrap <<Module>>]
+[<SA>dddlens-deployment <<Module>>]  -> [<AS>dddlens-application <<Module>>]
+[<SA>dddlens-deployment <<Module>>]  -> [<AS>dddlens-spi <<Module>>]
 [<SA>dddlens-java <<Module>>]  -> [<AS>dddlens-spi <<Module>>]
 [<PA>dddlens-maven-plugin <<Module>>]  -> [<ND>dddlens-bootstrap <<Module>>]
 [<SA>dddlens-output <<Module>>]  -> [<AS>dddlens-application <<Module>>]
 [<SA>dddlens-output <<Module>>]  -> [<AS>dddlens-spi <<Module>>]
+[<SA>dddlens-process <<Module>>]  -> [<AS>dddlens-application <<Module>>]
+[<SA>dddlens-process <<Module>>]  -> [<AS>dddlens-spi <<Module>>]
+[<SA>dddlens-renderer-bpmn <<Module>>]  -> [<AS>dddlens-application <<Module>>]
 [<SA>dddlens-renderer-nomnoml <<Module>>]  -> [<AS>dddlens-application <<Module>>]
 [<SA>dddlens-renderer-plantuml <<Module>>]  -> [<AS>dddlens-application <<Module>>]
 [<AS>dddlens-spi <<Module>>]  -> [<AS>dddlens-application <<Module>>]

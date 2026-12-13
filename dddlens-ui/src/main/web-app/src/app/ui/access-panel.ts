@@ -97,7 +97,7 @@ const REJECTIONS: Record<string, TextKey> = {
           </footer>
         } @else {
           <p class="sub">{{ i18n.t('readingTypes') }}</p>
-          <div class="skeleton" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
+          <div class="skeleton" role="status" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
         }
       </aside>
     }`,

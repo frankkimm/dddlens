@@ -80,8 +80,9 @@ class ModelExportAcceptanceTest {
         final Path example = Examples.classes("order-application-only").getParent().getParent();
         final Path config = output.resolveSibling("export-off.yaml");
         final String configuration = Files.readString(example.resolve("dddlens.yaml"), StandardCharsets.UTF_8);
-        assertThat(configuration).as("the example has no output section yet").doesNotContain("\noutput:");
-        Files.writeString(config, configuration + "\noutput:\n  modelExport: false\n", StandardCharsets.UTF_8);
+        assertThat(configuration).as("the example has an output section").contains("\noutput:\n");
+        Files.writeString(config, configuration.replace("\noutput:\n", "\noutput:\n  modelExport: false\n"),
+            StandardCharsets.UTF_8);
 
         final GenerationResult result = new DddlensRunner().run(new DddlensRequest(config,
             List.of(Examples.classes("order-application-only")), Examples.classpath(), output, false));

@@ -51,6 +51,7 @@ package "Workspace" as F_Workspace <<Model>> {
     {field} ui: UiSettings
     {field} frontends: List<Frontend>
     {field} contracts: List<ApplicationContracts>
+    {field} deployment: DeploymentSettings
   }
   class "⟦d:dom⟧ Application" as C_Workspace__Application <<ValueObject>> {
     {field} name: String
@@ -112,6 +113,17 @@ package "Workspace" as F_Workspace <<Model>> {
     {field} application: String
     {field} apis: List<ApiSource>
     {field} channels: List<ApplicationContracts.ChannelDeclaration>
+    {field} processes: List<ProcessSource>
+  }
+  class "⟦d:dom⟧ DeploymentSettings" as C_Workspace__DeploymentSettings <<ValueObject>> {
+    {field} sources: List<DeploymentSettings.Source>
+    {field} repositories: List<DeploymentSettings.RepositoryMapping>
+    {field} environments: EnvironmentNaming
+    {field} timeout: Duration
+    {field} tool: Path
+    {field} catalogs: List<String>
+    {field} hints: Map<String, DeploymentSettings.Hints>
+    {field} buildDependencies: boolean
   }
   class "⟦d:dom⟧ ArtifactCoordinate" as C_Workspace__ArtifactCoordinate <<ValueObject>> {
     {field} groupId: String
@@ -147,6 +159,7 @@ package "Workspace" as F_Workspace <<Model>> {
     {field} versions: SortedMap<String, String>
     {field} timeout: Duration
     {field} isolation: ImageIsolation
+    {field} cache: boolean
   }
   class "⟦d:dom⟧ PageSettings" as C_Workspace__PageSettings <<ValueObject>> {
     {field} enabled: boolean
@@ -183,6 +196,12 @@ package "Workspace" as F_Workspace <<Model>> {
     {field} APPLICATIONS
     {field} UNUSED_INTERFACES
     {field} SYSTEM_FINDINGS
+    {field} PROCESSES
+    {field} PROCESS_MAP
+    {field} DEPLOYMENT
+    {field} ENVIRONMENT_PROPERTIES
+    {field} SYSTEM_DEPLOYMENT
+    {field} CATALOG
   }
   class "⟦d:dom⟧ EmbedMode" as C_Workspace__EmbedMode <<Enum>> {
     {field} AUTO
@@ -214,6 +233,26 @@ package "Workspace" as F_Workspace <<Model>> {
     {field} key: String
     {field} contract: String
   }
+  class "⟦d:dom⟧ ProcessSource" as C_Workspace__ProcessSource <<ValueObject>> {
+    {field} kind: ProcessSource.Kind
+    {field} path: Path
+    {field} repository: RepositorySource
+    {field} artifact: String
+  }
+  class "Source" as C_Workspace__Source <<ValueObject>> {
+    {field} repository: String
+    {field} ref: String
+    {field} paths: List<String>
+    {field} charts: List<DeploymentSettings.ChartSetting>
+  }
+  class "⟦d:dom⟧ RepositoryMapping" as C_Workspace__RepositoryMapping <<ValueObject>> {
+    {field} from: String
+    {field} to: String
+  }
+  class "⟦d:dom⟧ EnvironmentNaming" as C_Workspace__EnvironmentNaming <<ValueObject>> {
+    {field} pattern: Pattern
+    {field} from: EnvironmentNaming.Basis
+  }
   class "⟦d:dom⟧ SourceSelection" as C_Workspace__SourceSelection <<Enum>> {
     {field} AUTO
     {field} CLASSES
@@ -226,6 +265,7 @@ package "Workspace" as F_Workspace <<Model>> {
   class "⟦d:dom⟧ ImageSource" as C_Workspace__ImageSource <<Enum>> {
     {field} PLANTUML
     {field} NOMNOML
+    {field} BPMN
   }
   class "⟦d:dom⟧ ImageLayout" as C_Workspace__ImageLayout <<Enum>> {
     {field} GRAPHVIZ
@@ -245,6 +285,24 @@ package "Workspace" as F_Workspace <<Model>> {
     {field} ARTIFACT
     {field} URL
   }
+  class "Kind" as C_Workspace__Kind <<Enum>> {
+    {field} FILE
+    {field} REPOSITORY
+    {field} ARTIFACT
+  }
+  class "⟦d:dom⟧ ChartSetting" as C_Workspace__ChartSetting <<ValueObject>> {
+    {field} path: String
+    {field} environments: List<DeploymentSettings.ChartEnvironment>
+  }
+  class "⟦d:dom⟧ Basis" as C_Workspace__Basis <<Enum>> {
+    {field} NAMESPACE
+    {field} DEFINITION
+  }
+  class "⟦d:dom⟧ ChartEnvironment" as C_Workspace__ChartEnvironment <<ValueObject>> {
+    {field} name: String
+    {field} namespace: String
+    {field} values: List<String>
+  }
   C_Workspace__Workspace *-- C_Workspace__Application : applications 0..*
   C_Workspace__Workspace *-- C_Workspace__SystemSettings : system
   C_Workspace__Workspace *-- C_Workspace__DeclaredRelation : relations 0..*
@@ -252,6 +310,7 @@ package "Workspace" as F_Workspace <<Model>> {
   C_Workspace__Workspace *-- C_Workspace__UiSettings : ui
   C_Workspace__Workspace *-- C_Workspace__Frontend : frontends 0..*
   C_Workspace__Workspace *-- C_Workspace__ApplicationContracts : contracts 0..*
+  C_Workspace__Workspace *-- C_Workspace__DeploymentSettings : deployment
   C_Workspace__Application *-- C_Workspace__ArtifactCoordinate : analysis 0..*
   C_Workspace__Application *-- C_Workspace__ArtifactCoordinate : classpath 0..*
   C_Workspace__Application *-- C_Workspace__OutputLocation : output
@@ -270,6 +329,10 @@ package "Workspace" as F_Workspace <<Model>> {
   C_Workspace__Frontend *-- C_Workspace__RepositorySource : repository
   C_Workspace__ApplicationContracts *-- C_Workspace__ApiSource : apis 0..*
   C_Workspace__ApplicationContracts *-- C_Workspace__ChannelDeclaration : channels 0..*
+  C_Workspace__ApplicationContracts *-- C_Workspace__ProcessSource : processes 0..*
+  C_Workspace__DeploymentSettings *-- C_Workspace__Source : sources 0..*
+  C_Workspace__DeploymentSettings *-- C_Workspace__RepositoryMapping : repositories 0..*
+  C_Workspace__DeploymentSettings *-- C_Workspace__EnvironmentNaming : environments
   C_Workspace__ProjectSource *-- C_Workspace__RepositorySource : repository
   C_Workspace__ProjectSource *-- C_Workspace__SourceSelection : selection
   C_Workspace__ProjectSource *-- C_Workspace__FixedState : fixed
@@ -279,6 +342,11 @@ package "Workspace" as F_Workspace <<Model>> {
   C_Workspace__ImageSettings *-- C_Workspace__ImageIsolation : isolation
   C_Workspace__PageSettings *-- C_Workspace__ImageSource : source
   C_Workspace__ApiSource *-- C_Workspace__Kind : kind
+  C_Workspace__ProcessSource *-- C_Workspace__Kind : kind
+  C_Workspace__ProcessSource *-- C_Workspace__RepositorySource : repository
+  C_Workspace__Source *-- C_Workspace__ChartSetting : charts 0..*
+  C_Workspace__EnvironmentNaming *-- C_Workspace__Basis : from
+  C_Workspace__ChartSetting *-- C_Workspace__ChartEnvironment : environments 0..*
 }
 class "⟦in:app⟧ AnalyzeApplicationCommand" as C_AnalyzeApplicationCommand <<DomainCommand>> {
   {field} input: AnalysisInput
@@ -329,6 +397,7 @@ class "⟦in:app⟧ Command" as C_Command <<DomainCommand>> {
   {field} application: String
   {field} type: String
   {field} ide: Ide
+  {field} file: SourceLocation
 }
 class "⟦in:app⟧ BuildModelCommand" as C_BuildModelCommand <<DomainCommand>> {
   {field} configFile: Path
@@ -380,6 +449,9 @@ class "⟦app:app⟧ CodeStatesService" as C_CodeStatesService <<ApplicationServ
   {field} + Application application(Path, String)
   {field} + Path repository(Application)
   {field} + String resolve(Application, String)
+}
+class "⟦in:app⟧ AssignProcessMessageUseCase" as C_AssignProcessMessageUseCase <<ApplicationService>> {
+  {field} + ProcessMessageResult execute(ProcessMessageCommand)
 }
 class "⟦in:app⟧ ChangeRulesUseCase" as C_ChangeRulesUseCase <<ApplicationService>> {
   {field} + RuleChangeResult execute(RuleCommand)
@@ -438,6 +510,9 @@ class "⟦app:app⟧ CorrectionService" as C_CorrectionService <<ApplicationServ
   {field} + CorrectionResult preview(CorrectionCommand)
   {field} + CorrectionResult save(CorrectionCommand)
 }
+class "⟦app:app⟧ ProcessMessageService" as C_ProcessMessageService <<ApplicationService>> {
+  {field} + ProcessMessageResult assign(ProcessMessageCommand)
+}
 class "⟦app:app⟧ RulesService" as C_RulesService <<ApplicationService>> {
   {field} + RulesService.Analysed analysed(String, DddlensConfiguration)
   {field} + View.Configuration configuration(String)
@@ -445,6 +520,16 @@ class "⟦app:app⟧ RulesService" as C_RulesService <<ApplicationService>> {
   {field} + Thread prepareInBackground()
   {field} + RuleChangeResult preview(RuleCommand)
   {field} + RuleChangeResult save(RuleCommand)
+}
+class "⟦app:app⟧ DeploymentDiscoveryService" as C_DeploymentDiscoveryService <<ApplicationService>> {
+  {field} + List<DeploymentSettings.Source> propose(Workspace)
+  {field} + Optional<DeploymentSettings.Source> propose(String, String, Path)
+}
+class "⟦app:app⟧ DeploymentService" as C_DeploymentService <<ApplicationService>> {
+  {field} + SystemModel apply(Workspace, SystemModel)
+  {field} + SourceCopies copies(Workspace)
+  {field} + void forget()
+  {field} + DeploymentOutcome prepare(Workspace, Path, boolean)
 }
 class "⟦in:app⟧ GenerateDiagramsUseCase" as C_GenerateDiagramsUseCase <<ApplicationService>> {
   {field} + GenerationResult execute(GenerateDiagramsCommand)
@@ -467,10 +552,19 @@ class "⟦app:app⟧ DiagramPageService" as C_DiagramPageService <<ApplicationSe
 }
 class "⟦app:app⟧ DocumentationPagesService" as C_DocumentationPagesService <<ApplicationService>> {
   {field} + Page applicationPage(BuiltModel, GeneratedOutput, Provenance, List, DocumentationSettings)
+  {field} + Page applicationPage(BuiltModel, GeneratedOutput, Provenance, List, DocumentationSettings, String)
   {field} + Document architecturePage(BuiltModel, GeneratedOutput, Provenance, Path)
+  {field} + Document architecturePage(BuiltModel, GeneratedOutput, Provenance, Path, Path)
+  {field} + Document architecturePage(BuiltModel, GeneratedOutput, Provenance, Path, Path, Map)
   {field} + String relative(Path, Path)
   {field} + Document render(Page, DocumentationSettings, String, Path, Path, GeneratedOutput, DiagramNaming, Map)
+  {field} + Document render(Page, DocumentationSettings, String, Path, Path, GeneratedOutput, DiagramNaming, Map, PageSources)
+  {field} + Document render(Page, DocumentationSettings, String, Path, Path, GeneratedOutput, DiagramNaming, Map, Map)
+  {field} + Document render(Page, DocumentationSettings, String, Path, Path, GeneratedOutput, DiagramNaming, Map, Map, PageSources)
   {field} + Document render(Page, DocumentationSettings, String, Map, Map)
+  {field} + Document render(Page, DocumentationSettings, String, Map, Map, PageSources)
+  {field} + PageSources sources(Page, Provenance)
+  {field} + DocumentationPagesService withSourceFiles(BiFunction)
   {field} + List<Finding> write(Path, List, Set)
   {field} + List<Finding> writeApplication(BuiltModel, GeneratedOutput, Provenance, Path)
   {field} + PageWriteResult writePages(Path, List, Set)
@@ -482,6 +576,8 @@ class "⟦app:app⟧ DocumentationService" as C_DocumentationService <<Applicati
   {field} + BuiltModel buildModelTolerant(Path, AnalysisInput, boolean)
   {field} + GeneratedOutput generate(BuiltModel, AnalysisInput, Path)
   {field} + GeneratedOutput generate(BuiltModel, AnalysisInput, Path, boolean)
+  {field} + List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path)
+  {field} + List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path, Map)
   {field} + Map<TypeRef, String> moduleOfType(TypeInventory)
   {field} + ModuleFacts readModules(TypeInventory)
   {field} + TypeInventory readTypes(AnalysisInput)
@@ -490,12 +586,18 @@ class "⟦app:app⟧ DocumentationService" as C_DocumentationService <<Applicati
   {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput, Map)
   {field} + UseCaseKinds useCaseKinds(BuiltModel, AnalysisInput, Path)
   {field} + List<UseCaseView> useCaseViews(BuiltModel, AnalysisInput, Path)
+  {field} + DocumentationService withProcesses(ProcessAnalysisService)
 }
 class "⟦app:app⟧ ImageRenderingService" as C_ImageRenderingService <<ApplicationService>> {
   {field} + ImageRenderingService.ImageOutcome render(List, List, ImageSettings, Function)
+  {field} + ImageRenderingService.ImageOutcome renderModels(List, List, ImageSettings)
   {field} + ImageRenderingService.ImageOutcome renderTexts(List, List, ImageSettings)
   {field} + String version()
+  {field} + T withoutCache(Supplier)
   {field} + T withoutImages(Supplier)
+}
+class "⟦in:app⟧ FetchChartDependenciesUseCase" as C_FetchChartDependenciesUseCase <<ApplicationService>> {
+  {field} + DependencyBuild execute(String, String, String)
 }
 class "⟦in:app⟧ LoadApplicationFilesUseCase" as C_LoadApplicationFilesUseCase <<ApplicationService>> {
   {field} + ApplicationFiles execute(Path, String)
@@ -561,8 +663,14 @@ class "⟦app:app⟧ ComparisonService" as C_ComparisonService <<ApplicationServ
 class "⟦app:app⟧ HistoryService" as C_HistoryService <<ApplicationService>> {
   {field} + View.History history(String, int, int)
 }
+class "⟦in:app⟧ AddProcessSourceUseCase" as C_AddProcessSourceUseCase <<ApplicationService>> {
+  {field} + ProcessSourceResult execute(ProcessSourceCommand)
+}
 class "⟦in:app⟧ AssignChannelUseCase" as C_AssignChannelUseCase <<ApplicationService>> {
   {field} + ChannelDeclarationResult execute(ChannelAssignmentCommand)
+}
+class "⟦in:app⟧ AssignDeploymentUseCase" as C_AssignDeploymentUseCase <<ApplicationService>> {
+  {field} + DeploymentAssignmentResult execute(DeploymentAssignmentCommand)
 }
 class "⟦in:app⟧ ChangeSettingsUseCase" as C_ChangeSettingsUseCase <<ApplicationService>> {
   {field} + View.Settings execute(SettingsCommand)
@@ -594,12 +702,16 @@ class "⟦out:app⟧ WorkspaceEditPort" as C_WorkspaceEditPort <<SecondaryPort>>
   {field} + EditableText read(Path)
   {field} + String withApis(EditableText, String, List)
   {field} + String withApplications(EditableText, List, List)
+  {field} + String withBuildDependencies(EditableText, boolean)
   {field} + String withChannelAssignment(EditableText, String, String, String)
   {field} + String withCheckouts(EditableText, String)
   {field} + String withCommits(EditableText, Map)
+  {field} + String withDeploymentHints(EditableText, String, List, List)
+  {field} + String withDeployments(Path, String, List)
   {field} + String withExternalChannel(EditableText, String, boolean, String, String)
   {field} + String withFrontends(Path, String, List)
   {field} + String withPrefixes(EditableText, String, List)
+  {field} + String withProcessSource(EditableText, String, Object)
   {field} + String withUi(EditableText, UiSettings)
   {field} + EditableText write(Path, String, String)
 }
@@ -614,6 +726,9 @@ class "⟦app:app⟧ PendingChangesService" as C_PendingChangesService <<Applica
 }
 class "⟦app:app⟧ PrefixService" as C_PrefixService <<ApplicationService>> {
   {field} + PrefixResult set(PrefixCommand)
+}
+class "⟦app:app⟧ ProcessSourceService" as C_ProcessSourceService <<ApplicationService>> {
+  {field} + ProcessSourceResult add(ProcessSourceCommand)
 }
 class "⟦app:app⟧ RecordingService" as C_RecordingService <<ApplicationService>> {
   {field} + RecordResult record(Set, boolean, String)
@@ -656,10 +771,13 @@ class "⟦out:app⟧ BuildPort" as C_BuildPort <<SecondaryPort>> {
 }
 class "⟦out:app⟧ RepositoryCheckoutPort" as C_RepositoryCheckoutPort <<SecondaryPort>> {
   {field} + CheckedOutRepository checkout(RepositorySource, Path, boolean, Duration)
+  {field} + FetchedState checkoutRef(String, String, Path, boolean, Duration)
 }
 class "⟦out:app⟧ SystemDiagramPort" as C_SystemDiagramPort <<SecondaryPort>> {
   {field} + List<DiagramText> texts(SystemModel, SystemSettings)
+  {field} + List<DiagramText> texts(SystemModel, SystemSettings, SourceCopies)
   {field} + List<Path> write(SystemModel, SystemSettings)
+  {field} + List<Path> write(SystemModel, SystemSettings, SourceCopies)
   {field} + List<Path> writeImages(List, Set, SystemSettings)
 }
 class "⟦out:app⟧ SystemExportPort" as C_SystemExportPort <<SecondaryPort>> {
@@ -679,15 +797,18 @@ class "⟦app:app⟧ ProjectInputService" as C_ProjectInputService <<Application
   {field} + ProjectInputService.ProjectInput prepare(Application, Path, SourceSelection, RepositorySettings)
 }
 class "⟦app:app⟧ SystemOverviewService" as C_SystemOverviewService <<ApplicationService>> {
+  {field} + SourceCopies copies(Workspace)
   {field} + SystemResult create(Workspace, Collection)
   {field} + SystemResult create(Workspace, Collection, List)
   {field} + SystemResult create(Workspace, Collection, List, Map)
   {field} + Optional<SystemModel> model(Workspace, Collection)
   {field} + Optional<SystemModel> model(Workspace, Collection, List)
   {field} + Optional<SystemModel> model(Workspace, Collection, List, Map)
+  {field} + DeploymentOutcome prepareDeployment(Workspace, Path, boolean)
 }
 class "⟦app:app⟧ WorkspacePagesService" as C_WorkspacePagesService <<ApplicationService>> {
   {field} + Map<String, List<Finding>> write(Workspace, List, Map, Map, Optional, String)
+  {field} + Map<String, List<Finding>> write(Workspace, List, Map, Map, Optional, String, SourceCopies)
 }
 class "⟦app:app⟧ WorkspacePreparationService" as C_WorkspacePreparationService <<ApplicationService>> {
   {field} + CheckedOutRepository checkout(RepositorySource, Path, boolean, Duration)
@@ -696,7 +817,11 @@ class "⟦app:app⟧ WorkspacePreparationService" as C_WorkspacePreparationServi
   {field} + Workspace load(Path)
   {field} + WorkspacePreparationService.Preparation prepare(Application, RunOptions, WorkspacePreparationService.PreparationProgress)
   {field} + WorkspacePreparationService.Preparation prepare(Application, Path, RunOptions, WorkspacePreparationService.PreparationProgress)
+  {field} + List<ProcessModelSource> processSources(List, Path, RunOptions)
   {field} + Workspace select(Workspace, Set)
+}
+class "⟦d:dom⟧ DeploymentProposal" as C_DeploymentProposal <<DomainService>> {
+  {field} + Optional<DeploymentSettings.Source> propose(String, String, List, Set)
 }
 class "⟦d:dom⟧ SystemAssembler" as C_SystemAssembler <<DomainService>> {
   {field} + SystemModel assemble(Workspace, Collection)
@@ -710,6 +835,7 @@ C_AnalyzeApplicationCommand ..> C_AnalyzeApplicationUseCase : «is processed by�
 C_AnalyzeWorkspaceUseCase --> C_WorkspacePreparationService
 C_AnalyzeWorkspaceUseCase --> C_AnalysisService
 C_AnalyzeWorkspaceUseCase --> C_ContractDiscoveryService
+C_AnalyzeWorkspaceUseCase --> C_DeploymentDiscoveryService
 C_AnalyzeWorkspaceCommand ..> C_AnalyzeWorkspaceUseCase : «is processed by» AnalyzeWorkspaceHandler.execute
 C_WorkspaceTextPort ..> C_Workspace__Workspace : «provides» WorkspaceTextPort.parse
 C_CodeStatesService --> C_WorkspacePreparationService
@@ -730,9 +856,11 @@ C_AnalysisViewService --> C_WorkspacePreparationService
 C_AnalysisViewService --> C_AnalysisService
 C_CorrectionService --> C_WorkspaceSnapshotService
 C_CorrectionService --> C_AnalysisViewService
+C_ProcessMessageService --> C_WorkspaceSnapshotService
 C_RulesService --> C_WorkspaceSnapshotService
 C_RulesService --> C_WorkspacePreparationService
 C_RulesService --> C_DocumentationService
+C_AssignProcessMessageUseCase --> C_ProcessMessageService
 C_ChangeRulesUseCase --> C_RulesService
 C_CorrectAssignmentUseCase --> C_CorrectionService
 C_LoadAccessOptionsUseCase --> C_AccessCorrectionService
@@ -751,6 +879,11 @@ C_ShowEffectiveConfigurationUseCase --> C_WorkspacePreparationService
 C_ShowEffectiveConfigurationUseCase --> C_DocumentationService
 C_ShowEffectiveConfigurationCommand ..> C_ShowEffectiveConfigurationUseCase : «is processed by» ShowEffectiveConfigurationHandler.execute
 C_StartAnalysisUseCase --> C_AnalysisViewService
+C_DeploymentDiscoveryService --> C_DeploymentProposal
+C_DeploymentDiscoveryService ..> C_Workspace__Workspace : «uses»
+C_DeploymentDiscoveryService ..> C_Workspace__Workspace : «provides» DeploymentDiscoveryService.propose DeploymentSettings
+C_DeploymentDiscoveryService ..> C_Workspace__Workspace : «provides» DeploymentDiscoveryService.propose Source
+C_DeploymentService ..> C_Workspace__Workspace : «uses»
 C_DocumentationPagePort ..> C_Workspace__Workspace : «provides» DocumentationPagePort.format DocumentationFormat
 C_ImageRenderPort ..> C_Workspace__Workspace : «provides» ImageRenderPort.source ImageSource
 C_ImageRenderPort ..> C_Workspace__Workspace : «uses» ImageSettings
@@ -770,6 +903,7 @@ C_ApplicationFilesService --> C_WorkspacePreparationService
 C_StateSnapshotService --> C_WorkspaceSnapshotService
 C_StateSnapshotService ..> C_Workspace__Workspace : «uses» Application
 C_WorkspaceSnapshotService --> C_WorkspacePort
+C_FetchChartDependenciesUseCase --> C_WorkspaceSnapshotService
 C_LoadApplicationFilesUseCase --> C_ApplicationFilesService
 C_LoadViewUseCase --> C_WorkspaceSnapshotService
 C_LoadViewUseCase --> C_StateSnapshotService
@@ -794,12 +928,17 @@ C_ChannelDeclarationService --> C_WorkspaceEditPort
 C_PendingChangesService --> C_WorkspaceSnapshotService
 C_PrefixService --> C_WorkspaceSnapshotService
 C_PrefixService --> C_WorkspaceEditPort
+C_ProcessSourceService --> C_WorkspaceSnapshotService
+C_ProcessSourceService --> C_WorkspaceEditPort
 C_RecordingService --> C_WorkspaceSnapshotService
 C_RecordingService --> C_WorkspaceEditPort
 C_SettingsService --> C_WorkspaceSnapshotService
 C_SettingsService --> C_WorkspaceEditPort
 C_SettingsService --> C_RecordingService
+C_AddProcessSourceUseCase --> C_ProcessSourceService
 C_AssignChannelUseCase --> C_ChannelDeclarationService
+C_AssignDeploymentUseCase --> C_WorkspaceSnapshotService
+C_AssignDeploymentUseCase --> C_WorkspaceEditPort
 C_ChangeSettingsUseCase --> C_SettingsService
 C_CommitChangesUseCase --> C_PendingChangesService
 C_DeclareExternalChannelUseCase --> C_ChannelDeclarationService
@@ -817,6 +956,7 @@ C_WizardService --> C_WorkspaceSnapshotService
 C_WizardService --> C_WorkspacePreparationService
 C_WizardService --> C_AnalysisService
 C_WizardService --> C_ContractDiscoveryService
+C_WizardService --> C_DeploymentDiscoveryService
 C_GenerateConfigurationUseCase --> C_WizardService
 C_InspectSourcesUseCase --> C_WizardService
 C_SaveWorkspaceUseCase --> C_WizardService
@@ -836,6 +976,7 @@ C_SystemOverviewService --> C_SystemReportPort
 C_SystemOverviewService --> C_SystemExportPort
 C_SystemOverviewService --> C_ImageRenderingService
 C_SystemOverviewService --> C_DiagramPageService
+C_SystemOverviewService --> C_DeploymentService
 C_SystemOverviewService ..> C_Workspace__Workspace : «uses»
 C_WorkspacePagesService --> C_DocumentationPagesService
 C_WorkspacePagesService ..> C_Workspace__Workspace : «uses»
@@ -857,6 +998,8 @@ C_RunWorkspaceUseCase --> C_SystemOverviewService
 C_RunWorkspaceUseCase --> C_WorkspacePagesService
 C_RunWorkspaceUseCase --> C_FrontendAnalysisService
 C_RunWorkspaceCommand ..> C_RunWorkspaceUseCase : «is processed by» RunWorkspaceHandler.execute
+C_DeploymentProposal ..> C_Workspace__Workspace : «provides» DeploymentProposal.propose DeploymentSettings
+C_DeploymentProposal ..> C_Workspace__Workspace : «provides» DeploymentProposal.propose Source
 C_SystemAssembler ..> C_Workspace__Workspace : «uses»
 legend top left
 <b>Legend</b>

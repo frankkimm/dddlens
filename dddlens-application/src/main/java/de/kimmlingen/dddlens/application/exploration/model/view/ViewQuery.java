@@ -9,7 +9,8 @@ public sealed interface ViewQuery permits ViewQuery.Status, ViewQuery.System, Vi
         ViewQuery.Types, ViewQuery.Part, ViewQuery.UseCase, ViewQuery.Type, ViewQuery.Reach, ViewQuery.Interface,
         ViewQuery.Search, ViewQuery.At, ViewQuery.Frontend, ViewQuery.Route, ViewQuery.Operation,
         ViewQuery.Specification, ViewQuery.FrontendElement, ViewQuery.Channels, ViewQuery.ContractChannels,
-        ViewQuery.ContractChannel {
+        ViewQuery.ContractChannel, ViewQuery.Processes, ViewQuery.Process, ViewQuery.ProcessModel,
+        ViewQuery.ProcessStep, ViewQuery.Performers, ViewQuery.ProcessMap, DeploymentQuery {
 
     /**
      * The contract channels of the workspace with their senders and receivers.
@@ -214,5 +215,55 @@ public sealed interface ViewQuery permits ViewQuery.Status, ViewQuery.System, Vi
      * @param application the name of the application
      */
     record Channels(String application) implements ViewQuery {
+    }
+
+    /**
+     * The BPMN processes of an application.
+     *
+     * @param application the name of the application
+     */
+    record Processes(String application) implements ViewQuery {
+    }
+
+    /**
+     * The view of one process.
+     *
+     * @param application the name of the application
+     * @param process     the key of the process, optionally with {@code @number} of a version
+     */
+    record Process(String application, String process) implements ViewQuery {
+    }
+
+    /**
+     * The text of a version of a process model.
+     *
+     * @param application the name of the application
+     * @param process     the key of the process, optionally with {@code @number} of a version
+     */
+    record ProcessModel(String application, String process) implements ViewQuery {
+    }
+
+    /**
+     * The view of one step of a process.
+     *
+     * @param application the name of the application
+     * @param process     the key of the process
+     * @param element     the identifier of the element
+     */
+    record ProcessStep(String application, String process, String element) implements ViewQuery {
+    }
+
+    /**
+     * The performers of an application.
+     *
+     * @param application the name of the application
+     */
+    record Performers(String application) implements ViewQuery {
+    }
+
+    /**
+     * The process map of the system.
+     */
+    record ProcessMap() implements ViewQuery {
     }
 }

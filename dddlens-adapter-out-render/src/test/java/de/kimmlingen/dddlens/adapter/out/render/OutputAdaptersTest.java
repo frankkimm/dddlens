@@ -1,5 +1,6 @@
 package de.kimmlingen.dddlens.adapter.out.render;
 
+import de.kimmlingen.dddlens.application.diagrams.model.DiagramText;
 import de.kimmlingen.dddlens.application.diagrams.model.RenderingEnvironment;
 import de.kimmlingen.dddlens.application.diagrams.service.DiagramNaming;
 import de.kimmlingen.dddlens.application.rolemodel.model.AnalysisInput;
@@ -17,6 +18,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -62,12 +64,45 @@ class OutputAdaptersTest {
 
         assertThat(files).isSorted().extracting(file -> directory.relativize(file).toString().replace('\\', '/'))
             .containsExactlyInAnyOrder("domain/overview.nomnoml", "domain/overview.puml", "domain/overview.html",
-                "index.html", "report.md", "report.html", "model.json");
+                "index.html", "report.md", "report.html", "model.json", "assets/graphre-0.1.3.js",
+                "assets/graphre-LICENSE.txt", "assets/nomnoml-1.7.0.js", "assets/nomnoml-LICENSE.txt");
         assertThat(Files.readString(directory.resolve("report.md"), StandardCharsets.UTF_8))
             .isEqualTo("report\ntext\n");
         assertThat(Files.readString(directory.resolve("report.html"), StandardCharsets.UTF_8))
             .contains("<p><a href=\"index.html\">Overview of all diagrams</a></p>", "<p>report\ntext</p>");
         assertThat(Files.readString(directory.resolve("model.json"), StandardCharsets.UTF_8)).isEqualTo("{}\n");
+    }
+
+    @Test
+    @DisplayName("legt die Skripte der Diagrammseiten neben die Ausgaben und lädt nichts aus dem Netz")
+    void shouldLoadTheScriptsFromNextToTheOutputs() throws IOException {
+        final Diagram diagram = new Diagram(new DiagramSpec("overview", DiagramKind.DOMAIN_OVERVIEW, "Overview",
+            List.of()), "[Order]", "@startuml\n@enduml", null);
+
+        new FileOutputAdapter().write(directory, List.of(diagram), List.of(), Set.of(), environment("en", null, null));
+
+        final String page = Files.readString(directory.resolve("domain/overview.html"), StandardCharsets.UTF_8);
+        assertThat(page).contains("<script src=\"../assets/graphre-0.1.3.js\"></script>",
+            "<script src=\"../assets/nomnoml-1.7.0.js\"></script>").doesNotContain("https://", "http://");
+        assertThat(Files.readString(directory.resolve("assets/nomnoml-1.7.0.js"), StandardCharsets.UTF_8))
+            .contains("renderSvg");
+        assertThat(Files.readString(directory.resolve("assets/graphre-LICENSE.txt"), StandardCharsets.UTF_8))
+            .contains("Permission is hereby granted");
+    }
+
+    @Test
+    @DisplayName("schreibt ohne HTML-Seiten keine Skripte")
+    void shouldWriteNoScriptsWithoutPages() throws IOException {
+        final Diagram diagram = new Diagram(new DiagramSpec("overview", DiagramKind.DOMAIN_OVERVIEW, "Overview",
+            List.of()), "[Order]", "@startuml\n@enduml", null);
+
+        final var output = new DddlensConfiguration.OutputConfig(null, List.of("plantuml"), "en", null, null, null,
+            null, null);
+        new FileOutputAdapter().writeDiagrams(directory, List.of(diagram), new RenderingEnvironment(
+            new DddlensConfiguration(1, "com.example", null, null, null, null, null, null, null, output),
+            new AnalysisInput(null, null), Path.of("enhanced")));
+
+        assertThat(directory.resolve("assets")).doesNotExist();
     }
 
     @Test
@@ -128,6 +163,36 @@ class OutputAdaptersTest {
 
         assertThat(listed).contains("<a href=\"sequences/sequence-place.plantuml.svg\">Sequence place</a>");
         assertThat(Files.readString(directory.resolve("index.html"), StandardCharsets.UTF_8)).isEqualTo("images\n");
+    }
+
+    @Test
+    @DisplayName("writes the overview that lists the diagrams again with further links, as the first run listed them")
+    void shouldWriteTheOverviewAgainWithLinks() throws IOException {
+        final Diagram diagram = new Diagram(new DiagramSpec("overview", DiagramKind.DOMAIN_OVERVIEW, "Overview",
+            List.of()), "[Order]", "@startuml\n@enduml", null);
+        new FileOutputAdapter().write(directory, List.of(diagram), List.of(new Document("diagrams.md", "page")),
+            Set.of(), environment("en", null, null));
+        final String first = Files.readString(directory.resolve("index.html"), StandardCharsets.UTF_8);
+        final List<DiagramText> texts = List.of(new DiagramText("overview", "Overview", "Domain model", "domain",
+            "[Order]", "@startuml\n@enduml"), new DiagramText("sequence-Order", "Sequence Order", "Sequences",
+            "sequences", "", "@startuml\n@enduml"));
+
+        final List<Path> files = new FileOutputAdapter().writeOverview(directory, texts,
+            Map.of("System overview", "../system/index.html"), environment("en", null, null));
+
+        assertThat(files).containsExactly(directory.resolve("index.html"));
+        final String again = Files.readString(directory.resolve("index.html"), StandardCharsets.UTF_8);
+        assertThat(again).contains("<p><a href=\"../system/index.html\">System overview</a></p>",
+            "<a href=\"domain/overview.html\">Overview</a>", "<a href=\"sequences/sequence-Order.puml\">",
+            "<a href=\"diagrams.md\">");
+        assertThat(first).doesNotContain("system/index.html");
+    }
+
+    @Test
+    @DisplayName("writes no overview again without diagrams or without HTML")
+    void shouldWriteNoOverviewWithoutDiagrams() {
+        assertThat(new FileOutputAdapter().writeOverview(directory, List.of(), Map.of("System", "s.html"),
+            environment("en", null, null))).isEmpty();
     }
 
     private static RenderingEnvironment environment(final String language, final String fileNames,

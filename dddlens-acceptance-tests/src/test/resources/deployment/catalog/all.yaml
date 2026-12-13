@@ -1,0 +1,25 @@
+apiVersion: backstage.io/v1alpha1
+kind: Location
+metadata:
+  name: shop
+spec:
+  targets:
+    - ./components.yaml
+    - ./missing.yaml
+---
+apiVersion: backstage.io/v1alpha1
+kind: Domain
+metadata:
+  name: sales
+  title: Sales
+spec:
+  owner: team-sales
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: shop
+  title: Shop
+spec:
+  owner: team-sales
+  domain: sales

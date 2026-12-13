@@ -55,6 +55,9 @@ package "Application" as F_Application <<Layer>> {
   }
 }
 package "Domain" as F_Domain <<Layer>> {
+  package "Workspace and system" as F_Workspace_and_system <<Part>> {
+    class "⟦d:dom⟧ DeploymentComparison" as C_Workspace_and_system__DeploymentComparison <<DomainService>>
+  }
   package "Comparison" as F_Comparison <<Part>> {
     class "⟦d:dom⟧ ModelDiffService" as C_Comparison__ModelDiffService <<DomainService>>
     class "⟦d:dom⟧ SystemDiffService" as C_Comparison__SystemDiffService <<DomainService>>
@@ -87,6 +90,7 @@ C_Comparison__DiffService --> C_Comparison__TextFilePort
 C_Comparison__DiffService --> C_Comparison__ModelDiffService
 C_Comparison__DiffService --> C_Comparison__SystemDiffService
 C_Comparison__CompareModelsHandler --> C_Comparison__DiffService
+C_Comparison__SystemDiffService --> C_Workspace_and_system__DeploymentComparison
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |

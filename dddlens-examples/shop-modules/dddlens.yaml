@@ -29,3 +29,6 @@ classes:
   - { class: shipping.application.ShipOrderService, role: APPLICATION_SERVICE }
   - { class: shipping.adapter.in.ShipmentController, role: PRIMARY_ADAPTER }
   - { class: shipping.adapter.out.InMemoryShipments, role: SECONDARY_ADAPTER }
+
+output:
+  formats: [nomnoml, plantuml, html]   # without svg: no images, no renderers needed

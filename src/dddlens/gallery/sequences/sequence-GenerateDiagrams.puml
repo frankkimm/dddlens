@@ -49,23 +49,26 @@ participant "⟦app:app⟧ ImageRenderingService" as P31 <<ApplicationService>>
 participant "⟦a.out:aom⟧ MimaRendererProvisionAdapter" as P32 <<Adapter>>
 participant "⟦a.out:aom⟧ RendererMain" as P33 <<Adapter>>
 participant "⟦out:app⟧ ImageRenderPort" as P34 <<OutboundService>>
-participant "⟦a.out:aor⟧ ReportAdapter" as P35 <<Adapter>>
-participant "⟦a.out:aor⟧ BasisSection" as P36 <<Adapter>>
-participant "⟦a.out:aor⟧ ConventionSection" as P37 <<Adapter>>
-participant "⟦a.out:aor⟧ ExtensionSection" as P38 <<Adapter>>
-participant "⟦a.out:aor⟧ AssignmentReportWriter" as P39 <<Adapter>>
-participant "⟦app:app⟧ DiagramPageService" as P40 <<ApplicationService>>
-participant "⟦a.out:aor⟧ MarkdownDiagramPageAdapter" as P41 <<Adapter>>
-participant "⟦a.out:aor⟧ HtmlImagesPageAdapter" as P42 <<Adapter>>
-participant "⟦a.out:aor⟧ HtmlPages" as P43 <<Adapter>>
-participant "⟦a.out:out⟧ ModelExportAdapter" as P44 <<Adapter>>
-participant "⟦a.out:aor⟧ FileOutputAdapter" as P45 <<Adapter>>
-participant "⟦a.out:aor⟧ TextFiles" as P46 <<Adapter>>
-participant "⟦a.out:aor⟧ MarkdownHtml" as P47 <<Adapter>>
-participant "⟦app:app⟧ DocumentationPagesService" as P48 <<ApplicationService>>
-participant "⟦d:dom⟧ ApplicationPageAssembler" as P49 <<DomainService>>
-participant "⟦out:app⟧ DocumentationPagePort" as P50 <<OutboundService>>
-participant "⟦a.out:aor⟧ GeneratedPagesOutputAdapter" as P51 <<Adapter>>
+participant "⟦a.out:aor⟧ FileImageCacheAdapter" as P35 <<Adapter>>
+participant "⟦a.out:aor⟧ ReportAdapter" as P36 <<Adapter>>
+participant "⟦a.out:aor⟧ BasisSection" as P37 <<Adapter>>
+participant "⟦a.out:aor⟧ ConventionSection" as P38 <<Adapter>>
+participant "⟦a.out:aor⟧ ExtensionSection" as P39 <<Adapter>>
+participant "⟦a.out:aor⟧ AssignmentReportWriter" as P40 <<Adapter>>
+participant "⟦app:app⟧ DiagramPageService" as P41 <<ApplicationService>>
+participant "⟦a.out:aor⟧ MarkdownDiagramPageAdapter" as P42 <<Adapter>>
+participant "⟦app:app⟧ DocumentationPagesService" as P43 <<ApplicationService>>
+participant "⟦a.out:aor⟧ HtmlImagesPageAdapter" as P44 <<Adapter>>
+participant "⟦a.out:aor⟧ HtmlPages" as P45 <<Adapter>>
+participant "⟦a.out:out⟧ ModelExportAdapter" as P46 <<Adapter>>
+participant "⟦a.out:out⟧ UseCasesExport" as P47 <<Adapter>>
+participant "⟦a.out:aor⟧ FileOutputAdapter" as P48 <<Adapter>>
+participant "⟦a.out:aor⟧ TextFiles" as P49 <<Adapter>>
+participant "⟦a.out:aor⟧ MarkdownHtml" as P50 <<Adapter>>
+participant "⟦d:dom⟧ ApplicationPageAssembler" as P51 <<DomainService>>
+participant "⟦d:dom⟧ ProcessSection" as P52 <<DomainService>>
+participant "⟦out:app⟧ DocumentationPagePort" as P53 <<OutboundService>>
+participant "⟦a.out:aor⟧ GeneratedPagesOutputAdapter" as P54 <<Adapter>>
 [-> P1 : execute(GenerateDiagramsCommand)
 activate P1
 P1 -> P2 : generate(BuiltModel, AnalysisInput, Path)
@@ -171,67 +174,89 @@ activate P32
 P32 -> P33 : find()
 deactivate P32
 P31 -> P34 : render(List, ImageSettings)
-note right of P34 : implemented by RendererProcess, NomnomlImageRenderAdapter, PlantUmlImageRenderAdapter
+note right of P34 : implemented by RendererProcess, BpmnImageRenderAdapter, NomnomlImageRenderAdapter, PlantUmlImageRenderAdapter
 note right of P31 : internal: text,\npath,\nname
 deactivate P31
-P2 -> P35 : report(ArchitectureModel, RenderingEnvironment) [ReportPort]
-activate P35
-P35 -> P36 : lines()
-P35 -> P37 : lines()
-P35 -> P38 : lines()
-P35 -> P39 : render()
-deactivate P35
-P2 -> P40 : page(List, List, PageSettings, Set, String, String, Labels)
-activate P40
-note right of P40 : internal: entry
-P40 -> P41 : page(String, String, String, String, List) [DiagramPagePort]
-deactivate P40
-P2 -> P40 : indexPage(List, List, PageSettings, Set, String, String, Map, Labels)
-activate P40
-note right of P40 : internal: entry,\nbrowserEntry
-P40 -> P42 : page(String, String, String, PageTexts, List) [ImagesPagePort]
-activate P42
-P42 -> P43 : images()
-deactivate P42
-deactivate P40
+P2 -> P31 : renderModels(List, List, ImageSettings)
+activate P31
+note right of P31 : internal: cacheKey
+P31 -> P35 : read(String) [ImageCachePort]
+note right of P31 : internal: name
+P31 -> P32 : provide(RendererCoordinates, ImageSettings) [RendererProvisionPort]
+P31 -> P34 : render(List, ImageSettings)
+note right of P34 : implemented by RendererProcess, BpmnImageRenderAdapter, NomnomlImageRenderAdapter, PlantUmlImageRenderAdapter
+P31 -> P35 : write(String, String) [ImageCachePort]
+note right of P31 : internal: name
+deactivate P31
+P2 -> P36 : report(ArchitectureModel, RenderingEnvironment) [ReportPort]
+activate P36
+P36 -> P37 : lines()
+P36 -> P38 : lines()
+P36 -> P39 : lines()
+P36 -> P40 : render()
+deactivate P36
+P2 -> P41 : page(List, List, PageSettings, Set, String, String, Labels)
+activate P41
+note right of P41 : internal: entry
+P41 -> P42 : page(String, String, String, String, List) [DiagramPagePort]
+deactivate P41
+P2 -> P43 : relative(Path, Path)
+P2 -> P41 : indexPage(List, List, PageSettings, Set, String, String, Map, Labels)
+activate P41
+note right of P41 : internal: entry,\nbrowserEntry
+P41 -> P44 : page(String, String, String, PageTexts, List) [ImagesPagePort]
+activate P44
+P44 -> P45 : images()
+deactivate P44
+deactivate P41
 note right of P2 : internal: pictures
-P2 -> P44 : exports(ArchitectureModel, RenderingEnvironment, List) [ModelExportPort]
-P2 -> P45 : write(Path, List, List, Set, RenderingEnvironment) [OutputPort]
-activate P45
-P45 -> P46 : write()
-P45 -> P43 : page()
-P45 -> P43 : index()
-P45 -> P47 : page()
-deactivate P45
-P2 -> P48 : architecturePage(BuiltModel, GeneratedOutput, Provenance, Path)
+P2 -> P46 : exports(ArchitectureModel, RenderingEnvironment, List) [ModelExportPort]
+activate P46
+P46 -> P47 : of()
+P46 -> P47 : paths()
+deactivate P46
+P2 -> P48 : write(Path, List, List, Set, RenderingEnvironment) [OutputPort]
 activate P48
-P48 -> P49 : assemble(ApplicationPageInput)
-activate P49
-note right of P49 : internal: add,\npageId
-deactivate P49
-P48 -> P50 : format()
-note right of P50 : implemented by AsciiDocPageAdapter, HtmlPageAdapter, MarkdownPageAdapter
-note right of P48 : internal: first
-P48 -> P50 : render(Page, PageContext)
-note right of P50 : implemented by AsciiDocPageAdapter, HtmlPageAdapter, MarkdownPageAdapter
+P48 -> P49 : write()
+P48 -> P45 : page()
+P48 -> P45 : writeAssets()
+P48 -> P45 : index()
+P48 -> P50 : page()
 deactivate P48
-P2 -> P48 : writeApplication(BuiltModel, GeneratedOutput, Provenance, Path)
-activate P48
-P48 -> P49 : assemble(ApplicationPageInput)
-activate P49
-note right of P49 : internal: add,\npageId
-deactivate P49
-P48 -> P50 : format()
-note right of P50 : implemented by AsciiDocPageAdapter, HtmlPageAdapter, MarkdownPageAdapter
-note right of P48 : internal: first
-P48 -> P50 : render(Page, PageContext)
-note right of P50 : implemented by AsciiDocPageAdapter, HtmlPageAdapter, MarkdownPageAdapter
-P48 -> P51 : write(Path, List, Set) [PageOutputPort]
+P2 -> P43 : architecturePage(BuiltModel, GeneratedOutput, Provenance, Path)
+activate P43
+P43 -> P51 : assemble(ApplicationPageInput)
 activate P51
-P51 -> P46 : write()
+note right of P51 : internal: add,\npageId
 deactivate P51
-note right of P48 : internal: relative
-deactivate P48
+P43 -> P52 : diagramId(String)
+note right of P43 : internal: relative
+P43 -> P53 : format()
+note right of P53 : implemented by AsciiDocPageAdapter, HtmlPageAdapter, MarkdownPageAdapter
+note right of P43 : internal: first,\nrelative,\nsources
+P43 -> P53 : render(Page, PageContext)
+note right of P53 : implemented by AsciiDocPageAdapter, HtmlPageAdapter, MarkdownPageAdapter
+deactivate P43
+P2 -> P43 : writeApplication(BuiltModel, GeneratedOutput, Provenance, Path)
+activate P43
+P43 -> P51 : assemble(ApplicationPageInput)
+activate P51
+note right of P51 : internal: add,\npageId
+deactivate P51
+P43 -> P52 : diagramId(String)
+note right of P43 : internal: relative
+P43 -> P53 : format()
+note right of P53 : implemented by AsciiDocPageAdapter, HtmlPageAdapter, MarkdownPageAdapter
+note right of P43 : internal: first
+P43 -> P53 : render(Page, PageContext)
+note right of P53 : implemented by AsciiDocPageAdapter, HtmlPageAdapter, MarkdownPageAdapter
+P43 -> P54 : write(Path, List, Set) [PageOutputPort]
+activate P54
+P54 -> P49 : write()
+deactivate P54
+note right of P43 : internal: relative
+note right of P43 : internal: sources
+deactivate P43
 deactivate P2
 deactivate P1
 legend top left

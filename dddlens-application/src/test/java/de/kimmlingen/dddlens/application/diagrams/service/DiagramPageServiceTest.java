@@ -64,12 +64,16 @@ class DiagramPageServiceTest {
     }
 
     @Test
-    @DisplayName("writes no page when it is switched off, without images or without diagrams")
+    @DisplayName("writes no page when it is switched off, without images or without diagrams; by default with images")
     void shouldWriteNoPage() {
         assertThat(service.page(List.of(OVERVIEW), ALL, PageSettings.disabled(), Set.of(), "T", "", Labels.of("en")))
             .isEmpty();
+        assertThat(service.page(List.of(OVERVIEW), List.of("nomnoml", "plantuml", "html"), PageSettings.defaults(),
+            Set.of(), "T", "", Labels.of("en"))).isEmpty();
+        // without formats the default holds svg: the page is written
         assertThat(service.page(List.of(OVERVIEW), null, PageSettings.defaults(), Set.of(), "T", "",
-            Labels.of("en"))).isEmpty();
+            Labels.of("en"))).isPresent();
+        pages.clear();
         assertThat(service.page(List.of(), ALL, PageSettings.defaults(), Set.of(), "T", "", Labels.of("en")))
             .isEmpty();
         assertThat(pages).isEmpty();

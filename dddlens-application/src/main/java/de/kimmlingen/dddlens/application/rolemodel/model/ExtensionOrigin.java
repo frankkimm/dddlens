@@ -15,7 +15,10 @@ public enum ExtensionOrigin {
     COMMAND_LINE,
 
     /** A dependency of the Maven plugin in the POM of the project. */
-    MAVEN_PLUGIN;
+    MAVEN_PLUGIN,
+
+    /** Loaded by dddlens itself when the workspace needs it, e.g. for deliveries. */
+    ON_DEMAND;
 
     /**
      * Returns the origin in lower case with hyphens, as it appears in reports and exports.

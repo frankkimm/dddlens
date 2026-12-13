@@ -1,6 +1,7 @@
 package de.kimmlingen.dddlens.adapter.out.java.settings;
 
 import de.kimmlingen.dddlens.application.rolemodel.model.AnalysisInput;
+import de.kimmlingen.dddlens.application.rolemodel.model.Provenance;
 import de.kimmlingen.dddlens.domain.adapter.ConfigurationValue;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -49,6 +50,43 @@ class ApplicationSettingsAdapterTest {
             Map.entry("dev", "events"), Map.entry("test", "events"));
         assertThat(values.get("events.artemis.address").fixedValues()).containsExactly("events");
         assertThat(values.get("events.artemis.routing").values()).containsExactly(Map.entry("", "ANYCAST"));
+        assertThat(values.get("events.artemis.address").places()).containsExactly(
+            Map.entry("", "application.yaml:3"), Map.entry("dev", "application.yaml:8"),
+            Map.entry("test", "application.yaml:12"));
+    }
+
+    @Test
+    @DisplayName("names a file by its path in the sources of the module of its classes, else the one of that name")
+    void shouldNameTheFileByItsPathInTheSources() throws IOException {
+        final Path module = folder.resolve("orders");
+        final Path classes = Files.createDirectories(module.resolve("target/classes"));
+        final Path resources = Files.createDirectories(module.resolve("src/main/resources"));
+        Files.writeString(classes.resolve("application.yaml"), "orders:\n  queue: ${QUEUE:orders}\n",
+            StandardCharsets.UTF_8);
+        Files.copy(classes.resolve("application.yaml"), resources.resolve("application.yaml"));
+        final Path built = Files.createDirectories(folder.resolve("elsewhere"));
+        Files.createDirectories(folder.resolve("other/src/main/resources"));
+        Files.writeString(folder.resolve("other/src/main/resources/application-dev.yaml"), "a: b\n",
+            StandardCharsets.UTF_8);
+        Files.createDirectories(folder.resolve("orders/node_modules/x/src/main/resources"));
+        Files.writeString(folder.resolve("orders/node_modules/x/src/main/resources/application-dev.yaml"), "a: c\n",
+            StandardCharsets.UTF_8);
+
+        final Map<String, ConfigurationValue> values = adapter.read(new AnalysisInput(List.of(classes), List.of(),
+            new Provenance("orders", null, null)
+                .withSources(null, folder)));
+
+        // the line with the placeholder and its default, in the module of the classes
+        assertThat(values.get("orders.queue").places()).containsExactly(Map.entry("",
+            "orders/src/main/resources/application.yaml:2"));
+        // classes built outside the sources: the one file of that name, not one of a folder without modules
+        assertThat(ApplicationSettingsAdapter.located(built, "application-dev.yaml:1", folder))
+            .isEqualTo("other/src/main/resources/application-dev.yaml:1");
+        // without the sources or without a file of that name the place stays as it was
+        assertThat(ApplicationSettingsAdapter.located(classes, "application.yaml:2", null))
+            .isEqualTo("application.yaml:2");
+        assertThat(ApplicationSettingsAdapter.located(built, "application-test.yaml:1", folder))
+            .isEqualTo("application-test.yaml:1");
     }
 
     @Test
@@ -64,6 +102,8 @@ class ApplicationSettingsAdapterTest {
 
         assertThat(values.get("orders.topic").values()).containsExactly(Map.entry("", "orders.placed"),
             Map.entry("prod", "${ORDERS_TOPIC}"));
+        assertThat(values.get("orders.topic").places()).containsExactly(Map.entry("", "application.properties:2"),
+            Map.entry("prod", "application.properties:3"));
     }
 
     @Test
@@ -88,6 +128,9 @@ class ApplicationSettingsAdapterTest {
         assertThat(values.get("billing.queue").values()).containsExactly(Map.entry("", "billing"),
             Map.entry("cloud", "billing-cloud"), Map.entry("local", "billing-local"));
         assertThat(values).doesNotContainKey("spring.config.activate.on-profile");
+        // each document of the YAML file has its own lines; a profile file names its own file
+        assertThat(values.get("billing.queue").places()).containsExactly(Map.entry("", "application.yml:2"),
+            Map.entry("cloud", "application.yml:9"), Map.entry("local", "application-local.properties:1"));
     }
 
     @Test

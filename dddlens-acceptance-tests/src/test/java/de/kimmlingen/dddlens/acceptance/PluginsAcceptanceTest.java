@@ -142,6 +142,7 @@ class PluginsAcceptanceTest {
             new PluginChoice(), () -> new DddlensRunner(ExampleArtifactResolution.examples()).extensions());
 
         assertThat(out.toString()).contains("extensions:", "java (language)", "java-kafka (technology)",
+            "java-zeebe (technology)", "process-zeebe (process-model)",
             "json (export)", "built-in");
     }
 

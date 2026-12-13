@@ -7,11 +7,12 @@ import { Page } from '../core/page';
 import { ProblemNote } from '../ui/problem-note';
 import { CallTable } from '../ui/call-table';
 import { RefLink } from '../ui/ref-link';
+import { ReachedFromOutside } from './reachability';
 
 /** An operation of a description of interfaces with its endpoint and the calls and routes of the frontends using it. */
 @Component({
   selector: 'dl-operation',
-  imports: [RouterLink, RefLink, ProblemNote, CallTable],
+  imports: [RouterLink, RefLink, ProblemNote, CallTable, ReachedFromOutside],
   template: `
     @if (view.problem(); as problem) {
       <dl-problem [problem]="problem" />
@@ -31,9 +32,12 @@ import { RefLink } from '../ui/ref-link';
           <h2 class="h3">{{ i18n.t('calls') }}</h2>
           <dl-call-table [frontend]="v.frontend.id" [calls]="v.calls" />
         </section>
+        @if (v.row.application; as application) {
+          <dl-reached-from-outside [app]="application.id" [operations]="[v.row.method + ' ' + v.row.path]" />
+        }
       </div>
     } @else {
-      <div class="skeleton" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
+      <div class="skeleton" role="status" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
     }`,
   styles: `
     .title { font-size: 20px; margin-bottom: 4px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; overflow-wrap: anywhere; }

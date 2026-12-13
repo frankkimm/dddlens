@@ -78,6 +78,20 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SystemView' }
         '422': { $ref: '#/components/responses/Problem' }
+  /api/query/system/processes:
+    get:
+      tags: [query]
+      operationId: getProcessMap
+      summary: The process map of the system, the processes of the applications with what they reach
+      parameters:
+        - $ref: '#/components/parameters/State'
+      responses:
+        '200':
+          description: The process map; empty without processes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProcessMapView' }
+        '422': { $ref: '#/components/responses/Problem' }
   /api/query/system/contract-channels:
     get:
       tags: [query]
@@ -233,6 +247,115 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ChannelsView' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/query/apps/{app}/processes:
+    get:
+      tags: [query]
+      operationId: getProcesses
+      summary: The BPMN processes of an application with versions, deployment and bound steps
+      parameters:
+        - $ref: '#/components/parameters/State'
+        - $ref: '#/components/parameters/App'
+      responses:
+        '200':
+          description: The processes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProcessesView' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/query/apps/{app}/processes/{id}:
+    get:
+      tags: [query]
+      operationId: getProcess
+      summary: One process with the elements of a version, their work types and performers
+      parameters:
+        - $ref: '#/components/parameters/State'
+        - $ref: '#/components/parameters/App'
+        - { name: id, in: path, required: true, schema: { type: string }, description: 'key of the process, optionally with @number of a version' }
+      responses:
+        '200':
+          description: The process
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProcessView' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/query/apps/{app}/processes/{id}/model:
+    get:
+      tags: [query]
+      operationId: getProcessModel
+      summary: The BPMN text of a version of a process, for drawing it
+      parameters:
+        - $ref: '#/components/parameters/State'
+        - $ref: '#/components/parameters/App'
+        - { name: id, in: path, required: true, schema: { type: string }, description: 'key of the process, optionally with @number of a version' }
+      responses:
+        '200':
+          description: The text
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProcessModelView' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/query/apps/{app}/processes/{id}/steps/{element}:
+    get:
+      tags: [query]
+      operationId: getProcessStep
+      summary: One step of a process with the chains of its performers into use cases, ports, adapters and endpoints
+      parameters:
+        - $ref: '#/components/parameters/State'
+        - $ref: '#/components/parameters/App'
+        - { name: id, in: path, required: true, schema: { type: string }, description: key of the process }
+        - { name: element, in: path, required: true, schema: { type: string }, description: identifier of the element }
+      responses:
+        '200':
+          description: The step
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProcessStepView' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/query/apps/{app}/performers:
+    get:
+      tags: [query]
+      operationId: getPerformers
+      summary: The performers of an application, the open ones and a proposal for processes.workers
+      parameters:
+        - $ref: '#/components/parameters/State'
+        - $ref: '#/components/parameters/App'
+      responses:
+        '200':
+          description: The performers
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PerformersView' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/query/apps/{app}/properties:
+    get:
+      tags: [query]
+      operationId: getProperties
+      summary: The values of the properties an application reads per environment it is delivered to, with the way each takes
+      parameters:
+        - $ref: '#/components/parameters/State'
+        - $ref: '#/components/parameters/App'
+      responses:
+        '200':
+          description: The properties per environment
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PropertiesView' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/query/apps/{app}/reachability:
+    get:
+      tags: [query]
+      operationId: getApplicationReachability
+      summary: The paths from outside to the operations of an application per environment
+      parameters:
+        - $ref: '#/components/parameters/State'
+        - $ref: '#/components/parameters/App'
+      responses:
+        '200':
+          description: The paths from outside
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReachabilityView' }
         '404': { $ref: '#/components/responses/Problem' }
   /api/query/apps/{app}/types:
     get:
@@ -698,6 +821,18 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SettingsView' }
         '422': { $ref: '#/components/responses/Problem' }
+  /api/query/machine:
+    get:
+      tags: [query]
+      operationId: getMachine
+      summary: The central folder of dddlens on this computer with its caches and start scripts, and the local Maven repository
+      responses:
+        '200':
+          description: The settings of this computer
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MachineView' }
+        '422': { $ref: '#/components/responses/Problem' }
   /api/query/apps/{app}/changes:
     get:
       tags: [query]
@@ -726,6 +861,127 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/AnalysisView' }
+  /api/query/deployment:
+    get:
+      tags: [query]
+      operationId: getDeployment
+      summary: The environment matrix with the delivery definitions, the catalogue and the findings about deliveries
+      parameters:
+        - $ref: '#/components/parameters/State'
+      responses:
+        '200':
+          description: The operations of the workspace
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeploymentView' }
+  /api/query/deployment/reachability:
+    get:
+      tags: [query]
+      operationId: getReachability
+      summary: The paths from outside to the operations of all applications per environment
+      parameters:
+        - $ref: '#/components/parameters/State'
+      responses:
+        '200':
+          description: The paths from outside
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReachabilityView' }
+  /api/query/deployment/mesh:
+    get:
+      tags: [query]
+      operationId: getMesh
+      summary: The rules of network and mesh at the connections of the system per environment
+      parameters:
+        - $ref: '#/components/parameters/State'
+      responses:
+        '200':
+          description: The rules at the connections
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MeshView' }
+  /api/query/deployment/compare/{app}:
+    get:
+      tags: [query]
+      operationId: getDeploymentComparison
+      summary: The differences of what is delivered of an application in two environments
+      parameters:
+        - { name: app, in: path, required: true, schema: { type: string } }
+        - { name: from, in: query, required: true, schema: { type: string }, description: the first environment }
+        - { name: to, in: query, required: true, schema: { type: string }, description: the second environment }
+        - $ref: '#/components/parameters/State'
+      responses:
+        '200':
+          description: The differences
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EnvironmentComparisonView' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/query/deployment/icons:
+    get:
+      tags: [query]
+      operationId: getDeploymentIcons
+      summary: The icons of the kinds of resources
+      parameters:
+        - $ref: '#/components/parameters/State'
+      responses:
+        '200':
+          description: The icons by kind
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeploymentIconsView' }
+  /api/query/deployment/sources:
+    get:
+      tags: [query]
+      operationId: getDeploymentSource
+      summary: A file of a copy of a repository fetched for the deliveries; only repositories and states the deliveries name
+      parameters:
+        - $ref: '#/components/parameters/State'
+        - { name: repository, in: query, required: true, schema: { type: string } }
+        - { name: ref, in: query, required: false, schema: { type: string } }
+        - { name: path, in: query, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: The file
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeploymentSourceView' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/query/deployment/{environment}/{app}:
+    get:
+      tags: [query]
+      operationId: getDeploymentTree
+      summary: The tree of resources of an application in an environment
+      parameters:
+        - $ref: '#/components/parameters/State'
+        - { name: environment, in: path, required: true, schema: { type: string } }
+        - { name: app, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: The tree
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeploymentTreeView' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/query/deployment/{environment}/{app}/resources/{namespace}/{kind}/{name}:
+    get:
+      tags: [query]
+      operationId: getDeploymentResource
+      summary: One resource of the tree with what it means, its source and its findings; secrets without values
+      parameters:
+        - $ref: '#/components/parameters/State'
+        - { name: environment, in: path, required: true, schema: { type: string } }
+        - { name: app, in: path, required: true, schema: { type: string } }
+        - { name: namespace, in: path, required: true, schema: { type: string } }
+        - { name: kind, in: path, required: true, schema: { type: string } }
+        - { name: name, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: The resource
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeploymentResourceView' }
+        '404': { $ref: '#/components/responses/Problem' }
   /api/query/reach/{kind}/{id}:
     get:
       tags: [query]
@@ -801,6 +1057,49 @@ paths:
         '404': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
+  /api/command/deployment/sources/open:
+    post:
+      tags: [command]
+      operationId: openDeploymentSourceInIde
+      summary: Opens a file of a copy of the deliveries in a development environment on this computer, at a line
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SourceOpenRequest' }
+      responses:
+        '200':
+          description: What was opened; opened is false if no program was found
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IdeOpened' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/command/deployment/charts/dependencies:
+    post:
+      tags: [command]
+      operationId: fetchChartDependencies
+      summary: Fetches the charts a chart of the deliveries depends on into its copy, like helm dependency build; the next run renders them along
+      description: Contacts the repositories the chart names, with the configuration of Helm of the user. A failure is an answer, not an error.
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ChartDependenciesRequest' }
+      responses:
+        '200':
+          description: Whether the dependencies are in place, or why not
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChartDependencies' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
   /api/command/apps/{app}/types/{id}/open:
     post:
       tags: [command]
@@ -870,6 +1169,27 @@ paths:
         '400': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
+  /api/command/workspace/deployment-assignments:
+    post:
+      tags: [command]
+      operationId: assignDeployment
+      summary: Names images and charts of an application in the workspace file so that its deliveries are assigned to it; the next full run uses them
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DeploymentAssignmentRequest' }
+      responses:
+        '200':
+          description: The images and charts the workspace now names for the application
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeploymentAssignmentResult' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
   /api/command/workspace/channel-assignments:
     post:
       tags: [command]
@@ -888,6 +1208,48 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ChannelDeclarationResult' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/command/workspace/processes:
+    post:
+      tags: [command]
+      operationId: addProcessSource
+      summary: Adds a further source of process models to an application, in the workspace file; the next full run reads it
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProcessSourceRequest' }
+      responses:
+        '200':
+          description: The sources the workspace now names for the application
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProcessSourceResult' }
+        '400': { $ref: '#/components/responses/Problem' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
+  /api/command/workspace/process-messages:
+    post:
+      tags: [command]
+      operationId: assignProcessMessage
+      summary: Assigns a message of a process to a channel or contract channel in the configuration of the application; the next run uses it
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProcessMessageRequest' }
+      responses:
+        '200':
+          description: The assignments the configuration now holds
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProcessMessageResult' }
         '400': { $ref: '#/components/responses/Problem' }
         '403': { $ref: '#/components/responses/Problem' }
         '404': { $ref: '#/components/responses/Problem' }
@@ -1192,6 +1554,56 @@ paths:
         '403': { $ref: '#/components/responses/Problem' }
         '409': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/Problem' }
+  /api/command/machine:
+    post:
+      tags: [command]
+      operationId: changeMachine
+      summary: Keeps another local Maven repository or central folder in the settings of this computer
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MachineRequest' }
+      responses:
+        '200':
+          description: The settings of this computer now
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MachineView' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/command/machine/cache/clear:
+    post:
+      tags: [command]
+      operationId: clearMachineCache
+      summary: Empties the caches in the central folder; what dddlens needs is fetched again
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      responses:
+        '200':
+          description: The settings of this computer now
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MachineView' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
+  /api/command/machine/scripts:
+    post:
+      tags: [command]
+      operationId: installStartScripts
+      summary: Writes the start scripts of the running program into bin/ of the central folder; the PATH stays as it is
+      parameters:
+        - $ref: '#/components/parameters/Key'
+      responses:
+        '200':
+          description: The settings of this computer with the scripts written
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MachineView' }
+        '403': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/Problem' }
   /api/command/apps/{app}/changes/discard:
     post:
       tags: [command]
@@ -1347,7 +1759,10 @@ components:
     ElementKind:
       type: string
       enum: [SYSTEM, APPLICATION, PART, MODULE, USE_CASE, TYPE, TABLE, EXTERNAL, CHANNEL, INTERFACE, FRONTEND, ROUTE,
-        OPERATION, SPECIFICATION, FRONTEND_ELEMENT, CONTRACT_CHANNEL]
+        OPERATION, SPECIFICATION, FRONTEND_ELEMENT, CONTRACT_CHANNEL, MESSAGE, CONTRACT_OPERATION, PROCESS,
+        PROCESS_VERSION, PROCESS_STEP, PROCESS_MESSAGE, PROCESS_ERROR, WORK_TYPE, PROCESS_PERFORMER, ENVIRONMENT,
+        DELIVERY, RESOURCE, CHART, VALUES_FILE, CATALOG_ENTRY, PRODUCT_SYSTEM, BUSINESS_AREA, CATALOG_API,
+        PROCESS_DELIVERY, PROPERTY]
     ElementRef:
       type: object
       required: [kind, application, id, label]
@@ -2442,7 +2857,7 @@ components:
         record: { type: boolean }
         message: { type: [string, 'null'] }
         build: { type: [boolean, 'null'], description: false to take the classes as they are; default true }
-        source: { type: [string, "null"], enum: [classes, sources, null], description: "without build: classes reads only the compiled classes, sources compiles the sources; with build the workspace file decides" }
+        source: { type: [string, "null"], enum: [classes, sources, null], description: "without build: classes reads only the compiled classes, sources compiles the sources, null takes the source the workspace file sets for each application; with build the workspace file decides" }
         current: { type: [boolean, 'null'], description: "true to analyse what the project directories have checked out, also where the workspace file fixes a commit or tag" }
         images: { type: [boolean, 'null'], description: "false to render no images and leave those of earlier runs as they are; default true" }
     CommitRequest:
@@ -2546,10 +2961,34 @@ components:
         graphvizDot: { type: [string, 'null'], description: path of the Graphviz program for this computer; empty to look for it; null leaves it }
         intellij: { type: [string, 'null'], description: path of the program of IntelliJ IDEA for this computer; empty to look for it; null leaves it }
         vscode: { type: [string, 'null'], description: path of the program of VS Code for this computer; empty to look for it; null leaves it }
+        buildDependencies: { type: [boolean, 'null'], description: whether runs fetch missing dependencies of charts; null leaves it as it is }
+    MachineView:
+      type: object
+      description: What dddlens keeps on this computer for all workspaces
+      required: [home, homeOrigin, homeSetting, cache, cacheBytes, mavenRepository, mavenRepositoryUsed, bin, binOnPath,
+        pathHint, scriptsWritten]
+      properties:
+        home: { type: string, description: the central folder the running process uses }
+        homeOrigin: { type: string, enum: [property, environment, settings, default], description: what named the central folder }
+        homeSetting: { type: [string, 'null'], description: the central folder kept in the settings, used from the next start on }
+        cache: { type: string, description: the folder of the caches }
+        cacheBytes: { type: integer, format: int64, description: size of all caches in bytes }
+        mavenRepository: { type: [string, 'null'], description: the local Maven repository kept in the settings; null for the one of Maven }
+        mavenRepositoryUsed: { type: string, description: the local Maven repository artifacts are resolved in now }
+        bin: { type: string, description: the folder of the start scripts }
+        binOnPath: { type: boolean, description: whether that folder is on the PATH }
+        pathHint: { type: string, description: a command that adds the folder to the PATH on this system }
+        scriptsWritten: { type: array, items: { type: string }, description: the start scripts just written }
+    MachineRequest:
+      type: object
+      description: New values for the settings of this computer
+      properties:
+        mavenRepository: { type: [string, 'null'], description: local Maven repository; empty for the one of Maven; null leaves it }
+        home: { type: [string, 'null'], description: central folder from the next start on; empty for the default; null leaves it }
     SettingsView:
       type: object
       required: [recording, quickRun, commitMessage, repository, branch, blocked, file, fingerprint, checkouts, checkoutsSet,
-        graphvizDot, graphvizUsed, machineFile, intellij, intellijUsed, vscode, vscodeUsed]
+        graphvizDot, graphvizUsed, machineFile, intellij, intellijUsed, vscode, vscodeUsed, buildDependencies]
       properties:
         recording: { type: boolean }
         quickRun: { type: boolean }
@@ -2568,6 +3007,7 @@ components:
         intellijUsed: { type: [string, 'null'], description: the program that opens files in IntelliJ IDEA now }
         vscode: { type: [string, 'null'], description: path of the program of VS Code set for this computer }
         vscodeUsed: { type: [string, 'null'], description: the program that opens files in VS Code now }
+        buildDependencies: { type: [boolean, 'null'], description: whether runs fetch missing dependencies of charts, which contacts the repositories the charts name; null if the workspace names no deliveries }
     PrefixRequest:
       type: object
       required: [prefix, application, rewrite]
@@ -2610,6 +3050,356 @@ components:
         basis: { type: [string, 'null'], description: 'what the assignment rests on: workspace, message-type or address' }
         candidates: { type: array, items: { type: string }, description: contract channels to choose from }
         contractTitle: { type: [string, 'null'], description: title of the assigned contract channel, else its name }
+    DeploymentView:
+      type: object
+      required: [environments, rows, processes, definitions, catalog, findings, layout]
+      properties:
+        environments: { type: array, items: { $ref: '#/components/schemas/EnvironmentColumn' } }
+        rows: { type: array, items: { $ref: '#/components/schemas/MatrixRow' } }
+        processes: { type: array, items: { $ref: '#/components/schemas/ProcessEnvironmentRow' }, description: the processes of the delivered applications with the cells of their application }
+        definitions: { type: array, items: { $ref: '#/components/schemas/DefinitionRow' } }
+        catalog: { type: array, items: { $ref: '#/components/schemas/CatalogRow' } }
+        findings: { type: array, items: { $ref: '#/components/schemas/DeploymentFinding' } }
+        layout: { $ref: '#/components/schemas/EnvironmentLayout' }
+    EnvironmentLayout:
+      type: object
+      description: From the threshold on the tables have one row per environment, grouped by cluster, prefix of the name or folder of the definitions
+      required: [rotated, threshold, basis, groups]
+      properties:
+        rotated: { type: boolean }
+        threshold: { type: integer }
+        basis: { type: string, enum: [NONE, CLUSTER, PREFIX, FOLDER] }
+        groups: { type: array, items: { $ref: '#/components/schemas/EnvironmentGroup' } }
+    EnvironmentGroup:
+      type: object
+      required: [name, environments]
+      properties:
+        name: { type: [string, 'null'], description: the cluster, prefix or folder; null for the environments without }
+        environments: { type: array, items: { type: string } }
+    EnvironmentColumn:
+      type: object
+      required: [id, namespace, cluster]
+      properties:
+        id: { type: string }
+        namespace: { type: [string, 'null'] }
+        cluster: { type: [string, 'null'] }
+    MatrixRow:
+      type: object
+      required: [application, component, system, cells]
+      properties:
+        application: { $ref: '#/components/schemas/ElementRef' }
+        component: { type: [string, 'null'] }
+        system: { type: [string, 'null'], description: product system the catalogue names; rows come grouped by it }
+        cells:
+          type: array
+          items:
+            oneOf:
+              - { $ref: '#/components/schemas/MatrixCell' }
+              - { type: 'null' }
+    MatrixCell:
+      type: object
+      required: [environment, charts, ref, commit, images, rendering, resources, findings, differs]
+      properties:
+        environment: { type: string }
+        charts: { type: array, items: { type: string } }
+        ref: { type: [string, 'null'] }
+        commit: { type: [string, 'null'] }
+        images: { type: array, items: { type: string } }
+        rendering: { type: string, enum: [RENDERED, NOT_RENDERED, NOT_IN_WORKSPACE] }
+        resources: { type: integer }
+        findings: { type: integer }
+        differs: { type: boolean, description: whether chart or images differ from the environment before }
+    ProcessEnvironmentRow:
+      type: object
+      required: [process, application, cells, differs]
+      properties:
+        process: { $ref: '#/components/schemas/ElementRef' }
+        application: { $ref: '#/components/schemas/ElementRef' }
+        cells:
+          type: array
+          items:
+            oneOf:
+              - { $ref: '#/components/schemas/MatrixCell' }
+              - { type: 'null' }
+        differs: { type: boolean, description: whether the versions differ between the environments }
+    DefinitionRow:
+      type: object
+      required: [id, kind, parent, origin, source]
+      properties:
+        id: { type: string }
+        kind: { type: string }
+        parent: { type: [string, 'null'] }
+        origin: { type: [string, 'null'], description: 'file:line' }
+        source:
+          oneOf:
+            - { $ref: '#/components/schemas/SourceLink' }
+            - { type: 'null' }
+    CatalogRow:
+      type: object
+      required: [kind, name, title, owner, system, application, file, lifecycle, provides, consumes, links]
+      properties:
+        kind: { type: string }
+        name: { type: string }
+        title: { type: [string, 'null'] }
+        owner: { type: [string, 'null'] }
+        system: { type: [string, 'null'] }
+        application:
+          oneOf:
+            - { $ref: '#/components/schemas/ElementRef' }
+            - { type: 'null' }
+        file: { type: [string, 'null'] }
+        lifecycle: { type: [string, 'null'], description: 'lifecycle, e.g. production' }
+        provides: { type: array, items: { type: string }, description: interfaces it provides }
+        consumes: { type: array, items: { type: string }, description: interfaces it consumes }
+        links: { type: array, items: { $ref: '#/components/schemas/CatalogLink' } }
+    CatalogLink:
+      type: object
+      required: [title, url]
+      properties:
+        title: { type: string }
+        url: { type: string }
+    DeploymentFinding:
+      type: object
+      required: [severity, category, code, application, subject, message]
+      properties:
+        severity: { type: string }
+        category: { type: string }
+        code: { type: [string, 'null'] }
+        application: { type: [string, 'null'] }
+        subject: { type: [string, 'null'] }
+        message: { type: string }
+    DeploymentSourceView:
+      type: object
+      required: [repository, ref, commit, path, text, web]
+      properties:
+        repository: { type: string }
+        ref: { type: string }
+        commit: { type: [string, 'null'] }
+        path: { type: string }
+        text: { type: string }
+        web: { type: [string, 'null'], description: the page of the file on its Git host; null for an unknown host }
+    ChartDependenciesRequest:
+      type: object
+      required: [repository, ref, path]
+      properties:
+        repository: { type: string, description: address of the repository of the chart as named in the deliveries }
+        ref: { type: [string, 'null'] }
+        path: { type: string, description: the folder of the chart in the repository }
+    ChartDependencies:
+      type: object
+      required: [outcome, message]
+      properties:
+        outcome:
+          type: string
+          enum: [BUILT, NOT_AVAILABLE, UNREACHABLE, UNAUTHORIZED, UNKNOWN_CHART, TIMEOUT, FAILED]
+          description: BUILT if the dependencies are in place; otherwise why not
+        message: { type: string, description: what Helm said; empty if fetched }
+    SourceOpenRequest:
+      type: object
+      required: [ide, repository, ref, path, line]
+      properties:
+        ide: { type: string, enum: [idea, vscode] }
+        repository: { type: string }
+        ref: { type: [string, 'null'] }
+        path: { type: string }
+        line: { type: integer, description: from 1; 0 for the file }
+    SourceLink:
+      type: object
+      required: [repository, ref, commit, path, line, web]
+      properties:
+        repository: { type: string }
+        ref: { type: [string, 'null'] }
+        commit: { type: [string, 'null'] }
+        path: { type: string }
+        line: { type: integer, description: 0 for the whole file }
+        web: { type: [string, 'null'], description: the page of the file on its Git host; null for an unknown host }
+    DeploymentTreeView:
+      type: object
+      required: [environment, application, environments, sources, frames, edges, files]
+      properties:
+        environment: { type: string }
+        application: { $ref: '#/components/schemas/ElementRef' }
+        environments: { type: array, items: { type: string } }
+        sources: { type: array, items: { $ref: '#/components/schemas/TreeCard' } }
+        frames: { type: array, items: { $ref: '#/components/schemas/TreeFrame' } }
+        edges: { type: array, items: { $ref: '#/components/schemas/TreeEdge' } }
+        files: { type: array, items: { $ref: '#/components/schemas/FileLink' }, description: page and drawings of the last full run that show the tree }
+    TreeCard:
+      type: object
+      required: [id, kind, name, lines, findings, targetKind, targetKey, source]
+      properties:
+        id: { type: string }
+        kind: { type: string }
+        name: { type: string }
+        lines: { type: array, items: { type: string } }
+        findings: { type: array, items: { type: string } }
+        targetKind: { type: string, enum: [NONE, SOURCE, APPLICATION, PROCESS] }
+        targetKey: { type: string, description: "the application, or the key of the process with PROCESS" }
+        source:
+          oneOf:
+            - { $ref: '#/components/schemas/SourceLink' }
+            - { type: 'null' }
+    TreeFrame:
+      type: object
+      required: [namespace, rows]
+      properties:
+        namespace: { type: string }
+        rows: { type: array, items: { $ref: '#/components/schemas/TreeRow' } }
+    TreeRow:
+      type: object
+      required: [group, cards]
+      properties:
+        group: { type: string, enum: [WORKLOAD, ACCESS, CONFIGURATION, NETWORK, OBSERVATION, OTHER] }
+        cards: { type: array, items: { $ref: '#/components/schemas/TreeCard' } }
+    TreeEdge:
+      type: object
+      required: [from, to, label]
+      properties:
+        from: { type: string }
+        to: { type: string }
+        label: { type: string }
+    DeploymentResourceView:
+      type: object
+      required: [environment, application, kind, apiGroup, name, namespace, labels, references, template, line, concept, details, source, findings, manifest]
+      properties:
+        environment: { type: string }
+        application: { $ref: '#/components/schemas/ElementRef' }
+        kind: { type: string }
+        apiGroup: { type: [string, 'null'] }
+        name: { type: string }
+        namespace: { type: [string, 'null'] }
+        labels: { type: object, additionalProperties: { type: string } }
+        references: { type: array, items: { type: string } }
+        template: { type: [string, 'null'] }
+        line: { type: integer }
+        concept: { type: [string, 'null'] }
+        details: { type: array, items: { $ref: '#/components/schemas/ResourceFact' } }
+        source:
+          oneOf:
+            - { $ref: '#/components/schemas/SourceLink' }
+            - { type: 'null' }
+        findings: { type: array, items: { $ref: '#/components/schemas/DeploymentFinding' } }
+        manifest: { type: string, description: the rendered document as YAML with the values of secrets masked; empty if unknown }
+    ResourceFact:
+      type: object
+      required: [label, value]
+      properties:
+        label: { type: string }
+        value: { type: string }
+    ReachabilityView:
+      type: object
+      required: [application, rows, findings]
+      properties:
+        application:
+          oneOf:
+            - $ref: '#/components/schemas/ElementRef'
+            - type: 'null'
+          description: the application; null for all
+        rows: { type: array, items: { $ref: '#/components/schemas/AccessRow' } }
+        findings: { type: array, items: { $ref: '#/components/schemas/DeploymentFinding' } }
+    AccessRow:
+      type: object
+      required: [application, environment, access, hosts, path, operations, management, endpoints]
+      properties:
+        application: { $ref: '#/components/schemas/ElementRef' }
+        environment: { type: string }
+        access: { type: string, description: 'kind and name of the access, e.g. Ingress/shop' }
+        hosts: { type: array, items: { type: string } }
+        path: { type: string, description: path or prefix of the rule }
+        operations: { type: array, items: { type: string }, description: 'operations reached, as METHOD /path' }
+        management: { type: boolean, description: whether management endpoints are reached }
+        endpoints:
+          type: array
+          items: { $ref: '#/components/schemas/ElementRef' }
+          description: >-
+            the endpoints of offered interfaces that the operations are, each labelled with the operation as reached;
+            operations without a known interface are left out
+    MeshView:
+      type: object
+      required: [rows, findings]
+      properties:
+        rows: { type: array, items: { $ref: '#/components/schemas/MeshRow' } }
+        findings: { type: array, items: { $ref: '#/components/schemas/DeploymentFinding' } }
+    MeshRow:
+      type: object
+      required: [from, to, environment, kind, text, resource]
+      properties:
+        from: { type: string, description: the calling participant }
+        to: { type: string, description: the called participant or host }
+        environment: { type: string }
+        kind: { type: string, enum: [PERMISSION, EXTERNAL, CONNECTION, NETWORK] }
+        text: { type: string, description: 'short description, e.g. 3 retries, timeout 2s' }
+        resource: { type: string, description: 'kind and name of the resource that holds the rule' }
+    EnvironmentComparisonView:
+      type: object
+      required: [application, from, to, environments, rows]
+      properties:
+        application: { $ref: '#/components/schemas/ElementRef' }
+        from: { type: string }
+        to: { type: string }
+        environments: { type: array, items: { type: string }, description: the environments the application is delivered to }
+        rows: { type: array, items: { $ref: '#/components/schemas/EnvironmentDifferenceRow' } }
+    EnvironmentDifferenceRow:
+      type: object
+      required: [aspect, subject, before, after]
+      properties:
+        aspect: { type: string, enum: [CHART, IMAGE, VALUE, RESOURCE] }
+        subject: { type: string, description: 'the chart, workload, property or resource' }
+        before: { type: [string, 'null'], description: the value in the first environment }
+        after: { type: [string, 'null'], description: the value in the second environment }
+    PropertiesView:
+      type: object
+      required: [application, environments, rows, findings]
+      properties:
+        application: { $ref: '#/components/schemas/ElementRef' }
+        environments: { type: array, items: { type: string } }
+        rows: { type: array, items: { $ref: '#/components/schemas/PropertyRow' } }
+        findings: { type: array, items: { $ref: '#/components/schemas/DeploymentFinding' } }
+    PropertyRow:
+      type: object
+      required: [key, channels, values, readers, readerSources]
+      properties:
+        key: { type: string }
+        channels: { type: array, items: { type: string } }
+        values: { type: array, items: { $ref: '#/components/schemas/PropertyCell' } }
+        readers:
+          type: array
+          items: { $ref: '#/components/schemas/ElementRef' }
+          description: 'the places in the code that read it, each its class labelled with class and member, e.g. OrderClient.timeout'
+        readerSources:
+          type: array
+          items: { $ref: '#/components/schemas/SourceLink' }
+          description: 'the line of each reader in the sources of the application, in the order of the readers; web is null for an unknown host or commit; empty if the sources are not known'
+    PropertyCell:
+      type: object
+      required: [environment, profile, value, source, variable, holder, origins, place, entries, configuration]
+      properties:
+        environment: { type: string }
+        profile: { type: string }
+        value: { type: [string, 'null'], description: null without a value or from a secret, whose values are never read }
+        source: { type: string, enum: [VARIABLE, CONFIGURATION, SECRET, FILE, DEFAULT, NONE] }
+        variable: { type: string }
+        holder: { type: string, description: 'the configuration or secret with its key, e.g. ConfigMap/shipping queue' }
+        origins: { type: array, items: { $ref: '#/components/schemas/SourceLink' }, description: lines of the files of values that set it; the last one wins }
+        place: { type: string, description: 'where the configuration files of the application write the value, as file:line, the file by its path in the repository of the application where its source is known; empty if unknown' }
+        entries: { type: array, items: { $ref: '#/components/schemas/SourceLink' }, description: 'entries of the templates of the chart the value passes: the variable of the workload and the key of the configuration' }
+        configuration:
+          description: the line of place in the sources of the application; null if only the name of the file is known
+          oneOf:
+            - { $ref: '#/components/schemas/SourceLink' }
+            - { type: 'null' }
+    DeploymentIconsView:
+      type: object
+      required: [icons]
+      properties:
+        icons: { type: object, additionalProperties: { $ref: '#/components/schemas/ResourceIcon' } }
+    ResourceIcon:
+      type: object
+      required: [origin, svg, small]
+      properties:
+        origin: { type: string, enum: [OFFICIAL, OWN] }
+        svg: { type: string }
+        small: { type: string }
     ContractChannelsView:
       type: object
       required: [channels]
@@ -2647,13 +3437,28 @@ components:
         edges: { type: array, items: { $ref: '#/components/schemas/Edge' } }
     ChannelEnd:
       type: object
-      required: [participant, channel, detail, basis, adapter]
+      required: [participant, channel, detail, basis, adapter, environments]
       properties:
         participant: { $ref: '#/components/schemas/ElementRef' }
         channel: { $ref: '#/components/schemas/ElementRef' }
         detail: { type: [string, 'null'], description: the distribution of a sender per profile, or the queue of a receiver }
         basis: { type: [string, 'null'] }
         adapter: { description: the class that sends or receives on the channel; null for an external system, oneOf: [{ $ref: '#/components/schemas/ElementRef' }, { type: 'null' }] }
+        environments: { type: array, items: { type: string }, description: 'the value of the key of the channel per environment as environment: value, from the deliveries' }
+    DeploymentAssignmentRequest:
+      type: object
+      required: [application, images, charts]
+      properties:
+        application: { type: string }
+        images: { type: array, items: { type: string } }
+        charts: { type: array, items: { type: string } }
+    DeploymentAssignmentResult:
+      type: object
+      required: [application, images, charts]
+      properties:
+        application: { type: string }
+        images: { type: array, items: { type: string } }
+        charts: { type: array, items: { type: string } }
     ChannelAssignmentRequest:
       type: object
       required: [application, key, contract]
@@ -2667,6 +3472,39 @@ components:
       properties:
         contract: { type: string, description: 'channel or specification#channel' }
         subscription: { type: [string, 'null'], description: the queue or subscription the system reads through }
+    ProcessMessageRequest:
+      type: object
+      description: exactly one of channel and contract
+      required: [application, message]
+      properties:
+        application: { type: string }
+        message: { type: string }
+        channel: { type: [string, 'null'], description: a channel of the application }
+        contract: { type: [string, 'null'], description: 'a contract channel, specification#channel' }
+    ProcessMessageResult:
+      type: object
+      required: [application, file, messages]
+      properties:
+        application: { type: string }
+        file: { type: string }
+        messages: { type: array, items: { type: string }, description: 'the assignments, as message → channel' }
+    ProcessSourceRequest:
+      type: object
+      description: exactly one of path, repository and artifact
+      required: [application]
+      properties:
+        application: { type: string }
+        path: { type: [string, 'null'], description: folder or file relative to the workspace file }
+        repository: { type: [string, 'null'], description: URL of a Git repository }
+        commit: { type: [string, 'null'], description: commit or tag in the repository }
+        directory: { type: [string, 'null'], description: folder in the repository }
+        artifact: { type: [string, 'null'], description: 'Maven coordinate group:artifact:version' }
+    ProcessSourceResult:
+      type: object
+      required: [application, sources]
+      properties:
+        application: { type: string }
+        sources: { type: array, items: { type: string } }
     ChannelDeclarationResult:
       type: object
       required: [participant, channels]
@@ -2693,7 +3531,7 @@ components:
         projects: { type: array, items: { $ref: '#/components/schemas/WizardFound' } }
     WizardFound:
       type: object
-      required: [location, remote, reachable, problem, maven, modules, configFile, kinds, proposal, frontend]
+      required: [location, remote, reachable, problem, maven, modules, configFile, kinds, proposal, frontend, deployment]
       properties:
         location: { type: string }
         remote: { type: boolean }
@@ -2712,6 +3550,32 @@ components:
           oneOf:
             - { $ref: '#/components/schemas/WizardFrontend' }
             - { type: 'null' }
+        deployment:
+          description: the proposed source of deliveries when the folder holds Argo CD definitions or Helm charts
+          oneOf:
+            - { $ref: '#/components/schemas/WizardDeployment' }
+            - { type: 'null' }
+    WizardDeployment:
+      type: object
+      required: [location, repository, ref, paths, charts]
+      properties:
+        location: { type: string }
+        repository: { type: string, description: the folder relative to the documentation folder }
+        ref: { type: string }
+        paths: { type: array, items: { type: string }, description: folders with definitions of deliveries }
+        charts: { type: array, items: { $ref: '#/components/schemas/WizardChart' } }
+    WizardChart:
+      type: object
+      required: [path, environments]
+      properties:
+        path: { type: string }
+        environments: { type: array, items: { $ref: '#/components/schemas/WizardChartEnvironment' } }
+    WizardChartEnvironment:
+      type: object
+      required: [name, values]
+      properties:
+        name: { type: string }
+        values: { type: array, items: { type: string } }
     WizardFrontend:
       type: object
       required: [location, name, framework, apis, prefixes]
@@ -2765,6 +3629,7 @@ components:
         createRepository: { type: boolean }
         replace: { type: array, items: { type: string }, description: names of applications this wizard added before and the projects now correct }
         frontends: { type: array, items: { $ref: '#/components/schemas/WizardFrontend' } }
+        deployments: { type: array, items: { $ref: '#/components/schemas/WizardDeployment' } }
     WizardSaved:
       type: object
       required: [workspaceFile, applications, problems, repository]
@@ -2887,3 +3752,217 @@ components:
         changed: { type: boolean }
         excerpt: { type: array, items: { $ref: '#/components/schemas/ExcerptLine' } }
         fingerprint: { type: string }
+    ProcessesView:
+      type: object
+      required: [application, processes]
+      properties:
+        application: { $ref: '#/components/schemas/ElementRef' }
+        processes: { type: array, items: { $ref: '#/components/schemas/ProcessRow' } }
+    ProcessRow:
+      type: object
+      required: [ref, versions, deployed, steps, bound, deployedBy]
+      properties:
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        versions: { type: integer }
+        deployed: { type: boolean }
+        steps: { type: integer, description: steps handing work to code }
+        bound: { type: integer, description: those with a performer }
+        deployedBy: { type: array, items: { type: string } }
+    ProcessView:
+      type: object
+      required: [ref, application, version, versions, elements, participants, messageFlows, deployedBy, differences, findings, messages, errors, variables, deliveries]
+      properties:
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        application: { $ref: '#/components/schemas/ElementRef' }
+        version: { type: integer, description: 'number of the shown version, from 1 for the leading one' }
+        versions: { type: array, items: { $ref: '#/components/schemas/ProcessVersionRow' } }
+        elements: { type: array, items: { $ref: '#/components/schemas/ProcessElementRow' } }
+        participants: { type: array, items: { $ref: '#/components/schemas/ProcessParticipantRow' } }
+        messageFlows: { type: array, items: { $ref: '#/components/schemas/ProcessFlowRow' } }
+        deployedBy: { type: array, items: { type: string } }
+        differences: { type: array, items: { type: string } }
+        findings: { type: array, items: { type: string } }
+        messages: { type: array, items: { $ref: '#/components/schemas/ProcessMessageRow' } }
+        errors: { type: array, items: { $ref: '#/components/schemas/ProcessErrorRow' } }
+        variables: { type: array, items: { $ref: '#/components/schemas/ProcessVariableRow' } }
+        deliveries: { type: array, items: { $ref: '#/components/schemas/ProcessDeliveryRow' }, description: 'environments and deliveries of the application of a deployed process' }
+    ProcessDeliveryRow:
+      type: object
+      required: [environment, definition, chart, release, namespace]
+      properties:
+        environment: { $ref: '#/components/schemas/ElementRef' }
+        definition: { type: string }
+        chart: { $ref: '#/components/schemas/ElementRef' }
+        release: { type: string }
+        namespace: { type: string }
+    ProcessMessageRow:
+      type: object
+      required: [name, elements, waits, external, senders, channel, basis]
+      properties:
+        name: { type: string }
+        elements: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
+        waits: { type: boolean, description: an element waits for it }
+        external: { type: boolean, description: it comes from outside the model }
+        senders: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
+        channel:
+          description: the channel or contract channel it goes through; null if unknown
+          oneOf:
+            - $ref: '#/components/schemas/ElementRef'
+            - type: 'null'
+        basis: { type: [string, 'null'], description: 'name or configuration; null without channel' }
+    ProcessErrorRow:
+      type: object
+      required: [code, elements, throwers]
+      properties:
+        code: { type: string }
+        elements: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
+        throwers: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
+    ProcessVariableRow:
+      type: object
+      required: [name, readers, writers]
+      properties:
+        name: { type: string }
+        readers: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
+        writers: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
+    ProcessVersionRow:
+      type: object
+      required: [number, label, leading, deployed, layout]
+      properties:
+        number: { type: integer }
+        label: { type: string }
+        leading: { type: boolean }
+        deployed: { type: boolean }
+        layout: { type: boolean, description: the file carries a drawing }
+    ProcessElementRow:
+      type: object
+      required: [ref, kind, event, workType, companions, performers, line, details, needsCode, code, called, calls]
+      properties:
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        kind: { type: string }
+        event: { type: [string, 'null'] }
+        workType: { type: [string, 'null'] }
+        companions: { type: array, items: { type: string } }
+        performers: { type: array, items: { $ref: '#/components/schemas/ProcessPerformerRow' } }
+        line: { type: integer, description: line in the file; 0 if unknown }
+        details: { type: array, items: { type: string } }
+        needsCode: { type: boolean }
+        code: { type: array, items: { $ref: '#/components/schemas/ElementRef' }, description: the classes sending, receiving or throwing the message or error the element names }
+        called: { description: 'the process a call activity starts, in this or another application; null if unknown', oneOf: [{ $ref: '#/components/schemas/ElementRef' }, { type: 'null' }] }
+        calls: { type: array, items: { $ref: '#/components/schemas/ProcessCallRow' }, description: 'the other systems the code performing the step calls' }
+    ProcessCallRow:
+      type: object
+      required: [participant, target, client, label]
+      properties:
+        participant: { $ref: '#/components/schemas/ElementRef' }
+        target: { description: 'the offered interface of an application or the channel; null if not known', oneOf: [{ $ref: '#/components/schemas/ElementRef' }, { type: 'null' }] }
+        client: { description: 'the client the code calls it with; null for a channel', oneOf: [{ $ref: '#/components/schemas/ElementRef' }, { type: 'null' }] }
+        label: { type: string, description: 'the system with interface or channel, e.g. inventory (StockApi)' }
+    ProcessPerformerRow:
+      type: object
+      required: [type, method, application, basis, line, constant]
+      properties:
+        type: { $ref: '#/components/schemas/ElementRef' }
+        method: { type: string }
+        application: { type: string }
+        basis: { type: string }
+        line: { type: integer, description: 'first line of the method in the source file; 0 if unknown' }
+        constant:
+          description: the class declaring the constant that names the work type; null if none
+          oneOf:
+            - $ref: '#/components/schemas/ElementRef'
+            - type: 'null'
+    ProcessStepView:
+      type: object
+      required: [ref, process, element, chains]
+      properties:
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        process: { $ref: '#/components/schemas/ElementRef' }
+        element: { $ref: '#/components/schemas/ProcessElementRow' }
+        chains: { type: array, items: { $ref: '#/components/schemas/StepChain' } }
+    StepChain:
+      type: object
+      required: [performer, method, line, useCases, ports, adapters, endpoints]
+      properties:
+        performer: { $ref: '#/components/schemas/ElementRef' }
+        method: { type: string }
+        line: { type: integer, description: 'first line of the method; 0 if unknown' }
+        useCases: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
+        ports: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
+        adapters: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
+        endpoints: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
+    ProcessMapView:
+      type: object
+      required: [processes, nodes, edges]
+      properties:
+        processes: { type: array, items: { $ref: '#/components/schemas/ProcessMapRow' } }
+        nodes: { type: array, items: { $ref: '#/components/schemas/Node' } }
+        edges: { type: array, items: { $ref: '#/components/schemas/Edge' } }
+    ProcessMapRow:
+      type: object
+      required: [process, deployed, performers, reached, starts, missing, messages, deliveries]
+      properties:
+        process: { $ref: '#/components/schemas/ElementRef' }
+        deployed: { type: boolean }
+        performers: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
+        reached: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
+        starts: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
+        missing: { type: array, items: { type: string }, description: processes it starts that no application holds }
+        messages: { type: array, items: { $ref: '#/components/schemas/ProcessMapMessage' } }
+        deliveries: { type: array, items: { $ref: '#/components/schemas/ElementRef' }, description: 'the charts it is delivered with, one per environment' }
+    ProcessMapMessage:
+      type: object
+      required: [message, target, basis]
+      properties:
+        message: { type: string }
+        target: { $ref: '#/components/schemas/ElementRef' }
+        basis: { type: string, enum: [model, code] }
+    PerformersView:
+      type: object
+      required: [application, performers, open, proposal]
+      properties:
+        application: { $ref: '#/components/schemas/ElementRef' }
+        performers: { type: array, items: { $ref: '#/components/schemas/PerformerRow' } }
+        open: { type: array, items: { $ref: '#/components/schemas/OpenPerformerRow' } }
+        proposal: { type: array, items: { type: string }, description: lines of a proposal for processes.workers }
+    PerformerRow:
+      type: object
+      required: [type, method, line, workType, basis, steps, useCases]
+      properties:
+        type: { $ref: '#/components/schemas/ElementRef' }
+        method: { type: string }
+        line: { type: integer }
+        workType: { type: string }
+        basis: { type: string }
+        steps: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
+        useCases: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
+    OpenPerformerRow:
+      type: object
+      required: [type, method, file, line, reason]
+      properties:
+        type: { $ref: '#/components/schemas/ElementRef' }
+        method: { type: string }
+        file: { type: string }
+        line: { type: integer }
+        reason: { type: string }
+    ProcessParticipantRow:
+      type: object
+      required: [id, name, process, external]
+      properties:
+        id: { type: string }
+        name: { type: [string, 'null'] }
+        process: { type: [string, 'null'] }
+        external: { type: boolean }
+    ProcessFlowRow:
+      type: object
+      required: [name, from, to]
+      properties:
+        name: { type: [string, 'null'] }
+        from: { type: string }
+        to: { type: string }
+    ProcessModelView:
+      type: object
+      required: [ref, version, text]
+      properties:
+        ref: { $ref: '#/components/schemas/ElementRef' }
+        version: { type: integer }
+        text: { type: string }

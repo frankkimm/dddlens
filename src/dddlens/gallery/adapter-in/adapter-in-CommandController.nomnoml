@@ -30,6 +30,7 @@
 #background: transparent
 [<LG> Legend |
 [<LGS> Roles |
+[<VO> ValueObject]
 [<DC> DomainCommand]
 [<AS> ApplicationService]
 [<APM> ApplicationModel]
@@ -154,6 +155,7 @@ intellij: String
 intellijUsed: String
 vscode: String
 vscodeUsed: String
+buildDependencies: Boolean
 ]
 [<AS> ⟦in:app⟧ ChangeSettingsUseCase <<ApplicationService>> |
 |
@@ -168,6 +170,7 @@ checkouts: String
 graphvizDot: String
 intellij: String
 vscode: String
+buildDependencies: Boolean
 ]
 [<AS> ⟦in:app⟧ DiscardChangesUseCase <<ApplicationService>> |
 |
@@ -206,6 +209,7 @@ projects: List<Project>
 createRepository: boolean
 replace: List<String>
 frontends: List<FrontendEntry>
+deployments: List<DeploymentEntry>
 ]
 [<APM> ⟦app:app⟧ Saved <<ApplicationModel>> |
 workspaceFile: String
@@ -260,6 +264,7 @@ start: Path
 application: String
 type: String
 ide: Ide
+file: SourceLocation
 ]
 [<APM> Result <<ApplicationModel>> |
 opened: boolean
@@ -303,6 +308,59 @@ system: String
 sends: boolean
 contract: String
 subscription: String
+]
+[<AS> ⟦in:app⟧ AddProcessSourceUseCase <<ApplicationService>> |
+|
++ ProcessSourceResult execute(ProcessSourceCommand)
+]
+[<APM> ⟦app:app⟧ ProcessSourceCommand <<ApplicationModel>> |
+application: String
+path: String
+repository: String
+commit: String
+directory: String
+artifact: String
+]
+[<APM> ⟦app:app⟧ ProcessSourceResult <<ApplicationModel>> |
+application: String
+sources: List<String>
+]
+[<AS> ⟦in:app⟧ AssignProcessMessageUseCase <<ApplicationService>> |
+|
++ ProcessMessageResult execute(ProcessMessageCommand)
+]
+[<APM> ⟦app:app⟧ ProcessMessageCommand <<ApplicationModel>> |
+application: String
+message: String
+channel: String
+contract: String
+]
+[<APM> ⟦app:app⟧ ProcessMessageResult <<ApplicationModel>> |
+application: String
+file: String
+messages: List<String>
+]
+[<AS> ⟦in:app⟧ AssignDeploymentUseCase <<ApplicationService>> |
+|
++ DeploymentAssignmentResult execute(DeploymentAssignmentCommand)
+]
+[<APM> ⟦app:app⟧ DeploymentAssignmentCommand <<ApplicationModel>> |
+application: String
+images: List<String>
+charts: List<String>
+]
+[<APM> ⟦app:app⟧ DeploymentAssignmentResult <<ApplicationModel>> |
+application: String
+images: List<String>
+charts: List<String>
+]
+[<AS> ⟦in:app⟧ FetchChartDependenciesUseCase <<ApplicationService>> |
+|
++ DependencyBuild execute(repository: String, ref: String, path: String)
+]
+[<VO> DependencyBuild <<ValueObject>> |
+outcome: Outcome
+message: String
 ]
 
 [<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ OpenWorkspaceUseCase <<ApplicationService>>]
@@ -350,3 +408,14 @@ subscription: String
 [<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ DeclareExternalChannelUseCase <<ApplicationService>>]
 [<APM>⟦app:app⟧ ExternalChannelCommand <<ApplicationModel>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ DeclareExternalChannelUseCase <<ApplicationService>>]
 [<AS>⟦in:app⟧ DeclareExternalChannelUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ ChannelDeclarationResult <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ AddProcessSourceUseCase <<ApplicationService>>]
+[<APM>⟦app:app⟧ ProcessSourceCommand <<ApplicationModel>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ AddProcessSourceUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ AddProcessSourceUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ ProcessSourceResult <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ AssignProcessMessageUseCase <<ApplicationService>>]
+[<APM>⟦app:app⟧ ProcessMessageCommand <<ApplicationModel>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ AssignProcessMessageUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ AssignProcessMessageUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ ProcessMessageResult <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ AssignDeploymentUseCase <<ApplicationService>>]
+[<APM>⟦app:app⟧ DeploymentAssignmentCommand <<ApplicationModel>>]  --[<label> <<is processed by>>] --> [<AS>⟦in:app⟧ AssignDeploymentUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ AssignDeploymentUseCase <<ApplicationService>>]  --[<label> provides] --> [<APM>⟦app:app⟧ DeploymentAssignmentResult <<ApplicationModel>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ FetchChartDependenciesUseCase <<ApplicationService>>]
+[<AS>⟦in:app⟧ FetchChartDependenciesUseCase <<ApplicationService>>]  --[<label> provides] --> [<VO>DependencyBuild <<ValueObject>>]

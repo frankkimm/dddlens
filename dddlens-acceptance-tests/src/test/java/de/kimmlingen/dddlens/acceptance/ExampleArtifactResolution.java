@@ -1,5 +1,6 @@
 package de.kimmlingen.dddlens.acceptance;
 
+import de.kimmlingen.dddlens.adapter.out.maven.MimaArtifactResolutionAdapter;
 import de.kimmlingen.dddlens.application.error.DddlensException;
 import de.kimmlingen.dddlens.application.rolemodel.model.AnalysisInput;
 import de.kimmlingen.dddlens.application.workspace.model.RepositorySettings;
@@ -14,13 +15,19 @@ import java.util.function.Function;
 /**
  * Resolution of artifacts for the acceptance tests: the artifact id names a folder with class files (an example
  * application or a module of dddlens), the class path is the class path of the tests. This is the same input the
- * single-application runs of the acceptance tests use, so both ways can be compared byte by byte.
+ * single-application runs of the acceptance tests use, so both ways can be compared byte by byte. The renderers of
+ * the images come, as for the single-application runs, from the Maven repository of the build: images are on by
+ * default, and the examples shown to users are run with them.
  */
 final class ExampleArtifactResolution implements ArtifactResolutionPort {
 
     private final Function<String, Path> classes;
 
+    private static final String RENDERER = "dddlens-renderer-";
+
     private final List<List<ArtifactCoordinate>> requests = new ArrayList<>();
+
+    private final MimaArtifactResolutionAdapter repository = new MimaArtifactResolutionAdapter();
 
     /**
      * Creates the resolution.
@@ -45,7 +52,11 @@ final class ExampleArtifactResolution implements ArtifactResolutionPort {
      */
     @Override
     public AnalysisInput resolve(final List<ArtifactCoordinate> analysis, final List<ArtifactCoordinate> classpath,
-            final RepositorySettings repository) {
+            final RepositorySettings settings) {
+        if (!analysis.isEmpty() && analysis.stream().allMatch(coordinate -> coordinate.artifactId()
+            .startsWith(RENDERER))) {
+            return repository.resolve(analysis, classpath, settings);
+        }
         final List<ArtifactCoordinate> all = new ArrayList<>(analysis);
         all.addAll(classpath);
         requests.add(List.copyOf(all));

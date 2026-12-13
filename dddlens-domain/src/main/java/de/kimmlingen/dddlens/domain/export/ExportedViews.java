@@ -1,5 +1,6 @@
 package de.kimmlingen.dddlens.domain.export;
 
+import de.kimmlingen.dddlens.domain.process.ProcessFacts;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -22,10 +23,12 @@ import java.util.TreeMap;
  * @param typePartBases      on what the part of each type rests, e.g. {@code PACKAGE} or {@code DERIVED}, by qualified
  *                           name
  * @param handoverPaths      paths of handovers over tables to the channels the application sends to
+ * @param processes          the BPMN processes of the application with their bindings
  */
 public record ExportedViews(String partitionKind, List<Partition> partitions, SortedMap<String, String> typeParts,
         List<UseCase> useCases, List<Module> modules, List<ModuleDependency> moduleDependencies,
-        List<Diagram> diagrams, SortedMap<String, String> typePartBases, List<HandoverPath> handoverPaths) {
+        List<Diagram> diagrams, SortedMap<String, String> typePartBases, List<HandoverPath> handoverPaths,
+        ProcessFacts processes) {
 
     /** An export without these sections. */
     public static final ExportedViews EMPTY = new ExportedViews(null, null, null, null, null, null, null, null);
@@ -85,7 +88,7 @@ public record ExportedViews(String partitionKind, List<Partition> partitions, So
             final List<ModuleDependency> moduleDependencies, final List<Diagram> diagrams,
             final SortedMap<String, String> typePartBases) {
         this(partitionKind, partitions, typeParts, useCases, modules, moduleDependencies, diagrams, typePartBases,
-            null);
+            null, null);
     }
 
     /**
@@ -96,7 +99,18 @@ public record ExportedViews(String partitionKind, List<Partition> partitions, So
      */
     public ExportedViews withHandoverPaths(final List<HandoverPath> paths) {
         return new ExportedViews(partitionKind, partitions, typeParts, useCases, modules, moduleDependencies, diagrams,
-            typePartBases, paths);
+            typePartBases, paths, processes);
+    }
+
+    /**
+     * Returns these sections with the processes of the application.
+     *
+     * @param facts the processes read back from the export
+     * @return the sections
+     */
+    public ExportedViews withProcesses(final ProcessFacts facts) {
+        return new ExportedViews(partitionKind, partitions, typeParts, useCases, modules, moduleDependencies, diagrams,
+            typePartBases, handoverPaths, facts);
     }
 
     /**
@@ -111,8 +125,10 @@ public record ExportedViews(String partitionKind, List<Partition> partitions, So
      * @param diagrams           diagrams with their images; {@code null} becomes empty
      * @param typePartBases      bases of the parts of the types; {@code null} becomes empty
      * @param handoverPaths      paths of handovers; {@code null} becomes empty
+     * @param processes          processes of the application; {@code null} becomes none
      */
     public ExportedViews {
+        processes = processes == null ? ProcessFacts.NONE : processes;
         handoverPaths = handoverPaths == null ? List.of() : List.copyOf(handoverPaths);
         partitionKind = partitionKind == null || partitionKind.isBlank() ? null : partitionKind;
         partitions = partitions == null ? List.of() : List.copyOf(partitions);
@@ -138,7 +154,7 @@ public record ExportedViews(String partitionKind, List<Partition> partitions, So
     public ExportedViews(final String partitionKind, final List<Partition> partitions,
             final SortedMap<String, String> typeParts, final List<UseCase> useCases, final List<Module> modules,
             final List<ModuleDependency> moduleDependencies, final List<Diagram> diagrams) {
-        this(partitionKind, partitions, typeParts, useCases, modules, moduleDependencies, diagrams, null);
+        this(partitionKind, partitions, typeParts, useCases, modules, moduleDependencies, diagrams, null, null, null);
     }
 
     /**
@@ -149,7 +165,7 @@ public record ExportedViews(String partitionKind, List<Partition> partitions, So
      */
     public ExportedViews withPartBases(final Map<String, String> bases) {
         return new ExportedViews(partitionKind, partitions, typeParts, useCases, modules, moduleDependencies, diagrams,
-            new TreeMap<>(bases), handoverPaths);
+            new TreeMap<>(bases), handoverPaths, processes);
     }
 
     /**

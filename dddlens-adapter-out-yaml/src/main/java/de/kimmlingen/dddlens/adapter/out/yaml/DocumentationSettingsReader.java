@@ -21,7 +21,8 @@ import java.util.stream.Collectors;
 final class DocumentationSettingsReader {
 
     /** Sections of an architecture page and of the overview page, by their anchors. */
-    static final List<String> SECTIONS = Arrays.stream(SectionId.values()).filter(id -> id != SectionId.SYSTEM_FINDINGS)
+    static final List<String> SECTIONS = Arrays.stream(SectionId.values())
+        .filter(id -> id != SectionId.SYSTEM_FINDINGS && id != SectionId.SYSTEM_DEPLOYMENT)
         .map(SectionId::anchor).toList();
 
     private final ObjectMapper mapper;
@@ -80,6 +81,9 @@ final class DocumentationSettingsReader {
             }
             if (sections.contains(SectionId.FINDINGS)) {
                 sections.add(SectionId.SYSTEM_FINDINGS);
+            }
+            if (sections.contains(SectionId.DEPLOYMENT)) {
+                sections.add(SectionId.SYSTEM_DEPLOYMENT);
             }
         }
         return new DocumentationSettings(doc.enabled() != null && doc.enabled(), format,

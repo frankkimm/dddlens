@@ -1,0 +1,68 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: order
+  title: Orders
+  description: Takes orders and passes them on to payment
+  annotations:
+    jfrog-artifactory/image-name: example/order
+    backstage.io/kubernetes-label-selector: app=order
+  links:
+    - url: https://docs.example.com/order
+      title: Handbook
+spec:
+  type: service
+  lifecycle: production
+  owner: team-orders
+  system: shop
+  providesApis:
+    - orders-api
+  consumesApis:
+    - payments-api
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: shipping
+  annotations:
+    jfrog-artifactory/image-name: example/shipping
+    argocd/instance-name: shipping-test
+spec:
+  type: service
+  lifecycle: experimental
+  owner: team-logistics
+  system: shop
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: archive
+  annotations:
+    jfrog-artifactory/image-name: example/archive
+spec:
+  type: service
+  lifecycle: deprecated
+  owner: team-orders
+  system: shop
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: orders-api
+spec:
+  type: openapi
+  lifecycle: production
+  owner: team-orders
+  system: shop
+  definition: ""
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: payments-api
+spec:
+  type: openapi
+  lifecycle: production
+  owner: team-payments
+  system: shop
+  definition: ""

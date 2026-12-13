@@ -94,6 +94,14 @@ public class MarkdownPageAdapter implements PageFormatExtension {
             }
             case Block.DiagramRef diagram -> lines.add(diagram(diagram, context));
             case Block.Table table -> table(table, context, lines);
+            case Block.Group group -> {
+                // Markdown cannot fold: the title above the blocks
+                lines.add("**" + escape(text(group.title(), context)) + "**");
+                group.blocks().forEach(inner -> {
+                    lines.add("");
+                    block(inner, context, lines);
+                });
+            }
         }
     }
 
@@ -133,7 +141,8 @@ public class MarkdownPageAdapter implements PageFormatExtension {
         }
         final String shown = cell.code() ? code(raw) : escape(raw);
         final String target = PageLinks.target(cell.link(), context);
-        return target == null ? shown : "[" + shown + "](" + target + ")";
+        return (cell.anchor() == null ? "" : "<a id=\"" + cell.anchor() + "\"></a>")
+            + (target == null ? shown : "[" + shown + "](" + target + ")");
     }
 
     private static String text(final Text text, final PageContext context) {

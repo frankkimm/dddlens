@@ -26,15 +26,17 @@ import java.util.Set;
  *                               switched off technologies, with the identifier of the technology
  * @param technicalPackages      names of packages that hold technical types of a technology, e.g. generated ones;
  *                               the convention {@code technicalPackages} leaves them out of the analysis
+ * @param managementPaths        path prefixes of management endpoints the technologies offer, e.g. health,
+ *                               metrics or the interface description, each starting with a slash
  */
 public record TechnologyHints(Map<String, LibraryGroup> libraryGroups, List<String> frameworkPackages,
         Set<String> inboundAnnotations, Set<String> serviceAnnotations, List<String> persistencePackages,
         Map<String, String> persistenceLibraries, List<String> markerPackages,
-        Map<String, String> switchedOffLibraries, List<String> technicalPackages) {
+        Map<String, String> switchedOffLibraries, List<String> technicalPackages, List<String> managementPaths) {
 
     /** No hints, e.g. for a run without technologies. */
     public static final TechnologyHints NONE = new TechnologyHints(null, null, null, null, null, null, null, null,
-        null);
+        null, null);
 
     /**
      * Copies the components.
@@ -48,6 +50,7 @@ public record TechnologyHints(Map<String, LibraryGroup> libraryGroups, List<Stri
      * @param markerPackages       packages of markers; {@code null} becomes empty
      * @param switchedOffLibraries libraries of switched off technologies; {@code null} becomes empty
      * @param technicalPackages    names of technical packages; {@code null} becomes empty
+     * @param managementPaths      path prefixes of management endpoints; {@code null} becomes empty
      */
     public TechnologyHints {
         libraryGroups = Collections.unmodifiableMap(libraryGroups == null ? new LinkedHashMap<>()
@@ -64,6 +67,7 @@ public record TechnologyHints(Map<String, LibraryGroup> libraryGroups, List<Stri
         switchedOffLibraries = Collections.unmodifiableMap(switchedOffLibraries == null ? new LinkedHashMap<>()
             : new LinkedHashMap<>(switchedOffLibraries));
         technicalPackages = technicalPackages == null ? List.of() : List.copyOf(technicalPackages);
+        managementPaths = managementPaths == null ? List.of() : List.copyOf(managementPaths);
     }
 
     /**
@@ -74,7 +78,7 @@ public record TechnologyHints(Map<String, LibraryGroup> libraryGroups, List<Stri
      */
     public TechnologyHints withSwitchedOff(final Map<String, String> libraries) {
         return new TechnologyHints(libraryGroups, frameworkPackages, inboundAnnotations, serviceAnnotations,
-            persistencePackages, persistenceLibraries, markerPackages, libraries, technicalPackages);
+            persistencePackages, persistenceLibraries, markerPackages, libraries, technicalPackages, managementPaths);
     }
 
     /**
@@ -164,8 +168,20 @@ public record TechnologyHints(Map<String, LibraryGroup> libraryGroups, List<Stri
         private final Map<String, String> persistenceLibraries = new LinkedHashMap<>();
         private final Set<String> markerPackages = new LinkedHashSet<>();
         private final Set<String> technicalPackages = new LinkedHashSet<>();
+        private final Set<String> managementPaths = new LinkedHashSet<>();
 
         private Builder() {
+        }
+
+        /**
+         * Adds path prefixes of management endpoints the technology offers, e.g. health checks or metrics.
+         *
+         * @param prefixes path prefixes starting with a slash, e.g. {@code /q/}
+         * @return this builder
+         */
+        public Builder management(final String... prefixes) {
+            managementPaths.addAll(List.of(prefixes));
+            return this;
         }
 
         /**
@@ -266,7 +282,7 @@ public record TechnologyHints(Map<String, LibraryGroup> libraryGroups, List<Stri
         public TechnologyHints build() {
             return new TechnologyHints(libraryGroups, List.copyOf(frameworkPackages), inboundAnnotations,
                 serviceAnnotations, List.copyOf(persistencePackages), persistenceLibraries,
-                List.copyOf(markerPackages), null, List.copyOf(technicalPackages));
+                List.copyOf(markerPackages), null, List.copyOf(technicalPackages), List.copyOf(managementPaths));
         }
     }
 }

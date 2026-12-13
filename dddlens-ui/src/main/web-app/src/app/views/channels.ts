@@ -1,7 +1,7 @@
-import { Component, effect, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApiService, problemOf } from '../core/api/api.service';
-import type { ChannelRow } from '../core/api/types';
+import type { ChannelRow, PropertyCell } from '../core/api/types';
 import { I18n, type TextKey } from '../core/i18n';
 import { load } from '../core/load';
 import { Page } from '../core/page';
@@ -28,7 +28,9 @@ import { RefLink } from '../ui/ref-link';
           } @else {
             <table class="t">
               <thead><tr><th scope="col">{{ i18n.t('name') }}</th><th scope="col">{{ i18n.t('technologyDirection') }}</th>
-                <th scope="col">{{ i18n.t('valuesPerProfile') }}</th><th scope="col">{{ i18n.t('messageTypes') }}</th>
+                <th scope="col">{{ i18n.t('valuesPerProfile') }}</th>
+                @if (deployed()) { <th scope="col">{{ i18n.t('ops.properties') }}</th> }
+                <th scope="col">{{ i18n.t('messageTypes') }}</th>
                 <th scope="col">{{ i18n.t('contractChannel') }}</th></tr></thead>
               <tbody>
                 @for (channel of v.channels; track $index) {
@@ -37,6 +39,12 @@ import { RefLink } from '../ui/ref-link';
                       @if (channel.adapter) { <br><dl-ref [ref]="channel.adapter" /> }</td>
                     <td>{{ channel.technology }} {{ channel.direction === 'in' ? '←' : '→' }}</td>
                     <td class="mono">@for (value of channel.values; track value) { {{ value }}<br> }</td>
+                    @if (deployed()) {
+                      <td>@for (cell of perEnvironment(channel); track cell.environment) {
+                        <a [routerLink]="['/deployment', cell.environment, app(), 'properties']">{{ cell.environment }}</a>:
+                        <span class="mono">{{ cell.source === 'SECRET' ? i18n.t('ops.secretValue') : cell.value ?? i18n.t('ops.noValue') }}</span><br>
+                      }</td>
+                    }
                     <td>@for (type of channel.messageTypes; track type.id; let last = $last) {
                       <dl-ref [ref]="type" />@if (!last) {, }
                     }</td>
@@ -66,7 +74,7 @@ import { RefLink } from '../ui/ref-link';
         </section>
       </div>
     } @else {
-      <div class="skeleton" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
+      <div class="skeleton" role="status" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
     }`,
   styles: `
     .title { font-size: 20px; margin-bottom: 8px; }`,
@@ -76,6 +84,9 @@ export class ChannelsPage {
   protected readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   protected readonly view = load(() => this.app(), (app) => this.api.channels(app));
+  /** The values of the properties per environment, for the channels whose key the deliveries set. */
+  protected readonly properties = load(() => this.app(), (app) => this.api.properties(app, true));
+  protected readonly deployed = computed(() => (this.properties.value()?.rows.length ?? 0) > 0);
   protected readonly chosen = signal<Record<string, string>>({});
   protected readonly failure = signal<string | undefined>(undefined);
 
@@ -83,6 +94,11 @@ export class ChannelsPage {
   protected basis(channel: ChannelRow): string {
     const key = ('basis' + (channel.basis ?? '').charAt(0).toUpperCase() + (channel.basis ?? '').slice(1)) as TextKey;
     return this.i18n.t(key) ?? channel.basis ?? '';
+  }
+
+  /** The values of the key of a channel per environment it is delivered to. */
+  protected perEnvironment(channel: ChannelRow): PropertyCell[] {
+    return this.properties.value()?.rows.find((row) => row.key === channel.configKey)?.values ?? [];
   }
 
   /** The contract channels to choose from: the candidates of the run first, else all. */

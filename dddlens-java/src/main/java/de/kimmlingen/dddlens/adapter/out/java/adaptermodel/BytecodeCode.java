@@ -97,6 +97,12 @@ final class BytecodeCode implements JavaCode {
     }
 
     @Override
+    public List<JavaCode.ReturnValue> returns(final JavaType type) {
+        return calls.returns(type.name()).stream().map(found -> new JavaCode.ReturnValue(found.method(),
+            argument(found.value()))).toList();
+    }
+
+    @Override
     public Optional<String> constant(final String field) {
         return calls.constant(field);
     }
@@ -135,7 +141,7 @@ final class BytecodeCode implements JavaCode {
     private static CallSite site(final Site site) {
         return new CallSite(site.method(), site.owner(), site.name(),
             site.arguments().stream().map(BytecodeCode::argument).toList(),
-            site.receiver() == null ? null : argument(site.receiver()));
+            site.receiver() == null ? null : argument(site.receiver()), site.line());
     }
 
     @Override
@@ -145,6 +151,7 @@ final class BytecodeCode implements JavaCode {
 
     private static CallSite.Argument argument(final Value value) {
         return new CallSite.Argument(value.text(), value.field(), value.type() == null || value.type().startsWith("[")
-            ? null : value.type().replace('/', '.'));
+            ? null : value.type().replace('/', '.'), value.call() == null ? null : value.call().replace('/', '.'),
+            value.parameter());
     }
 }

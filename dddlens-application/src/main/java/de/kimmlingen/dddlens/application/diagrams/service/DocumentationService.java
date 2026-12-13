@@ -10,6 +10,7 @@ import de.kimmlingen.dddlens.application.diagrams.port.out.OutputPort;
 import de.kimmlingen.dddlens.application.diagrams.port.out.ReportPort;
 import de.kimmlingen.dddlens.application.diagrams.service.DiagramRenderingService.RenderingOutcome;
 import de.kimmlingen.dddlens.application.error.DddlensException;
+import de.kimmlingen.dddlens.application.process.service.ProcessAnalysisService;
 import de.kimmlingen.dddlens.application.rolemodel.model.AnalysisInput;
 import de.kimmlingen.dddlens.application.rolemodel.model.BuiltModel;
 import de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration;
@@ -26,6 +27,7 @@ import de.kimmlingen.dddlens.domain.context.Partitioning;
 import de.kimmlingen.dddlens.domain.diagram.Diagram;
 import de.kimmlingen.dddlens.domain.diagram.DiagramKind;
 import de.kimmlingen.dddlens.domain.diagram.DiagramSpec;
+import de.kimmlingen.dddlens.domain.diagram.ImageSource;
 import de.kimmlingen.dddlens.domain.finding.Finding;
 import de.kimmlingen.dddlens.domain.model.ArchitectureModel;
 import de.kimmlingen.dddlens.domain.model.TypeRef;
@@ -33,9 +35,12 @@ import de.kimmlingen.dddlens.domain.module.ModuleFacts;
 import de.kimmlingen.dddlens.domain.output.Document;
 import de.kimmlingen.dddlens.domain.usecase.UseCaseKinds;
 import de.kimmlingen.dddlens.domain.usecase.UseCaseView;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -70,6 +75,7 @@ public class DocumentationService {
     private final ImageRenderingService imageRendering;
     private final DiagramPageService pages;
     private final DocumentationPagesService documentationPages;
+    private ProcessAnalysisService processAnalysis;
 
     /**
      * Creates the service.
@@ -196,6 +202,17 @@ public class DocumentationService {
     }
 
     /**
+     * Adds the business processes to the models this service builds.
+     *
+     * @param analysis reads the process models and binds them to the code; {@code null} for none
+     * @return this service
+     */
+    public DocumentationService withProcesses(final ProcessAnalysisService analysis) {
+        this.processAnalysis = analysis;
+        return this;
+    }
+
+    /**
      * Builds the architecture model: reads configuration and types, assembles the role model and adds the adapters
      * at the edges of the application.
      *
@@ -268,8 +285,10 @@ public class DocumentationService {
         final ArchitectureModel withAdapters = assemblyService.dataAccess(adapterModelService.enrich(model,
             configuration, input), configuration);
         final ArchitectureModel placed = assemblyService.place(withAdapters, configuration);
-        final ArchitectureModel built = assemblyService.modules(assemblyService.partition(placed, configuration,
+        final ArchitectureModel modules = assemblyService.modules(assemblyService.partition(placed, configuration,
             strict, tolerant), configuration, strict, input == null ? List.of() : input.classpath());
+        final ArchitectureModel built = processAnalysis == null ? modules
+            : processAnalysis.analyse(modules, configuration, input, strict);
         // What the conventions did travels with the configuration of the run to the report.
         final Function<DddlensConfiguration, ArchitectureModel> rebuild = reduced -> {
             final DddlensConfiguration again = assemblyService.effective(reduced, inventory.refs()).configuration();
@@ -395,14 +414,22 @@ public class DocumentationService {
         final ImageRenderingService.ImageOutcome images = imageRendering == null
             ? new ImageRenderingService.ImageOutcome(List.of(), List.of(), Set.of())
             : imageRendering.renderTexts(texts, output.formats(), output.svg());
+        final ImageRenderingService.ImageOutcome processImages = imageRendering == null
+            ? new ImageRenderingService.ImageOutcome(List.of(), List.of(), Set.of())
+            : imageRendering.renderModels(ProcessImages.of(model.model().processes(),
+                output.formats().contains("html") ? naming.architecturePageFile() : null), output.formats(),
+                output.svg());
         final List<Finding> findings = new ArrayList<>(outcome.findings());
         findings.addAll(images.findings());
+        findings.addAll(processImages.findings());
         final ArchitectureModel reported = model.model().withFindings(findings);
         final Document report = reportPort.report(reported, withViews);
         final List<Document> documents = new ArrayList<>(List.of(report));
         final Set<String> obsolete = new TreeSet<>(DiagramNaming.modelExportFileNames());
         documents.addAll(images.images());
         obsolete.addAll(images.obsolete());
+        documents.addAll(processImages.images());
+        obsolete.addAll(processImages.obsolete());
         Path imagesPage = null;
         if (pages != null) {
             final Provenance provenance = environment.provenance();
@@ -417,8 +444,8 @@ public class DocumentationService {
                 obsolete.add(output.page().name());
             }
             // With images and HTML the overview in the browser shows the images instead of listing the diagrams.
-            pages.indexPage(texts, output.formats(), output.page(), images.shown(outputDirectory), labels.get("page.title", name), provenance.footer(true, true),
-                Map.of(labels.get("report.title"), naming.reportPageFile()), labels).ifPresent(documents::add);
+            indexPage(texts, output, images.shown(outputDirectory), provenance, outputDirectory, null)
+                .ifPresent(documents::add);
         }
         if (!output.formats().contains("html")) {
             obsolete.add(naming.reportPageFile());
@@ -436,13 +463,13 @@ public class DocumentationService {
 
         GeneratedOutput generated = new GeneratedOutput(files, List.copyOf(reported.findings()),
             outputDirectory.resolve(report.fileName()), imagesPage, outcome.useCaseViews(),
-            outcome.diagrams().stream().map(Diagram::spec).toList());
+            outcome.diagrams().stream().map(Diagram::spec).toList(), texts);
         if (documentationPages != null && output.formats().contains("html")) {
             // the architecture page to read in the browser, beside the overview and the report
             files.addAll(outputPort.write(outputDirectory, List.of(), List.of(documentationPages.architecturePage(
                 model, generated, environment.provenance(), outputDirectory)), Set.of(), environment));
             generated = new GeneratedOutput(files.stream().sorted().toList(), generated.findings(),
-                generated.report(), imagesPage, generated.useCaseViews(), generated.diagrams());
+                generated.report(), imagesPage, generated.useCaseViews(), generated.diagrams(), texts);
         }
         if (!documentationPage || documentationPages == null) {
             return generated;
@@ -455,7 +482,98 @@ public class DocumentationService {
         final List<Finding> all = new ArrayList<>(generated.findings());
         all.addAll(pageFindings);
         return new GeneratedOutput(files, all, generated.report(), imagesPage, generated.useCaseViews(),
-            generated.diagrams());
+            generated.diagrams(), texts);
+    }
+
+    /**
+     * Writes the overview in the browser and the architecture page of an application of a workspace again, now with
+     * a link to the overview page of the system the application belongs to. It is called once that page exists, so
+     * that no page links to an overview that was not written. Only pages the first run wrote are written again.
+     *
+     * @param model           the model with its configuration
+     * @param input           class input of the first run
+     * @param outputDirectory output directory of the first run
+     * @param generated       what the first run wrote
+     * @param systemPage      the overview page of the system
+     * @return written files
+     */
+    public List<Path> linkSystem(final BuiltModel model, final AnalysisInput input, final Path outputDirectory,
+            final GeneratedOutput generated, final Path systemPage) {
+        return linkSystem(model, input, outputDirectory, generated, systemPage, Map.of());
+    }
+
+    /**
+     * Writes the pages again as {@link #linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path)} does,
+     * with links to the architecture pages of the other applications of the workspace, e.g. for a process another
+     * application holds.
+     *
+     * @param model            the model with its configuration
+     * @param input            class input of the first run
+     * @param outputDirectory  output directory of the first run
+     * @param generated        what the first run wrote
+     * @param systemPage       the overview page of the system
+     * @param applicationPages the architecture pages of the applications by their name
+     * @return written files
+     */
+    public List<Path> linkSystem(final BuiltModel model, final AnalysisInput input, final Path outputDirectory,
+            final GeneratedOutput generated, final Path systemPage, final Map<String, Path> applicationPages) {
+        final RenderingEnvironment environment = new RenderingEnvironment(model.configuration(), input,
+            outputDirectory.resolve(ENHANCED_CLASSES), model.model().placements(),
+            input.provenance().withDddlensVersion(dddlensVersion));
+        final DddlensConfiguration.OutputConfig output = environment.configuration().output();
+        final DiagramNaming naming = DiagramNaming.of(output);
+        final Set<Path> written = new HashSet<>();
+        generated.files().forEach(file -> written.add(file.toAbsolutePath().normalize()));
+        final List<Document> documents = new ArrayList<>();
+        final List<Path> files = new ArrayList<>();
+        if (written.contains(outputDirectory.resolve(DiagramNaming.INDEX).toAbsolutePath().normalize())) {
+            final Set<String> shown = new TreeSet<>();
+            for (final DiagramText text : generated.texts()) {
+                for (final ImageSource source : ImageSource.values()) {
+                    final String image = text.path(source.imageSuffix());
+                    if (Files.isRegularFile(outputDirectory.resolve(image))) {
+                        shown.add(image);
+                    }
+                }
+            }
+            final Optional<Document> images = pages == null ? Optional.empty() : indexPage(generated.texts(),
+                output, shown, environment.provenance(), outputDirectory, systemPage);
+            if (images.isPresent()) {
+                documents.add(images.get());
+            } else {
+                // without images the overview lists the diagrams
+                files.addAll(outputPort.writeOverview(outputDirectory, generated.texts(), Map.of(Labels.of(output
+                    .language()).get("page.system"), DocumentationPagesService.relative(outputDirectory,
+                        systemPage)), environment));
+            }
+        }
+        if (documentationPages != null && written.contains(outputDirectory.resolve(naming.architecturePageFile())
+            .toAbsolutePath().normalize())) {
+            documents.add(documentationPages.architecturePage(model, generated, environment.provenance(),
+                outputDirectory, systemPage, applicationPages));
+        }
+        if (!documents.isEmpty()) {
+            files.addAll(outputPort.write(outputDirectory, List.of(), documents, Set.of(), environment));
+        }
+        return files.stream().sorted().toList();
+    }
+
+    /**
+     * The overview of the diagrams in the browser, with links to the assignment report and, when it was written, to
+     * the overview page of the system.
+     */
+    private Optional<Document> indexPage(final List<DiagramText> texts, final DddlensConfiguration.OutputConfig output,
+            final Set<String> shown, final Provenance provenance, final Path outputDirectory, final Path systemPage) {
+        final Labels labels = Labels.of(output.language());
+        final String name = !output.title().isEmpty() ? output.title()
+            : provenance.applicationName() == null ? "dddlens" : provenance.applicationName();
+        final Map<String, String> links = new LinkedHashMap<>();
+        links.put(labels.get("report.title"), DiagramNaming.of(output).reportPageFile());
+        if (systemPage != null) {
+            links.put(labels.get("page.system"), DocumentationPagesService.relative(outputDirectory, systemPage));
+        }
+        return pages.indexPage(texts, output.formats(), output.page(), shown, labels.get("page.title", name),
+            provenance.footer(true, true), links, labels);
     }
 
     /**

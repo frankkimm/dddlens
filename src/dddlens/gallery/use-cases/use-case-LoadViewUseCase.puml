@@ -58,6 +58,7 @@ package "Application" as F_Application <<Layer>> {
   }
   package "Exploration" as F_Exploration <<Part>> {
     class "⟦app:app⟧ LoadViewHandler" as C_Exploration__LoadViewHandler <<ApplicationService>>
+    class "⟦app:app⟧ SourceLocationService" as C_Exploration__SourceLocationService <<ApplicationService>>
     class "⟦app:app⟧ StateSnapshotService" as C_Exploration__StateSnapshotService <<ApplicationService>>
     class "⟦app:app⟧ ViewAssemblyService" as C_Exploration__ViewAssemblyService <<ApplicationService>>
     class "⟦app:app⟧ WorkspaceSnapshotService" as C_Exploration__WorkspaceSnapshotService <<ApplicationService>>
@@ -65,25 +66,41 @@ package "Application" as F_Application <<Layer>> {
 }
 package "Domain" as F_Domain <<Layer>> {
   package "Frontends" as F_Frontends <<Part>> {
+    class "⟦d:dom⟧ ApiPaths" as C_Frontends__ApiPaths <<DomainService>>
     class "⟦d:dom⟧ FrontendReach" as C_Frontends__FrontendReach <<DomainService>>
+  }
+  package "Workspace and system" as F_Workspace_and_system <<Part>> {
+    class "⟦d:dom⟧ DeploymentComparison" as C_Workspace_and_system__DeploymentComparison <<DomainService>>
+    class "⟦d:dom⟧ DeploymentSections" as C_Workspace_and_system__DeploymentSections <<DomainService>>
+    class "⟦d:dom⟧ DurationText" as C_Workspace_and_system__DurationText <<DomainService>>
+    class "⟦d:dom⟧ ProcessLinks" as C_Workspace_and_system__ProcessLinks <<DomainService>>
+  }
+  package "Adapter model" as F_Adapter_model <<Part>> {
+    class "⟦d:dom⟧ ProcessVersions" as C_Adapter_model__ProcessVersions <<DomainService>>
+    class "⟦d:dom⟧ WorkerProposal" as C_Adapter_model__WorkerProposal <<DomainService>>
+  }
+  package "Diagrams" as F_Diagrams <<Part>> {
+    class "⟦d:dom⟧ SourceLinks" as C_Diagrams__SourceLinks <<DomainService>>
   }
 }
 package "Outbound ports" as F_Outbound_ports <<Layer>> {
+  package "Workspace and system" as F_Workspace_and_system <<Part>> {
+    class "⟦out:app⟧ DeploymentSourcesPort" as C_Workspace_and_system__DeploymentSourcesPort <<SecondaryPort>>
+    class "⟦out:app⟧ RunRecordPort" as C_Workspace_and_system__RunRecordPort <<SecondaryPort>>
+    class "⟦out:app⟧ WorkspacePort" as C_Workspace_and_system__WorkspacePort <<SecondaryPort>>
+  }
   package "Comparison" as F_Comparison <<Part>> {
     class "⟦out:app⟧ ModelExportReaderPort" as C_Comparison__ModelExportReaderPort <<SecondaryPort>>
     class "⟦out:app⟧ SystemExportReaderPort" as C_Comparison__SystemExportReaderPort <<SecondaryPort>>
     class "⟦out:app⟧ TextFilePort" as C_Comparison__TextFilePort <<SecondaryPort>>
     class "⟦out:app⟧ WorkspaceRepositoryPort" as C_Comparison__WorkspaceRepositoryPort <<SecondaryPort>>
   }
-  package "Workspace and system" as F_Workspace_and_system <<Part>> {
-    class "⟦out:app⟧ RunRecordPort" as C_Workspace_and_system__RunRecordPort <<SecondaryPort>>
-    class "⟦out:app⟧ WorkspacePort" as C_Workspace_and_system__WorkspacePort <<SecondaryPort>>
-  }
   package "Exploration" as F_Exploration <<Part>> {
     class "⟦out:app⟧ SourceFilePort" as C_Exploration__SourceFilePort <<SecondaryPort>>
   }
 }
 package "Outbound adapters" as F_Outbound_adapters <<Layer>> {
+  class "⟦a.out:aog⟧ DeploymentSourcesAdapter" as C_Outbound_adapters__DeploymentSourcesAdapter <<Adapter>>
   class "⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter" as C_Outbound_adapters__GitWorkspaceRepositoryAdapter <<Adapter>>
   class "⟦a.out:out⟧ ModelExportReaderAdapter" as C_Outbound_adapters__ModelExportReaderAdapter <<Adapter>>
   class "⟦a.out:out⟧ RunRecordAdapter" as C_Outbound_adapters__RunRecordAdapter <<Adapter>>
@@ -104,6 +121,7 @@ C_Comparison__WorkspaceRepositoryPort --> C_Outbound_adapters__GitWorkspaceRepos
 C_Comparison__DiffService --> C_Comparison__ModelExportReaderPort
 C_Comparison__DiffService --> C_Comparison__SystemExportReaderPort
 C_Comparison__DiffService --> C_Comparison__TextFilePort
+C_Workspace_and_system__DeploymentSourcesPort --> C_Outbound_adapters__DeploymentSourcesAdapter
 C_Exploration__LoadViewUseCase --> C_Exploration__LoadViewHandler
 C_Exploration__SourceFilePort --> C_Outbound_adapters__SourceFileAdapter
 C_Exploration__StateSnapshotService --> C_Comparison__WorkspaceRepositoryPort
@@ -111,7 +129,11 @@ C_Exploration__StateSnapshotService --> C_Comparison__DiffService
 C_Exploration__StateSnapshotService --> C_Exploration__WorkspaceSnapshotService
 C_Exploration__ViewAssemblyService --> C_Comparison__TextFilePort
 C_Exploration__ViewAssemblyService --> C_Exploration__SourceFilePort
+C_Exploration__ViewAssemblyService --> C_Exploration__SourceLocationService
+C_Exploration__ViewAssemblyService --> C_Frontends__ApiPaths
 C_Exploration__ViewAssemblyService --> C_Frontends__FrontendReach
+C_Exploration__ViewAssemblyService --> C_Diagrams__SourceLinks
+C_Exploration__ViewAssemblyService --> C_Workspace_and_system__ProcessLinks
 C_Exploration__WorkspaceSnapshotService --> C_Comparison__ModelExportReaderPort
 C_Exploration__WorkspaceSnapshotService --> C_Comparison__SystemExportReaderPort
 C_Exploration__WorkspaceSnapshotService --> C_Comparison__TextFilePort
@@ -123,6 +145,7 @@ C_Exploration__LoadViewHandler --> C_Exploration__ViewAssemblyService
 C_Exploration__LoadViewHandler --> C_Exploration__WorkspaceSnapshotService
 C_Workspace_and_system__RunRecordPort --> C_Outbound_adapters__RunRecordAdapter
 C_Workspace_and_system__WorkspacePort --> C_Outbound_adapters__YamlWorkspaceAdapter
+C_Workspace_and_system__ProcessLinks --> C_Workspace_and_system__DeploymentSections
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |

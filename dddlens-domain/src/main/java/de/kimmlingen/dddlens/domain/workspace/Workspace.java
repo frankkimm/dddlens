@@ -1,5 +1,6 @@
 package de.kimmlingen.dddlens.domain.workspace;
 
+import de.kimmlingen.dddlens.domain.deployment.DeploymentSettings;
 import de.kimmlingen.dddlens.domain.documentation.DocumentationSettings;
 import de.kimmlingen.dddlens.domain.system.DeclaredRelation;
 import de.kimmlingen.dddlens.domain.system.ExternalSystem;
@@ -30,11 +31,12 @@ import java.util.Set;
  * @param ui              settings of the web UI
  * @param frontends       frontends in the order of the file
  * @param contracts       contracts of the applications, only for applications that declare some
+ * @param deployment      deliveries, catalogue files and per application the images and charts that belong to it
  */
 public record Workspace(Path file, List<Application> applications, SystemSettings system,
         List<ExternalSystem> externalSystems, List<DeclaredRelation> relations, Path checkouts,
         DocumentationSettings documentation, UiSettings ui, List<Frontend> frontends,
-        List<ApplicationContracts> contracts) {
+        List<ApplicationContracts> contracts, DeploymentSettings deployment) {
 
     /** Default folder for fetched repositories, relative to the folder of the workspace file. */
     public static final Path DEFAULT_CHECKOUTS = Path.of(".dddlens", "repositories");
@@ -53,6 +55,7 @@ public record Workspace(Path file, List<Application> applications, SystemSetting
      * @param ui              settings of the web UI; {@code null} becomes {@link UiSettings#DEFAULT}
      * @param frontends       frontends; {@code null} becomes empty
      * @param contracts       contracts; {@code null} becomes empty, entries without content are left out
+     * @param deployment      deliveries; {@code null} becomes {@link DeploymentSettings#NONE}
      */
     public Workspace {
         Objects.requireNonNull(file, "file");
@@ -74,6 +77,40 @@ public record Workspace(Path file, List<Application> applications, SystemSetting
         frontends = frontends == null ? List.of() : List.copyOf(frontends);
         contracts = contracts == null ? List.of()
             : contracts.stream().filter(entry -> !entry.isEmpty()).toList();
+        deployment = deployment == null ? DeploymentSettings.NONE : deployment;
+    }
+
+    /**
+     * Creates a workspace without deliveries.
+     *
+     * @param file            see the components
+     * @param applications    see the components
+     * @param system          see the components
+     * @param externalSystems see the components
+     * @param relations       see the components
+     * @param checkouts       see the components
+     * @param documentation   see the components
+     * @param ui              see the components
+     * @param frontends       see the components
+     * @param contracts       see the components
+     */
+    public Workspace(final Path file, final List<Application> applications, final SystemSettings system,
+            final List<ExternalSystem> externalSystems, final List<DeclaredRelation> relations,
+            final Path checkouts, final DocumentationSettings documentation, final UiSettings ui,
+            final List<Frontend> frontends, final List<ApplicationContracts> contracts) {
+        this(file, applications, system, externalSystems, relations, checkouts, documentation, ui, frontends,
+            contracts, null);
+    }
+
+    /**
+     * Returns the workspace with other settings of deliveries.
+     *
+     * @param settings the settings
+     * @return the workspace
+     */
+    public Workspace withDeployment(final DeploymentSettings settings) {
+        return new Workspace(file, applications, system, externalSystems, relations, checkouts, documentation, ui,
+            frontends, contracts, settings);
     }
 
     /**
@@ -381,6 +418,6 @@ public record Workspace(Path file, List<Application> applications, SystemSetting
         return new Workspace(file,
             applications.stream().filter(application -> names.contains(application.name())).toList(), system,
             externalSystems, relations, checkouts, null, null, frontends, contracts.stream()
-                .filter(entry -> names.contains(entry.application())).toList());
+                .filter(entry -> names.contains(entry.application())).toList(), deployment);
     }
 }

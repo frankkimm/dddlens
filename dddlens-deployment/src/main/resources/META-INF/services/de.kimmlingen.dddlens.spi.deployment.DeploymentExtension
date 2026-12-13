@@ -1,0 +1,5 @@
+de.kimmlingen.dddlens.adapter.out.deployment.argocd.ArgoCdExtension
+de.kimmlingen.dddlens.adapter.out.deployment.helm.HelmExtension
+de.kimmlingen.dddlens.adapter.out.deployment.kubernetes.KubernetesExtension
+de.kimmlingen.dddlens.adapter.out.deployment.openshift.OpenShiftExtension
+de.kimmlingen.dddlens.adapter.out.deployment.istio.IstioExtension

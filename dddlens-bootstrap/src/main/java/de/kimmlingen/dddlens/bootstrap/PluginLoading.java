@@ -28,35 +28,53 @@ import java.util.Set;
  */
 final class PluginLoading {
 
+    /** Group of the modules of dddlens loaded on demand. */
+    static final String GROUP = "de.kimmlingen.dddlens";
+
+    /** Folder of the resource by which a module of dddlens shows that it is on the class path. */
+    static final String MODULE_MARKER = "META-INF/dddlens/module/";
+
+    /** Resource in which a module names the artifacts it needs per platform, as {@code <os>-<arch>=<coordinate>}. */
+    static final String PLATFORM_ARTIFACTS = "META-INF/dddlens/platform-artifacts.properties";
+
     private PluginLoading() {
     }
 
     /**
-     * Builds the registry.
+     * Builds the registry. A module of dddlens the workspace needs but that cannot be resolved, e.g. without network
+     * access, does not stop the run: the registry goes on without it and names it as unavailable, so that the part
+     * of the run that needs it reports a finding. Extensions the user named must resolve.
      *
      * @param settings   extensions to load and to switch off
      * @param resolution resolution of Maven coordinates
      * @param parent     class loader of dddlens
      * @param version    version of dddlens
      * @return the registry
-     * @throws DddlensException if a plugin is neither a jar nor a resolvable coordinate
+     * @throws DddlensException if a plugin of the user is neither a jar nor a resolvable coordinate
      */
     static ExtensionRegistry registry(final PluginSettings settings, final ArtifactResolutionPort resolution,
             final ClassLoader parent, final String version) {
-        if (settings.load().isEmpty()) {
+        final List<PluginSettings.Plugin> load = new ArrayList<>(settings.load());
+        final List<PluginSettings.Plugin> demanded = new ArrayList<>();
+        for (final String module : settings.demand()) {
+            // a module already on the class path of dddlens, as in the Maven plugin or in tests, is not loaded twice
+            if (parent.getResource(MODULE_MARKER + module + ".properties") == null) {
+                demanded.add(new PluginSettings.Plugin(GROUP + ":" + module + ":" + version, null,
+                    ExtensionOrigin.ON_DEMAND));
+            }
+        }
+        if (load.isEmpty() && demanded.isEmpty()) {
             return new ExtensionRegistry(parent, null, null, settings.disable(), version);
         }
-        final Map<Path, ExtensionOrigin> external = new LinkedHashMap<>();
-        final Map<Path, String> sources = new LinkedHashMap<>();
-        final Set<Path> jars = new LinkedHashSet<>();
+        final Loaded loaded = new Loaded();
         final List<ArtifactCoordinate> coordinates = new ArrayList<>();
         final List<PluginSettings.Plugin> resolved = new ArrayList<>();
         final List<String> repositories = new ArrayList<>();
-        for (final PluginSettings.Plugin plugin : settings.load()) {
+        for (final PluginSettings.Plugin plugin : load) {
             final Path jar = jar(plugin.artifact());
             if (jar != null) {
-                external.putIfAbsent(jar, plugin.origin());
-                jars.add(jar);
+                loaded.external.putIfAbsent(jar, plugin.origin());
+                loaded.jars.add(jar);
                 continue;
             }
             coordinates.add(coordinate(plugin.artifact()));
@@ -66,18 +84,116 @@ final class PluginLoading {
             }
         }
         if (!coordinates.isEmpty()) {
-            final AnalysisInput input = resolution.resolve(coordinates, List.of(),
-                RepositorySettings.DEFAULT.withRemotes(repositories));
+            loaded.add(resolution, resolution.resolve(coordinates, List.of(), RepositorySettings.DEFAULT
+                .withRemotes(repositories)), resolved, repositories);
+        }
+        final Map<String, String> unavailable = new LinkedHashMap<>();
+        for (final PluginSettings.Plugin plugin : demanded) {
+            try {
+                loaded.add(resolution, resolve(resolution, List.of(coordinate(plugin.artifact())), List.of(plugin),
+                    repositories), List.of(plugin), repositories);
+            } catch (final DddlensException e) {
+                unavailable.put(plugin.artifact(), message(e));
+            }
+        }
+        return new ExtensionRegistry(new URLClassLoader("dddlens-plugins", urls(loaded.jars), parent),
+            loaded.external, loaded.sources, settings.disable(), version, unavailable);
+    }
+
+    /** The jars found so far, with the origin and the coordinate of those the user or the workspace named. */
+    private static final class Loaded {
+
+        private final Map<Path, ExtensionOrigin> external = new LinkedHashMap<>();
+        private final Map<Path, String> sources = new LinkedHashMap<>();
+        private final Set<Path> jars = new LinkedHashSet<>();
+
+        /** Takes the resolved jars of the plugins and the artifacts they need for this platform. */
+        private void add(final ArtifactResolutionPort resolution, final AnalysisInput input,
+                final List<PluginSettings.Plugin> plugins, final List<String> repositories) {
             for (int index = 0; index < input.analysisEntries().size(); index++) {
                 final Path entry = input.analysisEntries().get(index).toAbsolutePath().normalize();
-                external.putIfAbsent(entry, resolved.get(index).origin());
-                sources.putIfAbsent(entry, resolved.get(index).artifact());
+                external.putIfAbsent(entry, plugins.get(index).origin());
+                sources.putIfAbsent(entry, plugins.get(index).artifact());
                 jars.add(entry);
             }
             input.classpath().forEach(path -> jars.add(path.toAbsolutePath().normalize()));
+            final List<ArtifactCoordinate> platform = platformArtifacts(input.analysisEntries());
+            if (!platform.isEmpty()) {
+                final AnalysisInput natives = resolve(resolution, platform, plugins, repositories);
+                natives.analysisEntries().forEach(path -> jars.add(path.toAbsolutePath().normalize()));
+                natives.classpath().forEach(path -> jars.add(path.toAbsolutePath().normalize()));
+            }
         }
-        return new ExtensionRegistry(new URLClassLoader("dddlens-plugins", urls(jars), parent), external, sources,
-            settings.disable(), version);
+    }
+
+    private static AnalysisInput resolve(final ArtifactResolutionPort resolution,
+            final List<ArtifactCoordinate> coordinates, final List<PluginSettings.Plugin> plugins,
+            final List<String> repositories) {
+        try {
+            return resolution.resolve(coordinates, List.of(), RepositorySettings.DEFAULT.withRemotes(repositories));
+        } catch (final DddlensException e) {
+            final List<String> demanded = plugins.stream()
+                .filter(plugin -> plugin.origin() == ExtensionOrigin.ON_DEMAND)
+                .map(PluginSettings.Plugin::artifact).toList();
+            if (demanded.isEmpty()) {
+                throw e;
+            }
+            throw new DddlensException(e.code(), "The workspace needs the module " + String.join(", ", demanded)
+                + " of dddlens, which cannot be resolved; without network access it must be in the local Maven"
+                + " repository: " + message(e), e);
+        }
+    }
+
+    private static String message(final DddlensException e) {
+        final String text = e.getMessage();
+        return text.startsWith(e.code() + " ") ? text.substring(e.code().length() + 1) : text;
+    }
+
+    /**
+     * The artifacts the resolved jars need for this platform, named in {@link #PLATFORM_ARTIFACTS}.
+     *
+     * @param entries the resolved jars
+     * @return the coordinates
+     */
+    static List<ArtifactCoordinate> platformArtifacts(final List<Path> entries) {
+        final List<ArtifactCoordinate> result = new ArrayList<>();
+        for (final Path entry : entries) {
+            if (!Files.isRegularFile(entry)) {
+                continue;
+            }
+            try (java.util.jar.JarFile jar = new java.util.jar.JarFile(entry.toFile())) {
+                final java.util.zip.ZipEntry names = jar.getEntry(PLATFORM_ARTIFACTS);
+                if (names == null) {
+                    continue;
+                }
+                final java.util.Properties properties = new java.util.Properties();
+                try (java.io.InputStream in = jar.getInputStream(names)) {
+                    properties.load(in);
+                }
+                final String coordinate = properties.getProperty(platform());
+                if (coordinate != null && !coordinate.isBlank()) {
+                    result.add(coordinate(coordinate.strip()));
+                }
+            } catch (final java.io.IOException e) {
+                throw new DddlensException(DddlensException.INVALID_INPUT, "Cannot read " + entry + ": "
+                    + e.getMessage(), e);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * The platform of this computer as {@code <os>-<arch>}, e.g. {@code windows-amd64} or {@code darwin-arm64}.
+     *
+     * @return the platform
+     */
+    static String platform() {
+        final String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+        final String arch = System.getProperty("os.arch", "").toLowerCase(Locale.ROOT);
+        final String system = os.startsWith("windows") ? "windows" : os.startsWith("mac") || os.contains("darwin")
+            ? "darwin" : "linux";
+        final String processor = arch.equals("aarch64") || arch.equals("arm64") ? "arm64" : "amd64";
+        return system + "-" + processor;
     }
 
     /**

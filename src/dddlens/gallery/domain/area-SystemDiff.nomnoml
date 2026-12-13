@@ -26,6 +26,7 @@
 [<LG> Legend |
 [<LGS> Roles |
 [<VO> ValueObject]
+[<V> Enum]
 [<DC> DomainCommand]
 [<AS> ApplicationService]
 [<DS> DomainService]
@@ -137,6 +138,11 @@ output: DiffOutput
 [<AS> ⟦app:app⟧ HistoryService <<ApplicationService>> |
 + View.History history(String, int, int)
 ]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeploymentComparison !!!
+[<DS> ⟦d:dom⟧ DeploymentComparison <<DomainService>> |
++ List<DeploymentComparison.Difference> compare(String, DeploymentModel, String, DeploymentModel, String)
++ List<DeploymentComparison.Difference> compareStates(DeploymentModel, DeploymentModel)
+]
 // !!! de.kimmlingen.dddlens.domain.diff.SystemDiffService !!!
 [<DS> ⟦d:dom⟧ SystemDiffService <<DomainService>> |
 + SystemDiff compare(ExportedSystem, ExportedSystem)
@@ -150,6 +156,7 @@ participants: List<SystemDiff.ParticipantChange>
 interfaceRelations: List<SystemDiff.InterfaceRelationChange>
 contextRelations: List<SystemDiff.ContextRelationChange>
 conceptLinks: List<SystemDiff.ConceptLinkChange>
+deployment: List<DeploymentComparison.Difference>
 ]
 // !!! de.kimmlingen.dddlens.domain.diff.SystemDiff$ParticipantChange !!!
 [<VO> ⟦d:dom⟧ ParticipantChange <<ValueObject>> |
@@ -172,10 +179,28 @@ after: ExportedSystem.ContextLink
 added: boolean
 link: ExportedSystem.ConceptLink
 ]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeploymentComparison$Difference !!!
+[<VO> Difference <<ValueObject>> |
+application: String
+environment: String
+aspect: DeploymentComparison.Aspect
+subject: String
+before: String
+after: String
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeploymentComparison$Aspect !!!
+[<V> ⟦d:dom⟧ Aspect <<Enum>> |
+CHART
+IMAGE
+VALUE
+RESOURCE
+]
 [<VO>⟦d:dom⟧ SystemDiff <<ValueObject>>]  +-[<label> participants 0..*] - [<VO>⟦d:dom⟧ ParticipantChange <<ValueObject>>]
 [<VO>⟦d:dom⟧ SystemDiff <<ValueObject>>]  +-[<label> interfaceRelations 0..*] - [<VO>⟦d:dom⟧ InterfaceRelationChange <<ValueObject>>]
 [<VO>⟦d:dom⟧ SystemDiff <<ValueObject>>]  +-[<label> contextRelations 0..*] - [<VO>⟦d:dom⟧ ContextRelationChange <<ValueObject>>]
 [<VO>⟦d:dom⟧ SystemDiff <<ValueObject>>]  +-[<label> conceptLinks 0..*] - [<VO>⟦d:dom⟧ ConceptLinkChange <<ValueObject>>]
+[<VO>⟦d:dom⟧ SystemDiff <<ValueObject>>]  +-[<label> deployment 0..*] - [<VO>Difference <<ValueObject>>]
+[<VO>Difference <<ValueObject>>]  +-[<label> aspect] - [<V>⟦d:dom⟧ Aspect <<Enum>>]
 ]
 [<AS>⟦app:app⟧ DiffService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ SystemDiffService <<DomainService>>]
 [<AS>⟦app:app⟧ DiffService <<ApplicationService>>]  --[<label> <<provides>> DiffService.compare] --> [<AF> SystemDiff <<Model>>]
@@ -196,4 +221,6 @@ link: ExportedSystem.ConceptLink
 [<AS>⟦in:app⟧ LoadCodeDiffUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CodeChangesService <<ApplicationService>>]
 [<AS>⟦in:app⟧ LoadComparisonUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ComparisonService <<ApplicationService>>]
 [<AS>⟦in:app⟧ LoadHistoryUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ HistoryService <<ApplicationService>>]
+[<DS>⟦d:dom⟧ DeploymentComparison <<DomainService>>]  --[<label> <<provides>> DeploymentComparison.compare Difference] --> [<AF> SystemDiff <<Model>>]
+[<DS>⟦d:dom⟧ DeploymentComparison <<DomainService>>]  --[<label> <<provides>> DeploymentComparison.compareStates Difference] --> [<AF> SystemDiff <<Model>>]
 [<DS>⟦d:dom⟧ SystemDiffService <<DomainService>>]  --[<label> <<provides>> SystemDiffService.compare] --> [<AF> SystemDiff <<Model>>]

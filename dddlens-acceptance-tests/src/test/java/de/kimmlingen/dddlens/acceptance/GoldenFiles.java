@@ -8,6 +8,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -21,6 +23,11 @@ final class GoldenFiles {
     private static final Path GOLDEN = Path.of(System.getProperty("golden.dir", "src/test/resources/golden"));
 
     private static final boolean UPDATE = Boolean.getBoolean("dddlens.updateGolden");
+
+    /** What a page loads from the net: scripts, style sheets, images and fonts with an address of their own. */
+    private static final Pattern EXTERNAL = Pattern.compile("<(?:script|img|link|source|iframe)\\b[^>]*\\b(?:src|href)"
+        + "\\s*=\\s*[\"']?(?:https?:)?//[^\"'\\s>]*|@import\\s+(?:url\\()?[\"']?(?:https?:)?//[^\"')\\s]*"
+        + "|url\\(\\s*[\"']?(?:https?:)?//[^\"')\\s]*", Pattern.CASE_INSENSITIVE);
 
     /** Placeholder of the running dddlens version, so that a new version does not change the golden files. */
     static final String VERSION_PLACEHOLDER = "${dddlens.version}";
@@ -56,6 +63,9 @@ final class GoldenFiles {
         for (final Path file : actualFiles) {
             assertVersionFreeImage(name, actual.relativize(file).toString(), read(file));
         }
+        for (final Path file : files(actual, Set.of(".html"))) {
+            assertNothingFromTheNet(name, actual.relativize(file).toString(), read(file));
+        }
         if (UPDATE) {
             for (final Path file : files(expected, extensions)) {
                 Files.delete(file);
@@ -76,6 +86,20 @@ final class GoldenFiles {
                 .as("%s/%s (update with -Ddddlens.updateGolden=true)", name, relative)
                 .isEqualTo(read(expected.resolve(relative)));
         }
+    }
+
+    /**
+     * Fails for a page that loads a script, a style sheet, an image or a font from the net: the pages of dddlens
+     * must work without internet access and load their scripts from the folder {@code assets} next to the outputs.
+     * Links a reader follows, e.g. into the sources on the Git host, are allowed.
+     *
+     * @param name     name of the golden file set in messages
+     * @param relative path of the page below the output directory
+     * @param text     content of the page
+     */
+    static void assertNothingFromTheNet(final String name, final String relative, final String text) {
+        assertThat(EXTERNAL.matcher(text).results().map(MatchResult::group).toList())
+            .as("%s/%s loads from the net", name, relative).isEmpty();
     }
 
     /**
@@ -116,7 +140,8 @@ final class GoldenFiles {
 
     /**
      * Compares the outputs of a workspace run with those of a single run, apart from name and version of the
-     * application: a single run without project does not know them, so its footers and model export lack them.
+     * application: a single run without project does not know them, so its footers and model export lack them. Only
+     * the workspace writes a system overview, so the link to it on the entry page of the application is left out too.
      *
      * @param single     outputs of the single run
      * @param workspace  outputs of the application in the workspace run
@@ -134,15 +159,24 @@ final class GoldenFiles {
             if (file.getFileName().toString().equals("architecture.html")) {
                 continue;
             }
-            assertThat(withoutApplicationVersion(read(workspace.resolve(relative)))).as(relative)
-                .isEqualTo(withoutApplicationVersion(read(file)));
+            // the diagram page names the application in its title and below it, as only the workspace knows it
+            assertThat(withoutApplicationVersion(withoutTitle(read(workspace.resolve(relative))))).as(relative)
+                .isEqualTo(withoutApplicationVersion(withoutTitle(read(file))));
         }
+    }
+
+    private static String withoutTitle(final String text) {
+        return text.replaceFirst("\\A# [^\\n]* \\S diagrams\\r?\\n\\r?\\n[^\\n]*\\n", "")
+            .replaceFirst("<title>[^<]* \\S diagrams</title>", "<title></title>")
+            .replaceFirst("<h1>[^<]* \\S diagrams</h1>\\r?\\n<p>[^<]*</p>", "<h1></h1>")
+            .replaceFirst(" \\S <a href=\"[^\"]*system/index\\.html\">[^<]*</a>", "");
     }
 
     private static String withoutApplicationVersion(final String text) {
         return text.replaceAll("(?m)^((?:<script[^>]*>)?// versions: |right footer |<footer style=[^>]*>)\\S+ \\S+ · ",
                 "$1")
-            .replaceAll("(?m)^    \"version\": \"[^\"]*\",\n", "");
+            .replaceAll("(?m)^    \"version\": \"[^\"]*\",\n", "")
+            .replaceAll("(?m)^<p><a href=\"[^\"]*system/index\\.html\">[^<]*</a></p>\r?\n", "");
     }
 
     private static List<Path> files(final Path directory, final Set<String> extensions) throws IOException {

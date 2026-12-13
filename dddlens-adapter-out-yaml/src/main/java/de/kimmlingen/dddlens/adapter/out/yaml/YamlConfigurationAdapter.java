@@ -281,7 +281,7 @@ public class YamlConfigurationAdapter implements ConfigurationPort {
             toDisplay(doc.display()),
             toLayers(doc.layers()), doc.modules() == null ? null : new LinkedHashMap<>(doc.modules()), partitions,
             mavenModules, diagramDefaults ? conventions.withReport(ConventionReport.ofAdded(defaults(doc)))
-                : conventions, toTables(doc.tables()));
+                : conventions, toTables(doc.tables()), ProcessesSettingsReader.read(name, doc.processes()));
     }
 
     /**

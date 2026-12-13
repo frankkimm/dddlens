@@ -212,9 +212,13 @@ class YamlConfigurationAdapterTest {
     }
 
     @Test
-    @DisplayName("applies the defaults of images and page; without svg neither is used")
+    @DisplayName("applies the defaults of images and page: by default with images, without svg neither is used")
     void shouldApplyTheDefaultsOfImagesAndPage() throws IOException {
         final var output = adapter.load(write(HEADER)).output();
+        final var plain = adapter.load(write(HEADER + """
+            output:
+              formats: [plantuml, html]
+            """)).output();
         final var legacy = adapter.load(write(HEADER + """
             output:
               fileNames: legacy-de
@@ -222,8 +226,10 @@ class YamlConfigurationAdapterTest {
             """)).output();
 
         assertThat(output.svg()).isEqualTo(ImageSettings.defaults());
-        assertThat(output.rendersImages()).isFalse();
-        assertThat(output.writesPage()).isFalse();
+        assertThat(output.rendersImages()).isTrue();
+        assertThat(output.writesPage()).isTrue();
+        assertThat(plain.rendersImages()).isFalse();
+        assertThat(plain.writesPage()).isFalse();
         assertThat(legacy.rendersImages()).isTrue();
         assertThat(legacy.writesPage()).isTrue();
         assertThat(legacy.page()).isEqualTo(new PageSettings(true, ImageSource.PLANTUML, "diagramme.md"));
@@ -327,11 +333,13 @@ class YamlConfigurationAdapterTest {
     void shouldRejectAPageThatCannotBeWritten() throws IOException {
         assertInvalid("""
             output:
+              formats: [plantuml]
               page: { enabled: true }
             """, "(output.page.enabled): the diagram page needs the format svg in formats");
         assertInvalid("""
             output:
               formats: [svg]
+              svg: { sources: [plantuml] }
               page: { source: nomnoml }
             """, "(output.page.source): the images of nomnoml are not rendered; add it to svg.sources");
     }

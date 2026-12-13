@@ -48,13 +48,16 @@ a.in — Inbound adapter
 a.out — Outbound adapter
 ]
 [<LGS> Modules |
-aog — dddlens-adapter-out-git
 aor — dddlens-adapter-out-render
 app — dddlens-application
 cli — dddlens-cli
 dom — dddlens-domain
 jav — dddlens-java
 out — dddlens-output
+pro — dddlens-process
+rb — dddlens-renderer-bpmn
+]
+[<LGS> Modules |
 ui — dddlens-ui
 ]
 ]
@@ -93,7 +96,7 @@ ui — dddlens-ui
 [<AF> Diagrams <<Part>>|
 [<AS> ⟦app:app⟧ DiagramPageService <<ApplicationService>> ]
 ]
-[<ND> + 36 more <<More>> ]
+[<ND> + 38 more <<More>> ]
 ]
 [<AF> Domain <<Layer>>|
 [<AF> Use case views <<Part>>|
@@ -107,7 +110,6 @@ ui — dddlens-ui
 [<AF> Parts <<Part>>|
 [<DS> ⟦d:dom⟧ ConceptualDependencyDerivation <<DomainService>> ]
 [<DS> ⟦d:dom⟧ MainSubject <<DomainService>> ]
-[<DS> ⟦d:dom⟧ PartitionAssignmentService <<DomainService>> ]
 ]
 [<AF> Role model <<Part>>|
 [<DS> ⟦d:dom⟧ DataAccessDerivation <<DomainService>> ]
@@ -118,10 +120,13 @@ ui — dddlens-ui
 [<DS> ⟦d:dom⟧ ModuleLayerService <<DomainService>> ]
 [<DS> ⟦d:dom⟧ ModuleRuleService <<DomainService>> ]
 ]
+[<AF> Workspace and system <<Part>>|
+[<DS> ⟦d:dom⟧ DeploymentComparison <<DomainService>> ]
+]
 [<AF> Comparison <<Part>>|
 [<DS> ⟦d:dom⟧ ModelDiffService <<DomainService>> ]
 ]
-[<ND> + 9 more <<More>> ]
+[<ND> + 16 more <<More>> ]
 ]
 [<AF> Outbound ports <<Layer>>|
 [<AF> Adapter model <<Part>>|
@@ -134,7 +139,7 @@ ui — dddlens-ui
 [<SP> ⟦out:app⟧ DiagramPagePort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ DiagramRenderPort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ DocumentationPagePort <<SecondaryPort>> ]
-[<SP> ⟦out:app⟧ ImageRenderPort <<SecondaryPort>> ]
+[<SP> ⟦out:app⟧ ImageCachePort <<SecondaryPort>> ]
 ]
 [<AF> Analysis <<Part>>|
 [<SP> ⟦out:app⟧ ArchitectureProfilePort <<SecondaryPort>> ]
@@ -151,7 +156,7 @@ ui — dddlens-ui
 [<SP> ⟦out:app⟧ DiffExportPort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ DiffReportPort <<SecondaryPort>> ]
 ]
-[<ND> + 22 more <<More>> ]
+[<ND> + 24 more <<More>> ]
 ]
 [<AF> Outbound adapters <<Layer>>|
 [<AD> ⟦a.out:jav⟧ AdapterCodeAdapter <<Adapter>> ]
@@ -159,17 +164,17 @@ ui — dddlens-ui
 [<AD> ⟦a.out:jav⟧ AdapterModelAdapter <<Adapter>> ]
 [<AD> ⟦a.out:jav⟧ ApplicationSettingsAdapter <<Adapter>> ]
 [<AD> ⟦a.out:out⟧ AsciiDocPageAdapter <<Adapter>> ]
+[<AD> ⟦a.out:rb⟧ BpmnImageRenderAdapter <<Adapter>> ]
+[<AD> ⟦a.out:pro⟧ BpmnProcessModelAdapter <<Adapter>> ]
 [<AD> ⟦a.out:jav⟧ ClassFileInventoryAdapter <<Adapter>> ]
 [<AD> ⟦a.out:out⟧ DiffExportAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aor⟧ DiffReportAdapter <<Adapter>> ]
 [<AD> ⟦a.out:jav⟧ DlcSequenceDiagramAdapter <<Adapter>> ]
 [<AD> ⟦a.out:jav⟧ EcjSourceCompilationAdapter <<Adapter>> ]
 [<AD> ⟦a.out:jav⟧ EnhancementAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aor⟧ FileImageCacheAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aor⟧ FileOutputAdapter <<Adapter>> ]
-[<AD> ⟦a.out:aor⟧ GeneratedPagesOutputAdapter <<Adapter>> ]
-[<AD> ⟦a.out:aog⟧ GitCheckoutAdapter <<Adapter>> ]
-[<AD> ⟦a.out:aog⟧ GitProjectRevisionAdapter <<Adapter>> ]
-[<ND> + 29 more <<More>> ]
+[<ND> + 32 more <<More>> ]
 ]
 [<CT>⟦a.in:cli⟧ DiffCommand <<Controller>>]  -> [<PP>⟦in:app⟧ CompareCodeStatesUseCase <<PrimaryPort>>]
 [<CT>⟦a.in:ui⟧ CodeComparisons <<Controller>>]  -> [<PP>⟦in:app⟧ CompareCodeStatesUseCase <<PrimaryPort>>]
@@ -185,11 +190,11 @@ ui — dddlens-ui
 [<AS>⟦app:app⟧ CompareCodeStatesHandler <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CodeStatesService <<ApplicationService>>]
 [<SP>⟦out:app⟧ AdapterDiagramPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aor⟧ AdapterDiagramAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ DocumentationPagePort <<SecondaryPort>>]  -> [<AD>⟦a.out:out⟧ AsciiDocPageAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ ImageCachePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aor⟧ FileImageCacheAdapter <<Adapter>>]
 [<AS>⟦app:app⟧ DiagramPageService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ DiagramPagePort <<SecondaryPort>>]
 [<SP>⟦out:app⟧ EnhancementPort <<SecondaryPort>>]  -> [<AD>⟦a.out:jav⟧ EnhancementAdapter <<Adapter>>]
 [<AS>⟦app:app⟧ ConventionReportService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ConventionService <<ApplicationService>>]
 [<AS>⟦app:app⟧ ConventionReportService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ DataAccessDerivation <<DomainService>>]
-[<DS>⟦d:dom⟧ PartitionAssignmentService <<DomainService>>]  -> [<DS>⟦d:dom⟧ MainSubject <<DomainService>>]
 [<DS>⟦d:dom⟧ ModuleCutService <<DomainService>>]  -> [<DS>⟦d:dom⟧ ModuleRuleService <<DomainService>>]
 [<DS>⟦d:dom⟧ ModuleLayerService <<DomainService>>]  -> [<DS>⟦d:dom⟧ ModuleCutService <<DomainService>>]
 [<DS>⟦d:dom⟧ ModuleRuleService <<DomainService>>]  -> [<DS>⟦d:dom⟧ LibraryGroups <<DomainService>>]

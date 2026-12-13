@@ -217,4 +217,31 @@ public sealed interface ConfigurationChange {
             }
         }
     }
+
+    /**
+     * Assigns a message of a process to a channel of the application or to a contract channel under
+     * {@code processes.messages}; an entry for the same message is replaced.
+     *
+     * @param message  name of the message
+     * @param channel  name of the channel; {@code null} for a contract channel
+     * @param contract key of the contract channel; {@code null} for a channel
+     */
+    record SetProcessMessage(String message, String channel, String contract) implements ConfigurationChange {
+
+        /**
+         * Checks that the message and exactly one target are given.
+         *
+         * @param message  not blank
+         * @param channel  channel or {@code null}
+         * @param contract contract channel or {@code null}
+         */
+        public SetProcessMessage {
+            if (message == null || message.isBlank()) {
+                throw new IllegalArgumentException("the assignment needs a message");
+            }
+            if ((channel == null || channel.isBlank()) == (contract == null || contract.isBlank())) {
+                throw new IllegalArgumentException("the assignment needs either a channel or a contract channel");
+            }
+        }
+    }
 }

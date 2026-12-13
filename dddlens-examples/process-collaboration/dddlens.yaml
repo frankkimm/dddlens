@@ -1,0 +1,11 @@
+# Order service whose model talks with the customer and calls a payment process that is not among the models.
+version: 1
+basePackage: com.example.ordering
+scope:
+  packages: [domain..]
+
+classes:
+  - { class: domain.Order, role: VALUE_OBJECT }
+
+output:
+  formats: [nomnoml, plantuml, html]   # without svg: no images, no renderers needed

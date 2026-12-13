@@ -22,7 +22,7 @@ order-modules-violations 1.0.0 · dddlens ${dddlens.version}
 
 ## Modules
 
-[Maven modules of the application](../modules/modules.html)
+![Maven modules of the application](../modules/modules.plantuml.svg)
 
 | Module | Layer | Origin | Types | Depends on |
 |---|---|---|---|---|
@@ -50,7 +50,7 @@ order-modules-violations 1.0.0 · dddlens ${dddlens.version}
 
 ### Aggregate Order
 
-[Aggregate Order](../domain/aggregate-Order.html)
+![Aggregate Order](../domain/aggregate-Order.plantuml.svg)
 
 <a id="use-cases"></a>
 
@@ -64,7 +64,7 @@ order-modules-violations 1.0.0 · dddlens ${dddlens.version}
 
 ### PlaceOrder
 
-[Use case PlaceOrder](../use-cases/use-case-PlaceOrder.html)
+![Use case PlaceOrder](../use-cases/use-case-PlaceOrder.plantuml.svg)
 
 <a id="ports-and-adapters"></a>
 

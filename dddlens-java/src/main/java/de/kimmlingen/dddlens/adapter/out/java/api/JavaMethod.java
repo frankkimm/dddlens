@@ -57,4 +57,13 @@ public interface JavaMethod extends Annotated {
      */
     String signature();
 
+    /**
+     * Returns the first line of the method in its source file, as the class file names it.
+     *
+     * @return the line; 0 if unknown
+     */
+    default int line() {
+        return 0;
+    }
+
 }

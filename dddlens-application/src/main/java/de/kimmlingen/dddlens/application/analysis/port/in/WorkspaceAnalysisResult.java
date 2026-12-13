@@ -1,5 +1,6 @@
 package de.kimmlingen.dddlens.application.analysis.port.in;
 
+import de.kimmlingen.dddlens.domain.deployment.DeploymentSettings;
 import de.kimmlingen.dddlens.domain.workspace.ApiSource;
 import de.kimmlingen.dddlens.domain.workspace.ApplicationFailure;
 import java.nio.file.Path;
@@ -15,9 +16,24 @@ import java.util.Objects;
  *                      workspace does not name yet, each with the entry proposed for it
  * @param contracts     per application the AsyncAPI descriptions found in its project and dependencies that the
  *                      workspace does not list yet
+ * @param deployments   the sources of deliveries found in the projects, for a workspace file that names none yet
  */
 public record WorkspaceAnalysisResult(Path workspaceFile, List<ApplicationAnalysis> applications,
-        List<FrontendProposal> frontends, List<ContractProposal> contracts) {
+        List<FrontendProposal> frontends, List<ContractProposal> contracts,
+        List<DeploymentSettings.Source> deployments) {
+
+    /**
+     * A result without found sources of deliveries.
+     *
+     * @param workspaceFile not {@code null}
+     * @param applications  {@code null} becomes empty
+     * @param frontends     {@code null} becomes empty
+     * @param contracts     {@code null} becomes empty
+     */
+    public WorkspaceAnalysisResult(final Path workspaceFile, final List<ApplicationAnalysis> applications,
+            final List<FrontendProposal> frontends, final List<ContractProposal> contracts) {
+        this(workspaceFile, applications, frontends, contracts, List.of());
+    }
 
     /**
      * A result without found descriptions.
@@ -58,12 +74,14 @@ public record WorkspaceAnalysisResult(Path workspaceFile, List<ApplicationAnalys
      * @param applications  {@code null} becomes empty
      * @param frontends     {@code null} becomes empty
      * @param contracts     {@code null} becomes empty
+     * @param deployments   {@code null} becomes empty
      */
     public WorkspaceAnalysisResult {
         Objects.requireNonNull(workspaceFile, "workspaceFile");
         applications = applications == null ? List.of() : List.copyOf(applications);
         frontends = frontends == null ? List.of() : List.copyOf(frontends);
         contracts = contracts == null ? List.of() : List.copyOf(contracts);
+        deployments = deployments == null ? List.of() : List.copyOf(deployments);
     }
 
     /**

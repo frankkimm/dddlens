@@ -116,7 +116,72 @@ public enum FindingCategory {
      * A reference in a description of interfaces cannot be followed: source, reference, reason.
      */
     REFERENCE_UNRESOLVED("DDDLENS-139", Severity.WARNING, Severity.ERROR,
-        "{0}: the reference {1} cannot be followed ({2}); the part it names is left out.");
+        "{0}: the reference {1} cannot be followed ({2}); the part it names is left out."),
+    /**
+     * A step of a process names a work type no performer performs: process, step, work type.
+     */
+    PROCESS_STEP_WITHOUT_CODE("DDDLENS-140", Severity.WARNING, Severity.ERROR,
+        "Step {1} of process {0} has the work type {2}, but no code performs it."),
+    /**
+     * Code performs a work type no deployed model names: performer, work type, hint on other versions.
+     */
+    PERFORMER_WITHOUT_STEP("DDDLENS-141", Severity.WARNING, Severity.ERROR,
+        "{0} performs the work type {1}, which no deployed process model names{2}."),
+    /**
+     * A work type is known only at run time: where, what, why.
+     */
+    PROCESS_WORK_TYPE_OPEN("DDDLENS-142", Severity.INFO, Severity.INFO,
+        "{0}: the work type of {1} is known only at run time ({2}); it is not bound."),
+    /**
+     * A call activity calls a process not in the analysed models: process, step, called process.
+     */
+    CALLED_PROCESS_MISSING("DDDLENS-143", Severity.WARNING, Severity.ERROR,
+        "Step {1} of process {0} calls process {2}, which is not among the analysed models."),
+    /**
+     * A process waits for a message no code sends: process, message.
+     */
+    MESSAGE_WITHOUT_SENDER("DDDLENS-144", Severity.WARNING, Severity.ERROR,
+        "Process {0} waits for message {1}, but no code sends it."),
+    /**
+     * A process declares an error no code throws: process, error.
+     */
+    PROCESS_ERROR_UNUSED("DDDLENS-145", Severity.INFO, Severity.INFO,
+        "Process {0} declares error {1}, but no code throws it."),
+    /**
+     * Code throws an error code no model declares: thrower, code.
+     */
+    PROCESS_ERROR_UNKNOWN("DDDLENS-146", Severity.WARNING, Severity.ERROR,
+        "{0} throws error code {1}, which no process model declares."),
+    /**
+     * Code names an element no deployed model has: class, element, hint.
+     */
+    PROCESS_ELEMENT_ID_UNKNOWN("DDDLENS-147", Severity.WARNING, Severity.ERROR,
+        "{0} names element {1}, which no deployed process model has{2}."),
+    /**
+     * A process reads a variable nobody sets: process, variable.
+     */
+    PROCESS_VARIABLE_UNSET("DDDLENS-148", Severity.INFO, Severity.INFO,
+        "Process {0} reads variable {1}, which neither the code nor the model sets."),
+    /**
+     * A model leaves information open: model, what.
+     */
+    PROCESS_MODEL_INCOMPLETE("DDDLENS-149", Severity.INFO, Severity.INFO,
+        "Process model {0} leaves something open: {1}."),
+    /**
+     * A process is deployed by no application: process, model.
+     */
+    PROCESS_NOT_DEPLOYED("DDDLENS-150", Severity.INFO, Severity.INFO,
+        "Process {0} in {1} is deployed by no analysed application."),
+    /**
+     * A model cannot be read: model, reason.
+     */
+    PROCESS_MODEL_UNREADABLE("DDDLENS-151", Severity.WARNING, Severity.ERROR,
+        "Process model {0} cannot be read ({1}); it is left out."),
+    /**
+     * A pattern of the configuration of processes matches nothing: pattern, section.
+     */
+    PROCESS_PATTERN_UNUSED("DDDLENS-152", Severity.INFO, Severity.WARNING,
+        "The pattern {0} under processes.{1} matches nothing.");
 
     private final String code;
     private final Severity defaultSeverity;

@@ -101,7 +101,7 @@ import { RefLink } from '../ui/ref-link';
             </section>
           } @else {
             <p class="sub" role="status">{{ i18n.t('readingTypes') }}</p>
-            <div class="skeleton" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
+            <div class="skeleton" role="status" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
           }
         } @else {
 
@@ -202,7 +202,7 @@ import { RefLink } from '../ui/ref-link';
       </div>
     } @else {
       <p class="sub" role="status">{{ i18n.t('readingTypes') }}</p>
-      <div class="skeleton" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
+      <div class="skeleton" role="status" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
     }`,
   styles: `
     .title { font-size: 20px; margin-bottom: 4px; }

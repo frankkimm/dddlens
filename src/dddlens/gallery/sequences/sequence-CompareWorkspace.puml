@@ -22,16 +22,20 @@ participant "⟦app:app⟧ DiffService" as P4 <<ApplicationService>>
 participant "⟦a.out:aor⟧ TextFileAdapter" as P5 <<Adapter>>
 participant "⟦a.out:aoy⟧ YamlWorkspaceAdapter" as P6 <<Adapter>>
 participant "⟦a.out:aoy⟧ YamlLocations" as P7 <<Adapter>>
-participant "⟦a.out:aoy⟧ OutputSettingsReader" as P8 <<Adapter>>
-participant "⟦a.out:aoy⟧ DocumentationSettingsReader" as P9 <<Adapter>>
-participant "⟦a.out:out⟧ ModelExportReaderAdapter" as P10 <<Adapter>>
-participant "⟦a.out:out⟧ JsonTree" as P11 <<Adapter>>
-participant "⟦d:dom⟧ ModelDiffService" as P12 <<DomainService>>
-participant "⟦a.out:out⟧ SystemExportReaderAdapter" as P13 <<Adapter>>
-participant "⟦d:dom⟧ SystemDiffService" as P14 <<DomainService>>
-participant "⟦a.out:aor⟧ DiffReportAdapter" as P15 <<Adapter>>
-participant "⟦a.out:aor⟧ MarkdownSection" as P16 <<Adapter>>
-participant "⟦a.out:out⟧ DiffExportAdapter" as P17 <<Adapter>>
+participant "⟦a.out:aoy⟧ ProcessSourcesReader" as P8 <<Adapter>>
+participant "⟦a.out:aoy⟧ OutputSettingsReader" as P9 <<Adapter>>
+participant "⟦a.out:aoy⟧ DocumentationSettingsReader" as P10 <<Adapter>>
+participant "⟦a.out:aoy⟧ DeploymentSettingsReader" as P11 <<Adapter>>
+participant "⟦a.out:out⟧ ModelExportReaderAdapter" as P12 <<Adapter>>
+participant "⟦a.out:out⟧ JsonTree" as P13 <<Adapter>>
+participant "⟦d:dom⟧ ModelDiffService" as P14 <<DomainService>>
+participant "⟦a.out:out⟧ SystemExportReaderAdapter" as P15 <<Adapter>>
+participant "⟦a.out:out⟧ DeploymentJson" as P16 <<Adapter>>
+participant "⟦d:dom⟧ SystemDiffService" as P17 <<DomainService>>
+participant "⟦d:dom⟧ DeploymentComparison" as P18 <<DomainService>>
+participant "⟦a.out:aor⟧ DiffReportAdapter" as P19 <<Adapter>>
+participant "⟦a.out:aor⟧ MarkdownSection" as P20 <<Adapter>>
+participant "⟦a.out:out⟧ DiffExportAdapter" as P21 <<Adapter>>
 [-> P1 : execute(CompareWorkspaceCommand)
 activate P1
 P1 -> P2 : locate(Path) [WorkspaceRepositoryPort]
@@ -55,10 +59,12 @@ note right of P1 : internal: relative
 P1 -> P6 : parse(Path, String) [WorkspaceTextPort]
 activate P6
 P6 -> P7 : entries()
-P6 -> P8 : formats()
-P6 -> P8 : images()
-P6 -> P8 : page()
-P6 -> P9 : read()
+P6 -> P8 : read()
+P6 -> P9 : formats()
+P6 -> P9 : images()
+P6 -> P9 : page()
+P6 -> P10 : read()
+P6 -> P11 : read()
 deactivate P6
 P1 -> P4 : readFile(Path)
 activate P4
@@ -68,52 +74,59 @@ P1 -> P2 : fileAt(Path, String, String) [WorkspaceRepositoryPort]
 note right of P1 : internal: relative,\nlabel
 P1 -> P4 : readModel(String, String)
 activate P4
-P4 -> P10 : read(String, String) [ModelExportReaderPort]
-activate P10
-P10 -> P11 : parse()
-P10 -> P11 : text()
-P10 -> P11 : texts()
-P10 -> P11 : list()
-deactivate P10
+P4 -> P12 : read(String, String) [ModelExportReaderPort]
+activate P12
+P12 -> P13 : parse()
+P12 -> P13 : text()
+P12 -> P13 : texts()
+P12 -> P13 : list()
+deactivate P12
 deactivate P4
 P1 -> P4 : compare(ExportedModel, ExportedModel)
 activate P4
-P4 -> P12 : compare(ExportedModel, ExportedModel)
-activate P12
-note right of P12 : internal: byName,\nmoves,\ntypes,\nrelations,\nedges,\nfindings
-deactivate P12
+P4 -> P14 : compare(ExportedModel, ExportedModel)
+activate P14
+note right of P14 : internal: byName,\nmoves,\ntypes,\nrelations,\nedges,\nfindings
+deactivate P14
 deactivate P4
 note right of P1 : internal: names,\nlabel
 P1 -> P4 : readSystem(String, String)
 activate P4
-P4 -> P13 : read(String, String) [SystemExportReaderPort]
-activate P13
-P13 -> P11 : parse()
-P13 -> P11 : text()
-P13 -> P11 : list()
-P13 -> P11 : texts()
-deactivate P13
+P4 -> P15 : read(String, String) [SystemExportReaderPort]
+activate P15
+P15 -> P13 : parse()
+P15 -> P13 : text()
+P15 -> P13 : list()
+P15 -> P13 : texts()
+P15 -> P16 : deployment()
+P15 -> P16 : trees()
+P15 -> P16 : catalog()
+deactivate P15
 deactivate P4
 P1 -> P4 : compare(ExportedSystem, ExportedSystem)
 activate P4
-P4 -> P14 : compare(ExportedSystem, ExportedSystem)
-activate P14
-note right of P14 : internal: participants,\ninterfaceRelations,\ncontextRelations,\nconceptLinks
-deactivate P14
+P4 -> P17 : compare(ExportedSystem, ExportedSystem)
+activate P17
+note right of P17 : internal: participants,\ninterfaceRelations,\ncontextRelations,\nconceptLinks
+P17 -> P18 : compareStates(DeploymentModel, DeploymentModel)
+activate P18
+note right of P18 : internal: compare
+deactivate P18
+deactivate P17
 deactivate P4
 P1 -> P4 : finish(WorkspaceDiff, Set, DiffOutput)
 activate P4
 note right of P4 : internal: metConditions
-P4 -> P15 : render(WorkspaceDiff, DiffOutput, Map) [DiffReportPort]
-activate P15
-P15 -> P16 : row()
-P15 -> P16 : note()
-P15 -> P16 : hasContent()
-P15 -> P16 : render()
-P15 -> P16 : shownRows()
-P15 -> P16 : shorten()
-deactivate P15
-P4 -> P17 : export(WorkspaceDiff, Map) [DiffExportPort]
+P4 -> P19 : render(WorkspaceDiff, DiffOutput, Map) [DiffReportPort]
+activate P19
+P19 -> P20 : row()
+P19 -> P20 : note()
+P19 -> P20 : hasContent()
+P19 -> P20 : render()
+P19 -> P20 : shownRows()
+P19 -> P20 : shorten()
+deactivate P19
+P4 -> P21 : export(WorkspaceDiff, Map) [DiffExportPort]
 P4 -> P5 : write(Path, List) [TextFilePort]
 deactivate P4
 deactivate P1

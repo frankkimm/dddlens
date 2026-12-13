@@ -39,8 +39,10 @@ final class CallSites {
      * @param parameter index of the parameter of the calling method the value comes from, {@code -1} if none
      * @param type      internal name of the type the code knows for the value, e.g. from {@code new}, a cast, a
      *                  field, a parameter or the result of a call; {@code null} if unknown or not an object
+     * @param call      for the result of a call of a method without parameters, the called method as
+     *                  {@code internalOwner#name}; {@code null} otherwise
      */
-    record Value(String text, String field, int parameter, String type) {
+    record Value(String text, String field, int parameter, String type, String call) {
 
         private static final Value UNKNOWN = new Value(null, null);
 
@@ -51,7 +53,19 @@ final class CallSites {
          * @param field field or {@code null}
          */
         Value(final String text, final String field) {
-            this(text, field, -1, null);
+            this(text, field, -1, null, null);
+        }
+
+        /**
+         * Creates a value that is not the result of a call.
+         *
+         * @param text      constant text or {@code null}
+         * @param field     field or {@code null}
+         * @param parameter index of the parameter or {@code -1}
+         * @param type      internal name of the type or {@code null}
+         */
+        Value(final String text, final String field, final int parameter, final String type) {
+            this(text, field, parameter, type, null);
         }
 
         /**
@@ -73,7 +87,7 @@ final class CallSites {
          */
         Value typed(final String known) {
             final String name = internalName(known);
-            return name == null ? this : new Value(text, field, parameter, name);
+            return name == null ? this : new Value(text, field, parameter, name, call);
         }
 
         /** Internal name of an object type from an internal name or a descriptor; {@code null} for primitives. */
@@ -108,8 +122,9 @@ final class CallSites {
      * @param name      name of the called method
      * @param arguments values of the arguments in order
      * @param receiver  value of the receiver, {@link Value#UNKNOWN} for static calls
+     * @param line      source line of the call; 0 if the class file names none
      */
-    record Site(String method, String owner, String name, List<Value> arguments, Value receiver) {
+    record Site(String method, String owner, String name, List<Value> arguments, Value receiver, int line) {
     }
 
     /**
@@ -150,8 +165,19 @@ final class CallSites {
      * @param sites       calls in order of the methods and of their position
      * @param assignments fields set from constructor parameters, by field name; the first constructor counts
      * @param creations   calls of factories in order of the methods and of their position
+     * @param returns     values the methods without parameters return, in order of the methods
      */
-    record Read(List<Site> sites, Map<String, Assignment> assignments, List<Creation> creations) {
+    record Read(List<Site> sites, Map<String, Assignment> assignments, List<Creation> creations,
+            List<Return> returns) {
+    }
+
+    /**
+     * A value a method without parameters returns.
+     *
+     * @param method name of the method
+     * @param value  the value
+     */
+    record Return(String method, Value value) {
     }
 
     private CallSites() {
@@ -182,6 +208,7 @@ final class CallSites {
         final List<Site> sites = new ArrayList<>();
         final Map<String, Assignment> assignments = new HashMap<>();
         final List<Creation> creations = new ArrayList<>();
+        final List<Return> returns = new ArrayList<>();
         final ClassReader reader = new ClassReader(classFile);
         final String self = reader.getClassName();
         reader.accept(new ClassVisitor(Opcodes.ASM9) {
@@ -192,10 +219,10 @@ final class CallSites {
                     return null;
                 }
                 return new StackVisitor(new Context(self, name, descriptor, (access & Opcodes.ACC_STATIC) != 0),
-                    constants, factories, sites, assignments, creations);
+                    constants, factories, sites, assignments, creations, returns);
             }
-        }, ClassReader.SKIP_FRAMES | ClassReader.SKIP_DEBUG);
-        return new Read(sites, Map.copyOf(assignments), List.copyOf(creations));
+        }, ClassReader.SKIP_FRAMES);
+        return new Read(sites, Map.copyOf(assignments), List.copyOf(creations), List.copyOf(returns));
     }
 
     /**
@@ -287,8 +314,12 @@ final class CallSites {
         private final List<Site> sites;
         private final Map<String, Assignment> assignments;
         private final List<Creation> creations;
+        private final List<Return> returns;
         private final Deque<Value> stack = new ArrayDeque<>();
         private final Map<Integer, Value> locals = new HashMap<>();
+
+        /** Source line of the instructions being read; 0 before the first line number. */
+        private int line;
 
         /** Comparison of the branch being followed, or {@code null} outside such a branch. */
         private Condition condition;
@@ -301,8 +332,9 @@ final class CallSites {
 
         StackVisitor(final Context context, final Function<String, Optional<String>> constants,
                 final Set<String> factories, final List<Site> sites, final Map<String, Assignment> assignments,
-                final List<Creation> creations) {
+                final List<Creation> creations, final List<Return> returns) {
             super(Opcodes.ASM9);
+            this.returns = returns;
             this.context = context;
             this.method = enclosing(context.name());
             this.constants = constants;
@@ -362,6 +394,9 @@ final class CallSites {
                 pop();
                 push(Value.UNKNOWN);
             } else if (opcode >= Opcodes.IRETURN && opcode <= Opcodes.RETURN || opcode == Opcodes.ATHROW) {
+                if (opcode == Opcodes.ARETURN && context.descriptor().startsWith("()") && !stack.isEmpty()) {
+                    returns.add(new Return(context.name(), stack.peek()));
+                }
                 stack.clear();
             }
         }
@@ -432,7 +467,7 @@ final class CallSites {
                 arguments.addFirst(pop());
             }
             final Value receiver = opcode == Opcodes.INVOKESTATIC ? Value.UNKNOWN : pop();
-            sites.add(new Site(method, owner, name, List.copyOf(arguments), receiver));
+            sites.add(new Site(method, owner, name, List.copyOf(arguments), receiver, line));
             if ("<init>".equals(name) && !arguments.isEmpty() && factories.contains(owner + "#<init>")
                 && !stack.isEmpty()) {
                 // new Type(value): the created object, still on the stack below the consumed copy, carries the value
@@ -466,7 +501,7 @@ final class CallSites {
                 creations.add(new Creation(method, name, arguments.getFirst(), condition));
                 return arguments.getFirst();
             }
-            return Value.UNKNOWN;
+            return arguments.isEmpty() ? new Value(null, null, -1, null, owner + "#" + name) : Value.UNKNOWN;
         }
 
         @Override
@@ -482,6 +517,9 @@ final class CallSites {
             if ("makeConcatWithConstants".equals(name) && arguments.length > 0
                 && arguments[0] instanceof String recipe) {
                 push(new Value(concatenation(recipe, values), null));
+            } else if ("java/lang/invoke/LambdaMetafactory".equals(bootstrap.getOwner())) {
+                // a lambda or method reference: its type is the functional interface it implements
+                push(new Value(null, null, -1, Type.getReturnType(descriptor).getInternalName(), null));
             } else {
                 push(Value.UNKNOWN);
             }
@@ -552,6 +590,11 @@ final class CallSites {
             }
             return new Condition(field.field().substring(own.length()),
                 constant.field().substring(constant.field().lastIndexOf('.') + 1), fallThroughEqual);
+        }
+
+        @Override
+        public void visitLineNumber(final int number, final Label start) {
+            line = number;
         }
 
         @Override

@@ -301,6 +301,46 @@ class YamlWorkspaceAdapterTest {
         assertThatThrownBy(() -> YamlWorkspaceAdapter.duration(text)).isInstanceOf(IllegalArgumentException.class);
     }
 
+    @Test
+    @DisplayName("reads a configuration in the repository of the application with the prefix repo:")
+    void shouldReadConfigurationInTheRepository() throws IOException {
+        final Workspace workspace = adapter.load(write("""
+            version: 1
+            checkouts: copies
+            applications:
+              - name: fetched
+                repository: { url: "https://git.example.com/shop/order.git", tag: v1 }
+                config: repo:src/dddlens/dddlens.yaml
+              - name: local
+                directory: ../order
+                config: "repo: dddlens.yaml"
+              - name: beside
+                directory: ../order
+                config: config/dddlens.yaml
+            """));
+
+        final Path copy = dir.resolve("copies").resolve(workspace.applications().getFirst().project().repository()
+            .checkoutPath());
+        assertThat(workspace.applications()).extracting(Application::configFile).containsExactly(
+            copy.resolve("src/dddlens/dddlens.yaml").normalize(), dir.resolve("../order/dddlens.yaml").normalize(),
+            dir.resolve("config/dddlens.yaml").normalize());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"repo:", "repo:/etc/dddlens.yaml"})
+    @DisplayName("rejects repo: without a relative path or without a repository")
+    void shouldRejectInvalidConfigurationInTheRepository(final String config) throws IOException {
+        final Path file = write("version: 1\napplications:\n  - name: order\n    directory: ../order\n"
+            + "    config: \"" + config + "\"\n");
+
+        assertThatThrownBy(() -> adapter.load(file)).isInstanceOf(DddlensException.class)
+            .hasMessageContaining("needs a relative path in the repository");
+        final Path withoutProject = write("version: 1\napplications:\n  - name: order\n"
+            + "    analysis: com.example:order:1.0\n    config: repo:dddlens.yaml\n");
+        assertThatThrownBy(() -> adapter.load(withoutProject)).isInstanceOf(DddlensException.class)
+            .hasMessageContaining("needs a repository or a directory");
+    }
+
     private Path write(final String content) throws IOException {
         return Files.writeString(dir.resolve("dddlens-workspace.yaml"), content, StandardCharsets.UTF_8);
     }

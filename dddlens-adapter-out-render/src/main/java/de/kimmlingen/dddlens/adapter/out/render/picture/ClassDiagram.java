@@ -36,7 +36,9 @@ public record ClassDiagram(Family family, String title, String footer, Layout la
         /** The Maven modules: frames per layer from left to right, one box per module. */
         MODULES,
         /** The diagrams of a frontend: the frontend on top, the backends it calls below. */
-        FRONTEND
+        FRONTEND,
+        /** The process map of a system: a column per application with its processes. */
+        PROCESS_MAP
     }
 
     /**

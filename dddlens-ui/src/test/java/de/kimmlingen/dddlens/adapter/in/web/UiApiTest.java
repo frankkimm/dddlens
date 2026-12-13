@@ -14,6 +14,9 @@ import de.kimmlingen.dddlens.application.correction.model.RuleCommand;
 import de.kimmlingen.dddlens.application.correction.port.in.QuickRunUseCase;
 import de.kimmlingen.dddlens.application.error.DddlensException;
 import de.kimmlingen.dddlens.application.exploration.model.ApplicationFiles;
+import de.kimmlingen.dddlens.application.exploration.model.MachineFolder;
+import de.kimmlingen.dddlens.application.exploration.model.MachineSettings;
+import de.kimmlingen.dddlens.application.exploration.model.StartScripts;
 import de.kimmlingen.dddlens.application.exploration.model.view.ApplicationCard;
 import de.kimmlingen.dddlens.application.exploration.model.view.CorrectionResult;
 import de.kimmlingen.dddlens.application.exploration.model.view.ElementRef;
@@ -21,8 +24,13 @@ import de.kimmlingen.dddlens.application.exploration.model.view.RecordResult;
 import de.kimmlingen.dddlens.application.exploration.model.view.RuleChangeResult;
 import de.kimmlingen.dddlens.application.exploration.model.view.View;
 import de.kimmlingen.dddlens.application.exploration.model.view.ViewQuery;
+import de.kimmlingen.dddlens.application.exploration.port.in.ManageMachineUseCase;
 import de.kimmlingen.dddlens.application.exploration.port.in.OpenInIdeUseCase;
 import de.kimmlingen.dddlens.application.exploration.port.in.ReadSourceFileUseCase;
+import de.kimmlingen.dddlens.application.recording.model.ProcessSourceCommand;
+import de.kimmlingen.dddlens.application.correction.model.ProcessMessageCommand;
+import de.kimmlingen.dddlens.application.correction.model.ProcessMessageResult;
+import de.kimmlingen.dddlens.application.recording.model.ProcessSourceResult;
 import de.kimmlingen.dddlens.application.recording.model.SettingsCommand;
 import de.kimmlingen.dddlens.application.wizard.model.PathKind;
 import de.kimmlingen.dddlens.application.wizard.model.Wizard;
@@ -32,6 +40,7 @@ import de.kimmlingen.dddlens.application.workspace.model.StateCopy;
 import de.kimmlingen.dddlens.application.workspace.port.in.ClearCopiesUseCase;
 import de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceCommand;
 import de.kimmlingen.dddlens.application.workspace.port.in.WorkspaceProgress;
+import de.kimmlingen.dddlens.domain.deployment.DependencyBuild;
 import de.kimmlingen.dddlens.domain.workspace.SourceSelection;
 import de.kimmlingen.dddlens.domain.workspace.SystemResult;
 import de.kimmlingen.dddlens.domain.workspace.WorkspaceResult;
@@ -69,6 +78,9 @@ class UiApiTest {
     private final HttpClient http = HttpClient.newHttpClient();
     private final ObjectMapper json = new ObjectMapper();
     private final List<ViewQuery> queries = new ArrayList<>();
+    private final List<ProcessSourceCommand> processSources = new ArrayList<>();
+    private final List<ProcessMessageCommand> processMessages = new ArrayList<>();
+    private final List<String> charts = new ArrayList<>();
     private final List<Path> opened = new ArrayList<>();
     private final List<CorrectionCommand> corrections = new ArrayList<>();
     private final List<RuleCommand> ruleCommands = new ArrayList<>();
@@ -84,6 +96,8 @@ class UiApiTest {
 
     private final List<ClearCopiesUseCase.ClearCopiesCommand> clearCommands = new CopyOnWriteArrayList<>();
     private final List<QuickRunUseCase.Command> quickRuns = new CopyOnWriteArrayList<>();
+
+    private final List<ManageMachineUseCase.Command> machineCommands = new CopyOnWriteArrayList<>();
 
     private final List<SettingsCommand> settingsCommands = new CopyOnWriteArrayList<>();
 
@@ -256,9 +270,30 @@ class UiApiTest {
                 return new ApplicationFiles.Content(files(query.application()).files().getLast(), "{}");
             },
             () -> true, command -> new OpenInIdeUseCase.Result(!"missing".equals(command.type()),
-                "missing".equals(command.type()) ? null : "C:/idea/bin/idea64.exe", "/src/Order.java", 12));
+                "missing".equals(command.type()) ? null : "C:/idea/bin/idea64.exe", command.file() != null
+                    ? command.file().repository() + "|" + command.file().ref() + "|" + command.file().path()
+                    : "/src/Order.java", command.file() != null ? command.file().line() : 12));
         log = workspace.resolve("server.log");
-        server = new UiServer("127.0.0.1", 0, useCases, log);
+        server = new UiServer("127.0.0.1", 0, useCases.withAddProcessSource(command -> {
+            processSources.add(command);
+            return new ProcessSourceResult(command.application(), List.of("models"));
+        }).withAssignProcessMessage(command -> {
+            processMessages.add(command);
+            return new ProcessMessageResult(command.application(), "dddlens.yaml", List.of(command.message() + " → "
+                + command.channel()));
+        }).withFetchChartDependencies((repository, ref, path) -> {
+            charts.add(repository + "|" + ref + "|" + path);
+            return path.startsWith("charts/") ? DependencyBuild.built()
+                : DependencyBuild.failed(DependencyBuild.Outcome.UNAUTHORIZED, "401 Unauthorized");
+        }), log, command -> {
+            machineCommands.add(command);
+            return new ManageMachineUseCase.Result(new MachineSettings(null, null, null, command.mavenRepository(),
+                command.home()), new MachineFolder(Path.of("/home/u/.dddlens"), "default",
+                Path.of("/home/u/.dddlens/cache"), 2048, Path.of("/home/u/.m2/repository"),
+                new StartScripts(Path.of("/home/u/.dddlens/bin"),
+                    command.action() == ManageMachineUseCase.Action.INSTALL_SCRIPTS
+                        ? List.of(Path.of("/home/u/.dddlens/bin/dddlens-ui")) : List.of(), "export PATH", false)));
+        });
         base = "http://127.0.0.1:" + server.start();
     }
 
@@ -295,6 +330,10 @@ class UiApiTest {
         get("/api/query/reach/table/orders");
         get("/api/query/reach/channel/orders.placed");
         get("/api/query/reach/external/bank");
+        get("/api/query/apps/shop/processes");
+        get("/api/query/apps/shop/processes/returns@2");
+        get("/api/query/apps/shop/processes/returns/model");
+        get("/api/query/system/processes");
 
         assertThat(queries).containsExactly(new ViewQuery.System(), new ViewQuery.Search("ord"),
             new ViewQuery.Search("ord", true),
@@ -305,7 +344,9 @@ class UiApiTest {
             new ViewQuery.Interface("shop", "com.example.OrdersApi"),
             new ViewQuery.Reach(ElementRef.Kind.TABLE, "orders"),
             new ViewQuery.Reach(ElementRef.Kind.CHANNEL, "orders.placed"),
-            new ViewQuery.Reach(ElementRef.Kind.EXTERNAL, "bank"));
+            new ViewQuery.Reach(ElementRef.Kind.EXTERNAL, "bank"), new ViewQuery.Processes("shop"),
+            new ViewQuery.Process("shop", "returns@2"), new ViewQuery.ProcessModel("shop", "returns"),
+            new ViewQuery.ProcessMap());
     }
 
     @Test
@@ -319,6 +360,62 @@ class UiApiTest {
         assertThat(get("/api/query/system").statusCode()).isEqualTo(422);
         assertThat(get("/api/query/reach/planet/mars").statusCode()).isEqualTo(400);
         assertThat(get("/api/nothing").statusCode()).isEqualTo(404);
+    }
+
+    @Test
+    @DisplayName("adds a source of process models and rejects a source of several forms")
+    void shouldAddProcessSources() throws Exception {
+        final String key = json.readTree(get("/api/session").body()).path("key").asText();
+
+        final HttpResponse<String> added = post("/api/command/workspace/processes",
+            "{\"application\":\"shop\",\"repository\":\"https://git.example.com/m.git\",\"commit\":\"v2\"}", key,
+            null);
+        assertThat(added.statusCode()).isEqualTo(200);
+        assertThat(json.readTree(added.body()).path("sources").get(0).asText()).isEqualTo("models");
+        assertThat(processSources).containsExactly(new ProcessSourceCommand("shop", null,
+            "https://git.example.com/m.git", "v2", null, null));
+        assertThat(post("/api/command/workspace/processes", "{\"application\":\"shop\",\"path\":\"m\","
+            + "\"artifact\":\"a:b:1\"}", key, null).statusCode()).isEqualTo(400);
+        assertThat(post("/api/command/workspace/processes", "{\"path\":\"m\"}", key, null).statusCode())
+            .isEqualTo(400);
+    }
+
+    @Test
+    @DisplayName("lädt die Unter-Charts eines Charts nach und meldet den Grund als Antwort, nicht als Fehler")
+    void shouldFetchChartDependencies() throws Exception {
+        final String key = json.readTree(get("/api/session").body()).path("key").asText();
+
+        final HttpResponse<String> built = post("/api/command/deployment/charts/dependencies",
+            "{\"repository\":\"../deploy\",\"ref\":\"main\",\"path\":\"charts/order\"}", key, null);
+        final HttpResponse<String> denied = post("/api/command/deployment/charts/dependencies",
+            "{\"repository\":\"../deploy\",\"ref\":null,\"path\":\"order\"}", key, null);
+
+        assertThat(built.statusCode()).isEqualTo(200);
+        assertThat(json.readTree(built.body()).path("outcome").asText()).isEqualTo("BUILT");
+        assertThat(denied.statusCode()).isEqualTo(200);
+        assertThat(json.readTree(denied.body()).path("outcome").asText()).isEqualTo("UNAUTHORIZED");
+        assertThat(json.readTree(denied.body()).path("message").asText()).isEqualTo("401 Unauthorized");
+        assertThat(charts).containsExactly("../deploy|main|charts/order", "../deploy|null|order");
+        assertThat(post("/api/command/deployment/charts/dependencies", "{\"repository\":\"../deploy\"}", key,
+            null).statusCode()).isEqualTo(400);
+        assertThat(post("/api/command/deployment/charts/dependencies", "{\"repository\":\"a\",\"path\":\"b\"}",
+            null, null).statusCode()).isEqualTo(403);
+    }
+
+    @Test
+    @DisplayName("assigns a message of a process to a channel and rejects an assignment without a single target")
+    void shouldAssignProcessMessages() throws Exception {
+        final String key = json.readTree(get("/api/session").body()).path("key").asText();
+
+        final HttpResponse<String> assigned = post("/api/command/workspace/process-messages",
+            "{\"application\":\"shop\",\"message\":\"order.paid\",\"channel\":\"payments\"}", key, null);
+        assertThat(assigned.statusCode()).isEqualTo(200);
+        assertThat(json.readTree(assigned.body()).path("messages").get(0).asText()).isEqualTo("order.paid → payments");
+        assertThat(processMessages).containsExactly(new ProcessMessageCommand("shop", "order.paid", "payments", null));
+        assertThat(post("/api/command/workspace/process-messages", "{\"application\":\"shop\",\"message\":\"m\","
+            + "\"channel\":\"a\",\"contract\":\"b.yaml#c\"}", key, null).statusCode()).isEqualTo(400);
+        assertThat(post("/api/command/workspace/process-messages", "{\"application\":\"shop\",\"message\":\"m\"}",
+            null, null).statusCode()).isEqualTo(403);
     }
 
     @Test
@@ -580,7 +677,7 @@ class UiApiTest {
     }
 
     @Test
-    @DisplayName("runs without build from the classes or from the sources as chosen")
+    @DisplayName("läuft ohne Build aus den Klassen, aus den Quellen oder aus der Quelle der Workspace-Datei")
     void shouldRunTheChosenWay() throws Exception {
         final String key = json.readTree(get("/api/session").body()).path("key").asText();
         release.countDown();
@@ -590,22 +687,27 @@ class UiApiTest {
         assertThat(json.readTree(sources.body()).path("source").asText()).isEqualTo("sources");
         assertThat(json.readTree(sources.body()).path("build").asBoolean()).isFalse();
         waitFor(() -> runCommands.size() == 1 && finished());
-        final HttpResponse<String> classes = post("/api/command/runs", "{\"applications\":[],\"build\":false}", key,
-            null);
+        final HttpResponse<String> classes = post("/api/command/runs",
+            "{\"applications\":[],\"build\":false,\"source\":\"classes\"}", key, null);
         assertThat(json.readTree(classes.body()).path("source").asText()).isEqualTo("classes");
         waitFor(() -> runCommands.size() == 2 && finished());
+        final HttpResponse<String> workspace = post("/api/command/runs", "{\"applications\":[],\"build\":false}",
+            key, null);
+        assertThat(json.readTree(workspace.body()).path("source").isNull()).isTrue();
+        assertThat(json.readTree(workspace.body()).path("build").asBoolean()).isFalse();
+        waitFor(() -> runCommands.size() == 3 && finished());
         final HttpResponse<String> built = post("/api/command/runs", "{\"applications\":[]}", key, null);
         assertThat(json.readTree(built.body()).path("source").isNull()).isTrue();
-        waitFor(() -> runCommands.size() == 3 && finished());
+        waitFor(() -> runCommands.size() == 4 && finished());
         final HttpResponse<String> withoutImages = post("/api/command/runs",
             "{\"applications\":[],\"build\":false,\"images\":false}", key, null);
         assertThat(json.readTree(withoutImages.body()).path("images").asBoolean()).isFalse();
-        waitFor(() -> runCommands.size() == 4);
+        waitFor(() -> runCommands.size() == 5);
 
         assertThat(runCommands).extracting(command -> command.options().source(), command -> command.options()
             .skipBuilds(), command -> command.options().images()).containsExactly(
                 tuple(SourceSelection.SOURCES, true, true), tuple(SourceSelection.CLASSES, true, true),
-                tuple(null, false, true), tuple(SourceSelection.CLASSES, true, false));
+                tuple(null, true, true), tuple(null, false, true), tuple(null, true, false));
     }
 
     @Test
@@ -624,6 +726,24 @@ class UiApiTest {
         assertThat(missing.path("program").isNull()).isTrue();
         assertThat(post("/api/command/apps/shop/types/com.example.Order/open", "{\"ide\":\"file\"}", key, null)
             .statusCode()).isEqualTo(400);
+    }
+
+    @Test
+    @DisplayName("öffnet eine Datei einer Kopie der Auslieferungen in der IDE an ihrer Zeile")
+    void shouldOpenAFileOfTheDeliveriesInTheIde() throws Exception {
+        final String key = json.readTree(get("/api/session").body()).path("key").asText();
+
+        final JsonNode opened = json.readTree(post("/api/command/deployment/sources/open",
+            "{\"ide\":\"idea\",\"repository\":\"https://git.example.com/shop.git\",\"ref\":\"main\","
+                + "\"path\":\"charts/order/values.yaml\",\"line\":7}", key, null).body());
+        assertThat(opened.path("opened").asBoolean()).isTrue();
+        assertThat(opened.path("file").asText()).isEqualTo("https://git.example.com/shop.git|main|"
+            + "charts/order/values.yaml");
+        assertThat(opened.path("line").asInt()).isEqualTo(7);
+        assertThat(post("/api/command/deployment/sources/open", "{\"ide\":\"idea\",\"repository\":\"r\"}", key,
+            null).statusCode()).isEqualTo(400);
+        assertThat(post("/api/command/deployment/sources/open", "{\"ide\":\"idea\",\"repository\":\"r\","
+            + "\"path\":\"a.yaml\"}", null, null).statusCode()).isEqualTo(403);
     }
 
     @Test
@@ -662,6 +782,29 @@ class UiApiTest {
         assertThat(json.readTree(get("/api/query/apps/shop/changes").body()).path("changed").asBoolean()).isTrue();
         assertThat(json.readTree(post("/api/command/apps/shop/changes/discard", "{\"fingerprint\":\"f1\"}", key,
             null).body()).path("changed").asBoolean()).isFalse();
+    }
+
+    @Test
+    @DisplayName("shows the central folder of the computer, keeps its settings, empties the cache and writes scripts")
+    void shouldManageTheMachine() throws Exception {
+        final String key = json.readTree(get("/api/session").body()).path("key").asText();
+
+        final JsonNode shown = json.readTree(get("/api/query/machine").body());
+        assertThat(shown.path("home").asText()).endsWith(".dddlens");
+        assertThat(shown.path("homeOrigin").asText()).isEqualTo("default");
+        assertThat(shown.path("cacheBytes").asLong()).isEqualTo(2048);
+        assertThat(shown.path("binOnPath").asBoolean()).isFalse();
+        assertThat(shown.path("pathHint").asText()).isEqualTo("export PATH");
+        assertThat(json.readTree(post("/api/command/machine", "{\"mavenRepository\":\"/data/m2\"}", key, null)
+            .body()).path("mavenRepository").asText()).isEqualTo("/data/m2");
+        assertThat(post("/api/command/machine/cache/clear", "{}", key, null).statusCode()).isEqualTo(200);
+        assertThat(json.readTree(post("/api/command/machine/scripts", "{}", key, null).body())
+            .path("scriptsWritten").get(0).asText()).endsWith("dddlens-ui");
+        assertThat(post("/api/command/machine/scripts", "{}", null, null).statusCode()).isEqualTo(403);
+
+        assertThat(machineCommands).extracting(ManageMachineUseCase.Command::action).containsExactly(
+            ManageMachineUseCase.Action.SHOW, ManageMachineUseCase.Action.CHANGE,
+            ManageMachineUseCase.Action.CLEAR_CACHE, ManageMachineUseCase.Action.INSTALL_SCRIPTS);
     }
 
     @Test
@@ -769,7 +912,7 @@ class UiApiTest {
     private static View.Settings settings(final String fingerprint, final boolean quickRun) {
         return new View.Settings(true, quickRun, null, "/repo", "main", null, "ws.yaml", fingerprint,
             "/repo/.dddlens/repositories", false, null, "C:/Graphviz/bin/dot.exe", "/home/.dddlens/settings.yaml", null,
-            "C:/idea/bin/idea64.exe", null, null);
+            "C:/idea/bin/idea64.exe", null, null, null);
     }
 
     private static RuleChangeResult ruleResult(final RuleCommand command, final boolean save) {

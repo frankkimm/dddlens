@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  xmlns:zeebe="http://camunda.org/schema/zeebe/1.0"
+                  id="Definitions_order" targetNamespace="http://example.org/order">
+  <bpmn:collaboration id="Collaboration_order">
+    <bpmn:participant id="Participant_shop" name="Shop" processRef="order-fulfilment" />
+    <bpmn:participant id="Participant_customer" name="Customer" />
+    <bpmn:messageFlow id="Flow_payment" sourceRef="Participant_customer" targetRef="Event_paid" messageRef="Message_paid" />
+  </bpmn:collaboration>
+  <bpmn:process id="order-fulfilment" name="Order fulfilment" isExecutable="true">
+    <bpmn:startEvent id="Start_order" name="Order placed" />
+    <bpmn:serviceTask id="Task_check" name="Check stock">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="order.check-stock" retries="3" />
+        <zeebe:ioMapping>
+          <zeebe:input source="=order.items" target="items" />
+          <zeebe:output source="=available" target="inStock" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gateway_stock" name="In stock?" />
+    <bpmn:userTask id="Task_review" name="Review order">
+      <bpmn:extensionElements>
+        <zeebe:assignmentDefinition candidateGroups="sales" />
+        <zeebe:taskListeners>
+          <zeebe:taskListener eventType="creating" type="order.review-created" />
+        </zeebe:taskListeners>
+      </bpmn:extensionElements>
+    </bpmn:userTask>
+    <bpmn:intermediateCatchEvent id="Event_paid" name="Payment received">
+      <bpmn:messageEventDefinition messageRef="Message_paid" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:businessRuleTask id="Task_discount" name="Decide discount">
+      <bpmn:extensionElements>
+        <zeebe:calledDecision decisionId="discount" resultVariable="discount" />
+      </bpmn:extensionElements>
+    </bpmn:businessRuleTask>
+    <bpmn:callActivity id="Call_shipping" name="Ship order">
+      <bpmn:extensionElements>
+        <zeebe:calledElement processId="shipping" propagateAllChildVariables="false" />
+      </bpmn:extensionElements>
+    </bpmn:callActivity>
+    <bpmn:boundaryEvent id="Boundary_failed" name="Shipping failed" attachedToRef="Call_shipping">
+      <bpmn:errorEventDefinition errorRef="Error_shipping" />
+    </bpmn:boundaryEvent>
+    <bpmn:boundaryEvent id="Boundary_timeout" name="Two days" attachedToRef="Task_review" cancelActivity="false">
+      <bpmn:timerEventDefinition><bpmn:timeDuration>P2D</bpmn:timeDuration></bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:subProcess id="Sub_invoice" name="Invoice">
+      <bpmn:serviceTask id="Task_invoice" name="Create invoice">
+        <bpmn:extensionElements>
+          <zeebe:taskDefinition type="=invoiceType" />
+        </bpmn:extensionElements>
+      </bpmn:serviceTask>
+    </bpmn:subProcess>
+    <bpmn:subProcess id="Event_sub_cancel" name="Cancellation" triggeredByEvent="true">
+      <bpmn:startEvent id="Start_cancel" name="Cancelled">
+        <bpmn:messageEventDefinition messageRef="Message_cancel" />
+      </bpmn:startEvent>
+    </bpmn:subProcess>
+    <bpmn:endEvent id="End_done" name="Order done" />
+    <bpmn:textAnnotation id="Note_1"><bpmn:text>Checked daily</bpmn:text></bpmn:textAnnotation>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_order" targetRef="Task_check" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_check" targetRef="Gateway_stock" />
+    <bpmn:sequenceFlow id="Flow_3" name="yes" sourceRef="Gateway_stock" targetRef="Task_review">
+      <bpmn:conditionExpression>=inStock = true and priority != "low"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_review" targetRef="Event_paid" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Event_paid" targetRef="Task_discount" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_discount" targetRef="Call_shipping" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Call_shipping" targetRef="Sub_invoice" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Sub_invoice" targetRef="End_done" />
+  </bpmn:process>
+  <bpmn:message id="Message_paid" name="order.paid">
+    <bpmn:extensionElements>
+      <zeebe:subscription correlationKey="=orderId" />
+    </bpmn:extensionElements>
+  </bpmn:message>
+  <bpmn:message id="Message_cancel" name="order.cancelled">
+    <bpmn:extensionElements>
+      <zeebe:subscription correlationKey="=orderId" />
+    </bpmn:extensionElements>
+  </bpmn:message>
+  <bpmn:error id="Error_shipping" name="Shipping failed" errorCode="SHIPPING_FAILED" />
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Collaboration_order">
+      <bpmndi:BPMNShape id="Shape_start" bpmnElement="Start_order">
+        <dc:Bounds x="100" y="100" width="36" height="36" />
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

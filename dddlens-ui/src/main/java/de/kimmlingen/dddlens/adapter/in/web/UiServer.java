@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import de.kimmlingen.dddlens.application.error.DddlensException;
+import de.kimmlingen.dddlens.application.exploration.port.in.ManageMachineUseCase;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import io.javalin.http.HttpResponseException;
@@ -71,6 +72,20 @@ public final class UiServer implements AutoCloseable {
      * @param log      the log of the server; {@code null} for none
      */
     public UiServer(final String host, final int port, final UiUseCases useCases, final Path log) {
+        this(host, port, useCases, log, null);
+    }
+
+    /**
+     * Creates the server with the log it shows and the settings of this computer; it starts with {@link #start()}.
+     *
+     * @param host     the address to bind to
+     * @param port     the port, {@code 0} for any free one
+     * @param useCases the use cases the interface calls
+     * @param log      the log of the server; {@code null} for none
+     * @param machine  the central folder of dddlens on this computer; {@code null} if not offered
+     */
+    public UiServer(final String host, final int port, final UiUseCases useCases, final Path log,
+            final ManageMachineUseCase machine) {
         this.host = Objects.requireNonNull(host, "host");
         this.port = port;
         this.fullRuns = new FullRuns(useCases, this::publish);
@@ -96,6 +111,7 @@ public final class UiServer implements AutoCloseable {
             config.routes.get("/api/session", ctx -> ctx.json(Map.of("key", guard.key())));
             queries.register(config.routes);
             commands.register(config.routes);
+            new MachineController(machine).register(config.routes);
             config.routes.get("/api/files/*", files::serve);
             config.routes.sse("/api/events", client -> {
                 client.keepAlive();

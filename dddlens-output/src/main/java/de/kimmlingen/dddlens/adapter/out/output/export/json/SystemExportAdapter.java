@@ -29,6 +29,7 @@ import de.kimmlingen.dddlens.domain.system.InterfaceRelation.Declared;
 import de.kimmlingen.dddlens.domain.system.InterfaceRelation.Derived;
 import de.kimmlingen.dddlens.domain.system.KindSuggestion;
 import de.kimmlingen.dddlens.domain.system.OfferedInterface;
+import de.kimmlingen.dddlens.domain.system.ProcessLink;
 import de.kimmlingen.dddlens.domain.system.SystemFinding;
 import de.kimmlingen.dddlens.domain.system.SystemContracts;
 import de.kimmlingen.dddlens.domain.system.SystemModel;
@@ -102,6 +103,10 @@ public class SystemExportAdapter implements SystemExportPort {
         }
         document.put("interfaceRelations", system.interfaceRelations().stream()
             .map(SystemExportAdapter::interfaceRelation).toList());
+        if (!system.processLinks().isEmpty()) {
+            document.put("processLinks", system.processLinks().stream().map(SystemExportAdapter::processLink)
+                .toList());
+        }
         if (!system.channelRelations().isEmpty()) {
             document.put("channelRelations", system.channelRelations().stream().map(relation -> {
                 final Map<String, Object> entry = new LinkedHashMap<>();
@@ -130,6 +135,12 @@ public class SystemExportAdapter implements SystemExportPort {
         if (!system.frontends().isEmpty()) {
             document.put("operations", system.frontends().stream().map(SystemExportAdapter::operations).toList());
             document.put("frontends", system.frontends().stream().map(FrontendJson::write).toList());
+        }
+        if (!system.deployment().isEmpty()) {
+            document.put("deployment", DeploymentJson.deployment(system));
+        }
+        if (!system.catalog().entries().isEmpty()) {
+            document.put("catalog", DeploymentJson.catalog(system.catalog()));
         }
         final Path file = settings.output().resolve(FILE_NAME);
         try {
@@ -498,6 +509,7 @@ public class SystemExportAdapter implements SystemExportPort {
         final Map<String, Object> result = new LinkedHashMap<>();
         result.put("severity", finding.severity().name().toLowerCase(Locale.ROOT));
         result.put("category", finding.category().label());
+        finding.category().code().ifPresent(code -> result.put("code", code));
         result.put("participant", finding.participant());
         result.put("subject", finding.subject());
         result.put("message", finding.message());
@@ -531,6 +543,69 @@ public class SystemExportAdapter implements SystemExportPort {
             item.put("details", end.details());
         }
         return item;
+    }
+
+    /** A process of the process map; empty lists are left out. */
+    private static Map<String, Object> processLink(final ProcessLink link) {
+        final Map<String, Object> entry = new LinkedHashMap<>();
+        entry.put("application", link.application());
+        entry.put("process", link.process());
+        entry.put("name", link.name());
+        entry.put("deployed", link.deployed());
+        if (!link.performers().isEmpty()) {
+            entry.put("performers", link.performers());
+        }
+        if (!link.reached().isEmpty()) {
+            entry.put("reached", link.reached());
+        }
+        if (!link.calls().isEmpty()) {
+            entry.put("calls", link.calls().stream().map(call -> {
+                final Map<String, Object> value = new LinkedHashMap<>();
+                value.put("element", call.element());
+                value.put("process", call.process());
+                put(value, "application", call.application());
+                put(value, "key", call.key());
+                return value;
+            }).toList());
+        }
+        if (!link.messages().isEmpty()) {
+            entry.put("messages", link.messages().stream().map(message -> {
+                final Map<String, Object> value = new LinkedHashMap<>();
+                value.put("message", message.message());
+                value.put("application", message.application());
+                value.put("process", message.process());
+                value.put("basis", message.basis().label());
+                return value;
+            }).toList());
+        }
+        if (!link.deliveries().isEmpty()) {
+            entry.put("deliveries", link.deliveries().stream().map(delivery -> {
+                final Map<String, Object> value = new LinkedHashMap<>();
+                value.put("environment", delivery.environment());
+                value.put("definition", delivery.definition());
+                value.put("chart", delivery.chart());
+                value.put("release", delivery.release());
+                value.put("namespace", delivery.namespace());
+                return value;
+            }).toList());
+        }
+        if (!link.stepCalls().isEmpty()) {
+            entry.put("stepCalls", link.stepCalls().stream().map(call -> {
+                final Map<String, Object> value = new LinkedHashMap<>();
+                value.put("element", call.element());
+                value.put("participant", call.participant());
+                value.put("kind", call.application() ? "application" : "external");
+                value.put(call.channel() ? "channel" : "interface", call.target());
+                if (!call.client().isEmpty()) {
+                    value.put("client", call.client());
+                }
+                if (!call.caller().equals(link.application())) {
+                    value.put("caller", call.caller());
+                }
+                return value;
+            }).toList());
+        }
+        return entry;
     }
 
     private static void put(final Map<String, Object> target, final String key, final String value) {

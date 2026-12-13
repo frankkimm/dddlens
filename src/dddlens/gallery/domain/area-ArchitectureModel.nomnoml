@@ -296,6 +296,8 @@ progress: WorkspaceProgress
 + BuiltModel buildModelTolerant(Path, AnalysisInput, boolean)
 + GeneratedOutput generate(BuiltModel, AnalysisInput, Path)
 + GeneratedOutput generate(BuiltModel, AnalysisInput, Path, boolean)
++ List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path)
++ List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path, Map)
 + Map<TypeRef, String> moduleOfType(TypeInventory)
 + ModuleFacts readModules(TypeInventory)
 + TypeInventory readTypes(AnalysisInput)
@@ -304,6 +306,7 @@ progress: WorkspaceProgress
 + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput, Map)
 + UseCaseKinds useCaseKinds(BuiltModel, AnalysisInput, Path)
 + List<UseCaseView> useCaseViews(BuiltModel, AnalysisInput, Path)
++ DocumentationService withProcesses(ProcessAnalysisService)
 ]
 // !!! de.kimmlingen.dddlens.application.diagrams.service.UseCaseViewsService !!!
 [<AS> ⟦app:app⟧ UseCaseViewsService <<ApplicationService>> |
@@ -323,6 +326,10 @@ progress: WorkspaceProgress
 [<AS> ⟦app:app⟧ ApplicationFilesService <<ApplicationService>> |
 + ApplicationFiles list(Path, String)
 + ApplicationFiles.Content read(Path, String, String)
+]
+// !!! de.kimmlingen.dddlens.application.process.service.ProcessAnalysisService !!!
+[<AS> ⟦app:app⟧ ProcessAnalysisService <<ApplicationService>> |
++ ArchitectureModel analyse(ArchitectureModel, DddlensConfiguration, AnalysisInput, boolean)
 ]
 // !!! de.kimmlingen.dddlens.application.rolemodel.port.in.BuildArchitectureModelUseCase !!!
 [<AS> ⟦in:app⟧ BuildArchitectureModelUseCase <<ApplicationService>> |
@@ -414,12 +421,14 @@ progress: WorkspaceProgress
 ]
 // !!! de.kimmlingen.dddlens.application.workspace.service.SystemOverviewService !!!
 [<AS> ⟦app:app⟧ SystemOverviewService <<ApplicationService>> |
++ SourceCopies copies(Workspace)
 + SystemResult create(Workspace, Collection)
 + SystemResult create(Workspace, Collection, List)
 + SystemResult create(Workspace, Collection, List, Map)
 + Optional<SystemModel> model(Workspace, Collection)
 + Optional<SystemModel> model(Workspace, Collection, List)
 + Optional<SystemModel> model(Workspace, Collection, List, Map)
++ DeploymentOutcome prepareDeployment(Workspace, Path, boolean)
 ]
 // !!! de.kimmlingen.dddlens.application.workspace.service.WorkspacePreparationService !!!
 [<AS> ⟦app:app⟧ WorkspacePreparationService <<ApplicationService>> |
@@ -429,6 +438,7 @@ progress: WorkspaceProgress
 + Workspace load(Path)
 + WorkspacePreparationService.Preparation prepare(Application, RunOptions, WorkspacePreparationService.PreparationProgress)
 + WorkspacePreparationService.Preparation prepare(Application, Path, RunOptions, WorkspacePreparationService.PreparationProgress)
++ List<ProcessModelSource> processSources(List, Path, RunOptions)
 + Workspace select(Workspace, Set)
 ]
 // !!! de.kimmlingen.dddlens.domain.analysis.ModuleEvidence !!!
@@ -515,11 +525,39 @@ progress: WorkspaceProgress
 + TechnologyHints.Builder frameworks(String...)
 + TechnologyHints.Builder inbound(String...)
 + TechnologyHints.Builder library(String, LibraryGroup)
++ TechnologyHints.Builder management(String...)
 + TechnologyHints.Builder markers(String...)
 + TechnologyHints.Builder persistence(String...)
 + TechnologyHints.Builder persistenceLibrary(String, String)
 + TechnologyHints.Builder services(String...)
 + TechnologyHints.Builder technical(String...)
+]
+// !!! de.kimmlingen.dddlens.domain.process.PerformerReach !!!
+[<DS> ⟦d:dom⟧ PerformerReach <<DomainService>> |
++ List<MessageChannel> sent(ArchitectureModel, Set)
++ Set<TypeRef> types(ArchitectureModel, TypeRef)
+]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessAssembly !!!
+[<DS> ⟦d:dom⟧ ProcessAssembly <<DomainService>> |
++ Map<String, ProcessAssembly.Rebound> acrossWorkspace(Map)
++ ProcessFacts assemble(String, List, ProcessCode, List)
++ ProcessAssembly.Rebound rebind(String, ProcessFacts, List)
+]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessBinding !!!
+[<DS> ⟦d:dom⟧ ProcessBinding <<DomainService>> |
++ List<ProcessFacts.StepBinding> bind(ProcessBinding.Applied, List, List)
+]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessMessages !!!
+[<DS> ⟦d:dom⟧ ProcessMessages <<DomainService>> |
++ List<String> awaited(ProcessFacts.ProcessEntry)
++ List<MessageLink> link(ProcessFacts, Collection, List)
++ List<String> names(ProcessFacts.ProcessEntry)
++ List<String> thrown(ProcessFacts.ProcessEntry)
+]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessVersions !!!
+[<DS> ⟦d:dom⟧ ProcessVersions <<DomainService>> |
++ List<ProcessFacts.ProcessEntry> group(String, List, List, List)
++ String normalized(String)
 ]
 // !!! de.kimmlingen.dddlens.domain.service.ModelValidator !!!
 [<DS> ⟦d:dom⟧ ModelValidator <<DomainService>> |
@@ -540,6 +578,12 @@ progress: WorkspaceProgress
 // !!! de.kimmlingen.dddlens.domain.system.ConformistRule !!!
 [<DS> ⟦d:dom⟧ ConformistRule <<DomainService>> |
 + Optional<KindSuggestion> suggest(UsedInterface, ArchitectureModel)
+]
+// !!! de.kimmlingen.dddlens.domain.system.ProcessLinks !!!
+[<DS> ⟦d:dom⟧ ProcessLinks <<DomainService>> |
++ List<ProcessDelivery> deliveries(DeploymentModel, String)
++ List<ProcessLink> of(Map, Collection)
++ List<ProcessLink> of(Map, Collection, ProcessLinks.ChannelReceivers)
 ]
 // !!! de.kimmlingen.dddlens.domain.system.RelationKindRule !!!
 [<DS> ⟦d:dom⟧ RelationKindRule <<DomainService>> |
@@ -579,6 +623,7 @@ placements: SortedMap<TypeRef, TypePlacement>
 partitioning: Partitioning
 modules: ModuleFacts
 code: CodeFacts
+processes: ProcessFacts
 ]
 // !!! de.kimmlingen.dddlens.domain.model.TypeInfo !!!
 [<VO> ⟦d:dom⟧ TypeInfo <<ValueObject>> |
@@ -626,6 +671,8 @@ database: DatabaseUse
 unresolved: List<UnresolvedInterface>
 conflicts: List<FactConflict>
 serializations: List<Serialization>
+processCode: ProcessCode
+configuration: List<ConfigurationRead>
 ]
 // !!! de.kimmlingen.dddlens.domain.model.TypePlacement !!!
 [<VO> ⟦d:dom⟧ TypePlacement <<ValueObject>> |
@@ -653,6 +700,18 @@ cut: ModuleCut
 files: int
 lines: long
 largest: List<CodeFacts.SourceFile>
+]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessFacts !!!
+[<VO> ⟦d:dom⟧ ProcessFacts <<ValueObject>> |
+models: List<ProcessModel>
+code: ProcessCode
+entries: List<ProcessFacts.ProcessEntry>
+bindings: List<ProcessFacts.StepBinding>
+messages: List<MessageLink>
+sends: List<ProcessFacts.SentChannels>
+called: List<ProcessFacts.CalledProcess>
+deliveries: List<ProcessDelivery>
+stepCalls: List<StepCall>
 ]
 // !!! de.kimmlingen.dddlens.domain.model.TypeKind !!!
 [<V> ⟦d:dom⟧ TypeKind <<Enum>> |
@@ -777,6 +836,7 @@ models: List<OutboundAdapterInfo.ModelUse>
 target: String
 name: String
 style: OutboundAdapterInfo.ClientStyle
+resilience: ClientResilience
 ]
 // !!! de.kimmlingen.dddlens.domain.adapter.UnresolvedInterface !!!
 [<VO> ⟦d:dom⟧ UnresolvedInterface <<ValueObject>> |
@@ -865,9 +925,56 @@ subjects: List<ModuleCut.Unit>
 shared: List<ModuleCut.Unit>
 ]
 // !!! de.kimmlingen.dddlens.domain.model.CodeFacts$SourceFile !!!
-[<VO> ⟦d:dom⟧ SourceFile <<ValueObject>> |
+[<VO> SourceFile <<ValueObject>> |
 type: String
 lines: long
+]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessFacts$StepBinding !!!
+[<VO> ⟦d:dom⟧ StepBinding <<ValueObject>> |
+process: String
+element: String
+origin: ProcessFacts.StepBinding.Origin
+application: String
+performer: ProcessCode.Performer
+]
+// !!! de.kimmlingen.dddlens.domain.process.MessageLink !!!
+[<VO> ⟦d:dom⟧ MessageLink <<ValueObject>> |
+process: String
+message: String
+channel: String
+contract: String
+basis: MessageLink.Basis
+]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessFacts$SentChannels !!!
+[<VO> ⟦d:dom⟧ SentChannels <<ValueObject>> |
+performer: String
+channels: List<String>
+]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessFacts$CalledProcess !!!
+[<VO> ⟦d:dom⟧ CalledProcess <<ValueObject>> |
+process: String
+application: String
+key: String
+]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessDelivery !!!
+[<VO> ⟦d:dom⟧ ProcessDelivery <<ValueObject>> |
+environment: String
+definition: String
+chart: String
+release: String
+namespace: String
+tree: String
+]
+// !!! de.kimmlingen.dddlens.domain.process.StepCall !!!
+[<VO> ⟦d:dom⟧ StepCall <<ValueObject>> |
+process: String
+element: String
+participant: String
+application: boolean
+target: String
+client: String
+channel: boolean
+caller: String
 ]
 // !!! de.kimmlingen.dddlens.domain.model.CallSite !!!
 [<VO> CallSite <<ValueObject>> |
@@ -996,6 +1103,17 @@ layers: List<ModuleLayer>
 aggregating: boolean
 named: boolean
 ]
+// !!! de.kimmlingen.dddlens.domain.process.ProcessFacts$StepBinding$Origin !!!
+[<V> Origin <<Enum>> |
+WORK_TYPE
+COMPANION
+ELEMENT_ID
+]
+// !!! de.kimmlingen.dddlens.domain.process.MessageLink$Basis !!!
+[<V> ⟦d:dom⟧ Basis <<Enum>> |
+NAME
+CONFIGURATION
+]
 // !!! de.kimmlingen.dddlens.domain.role.Role !!!
 [<V> ⟦d:dom⟧ Role <<Enum>> |
 AGGREGATE_ROOT
@@ -1099,6 +1217,7 @@ CONVENTION
 [<VO>⟦d:dom⟧ ArchitectureModel <<ValueObject>>]  +-[<label> partitioning] - [<VO>⟦d:dom⟧ Partitioning <<ValueObject>>]
 [<VO>⟦d:dom⟧ ArchitectureModel <<ValueObject>>]  +-[<label> modules] - [<VO>⟦d:dom⟧ ModuleFacts <<ValueObject>>]
 [<VO>⟦d:dom⟧ ArchitectureModel <<ValueObject>>]  +-[<label> code] - [<VO>⟦d:dom⟧ CodeFacts <<ValueObject>>]
+[<VO>⟦d:dom⟧ ArchitectureModel <<ValueObject>>]  +-[<label> processes] - [<VO>⟦d:dom⟧ ProcessFacts <<ValueObject>>]
 [<VO>⟦d:dom⟧ TypeInfo <<ValueObject>>]  +-[<label> kind] - [<V>⟦d:dom⟧ TypeKind <<Enum>>]
 [<VO>⟦d:dom⟧ TypeInfo <<ValueObject>>]  +-[<label> fields 0..*] - [<VO>⟦d:dom⟧ FieldInfo <<ValueObject>>]
 [<VO>⟦d:dom⟧ TypeInfo <<ValueObject>>]  +-[<label> methods 0..*] - [<VO>⟦d:dom⟧ MethodInfo <<ValueObject>>]
@@ -1128,7 +1247,13 @@ CONVENTION
 [<VO>⟦d:dom⟧ ModuleFacts <<ValueObject>>]  +-[<label> dependencies 0..*] - [<VO>⟦d:dom⟧ ModuleDependency <<ValueObject>>]
 [<VO>⟦d:dom⟧ ModuleFacts <<ValueObject>>]  +-[<label> violations 0..*] - [<VO>⟦d:dom⟧ ModuleViolation <<ValueObject>>]
 [<VO>⟦d:dom⟧ ModuleFacts <<ValueObject>>]  +-[<label> cut] - [<VO>⟦d:dom⟧ ModuleCut <<ValueObject>>]
-[<VO>⟦d:dom⟧ CodeFacts <<ValueObject>>]  +-[<label> largest 0..*] - [<VO>⟦d:dom⟧ SourceFile <<ValueObject>>]
+[<VO>⟦d:dom⟧ CodeFacts <<ValueObject>>]  +-[<label> largest 0..*] - [<VO>SourceFile <<ValueObject>>]
+[<VO>⟦d:dom⟧ ProcessFacts <<ValueObject>>]  +-[<label> bindings 0..*] - [<VO>⟦d:dom⟧ StepBinding <<ValueObject>>]
+[<VO>⟦d:dom⟧ ProcessFacts <<ValueObject>>]  +-[<label> messages 0..*] - [<VO>⟦d:dom⟧ MessageLink <<ValueObject>>]
+[<VO>⟦d:dom⟧ ProcessFacts <<ValueObject>>]  +-[<label> sends 0..*] - [<VO>⟦d:dom⟧ SentChannels <<ValueObject>>]
+[<VO>⟦d:dom⟧ ProcessFacts <<ValueObject>>]  +-[<label> called 0..*] - [<VO>⟦d:dom⟧ CalledProcess <<ValueObject>>]
+[<VO>⟦d:dom⟧ ProcessFacts <<ValueObject>>]  +-[<label> deliveries 0..*] - [<VO>⟦d:dom⟧ ProcessDelivery <<ValueObject>>]
+[<VO>⟦d:dom⟧ ProcessFacts <<ValueObject>>]  +-[<label> stepCalls 0..*] - [<VO>⟦d:dom⟧ StepCall <<ValueObject>>]
 [<VO>⟦d:dom⟧ FieldInfo <<ValueObject>>]  +-[<label> cardinality] - [<V>⟦d:dom⟧ Cardinality <<Enum>>]
 [<VO>⟦d:dom⟧ MethodInfo <<ValueObject>>]  +-[<label> calls 0..*] - [<VO>CallSite <<ValueObject>>]
 [<VO>⟦d:dom⟧ ResolvedRole <<ValueObject>>]  +-[<label> effective] - [<VO>⟦d:dom⟧ RoleAssignment <<ValueObject>>]
@@ -1152,6 +1277,8 @@ CONVENTION
 [<VO>⟦d:dom⟧ ModuleViolation <<ValueObject>>]  +-[<label> kind] - [<V>Kind <<Enum>>]
 [<VO>⟦d:dom⟧ ModuleCut <<ValueObject>>]  +-[<label> subjects 0..*] - [<VO>⟦d:dom⟧ Unit <<ValueObject>>]
 [<VO>⟦d:dom⟧ ModuleCut <<ValueObject>>]  +-[<label> shared 0..*] - [<VO>⟦d:dom⟧ Unit <<ValueObject>>]
+[<VO>⟦d:dom⟧ StepBinding <<ValueObject>>]  +-[<label> origin] - [<V>Origin <<Enum>>]
+[<VO>⟦d:dom⟧ MessageLink <<ValueObject>>]  +-[<label> basis] - [<V>⟦d:dom⟧ Basis <<Enum>>]
 [<VO>⟦d:dom⟧ RoleAssignment <<ValueObject>>]  +-[<label> role] - [<V>⟦d:dom⟧ Role <<Enum>>]
 [<VO>⟦d:dom⟧ RoleAssignment <<ValueObject>>]  +-[<label> details] - [<VO>⟦d:dom⟧ RoleDetails <<ValueObject>>]
 [<VO>⟦d:dom⟧ RoleAssignment <<ValueObject>>]  +-[<label> source] - [<VO>⟦d:dom⟧ RoleSource <<ValueObject>>]
@@ -1238,6 +1365,7 @@ CONVENTION
 [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DiagramRenderingService <<ApplicationService>>]
 [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ReportPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ModelExportPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ProcessAnalysisService <<ApplicationService>>]
 [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  --[<label> <<provides>> DocumentationService.readModules ModuleFacts] --> [<AF> ArchitectureModel <<Model>>]
 [<AS>⟦app:app⟧ UseCaseViewsService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ UseCaseViewService <<DomainService>>]
 [<AS>⟦app:app⟧ UseCaseViewsService <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> ArchitectureModel <<Model>>]
@@ -1246,6 +1374,8 @@ CONVENTION
 [<AS>⟦app:app⟧ ApplicationFilesService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]
 [<AS>⟦in:app⟧ LoadApplicationFilesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ApplicationFilesService <<ApplicationService>>]
 [<AS>⟦in:app⟧ ReadApplicationFileUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ApplicationFilesService <<ApplicationService>>]
+[<AS>⟦app:app⟧ ProcessAnalysisService <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> ArchitectureModel <<Model>>]
+[<AS>⟦app:app⟧ ProcessAnalysisService <<ApplicationService>>]  --[<label> <<provides>> ProcessAnalysisService.analyse] --> [<AF> ArchitectureModel <<Model>>]
 [<SP>⟦out:app⟧ EnhancementPort <<SecondaryPort>>]  --[<label> <<uses>>] --> [<AF> ArchitectureModel <<Model>>]
 [<SP>⟦out:app⟧ RoleSourcePort <<SecondaryPort>>]  --[<label> <<provides>> RoleSourcePort.kind RoleSourceKind] --> [<AF> ArchitectureModel <<Model>>]
 [<AS>⟦app:app⟧ ConventionReportService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ProfileConventionService <<ApplicationService>>]
@@ -1321,11 +1451,20 @@ CONVENTION
 [<DS>⟦d:dom⟧ ModuleRuleService <<DomainService>>]  --[<label> <<provides>> ModuleRuleService.check ModuleFacts] --> [<AF> ArchitectureModel <<Model>>]
 [<DS>⟦d:dom⟧ ModuleRuleService <<DomainService>>]  --[<label> <<provides>> ModuleRuleService.suggested ModuleLayer] --> [<AF> ArchitectureModel <<Model>>]
 [<DS>Builder <<DomainService>>]  --[<label> <<uses>> LibraryGroup] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ PerformerReach <<DomainService>>]  --[<label> <<uses>>] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ ProcessAssembly <<DomainService>>]  --[<label> <<provides>> ProcessAssembly.assemble ProcessFacts] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ ProcessAssembly <<DomainService>>]  --[<label> <<uses>> ProcessFacts] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ ProcessBinding <<DomainService>>]  --[<label> <<provides>> ProcessBinding.bind ProcessFacts] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ ProcessBinding <<DomainService>>]  --[<label> <<provides>> ProcessBinding.bind StepBinding] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ ProcessMessages <<DomainService>>]  --[<label> <<uses>> ProcessFacts] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ ProcessMessages <<DomainService>>]  --[<label> <<provides>> ProcessMessages.link MessageLink] --> [<AF> ArchitectureModel <<Model>>]
+[<DS>⟦d:dom⟧ ProcessVersions <<DomainService>>]  --[<label> <<provides>> ProcessVersions.group ProcessFacts] --> [<AF> ArchitectureModel <<Model>>]
 [<DS>⟦d:dom⟧ ModelValidator <<DomainService>>]  --[<label> <<uses>> Scope] --> [<AF> ArchitectureModel <<Model>>]
 [<DS>⟦d:dom⟧ PlacementService <<DomainService>>]  --[<label> <<provides>> PlacementService.placements TypePlacement] --> [<AF> ArchitectureModel <<Model>>]
 [<DS>⟦d:dom⟧ PlacementService <<DomainService>>]  --[<label> <<provides>> PlacementService.layer Layer] --> [<AF> ArchitectureModel <<Model>>]
 [<DS>⟦d:dom⟧ AnticorruptionLayerRule <<DomainService>>]  --:> [<DS>⟦d:dom⟧ RelationKindRule <<DomainService>>]
 [<DS>⟦d:dom⟧ ConformistRule <<DomainService>>]  --:> [<DS>⟦d:dom⟧ RelationKindRule <<DomainService>>]
+[<DS>⟦d:dom⟧ ProcessLinks <<DomainService>>]  --[<label> <<provides>> ProcessLinks.deliveries ProcessDelivery] --> [<AF> ArchitectureModel <<Model>>]
 [<DS>⟦d:dom⟧ RelationKindRule <<DomainService>>]  --[<label> <<uses>>] --> [<AF> ArchitectureModel <<Model>>]
 [<DS>⟦d:dom⟧ SystemAssembler <<DomainService>>]  -> [<DS>⟦d:dom⟧ RelationKindRule <<DomainService>>]
 [<DS>⟦d:dom⟧ HandoverDerivation <<DomainService>>]  --[<label> <<uses>> AdapterModel] --> [<AF> ArchitectureModel <<Model>>]

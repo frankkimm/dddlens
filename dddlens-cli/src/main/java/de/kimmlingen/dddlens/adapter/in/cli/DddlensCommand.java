@@ -39,6 +39,7 @@ public class DddlensCommand {
      * @param args arguments
      */
     public static void main(final String[] args) {
+        DddlensRunner.prepareMachine();
         // in the encoding of the console (stdout.encoding), e.g. cp850 on Windows, not fixed UTF-8
         System.exit(run(args, new PrintWriter(new OutputStreamWriter(System.out, System.out.charset()), true),
             new PrintWriter(new OutputStreamWriter(System.err, System.err.charset()), true)));
@@ -231,7 +232,8 @@ public class DddlensCommand {
             .addSubcommand("diff", new DiffCommand(compareModels, compareWorkspace, compareCodeStates))
             .addSubcommand("analyze", new AnalyzeCommand(analyzeWorkspace))
             .addSubcommand("clean", new CleanCommand(clearCopies))
-            .addSubcommand("config", new ConfigCommand(showEffective));
+            .addSubcommand("config", new ConfigCommand(showEffective))
+            .addSubcommand("install", new InstallCommand(DddlensRunner::machine));
         commandLine.setOut(out);
         commandLine.setErr(err);
         commandLine.setParameterExceptionHandler((exception, arguments) -> {

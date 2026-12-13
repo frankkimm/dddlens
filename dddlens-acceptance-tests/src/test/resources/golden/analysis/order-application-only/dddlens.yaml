@@ -11,8 +11,5 @@ scope:
 adapters: {}   # in adapter.in.. and adapter.out.., ports in application..port.out..
 
 output:
-  formats: [nomnoml, plantuml, html, svg]
-  svg:
-    sources: [plantuml, nomnoml]
   documentation:
     enabled: true

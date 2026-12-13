@@ -3,6 +3,7 @@ package de.kimmlingen.dddlens.application.workspace.service;
 import de.kimmlingen.dddlens.application.error.DddlensException;
 import de.kimmlingen.dddlens.application.rolemodel.model.AnalysisInput;
 import de.kimmlingen.dddlens.application.rolemodel.model.InputBasis;
+import de.kimmlingen.dddlens.application.rolemodel.model.ProcessModelSource;
 import de.kimmlingen.dddlens.application.rolemodel.model.RepositoryOrigin;
 import de.kimmlingen.dddlens.application.workspace.model.BuildRun;
 import de.kimmlingen.dddlens.application.workspace.model.CheckedOutRepository;
@@ -14,14 +15,18 @@ import de.kimmlingen.dddlens.application.workspace.port.out.RepositoryCheckoutPo
 import de.kimmlingen.dddlens.application.workspace.port.out.WorkspacePort;
 import de.kimmlingen.dddlens.domain.workspace.Application;
 import de.kimmlingen.dddlens.domain.workspace.ApplicationFailure;
+import de.kimmlingen.dddlens.domain.workspace.ArtifactCoordinate;
 import de.kimmlingen.dddlens.domain.workspace.FailureStage;
 import de.kimmlingen.dddlens.domain.workspace.FixedState;
+import de.kimmlingen.dddlens.domain.workspace.ProcessSource;
 import de.kimmlingen.dddlens.domain.workspace.RepositorySource;
 import de.kimmlingen.dddlens.domain.workspace.SourceSelection;
 import de.kimmlingen.dddlens.domain.workspace.Workspace;
 import de.kimmlingen.dddlens.domain.workspace.WorkspaceViolation;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -250,12 +255,16 @@ public class WorkspacePreparationService {
                 final InputBasis basis = input.basis();
                 input = input.withBasis(new InputBasis(basis.kind(), basis.reason(), basis.sources(),
                     new RepositoryOrigin(repository.source().url(), repository.source().requested(),
-                        repository.commit()))).withRevision(repository.commit(), false);
+                        repository.commit()))).withRevision(repository.commit(), false)
+                    .withSources(repository.source().url(), repository.directory());
             } else if (revisionPort != null) {
                 // the state of the documented project, so that the history can name it
                 final Optional<ProjectRevisionPort.Revision> revision = revisionPort.revision(project);
                 if (revision.isPresent()) {
-                    input = input.withRevision(revision.get().commit(), revision.get().dirty());
+                    input = input.withRevision(revision.get().commit(), revision.get().dirty())
+                        .withSources(revision.get().remote(), project);
+                } else {
+                    input = input.withSources(null, project);
                 }
             }
             return new Preparation(input, build, null, prepared.release());
@@ -279,6 +288,38 @@ public class WorkspacePreparationService {
         }
         return revisionPort.revision(directory)
             .filter(revision -> !revision.dirty() && fixed.commit().equals(revision.commit())).isPresent();
+    }
+
+    /**
+     * Resolves the further sources of process models of an application: files and folders as they are, repositories
+     * as copies in the folder for copies, artifacts from the Maven repository. A source that cannot be fetched stays
+     * with its problem, so that the analysis reports it.
+     *
+     * @param sources   the sources the workspace names
+     * @param checkouts folder for copies of the workspace; the options may override it
+     * @param options   options of the run
+     * @return the sources with their places
+     */
+    public List<ProcessModelSource> processSources(final List<ProcessSource> sources, final Path checkouts,
+            final RunOptions options) {
+        final Path copies = options.checkouts() != null ? options.checkouts() : checkouts;
+        final List<ProcessModelSource> result = new ArrayList<>();
+        for (final ProcessSource source : sources) {
+            try {
+                result.add(switch (source.kind()) {
+                    case FILE -> new ProcessModelSource(source.label(), source.path());
+                    case REPOSITORY -> new ProcessModelSource(source.label(), checkout(source.repository(), copies,
+                        options.fetch(), options.defaultBuildTimeout()).directory().resolve(source.path()));
+                    case ARTIFACT -> new ProcessModelSource(source.label(), resolutionPort.resolve(
+                        List.of(ArtifactCoordinate.parse(source.artifact())), List.of(), options.repository())
+                        .analysisEntries().getFirst());
+                });
+            } catch (final RuntimeException e) {
+                result.add(new ProcessModelSource(source.label(), null, e.getMessage() == null
+                    ? e.getClass().getSimpleName() : e.getMessage()));
+            }
+        }
+        return result;
     }
 
     /**

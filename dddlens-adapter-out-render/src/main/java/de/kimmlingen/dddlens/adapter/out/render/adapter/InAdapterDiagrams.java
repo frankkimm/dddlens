@@ -9,6 +9,7 @@ import de.kimmlingen.dddlens.domain.adapter.InboundAdapterInfo;
 import de.kimmlingen.dddlens.domain.adapter.InboundAdapterInfo.ServiceCall;
 import de.kimmlingen.dddlens.domain.adapter.InboundAdapterInfo.SignatureType;
 import de.kimmlingen.dddlens.domain.model.TypeRef;
+import de.kimmlingen.dddlens.domain.process.ProcessFacts;
 import de.kimmlingen.dddlens.domain.role.Role;
 import java.util.List;
 
@@ -23,6 +24,10 @@ final class InAdapterDiagrams {
     private final String providesLabel;
 
     private final ChannelNodes channels;
+
+    private final ProcessFacts processes;
+
+    private final String performsLabel;
 
     /**
      * Creates the builder without contract channels and with English labels of the channels.
@@ -43,6 +48,22 @@ final class InAdapterDiagrams {
      * @param channels      the boxes of the channels a listener receives from
      */
     InAdapterDiagrams(final AdapterNodes nodes, final String providesLabel, final ChannelNodes channels) {
+        this(nodes, providesLabel, channels, ProcessFacts.NONE, "performs");
+    }
+
+    /**
+     * Creates the builder with the steps of processes the adapters perform.
+     *
+     * @param nodes          boxes of the types
+     * @param providesLabel  label of the edge from a service to its result type
+     * @param channels       the boxes of the channels a listener receives from
+     * @param processes      the processes whose steps the adapters perform; {@code null} for none
+     * @param performsLabel  label of the edge from a step to its performer
+     */
+    InAdapterDiagrams(final AdapterNodes nodes, final String providesLabel, final ChannelNodes channels,
+            final ProcessFacts processes, final String performsLabel) {
+        this.processes = processes == null ? ProcessFacts.NONE : processes;
+        this.performsLabel = performsLabel;
         this.channels = channels;
         this.nodes = nodes;
         this.providesLabel = providesLabel;
@@ -76,6 +97,7 @@ final class InAdapterDiagrams {
         final String id = adapter.type().qualifiedName();
         addAdapterWithApis(graph, adapter);
         channels.addReceived(graph, id, adapter.received());
+        addSteps(graph, id, adapter.type());
         for (final ServiceCall call : adapter.services()) {
             addService(graph, adapter, call);
             addServiceSignature(graph, call);
@@ -104,6 +126,19 @@ final class InAdapterDiagrams {
                 nodes.operationLines(api)));
             graph.connect(id, api.qualifiedName(), EdgeKind.IMPLEMENTS, null);
         }
+    }
+
+    /** The steps of processes the adapter performs, each a box leading to the adapter. */
+    private void addSteps(final AdapterGraph graph, final String id, final TypeRef adapter) {
+        processes.performedBy(adapter).stream().map(binding -> binding.process() + "#" + binding.element())
+            .distinct().forEach(step -> {
+                final String key = step.substring(0, step.indexOf('#'));
+                final String element = step.substring(step.indexOf('#') + 1);
+                final String node = "step:" + step;
+                graph.add(new Node(node, processes.label(key, element), "PS", "ProcessStep",
+                    List.of(processes.entry(key).map(entry -> entry.process().label()).orElse(key)), List.of()));
+                graph.connect(node, id, EdgeKind.ASSOCIATION, performsLabel);
+            });
     }
 
     private void addService(final AdapterGraph graph, final InboundAdapterInfo adapter, final ServiceCall call) {

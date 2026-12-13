@@ -11,3 +11,12 @@ Public Domain
 Bouncy Castle Licence
 Unicode License
 GNU Lesser General Public License, Version 2.1
+SIL Open Font License, Version 1.1
+# bpmn-js and diagram-js, bundled by dddlens-renderer-bpmn and the web UI: MIT terms plus the condition that the
+# bpmn.io logo in the drawing stays visible and links to bpmn.io (decided 2026-12-11; dddlens keeps the logo).
+bpmn.io License
+# Not bundled, but named for the container image of the web UI (dddlens-ui/src/main/docker/Dockerfile): its default
+# base image eclipse-temurin:25-jre carries the GNU General Public License, Version 2 with the Classpath Exception,
+# which allows running dddlens on it; Graphviz from the distribution carries the Eclipse Public License, Version 2.0;
+# git from the distribution (GNU General Public License, Version 2) runs as a program of its own, dddlens only calls
+# it; the certificates of the distribution (ca-certificates) carry the Mozilla Public License, Version 2.0.

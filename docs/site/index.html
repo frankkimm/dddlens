@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>dddlens</title>
-<meta name="description" content="dddlens makes the domain-driven design of a Java application visible: domain, adapter, sequence and system diagrams from code, roles and configuration.">
+<meta name="description" content="dddlens makes the architecture of Java systems visible, from the business process through the code to the pod: domain, adapter, sequence, system, process and operations diagrams from code, roles, BPMN models and deployments.">
 <link rel="icon" href="images/dddlens-overview.svg">
 <style>
 /* Start page of the GitHub Pages of dddlens. Texts come from overview.tsv, which also feeds the READMEs. */
@@ -78,18 +78,18 @@ footer { color: var(--muted); font-size: 13px; }
   </div>
 
   <header>
-    <h1 data-en="Make the domain-driven design of a Java application visible"
-        data-de="Das Domain-Driven Design einer Java-Anwendung sichtbar machen">Make the domain-driven design of a Java application visible</h1>
+    <h1 data-en="Make the architecture of a Java system visible, from the business process through the code to the pod"
+        data-de="Die Architektur eines Java-Systems sichtbar machen, vom Prozess über den Code bis zum Pod">Make the architecture of a Java system visible, from the business process through the code to the pod</h1>
     <p class="lede"
-       data-en="dddlens reads code, the roles declared in it and its configuration, builds one model from them and draws domain, adapter, sequence and system diagrams – frontends included, from the route through the interface to the table – together with a report that shows every type with its role and where that role comes from. Production code and build artifacts stay untouched."
-       data-de="dddlens liest Code, die darin deklarierten Rollen und die Konfiguration, baut daraus ein Modell und zeichnet Domänen-, Adapter-, Sequenz- und Systemdiagramme, Frontends eingeschlossen, von der Route über die Schnittstelle bis zur Tabelle. Dazu kommt ein Bericht, der für jeden Typ seine Rolle und deren Herkunft zeigt. Produktivcode und Build-Artefakte bleiben unverändert.">dddlens reads code, the roles declared in it and its configuration, builds one model from them and draws domain, adapter, sequence and system diagrams – frontends included, from the route through the interface to the table – together with a report that shows every type with its role and where that role comes from. Production code and build artifacts stay untouched.</p>
+       data-en="dddlens reads code, the roles declared in it and its configuration, BPMN processes and the deployments of the applications, builds one domain-driven model from them and draws domain, adapter, sequence, system, process and operations diagrams: from the step of a process through use case, port and table to the resource in Kubernetes, frontends included. A report shows every type with its role and where that role comes from. Production code and build artifacts stay untouched."
+       data-de="dddlens liest Code, die darin deklarierten Rollen und die Konfiguration, BPMN-Prozesse und die Auslieferungen der Anwendungen, baut daraus ein Modell nach Domain-Driven Design und zeichnet Domänen-, Adapter-, Sequenz-, System-, Prozess- und Betriebsdiagramme: vom Schritt eines Prozesses über Use Case, Port und Tabelle bis zur Ressource in Kubernetes, Frontends eingeschlossen. Ein Bericht zeigt für jeden Typ seine Rolle und deren Herkunft. Produktivcode und Build-Artefakte bleiben unverändert.">dddlens reads code, the roles declared in it and its configuration, BPMN processes and the deployments of the applications, builds one domain-driven model from them and draws domain, adapter, sequence, system, process and operations diagrams: from the step of a process through use case, port and table to the resource in Kubernetes, frontends included. A report shows every type with its role and where that role comes from. Production code and build artifacts stay untouched.</p>
   </header>
 
   <figure style="margin:0">
     <div class="figbox">
       <picture>
         <source id="img-dark" media="(prefers-color-scheme: dark)" srcset="images/dddlens-overview-dark.svg">
-        <img id="img-light" src="images/dddlens-overview.svg" alt="dddlens reads code, frontends, the roles declared in it and its configuration, builds one role and architecture model and writes diagrams, reports and a model export; it runs from the Maven plugin, the command line or the web UI and comes from Maven Central">
+        <img id="img-light" src="images/dddlens-overview.svg" alt="dddlens reads code, frontends, the roles declared in it and its configuration, BPMN processes and deployments, builds one role and architecture model and writes diagrams, reports and a model export; it runs from the Maven plugin, the command line or the web UI, also in Kubernetes, and comes from Maven Central">
       </picture>
     </div>
   </figure>

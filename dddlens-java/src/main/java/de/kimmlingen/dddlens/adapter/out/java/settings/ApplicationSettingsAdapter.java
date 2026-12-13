@@ -14,10 +14,12 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
@@ -44,6 +46,14 @@ public class ApplicationSettingsAdapter implements ApplicationSettingsPort {
 
     private static final List<String> PROFILE_KEYS = List.of("spring.config.activate.on-profile", "spring.profiles");
 
+    /** A key of a YAML line: indentation, a dash of a list entry and the key. */
+    private static final Pattern YAML_KEY = Pattern.compile(
+        "^(\\s*)(-\\s+)?(\"[^\"]*\"|'[^']*'|[^\\s:#\"'-][^:#]*?)\\s*:(?:\\s.*)?$");
+
+    /** Folders that hold no modules of the sources. */
+    private static final Set<String> SKIPPED = Set.of("src", "target", "build", "node_modules",
+        "out", "bin");
+
     private final ObjectMapper yaml = new ObjectMapper(new YAMLFactory());
 
     /**
@@ -58,6 +68,10 @@ public class ApplicationSettingsAdapter implements ApplicationSettingsPort {
     public Map<String, ConfigurationValue> read(final AnalysisInput input) {
         // profile -> key -> value; the files of all entries together, the first entry wins
         final Map<String, Map<String, String>> profiles = new TreeMap<>();
+        // profile -> key -> place in its file, as the values
+        final Map<String, Map<String, String>> places = new TreeMap<>();
+        final Path root = input.provenance().sourceDirectory();
+        final Map<String, String> sourcePaths = new HashMap<>();
         for (final Path entry : input.analysisEntries()) {
             for (final File file : files(entry)) {
                 file.values().forEach((profile, values) -> {
@@ -65,14 +79,93 @@ public class ApplicationSettingsAdapter implements ApplicationSettingsPort {
                         name -> new LinkedHashMap<>());
                     values.forEach(target::putIfAbsent);
                 });
+                file.places().forEach((profile, written) -> {
+                    final Map<String, String> target = places.computeIfAbsent(profile,
+                        name -> new LinkedHashMap<>());
+                    written.forEach((key, place) -> target.putIfAbsent(key, located(entry, place, root,
+                        sourcePaths)));
+                });
             }
         }
         final Map<String, Map<String, String>> byKey = new TreeMap<>();
-        profiles.forEach((profile, values) -> values.forEach((key, value) -> byKey
-            .computeIfAbsent(key, name -> new TreeMap<>()).put(profile, resolve(value, profile, profiles))));
+        final Map<String, Map<String, String>> placesByKey = new TreeMap<>();
+        profiles.forEach((profile, values) -> values.forEach((key, value) -> {
+            byKey.computeIfAbsent(key, name -> new TreeMap<>()).put(profile, resolve(value, profile, profiles));
+            final String place = places.getOrDefault(profile, Map.of()).get(key);
+            if (place != null) {
+                placesByKey.computeIfAbsent(key, name -> new TreeMap<>()).put(profile, place);
+            }
+        }));
         final Map<String, ConfigurationValue> result = new TreeMap<>();
-        byKey.forEach((key, values) -> result.put(key, new ConfigurationValue(key, values)));
+        byKey.forEach((key, values) -> result.put(key, new ConfigurationValue(key, values,
+            placesByKey.get(key))));
         return result;
+    }
+
+    /**
+     * Names the file of a place by its path in the repository of the application when its source is found: a folder of
+     * classes, e.g. {@code target/classes}, takes its configuration files from {@code src/main/resources} of its module.
+     *
+     * @param entry the analysed entry the file was read from
+     * @param place the place, {@code <file>:<line>}
+     * @param root  the folder of the repository of the application; {@code null} if unknown
+     * @return the place with the path of the file, e.g. {@code orders/src/main/resources/application.yaml:13}; the
+     *         place as it was when no source is found
+     */
+    static String located(final Path entry, final String place, final Path root) {
+        return located(entry, place, root, new HashMap<>());
+    }
+
+    /** As {@link #located(Path, String, Path)}, with the paths already found for the files of the entries. */
+    private static String located(final Path entry, final String place, final Path root,
+            final Map<String, String> found) {
+        if (place == null || root == null || !Files.isDirectory(root) || place.lastIndexOf(':') < 1) {
+            return place;
+        }
+        final int colon = place.lastIndexOf(':');
+        final String name = place.substring(0, colon);
+        final String path = found.computeIfAbsent(entry + "|" + name, key -> source(entry, name, root));
+        return path.isEmpty() ? place : path + place.substring(colon);
+    }
+
+    /** The path of a configuration file in the repository; empty if its source is not found. */
+    private static String source(final Path entry, final String name, final Path root) {
+        final Path base = root.toAbsolutePath().normalize();
+        Path folder = Files.isDirectory(entry) ? entry.toAbsolutePath().normalize() : null;
+        for (int up = 0; folder != null && folder.startsWith(base) && up < 4; up++) {
+            final Path candidate = folder.resolve("src").resolve("main").resolve("resources").resolve(name);
+            if (Files.isRegularFile(candidate)) {
+                return base.relativize(candidate).toString().replace('\\', '/');
+            }
+            folder = folder.getParent();
+        }
+        // classes built elsewhere or an archive: the one file of that name in the sources of the repository
+        final List<Path> found = sources(base, name);
+        return found.size() == 1 ? base.relativize(found.getFirst()).toString().replace('\\', '/') : "";
+    }
+
+    /** The configuration files of a name in {@code src/main/resources} of the modules of a repository. */
+    private static List<Path> sources(final Path base, final String name) {
+        final List<Path> found = new ArrayList<>();
+        final List<Path> modules = new ArrayList<>(List.of(base));
+        for (int depth = 0; depth < 4 && !modules.isEmpty() && found.size() < 2; depth++) {
+            final List<Path> next = new ArrayList<>();
+            for (final Path module : modules) {
+                final Path candidate = module.resolve("src").resolve("main").resolve("resources").resolve(name);
+                if (Files.isRegularFile(candidate)) {
+                    found.add(candidate);
+                }
+                try (var children = Files.list(module)) {
+                    children.filter(Files::isDirectory).filter(child -> !SKIPPED.contains(child.getFileName()
+                        .toString()) && !child.getFileName().toString().startsWith(".")).sorted().forEach(next::add);
+                } catch (final IOException | java.io.UncheckedIOException e) {
+                    // an unreadable folder holds no module
+                }
+            }
+            modules.clear();
+            modules.addAll(next);
+        }
+        return found;
     }
 
     /**
@@ -189,18 +282,23 @@ public class ApplicationSettingsAdapter implements ApplicationSettingsPort {
 
     private File parse(final Matcher name, final String text) {
         final String fileProfile = name.group(1);
+        final String fileName = name.group();
         final String base = fileProfile == null ? ConfigurationValue.DEFAULT_PROFILE : fileProfile;
         final Map<String, Map<String, String>> values = new TreeMap<>();
+        final Map<String, Map<String, String>> places = new TreeMap<>();
+        final List<String> lines = text.lines().toList();
         if ("properties".equals(name.group(2))) {
             final Properties properties = new Properties();
             try {
                 properties.load(new StringReader(text));
             } catch (final IOException e) {
-                return new File(fileProfile, values);
+                return new File(fileProfile, values, places);
             }
-            properties.stringPropertyNames().forEach(key -> put(values, base, key, properties.getProperty(key)));
-            return new File(fileProfile, values);
+            properties.stringPropertyNames().forEach(key -> put(values, places, base, key, properties.getProperty(
+                key), place(fileName, propertyLine(lines, key))));
+            return new File(fileProfile, values, places);
         }
+        final List<Map<String, Integer>> segments = yamlSegments(lines);
         try (MappingIterator<JsonNode> documents = yaml.readerFor(JsonNode.class).readValues(text)) {
             while (documents.hasNext()) {
                 final JsonNode document = documents.next();
@@ -209,19 +307,82 @@ public class ApplicationSettingsAdapter implements ApplicationSettingsPort {
                 }
                 final Map<String, String> flat = new LinkedHashMap<>();
                 flatten("", document, flat);
+                final Map<String, Integer> lineOf = segments.stream().max(java.util.Comparator.comparingLong(
+                    segment -> flat.keySet().stream().filter(segment::containsKey).count())).orElse(Map.of());
                 final List<String> documentProfiles = documentProfiles(flat);
                 for (final String profile : documentProfiles.isEmpty() ? List.of(base) : documentProfiles) {
                     flat.forEach((key, value) -> {
                         if (!PROFILE_KEYS.contains(key)) {
-                            put(values, profile, key, value);
+                            put(values, places, profile, key, value, place(fileName, lineOf.getOrDefault(key, 0)));
                         }
                     });
                 }
             }
         } catch (final IOException | RuntimeException e) {
-            return new File(fileProfile, values);
+            return new File(fileProfile, values, places);
         }
-        return new File(fileProfile, values);
+        return new File(fileProfile, values, places);
+    }
+
+    private static String place(final String fileName, final int line) {
+        return line > 0 ? fileName + ":" + line : null;
+    }
+
+    /** The line from 1 where a properties file names a key; 0 if not found. */
+    private static int propertyLine(final List<String> lines, final String key) {
+        final Pattern written = Pattern.compile("^\\s*" + Pattern.quote(key) + "\\s*[=:\\s].*$|^\\s*"
+            + Pattern.quote(key) + "\\s*$");
+        for (int index = 0; index < lines.size(); index++) {
+            if (written.matcher(lines.get(index)).matches()) {
+                return index + 1;
+            }
+        }
+        return 0;
+    }
+
+    /**
+     * Per document of a YAML text, the line from 1 of each key path, e.g. {@code shipments.queue}, as its keys are
+     * nested by indentation; keys inside lists are left out.
+     */
+    private static List<Map<String, Integer>> yamlSegments(final List<String> lines) {
+        final List<Map<String, Integer>> segments = new ArrayList<>();
+        Map<String, Integer> current = new LinkedHashMap<>();
+        final java.util.Deque<int[]> indents = new java.util.ArrayDeque<>();
+        final java.util.Deque<String> names = new java.util.ArrayDeque<>();
+        for (int index = 0; index < lines.size(); index++) {
+            final String line = lines.get(index);
+            if (line.startsWith("---")) {
+                segments.add(current);
+                current = new LinkedHashMap<>();
+                indents.clear();
+                names.clear();
+                continue;
+            }
+            final Matcher key = YAML_KEY.matcher(line);
+            if (!key.matches()) {
+                continue;
+            }
+            final int indent = key.group(1).length();
+            while (!indents.isEmpty() && indents.peek()[0] >= indent) {
+                indents.pop();
+                names.pop();
+            }
+            if (key.group(2) != null) {
+                // an entry of a list: its keys are not addressed by a path
+                indents.push(new int[] {indent});
+                names.push("[]");
+                continue;
+            }
+            indents.push(new int[] {indent});
+            names.push(key.group(3).replaceAll("^[\"']|[\"']$", ""));
+            final List<String> path = new ArrayList<>(names);
+            java.util.Collections.reverse(path);
+            if (!path.contains("[]")) {
+                current.putIfAbsent(String.join(".", path), index + 1);
+            }
+        }
+        segments.add(current);
+        return segments;
     }
 
     private static List<String> documentProfiles(final Map<String, String> flat) {
@@ -236,10 +397,12 @@ public class ApplicationSettingsAdapter implements ApplicationSettingsPort {
     }
 
     /**
-     * Files a value under its profile: a Quarkus key {@code %dev.name} belongs to the profile {@code dev}.
+     * Files a value and its place under its profile: a Quarkus key {@code %dev.name} belongs to the profile
+     * {@code dev}.
      */
-    private static void put(final Map<String, Map<String, String>> values, final String profile, final String key,
-            final String value) {
+    private static void put(final Map<String, Map<String, String>> values,
+            final Map<String, Map<String, String>> places, final String profile, final String key,
+            final String value, final String place) {
         String target = profile;
         String name = key;
         if (key.startsWith("%") && key.indexOf('.') > 1) {
@@ -247,6 +410,9 @@ public class ApplicationSettingsAdapter implements ApplicationSettingsPort {
             name = key.substring(key.indexOf('.') + 1);
         }
         values.computeIfAbsent(target, ignored -> new LinkedHashMap<>()).putIfAbsent(name, value);
+        if (place != null) {
+            places.computeIfAbsent(target, ignored -> new LinkedHashMap<>()).putIfAbsent(name, place);
+        }
     }
 
     private static void flatten(final String prefix, final JsonNode node, final Map<String, String> values) {
@@ -276,8 +442,10 @@ public class ApplicationSettingsAdapter implements ApplicationSettingsPort {
      *
      * @param fileProfile profile its name gives, {@code null} for the file without profile
      * @param values      key and value per profile
+     * @param places      key and place in the file per profile
      */
-    private record File(String fileProfile, Map<String, Map<String, String>> values) {
+    private record File(String fileProfile, Map<String, Map<String, String>> values,
+            Map<String, Map<String, String>> places) {
     }
 
     /**

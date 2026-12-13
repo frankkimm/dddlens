@@ -147,6 +147,7 @@ class "⟦app:app⟧ Settings" as C_Settings <<ApplicationModel>> {
   {field} intellijUsed: String
   {field} vscode: String
   {field} vscodeUsed: String
+  {field} buildDependencies: Boolean
 }
 class "⟦in:app⟧ ChangeSettingsUseCase" as C_ChangeSettingsUseCase <<ApplicationService>> {
   --
@@ -161,6 +162,7 @@ class "⟦app:app⟧ SettingsCommand" as C_SettingsCommand <<ApplicationModel>> 
   {field} graphvizDot: String
   {field} intellij: String
   {field} vscode: String
+  {field} buildDependencies: Boolean
 }
 class "⟦in:app⟧ DiscardChangesUseCase" as C_DiscardChangesUseCase <<ApplicationService>> {
   --
@@ -199,6 +201,7 @@ class "⟦app:app⟧ Save" as C_Save <<ApplicationModel>> {
   {field} createRepository: boolean
   {field} replace: List<String>
   {field} frontends: List<FrontendEntry>
+  {field} deployments: List<DeploymentEntry>
 }
 class "⟦app:app⟧ Saved" as C_Saved <<ApplicationModel>> {
   {field} workspaceFile: String
@@ -253,6 +256,7 @@ class "⟦in:app⟧ Command" as C_Command <<DomainCommand>> {
   {field} application: String
   {field} type: String
   {field} ide: Ide
+  {field} file: SourceLocation
 }
 class "Result" as C_Result <<ApplicationModel>> {
   {field} opened: boolean
@@ -296,6 +300,59 @@ class "⟦app:app⟧ ExternalChannelCommand" as C_ExternalChannelCommand <<Appli
   {field} sends: boolean
   {field} contract: String
   {field} subscription: String
+}
+class "⟦in:app⟧ AddProcessSourceUseCase" as C_AddProcessSourceUseCase <<ApplicationService>> {
+  --
+  {method} +ProcessSourceResult execute(ProcessSourceCommand)
+}
+class "⟦app:app⟧ ProcessSourceCommand" as C_ProcessSourceCommand <<ApplicationModel>> {
+  {field} application: String
+  {field} path: String
+  {field} repository: String
+  {field} commit: String
+  {field} directory: String
+  {field} artifact: String
+}
+class "⟦app:app⟧ ProcessSourceResult" as C_ProcessSourceResult <<ApplicationModel>> {
+  {field} application: String
+  {field} sources: List<String>
+}
+class "⟦in:app⟧ AssignProcessMessageUseCase" as C_AssignProcessMessageUseCase <<ApplicationService>> {
+  --
+  {method} +ProcessMessageResult execute(ProcessMessageCommand)
+}
+class "⟦app:app⟧ ProcessMessageCommand" as C_ProcessMessageCommand <<ApplicationModel>> {
+  {field} application: String
+  {field} message: String
+  {field} channel: String
+  {field} contract: String
+}
+class "⟦app:app⟧ ProcessMessageResult" as C_ProcessMessageResult <<ApplicationModel>> {
+  {field} application: String
+  {field} file: String
+  {field} messages: List<String>
+}
+class "⟦in:app⟧ AssignDeploymentUseCase" as C_AssignDeploymentUseCase <<ApplicationService>> {
+  --
+  {method} +DeploymentAssignmentResult execute(DeploymentAssignmentCommand)
+}
+class "⟦app:app⟧ DeploymentAssignmentCommand" as C_DeploymentAssignmentCommand <<ApplicationModel>> {
+  {field} application: String
+  {field} images: List<String>
+  {field} charts: List<String>
+}
+class "⟦app:app⟧ DeploymentAssignmentResult" as C_DeploymentAssignmentResult <<ApplicationModel>> {
+  {field} application: String
+  {field} images: List<String>
+  {field} charts: List<String>
+}
+class "⟦in:app⟧ FetchChartDependenciesUseCase" as C_FetchChartDependenciesUseCase <<ApplicationService>> {
+  --
+  {method} +DependencyBuild execute(repository: String, ref: String, path: String)
+}
+class "DependencyBuild" as C_DependencyBuild <<ValueObject>> {
+  {field} outcome: Outcome
+  {field} message: String
 }
 C_CommandController --> C_OpenWorkspaceUseCase
 C_OpenWorkspaceUseCase ..> C_Status : provides
@@ -342,12 +399,24 @@ C_AssignChannelUseCase ..> C_ChannelDeclarationResult : provides
 C_CommandController --> C_DeclareExternalChannelUseCase
 C_ExternalChannelCommand ..> C_DeclareExternalChannelUseCase : «is processed by»
 C_DeclareExternalChannelUseCase ..> C_ChannelDeclarationResult : provides
+C_CommandController --> C_AddProcessSourceUseCase
+C_ProcessSourceCommand ..> C_AddProcessSourceUseCase : «is processed by»
+C_AddProcessSourceUseCase ..> C_ProcessSourceResult : provides
+C_CommandController --> C_AssignProcessMessageUseCase
+C_ProcessMessageCommand ..> C_AssignProcessMessageUseCase : «is processed by»
+C_AssignProcessMessageUseCase ..> C_ProcessMessageResult : provides
+C_CommandController --> C_AssignDeploymentUseCase
+C_DeploymentAssignmentCommand ..> C_AssignDeploymentUseCase : «is processed by»
+C_AssignDeploymentUseCase ..> C_DeploymentAssignmentResult : provides
+C_CommandController --> C_FetchChartDependenciesUseCase
+C_FetchChartDependenciesUseCase ..> C_DependencyBuild : provides
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |
-|<#FFB266> DomainCommand | app — Application | app — dddlens-application |
-|<#EEE8D5> ApplicationService | in — Inbound port | ui — dddlens-ui |
-|<#FFFFFF> ApplicationModel | a.in — Inbound adapter |  |
+|<#FFFFCC> ValueObject | app — Application | app — dddlens-application |
+|<#FFB266> DomainCommand | in — Inbound port | ui — dddlens-ui |
+|<#EEE8D5> ApplicationService | a.in — Inbound adapter |  |
+|<#FFFFFF> ApplicationModel |  |  |
 |<#DAE8FC> PrimaryAdapter |  |  |
 endlegend
 right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}

@@ -169,6 +169,7 @@ class "⟦app:app⟧ Settings" as C_Settings <<ApplicationModel>> {
   {field} intellijUsed: String
   {field} vscode: String
   {field} vscodeUsed: String
+  {field} buildDependencies: Boolean
 }
 class "⟦in:app⟧ LoadPendingChangesUseCase" as C_LoadPendingChangesUseCase <<ApplicationService>> {
   --

@@ -50,6 +50,7 @@ class "⟦in:app⟧ Command" as C_Command <<DomainCommand>> {
   {field} application: String
   {field} type: String
   {field} ide: Ide
+  {field} file: SourceLocation
 }
 class "⟦in:app⟧ OpenInIdeUseCase" as C_OpenInIdeUseCase <<ApplicationService>> {
   {field} + OpenInIdeUseCase.Result execute(OpenInIdeUseCase.Command)

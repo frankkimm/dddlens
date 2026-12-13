@@ -1,6 +1,6 @@
 # dddlens
 
-**Make the domain-driven design of your Java application visible.**
+**Make the architecture of your Java system visible, from the business process through the code to the pod.**
 
 English · [Deutsch](README.de.md)
 
@@ -9,9 +9,16 @@ annotations and a YAML configuration – into one role model and renders diagram
 aggregate, overviews of inbound and outbound adapters, sequence diagrams of the use cases (the writing ones by
 default, the reading ones on request) and an assignment report that tells you, for every type, which role it has and
 where that role comes from. Angular frontends are read as well: each call is followed through its OpenAPI
-operation to the endpoint of the Java application that serves it.
+operation to the endpoint of the Java application that serves it. BPMN processes are bound to the code that performs
+each of their steps, and the deployments are read from Argo CD and Helm with their values per environment, down to
+the resources in Kubernetes. One model connects all of it: from the business process through use case, port and table
+to the pod. dddlens treats all of it as code from Git: Java and TypeScript, BPMN models, OpenAPI and AsyncAPI
+specs, Liquibase changelogs, `application.yaml` and properties, Argo CD applications, Helm charts with their
+`values.yaml` and plain Kubernetes YAML.
 
-Domain diagrams are produced with [DomainLifeCycles](https://github.com/domainlifecycles/domainlifecycles).
+dddlens draws all diagrams from its own diagram model;
+[DomainLifeCycles](https://github.com/domainlifecycles/domainlifecycles) reads the call order of command processing
+for the sequence diagrams ([rendering](docs/rendering.md#one-model-two-text-forms)).
 Your production code and your build artifacts stay untouched: roles from the YAML configuration are woven into
 *copies* of your classes, used only for rendering.
 
@@ -19,7 +26,7 @@ Your production code and your build artifacts stay untouched: roles from the YAM
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/dddlens-overview-dark.svg">
-  <img src="docs/images/dddlens-overview.svg" alt="dddlens reads code, frontends, the roles declared in it and its configuration, builds one role and architecture model and writes diagrams, reports and a model export; it runs from the Maven plugin, the command line or the web UI and comes from Maven Central">
+  <img src="docs/images/dddlens-overview.svg" alt="dddlens reads code, frontends, the roles declared in it and its configuration, BPMN processes and deployments, builds one role and architecture model and writes diagrams, reports and a model export; it runs from the Maven plugin, the command line or the web UI, also in Kubernetes, and comes from Maven Central">
 </picture>
 
 All features as tiles, with the overview in English and German: [frankkimm.github.io/dddlens](https://frankkimm.github.io/dddlens/); the architecture of dddlens drawn by itself: [frankkimm.github.io/dddlens/architecture](https://frankkimm.github.io/dddlens/architecture/).
@@ -35,16 +42,19 @@ All features as tiles, with the overview in English and German: [frankkimm.githu
 | **Sequence diagrams** | Calls of a use case down to the adapters, from the call order in the bytecode: the writing use cases by default, the reading ones as well with `diagrams.allUseCases: true`. |
 | **System overview** | Component diagram and context map with the kind of each relationship, across applications. Interfaces are found in the code: Spring MVC, Jakarta REST, Feign, `RestTemplate`, `WebClient`, JMS, Kafka, RabbitMQ, SmallRye Reactive Messaging, JPA, Spring Data, Panache, MyBatis, Spring JDBC, Javalin. |
 | **Frontends** | Angular frontends in TypeScript, read from their sources: routes, also lazy ones, components, templates, services, HTTP calls, NgRx actions and effects. Every call is matched through an operation of an OpenAPI description to the endpoint of a Java application; unused operations, calls without an endpoint and calls that cannot be resolved become findings. The frontend shows up in the system overview with the connections its code proves, with diagrams per frontend and route. |
+| **Operations** | How the applications are delivered: Argo CD definitions and Helm charts with their values per environment, read from Git and rendered locally, every resource assigned to an application. Tree of resources with icons, configuration values per environment with a link to every place a value comes from, secrets by name and key only, reachability from outside, network and mesh rules at the connections, environment matrix, comparison of two environments, Backstage catalogue. Works offline from local copies of the repositories. See [docs/operations.md](docs/operations.md). |
 | **Events and AsyncAPI** | Message channels with their target, also named by a configuration key with its values per profile; distribution and subscription at the broker; SmallRye Reactive Messaging. AsyncAPI descriptions are the contract: channels of the code are assigned to contract channels, applications and external systems connected over them, deviations become findings. Handovers over tables (an outbox) lead from the channel back to the use case that triggers it. See [docs/events.md](docs/events.md). |
+| **BPMN processes** | Reads the BPMN 2.0 models of an application and of further repositories, binds every step to the code that performs it (Camunda 8: job workers by annotation, registration or configuration patterns), follows the chain into use cases, ports and adapters, connects messages with channels, and draws the models as modelled and a process map across applications. In the web UI every step leads to its worker, use case and code. See [docs/processes.md](docs/processes.md). |
+| **Container and Kubernetes** | The web UI as a container image, built with one Maven profile, also on a base image of your own, and complete offline with its extensions; a Helm chart runs it as one pod with a volume and the workspace from a ConfigMap. On a computer everything lives in one central folder, `~/.dddlens` or `DDDLENS_HOME`; `dddlens install` sets up the start scripts. See [docs/kubernetes.md](docs/kubernetes.md). |
 | **Parts and bounded contexts** | Every type assigned to a part, the relationships between parts derived from the code, shared kernels and foreign concepts marked, a domain diagram per part. |
 | **Report and findings** | `report.md` / `report.html` with role and source of every type; types without a role and contradictions as findings; the build can fail on errors. |
 | **Architecture diff** | Compares two states (model exports or git states): types, roles, relations, ports, interfaces, tables, findings. Markdown for the pull request and JSON; `--fail-on` for CI. |
 | **Proposed configuration** | `analyze` proposes a first `dddlens.yaml` from the classes or the sources; an existing one stays unchanged. It also proposes the frontends of a workspace, from `package.json`, the proxy configuration and the generator scripts. |
 | **Conventions instead of entries** | Ten conventions cover what most applications share: rules of the architecture profile, technical packages, nested types, a package per part, parts derived from use and from the main subject, data access of ports and read models, adapter groups, aggregate flows, diagram defaults, handovers over tables. Each can be switched off. `dddlens config --effective` and the web UI show the effective configuration with the origin of every entry; `analyze` and fixes write only what deviates. |
 | **Without a build, from outside** | Reads Java sources and compiles them itself, also from a git repository at a fixed commit. A workspace documents several applications in one run without touching them. |
-| **Web UI** | From the system through part, use case and type down to the code. Fix findings, maintain rules with a preview, record full runs as a commit, history of the key figures, compare two states, wizard for new workspaces. Views of frontends, routes and operations; a use case with lines between the boxes and every call down to its line of code. |
-| **Formats and export** | PlantUML, nomnoml, HTML and SVG, rendered by dddlens itself without Graphviz or Node.js, deterministic and fit for version control. Labels in English or German. `model.json` for your own tools. |
-| **Extensions** | Languages, technologies and output formats are extensions behind a SPI: Spring, JAX-RS, MicroProfile, Feign, JMS, Kafka, RabbitMQ, JPA, Quarkus, MyBatis, MapStruct, Javalin, SmallRye Reactive Messaging and more for Java, TypeScript with Angular and NgRx, OpenAPI and AsyncAPI. An extension of your own is a jar with an entry in `META-INF/services`, loaded by the workspace, the command line or the Maven plugin; built-in ones can be switched off. |
+| **Web UI** | From the system through part, use case and type down to the code. Fix findings, maintain rules with a preview, record full runs as a commit, history of the key figures, compare two states, wizard for new workspaces. Views of frontends, routes and operations; a use case with lines between the boxes and every call down to its line of code; processes with their modelled diagram; deployments with their tree of resources and the environment matrix. A search over the whole workspace. |
+| **Formats and export** | SVG images by default, next to PlantUML, nomnoml and HTML, rendered by dddlens itself without Graphviz or Node.js, deterministic and fit for version control; BPMN models drawn as modelled. Labels in English or German. `model.json` for your own tools. |
+| **Extensions** | Languages, technologies and output formats are extensions behind a SPI: Spring, JAX-RS, MicroProfile, Feign, JMS, Kafka, RabbitMQ, JPA, Quarkus, MyBatis, MapStruct, Javalin, SmallRye Reactive Messaging and more for Java, TypeScript with Angular and NgRx, OpenAPI and AsyncAPI, BPMN with Camunda 8, Argo CD and Helm. An extension of your own is a jar with an entry in `META-INF/services`, loaded by the workspace, the command line or the Maven plugin; built-in ones can be switched off. |
 
 ### Good for
 
@@ -53,12 +63,13 @@ All features as tiles, with the overview in English and German: [frankkimm.githu
 - **Reviewing pull requests:** The architecture diff shows what changes in roles, ports and interfaces; CI can, for example, reject new types without a role.
 - **Introducing or sharpening domain-driven design:** The report shows which types have no role yet and where code and configuration contradict each other.
 - **A landscape of several services:** Who calls whom over which interface, which channels and databases they share, how the bounded contexts relate.
+- **From the process to the pod:** Which step of a business process runs in which code, in which application and in which environment, with the configuration values that apply there.
 - **Taking stock of a foreign project:** Document a public or inherited repository without a build of your own, starting from a proposed configuration.
 
 ### Scope and limits
 
-- **Language and build:** Java with Maven; frontends in TypeScript with Angular. dddlens runs on JDK 25; the analysed classes may target older Java versions.
-- **Static analysis:** Classes, sources and configuration, no runtime behaviour. From sources without a build dddlens sees less than from built classes.
+- **Language and build:** Java with Maven; frontends in TypeScript with Angular; processes in BPMN 2.0 for Camunda 8; deployments with Argo CD and Helm. dddlens runs on JDK 25; the analysed classes may target older Java versions.
+- **Static analysis:** Classes, sources, configuration, BPMN models and deployment definitions, no runtime behaviour; Helm charts are rendered locally, no cluster is asked. From sources without a build dddlens sees less than from built classes.
 - **Non-invasive:** Roles from the configuration are woven only into copies of the classes; the application and its artifacts stay untouched.
 - **Maturity:** Version 0.x, configuration format and API may still change. Apache License 2.0.
 <!-- overview:end -->
@@ -72,7 +83,7 @@ Requirements: **JDK 25** to run the plugin (the analysed classes may target olde
    [release](https://github.com/frankkimm/dddlens/releases) and lie on Maven Central as well:
 
    ```bash
-   mvn dependency:copy -Dartifact=de.kimmlingen.dddlens:dddlens-ui:0.2.0 -DoutputDirectory=.
+   mvn dependency:copy -Dartifact=de.kimmlingen.dddlens:dddlens-ui:0.3.0 -DoutputDirectory=.
    ```
 
    To build it yourself instead: `mvn install -DskipTests` in a clone of this repository.
@@ -83,7 +94,7 @@ Requirements: **JDK 25** to run the plugin (the analysed classes may target olde
    <plugin>
        <groupId>de.kimmlingen.dddlens</groupId>
        <artifactId>dddlens-maven-plugin</artifactId>
-       <version>0.2.0</version>
+       <version>0.3.0</version>
        <executions>
            <execution>
                <goals>
@@ -134,13 +145,13 @@ serves both the interface and the user interface; by default it listens on `127.
 
 1. Take `dddlens-ui-<version>.jar` from a [release](https://github.com/frankkimm/dddlens/releases) or from Maven
    Central (see [Quickstart](#quickstart)). To build it yourself: `mvn -Pui clean install -DskipTests` (the profile
-   `ui` downloads Node itself), the jar is then `dddlens-ui/target/dddlens-ui-0.2.0.jar`.
+   `ui` downloads Node itself), the jar is then `dddlens-ui/target/dddlens-ui-0.3.0.jar`.
 
 2. Start it with JDK 25 in the folder with the workspace file (see
    [Documentation from outside](#documentation-from-outside)):
 
    ```bash
-   java -jar dddlens-ui-0.2.0.jar dddlens-workspace.yaml
+   java -jar dddlens-ui-0.3.0.jar dddlens-workspace.yaml
    ```
 
    The browser opens `http://127.0.0.1:8686/`. Options: `--run` analyses all applications first (`--run=a,b` only
@@ -150,6 +161,7 @@ serves both the interface and the user interface; by default it listens on `127.
 To try it without a project of your own: start it with `--run` on
 [dddlens-examples/ui-workspace/dddlens-workspace.yaml](dddlens-examples/ui-workspace/dddlens-workspace.yaml).
 The views, options and the interface are described in [docs/ui.md](docs/ui.md).
+To run it in a cluster, see [docs/kubernetes.md](docs/kubernetes.md).
 
 ## Documentation from outside
 
@@ -170,7 +182,7 @@ applications:
 
 ```bash
 dddlens run                                                   # command line, from dddlens-cli-<version>-bin.zip
-mvn de.kimmlingen.dddlens:dddlens-maven-plugin:0.2.0:workspace   # the same without a project
+mvn de.kimmlingen.dddlens:dddlens-maven-plugin:0.3.0:workspace   # the same without a project
 ```
 
 Every application gets its outputs in `<name>/`, the entry page is `index.html` next to the workspace file. A
@@ -321,10 +333,12 @@ assignment; `strict` turns it into an error. Every role in the model knows its s
 | `model.json` | the same model for tools: types, roles with their sources, relations, findings, and the adapters with the interfaces they offer and use ([format](docs/model-export.md)) |
 | `index.html` | all diagrams in the browser; with the format `svg` as images with a switch between PlantUML and nomnoml |
 | `*.plantuml.svg`, `*.svg`, `diagrams.md` | with the format `svg`: images rendered from PlantUML and from nomnoml, and a page with one image per diagram ([rendering](docs/rendering.md)) |
+| `processes/<key>.bpmn.svg` | with the format `svg`: each BPMN model as its modeller drew it; a workspace run adds the diagram `system-process-map` to the system overview ([processes](docs/processes.md)) |
+| `deployment-<environment>-<application>` | with `deployments` in the workspace file: the tree of resources per application and environment, and the section „Operations“ of the system pages ([operations](docs/operations.md#outputs)) |
 
-Every diagram is written as nomnoml, PlantUML and HTML, on request also as SVG image; dddlens renders the images
-itself, without Graphviz, Node.js or a script. The output is deterministic, the images are the same on every
-operating system. Labels exist in English and
+Every diagram is written as nomnoml, PlantUML, HTML and, by default, as SVG image (name `output.formats` without
+`svg` for none); dddlens renders the images itself, without Graphviz, Node.js or a script. The output is
+deterministic, the images are the same on every operating system. Labels exist in English and
 German (`output.language`). A workspace run adds `build.log` per application (if it builds) and the entry page
 `index.html` next to the workspace file.
 
@@ -355,12 +369,18 @@ With `display: { origin: none, versions: none }` the diagrams are those of earli
 | `dddlens-spi` | extension points for languages, technologies, role sources, exports and page formats, see [docs/extensions.md](docs/extensions.md) |
 | `dddlens-java` | the language Java as extension: classes and sources, adapters, sequences (DomainLifeCycles), foreign keys (Liquibase); every technology a package and an extension of its own (Spring, JAX-RS, JPA, Kafka, …) |
 | `dddlens-output` | output formats as extensions: JSON exports, page formats Markdown, AsciiDoc, HTML |
-| `dddlens-adapter-out-*` | `plugins` (loading the extensions), `yaml` (configuration, workspace file), `render` (diagram model with PlantUML and nomnoml, diagrams, reports, pages), `profiles` (architecture profiles of the analysis), `maven` (artifact resolution, projects without build), `process` (build commands), `git` (states of a repository for the diff, read only; fetching repositories) |
-| `dddlens-renderer-plantuml`, `dddlens-renderer-nomnoml` | renderers of images, loaded through Maven only when images are asked for |
+| `dddlens-api` | descriptions of interfaces as extensions: OpenAPI specifications with their operations; the software catalogue (Backstage) |
+| `dddlens-typescript`, `dddlens-typescript-runtime` | the language TypeScript as extension: reads the sources of a frontend with the TypeScript compiler in GraalJS, with Angular and NgRx as its technologies; the runtime module carries only the compiler, see [docs/frontends.md](docs/frontends.md) |
+| `dddlens-process` | business process models as extensions: a reader of BPMN 2.0 files and the dialect of the Zeebe engine, see [docs/processes.md](docs/processes.md) |
+| `dddlens-deployment` | deliveries as extensions: definitions of GitOps tools, Helm charts rendered with helm-java and the resources of Kubernetes, OpenShift and Istio they create; loaded on demand, see [docs/operations.md](docs/operations.md) |
+| `dddlens-adapter-out-*` | `plugins` (loading the extensions), `yaml` (configuration, workspace file), `render` (diagram model with PlantUML and nomnoml, diagrams, reports, pages), `profiles` (architecture profiles of the analysis), `maven` (artifact resolution, projects without build), `process` (build commands, the central folder with its caches and start scripts, the settings of the computer, removing leftovers of aborted runs, dialogs of the system, starting the IDE), `git` (states of a repository for the diff, read only; fetching repositories) |
+| `dddlens-renderer-plantuml`, `dddlens-renderer-nomnoml`, `dddlens-renderer-bpmn` | renderers of images (PlantUML, nomnoml, BPMN models), loaded through Maven on demand whenever images are written, which is the default |
 | `dddlens-bootstrap` | composition root |
-| `dddlens-maven-plugin` | goals `diagram` and `workspace` |
-| `dddlens-cli` | command lines `dddlens run` and `dddlens diff`, distribution `dddlens-cli-<version>-bin.zip` |
+| `dddlens-maven-plugin` | goals `diagram`, `workspace` and `analyze` |
+| `dddlens-cli` | command lines `dddlens run`, `diff`, `analyze`, `clean`, `config` and `install`, distribution `dddlens-cli-<version>-bin.zip` |
 | `dddlens-ui` | web UI: server and user interface in one executable jar, see [docs/ui.md](docs/ui.md) |
+| `dddlens-image` | container image of the web UI; every build fills its Maven repository with what dddlens loads on demand and checks it offline, see [docs/kubernetes.md](docs/kubernetes.md) |
+| `dddlens-process-worker` | optional workers for a Zeebe engine of one's own: each step of the process that brings the architecture documentation up to date calls the web UI server over REST; not part of the command line or the web UI |
 | `dddlens-examples`, `dddlens-acceptance-tests`, `dddlens-maven-plugin-it`, `dddlens-test-support` | example applications (with an example extension), acceptance tests, Invoker tests of the plugin and test helpers, not published |
 
 ## dddlens drawn by dddlens
@@ -396,6 +416,14 @@ To make them locally: `dddlens run src/dddlens/dddlens-workspace.yaml` (command 
 - Analysis, proposal of the configuration: [docs/analysis.md](docs/analysis.md)
 - Without a build: sources, project directories and fetched repositories: [docs/sources.md](docs/sources.md)
 - Model export: [docs/model-export.md](docs/model-export.md)
+- Web UI: [docs/ui.md](docs/ui.md)
+- Frontends (TypeScript, Angular): [docs/frontends.md](docs/frontends.md)
+- Events and AsyncAPI: [docs/events.md](docs/events.md)
+- Business processes (BPMN): [docs/processes.md](docs/processes.md)
+- Operations view: deliveries, environments and catalogue: [docs/operations.md](docs/operations.md)
+- Running dddlens in Kubernetes: [docs/kubernetes.md](docs/kubernetes.md)
+- Maven modules as architecture facts: [docs/modules.md](docs/modules.md)
+- Extensions: [docs/extensions.md](docs/extensions.md)
 - Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## License

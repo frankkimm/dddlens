@@ -122,6 +122,32 @@ class ConsoleProgressTest {
     }
 
     @Test
+    @DisplayName("names the reading of the deliveries and how many were rendered")
+    void shouldNameDeliveries() {
+        final ConsoleProgress progress = progress(false, 80);
+
+        progress.deliveriesStarted();
+        progress.deliveriesProgress(1, 3, "order-test");
+        progress.deliveriesFinished(3, 2);
+        progress.deliveriesFinished(1, 1);
+
+        assertThat(text.toString().lines().toList()).containsExactly("[system] reading deliveries ...",
+            "[system] 3 deliveries read, 2 rendered", "[system] 1 delivery read, 1 rendered");
+    }
+
+    @Test
+    @DisplayName("shows the delivery being rendered in the status line on a terminal")
+    void shouldShowDeliveriesOnTerminal() {
+        final ConsoleProgress progress = progress(true, 80);
+
+        progress.deliveriesStarted();
+        progress.deliveriesProgress(1, 3, "order-test");
+        progress.tick();
+
+        assertThat(text.toString()).endsWith("\r[system] reading deliveries ... 0m00s  1/3  order-test");
+    }
+
+    @Test
     @DisplayName("writes the outcome of the system overview in ASCII")
     void shouldWriteSystemOverview() {
         final ConsoleProgress progress = progress(false, 80);

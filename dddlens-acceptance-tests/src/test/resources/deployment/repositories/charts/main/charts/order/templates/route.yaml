@@ -1,0 +1,14 @@
+{{- if .Values.management.enabled }}
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: {{ .Release.Name }}-management
+spec:
+  host: order-management.example.com
+  path: /q/
+  to:
+    kind: Service
+    name: {{ .Release.Name }}
+  tls:
+    termination: edge
+{{- end }}

@@ -7,9 +7,9 @@
 
 ## Context
 
-[Context map](../system/system-context-map.html)
+![Context map](../system/system-context-map.plantuml.svg)
 
-[Components](../system/system-components.html)
+![Components](../system/system-components.plantuml.svg)
 
 <a id="systems"></a>
 

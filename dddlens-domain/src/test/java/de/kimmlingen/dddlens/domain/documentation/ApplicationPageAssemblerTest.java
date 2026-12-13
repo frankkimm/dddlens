@@ -115,6 +115,26 @@ class ApplicationPageAssemblerTest {
                 .endsWith(tuple(TextKey.METRIC_FILES, "12"), tuple(TextKey.METRIC_LINES, "840"),
                     tuple(TextKey.METRIC_LARGEST, "Order (120), Line (40)"));
         }
+
+        @Test
+        @DisplayName("links the overview page of the system first, when one was written")
+        void shouldLinkTheSystemOverview() {
+            final Block.Table figures = table(section(page(input().withSystemPage("index")), SectionId.OVERVIEW),
+                0);
+
+            assertThat(figures.rows().get(0)).extracting(cell -> cell.text().key(), Cell::link)
+                .containsExactly(tuple(TextKey.METRIC_SYSTEM, null),
+                    tuple(TextKey.SYSTEM_OVERVIEW_LINK, "page:index"));
+        }
+
+        @Test
+        @DisplayName("names no system without an overview page of it")
+        void shouldNameNoSystemWithoutOverview() {
+            final Block.Table figures = table(section(page(input()), SectionId.OVERVIEW), 0);
+
+            assertThat(figures.rows()).extracting(row -> row.get(0).text().key())
+                .doesNotContain(TextKey.METRIC_SYSTEM);
+        }
     }
 
     @Nested

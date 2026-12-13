@@ -51,6 +51,7 @@ package "ArchitectureModel" as F_ArchitectureModel <<Model>> {
     {field} partitioning: Partitioning
     {field} modules: ModuleFacts
     {field} code: CodeFacts
+    {field} processes: ProcessFacts
   }
   class "⟦d:dom⟧ TypeInfo" as C_ArchitectureModel__TypeInfo <<ValueObject>> {
     {field} type: TypeRef
@@ -93,6 +94,8 @@ package "ArchitectureModel" as F_ArchitectureModel <<Model>> {
     {field} unresolved: List<UnresolvedInterface>
     {field} conflicts: List<FactConflict>
     {field} serializations: List<Serialization>
+    {field} processCode: ProcessCode
+    {field} configuration: List<ConfigurationRead>
   }
   class "⟦d:dom⟧ TypePlacement" as C_ArchitectureModel__TypePlacement <<ValueObject>> {
     {field} layer: Layer
@@ -116,6 +119,17 @@ package "ArchitectureModel" as F_ArchitectureModel <<Model>> {
     {field} files: int
     {field} lines: long
     {field} largest: List<CodeFacts.SourceFile>
+  }
+  class "⟦d:dom⟧ ProcessFacts" as C_ArchitectureModel__ProcessFacts <<ValueObject>> {
+    {field} models: List<ProcessModel>
+    {field} code: ProcessCode
+    {field} entries: List<ProcessFacts.ProcessEntry>
+    {field} bindings: List<ProcessFacts.StepBinding>
+    {field} messages: List<MessageLink>
+    {field} sends: List<ProcessFacts.SentChannels>
+    {field} called: List<ProcessFacts.CalledProcess>
+    {field} deliveries: List<ProcessDelivery>
+    {field} stepCalls: List<StepCall>
   }
   class "⟦d:dom⟧ TypeKind" as C_ArchitectureModel__TypeKind <<Enum>> {
     {field} CLASS
@@ -226,6 +240,7 @@ package "ArchitectureModel" as F_ArchitectureModel <<Model>> {
     {field} target: String
     {field} name: String
     {field} style: OutboundAdapterInfo.ClientStyle
+    {field} resilience: ClientResilience
   }
   class "⟦d:dom⟧ UnresolvedInterface" as C_ArchitectureModel__UnresolvedInterface <<ValueObject>> {
     {field} type: TypeRef
@@ -300,9 +315,50 @@ package "ArchitectureModel" as F_ArchitectureModel <<Model>> {
     {field} subjects: List<ModuleCut.Unit>
     {field} shared: List<ModuleCut.Unit>
   }
-  class "⟦d:dom⟧ SourceFile" as C_ArchitectureModel__SourceFile <<ValueObject>> {
+  class "SourceFile" as C_ArchitectureModel__SourceFile <<ValueObject>> {
     {field} type: String
     {field} lines: long
+  }
+  class "⟦d:dom⟧ StepBinding" as C_ArchitectureModel__StepBinding <<ValueObject>> {
+    {field} process: String
+    {field} element: String
+    {field} origin: ProcessFacts.StepBinding.Origin
+    {field} application: String
+    {field} performer: ProcessCode.Performer
+  }
+  class "⟦d:dom⟧ MessageLink" as C_ArchitectureModel__MessageLink <<ValueObject>> {
+    {field} process: String
+    {field} message: String
+    {field} channel: String
+    {field} contract: String
+    {field} basis: MessageLink.Basis
+  }
+  class "⟦d:dom⟧ SentChannels" as C_ArchitectureModel__SentChannels <<ValueObject>> {
+    {field} performer: String
+    {field} channels: List<String>
+  }
+  class "⟦d:dom⟧ CalledProcess" as C_ArchitectureModel__CalledProcess <<ValueObject>> {
+    {field} process: String
+    {field} application: String
+    {field} key: String
+  }
+  class "⟦d:dom⟧ ProcessDelivery" as C_ArchitectureModel__ProcessDelivery <<ValueObject>> {
+    {field} environment: String
+    {field} definition: String
+    {field} chart: String
+    {field} release: String
+    {field} namespace: String
+    {field} tree: String
+  }
+  class "⟦d:dom⟧ StepCall" as C_ArchitectureModel__StepCall <<ValueObject>> {
+    {field} process: String
+    {field} element: String
+    {field} participant: String
+    {field} application: boolean
+    {field} target: String
+    {field} client: String
+    {field} channel: boolean
+    {field} caller: String
   }
   class "CallSite" as C_ArchitectureModel__CallSite <<ValueObject>> {
     {field} owner: TypeRef
@@ -411,6 +467,15 @@ package "ArchitectureModel" as F_ArchitectureModel <<Model>> {
     {field} aggregating: boolean
     {field} named: boolean
   }
+  class "Origin" as C_ArchitectureModel__Origin <<Enum>> {
+    {field} WORK_TYPE
+    {field} COMPANION
+    {field} ELEMENT_ID
+  }
+  class "⟦d:dom⟧ Basis" as C_ArchitectureModel__Basis <<Enum>> {
+    {field} NAME
+    {field} CONFIGURATION
+  }
   class "⟦d:dom⟧ Role" as C_ArchitectureModel__Role <<Enum>> {
     {field} AGGREGATE_ROOT
     {field} ENTITY
@@ -504,6 +569,7 @@ package "ArchitectureModel" as F_ArchitectureModel <<Model>> {
   C_ArchitectureModel__ArchitectureModel *-- C_ArchitectureModel__Partitioning : partitioning
   C_ArchitectureModel__ArchitectureModel *-- C_ArchitectureModel__ModuleFacts : modules
   C_ArchitectureModel__ArchitectureModel *-- C_ArchitectureModel__CodeFacts : code
+  C_ArchitectureModel__ArchitectureModel *-- C_ArchitectureModel__ProcessFacts : processes
   C_ArchitectureModel__TypeInfo *-- C_ArchitectureModel__TypeKind : kind
   C_ArchitectureModel__TypeInfo *-- C_ArchitectureModel__FieldInfo : fields 0..*
   C_ArchitectureModel__TypeInfo *-- C_ArchitectureModel__MethodInfo : methods 0..*
@@ -534,6 +600,12 @@ package "ArchitectureModel" as F_ArchitectureModel <<Model>> {
   C_ArchitectureModel__ModuleFacts *-- C_ArchitectureModel__ModuleViolation : violations 0..*
   C_ArchitectureModel__ModuleFacts *-- C_ArchitectureModel__ModuleCut : cut
   C_ArchitectureModel__CodeFacts *-- C_ArchitectureModel__SourceFile : largest 0..*
+  C_ArchitectureModel__ProcessFacts *-- C_ArchitectureModel__StepBinding : bindings 0..*
+  C_ArchitectureModel__ProcessFacts *-- C_ArchitectureModel__MessageLink : messages 0..*
+  C_ArchitectureModel__ProcessFacts *-- C_ArchitectureModel__SentChannels : sends 0..*
+  C_ArchitectureModel__ProcessFacts *-- C_ArchitectureModel__CalledProcess : called 0..*
+  C_ArchitectureModel__ProcessFacts *-- C_ArchitectureModel__ProcessDelivery : deliveries 0..*
+  C_ArchitectureModel__ProcessFacts *-- C_ArchitectureModel__StepCall : stepCalls 0..*
   C_ArchitectureModel__FieldInfo *-- C_ArchitectureModel__Cardinality : cardinality
   C_ArchitectureModel__MethodInfo *-- C_ArchitectureModel__CallSite : calls 0..*
   C_ArchitectureModel__ResolvedRole *-- C_ArchitectureModel__RoleAssignment : effective
@@ -557,6 +629,8 @@ package "ArchitectureModel" as F_ArchitectureModel <<Model>> {
   C_ArchitectureModel__ModuleViolation *-- C_ArchitectureModel__Kind : kind
   C_ArchitectureModel__ModuleCut *-- C_ArchitectureModel__Unit : subjects 0..*
   C_ArchitectureModel__ModuleCut *-- C_ArchitectureModel__Unit : shared 0..*
+  C_ArchitectureModel__StepBinding *-- C_ArchitectureModel__Origin : origin
+  C_ArchitectureModel__MessageLink *-- C_ArchitectureModel__Basis : basis
   C_ArchitectureModel__RoleAssignment *-- C_ArchitectureModel__Role : role
   C_ArchitectureModel__RoleAssignment *-- C_ArchitectureModel__RoleDetails : details
   C_ArchitectureModel__RoleAssignment *-- C_ArchitectureModel__RoleSource : source
@@ -774,6 +848,8 @@ class "⟦app:app⟧ DocumentationService" as C_DocumentationService <<Applicati
   {field} + BuiltModel buildModelTolerant(Path, AnalysisInput, boolean)
   {field} + GeneratedOutput generate(BuiltModel, AnalysisInput, Path)
   {field} + GeneratedOutput generate(BuiltModel, AnalysisInput, Path, boolean)
+  {field} + List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path)
+  {field} + List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path, Map)
   {field} + Map<TypeRef, String> moduleOfType(TypeInventory)
   {field} + ModuleFacts readModules(TypeInventory)
   {field} + TypeInventory readTypes(AnalysisInput)
@@ -782,6 +858,7 @@ class "⟦app:app⟧ DocumentationService" as C_DocumentationService <<Applicati
   {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput, Map)
   {field} + UseCaseKinds useCaseKinds(BuiltModel, AnalysisInput, Path)
   {field} + List<UseCaseView> useCaseViews(BuiltModel, AnalysisInput, Path)
+  {field} + DocumentationService withProcesses(ProcessAnalysisService)
 }
 class "⟦app:app⟧ UseCaseViewsService" as C_UseCaseViewsService <<ApplicationService>> {
   {field} + UseCaseViewsService.PortMethods portMethods(ArchitectureModel, RenderingEnvironment, TypeRef)
@@ -797,6 +874,9 @@ class "⟦in:app⟧ ReadApplicationFileUseCase" as C_ReadApplicationFileUseCase 
 class "⟦app:app⟧ ApplicationFilesService" as C_ApplicationFilesService <<ApplicationService>> {
   {field} + ApplicationFiles list(Path, String)
   {field} + ApplicationFiles.Content read(Path, String, String)
+}
+class "⟦app:app⟧ ProcessAnalysisService" as C_ProcessAnalysisService <<ApplicationService>> {
+  {field} + ArchitectureModel analyse(ArchitectureModel, DddlensConfiguration, AnalysisInput, boolean)
 }
 class "⟦in:app⟧ BuildArchitectureModelUseCase" as C_BuildArchitectureModelUseCase <<ApplicationService>> {
   {field} + BuildModelResult execute(BuildModelCommand)
@@ -870,12 +950,14 @@ class "⟦app:app⟧ ProjectInputService" as C_ProjectInputService <<Application
   {field} + ProjectInputService.ProjectInput prepare(Application, Path, SourceSelection, RepositorySettings)
 }
 class "⟦app:app⟧ SystemOverviewService" as C_SystemOverviewService <<ApplicationService>> {
+  {field} + SourceCopies copies(Workspace)
   {field} + SystemResult create(Workspace, Collection)
   {field} + SystemResult create(Workspace, Collection, List)
   {field} + SystemResult create(Workspace, Collection, List, Map)
   {field} + Optional<SystemModel> model(Workspace, Collection)
   {field} + Optional<SystemModel> model(Workspace, Collection, List)
   {field} + Optional<SystemModel> model(Workspace, Collection, List, Map)
+  {field} + DeploymentOutcome prepareDeployment(Workspace, Path, boolean)
 }
 class "⟦app:app⟧ WorkspacePreparationService" as C_WorkspacePreparationService <<ApplicationService>> {
   {field} + CheckedOutRepository checkout(RepositorySource, Path, boolean, Duration)
@@ -884,6 +966,7 @@ class "⟦app:app⟧ WorkspacePreparationService" as C_WorkspacePreparationServi
   {field} + Workspace load(Path)
   {field} + WorkspacePreparationService.Preparation prepare(Application, RunOptions, WorkspacePreparationService.PreparationProgress)
   {field} + WorkspacePreparationService.Preparation prepare(Application, Path, RunOptions, WorkspacePreparationService.PreparationProgress)
+  {field} + List<ProcessModelSource> processSources(List, Path, RunOptions)
   {field} + Workspace select(Workspace, Set)
 }
 class "⟦d:dom⟧ ModuleEvidence" as C_ModuleEvidence <<DomainService>> {
@@ -955,11 +1038,34 @@ class "Builder" as C_Builder <<DomainService>> {
   {field} + TechnologyHints.Builder frameworks(String...)
   {field} + TechnologyHints.Builder inbound(String...)
   {field} + TechnologyHints.Builder library(String, LibraryGroup)
+  {field} + TechnologyHints.Builder management(String...)
   {field} + TechnologyHints.Builder markers(String...)
   {field} + TechnologyHints.Builder persistence(String...)
   {field} + TechnologyHints.Builder persistenceLibrary(String, String)
   {field} + TechnologyHints.Builder services(String...)
   {field} + TechnologyHints.Builder technical(String...)
+}
+class "⟦d:dom⟧ PerformerReach" as C_PerformerReach <<DomainService>> {
+  {field} + List<MessageChannel> sent(ArchitectureModel, Set)
+  {field} + Set<TypeRef> types(ArchitectureModel, TypeRef)
+}
+class "⟦d:dom⟧ ProcessAssembly" as C_ProcessAssembly <<DomainService>> {
+  {field} + Map<String, ProcessAssembly.Rebound> acrossWorkspace(Map)
+  {field} + ProcessFacts assemble(String, List, ProcessCode, List)
+  {field} + ProcessAssembly.Rebound rebind(String, ProcessFacts, List)
+}
+class "⟦d:dom⟧ ProcessBinding" as C_ProcessBinding <<DomainService>> {
+  {field} + List<ProcessFacts.StepBinding> bind(ProcessBinding.Applied, List, List)
+}
+class "⟦d:dom⟧ ProcessMessages" as C_ProcessMessages <<DomainService>> {
+  {field} + List<String> awaited(ProcessFacts.ProcessEntry)
+  {field} + List<MessageLink> link(ProcessFacts, Collection, List)
+  {field} + List<String> names(ProcessFacts.ProcessEntry)
+  {field} + List<String> thrown(ProcessFacts.ProcessEntry)
+}
+class "⟦d:dom⟧ ProcessVersions" as C_ProcessVersions <<DomainService>> {
+  {field} + List<ProcessFacts.ProcessEntry> group(String, List, List, List)
+  {field} + String normalized(String)
 }
 class "⟦d:dom⟧ ModelValidator" as C_ModelValidator <<DomainService>> {
   {field} + boolean needsRole(TypeRef, Map)
@@ -976,6 +1082,11 @@ class "⟦d:dom⟧ AnticorruptionLayerRule" as C_AnticorruptionLayerRule <<Domai
 }
 class "⟦d:dom⟧ ConformistRule" as C_ConformistRule <<DomainService>> {
   {field} + Optional<KindSuggestion> suggest(UsedInterface, ArchitectureModel)
+}
+class "⟦d:dom⟧ ProcessLinks" as C_ProcessLinks <<DomainService>> {
+  {field} + List<ProcessDelivery> deliveries(DeploymentModel, String)
+  {field} + List<ProcessLink> of(Map, Collection)
+  {field} + List<ProcessLink> of(Map, Collection, ProcessLinks.ChannelReceivers)
 }
 class "⟦d:dom⟧ RelationKindRule" as C_RelationKindRule <<DomainService>> {
   {field} + Optional<KindSuggestion> suggest(UsedInterface, ArchitectureModel)
@@ -1070,6 +1181,7 @@ C_DocumentationService --> C_AdapterModelService
 C_DocumentationService --> C_DiagramRenderingService
 C_DocumentationService --> C_ReportPort
 C_DocumentationService --> C_ModelExportPort
+C_DocumentationService --> C_ProcessAnalysisService
 C_DocumentationService ..> C_ArchitectureModel__ArchitectureModel : «provides» DocumentationService.readModules ModuleFacts
 C_UseCaseViewsService --> C_UseCaseViewService
 C_UseCaseViewsService ..> C_ArchitectureModel__ArchitectureModel : «uses»
@@ -1078,6 +1190,8 @@ C_GenerateDiagramsCommand ..> C_GenerateDiagramsUseCase : «is processed by» Ge
 C_ApplicationFilesService --> C_WorkspacePreparationService
 C_LoadApplicationFilesUseCase --> C_ApplicationFilesService
 C_ReadApplicationFileUseCase --> C_ApplicationFilesService
+C_ProcessAnalysisService ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_ProcessAnalysisService ..> C_ArchitectureModel__ArchitectureModel : «provides» ProcessAnalysisService.analyse
 C_EnhancementPort ..> C_ArchitectureModel__ArchitectureModel : «uses»
 C_RoleSourcePort ..> C_ArchitectureModel__ArchitectureModel : «provides» RoleSourcePort.kind RoleSourceKind
 C_ConventionReportService --> C_ProfileConventionService
@@ -1153,11 +1267,20 @@ C_ModuleRuleService ..> C_ArchitectureModel__ArchitectureModel : «uses» Module
 C_ModuleRuleService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModuleRuleService.check ModuleFacts
 C_ModuleRuleService ..> C_ArchitectureModel__ArchitectureModel : «provides» ModuleRuleService.suggested ModuleLayer
 C_Builder ..> C_ArchitectureModel__ArchitectureModel : «uses» LibraryGroup
+C_PerformerReach ..> C_ArchitectureModel__ArchitectureModel : «uses»
+C_ProcessAssembly ..> C_ArchitectureModel__ArchitectureModel : «provides» ProcessAssembly.assemble ProcessFacts
+C_ProcessAssembly ..> C_ArchitectureModel__ArchitectureModel : «uses» ProcessFacts
+C_ProcessBinding ..> C_ArchitectureModel__ArchitectureModel : «provides» ProcessBinding.bind ProcessFacts
+C_ProcessBinding ..> C_ArchitectureModel__ArchitectureModel : «provides» ProcessBinding.bind StepBinding
+C_ProcessMessages ..> C_ArchitectureModel__ArchitectureModel : «uses» ProcessFacts
+C_ProcessMessages ..> C_ArchitectureModel__ArchitectureModel : «provides» ProcessMessages.link MessageLink
+C_ProcessVersions ..> C_ArchitectureModel__ArchitectureModel : «provides» ProcessVersions.group ProcessFacts
 C_ModelValidator ..> C_ArchitectureModel__ArchitectureModel : «uses» Scope
 C_PlacementService ..> C_ArchitectureModel__ArchitectureModel : «provides» PlacementService.placements TypePlacement
 C_PlacementService ..> C_ArchitectureModel__ArchitectureModel : «provides» PlacementService.layer Layer
 C_AnticorruptionLayerRule ..|> C_RelationKindRule
 C_ConformistRule ..|> C_RelationKindRule
+C_ProcessLinks ..> C_ArchitectureModel__ArchitectureModel : «provides» ProcessLinks.deliveries ProcessDelivery
 C_RelationKindRule ..> C_ArchitectureModel__ArchitectureModel : «uses»
 C_SystemAssembler --> C_RelationKindRule
 C_HandoverDerivation ..> C_ArchitectureModel__ArchitectureModel : «uses» AdapterModel

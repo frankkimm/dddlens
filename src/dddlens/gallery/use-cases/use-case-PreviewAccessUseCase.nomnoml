@@ -54,6 +54,7 @@ aop3 — dddlens-adapter-out-profiles
 app — dddlens-application
 dom — dddlens-domain
 jav — dddlens-java
+pro — dddlens-process
 ui — dddlens-ui
 ]
 ]
@@ -91,7 +92,7 @@ ui — dddlens-ui
 [<AF> Diagrams <<Part>>|
 [<AS> ⟦app:app⟧ DocumentationService <<ApplicationService>> ]
 ]
-[<ND> + 29 more <<More>> ]
+[<ND> + 31 more <<More>> ]
 ]
 [<AF> Domain <<Layer>>|
 [<AF> Correction <<Part>>|
@@ -112,18 +113,19 @@ ui — dddlens-ui
 [<DS> ⟦d:dom⟧ ModuleRuleService <<DomainService>> ]
 [<DS> ⟦d:dom⟧ PlacementService <<DomainService>> ]
 [<DS> ⟦d:dom⟧ PrecedenceRule <<DomainService>> ]
-[<DS> ⟦d:dom⟧ RelationDerivation <<DomainService>> ]
 ]
-[<AF> Analysis <<Part>>|
-[<DS> ⟦d:dom⟧ ProfileSelection <<DomainService>> ]
+[<AF> Adapter model <<Part>>|
+[<DS> ⟦d:dom⟧ PerformerReach <<DomainService>> ]
+[<DS> ⟦d:dom⟧ ProcessAssembly <<DomainService>> ]
 ]
-[<ND> + 3 more <<More>> ]
+[<ND> + 8 more <<More>> ]
 ]
 [<AF> Outbound ports <<Layer>>|
 [<AF> Adapter model <<Part>>|
 [<SP> ⟦out:app⟧ AdapterCodePort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ AdapterSourcePort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ ApplicationSettingsPort <<SecondaryPort>> ]
+[<SP> ⟦out:app⟧ ProcessModelPort <<SecondaryPort>> ]
 ]
 [<AF> Analysis <<Part>>|
 [<SP> ⟦out:app⟧ ArchitectureProfilePort <<SecondaryPort>> ]
@@ -134,7 +136,6 @@ ui — dddlens-ui
 [<SP> ⟦out:app⟧ ProjectRevisionPort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ ProjectStructurePort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ RepositoryCheckoutPort <<SecondaryPort>> ]
-[<SP> ⟦out:app⟧ RunRecordPort <<SecondaryPort>> ]
 ]
 [<AF> Correction <<Part>>|
 [<SP> ⟦out:app⟧ ConfigurationEditPort <<SecondaryPort>> ]
@@ -147,12 +148,13 @@ ui — dddlens-ui
 [<AF> Comparison <<Part>>|
 [<SP> ⟦out:app⟧ ModelExportReaderPort <<SecondaryPort>> ]
 ]
-[<ND> + 7 more <<More>> ]
+[<ND> + 8 more <<More>> ]
 ]
 [<AF> Outbound adapters <<Layer>>|
 [<AD> ⟦a.out:jav⟧ AdapterCodeAdapter <<Adapter>> ]
 [<AD> ⟦a.out:jav⟧ AdapterModelAdapter <<Adapter>> ]
 [<AD> ⟦a.out:jav⟧ ApplicationSettingsAdapter <<Adapter>> ]
+[<AD> ⟦a.out:pro⟧ BpmnProcessModelAdapter <<Adapter>> ]
 [<AD> ⟦a.out:jav⟧ ClassFileInventoryAdapter <<Adapter>> ]
 [<AD> ⟦a.out:jav⟧ EcjSourceCompilationAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aog⟧ GitCheckoutAdapter <<Adapter>> ]
@@ -164,8 +166,7 @@ ui — dddlens-ui
 [<AD> ⟦a.out:aop3⟧ LayeredProfileAdapter <<Adapter>> ]
 [<AD> ⟦a.out:jav⟧ LiquibaseForeignKeysAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aom⟧ MavenModulePomAdapter <<Adapter>> ]
-[<AD> ⟦a.out:aom⟧ MavenProjectStructureAdapter <<Adapter>> ]
-[<ND> + 10 more <<More>> ]
+[<ND> + 11 more <<More>> ]
 ]
 [<CT>⟦a.in:ui⟧ QueryController <<Controller>>]  -> [<PP>⟦in:app⟧ PreviewAccessUseCase <<PrimaryPort>>]
 [<AS>⟦a.out:jav⟧ JavaAnnotation <<ApplicationService>>]  -> [<AS>⟦a.out:jav⟧ BytecodeModel.Annotation <<ApplicationService>>]
@@ -182,11 +183,11 @@ ui — dddlens-ui
 [<AS>⟦app:app⟧ AccessCorrectionService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ AccessPolicy <<DomainService>>]
 [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AdapterModelService <<ApplicationService>>]
 [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ConfigurationPort <<SecondaryPort>>]
+[<SP>⟦out:app⟧ ProcessModelPort <<SecondaryPort>>]  -> [<AD>⟦a.out:pro⟧ BpmnProcessModelAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ ModulePomPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aom⟧ MavenModulePomAdapter <<Adapter>>]
 [<AS>⟦app:app⟧ ConventionReportService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ConventionService <<ApplicationService>>]
 [<AS>⟦app:app⟧ ConventionReportService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ DataAccessDerivation <<DomainService>>]
 [<SP>⟦out:app⟧ ProjectRevisionPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aog⟧ GitProjectRevisionAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ ProjectStructurePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aom⟧ MavenProjectStructureAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ RepositoryCheckoutPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aog⟧ GitCheckoutAdapter <<Adapter>>]
 [<DS>⟦d:dom⟧ PartitionAssignmentService <<DomainService>>]  -> [<DS>⟦d:dom⟧ MainSubject <<DomainService>>]
 [<DS>⟦d:dom⟧ ModuleCutService <<DomainService>>]  -> [<DS>⟦d:dom⟧ ModuleRuleService <<DomainService>>]

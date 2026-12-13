@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import de.kimmlingen.dddlens.application.rolemodel.port.in.BuildModelResult;
 import de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceCommand;
 import de.kimmlingen.dddlens.bootstrap.DddlensRunner;
+import de.kimmlingen.dddlens.domain.adapter.ConfigurationRead;
 import de.kimmlingen.dddlens.domain.adapter.MessageChannel;
 import de.kimmlingen.dddlens.domain.workspace.WorkspaceResult;
 import java.io.IOException;
@@ -37,6 +38,25 @@ class EventsAcceptanceTest {
             "kafka out invoices.topic {=invoices, dev=dev.invoices}",
             "kafka in payments.topic {=billing.payments}",
             "jms in returns.queue {=returns}");
+    }
+
+    @Test
+    @DisplayName("reads the keys the code reads with default and place, and the placeholders of application.yaml")
+    void shouldReadTheKeysTheCodeReads() {
+        final BuildModelResult result = Examples.buildModel("events-config");
+
+        assertThat(result.model().adapters().configuration()).extracting(read -> read.key() + " "
+            + read.codeDefault() + " " + read.readers().stream().map(ConfigurationRead.Reader::label).toList())
+            .contains(
+                "carrier.timeout 5s [CarrierClient.timeout]",
+                "carrier.url null [CarrierClient.<init>(url)]",
+                "tracking.endpoint https://tracking.example.com [CarrierClient.tracking]",
+                "shipping.carrier null [ShippingSettings.carrier()]",
+                "shipping.attempts 3 [ShippingSettings.maxAttempts()]",
+                "invoices.topic null [NotificationsAdapter.topic]");
+        assertThat(result.model().adapters().configuration()).filteredOn(read -> read.key().equals("carrier.url"))
+            .singleElement().satisfies(read -> assertThat(read.setting().values())
+                .containsEntry("", "${CARRIER_URL}"));
     }
 
     @Test

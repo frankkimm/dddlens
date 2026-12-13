@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shipping
+  labels:
+    app: shipping
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: shipping
+  template:
+    metadata:
+      labels:
+        app: shipping
+    spec:
+      containers:
+        - name: shipping
+          image: {{ .Values.image }}
+          env:
+            - name: CARRIER_URL
+              value: {{ .Values.carrierUrl | quote }}
+            - name: SHIPMENTS_QUEUE
+              valueFrom:
+                configMapKeyRef:
+                  name: shipping
+                  key: queue

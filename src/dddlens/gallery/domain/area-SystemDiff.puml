@@ -46,6 +46,7 @@ package "SystemDiff" as F_SystemDiff <<Model>> {
     {field} interfaceRelations: List<SystemDiff.InterfaceRelationChange>
     {field} contextRelations: List<SystemDiff.ContextRelationChange>
     {field} conceptLinks: List<SystemDiff.ConceptLinkChange>
+    {field} deployment: List<DeploymentComparison.Difference>
   }
   class "⟦d:dom⟧ ParticipantChange" as C_SystemDiff__ParticipantChange <<ValueObject>> {
     {field} name: String
@@ -64,10 +65,26 @@ package "SystemDiff" as F_SystemDiff <<Model>> {
     {field} added: boolean
     {field} link: ExportedSystem.ConceptLink
   }
+  class "Difference" as C_SystemDiff__Difference <<ValueObject>> {
+    {field} application: String
+    {field} environment: String
+    {field} aspect: DeploymentComparison.Aspect
+    {field} subject: String
+    {field} before: String
+    {field} after: String
+  }
+  class "⟦d:dom⟧ Aspect" as C_SystemDiff__Aspect <<Enum>> {
+    {field} CHART
+    {field} IMAGE
+    {field} VALUE
+    {field} RESOURCE
+  }
   C_SystemDiff__SystemDiff *-- C_SystemDiff__ParticipantChange : participants 0..*
   C_SystemDiff__SystemDiff *-- C_SystemDiff__InterfaceRelationChange : interfaceRelations 0..*
   C_SystemDiff__SystemDiff *-- C_SystemDiff__ContextRelationChange : contextRelations 0..*
   C_SystemDiff__SystemDiff *-- C_SystemDiff__ConceptLinkChange : conceptLinks 0..*
+  C_SystemDiff__SystemDiff *-- C_SystemDiff__Difference : deployment 0..*
+  C_SystemDiff__Difference *-- C_SystemDiff__Aspect : aspect
 }
 class "⟦in:app⟧ CompareCodeStatesCommand" as C_CompareCodeStatesCommand <<DomainCommand>> {
   {field} workspaceFile: Path
@@ -150,6 +167,10 @@ class "⟦app:app⟧ ComparisonService" as C_ComparisonService <<ApplicationServ
 class "⟦app:app⟧ HistoryService" as C_HistoryService <<ApplicationService>> {
   {field} + View.History history(String, int, int)
 }
+class "⟦d:dom⟧ DeploymentComparison" as C_DeploymentComparison <<DomainService>> {
+  {field} + List<DeploymentComparison.Difference> compare(String, DeploymentModel, String, DeploymentModel, String)
+  {field} + List<DeploymentComparison.Difference> compareStates(DeploymentModel, DeploymentModel)
+}
 class "⟦d:dom⟧ SystemDiffService" as C_SystemDiffService <<DomainService>> {
   {field} + SystemDiff compare(ExportedSystem, ExportedSystem)
 }
@@ -172,13 +193,16 @@ C_LoadCodeChangesUseCase --> C_CodeChangesService
 C_LoadCodeDiffUseCase --> C_CodeChangesService
 C_LoadComparisonUseCase --> C_ComparisonService
 C_LoadHistoryUseCase --> C_HistoryService
+C_DeploymentComparison ..> C_SystemDiff__SystemDiff : «provides» DeploymentComparison.compare Difference
+C_DeploymentComparison ..> C_SystemDiff__SystemDiff : «provides» DeploymentComparison.compareStates Difference
 C_SystemDiffService ..> C_SystemDiff__SystemDiff : «provides» SystemDiffService.compare
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |
 |<#FFFFCC> ValueObject | d — Domain | app — dddlens-application |
-|<#FFB266> DomainCommand | app — Application | dom — dddlens-domain |
-|<#EEE8D5> ApplicationService | in — Inbound port |  |
+|<#FFFFCC> Enum | app — Application | dom — dddlens-domain |
+|<#FFB266> DomainCommand | in — Inbound port |  |
+|<#EEE8D5> ApplicationService |  |  |
 |<#E0E0E0> DomainService |  |  |
 endlegend
 right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}

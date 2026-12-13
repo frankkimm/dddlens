@@ -49,12 +49,15 @@ a.out — Outbound adapter
 ]
 [<LGS> Modules |
 aog — dddlens-adapter-out-git
-aop3 — dddlens-adapter-out-profiles
 aor — dddlens-adapter-out-render
 app — dddlens-application
 dom — dddlens-domain
 jav — dddlens-java
 out — dddlens-output
+pro — dddlens-process
+rb — dddlens-renderer-bpmn
+]
+[<LGS> Modules |
 ui — dddlens-ui
 ]
 ]
@@ -90,7 +93,7 @@ ui — dddlens-ui
 [<AS> ⟦app:app⟧ DiagramSelectionService <<ApplicationService>> ]
 [<AS> ⟦app:app⟧ DocumentationPagesService <<ApplicationService>> ]
 ]
-[<ND> + 31 more <<More>> ]
+[<ND> + 33 more <<More>> ]
 ]
 [<AF> Domain <<Layer>>|
 [<AF> Use case views <<Part>>|
@@ -116,7 +119,7 @@ ui — dddlens-ui
 [<DS> ⟦d:dom⟧ ModuleLayerService <<DomainService>> ]
 [<DS> ⟦d:dom⟧ ModuleRuleService <<DomainService>> ]
 ]
-[<ND> + 7 more <<More>> ]
+[<ND> + 13 more <<More>> ]
 ]
 [<AF> Outbound ports <<Layer>>|
 [<AF> Adapter model <<Part>>|
@@ -129,9 +132,9 @@ ui — dddlens-ui
 [<SP> ⟦out:app⟧ DiagramPagePort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ DiagramRenderPort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ DocumentationPagePort <<SecondaryPort>> ]
+[<SP> ⟦out:app⟧ ImageCachePort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ ImageRenderPort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ ImagesPagePort <<SecondaryPort>> ]
-[<SP> ⟦out:app⟧ ModelExportPort <<SecondaryPort>> ]
 ]
 [<AF> Analysis <<Part>>|
 [<SP> ⟦out:app⟧ ArchitectureProfilePort <<SecondaryPort>> ]
@@ -144,7 +147,7 @@ ui — dddlens-ui
 [<SP> ⟦out:app⟧ ConfigurationPort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ EnhancementPort <<SecondaryPort>> ]
 ]
-[<ND> + 17 more <<More>> ]
+[<ND> + 19 more <<More>> ]
 ]
 [<AF> Outbound adapters <<Layer>>|
 [<AD> ⟦a.out:jav⟧ AdapterCodeAdapter <<Adapter>> ]
@@ -152,17 +155,17 @@ ui — dddlens-ui
 [<AD> ⟦a.out:jav⟧ AdapterModelAdapter <<Adapter>> ]
 [<AD> ⟦a.out:jav⟧ ApplicationSettingsAdapter <<Adapter>> ]
 [<AD> ⟦a.out:out⟧ AsciiDocPageAdapter <<Adapter>> ]
+[<AD> ⟦a.out:rb⟧ BpmnImageRenderAdapter <<Adapter>> ]
+[<AD> ⟦a.out:pro⟧ BpmnProcessModelAdapter <<Adapter>> ]
 [<AD> ⟦a.out:jav⟧ ClassFileInventoryAdapter <<Adapter>> ]
 [<AD> ⟦a.out:jav⟧ DlcSequenceDiagramAdapter <<Adapter>> ]
 [<AD> ⟦a.out:jav⟧ EcjSourceCompilationAdapter <<Adapter>> ]
 [<AD> ⟦a.out:jav⟧ EnhancementAdapter <<Adapter>> ]
+[<AD> ⟦a.out:aor⟧ FileImageCacheAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aor⟧ FileOutputAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aor⟧ GeneratedPagesOutputAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aog⟧ GitCheckoutAdapter <<Adapter>> ]
-[<AD> ⟦a.out:aog⟧ GitProjectRevisionAdapter <<Adapter>> ]
-[<AD> ⟦a.out:aop3⟧ HexagonalApplicationProfileAdapter <<Adapter>> ]
-[<AD> ⟦a.out:aop3⟧ HexagonalProfileAdapter <<Adapter>> ]
-[<ND> + 24 more <<More>> ]
+[<ND> + 27 more <<More>> ]
 ]
 [<CT>⟦a.in:ui⟧ RunRegistry <<Controller>>]  -> [<PP>⟦in:app⟧ QuickRunUseCase <<PrimaryPort>>]
 [<AS>⟦app:app⟧ AdapterCode <<ApplicationService>>]  -> [<AS>⟦a.out:jav⟧ AdapterCodeAdapter.ClassFileAdapterCode <<ApplicationService>>]
@@ -171,10 +174,10 @@ ui — dddlens-ui
 [<SP>⟦out:app⟧ ApplicationSettingsPort <<SecondaryPort>>]  -> [<AD>⟦a.out:jav⟧ ApplicationSettingsAdapter <<Adapter>>]
 [<AS>⟦app:app⟧ AdapterModelService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ AdapterSourcePort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ AdapterModelService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ApplicationSettingsPort <<SecondaryPort>>]
-[<SP>⟦out:app⟧ ArchitectureProfilePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aop3⟧ HexagonalApplicationProfileAdapter <<Adapter>>]
-[<SP>⟦out:app⟧ ArchitectureProfilePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aop3⟧ HexagonalProfileAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ AdapterDiagramPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aor⟧ AdapterDiagramAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ DocumentationPagePort <<SecondaryPort>>]  -> [<AD>⟦a.out:out⟧ AsciiDocPageAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ ImageCachePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aor⟧ FileImageCacheAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ ImageRenderPort <<SecondaryPort>>]  -> [<AD>⟦a.out:rb⟧ BpmnImageRenderAdapter <<Adapter>>]
 [<AS>⟦app:app⟧ DiagramPageService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ DiagramPagePort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ DiagramPageService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ImagesPagePort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ DiagramRenderingService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ AdapterDiagramPort <<SecondaryPort>>]

@@ -1,5 +1,6 @@
 package de.kimmlingen.dddlens.domain.system;
 
+import de.kimmlingen.dddlens.domain.adapter.ConfigurationRead;
 import de.kimmlingen.dddlens.domain.adapter.DatabaseUse;
 import de.kimmlingen.dddlens.domain.adapter.MessageChannel;
 import de.kimmlingen.dddlens.domain.context.BoundedContext;
@@ -45,11 +46,48 @@ public sealed interface SystemParticipant permits SystemParticipant.ApplicationP
      * @param database         how the application accesses the database found in its code, or {@code null} if it
      *                         accesses none or the workspace declares its database
      * @param handoverPaths    paths of handovers over tables to the channels the application sends to
+     * @param configuration    keys of the configuration the application reads, from its code and from placeholders
+     *                         in its configuration files, sorted by key
      */
     record ApplicationParticipant(String name, String failure, List<OfferedInterface> offered,
             List<UsedInterface> clients, Classification classification, List<BoundedContext> boundedContexts,
             List<InternalPartitionRelation> contextRelations, List<MessageChannel> channels, DatabaseUse database,
-            List<HandoverDerivation.HandoverPath> handoverPaths) implements SystemParticipant {
+            List<HandoverDerivation.HandoverPath> handoverPaths, List<ConfigurationRead> configuration)
+            implements SystemParticipant {
+
+        /**
+         * Creates an application without the keys of its configuration.
+         *
+         * @param name             name
+         * @param failure          failure or {@code null}
+         * @param offered          offered interfaces
+         * @param clients          clients
+         * @param classification   classification or {@code null}
+         * @param boundedContexts  bounded contexts
+         * @param contextRelations relationships
+         * @param channels         channels
+         * @param database         database access or {@code null}
+         * @param handoverPaths    paths of handovers
+         */
+        public ApplicationParticipant(final String name, final String failure, final List<OfferedInterface> offered,
+                final List<UsedInterface> clients, final Classification classification,
+                final List<BoundedContext> boundedContexts, final List<InternalPartitionRelation> contextRelations,
+                final List<MessageChannel> channels, final DatabaseUse database,
+                final List<HandoverDerivation.HandoverPath> handoverPaths) {
+            this(name, failure, offered, clients, classification, boundedContexts, contextRelations, channels,
+                database, handoverPaths, null);
+        }
+
+        /**
+         * Returns this application with the keys of the configuration it reads.
+         *
+         * @param read the keys
+         * @return the application
+         */
+        public ApplicationParticipant withConfiguration(final List<ConfigurationRead> read) {
+            return new ApplicationParticipant(name, failure, offered, clients, classification, boundedContexts,
+                contextRelations, channels, database, handoverPaths, read);
+        }
 
         /**
          * Creates an application without paths of handovers.
@@ -80,7 +118,7 @@ public sealed interface SystemParticipant permits SystemParticipant.ApplicationP
          */
         public ApplicationParticipant withHandoverPaths(final List<HandoverDerivation.HandoverPath> paths) {
             return new ApplicationParticipant(name, failure, offered, clients, classification, boundedContexts,
-                contextRelations, channels, database, paths);
+                contextRelations, channels, database, paths, configuration);
         }
 
         /** Appended to the name of an application to name the database found in its code. */
@@ -99,8 +137,10 @@ public sealed interface SystemParticipant permits SystemParticipant.ApplicationP
          * @param channels         channels; {@code null} becomes empty
          * @param database         database access or {@code null}
          * @param handoverPaths    paths of handovers; {@code null} becomes empty
+         * @param configuration    keys of the configuration; {@code null} becomes empty
          */
         public ApplicationParticipant {
+            configuration = configuration == null ? List.of() : configuration.stream().sorted().toList();
             handoverPaths = handoverPaths == null ? List.of() : List.copyOf(handoverPaths);
             channels = channels == null ? List.of() : channels.stream().sorted().toList();
             Objects.requireNonNull(name, "name");

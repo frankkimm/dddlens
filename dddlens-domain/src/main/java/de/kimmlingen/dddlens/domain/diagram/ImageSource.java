@@ -11,7 +11,12 @@ public enum ImageSource {
     /** PlantUML text, image file {@code <id>.plantuml.svg}. */
     PLANTUML(".plantuml.svg"),
     /** nomnoml text, image file {@code <id>.svg}. */
-    NOMNOML(".svg");
+    NOMNOML(".svg"),
+    /**
+     * BPMN model, image file {@code <id>.bpmn.svg}; drawn from the model of a process, never chosen for diagrams in
+     * the configuration.
+     */
+    BPMN(".bpmn.svg");
 
     private final String imageSuffix;
 
@@ -38,24 +43,24 @@ public enum ImageSource {
     }
 
     /**
-     * Returns the names of all values in the configuration.
+     * Returns the names of the values the configuration may choose for diagrams.
      *
-     * @return the names in declaration order
+     * @return the names in declaration order, without {@link #BPMN}
      */
     public static List<String> fileNames() {
-        return Arrays.stream(values()).map(ImageSource::fileName).toList();
+        return Arrays.stream(values()).filter(source -> source != BPMN).map(ImageSource::fileName).toList();
     }
 
     /**
      * Finds the value of a name in the configuration.
      *
      * @param value the name; case is ignored, {@code _} and {@code -} are the same
-     * @return the value
+     * @return the value, never {@link #BPMN}
      * @throws IllegalArgumentException for an unknown name; the message lists the allowed names
      */
     public static ImageSource ofFileName(final String value) {
         for (final ImageSource constant : values()) {
-            if (value != null && constant.fileName().equals(value.trim().toLowerCase(Locale.ROOT).replace('_', '-'))) {
+            if (constant != BPMN && value != null && constant.fileName().equals(value.trim().toLowerCase(Locale.ROOT).replace('_', '-'))) {
                 return constant;
             }
         }

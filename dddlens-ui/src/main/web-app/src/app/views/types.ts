@@ -73,7 +73,7 @@ import { RefLink } from '../ui/ref-link';
               <p class="sub">{{ i18n.t('noTypeMatches') }} <button class="btn small" type="button" (click)="reset()">{{ i18n.t('resetFilters') }}</button></p>
             }
           } @else {
-            <div class="skeleton" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
+            <div class="skeleton" role="status" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
           }
         </section>
       </div>

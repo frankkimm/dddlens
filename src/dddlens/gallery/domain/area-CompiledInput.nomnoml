@@ -254,6 +254,8 @@ progress: WorkspaceProgress
 + BuiltModel buildModelTolerant(Path, AnalysisInput, boolean)
 + GeneratedOutput generate(BuiltModel, AnalysisInput, Path)
 + GeneratedOutput generate(BuiltModel, AnalysisInput, Path, boolean)
++ List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path)
++ List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path, Map)
 + Map<TypeRef, String> moduleOfType(TypeInventory)
 + ModuleFacts readModules(TypeInventory)
 + TypeInventory readTypes(AnalysisInput)
@@ -262,6 +264,7 @@ progress: WorkspaceProgress
 + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput, Map)
 + UseCaseKinds useCaseKinds(BuiltModel, AnalysisInput, Path)
 + List<UseCaseView> useCaseViews(BuiltModel, AnalysisInput, Path)
++ DocumentationService withProcesses(ProcessAnalysisService)
 ]
 // !!! de.kimmlingen.dddlens.application.exploration.port.in.LoadApplicationFilesUseCase !!!
 [<AS> ⟦in:app⟧ LoadApplicationFilesUseCase <<ApplicationService>> |
@@ -281,6 +284,10 @@ progress: WorkspaceProgress
 + List<AnalysedFrontend> analyse(Workspace, Collection, RepositorySettings)
 + AnalysedFrontend analyse(Path, Frontend, Map, RepositorySettings)
 + Map<String, List<ApiSpecification>> contracts(Workspace, RepositorySettings)
+]
+// !!! de.kimmlingen.dddlens.application.process.service.ProcessAnalysisService !!!
+[<AS> ⟦app:app⟧ ProcessAnalysisService <<ApplicationService>> |
++ ArchitectureModel analyse(ArchitectureModel, DddlensConfiguration, AnalysisInput, boolean)
 ]
 // !!! de.kimmlingen.dddlens.application.rolemodel.port.in.BuildArchitectureModelUseCase !!!
 [<AS> ⟦in:app⟧ BuildArchitectureModelUseCase <<ApplicationService>> |
@@ -342,6 +349,7 @@ progress: WorkspaceProgress
 + Workspace load(Path)
 + WorkspacePreparationService.Preparation prepare(Application, RunOptions, WorkspacePreparationService.PreparationProgress)
 + WorkspacePreparationService.Preparation prepare(Application, Path, RunOptions, WorkspacePreparationService.PreparationProgress)
++ List<ProcessModelSource> processSources(List, Path, RunOptions)
 + Workspace select(Workspace, Set)
 ]
 [<AF> CompiledInput <<Model>>|
@@ -357,8 +365,16 @@ classpath: List<Path>
 provenance: Provenance
 basis: InputBasis
 code: CodeFacts
+processSources: List<ProcessModelSource>
+]
+// !!! de.kimmlingen.dddlens.application.rolemodel.model.ProcessModelSource !!!
+[<APM> ⟦app:app⟧ ProcessModelSource <<ApplicationModel>> |
+label: String
+location: Path
+problem: String
 ]
 [<APM>⟦in:app⟧ CompiledInput <<ApplicationModel>>]  +-[<label> input] - [<APM>⟦app:app⟧ AnalysisInput <<ApplicationModel>>]
+[<APM>⟦app:app⟧ AnalysisInput <<ApplicationModel>>]  +-[<label> processSources 0..*] - [<APM>⟦app:app⟧ ProcessModelSource <<ApplicationModel>>]
 ]
 [<SP>⟦out:app⟧ AdapterSourcePort <<SecondaryPort>>]  --[<label> <<uses>> AnalysisInput] --> [<AF> CompiledInput <<Model>>]
 [<SP>⟦out:app⟧ ApplicationSettingsPort <<SecondaryPort>>]  --[<label> <<uses>> AnalysisInput] --> [<AF> CompiledInput <<Model>>]
@@ -408,6 +424,7 @@ code: CodeFacts
 [<AS>⟦in:app⟧ StartAnalysisUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisViewService <<ApplicationService>>]
 [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ TypeInventoryPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AdapterModelService <<ApplicationService>>]
+[<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ProcessAnalysisService <<ApplicationService>>]
 [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]  --[<label> <<uses>> AnalysisInput] --> [<AF> CompiledInput <<Model>>]
 [<AS>⟦in:app⟧ GenerateDiagramsUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]
 [<DC>⟦in:app⟧ GenerateDiagramsCommand <<DomainCommand>>]  --[<label> <<is processed by>> GenerateDiagramsHandler.execute] --> [<AS>⟦in:app⟧ GenerateDiagramsUseCase <<ApplicationService>>]
@@ -415,6 +432,7 @@ code: CodeFacts
 [<AS>⟦in:app⟧ LoadApplicationFilesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ApplicationFilesService <<ApplicationService>>]
 [<AS>⟦in:app⟧ ReadApplicationFileUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ApplicationFilesService <<ApplicationService>>]
 [<AS>⟦app:app⟧ FrontendAnalysisService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ArtifactResolutionPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ ProcessAnalysisService <<ApplicationService>>]  --[<label> <<uses>> AnalysisInput] --> [<AF> CompiledInput <<Model>>]
 [<SP>⟦out:app⟧ TypeInventoryPort <<SecondaryPort>>]  --[<label> <<uses>> AnalysisInput] --> [<AF> CompiledInput <<Model>>]
 [<AS>⟦in:app⟧ BuildArchitectureModelUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]
 [<DC>⟦in:app⟧ BuildModelCommand <<DomainCommand>>]  --[<label> <<is processed by>> BuildArchitectureModelHandler.execute] --> [<AS>⟦in:app⟧ BuildArchitectureModelUseCase <<ApplicationService>>]
@@ -428,6 +446,7 @@ code: CodeFacts
 [<AS>⟦app:app⟧ ProjectInputService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ArtifactResolutionPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ArtifactResolutionPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ProjectInputService <<ApplicationService>>]
+[<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]  --[<label> <<provides>> WorkspacePreparationService.processSources ProcessModelSource] --> [<AF> CompiledInput <<Model>>]
 [<AS>⟦in:app⟧ ClearCopiesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]
 [<DC>⟦in:app⟧ ClearCopiesCommand <<DomainCommand>>]  --[<label> <<is processed by>> ClearCopiesHandler.execute] --> [<AS>⟦in:app⟧ ClearCopiesUseCase <<ApplicationService>>]
 [<DC>⟦in:app⟧ CompileSourcesCommand <<DomainCommand>>]  --[<label> <<is processed by>> CompileSourcesHandler.execute] --> [<AS>⟦in:app⟧ CompileSourcesUseCase <<ApplicationService>>]

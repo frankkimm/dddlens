@@ -88,4 +88,20 @@ class HtmlPageAdapterTest {
         return new Page("order-service", Text.of(TextKey.PAGE_APPLICATION, "order-service"), new PageHeader(
             "order-service", "1.0.0", "5f3e9a1", "0.1.0"), List.of(domain, findings));
     }
+
+    @Test
+    @DisplayName("zeigt eine Gruppe als offenen Klappbereich mit Titel")
+    void shouldFoldAGroup() {
+        assertThat(adapter.render(groupedPage(), new PageContext("de", 1, null, null, null)).content())
+            .contains("<details class=\"group\" open>\n<summary>dev – 2 Umgebungen</summary>\n<table>",
+                "<td>dev-b</td>", "</table>\n</details>");
+    }
+
+    private static Page groupedPage() {
+        final Block.Table table = new Block.Table(List.of(Text.of(TextKey.COL_ENVIRONMENT)), List.of(List.of(
+            Cell.of("dev-a")), List.of(Cell.of("dev-b"))));
+        return new Page("grouped", Text.literal("Grouped"), new PageHeader("grouped", null, null, null), List.of(
+            Section.of(SectionId.FINDINGS, List.of(new Block.Group(Text.of(TextKey.ENVIRONMENT_GROUP, "dev", "2"),
+                List.of(table))), List.of()).orElseThrow()));
+    }
 }

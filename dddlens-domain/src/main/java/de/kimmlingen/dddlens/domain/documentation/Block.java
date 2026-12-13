@@ -8,7 +8,7 @@ import java.util.Optional;
  * A block of a section.
  */
 public sealed interface Block permits Block.Paragraph, Block.Table, Block.DiagramRef, Block.BulletList,
-    Block.Notice, Block.Steps {
+    Block.Notice, Block.Steps, Block.Group {
 
     /**
      * Numbered steps under a heading, e.g. a path from the use cases that start it to a channel. A step is a run of
@@ -145,6 +145,30 @@ public sealed interface Block permits Block.Paragraph, Block.Table, Block.Diagra
          */
         public Notice {
             Objects.requireNonNull(text, "text");
+        }
+    }
+
+    /**
+     * Blocks under a title that belong together, e.g. the environments of one cluster. Formats that can fold show the
+     * group as one that the reader opens and closes; the others show the title above the blocks.
+     *
+     * @param title  its title
+     * @param blocks the blocks in order, none of them a group
+     */
+    record Group(Text title, List<Block> blocks) implements Block {
+
+        /**
+         * Validates the components and copies the blocks.
+         *
+         * @param title  title; required
+         * @param blocks blocks; at least one, no group
+         */
+        public Group {
+            Objects.requireNonNull(title, "title");
+            blocks = List.copyOf(blocks);
+            if (blocks.isEmpty() || blocks.stream().anyMatch(Group.class::isInstance)) {
+                throw new IllegalArgumentException("A group has blocks and no groups");
+            }
         }
     }
 }

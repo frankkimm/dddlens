@@ -7,3 +7,6 @@ applications:
     analysis: com.example.ws:billing-app:1.0
     config: ../setup-apps/billing-app/dddlens.yaml
     output: generated/billing
+
+system:
+  formats: [nomnoml, plantuml, html]   # without svg: no images, no renderers needed

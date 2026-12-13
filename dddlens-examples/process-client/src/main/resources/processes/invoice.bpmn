@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:zeebe="http://camunda.org/schema/zeebe/1.0"
+                  id="Definitions_invoicing" targetNamespace="http://example.com/invoicing">
+  <bpmn:error id="Error_rejected" name="Rejected" errorCode="INVOICE_REJECTED" />
+  <bpmn:error id="Error_unpaid" name="Unpaid" errorCode="INVOICE_UNPAID" />
+  <bpmn:process id="invoicing" name="Invoicing" isExecutable="true">
+    <bpmn:startEvent id="Start_received" name="Invoice received" />
+    <bpmn:serviceTask id="Task_check" name="Check invoice">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="invoice.check" />
+        <zeebe:ioMapping>
+          <zeebe:input source="=invoiceId" target="invoice" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:boundaryEvent id="Boundary_rejected" name="Rejected" attachedToRef="Task_check">
+      <bpmn:errorEventDefinition errorRef="Error_rejected" />
+    </bpmn:boundaryEvent>
+    <bpmn:userTask id="Task_approve" name="Approve invoice">
+      <bpmn:extensionElements>
+        <zeebe:assignmentDefinition candidateGroups="accounting" />
+        <zeebe:taskListeners>
+          <zeebe:taskListener eventType="assigning" type="invoice.assign" />
+        </zeebe:taskListeners>
+      </bpmn:extensionElements>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_book" name="Book invoice">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="invoice.book" />
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_archive" name="Archive invoice">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="invoice.archive" />
+      </bpmn:extensionElements>
+    </bpmn:serviceTask>
+    <bpmn:boundaryEvent id="Boundary_unpaid" name="Unpaid" attachedToRef="Task_book">
+      <bpmn:errorEventDefinition errorRef="Error_unpaid" />
+    </bpmn:boundaryEvent>
+    <bpmn:exclusiveGateway id="Gateway_amount" name="Amount above limit?" />
+    <bpmn:endEvent id="End_booked" name="Booked" />
+    <bpmn:endEvent id="End_rejected" name="Rejected" />
+    <bpmn:endEvent id="End_unpaid" name="Unpaid" />
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_received" targetRef="Task_check" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_check" targetRef="Gateway_amount" />
+    <bpmn:sequenceFlow id="Flow_3" name="yes" sourceRef="Gateway_amount" targetRef="Task_approve">
+      <bpmn:conditionExpression>=amount &gt; limit</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_4" name="no" sourceRef="Gateway_amount" targetRef="Task_book">
+      <bpmn:conditionExpression>=amount &lt;= limit</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_approve" targetRef="Task_book" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_book" targetRef="Task_archive" />
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Task_archive" targetRef="End_booked" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Boundary_rejected" targetRef="End_rejected" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Boundary_unpaid" targetRef="End_unpaid" />
+  </bpmn:process>
+</bpmn:definitions>

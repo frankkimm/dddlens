@@ -4,13 +4,16 @@ import de.kimmlingen.dddlens.domain.adapter.AdapterModel;
 import de.kimmlingen.dddlens.domain.context.Partitioning;
 import de.kimmlingen.dddlens.domain.module.ModuleFacts;
 import de.kimmlingen.dddlens.domain.finding.Finding;
+import de.kimmlingen.dddlens.domain.finding.FindingCategory;
 import de.kimmlingen.dddlens.domain.finding.Severity;
+import de.kimmlingen.dddlens.domain.process.ProcessFacts;
 import de.kimmlingen.dddlens.domain.role.ResolvedRoles;
 import de.kimmlingen.dddlens.domain.role.Role;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.SortedMap;
 import java.util.SortedSet;
 import java.util.TreeMap;
@@ -32,11 +35,12 @@ import java.util.TreeSet;
  * @param modules      the Maven modules of the application with their layers and dependencies
  * @param code         key figures of its code, collected while reading its sources; {@code null} if unknown, e.g.
  *                     when only archives were read
+ * @param processes    its business processes with their versions and the code that performs them
  */
 public record ArchitectureModel(SortedMap<TypeRef, TypeInfo> types, SortedMap<TypeRef, ResolvedRoles> roles,
         SortedSet<Relation> relations, SortedSet<Finding> findings, Scope scope, AdapterModel adapters,
         SortedMap<TypeRef, TypePlacement> placements, Partitioning partitioning, ModuleFacts modules,
-        CodeFacts code) {
+        CodeFacts code, ProcessFacts processes) {
 
     /**
      * Validates the invariants and makes all collections unmodifiable: every type with a role and every relation end
@@ -52,6 +56,7 @@ public record ArchitectureModel(SortedMap<TypeRef, TypeInfo> types, SortedMap<Ty
      * @param partitioning partitioning; {@code null} becomes {@link Partitioning#NONE}
      * @param modules      modules; {@code null} becomes {@link ModuleFacts#NONE}
      * @param code         figures or {@code null}
+     * @param processes    processes; {@code null} becomes {@link ProcessFacts#NONE}
      */
     public ArchitectureModel {
         Objects.requireNonNull(types, "types");
@@ -81,6 +86,39 @@ public record ArchitectureModel(SortedMap<TypeRef, TypeInfo> types, SortedMap<Ty
             placements == null ? new TreeMap<>() : new TreeMap<>(placements));
         partitioning = partitioning == null ? Partitioning.NONE : partitioning;
         modules = modules == null ? ModuleFacts.NONE : modules;
+        processes = processes == null ? ProcessFacts.NONE : processes;
+    }
+
+    /**
+     * Creates a model without processes.
+     *
+     * @param types        types
+     * @param roles        roles
+     * @param relations    relations
+     * @param findings     findings
+     * @param scope        scope
+     * @param adapters     adapters
+     * @param placements   placements
+     * @param partitioning partitioning
+     * @param modules      modules
+     * @param code         figures or {@code null}
+     */
+    public ArchitectureModel(final SortedMap<TypeRef, TypeInfo> types, final SortedMap<TypeRef, ResolvedRoles> roles,
+            final SortedSet<Relation> relations, final SortedSet<Finding> findings, final Scope scope,
+            final AdapterModel adapters, final SortedMap<TypeRef, TypePlacement> placements,
+            final Partitioning partitioning, final ModuleFacts modules, final CodeFacts code) {
+        this(types, roles, relations, findings, scope, adapters, placements, partitioning, modules, code, null);
+    }
+
+    /**
+     * Returns this model with its processes.
+     *
+     * @param newProcesses the processes
+     * @return the model with the processes
+     */
+    public ArchitectureModel withProcesses(final ProcessFacts newProcesses) {
+        return new ArchitectureModel(types, roles, relations, findings, scope, adapters, placements, partitioning,
+            modules, code, newProcesses);
     }
 
     /**
@@ -111,7 +149,7 @@ public record ArchitectureModel(SortedMap<TypeRef, TypeInfo> types, SortedMap<Ty
      */
     public ArchitectureModel withCode(final CodeFacts newCode) {
         return new ArchitectureModel(types, roles, relations, findings, scope, adapters, placements, partitioning,
-            modules, newCode);
+            modules, newCode, processes);
     }
 
     /**
@@ -174,7 +212,7 @@ public record ArchitectureModel(SortedMap<TypeRef, TypeInfo> types, SortedMap<Ty
      */
     public ArchitectureModel withPlacements(final SortedMap<TypeRef, TypePlacement> newPlacements) {
         return new ArchitectureModel(types, roles, relations, findings, scope, adapters, newPlacements, partitioning,
-            modules, code);
+            modules, code, processes);
     }
 
     /**
@@ -250,7 +288,23 @@ public record ArchitectureModel(SortedMap<TypeRef, TypeInfo> types, SortedMap<Ty
         final SortedSet<Finding> all = new TreeSet<>(findings);
         all.addAll(additional);
         return new ArchitectureModel(types, roles, relations, all, scope, adapters, placements, partitioning,
-            modules, code);
+            modules, code, processes);
+    }
+
+    /**
+     * Returns this model with the findings of some kinds replaced, e.g. those of a binding done again.
+     *
+     * @param categories  the kinds of findings to drop
+     * @param replacement the findings instead
+     * @return the model with the replaced findings
+     */
+    public ArchitectureModel withFindingsReplaced(final Set<FindingCategory> categories,
+            final Collection<Finding> replacement) {
+        final SortedSet<Finding> all = new TreeSet<>(findings);
+        all.removeIf(finding -> categories.contains(finding.category()));
+        all.addAll(replacement);
+        return new ArchitectureModel(types, roles, relations, all, scope, adapters, placements, partitioning,
+            modules, code, processes);
     }
 
     /**
@@ -261,7 +315,7 @@ public record ArchitectureModel(SortedMap<TypeRef, TypeInfo> types, SortedMap<Ty
      */
     public ArchitectureModel withAdapters(final AdapterModel adapterModel) {
         return new ArchitectureModel(types, roles, relations, findings, scope, adapterModel, placements, partitioning,
-            modules, code);
+            modules, code, processes);
     }
 
     /**
@@ -277,7 +331,7 @@ public record ArchitectureModel(SortedMap<TypeRef, TypeInfo> types, SortedMap<Ty
      */
     public ArchitectureModel withPartitioning(final Partitioning newPartitioning) {
         return new ArchitectureModel(types, roles, relations, findings, scope, adapters, placements, newPartitioning,
-            modules, code);
+            modules, code, processes);
     }
 
     /**
@@ -288,7 +342,7 @@ public record ArchitectureModel(SortedMap<TypeRef, TypeInfo> types, SortedMap<Ty
      */
     public ArchitectureModel withModules(final ModuleFacts newModules) {
         return new ArchitectureModel(types, roles, relations, findings, scope, adapters, placements, partitioning,
-            newModules, code);
+            newModules, code, processes);
     }
 
     public boolean hasErrors() {

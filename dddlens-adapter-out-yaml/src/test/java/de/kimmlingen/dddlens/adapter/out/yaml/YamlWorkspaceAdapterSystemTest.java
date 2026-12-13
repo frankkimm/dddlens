@@ -3,6 +3,7 @@ package de.kimmlingen.dddlens.adapter.out.yaml;
 import de.kimmlingen.dddlens.application.error.DddlensException;
 import de.kimmlingen.dddlens.domain.context.Classification;
 import de.kimmlingen.dddlens.domain.diagram.ImageLayout;
+import de.kimmlingen.dddlens.domain.diagram.OutputFormats;
 import de.kimmlingen.dddlens.domain.diagram.PageSettings;
 import de.kimmlingen.dddlens.domain.system.ChannelUse;
 import de.kimmlingen.dddlens.domain.system.DeclaredRelation;
@@ -59,8 +60,9 @@ class YamlWorkspaceAdapterSystemTest {
         assertThat(workspace.system().svg().layout()).isEqualTo(ImageLayout.SMETANA);
         assertThat(workspace.system().page()).isEqualTo(PageSettings.defaults());
         assertThat(workspace.system().writesPage()).isTrue();
-        assertThat(plain.system().formats()).isNull();
-        assertThat(plain.system().rendersImages()).isFalse();
+        // without formats the system takes the default, with images
+        assertThat(plain.system().formats()).isEqualTo(OutputFormats.DEFAULT);
+        assertThat(plain.system().rendersImages()).isTrue();
     }
 
     @Test
@@ -77,6 +79,7 @@ class YamlWorkspaceAdapterSystemTest {
         final Path page = write("""
             version: 1
             system:
+              formats: [plantuml]
               page: { enabled: true }
             """ + APPLICATIONS);
 

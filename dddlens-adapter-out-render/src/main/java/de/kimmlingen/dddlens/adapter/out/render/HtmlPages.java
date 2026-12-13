@@ -3,7 +3,12 @@ package de.kimmlingen.dddlens.adapter.out.render;
 import de.kimmlingen.dddlens.adapter.out.render.picture.NomnomlWriter;
 import de.kimmlingen.dddlens.application.diagrams.model.PageEntry;
 import de.kimmlingen.dddlens.application.diagrams.model.PageTexts;
+import de.kimmlingen.dddlens.application.error.DddlensException;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -14,11 +19,19 @@ import java.util.stream.Collectors;
  * Stand-alone HTML pages that render embedded nomnoml text in the browser, and the overview page.
  *
  * <p>
- * The pages load {@code nomnoml} and {@code graphre} in fixed versions from cdn.jsdelivr.net, so viewing them needs
- * internet access.
+ * The pages load {@code nomnoml} and {@code graphre} in fixed versions from the folder {@code assets} next to the
+ * overview page, which {@link #writeAssets(Path)} fills; viewing them needs no internet access. The licence texts of
+ * both lie next to the scripts.
  * </p>
  */
 final class HtmlPages {
+
+    /** Folder of the scripts next to the overview page. */
+    static final String ASSETS = "assets";
+
+    /** The scripts the diagram pages load and their licence texts, as resources of this class. */
+    private static final List<String> ASSET_FILES = List.of("graphre-0.1.3.js", "graphre-LICENSE.txt",
+        "nomnoml-1.7.0.js", "nomnoml-LICENSE.txt");
 
     private static final String PAGE = """
         <!doctype html>
@@ -40,8 +53,8 @@ final class HtmlPages {
         <header><h1>%1$s</h1><a href="%3$s">%4$s</a>%9$s</header>
         <div id="diagram">%6$s</div>
         %8$s<script type="text/plain" id="source">%2$s</script>
-        <script src="https://cdn.jsdelivr.net/npm/graphre@0.1.3/dist/graphre.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/nomnoml@1.7.0/dist/nomnoml.js"></script>
+        <script src="%11$sgraphre-0.1.3.js"></script>
+        <script src="%11$snomnoml-1.7.0.js"></script>
         <script>
           var source = document.getElementById('source').textContent;
           try {
@@ -300,7 +313,36 @@ final class HtmlPages {
             + "      }\n"
             + "    });";
         return PAGE.formatted(escapeHtml(title), escapeScript(nomnoml), escapeHtml(indexLink), escapeHtml(backLabel),
-            language, escapeHtml(loading), failed.replace("'", "\\'"), footer(nomnoml), other, linking);
+            language, escapeHtml(loading), failed.replace("'", "\\'"), footer(nomnoml), other, linking,
+            escapeHtml(indexLink.substring(0, indexLink.lastIndexOf('/') + 1) + ASSETS + "/"));
+    }
+
+    /**
+     * Writes the scripts the diagram pages load, with their licence texts, into the folder {@code assets} of a
+     * directory of outputs, next to its overview page.
+     *
+     * @param directory the directory of the outputs
+     * @return the written files
+     * @throws DddlensException if a file cannot be written
+     */
+    static List<Path> writeAssets(final Path directory) {
+        final Path folder = directory.resolve(ASSETS);
+        final List<Path> written = new ArrayList<>();
+        for (final String name : ASSET_FILES) {
+            try (InputStream in = HtmlPages.class.getResourceAsStream(ASSETS + "/" + name)) {
+                if (in == null) {
+                    throw new DddlensException(DddlensException.OUTPUT_FAILED, "The script " + name
+                        + " is missing from dddlens");
+                }
+                Files.createDirectories(folder);
+                Files.write(folder.resolve(name), in.readAllBytes());
+                written.add(folder.resolve(name));
+            } catch (final IOException e) {
+                throw new DddlensException(DddlensException.OUTPUT_FAILED, "Cannot write " + folder.resolve(name),
+                    e);
+            }
+        }
+        return written;
     }
 
     /** A map of texts as JSON object, safe inside a script element. */
@@ -354,8 +396,27 @@ final class HtmlPages {
      */
     static String index(final String title, final Map<String, List<Map.Entry<String, String>>> sections,
             final String language, final String pageLink, final String pageLabel) {
-        final String images = pageLink == null ? ""
-            : "<p><a href=\"" + escapeHtml(pageLink) + "\">" + escapeHtml(pageLabel) + "</a></p>\n";
+        return index(title, sections, language, pageLink, pageLabel, Map.of());
+    }
+
+    /**
+     * Renders the overview page with a link to the page with the images and further links below the title.
+     *
+     * @param title     page title
+     * @param sections  section title to entries (link, label), in order
+     * @param language  page language
+     * @param pageLink  relative link to the page with the images, {@code null} for none
+     * @param pageLabel text of that link
+     * @param links     text to relative path of the further links, in order
+     * @return the HTML text
+     */
+    static String index(final String title, final Map<String, List<Map.Entry<String, String>>> sections,
+            final String language, final String pageLink, final String pageLabel, final Map<String, String> links) {
+        final StringBuilder further = new StringBuilder();
+        links.forEach((text, target) -> further.append("<p><a href=\"").append(escapeHtml(target)).append("\">")
+            .append(escapeHtml(text)).append("</a></p>\n"));
+        final String images = further + (pageLink == null ? ""
+            : "<p><a href=\"" + escapeHtml(pageLink) + "\">" + escapeHtml(pageLabel) + "</a></p>\n");
         final String content = sections.entrySet().stream()
             .map(section -> "<h2>" + escapeHtml(section.getKey()) + "</h2>\n<ul>\n"
                 + section.getValue().stream()

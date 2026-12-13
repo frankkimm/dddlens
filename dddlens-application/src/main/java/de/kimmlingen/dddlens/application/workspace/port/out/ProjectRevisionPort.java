@@ -22,7 +22,18 @@ public interface ProjectRevisionPort {
      *
      * @param commit full commit
      * @param dirty  uncommitted changes exist
+     * @param remote address of the remote {@code origin}, for links into its web view; {@code null} without one
      */
-    record Revision(String commit, boolean dirty) {
+    record Revision(String commit, boolean dirty, String remote) {
+
+        /**
+         * Creates the state without a remote.
+         *
+         * @param commit full commit
+         * @param dirty  uncommitted changes exist
+         */
+        public Revision(final String commit, final boolean dirty) {
+            this(commit, dirty, null);
+        }
     }
 }

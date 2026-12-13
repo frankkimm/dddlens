@@ -49,6 +49,7 @@ package "ConfigurationDraft" as F_ConfigurationDraft <<Model>> {
     {field} classComments: Map<String, String>
     {field} ignoreComments: Map<String, String>
     {field} partitions: List<PartitionProposal>
+    {field} commented: List<String>
   }
 }
 class "⟦in:app⟧ AnalyzeApplicationCommand" as C_AnalyzeApplicationCommand <<DomainCommand>> {

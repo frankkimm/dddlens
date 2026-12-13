@@ -26,4 +26,25 @@ public interface RepositoryCheckoutPort {
      *         local changes
      */
     CheckedOutRepository checkout(RepositorySource source, Path checkouts, boolean fetch, Duration timeout);
+
+    /**
+     * Makes sure that a copy of a repository is at a branch, tag or commit, as deliveries name them. Each state gets
+     * a copy of its own, so that several branches of one repository can be read in one run. A branch is resolved to
+     * its commit when fetching; without fetching an existing copy of the state is used. Unlike
+     * {@link #checkout(RepositorySource, Path, boolean, Duration)}, a state that cannot be fetched is a result, not
+     * an exception.
+     *
+     * @param repository address or local path of the repository
+     * @param ref        branch, tag or full commit
+     * @param checkouts  folder for fetched repositories
+     * @param fetch      {@code false} to use an existing copy only, without network access
+     * @param timeout    time limit of fetching
+     * @return the copy and its commit, or why there is none; the default fetches nothing
+     */
+    default de.kimmlingen.dddlens.application.deployment.model.FetchedState checkoutRef(final String repository,
+            final String ref, final Path checkouts, final boolean fetch, final Duration timeout) {
+        return de.kimmlingen.dddlens.application.deployment.model.FetchedState.missing(repository, ref,
+            de.kimmlingen.dddlens.application.deployment.model.FetchedState.Status.FAILED,
+            "fetching states of deliveries is not supported");
+    }
 }

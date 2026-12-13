@@ -8,11 +8,12 @@ import { Page } from '../core/page';
 import { Appearance, DiagramLinks, Ide, Preferences } from '../core/preferences';
 import { BrowseButton } from '../ui/browse-button';
 import { CliCommand } from '../ui/cli-command';
+import { MachineFolder } from '../ui/machine-folder';
 
 /** Personal settings, kept in the browser (concept, section 7). */
 @Component({
   selector: 'dl-settings',
-  imports: [BrowseButton, CliCommand, RouterLink],
+  imports: [BrowseButton, CliCommand, MachineFolder, RouterLink],
   template: `
     <div class="stack">
       <section class="card">
@@ -43,6 +44,7 @@ import { CliCommand } from '../ui/cli-command';
           <option value="plantuml" [selected]="preferences.diagramLinks() === 'plantuml'">PlantUML</option>
         </select>
       </section>
+      <dl-machine-folder />
       @if (workspace.value(); as w) {
         <section class="card" aria-labelledby="ws-settings">
           <h2 id="ws-settings" class="h3">{{ i18n.t('workspaceSettings') }}</h2>
@@ -55,6 +57,12 @@ import { CliCommand } from '../ui/cli-command';
             <label class="check"><input type="checkbox" [checked]="recording()" (change)="recording.set(!recording())"> {{ i18n.t('settingRecording') }}</label>
             <span></span>
             <label class="check"><input type="checkbox" [checked]="quickRun()" (change)="quickRun.set(!quickRun())"> {{ i18n.t('settingQuickRun') }}</label>
+            @if (w.buildDependencies !== null) {
+              <span></span>
+              <label class="check"><input type="checkbox" [checked]="buildDependencies()"
+                (change)="buildDependencies.set(!buildDependencies())"> {{ i18n.t('settingBuildDependencies') }}
+                <small class="sub">{{ i18n.t('settingBuildDependenciesNote') }}</small></label>
+            }
             <label for="commit-template">{{ i18n.t('settingTemplate') }}</label>
             <input id="commit-template" class="field" [value]="template()" (input)="template.set($any($event.target).value)" placeholder="dddlens: {applications} @ {revision}">
           </div>
@@ -185,6 +193,8 @@ export class SettingsView {
   protected readonly workspace = load(() => 0, () => this.api.settings());
   protected readonly recording = signal(true);
   protected readonly quickRun = signal(true);
+  /** Whether runs fetch missing dependencies of charts. */
+  protected readonly buildDependencies = signal(true);
   protected readonly template = signal('');
   protected readonly saved = signal(false);
   protected readonly saveProblem = signal<string | undefined>(undefined);
@@ -214,6 +224,7 @@ export class SettingsView {
       if (settings) {
         this.recording.set(settings.recording);
         this.quickRun.set(settings.quickRun);
+        this.buildDependencies.set(settings.buildDependencies ?? true);
         this.template.set(settings.commitMessage ?? '');
         this.folder.set(settings.checkouts);
         this.dot.set(settings.graphvizDot ?? '');
@@ -227,7 +238,8 @@ export class SettingsView {
     this.saved.set(false);
     this.saveProblem.set(undefined);
     this.api.changeSettings({ recording: this.recording(), quickRun: this.quickRun(),
-      commitMessage: this.template() || null, fingerprint: current.fingerprint }).then(() => {
+      commitMessage: this.template() || null, fingerprint: current.fingerprint,
+      buildDependencies: current.buildDependencies === null ? null : this.buildDependencies() }).then(() => {
       this.saved.set(true);
       this.workspace.reload();
     }, (error: unknown) => {

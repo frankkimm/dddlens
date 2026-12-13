@@ -1,0 +1,110 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title dddlens – Use case FetchChartDependenciesUseCase
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<PrimaryPort>> #D5E8D4
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<SecondaryPort>> #FFE6CC
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "Callers" as F_Callers <<Layer>> {
+  class "⟦a.in:ui⟧ CommandController" as C_Callers__CommandController <<Controller>>
+}
+package "Use case" as F_Use_case <<Layer>> {
+  package "Exploration" as F_Exploration <<Part>> {
+    class "⟦in:app⟧ FetchChartDependenciesUseCase" as C_Exploration__FetchChartDependenciesUseCase <<PrimaryPort>>
+  }
+}
+package "Application" as F_Application <<Layer>> {
+  package "Exploration" as F_Exploration <<Part>> {
+    class "⟦app:app⟧ FetchChartDependenciesHandler" as C_Exploration__FetchChartDependenciesHandler <<ApplicationService>>
+    class "⟦app:app⟧ WorkspaceSnapshotService" as C_Exploration__WorkspaceSnapshotService <<ApplicationService>>
+  }
+}
+package "Outbound ports" as F_Outbound_ports <<Layer>> {
+  package "Workspace and system" as F_Workspace_and_system <<Part>> {
+    class "⟦out:app⟧ DeploymentAnalysisPort" as C_Workspace_and_system__DeploymentAnalysisPort <<SecondaryPort>>
+    class "⟦out:app⟧ DeploymentSourcesPort" as C_Workspace_and_system__DeploymentSourcesPort <<SecondaryPort>>
+    class "⟦out:app⟧ RunRecordPort" as C_Workspace_and_system__RunRecordPort <<SecondaryPort>>
+    class "⟦out:app⟧ WorkspacePort" as C_Workspace_and_system__WorkspacePort <<SecondaryPort>>
+  }
+  package "Comparison" as F_Comparison <<Part>> {
+    class "⟦out:app⟧ ModelExportReaderPort" as C_Comparison__ModelExportReaderPort <<SecondaryPort>>
+    class "⟦out:app⟧ SystemExportReaderPort" as C_Comparison__SystemExportReaderPort <<SecondaryPort>>
+    class "⟦out:app⟧ TextFilePort" as C_Comparison__TextFilePort <<SecondaryPort>>
+    class "⟦out:app⟧ WorkspaceRepositoryPort" as C_Comparison__WorkspaceRepositoryPort <<SecondaryPort>>
+  }
+}
+package "Outbound adapters" as F_Outbound_adapters <<Layer>> {
+  class "⟦a.out:aoy⟧ DeploymentExtensionsAdapter" as C_Outbound_adapters__DeploymentExtensionsAdapter <<Adapter>>
+  class "⟦a.out:aog⟧ DeploymentSourcesAdapter" as C_Outbound_adapters__DeploymentSourcesAdapter <<Adapter>>
+  class "⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter" as C_Outbound_adapters__GitWorkspaceRepositoryAdapter <<Adapter>>
+  class "⟦a.out:out⟧ ModelExportReaderAdapter" as C_Outbound_adapters__ModelExportReaderAdapter <<Adapter>>
+  class "⟦a.out:out⟧ RunRecordAdapter" as C_Outbound_adapters__RunRecordAdapter <<Adapter>>
+  class "⟦a.out:out⟧ SystemExportReaderAdapter" as C_Outbound_adapters__SystemExportReaderAdapter <<Adapter>>
+  class "⟦a.out:aor⟧ TextFileAdapter" as C_Outbound_adapters__TextFileAdapter <<Adapter>>
+  class "⟦a.out:aoy⟧ YamlWorkspaceAdapter" as C_Outbound_adapters__YamlWorkspaceAdapter <<Adapter>>
+}
+C_Callers__CommandController --> C_Exploration__FetchChartDependenciesUseCase
+C_Comparison__ModelExportReaderPort --> C_Outbound_adapters__ModelExportReaderAdapter
+C_Comparison__SystemExportReaderPort --> C_Outbound_adapters__SystemExportReaderAdapter
+C_Comparison__TextFilePort --> C_Outbound_adapters__TextFileAdapter
+C_Comparison__WorkspaceRepositoryPort --> C_Outbound_adapters__GitWorkspaceRepositoryAdapter
+C_Workspace_and_system__DeploymentAnalysisPort --> C_Outbound_adapters__DeploymentExtensionsAdapter
+C_Workspace_and_system__DeploymentSourcesPort --> C_Outbound_adapters__DeploymentSourcesAdapter
+C_Exploration__FetchChartDependenciesUseCase --> C_Exploration__FetchChartDependenciesHandler
+C_Exploration__WorkspaceSnapshotService --> C_Comparison__ModelExportReaderPort
+C_Exploration__WorkspaceSnapshotService --> C_Comparison__SystemExportReaderPort
+C_Exploration__WorkspaceSnapshotService --> C_Comparison__TextFilePort
+C_Exploration__WorkspaceSnapshotService --> C_Comparison__WorkspaceRepositoryPort
+C_Exploration__WorkspaceSnapshotService --> C_Workspace_and_system__RunRecordPort
+C_Exploration__WorkspaceSnapshotService --> C_Workspace_and_system__WorkspacePort
+C_Exploration__FetchChartDependenciesHandler --> C_Workspace_and_system__DeploymentAnalysisPort
+C_Exploration__FetchChartDependenciesHandler --> C_Exploration__WorkspaceSnapshotService
+C_Workspace_and_system__RunRecordPort --> C_Outbound_adapters__RunRecordAdapter
+C_Workspace_and_system__WorkspacePort --> C_Outbound_adapters__YamlWorkspaceAdapter
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#EEE8D5> ApplicationService | app — Application | aog — dddlens-adapter-out-git |
+|<#D5E8D4> PrimaryPort | in — Inbound port | aor — dddlens-adapter-out-render |
+|<#FFE6CC> SecondaryPort | out — Outbound port | aoy — dddlens-adapter-out-yaml |
+|<#D5E8D4> Controller | a.in — Inbound adapter | app — dddlens-application |
+|<#F8CECC> Adapter | a.out — Outbound adapter | out — dddlens-output |
+|  |  | ui — dddlens-ui |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

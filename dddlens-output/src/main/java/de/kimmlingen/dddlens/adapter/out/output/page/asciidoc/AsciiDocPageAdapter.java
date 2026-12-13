@@ -87,6 +87,13 @@ public class AsciiDocPageAdapter implements PageFormatExtension {
             }
             case Block.DiagramRef diagram -> lines.add(diagram(diagram, context));
             case Block.Table table -> table(page, table, context, lines);
+            case Block.Group group -> {
+                lines.add("*" + escape(text(group.title(), context)) + "*");
+                group.blocks().forEach(inner -> {
+                    lines.add("");
+                    block(page, inner, context, lines);
+                });
+            }
         }
     }
 
@@ -127,8 +134,8 @@ public class AsciiDocPageAdapter implements PageFormatExtension {
         if (raw.isEmpty()) {
             return "";
         }
-        final String shown = cell.code() ? "`+" + raw.replace("+", "{plus}").replace("|", "\\|") + "+`"
-            : escape(raw);
+        final String shown = (cell.anchor() == null ? "" : "[[" + anchor(page, cell.anchor()) + "]]")
+            + (cell.code() ? "`+" + raw.replace("+", "{plus}").replace("|", "\\|") + "+`" : escape(raw));
         if (cell.link() == null) {
             return shown;
         }

@@ -263,6 +263,7 @@ progress: WorkspaceProgress
 + Workspace load(Path)
 + WorkspacePreparationService.Preparation prepare(Application, RunOptions, WorkspacePreparationService.PreparationProgress)
 + WorkspacePreparationService.Preparation prepare(Application, Path, RunOptions, WorkspacePreparationService.PreparationProgress)
++ List<ProcessModelSource> processSources(List, Path, RunOptions)
 + Workspace select(Workspace, Set)
 ]
 [<AF> RunOptions <<Model>>|
@@ -277,6 +278,7 @@ checkouts: Path
 fetch: boolean
 current: boolean
 images: boolean
+cache: boolean
 ]
 // !!! de.kimmlingen.dddlens.application.workspace.model.RepositorySettings !!!
 [<APM> ⟦app:app⟧ RepositorySettings <<ApplicationModel>> |

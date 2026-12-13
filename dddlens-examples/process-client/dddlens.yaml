@@ -1,0 +1,21 @@
+# Invoicing service that registers one worker per step with the Java client and deploys its model in code.
+version: 1
+basePackage: com.example.invoicing
+scope:
+  packages: [domain.., application..]
+
+rules:
+  - { id: use-cases, package: application.port.in, nameSuffix: UseCase, role: APPLICATION_SERVICE }
+  - { id: steps, package: application.steps, nameSuffix: Step, role: APPLICATION_SERVICE }
+  - { id: ports, package: application.port.out, kind: interface, role: OUTBOUND_SERVICE }
+
+classes:
+  - { class: domain.Invoice, role: VALUE_OBJECT }
+
+adapters:
+  out:
+    package: adapter.out..
+    portPackage: application.port.out..
+
+output:
+  formats: [nomnoml, plantuml, html]   # without svg: no images, no renderers needed

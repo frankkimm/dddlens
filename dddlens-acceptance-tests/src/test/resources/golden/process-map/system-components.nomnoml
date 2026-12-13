@@ -1,0 +1,22 @@
+#direction: right
+#spacing: 120
+#padding: 16
+#.application: fill=#D5E8D4 bold
+#.notanalysed: fill=#F8CECC bold dashed
+#.frontend: fill=#DAE8FC bold
+#.partner: fill=#EAEAEA bold
+#.client: fill=#FFFFFF
+#.LG:fill=#FFFFFF italic
+[<LG> Legend |
+[<application> analysed application]
+[<partner> partner system]
+|
+- - -> declared in the workspace file
+]
+[<application> invoicing]
+[invoicing] - [<lollipop> InvoiceStep]
+[<partner> ledger]
+[<application> ordering]
+[<application> payments]
+[invoicing] - [<client> LedgerClient]
+[<client> LedgerClient] --> [ledger]

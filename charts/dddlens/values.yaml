@@ -1,0 +1,104 @@
+# Values of the dddlens web UI. The web UI has no login of its own: keep the ingress off and reach it with
+# kubectl port-forward, or put an ingress with authentication in front of it.
+
+image:
+  repository: dddlens-ui
+  # a fixed state; never latest
+  tag: "0.3.0"
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+
+# The workspace file the web UI opens, mounted as /workspace/dddlens-workspace.yaml. Repositories it names are
+# fetched into the volume below.
+workspace: |
+  version: 1
+  system:
+    output: target/system
+  applications: []
+
+# The central folder of dddlens (DDDLENS_HOME): caches, unpacked native libraries, the local Maven repository and
+# temporary files, on the volume below (sub folder dddlens-home), so that a restart of the pod need not fetch all
+# of it again.
+home:
+  path: /var/lib/dddlens
+
+persistence:
+  # holds the copies of the repositories and the outputs; without it they are lost on every restart
+  enabled: true
+  size: 5Gi
+  storageClassName: ""
+
+service:
+  type: ClusterIP
+  port: 8686
+
+ingress:
+  # off: the web UI has no login of its own
+  enabled: false
+  className: ""
+  host: dddlens.example.com
+  annotations: {}
+  tls: []
+
+# Access to private Git repositories and Maven repositories. Prefer an existing Secret (existingSecret) over values:
+# a Secret with the keys git-credentials (lines as git credential-store writes them) and settings.xml.
+credentials:
+  existingSecret: ""
+  gitCredentials: ""
+  mavenSettings: ""
+
+# Access in an isolated network (docs/kubernetes.md, "Running in an isolated network"). Logins always come from
+# Secrets made outside the chart, never as values.
+maven:
+  # Secret with the key settings.xml: the mirror of an internal repository (e.g. Artifactory) for the artifacts of
+  # the analysed applications and the modules of dddlens, with its logins; takes precedence over credentials
+  settingsSecret: ""
+git:
+  # Secret with the key git-credentials: lines as git credential-store writes them, https://user:token@host
+  credentialsSecret: ""
+  # Secret with the keys ssh-privatekey and known_hosts, for repositories named by ssh:// or git@ addresses
+  sshSecret: ""
+helm:
+  # Secret with the key repositories.yaml (as helm repo add writes it, with the internal chart repositories and
+  # their logins) and optionally registry-config.json for OCI registries; used when dependency charts are fetched
+  repositoriesSecret: ""
+certificates:
+  # Secret with one PEM certificate per key of the certificate authorities of one's own; Java, git and Helm trust
+  # them in addition to those of the image
+  secret: ""
+
+# Configurations of the applications (dddlens.yaml) from the chart instead of from their repositories, by name;
+# each is mounted as /etc/dddlens/configurations/<name>.yaml for config: in the workspace file
+configurations: {}
+
+# Further environment variables, volumes and their mounts of the container, as in a pod
+extraEnv: []
+extraVolumes: []
+extraVolumeMounts: []
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 1Gi
+  limits:
+    cpu: "2"
+    memory: 3Gi
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: [ALL]
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

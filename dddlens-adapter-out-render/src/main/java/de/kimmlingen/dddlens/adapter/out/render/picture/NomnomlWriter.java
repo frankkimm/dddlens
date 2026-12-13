@@ -90,7 +90,9 @@ public final class NomnomlWriter {
         "PA", "#.PA:fill=#DAE8FC bold",
         "SA", "#.SA:fill=#F8CECC bold",
         "APM", "#.APM:fill=#E1D5E7 bold",
-        "MC", "#.MC:fill=#E6F2FF bold");
+        "MC", "#.MC:fill=#E6F2FF bold",
+        "PS", "#.PS:fill=#FFF4E5 bold",
+        "PN", "#.PN:fill=#FFFFFF dashed");
 
     /**
      * Writes a diagram.
@@ -129,7 +131,7 @@ public final class NomnomlWriter {
             return header;
         }
         final boolean useCase = diagram.family() == ClassDiagram.Family.USE_CASE
-            || diagram.family() == ClassDiagram.Family.MODULES;
+            || diagram.family() == ClassDiagram.Family.MODULES || diagram.family() == ClassDiagram.Family.PROCESS_MAP;
         final List<String> header = new ArrayList<>();
         if (useCase || diagram.family() == ClassDiagram.Family.FRONTEND) {
             header.add(DOMAIN_HEADER.getFirst());

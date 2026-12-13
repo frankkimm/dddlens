@@ -11,3 +11,4 @@ Public Domain|.*Public Domain.*|CC0.*
 Bouncy Castle Licence|Bouncy Castle Licen[cs]e|.*bouncycastle.*licen[cs]e.*
 Unicode License|Unicode/ICU License|Unicode License.*|ICU License
 GNU Lesser General Public License, Version 2.1|.*LESSER GENERAL PUBLIC LICENSE.*2\.1.*|LGPL[- ]?2\.1.*|LGPL-2\.1-or-later
+bpmn.io License|.*bpmn\.io.*

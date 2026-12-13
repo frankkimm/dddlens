@@ -81,6 +81,8 @@ public class SpringTechnology implements JavaTechnology {
             .library("org.springframework:spring-orm", LibraryGroup.PERSISTENCE)
             .frameworks("org.springframework.")
             .services("org.springframework.stereotype.Service")
-            .persistenceLibrary(JDBC, "jdbc");
+            .persistenceLibrary(JDBC, "jdbc")
+            // Actuator and the interface descriptions of springdoc
+            .management("/actuator", "/v3/api-docs", "/swagger-ui");
     }
 }

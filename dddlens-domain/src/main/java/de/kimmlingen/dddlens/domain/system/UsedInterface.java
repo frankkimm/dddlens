@@ -1,5 +1,6 @@
 package de.kimmlingen.dddlens.domain.system;
 
+import de.kimmlingen.dddlens.domain.adapter.ClientResilience;
 import de.kimmlingen.dddlens.domain.adapter.Operation;
 import de.kimmlingen.dddlens.domain.model.TypeRef;
 import java.util.List;
@@ -16,9 +17,10 @@ import java.util.Objects;
  * @param target      address or configuration key of the partner system from the code, or {@code null}
  * @param name        name of the partner system the client declares, or {@code null}; a client with name or
  *                    target that matches nothing stands for a partner system of its own
+ * @param resilience  what the client does itself when a call fails or takes long
  */
 public record UsedInterface(String application, TypeRef client, TypeRef adapter, List<Operation> operations,
-        List<TypeRef> models, String target, String name) {
+        List<TypeRef> models, String target, String name, ClientResilience resilience) {
 
     /**
      * Validates the components and copies the lists.
@@ -30,6 +32,7 @@ public record UsedInterface(String application, TypeRef client, TypeRef adapter,
      * @param models      models; {@code null} becomes empty
      * @param target      target or {@code null}
      * @param name        name or {@code null}
+     * @param resilience  resilience; {@code null} becomes {@link ClientResilience#NONE}
      */
     public UsedInterface {
         Objects.requireNonNull(application, "application");
@@ -37,6 +40,23 @@ public record UsedInterface(String application, TypeRef client, TypeRef adapter,
         Objects.requireNonNull(adapter, "adapter");
         operations = operations == null ? List.of() : List.copyOf(operations);
         models = models == null ? List.of() : List.copyOf(models);
+        resilience = resilience == null ? ClientResilience.NONE : resilience;
+    }
+
+    /**
+     * Creates a used interface whose resilience is not known.
+     *
+     * @param application application
+     * @param client      client
+     * @param adapter     adapter
+     * @param operations  operations; {@code null} becomes empty
+     * @param models      models; {@code null} becomes empty
+     * @param target      target or {@code null}
+     * @param name        name or {@code null}
+     */
+    public UsedInterface(final String application, final TypeRef client, final TypeRef adapter,
+            final List<Operation> operations, final List<TypeRef> models, final String target, final String name) {
+        this(application, client, adapter, operations, models, target, name, null);
     }
 
     /**

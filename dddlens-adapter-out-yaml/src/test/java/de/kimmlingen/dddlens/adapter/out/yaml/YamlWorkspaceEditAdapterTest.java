@@ -2,10 +2,12 @@ package de.kimmlingen.dddlens.adapter.out.yaml;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 import de.kimmlingen.dddlens.application.correction.model.EditableText;
 import de.kimmlingen.dddlens.application.error.DddlensException;
 import de.kimmlingen.dddlens.application.wizard.model.NewApplication;
+import de.kimmlingen.dddlens.domain.deployment.DeploymentSettings;
 import de.kimmlingen.dddlens.domain.workspace.ApiSource;
 import de.kimmlingen.dddlens.domain.workspace.UiSettings;
 import java.io.IOException;
@@ -65,6 +67,25 @@ class YamlWorkspaceEditAdapterTest {
         assertThat(changed).contains("checkouts: ").contains(".cache/copies").doesNotContain("D:/kopien");
         assertThat(removed).isEqualTo(EXISTING);
         assertThat(adapter.withCheckouts(current, null)).isEqualTo(EXISTING);
+    }
+
+    @Test
+    @DisplayName("schaltet das Nachladen von Unter-Charts ab und wieder an, Kommentare bleiben")
+    void shouldSwitchFetchingOfDependencies() throws IOException {
+        final EditableText existing = existing();
+        final Path file = existing.file();
+        final String text = EXISTING + "deployments:\n  sources:\n    - repository: ../deploy # kept\n"
+            + "  timeout: 60s\n";
+        Files.writeString(file, text, StandardCharsets.UTF_8);
+        final EditableText current = adapter.read(file);
+
+        final String off = adapter.withBuildDependencies(current, false);
+        final String on = adapter.withBuildDependencies(new EditableText(file, off, current.fingerprint(),
+            current.modified()), true);
+
+        assertThat(off).isEqualTo(text.replace("  timeout: 60s\n", "  timeout: 60s\n  buildDependencies: false\n"));
+        assertThat(on).isEqualTo(text);
+        assertThat(adapter.withBuildDependencies(current, true)).isEqualTo(text);
     }
 
     @Test
@@ -172,6 +193,65 @@ class YamlWorkspaceEditAdapterTest {
         assertThat(adapter.withApis(added, "first", List.of(file))).isEqualTo(once);
         assertThat(new YamlWorkspaceAdapter().parse(current.file(), twice).contracts("first").apis())
             .containsExactly(file, jar);
+    }
+
+    @Test
+    @DisplayName("adds sources of process models under processes, each once, and keeps the comments")
+    void shouldAddProcessSources() throws IOException {
+        final EditableText current = existing();
+
+        final String once = adapter.withProcessSource(current, "first", "../order-models");
+        final EditableText added = new EditableText(current.file(), once, current.fingerprint(), current.modified());
+        final String twice = adapter.withProcessSource(added, "first", Map.of("artifact",
+            "com.example:models:1.0"));
+
+        assertThat(once).contains("# kept", "# the first one", "    processes: [../order-models]");
+        assertThat(adapter.withProcessSource(added, "first", "../order-models")).isEqualTo(once);
+        assertThat(new YamlWorkspaceAdapter().parse(current.file(), twice).contracts("first").processes())
+            .extracting(source -> source.label()).containsExactly("order-models", "com.example:models:1.0");
+    }
+
+    @Test
+    @DisplayName("ergänzt die Quellen der Auslieferungen als neuen Abschnitt, einen vorhandenen lässt es stehen")
+    void shouldAddDeploymentSources() throws IOException {
+        final EditableText current = existing();
+        final List<DeploymentSettings.Source> sources = List.of(
+            new DeploymentSettings.Source("../shop-deploy", "HEAD", List.of("apps/test"), null),
+            new DeploymentSettings.Source("shop", "HEAD", null, List.of(new DeploymentSettings.ChartSetting(
+                "helm/order", List.of(new DeploymentSettings.ChartEnvironment("test", null,
+                    List.of("helm/order/values-test.yaml")), new DeploymentSettings.ChartEnvironment("default",
+                        null, List.of()))))));
+
+        final String added = adapter.withDeployments(current.file(), current.text(), sources);
+
+        assertThat(added).startsWith(EXISTING).contains("# kept");
+        final DeploymentSettings read = new YamlWorkspaceAdapter().parse(current.file(), added).deployment();
+        // the reader keeps the local paths as written and reaches them against the folder of the file
+        assertThat(read.sources()).extracting(DeploymentSettings.Source::paths, DeploymentSettings.Source::charts)
+            .containsExactlyElementsOf(sources.stream().map(source -> tuple(source.paths(), source.charts())).toList());
+        assertThat(read.sources().get(1).repository()).isEqualTo("shop");
+        assertThat(read.reach("shop")).endsWith("/shop").isNotEqualTo("shop");
+        assertThat(adapter.withDeployments(current.file(), added, sources)).isEqualTo(added);
+        assertThat(adapter.withDeployments(current.file(), EXISTING, List.of())).isEqualTo(EXISTING);
+    }
+
+    @Test
+    @DisplayName("ergänzt Images und Charts unter deployment, ohne vorhandene doppelt zu nennen")
+    void shouldAddDeploymentHints() throws IOException {
+        final EditableText current = existing();
+
+        final String once = adapter.withDeploymentHints(current, "first", List.of("example/order"), List.of());
+        final EditableText added = new EditableText(current.file(), once, current.fingerprint(), current.modified());
+        final String twice = adapter.withDeploymentHints(added, "first", List.of("example/order"),
+            List.of("charts/order"));
+
+        assertThat(once).contains("# kept", "# the first one", "    deployment: { images: [example/order] }");
+        assertThat(adapter.withDeploymentHints(added, "first", List.of("example/order"), List.of())).isEqualTo(once);
+        assertThat(new YamlWorkspaceAdapter().parse(current.file(), twice).deployment().hints("first"))
+            .hasValueSatisfying(hints -> {
+                assertThat(hints.images()).containsExactly("example/order");
+                assertThat(hints.charts()).containsExactly("charts/order");
+            });
     }
 
     @Test

@@ -11,6 +11,7 @@ billing 1.0 · dddlens ${dddlens.version}
 
 | Metric | Value |
 |---|---|
+| System | [system overview](index.md) |
 | Aggregates | 1 |
 | Use cases | 2 |
 | Inbound / outbound ports | 0 / 1 |

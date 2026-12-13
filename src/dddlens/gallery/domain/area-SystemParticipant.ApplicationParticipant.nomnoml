@@ -234,6 +234,8 @@ progress: WorkspaceProgress
 + BuiltModel buildModelTolerant(Path, AnalysisInput, boolean)
 + GeneratedOutput generate(BuiltModel, AnalysisInput, Path)
 + GeneratedOutput generate(BuiltModel, AnalysisInput, Path, boolean)
++ List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path)
++ List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path, Map)
 + Map<TypeRef, String> moduleOfType(TypeInventory)
 + ModuleFacts readModules(TypeInventory)
 + TypeInventory readTypes(AnalysisInput)
@@ -242,6 +244,7 @@ progress: WorkspaceProgress
 + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput, Map)
 + UseCaseKinds useCaseKinds(BuiltModel, AnalysisInput, Path)
 + List<UseCaseView> useCaseViews(BuiltModel, AnalysisInput, Path)
++ DocumentationService withProcesses(ProcessAnalysisService)
 ]
 // !!! de.kimmlingen.dddlens.application.rolemodel.port.in.BuildArchitectureModelUseCase !!!
 [<AS> ⟦in:app⟧ BuildArchitectureModelUseCase <<ApplicationService>> |
@@ -290,17 +293,24 @@ progress: WorkspaceProgress
 ]
 // !!! de.kimmlingen.dddlens.application.workspace.service.SystemOverviewService !!!
 [<AS> ⟦app:app⟧ SystemOverviewService <<ApplicationService>> |
++ SourceCopies copies(Workspace)
 + SystemResult create(Workspace, Collection)
 + SystemResult create(Workspace, Collection, List)
 + SystemResult create(Workspace, Collection, List, Map)
 + Optional<SystemModel> model(Workspace, Collection)
 + Optional<SystemModel> model(Workspace, Collection, List)
 + Optional<SystemModel> model(Workspace, Collection, List, Map)
++ DeploymentOutcome prepareDeployment(Workspace, Path, boolean)
 ]
 // !!! de.kimmlingen.dddlens.domain.context.PartitionRelationDerivation !!!
 [<DS> ⟦d:dom⟧ PartitionRelationDerivation <<DomainService>> |
 + PartitionRelationDerivation.Result derive(ArchitectureModel, PartitionAssignments, List)
 + int pairs(InternalPartitionRelation)
+]
+// !!! de.kimmlingen.dddlens.domain.process.PerformerReach !!!
+[<DS> ⟦d:dom⟧ PerformerReach <<DomainService>> |
++ List<MessageChannel> sent(ArchitectureModel, Set)
++ Set<TypeRef> types(ArchitectureModel, TypeRef)
 ]
 // !!! de.kimmlingen.dddlens.domain.system.AnticorruptionLayerRule !!!
 [<DS> ⟦d:dom⟧ AnticorruptionLayerRule <<DomainService>> |
@@ -336,6 +346,7 @@ contextRelations: List<InternalPartitionRelation>
 channels: List<MessageChannel>
 database: DatabaseUse
 handoverPaths: List<HandoverDerivation.HandoverPath>
+configuration: List<ConfigurationRead>
 ]
 // !!! de.kimmlingen.dddlens.domain.system.OfferedInterface !!!
 [<VO> ⟦d:dom⟧ OfferedInterface <<ValueObject>> |
@@ -354,6 +365,7 @@ operations: List<Operation>
 models: List<TypeRef>
 target: String
 name: String
+resilience: ClientResilience
 ]
 // !!! de.kimmlingen.dddlens.domain.context.Classification !!!
 [<V> ⟦d:dom⟧ Classification <<Enum>> |
@@ -402,6 +414,12 @@ handovers: List<HandoverDerivation.Handover>
 triggers: List<EntryPoint>
 messageTypes: List<TypeRef>
 ]
+// !!! de.kimmlingen.dddlens.domain.adapter.ConfigurationRead !!!
+[<VO> ⟦d:dom⟧ ConfigurationRead <<ValueObject>> |
+setting: ConfigurationValue
+codeDefault: String
+readers: List<ConfigurationRead.Reader>
+]
 // !!! de.kimmlingen.dddlens.domain.adapter.Operation !!!
 [<VO> ⟦d:dom⟧ Operation <<ValueObject>> |
 name: String
@@ -416,6 +434,11 @@ REST
 WEB
 CHANNEL
 DATABASE
+]
+// !!! de.kimmlingen.dddlens.domain.adapter.ClientResilience !!!
+[<VO> ⟦d:dom⟧ ClientResilience <<ValueObject>> |
+retries: Integer
+timeout: Duration
 ]
 // !!! de.kimmlingen.dddlens.domain.system.RelationKind !!!
 [<V> ⟦d:dom⟧ RelationKind <<Enum>> |
@@ -452,6 +475,7 @@ WORKSPACE
 [<VO> ⟦d:dom⟧ ConfigurationValue <<ValueObject>> |
 key: String
 values: Map<String, String>
+places: Map<String, String>
 ]
 // !!! de.kimmlingen.dddlens.domain.adapter.Destination !!!
 [<VO> ⟦d:dom⟧ Destination <<ValueObject>> |
@@ -480,6 +504,11 @@ table: String
 writer: EntryPoint
 reader: EntryPoint
 ]
+// !!! de.kimmlingen.dddlens.domain.adapter.ConfigurationRead$Reader !!!
+[<VO> ⟦d:dom⟧ Reader <<ValueObject>> |
+type: TypeRef
+member: String
+]
 // !!! de.kimmlingen.dddlens.domain.adapter.Operation$Parameter !!!
 [<VO> Parameter <<ValueObject>> |
 name: String
@@ -507,7 +536,7 @@ POINT_TO_POINT
 PUBLISH_SUBSCRIBE
 ]
 // !!! de.kimmlingen.dddlens.domain.adapter.Destination$Choice !!!
-[<VO> ⟦d:dom⟧ Choice <<ValueObject>> |
+[<VO> Choice <<ValueObject>> |
 setting: ConfigurationValue
 value: String
 whenEqual: Destination.Distribution
@@ -527,9 +556,11 @@ MESSAGE_RECEIVER
 [<VO>⟦d:dom⟧ ApplicationParticipant <<ValueObject>>]  +-[<label> channels 0..*] - [<VO>⟦d:dom⟧ MessageChannel <<ValueObject>>]
 [<VO>⟦d:dom⟧ ApplicationParticipant <<ValueObject>>]  +-[<label> database] - [<VO>⟦d:dom⟧ DatabaseUse <<ValueObject>>]
 [<VO>⟦d:dom⟧ ApplicationParticipant <<ValueObject>>]  +-[<label> handoverPaths 0..*] - [<VO>⟦d:dom⟧ HandoverPath <<ValueObject>>]
+[<VO>⟦d:dom⟧ ApplicationParticipant <<ValueObject>>]  +-[<label> configuration 0..*] - [<VO>⟦d:dom⟧ ConfigurationRead <<ValueObject>>]
 [<VO>⟦d:dom⟧ OfferedInterface <<ValueObject>>]  +-[<label> operations 0..*] - [<VO>⟦d:dom⟧ Operation <<ValueObject>>]
 [<VO>⟦d:dom⟧ OfferedInterface <<ValueObject>>]  +-[<label> kind] - [<V>⟦d:dom⟧ InterfaceKind <<Enum>>]
 [<VO>⟦d:dom⟧ UsedInterface <<ValueObject>>]  +-[<label> operations 0..*] - [<VO>⟦d:dom⟧ Operation <<ValueObject>>]
+[<VO>⟦d:dom⟧ UsedInterface <<ValueObject>>]  +-[<label> resilience] - [<VO>⟦d:dom⟧ ClientResilience <<ValueObject>>]
 [<VO>⟦d:dom⟧ BoundedContext <<ValueObject>>]  +-[<label> classification] - [<V>⟦d:dom⟧ Classification <<Enum>>]
 [<VO>⟦d:dom⟧ InternalPartitionRelation <<ValueObject>>]  +-[<label> kind] - [<V>⟦d:dom⟧ RelationKind <<Enum>>]
 [<VO>⟦d:dom⟧ InternalPartitionRelation <<ValueObject>>]  +-[<label> evidence 0..*] - [<VO>⟦d:dom⟧ UsageEvidence <<ValueObject>>]
@@ -542,17 +573,19 @@ MESSAGE_RECEIVER
 [<VO>⟦d:dom⟧ HandoverPath <<ValueObject>>]  +-[<label> sender] - [<VO>⟦d:dom⟧ EntryPoint <<ValueObject>>]
 [<VO>⟦d:dom⟧ HandoverPath <<ValueObject>>]  +-[<label> handovers 0..*] - [<VO>⟦d:dom⟧ Handover <<ValueObject>>]
 [<VO>⟦d:dom⟧ HandoverPath <<ValueObject>>]  +-[<label> triggers 0..*] - [<VO>⟦d:dom⟧ EntryPoint <<ValueObject>>]
+[<VO>⟦d:dom⟧ ConfigurationRead <<ValueObject>>]  +-[<label> setting] - [<VO>⟦d:dom⟧ ConfigurationValue <<ValueObject>>]
+[<VO>⟦d:dom⟧ ConfigurationRead <<ValueObject>>]  +-[<label> readers 0..*] - [<VO>⟦d:dom⟧ Reader <<ValueObject>>]
 [<VO>⟦d:dom⟧ Operation <<ValueObject>>]  +-[<label> parameters 0..*] - [<VO>Parameter <<ValueObject>>]
 [<VO>⟦d:dom⟧ Operation <<ValueObject>>]  +-[<label> http] - [<VO>⟦d:dom⟧ HttpEndpoint <<ValueObject>>]
 [<VO>⟦d:dom⟧ UsageEvidence <<ValueObject>>]  +-[<label> kind] - [<V>Kind <<Enum>>]
 [<VO>⟦d:dom⟧ Destination <<ValueObject>>]  +-[<label> distribution 0..*] - [<V>⟦d:dom⟧ Distribution <<Enum>>]
-[<VO>⟦d:dom⟧ Destination <<ValueObject>>]  +-[<label> choice] - [<VO>⟦d:dom⟧ Choice <<ValueObject>>]
+[<VO>⟦d:dom⟧ Destination <<ValueObject>>]  +-[<label> choice] - [<VO>Choice <<ValueObject>>]
 [<VO>⟦d:dom⟧ EntryPoint <<ValueObject>>]  +-[<label> kind] - [<V>⟦d:dom⟧ EntryKind <<Enum>>]
 [<VO>⟦d:dom⟧ Handover <<ValueObject>>]  +-[<label> writer] - [<VO>⟦d:dom⟧ EntryPoint <<ValueObject>>]
 [<VO>⟦d:dom⟧ Handover <<ValueObject>>]  +-[<label> reader] - [<VO>⟦d:dom⟧ EntryPoint <<ValueObject>>]
-[<VO>⟦d:dom⟧ Choice <<ValueObject>>]  +-[<label> setting] - [<VO>⟦d:dom⟧ ConfigurationValue <<ValueObject>>]
-[<VO>⟦d:dom⟧ Choice <<ValueObject>>]  +-[<label> whenEqual] - [<V>⟦d:dom⟧ Distribution <<Enum>>]
-[<VO>⟦d:dom⟧ Choice <<ValueObject>>]  +-[<label> otherwise] - [<V>⟦d:dom⟧ Distribution <<Enum>>]
+[<VO>Choice <<ValueObject>>]  +-[<label> setting] - [<VO>⟦d:dom⟧ ConfigurationValue <<ValueObject>>]
+[<VO>Choice <<ValueObject>>]  +-[<label> whenEqual] - [<V>⟦d:dom⟧ Distribution <<Enum>>]
+[<VO>Choice <<ValueObject>>]  +-[<label> otherwise] - [<V>⟦d:dom⟧ Distribution <<Enum>>]
 ]
 [<SP>⟦out:app⟧ ApplicationSettingsPort <<SecondaryPort>>]  --[<label> <<provides>> ApplicationSettingsPort.read ConfigurationValue] --> [<AF> SystemParticipant.ApplicationParticipant <<Model>>]
 [<AS>⟦app:app⟧ AdapterModelService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ ApplicationSettingsPort <<SecondaryPort>>]
@@ -603,6 +636,7 @@ MESSAGE_RECEIVER
 [<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]
 [<DC>⟦in:app⟧ RunWorkspaceCommand <<DomainCommand>>]  --[<label> <<is processed by>> RunWorkspaceHandler.execute] --> [<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]
 [<DS>⟦d:dom⟧ PartitionRelationDerivation <<DomainService>>]  --[<label> <<uses>> InternalPartitionRelation] --> [<AF> SystemParticipant.ApplicationParticipant <<Model>>]
+[<DS>⟦d:dom⟧ PerformerReach <<DomainService>>]  --[<label> <<provides>> PerformerReach.sent MessageChannel] --> [<AF> SystemParticipant.ApplicationParticipant <<Model>>]
 [<DS>⟦d:dom⟧ AnticorruptionLayerRule <<DomainService>>]  --:> [<DS>⟦d:dom⟧ RelationKindRule <<DomainService>>]
 [<DS>⟦d:dom⟧ ConformistRule <<DomainService>>]  --:> [<DS>⟦d:dom⟧ RelationKindRule <<DomainService>>]
 [<DS>⟦d:dom⟧ InterfaceMatcher <<DomainService>>]  --[<label> <<uses>> UsedInterface] --> [<AF> SystemParticipant.ApplicationParticipant <<Model>>]

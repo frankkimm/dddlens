@@ -1,7 +1,7 @@
 # Rendering: diagram model, images and the diagram page
 
 dddlens builds every diagram from its own diagram model and writes it as nomnoml and PlantUML text, as an HTML page
-and, if you ask for it, as SVG images and a Markdown page that shows all images. No script and no installation of
+and, by default, as SVG images and a Markdown page that shows all images. No script and no installation of
 Graphviz, Node.js or PlantUML is needed.
 
 ## One model, two text forms
@@ -16,14 +16,19 @@ to `enhanced-classes/` when sequences are switched on).
 
 ## Images
 
-Add `svg` to the formats:
+Images are on by default: without `formats` the output is `[nomnoml, plantuml, html, svg]`, and both text forms
+become images.
 
 ```yaml
 output:
-  formats: [nomnoml, plantuml, html, svg]
+  formats: [nomnoml, plantuml, html, svg]   # the default
   svg:
-    sources: [plantuml, nomnoml]   # which text forms become images; default [plantuml]
+    sources: [plantuml, nomnoml]   # which text forms become images; the default
 ```
+
+**Without images:** name the formats without `svg`, e.g. `formats: [nomnoml, plantuml, html]`. dddlens then
+renders nothing and needs no renderer; a run is faster, which matters for large workspaces and in tests. Only
+PlantUML images: `svg: { sources: [plantuml] }`.
 
 | File | Rendered from |
 |---|---|
@@ -37,9 +42,9 @@ Removing `svg` or a source removes the images of the next run.
 
 ### Renderers loaded on demand
 
-The renderers are separate artifacts, `de.kimmlingen.dddlens:dddlens-renderer-plantuml` and
-`dddlens-renderer-nomnoml` in the version of dddlens. dddlens resolves them through Maven only when images are asked
-for, with the Maven settings of the running Maven session (Maven goal) or of the user (`~/.m2/settings.xml`,
+The renderers are separate artifacts, `de.kimmlingen.dddlens:dddlens-renderer-plantuml`,
+`dddlens-renderer-nomnoml` and `dddlens-renderer-bpmn` in the version of dddlens. dddlens resolves them through Maven
+only when images are written, which is the default, with the Maven settings of the running Maven session (Maven goal) or of the user (`~/.m2/settings.xml`,
 command line), that is from Maven Central or your mirror.
 Neither the plugin nor the command line carries them: a run without `svg` downloads nothing.
 
@@ -47,8 +52,10 @@ Neither the plugin nor the command line carries them: a run without `svg` downlo
 |---|---|
 | `plantuml` | PlantUML (`net.sourceforge.plantuml:plantuml-mit`), Graphviz as WebAssembly (`org.mvnpm.at.viz-js:viz`) run by GraalJS and GraalWasm, the font Liberation Sans |
 | `nomnoml` | nomnoml 1.7.0 and graphre 0.1.3 (both MIT) run by GraalJS |
+| `bpmn` | bpmn-js 18.33.1 (bpmn.io licence: the bpmn.io logo stays visible in every image), svgdom, the font Arimo 1.33 (SIL Open Font License 1.1) run by GraalJS |
 
-Offline, the renderers must already be in the local repository; run once with network access, or deploy them to
+Offline, the renderers must already be in the local repository (the one set under *This computer* in the web UI, or
+`-Dmaven.repo.local`); run once with network access, or deploy them to
 your repository manager. A renderer that cannot be resolved is reported once as `DDDLENS-114` with its coordinates
 and the cause.
 
@@ -66,6 +73,28 @@ With `isolation: process` the renderers run in a JVM of their own, started with 
 your build stay free of GraalJS. The JVM of a renderer is started with its first images and kept for all further images
 of the run, also those of the other applications of a workspace; it ends with dddlens, and a new one starts after a
 renderer failed or exceeded its time limit. `in-process` loads the renderers with a class loader of their own.
+
+### Processes
+
+BPMN models with a drawing of their own (`bpmndi`) become images as they are drawn, one per process and version:
+`processes/<key>.bpmn.svg` for the leading version, `processes/<key>@<n>.bpmn.svg` for the further ones. They
+need no `svg.sources` entry; the format `svg` is enough. Each element of the leading version links to its row on
+the architecture page (`architecture.html#process-<key>-<element>`), and the architecture page shows the image in
+the section of the process. Models without a drawing get no image; their elements are listed all the same.
+
+The renderer `bpmn` is provided only for missing images. Rendered images are kept in `cache/bpmn` of the central folder
+(`~/.dddlens` or `DDDLENS_HOME`, [ui.md](ui.md#central-folder-dddlens_home)), by
+the SHA-256 of the model and the version of the renderer; the folder stays below 200 MB, the images used longest ago
+go first. The links are put in after the cache, so a renamed page needs no new image.
+
+```yaml
+output:
+  svg:
+    cache: false            # render the images of processes every time
+```
+
+On the command line `dddlens run --no-cache` does the same for one run. Images in the web app are drawn by bpmn-js
+in the browser, in the colours of the light or dark appearance; the static images stay light.
 
 ### Layouts
 
@@ -117,7 +146,8 @@ a link to the report (`report.html`, the assignment report as HTML), a table of 
 The image of the text form of the page comes first; a switch shows the images of the other form instead, when both
 forms are rendered. Below every image are links to its text and to the page that draws the diagram with nomnoml in
 the browser. Sequence diagrams always show their PlantUML image. Without `svg`, `index.html` lists the diagrams and
-links the pages that draw them, sequence diagrams their text.
+links the pages that draw them, sequence diagrams their text. In a workspace, once a run of all applications has
+written the system overview, `index.html` and the architecture page of each application also link that overview.
 
 The report of the system overview shows the images of its two diagrams in the same way.
 
@@ -135,3 +165,17 @@ system:
 
 The system page shows the component diagram and the context map; images that cannot be rendered become findings of
 the system overview.
+
+## Icons of the resources
+
+The trees of resources ([operations.md](operations.md)) draw each resource with the icon of its kind. The icons of
+Kubernetes come from [kubernetes/community](https://github.com/kubernetes/community/tree/main/icons) (Apache License
+2.0); kinds without one (Argo CD, Helm, Istio, OpenShift, ServiceMonitor, ExternalSecret and others) get an icon drawn
+by dddlens in the same style: the blue heptagon with a white border, a white symbol of
+[Tabler Icons](https://github.com/tabler/tabler-icons) (MIT License) and a short label below. The sources and licences
+are listed in `dddlens-deployment/src/main/icons/NOTICE.md`.
+
+The build of `dddlens-deployment` writes every icon with its label for the cards, a small one without label for the
+lines of text and a PlantUML sprite. PlantUML diagrams draw the sprites; nomnoml cannot show images and names the
+kind instead.
+Findings at a resource are drawn in red, so that they are visible without a legend.

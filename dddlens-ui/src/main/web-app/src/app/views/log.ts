@@ -31,7 +31,7 @@ import { Page } from '../core/page';
       } @else if (problem(); as p) {
         <p class="note error" role="alert">{{ p }}</p>
       } @else {
-        <div class="skeleton" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
+        <div class="skeleton" role="status" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
       }
     </section>`,
   styles: `

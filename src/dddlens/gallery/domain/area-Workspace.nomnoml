@@ -100,6 +100,7 @@ outputDirectory: Path
 application: String
 type: String
 ide: Ide
+file: SourceLocation
 ]
 // !!! de.kimmlingen.dddlens.application.rolemodel.port.in.BuildModelCommand !!!
 [<DC> ⟦in:app⟧ BuildModelCommand <<DomainCommand>> |
@@ -164,6 +165,10 @@ progress: WorkspaceProgress
 + Application application(Path, String)
 + Path repository(Application)
 + String resolve(Application, String)
+]
+// !!! de.kimmlingen.dddlens.application.correction.port.in.AssignProcessMessageUseCase !!!
+[<AS> ⟦in:app⟧ AssignProcessMessageUseCase <<ApplicationService>> |
++ ProcessMessageResult execute(ProcessMessageCommand)
 ]
 // !!! de.kimmlingen.dddlens.application.correction.port.in.ChangeRulesUseCase !!!
 [<AS> ⟦in:app⟧ ChangeRulesUseCase <<ApplicationService>> |
@@ -239,6 +244,10 @@ progress: WorkspaceProgress
 + CorrectionResult preview(CorrectionCommand)
 + CorrectionResult save(CorrectionCommand)
 ]
+// !!! de.kimmlingen.dddlens.application.correction.service.ProcessMessageService !!!
+[<AS> ⟦app:app⟧ ProcessMessageService <<ApplicationService>> |
++ ProcessMessageResult assign(ProcessMessageCommand)
+]
 // !!! de.kimmlingen.dddlens.application.correction.service.RulesService !!!
 [<AS> ⟦app:app⟧ RulesService <<ApplicationService>> |
 + RulesService.Analysed analysed(String, DddlensConfiguration)
@@ -247,6 +256,18 @@ progress: WorkspaceProgress
 + Thread prepareInBackground()
 + RuleChangeResult preview(RuleCommand)
 + RuleChangeResult save(RuleCommand)
+]
+// !!! de.kimmlingen.dddlens.application.deployment.service.DeploymentDiscoveryService !!!
+[<AS> ⟦app:app⟧ DeploymentDiscoveryService <<ApplicationService>> |
++ List<DeploymentSettings.Source> propose(Workspace)
++ Optional<DeploymentSettings.Source> propose(String, String, Path)
+]
+// !!! de.kimmlingen.dddlens.application.deployment.service.DeploymentService !!!
+[<AS> ⟦app:app⟧ DeploymentService <<ApplicationService>> |
++ SystemModel apply(Workspace, SystemModel)
++ SourceCopies copies(Workspace)
++ void forget()
++ DeploymentOutcome prepare(Workspace, Path, boolean)
 ]
 // !!! de.kimmlingen.dddlens.application.diagrams.port.in.GenerateDiagramsUseCase !!!
 [<AS> ⟦in:app⟧ GenerateDiagramsUseCase <<ApplicationService>> |
@@ -275,10 +296,19 @@ progress: WorkspaceProgress
 // !!! de.kimmlingen.dddlens.application.diagrams.service.DocumentationPagesService !!!
 [<AS> ⟦app:app⟧ DocumentationPagesService <<ApplicationService>> |
 + Page applicationPage(BuiltModel, GeneratedOutput, Provenance, List, DocumentationSettings)
++ Page applicationPage(BuiltModel, GeneratedOutput, Provenance, List, DocumentationSettings, String)
 + Document architecturePage(BuiltModel, GeneratedOutput, Provenance, Path)
++ Document architecturePage(BuiltModel, GeneratedOutput, Provenance, Path, Path)
++ Document architecturePage(BuiltModel, GeneratedOutput, Provenance, Path, Path, Map)
 + String relative(Path, Path)
 + Document render(Page, DocumentationSettings, String, Path, Path, GeneratedOutput, DiagramNaming, Map)
++ Document render(Page, DocumentationSettings, String, Path, Path, GeneratedOutput, DiagramNaming, Map, PageSources)
++ Document render(Page, DocumentationSettings, String, Path, Path, GeneratedOutput, DiagramNaming, Map, Map)
++ Document render(Page, DocumentationSettings, String, Path, Path, GeneratedOutput, DiagramNaming, Map, Map, PageSources)
 + Document render(Page, DocumentationSettings, String, Map, Map)
++ Document render(Page, DocumentationSettings, String, Map, Map, PageSources)
++ PageSources sources(Page, Provenance)
++ DocumentationPagesService withSourceFiles(BiFunction)
 + List<Finding> write(Path, List, Set)
 + List<Finding> writeApplication(BuiltModel, GeneratedOutput, Provenance, Path)
 + PageWriteResult writePages(Path, List, Set)
@@ -291,6 +321,8 @@ progress: WorkspaceProgress
 + BuiltModel buildModelTolerant(Path, AnalysisInput, boolean)
 + GeneratedOutput generate(BuiltModel, AnalysisInput, Path)
 + GeneratedOutput generate(BuiltModel, AnalysisInput, Path, boolean)
++ List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path)
++ List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path, Map)
 + Map<TypeRef, String> moduleOfType(TypeInventory)
 + ModuleFacts readModules(TypeInventory)
 + TypeInventory readTypes(AnalysisInput)
@@ -299,13 +331,20 @@ progress: WorkspaceProgress
 + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput, Map)
 + UseCaseKinds useCaseKinds(BuiltModel, AnalysisInput, Path)
 + List<UseCaseView> useCaseViews(BuiltModel, AnalysisInput, Path)
++ DocumentationService withProcesses(ProcessAnalysisService)
 ]
 // !!! de.kimmlingen.dddlens.application.diagrams.service.ImageRenderingService !!!
 [<AS> ⟦app:app⟧ ImageRenderingService <<ApplicationService>> |
 + ImageRenderingService.ImageOutcome render(List, List, ImageSettings, Function)
++ ImageRenderingService.ImageOutcome renderModels(List, List, ImageSettings)
 + ImageRenderingService.ImageOutcome renderTexts(List, List, ImageSettings)
 + String version()
++ T withoutCache(Supplier)
 + T withoutImages(Supplier)
+]
+// !!! de.kimmlingen.dddlens.application.exploration.port.in.FetchChartDependenciesUseCase !!!
+[<AS> ⟦in:app⟧ FetchChartDependenciesUseCase <<ApplicationService>> |
++ DependencyBuild execute(String, String, String)
 ]
 // !!! de.kimmlingen.dddlens.application.exploration.port.in.LoadApplicationFilesUseCase !!!
 [<AS> ⟦in:app⟧ LoadApplicationFilesUseCase <<ApplicationService>> |
@@ -388,9 +427,17 @@ progress: WorkspaceProgress
 [<AS> ⟦app:app⟧ HistoryService <<ApplicationService>> |
 + View.History history(String, int, int)
 ]
+// !!! de.kimmlingen.dddlens.application.recording.port.in.AddProcessSourceUseCase !!!
+[<AS> ⟦in:app⟧ AddProcessSourceUseCase <<ApplicationService>> |
++ ProcessSourceResult execute(ProcessSourceCommand)
+]
 // !!! de.kimmlingen.dddlens.application.recording.port.in.AssignChannelUseCase !!!
 [<AS> ⟦in:app⟧ AssignChannelUseCase <<ApplicationService>> |
 + ChannelDeclarationResult execute(ChannelAssignmentCommand)
+]
+// !!! de.kimmlingen.dddlens.application.recording.port.in.AssignDeploymentUseCase !!!
+[<AS> ⟦in:app⟧ AssignDeploymentUseCase <<ApplicationService>> |
++ DeploymentAssignmentResult execute(DeploymentAssignmentCommand)
 ]
 // !!! de.kimmlingen.dddlens.application.recording.port.in.ChangeSettingsUseCase !!!
 [<AS> ⟦in:app⟧ ChangeSettingsUseCase <<ApplicationService>> |
@@ -431,12 +478,16 @@ progress: WorkspaceProgress
 + EditableText read(Path)
 + String withApis(EditableText, String, List)
 + String withApplications(EditableText, List, List)
++ String withBuildDependencies(EditableText, boolean)
 + String withChannelAssignment(EditableText, String, String, String)
 + String withCheckouts(EditableText, String)
 + String withCommits(EditableText, Map)
++ String withDeploymentHints(EditableText, String, List, List)
++ String withDeployments(Path, String, List)
 + String withExternalChannel(EditableText, String, boolean, String, String)
 + String withFrontends(Path, String, List)
 + String withPrefixes(EditableText, String, List)
++ String withProcessSource(EditableText, String, Object)
 + String withUi(EditableText, UiSettings)
 + EditableText write(Path, String, String)
 ]
@@ -454,6 +505,10 @@ progress: WorkspaceProgress
 // !!! de.kimmlingen.dddlens.application.recording.service.PrefixService !!!
 [<AS> ⟦app:app⟧ PrefixService <<ApplicationService>> |
 + PrefixResult set(PrefixCommand)
+]
+// !!! de.kimmlingen.dddlens.application.recording.service.ProcessSourceService !!!
+[<AS> ⟦app:app⟧ ProcessSourceService <<ApplicationService>> |
++ ProcessSourceResult add(ProcessSourceCommand)
 ]
 // !!! de.kimmlingen.dddlens.application.recording.service.RecordingService !!!
 [<AS> ⟦app:app⟧ RecordingService <<ApplicationService>> |
@@ -508,11 +563,14 @@ progress: WorkspaceProgress
 // !!! de.kimmlingen.dddlens.application.workspace.port.out.RepositoryCheckoutPort !!!
 [<SP> ⟦out:app⟧ RepositoryCheckoutPort <<SecondaryPort>> |
 + CheckedOutRepository checkout(RepositorySource, Path, boolean, Duration)
++ FetchedState checkoutRef(String, String, Path, boolean, Duration)
 ]
 // !!! de.kimmlingen.dddlens.application.workspace.port.out.SystemDiagramPort !!!
 [<SP> ⟦out:app⟧ SystemDiagramPort <<SecondaryPort>> |
 + List<DiagramText> texts(SystemModel, SystemSettings)
++ List<DiagramText> texts(SystemModel, SystemSettings, SourceCopies)
 + List<Path> write(SystemModel, SystemSettings)
++ List<Path> write(SystemModel, SystemSettings, SourceCopies)
 + List<Path> writeImages(List, Set, SystemSettings)
 ]
 // !!! de.kimmlingen.dddlens.application.workspace.port.out.SystemExportPort !!!
@@ -538,16 +596,19 @@ progress: WorkspaceProgress
 ]
 // !!! de.kimmlingen.dddlens.application.workspace.service.SystemOverviewService !!!
 [<AS> ⟦app:app⟧ SystemOverviewService <<ApplicationService>> |
++ SourceCopies copies(Workspace)
 + SystemResult create(Workspace, Collection)
 + SystemResult create(Workspace, Collection, List)
 + SystemResult create(Workspace, Collection, List, Map)
 + Optional<SystemModel> model(Workspace, Collection)
 + Optional<SystemModel> model(Workspace, Collection, List)
 + Optional<SystemModel> model(Workspace, Collection, List, Map)
++ DeploymentOutcome prepareDeployment(Workspace, Path, boolean)
 ]
 // !!! de.kimmlingen.dddlens.application.workspace.service.WorkspacePagesService !!!
 [<AS> ⟦app:app⟧ WorkspacePagesService <<ApplicationService>> |
 + Map<String, List<Finding>> write(Workspace, List, Map, Map, Optional, String)
++ Map<String, List<Finding>> write(Workspace, List, Map, Map, Optional, String, SourceCopies)
 ]
 // !!! de.kimmlingen.dddlens.application.workspace.service.WorkspacePreparationService !!!
 [<AS> ⟦app:app⟧ WorkspacePreparationService <<ApplicationService>> |
@@ -557,7 +618,12 @@ progress: WorkspaceProgress
 + Workspace load(Path)
 + WorkspacePreparationService.Preparation prepare(Application, RunOptions, WorkspacePreparationService.PreparationProgress)
 + WorkspacePreparationService.Preparation prepare(Application, Path, RunOptions, WorkspacePreparationService.PreparationProgress)
++ List<ProcessModelSource> processSources(List, Path, RunOptions)
 + Workspace select(Workspace, Set)
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeploymentProposal !!!
+[<DS> ⟦d:dom⟧ DeploymentProposal <<DomainService>> |
++ Optional<DeploymentSettings.Source> propose(String, String, List, Set)
 ]
 // !!! de.kimmlingen.dddlens.domain.system.SystemAssembler !!!
 [<DS> ⟦d:dom⟧ SystemAssembler <<DomainService>> |
@@ -577,6 +643,7 @@ documentation: DocumentationSettings
 ui: UiSettings
 frontends: List<Frontend>
 contracts: List<ApplicationContracts>
+deployment: DeploymentSettings
 ]
 // !!! de.kimmlingen.dddlens.domain.workspace.Application !!!
 [<VO> ⟦d:dom⟧ Application <<ValueObject>> |
@@ -645,6 +712,18 @@ repository: RepositorySource
 application: String
 apis: List<ApiSource>
 channels: List<ApplicationContracts.ChannelDeclaration>
+processes: List<ProcessSource>
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeploymentSettings !!!
+[<VO> ⟦d:dom⟧ DeploymentSettings <<ValueObject>> |
+sources: List<DeploymentSettings.Source>
+repositories: List<DeploymentSettings.RepositoryMapping>
+environments: EnvironmentNaming
+timeout: Duration
+tool: Path
+catalogs: List<String>
+hints: Map<String, DeploymentSettings.Hints>
+buildDependencies: boolean
 ]
 // !!! de.kimmlingen.dddlens.domain.workspace.ArtifactCoordinate !!!
 [<VO> ⟦d:dom⟧ ArtifactCoordinate <<ValueObject>> |
@@ -686,6 +765,7 @@ background: ImageBackground
 versions: SortedMap<String, String>
 timeout: Duration
 isolation: ImageIsolation
+cache: boolean
 ]
 // !!! de.kimmlingen.dddlens.domain.diagram.PageSettings !!!
 [<VO> ⟦d:dom⟧ PageSettings <<ValueObject>> |
@@ -726,6 +806,12 @@ RELATIONS
 APPLICATIONS
 UNUSED_INTERFACES
 SYSTEM_FINDINGS
+PROCESSES
+PROCESS_MAP
+DEPLOYMENT
+ENVIRONMENT_PROPERTIES
+SYSTEM_DEPLOYMENT
+CATALOG
 ]
 // !!! de.kimmlingen.dddlens.domain.documentation.EmbedMode !!!
 [<V> ⟦d:dom⟧ EmbedMode <<Enum>> |
@@ -763,6 +849,30 @@ perState: boolean
 key: String
 contract: String
 ]
+// !!! de.kimmlingen.dddlens.domain.workspace.ProcessSource !!!
+[<VO> ⟦d:dom⟧ ProcessSource <<ValueObject>> |
+kind: ProcessSource.Kind
+path: Path
+repository: RepositorySource
+artifact: String
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeploymentSettings$Source !!!
+[<VO> Source <<ValueObject>> |
+repository: String
+ref: String
+paths: List<String>
+charts: List<DeploymentSettings.ChartSetting>
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeploymentSettings$RepositoryMapping !!!
+[<VO> ⟦d:dom⟧ RepositoryMapping <<ValueObject>> |
+from: String
+to: String
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.EnvironmentNaming !!!
+[<VO> ⟦d:dom⟧ EnvironmentNaming <<ValueObject>> |
+pattern: Pattern
+from: EnvironmentNaming.Basis
+]
 // !!! de.kimmlingen.dddlens.domain.workspace.SourceSelection !!!
 [<V> ⟦d:dom⟧ SourceSelection <<Enum>> |
 AUTO
@@ -778,6 +888,7 @@ tag: String
 [<V> ⟦d:dom⟧ ImageSource <<Enum>> |
 PLANTUML
 NOMNOML
+BPMN
 ]
 // !!! de.kimmlingen.dddlens.domain.diagram.ImageLayout !!!
 [<V> ⟦d:dom⟧ ImageLayout <<Enum>> |
@@ -801,6 +912,28 @@ FILE
 ARTIFACT
 URL
 ]
+// !!! de.kimmlingen.dddlens.domain.workspace.ProcessSource$Kind !!!
+[<V> Kind <<Enum>> |
+FILE
+REPOSITORY
+ARTIFACT
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeploymentSettings$ChartSetting !!!
+[<VO> ⟦d:dom⟧ ChartSetting <<ValueObject>> |
+path: String
+environments: List<DeploymentSettings.ChartEnvironment>
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.EnvironmentNaming$Basis !!!
+[<V> ⟦d:dom⟧ Basis <<Enum>> |
+NAMESPACE
+DEFINITION
+]
+// !!! de.kimmlingen.dddlens.domain.deployment.DeploymentSettings$ChartEnvironment !!!
+[<VO> ⟦d:dom⟧ ChartEnvironment <<ValueObject>> |
+name: String
+namespace: String
+values: List<String>
+]
 [<VO>⟦d:dom⟧ Workspace <<ValueObject>>]  +-[<label> applications 0..*] - [<VO>⟦d:dom⟧ Application <<ValueObject>>]
 [<VO>⟦d:dom⟧ Workspace <<ValueObject>>]  +-[<label> system] - [<VO>⟦d:dom⟧ SystemSettings <<ValueObject>>]
 [<VO>⟦d:dom⟧ Workspace <<ValueObject>>]  +-[<label> relations 0..*] - [<VO>⟦d:dom⟧ DeclaredRelation <<ValueObject>>]
@@ -808,6 +941,7 @@ URL
 [<VO>⟦d:dom⟧ Workspace <<ValueObject>>]  +-[<label> ui] - [<VO>⟦d:dom⟧ UiSettings <<ValueObject>>]
 [<VO>⟦d:dom⟧ Workspace <<ValueObject>>]  +-[<label> frontends 0..*] - [<VO>⟦d:dom⟧ Frontend <<ValueObject>>]
 [<VO>⟦d:dom⟧ Workspace <<ValueObject>>]  +-[<label> contracts 0..*] - [<VO>⟦d:dom⟧ ApplicationContracts <<ValueObject>>]
+[<VO>⟦d:dom⟧ Workspace <<ValueObject>>]  +-[<label> deployment] - [<VO>⟦d:dom⟧ DeploymentSettings <<ValueObject>>]
 [<VO>⟦d:dom⟧ Application <<ValueObject>>]  +-[<label> analysis 0..*] - [<VO>⟦d:dom⟧ ArtifactCoordinate <<ValueObject>>]
 [<VO>⟦d:dom⟧ Application <<ValueObject>>]  +-[<label> classpath 0..*] - [<VO>⟦d:dom⟧ ArtifactCoordinate <<ValueObject>>]
 [<VO>⟦d:dom⟧ Application <<ValueObject>>]  +-[<label> output] - [<VO>⟦d:dom⟧ OutputLocation <<ValueObject>>]
@@ -826,6 +960,10 @@ URL
 [<VO>⟦d:dom⟧ Frontend <<ValueObject>>]  +-[<label> repository] - [<VO>⟦d:dom⟧ RepositorySource <<ValueObject>>]
 [<VO>⟦d:dom⟧ ApplicationContracts <<ValueObject>>]  +-[<label> apis 0..*] - [<VO>⟦d:dom⟧ ApiSource <<ValueObject>>]
 [<VO>⟦d:dom⟧ ApplicationContracts <<ValueObject>>]  +-[<label> channels 0..*] - [<VO>⟦d:dom⟧ ChannelDeclaration <<ValueObject>>]
+[<VO>⟦d:dom⟧ ApplicationContracts <<ValueObject>>]  +-[<label> processes 0..*] - [<VO>⟦d:dom⟧ ProcessSource <<ValueObject>>]
+[<VO>⟦d:dom⟧ DeploymentSettings <<ValueObject>>]  +-[<label> sources 0..*] - [<VO>Source <<ValueObject>>]
+[<VO>⟦d:dom⟧ DeploymentSettings <<ValueObject>>]  +-[<label> repositories 0..*] - [<VO>⟦d:dom⟧ RepositoryMapping <<ValueObject>>]
+[<VO>⟦d:dom⟧ DeploymentSettings <<ValueObject>>]  +-[<label> environments] - [<VO>⟦d:dom⟧ EnvironmentNaming <<ValueObject>>]
 [<VO>⟦d:dom⟧ ProjectSource <<ValueObject>>]  +-[<label> repository] - [<VO>⟦d:dom⟧ RepositorySource <<ValueObject>>]
 [<VO>⟦d:dom⟧ ProjectSource <<ValueObject>>]  +-[<label> selection] - [<V>⟦d:dom⟧ SourceSelection <<Enum>>]
 [<VO>⟦d:dom⟧ ProjectSource <<ValueObject>>]  +-[<label> fixed] - [<VO>⟦d:dom⟧ FixedState <<ValueObject>>]
@@ -835,6 +973,11 @@ URL
 [<VO>⟦d:dom⟧ ImageSettings <<ValueObject>>]  +-[<label> isolation] - [<V>⟦d:dom⟧ ImageIsolation <<Enum>>]
 [<VO>⟦d:dom⟧ PageSettings <<ValueObject>>]  +-[<label> source] - [<V>⟦d:dom⟧ ImageSource <<Enum>>]
 [<VO>⟦d:dom⟧ ApiSource <<ValueObject>>]  +-[<label> kind] - [<V>Kind <<Enum>>]
+[<VO>⟦d:dom⟧ ProcessSource <<ValueObject>>]  +-[<label> kind] - [<V>Kind <<Enum>>]
+[<VO>⟦d:dom⟧ ProcessSource <<ValueObject>>]  +-[<label> repository] - [<VO>⟦d:dom⟧ RepositorySource <<ValueObject>>]
+[<VO>Source <<ValueObject>>]  +-[<label> charts 0..*] - [<VO>⟦d:dom⟧ ChartSetting <<ValueObject>>]
+[<VO>⟦d:dom⟧ EnvironmentNaming <<ValueObject>>]  +-[<label> from] - [<V>⟦d:dom⟧ Basis <<Enum>>]
+[<VO>⟦d:dom⟧ ChartSetting <<ValueObject>>]  +-[<label> environments 0..*] - [<VO>⟦d:dom⟧ ChartEnvironment <<ValueObject>>]
 ]
 [<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]
 [<AS>⟦app:app⟧ ContractDiscoveryService <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> Workspace <<Model>>]
@@ -844,6 +987,7 @@ URL
 [<AS>⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]
 [<AS>⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]
 [<AS>⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ContractDiscoveryService <<ApplicationService>>]
+[<AS>⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DeploymentDiscoveryService <<ApplicationService>>]
 [<DC>⟦in:app⟧ AnalyzeWorkspaceCommand <<DomainCommand>>]  --[<label> <<is processed by>> AnalyzeWorkspaceHandler.execute] --> [<AS>⟦in:app⟧ AnalyzeWorkspaceUseCase <<ApplicationService>>]
 [<SP>⟦out:app⟧ WorkspaceTextPort <<SecondaryPort>>]  --[<label> <<provides>> WorkspaceTextPort.parse] --> [<AF> Workspace <<Model>>]
 [<AS>⟦app:app⟧ CodeStatesService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]
@@ -864,9 +1008,11 @@ URL
 [<AS>⟦app:app⟧ AnalysisViewService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]
 [<AS>⟦app:app⟧ CorrectionService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦app:app⟧ CorrectionService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisViewService <<ApplicationService>>]
+[<AS>⟦app:app⟧ ProcessMessageService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦app:app⟧ RulesService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦app:app⟧ RulesService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]
 [<AS>⟦app:app⟧ RulesService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]
+[<AS>⟦in:app⟧ AssignProcessMessageUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ProcessMessageService <<ApplicationService>>]
 [<AS>⟦in:app⟧ ChangeRulesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ RulesService <<ApplicationService>>]
 [<AS>⟦in:app⟧ CorrectAssignmentUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ CorrectionService <<ApplicationService>>]
 [<AS>⟦in:app⟧ LoadAccessOptionsUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AccessCorrectionService <<ApplicationService>>]
@@ -885,6 +1031,11 @@ URL
 [<AS>⟦in:app⟧ ShowEffectiveConfigurationUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DocumentationService <<ApplicationService>>]
 [<DC>⟦in:app⟧ ShowEffectiveConfigurationCommand <<DomainCommand>>]  --[<label> <<is processed by>> ShowEffectiveConfigurationHandler.execute] --> [<AS>⟦in:app⟧ ShowEffectiveConfigurationUseCase <<ApplicationService>>]
 [<AS>⟦in:app⟧ StartAnalysisUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisViewService <<ApplicationService>>]
+[<AS>⟦app:app⟧ DeploymentDiscoveryService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ DeploymentProposal <<DomainService>>]
+[<AS>⟦app:app⟧ DeploymentDiscoveryService <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> Workspace <<Model>>]
+[<AS>⟦app:app⟧ DeploymentDiscoveryService <<ApplicationService>>]  --[<label> <<provides>> DeploymentDiscoveryService.propose DeploymentSettings] --> [<AF> Workspace <<Model>>]
+[<AS>⟦app:app⟧ DeploymentDiscoveryService <<ApplicationService>>]  --[<label> <<provides>> DeploymentDiscoveryService.propose Source] --> [<AF> Workspace <<Model>>]
+[<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> Workspace <<Model>>]
 [<SP>⟦out:app⟧ DocumentationPagePort <<SecondaryPort>>]  --[<label> <<provides>> DocumentationPagePort.format DocumentationFormat] --> [<AF> Workspace <<Model>>]
 [<SP>⟦out:app⟧ ImageRenderPort <<SecondaryPort>>]  --[<label> <<provides>> ImageRenderPort.source ImageSource] --> [<AF> Workspace <<Model>>]
 [<SP>⟦out:app⟧ ImageRenderPort <<SecondaryPort>>]  --[<label> <<uses>> ImageSettings] --> [<AF> Workspace <<Model>>]
@@ -904,6 +1055,7 @@ URL
 [<AS>⟦app:app⟧ StateSnapshotService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦app:app⟧ StateSnapshotService <<ApplicationService>>]  --[<label> <<uses>> Application] --> [<AF> Workspace <<Model>>]
 [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspacePort <<SecondaryPort>>]
+[<AS>⟦in:app⟧ FetchChartDependenciesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦in:app⟧ LoadApplicationFilesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ApplicationFilesService <<ApplicationService>>]
 [<AS>⟦in:app⟧ LoadViewUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦in:app⟧ LoadViewUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ StateSnapshotService <<ApplicationService>>]
@@ -928,12 +1080,17 @@ URL
 [<AS>⟦app:app⟧ PendingChangesService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦app:app⟧ PrefixService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦app:app⟧ PrefixService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspaceEditPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ ProcessSourceService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
+[<AS>⟦app:app⟧ ProcessSourceService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspaceEditPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ RecordingService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦app:app⟧ RecordingService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspaceEditPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ SettingsService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
 [<AS>⟦app:app⟧ SettingsService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspaceEditPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ SettingsService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ RecordingService <<ApplicationService>>]
+[<AS>⟦in:app⟧ AddProcessSourceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ProcessSourceService <<ApplicationService>>]
 [<AS>⟦in:app⟧ AssignChannelUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ChannelDeclarationService <<ApplicationService>>]
+[<AS>⟦in:app⟧ AssignDeploymentUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspaceSnapshotService <<ApplicationService>>]
+[<AS>⟦in:app⟧ AssignDeploymentUseCase <<ApplicationService>>]  -> [<SP>⟦out:app⟧ WorkspaceEditPort <<SecondaryPort>>]
 [<AS>⟦in:app⟧ ChangeSettingsUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ SettingsService <<ApplicationService>>]
 [<AS>⟦in:app⟧ CommitChangesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ PendingChangesService <<ApplicationService>>]
 [<AS>⟦in:app⟧ DeclareExternalChannelUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ChannelDeclarationService <<ApplicationService>>]
@@ -951,6 +1108,7 @@ URL
 [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspacePreparationService <<ApplicationService>>]
 [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ AnalysisService <<ApplicationService>>]
 [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ContractDiscoveryService <<ApplicationService>>]
+[<AS>⟦app:app⟧ WizardService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DeploymentDiscoveryService <<ApplicationService>>]
 [<AS>⟦in:app⟧ GenerateConfigurationUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]
 [<AS>⟦in:app⟧ InspectSourcesUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]
 [<AS>⟦in:app⟧ SaveWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WizardService <<ApplicationService>>]
@@ -970,6 +1128,7 @@ URL
 [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ SystemExportPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ImageRenderingService <<ApplicationService>>]
 [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DiagramPageService <<ApplicationService>>]
+[<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]
 [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> Workspace <<Model>>]
 [<AS>⟦app:app⟧ WorkspacePagesService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DocumentationPagesService <<ApplicationService>>]
 [<AS>⟦app:app⟧ WorkspacePagesService <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> Workspace <<Model>>]
@@ -991,4 +1150,6 @@ URL
 [<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ WorkspacePagesService <<ApplicationService>>]
 [<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ FrontendAnalysisService <<ApplicationService>>]
 [<DC>⟦in:app⟧ RunWorkspaceCommand <<DomainCommand>>]  --[<label> <<is processed by>> RunWorkspaceHandler.execute] --> [<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]
+[<DS>⟦d:dom⟧ DeploymentProposal <<DomainService>>]  --[<label> <<provides>> DeploymentProposal.propose DeploymentSettings] --> [<AF> Workspace <<Model>>]
+[<DS>⟦d:dom⟧ DeploymentProposal <<DomainService>>]  --[<label> <<provides>> DeploymentProposal.propose Source] --> [<AF> Workspace <<Model>>]
 [<DS>⟦d:dom⟧ SystemAssembler <<DomainService>>]  --[<label> <<uses>>] --> [<AF> Workspace <<Model>>]

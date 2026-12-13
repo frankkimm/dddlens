@@ -49,12 +49,18 @@ package "Use case" as F_Use_case <<Layer>> {
   }
 }
 package "Application" as F_Application <<Layer>> {
+  package "Workspace and system" as F_Workspace_and_system <<Part>> {
+    class "⟦app:app⟧ DeploymentDiscoveryService" as C_Workspace_and_system__DeploymentDiscoveryService <<ApplicationService>>
+  }
   package "Wizard" as F_Wizard <<Part>> {
     class "⟦app:app⟧ InspectSourcesHandler" as C_Wizard__InspectSourcesHandler <<ApplicationService>>
     class "⟦app:app⟧ WizardService" as C_Wizard__WizardService <<ApplicationService>>
   }
 }
 package "Domain" as F_Domain <<Layer>> {
+  package "Workspace and system" as F_Workspace_and_system <<Part>> {
+    class "⟦d:dom⟧ DeploymentProposal" as C_Workspace_and_system__DeploymentProposal <<DomainService>>
+  }
   package "Frontends" as F_Frontends <<Part>> {
     class "⟦d:dom⟧ FrontendDetection" as C_Frontends__FrontendDetection <<DomainService>>
   }
@@ -64,6 +70,8 @@ package "Domain" as F_Domain <<Layer>> {
 }
 package "Outbound ports" as F_Outbound_ports <<Layer>> {
   package "Workspace and system" as F_Workspace_and_system <<Part>> {
+    class "⟦out:app⟧ DeploymentAnalysisPort" as C_Workspace_and_system__DeploymentAnalysisPort <<SecondaryPort>>
+    class "⟦out:app⟧ DeploymentSourcesPort" as C_Workspace_and_system__DeploymentSourcesPort <<SecondaryPort>>
     class "⟦out:app⟧ FrontendFolderPort" as C_Workspace_and_system__FrontendFolderPort <<SecondaryPort>>
     class "⟦out:app⟧ ProjectStructurePort" as C_Workspace_and_system__ProjectStructurePort <<SecondaryPort>>
     class "⟦out:app⟧ WorkspacePort" as C_Workspace_and_system__WorkspacePort <<SecondaryPort>>
@@ -77,6 +85,8 @@ package "Outbound ports" as F_Outbound_ports <<Layer>> {
   }
 }
 package "Outbound adapters" as F_Outbound_adapters <<Layer>> {
+  class "⟦a.out:aoy⟧ DeploymentExtensionsAdapter" as C_Outbound_adapters__DeploymentExtensionsAdapter <<Adapter>>
+  class "⟦a.out:aog⟧ DeploymentSourcesAdapter" as C_Outbound_adapters__DeploymentSourcesAdapter <<Adapter>>
   class "⟦a.out:api⟧ FrontendFolderAdapter" as C_Outbound_adapters__FrontendFolderAdapter <<Adapter>>
   class "⟦a.out:aog⟧ GitRemoteRepositoryAdapter" as C_Outbound_adapters__GitRemoteRepositoryAdapter <<Adapter>>
   class "⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter" as C_Outbound_adapters__GitWorkspaceRepositoryAdapter <<Adapter>>
@@ -86,11 +96,17 @@ package "Outbound adapters" as F_Outbound_adapters <<Layer>> {
 }
 C_Callers__QueryController --> C_Wizard__InspectSourcesUseCase
 C_Comparison__WorkspaceRepositoryPort --> C_Outbound_adapters__GitWorkspaceRepositoryAdapter
+C_Workspace_and_system__DeploymentAnalysisPort --> C_Outbound_adapters__DeploymentExtensionsAdapter
+C_Workspace_and_system__DeploymentSourcesPort --> C_Outbound_adapters__DeploymentSourcesAdapter
+C_Workspace_and_system__DeploymentDiscoveryService --> C_Workspace_and_system__DeploymentAnalysisPort
+C_Workspace_and_system__DeploymentDiscoveryService --> C_Workspace_and_system__DeploymentSourcesPort
+C_Workspace_and_system__DeploymentDiscoveryService --> C_Workspace_and_system__DeploymentProposal
 C_Workspace_and_system__FrontendFolderPort --> C_Outbound_adapters__FrontendFolderAdapter
 C_Wizard__InspectSourcesUseCase --> C_Wizard__InspectSourcesHandler
 C_Wizard__ProjectFolderPort --> C_Outbound_adapters__ProjectFolderAdapter
 C_Wizard__RemoteRepositoryPort --> C_Outbound_adapters__GitRemoteRepositoryAdapter
 C_Wizard__WizardService --> C_Comparison__WorkspaceRepositoryPort
+C_Wizard__WizardService --> C_Workspace_and_system__DeploymentDiscoveryService
 C_Wizard__WizardService --> C_Workspace_and_system__FrontendFolderPort
 C_Wizard__WizardService --> C_Wizard__ProjectFolderPort
 C_Wizard__WizardService --> C_Wizard__RemoteRepositoryPort

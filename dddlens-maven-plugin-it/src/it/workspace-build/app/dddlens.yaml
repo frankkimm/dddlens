@@ -5,3 +5,6 @@ scope:
 classes:
   - { class: Shipment, role: AGGREGATE_ROOT }
   - { class: ShipmentId, role: IDENTITY }
+
+output:
+  formats: [nomnoml, plantuml, html]   # without svg: no images, no renderers needed

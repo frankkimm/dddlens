@@ -32,8 +32,8 @@ class TechnologyArchitectureTest {
 
     /** Packages of the technologies of the language Java, each an extension of its own. */
     static final List<String> TECHNOLOGIES = List.of("domainlifecycles", "feign", "javalin", "jaxrs", "jms",
-        "jmolecules", "jpa", "kafka", "libraries", "mapstruct", "microprofile", "mybatis", "quarkus", "rabbitmq",
-        "spring", "spring.data", "spring.web");
+        "jmolecules", "jpa", "kafka", "libraries", "mapstruct", "microprofile", "mybatis", "processpattern", "quarkus",
+        "rabbitmq", "spring", "spring.data", "spring.web", "zeebe");
 
     private static final String OUTPUT = BASE + ".adapter.out.output";
 
@@ -47,7 +47,10 @@ class TechnologyArchitectureTest {
         "org.eclipse.microprofile", "org/eclipse/microprofile", "org.mapstruct", "org/mapstruct", "org.apache.ibatis",
         "org/apache/ibatis", "org.jmolecules", "io.domainlifecycles", "io/domainlifecycles", "com.rabbitmq",
         "io.javalin", "io/javalin", "org.graalvm", "org/graalvm", "@angular", "@ngrx",
-        "org.hibernate", "org/hibernate", "picocli", "com.fasterxml.jackson", "io.micronaut");
+        "org.hibernate", "org/hibernate", "picocli", "com.fasterxml.jackson", "io.micronaut",
+        "io.camunda", "io/camunda", "Helm", "helm.sh", "com.marcnuri", "Kubernetes", "kubernetes", "k8s", "argoproj",
+        "Argo CD", "ArgoCD", "Istio", "istio", "OpenShift", "openshift", "Backstage", "backstage", "VirtualService",
+        "Ingress");
 
     private static JavaClasses classes;
 

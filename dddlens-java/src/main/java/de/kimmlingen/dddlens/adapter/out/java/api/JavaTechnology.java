@@ -6,6 +6,7 @@ import de.kimmlingen.dddlens.domain.adapter.MessageChannel;
 import de.kimmlingen.dddlens.domain.adapter.Operation;
 import de.kimmlingen.dddlens.domain.adapter.OutboundAdapterInfo.ClientUse;
 import de.kimmlingen.dddlens.domain.module.TechnologyHints;
+import de.kimmlingen.dddlens.domain.process.ProcessCode;
 import de.kimmlingen.dddlens.spi.DddlensExtension;
 import java.util.List;
 import java.util.Optional;
@@ -282,6 +283,21 @@ public interface JavaTechnology extends DddlensExtension {
      */
     default void hints(final TechnologyHints.Builder hints) {
         // no hints
+    }
+
+    // ------------------------------------------------------------------------------------------- processes
+
+    /**
+     * Returns what the code of the application does with business processes of an engine: the performers of steps
+     * with their work types, deployed models, sent messages, started processes, thrown errors, written variables
+     * and named elements. A work type taken from the configuration is given as placeholder {@code ${key}}, with the
+     * source {@link ProcessCode.TypeSource#CONFIGURATION}; dddlens puts in the values of the configuration files.
+     *
+     * @param code the code of the application
+     * @return what the code does; {@link ProcessCode#NONE} by default
+     */
+    default ProcessCode processes(final JavaCode code) {
+        return ProcessCode.NONE;
     }
 
     // ------------------------------------------------------------------------------------- missing classes

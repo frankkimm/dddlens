@@ -48,13 +48,29 @@ jav — dddlens-java
 ]
 [<LGS> Modules |
 out — dddlens-output
+pro — dddlens-process
+rb — dddlens-renderer-bpmn
 ]
 ]
 
+[<AD> ⟦a.out:pro⟧ BpmnProcessModelAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ ProcessModelPort <<SecondaryPort>> |
+|
++ ModelsRead read(application: String, List<Path>, List<ProcessModelSource>)
++ ModelsRead read(application: String, List<Path>, List<ProcessModelSource>, Path)
+]
+[<AD> ⟦a.out:aog⟧ DeploymentSourcesAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ DeploymentSourcesPort <<SecondaryPort>> |
+|
++ FetchedState fetch(repository: String, ref: String, Path, fetch: boolean, timeout: Duration)
++ List<File> files(Path, List<String>)
++ Optional<String> read(Path)
+]
 [<AD> ⟦a.out:aog⟧ GitCheckoutAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ RepositoryCheckoutPort <<SecondaryPort>> |
 |
 + CheckedOutRepository checkout(RepositorySource, Path, fetch: boolean, timeout: Duration)
++ FetchedState checkoutRef(repository: String, ref: String, Path, fetch: boolean, timeout: Duration)
 ]
 [<AD> ⟦a.out:aog⟧ GitCodeChangesAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ CodeChangesPort <<SecondaryPort>> |
@@ -124,6 +140,13 @@ out — dddlens-output
 + List<RunRecord> read(Path)
 + void write(Path, List<RunRecord>)
 ]
+[<AD> ⟦a.out:aop2⟧ MachineFolderAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ MachineFolderPort <<SecondaryPort>> |
+|
++ MachineFolder describe()
++ MachineFolder clearCache()
++ StartScripts installStartScripts()
+]
 [<AD> ⟦a.out:aop2⟧ NativePathDialogAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ PathDialogPort <<SecondaryPort>> |
 |
@@ -157,6 +180,12 @@ out — dddlens-output
 + Folder inspect(Path)
 + boolean hasClasses(Path)
 ]
+[<AD> ⟦a.out:aor⟧ FileImageCacheAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ ImageCachePort <<SecondaryPort>> |
+|
++ Optional<String> read(key: String)
++ void write(key: String, svg: String)
+]
 [<AD> ⟦a.out:aor⟧ ModuleDiagramAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ ModuleDiagramPort <<SecondaryPort>> |
 |
@@ -172,6 +201,13 @@ out — dddlens-output
 |
 + List<Diagram> render(List<UseCaseView>, ArchitectureModel, RenderingEnvironment)
 ]
+[<AD> ⟦a.out:rb⟧ BpmnImageRenderAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ ImageRenderPort <<SecondaryPort>> |
+|
++ String name()
++ ImageSource source()
++ List<RenderedImage> render(List<ImageRequest>, ImageSettings)
+]
 [<AD> ⟦a.out:aoy⟧ YamlConfigurationEditAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ ConfigurationEditPort <<SecondaryPort>> |
 |
@@ -186,18 +222,39 @@ out — dddlens-output
 + EditableText read(Path)
 + String withUi(EditableText, UiSettings)
 + String withCheckouts(EditableText, checkouts: String)
++ String withBuildDependencies(EditableText, build: boolean)
 + EditableText write(Path, fingerprint: String, text: String)
 + String withApplications(EditableText, List<NewApplication>, List<String>)
 + String withCommits(EditableText, Map<String, String>)
 + String newWorkspace(Path, List<NewApplication>)
 + String withFrontends(Path, text: String, List<NewFrontend>)
++ String withDeployments(Path, text: String, List<Source>)
 + String withPrefixes(EditableText, frontend: String, List<PrefixMapping>)
 + String withChannelAssignment(EditableText, application: String, key: String, contract: String)
 + String withApis(EditableText, application: String, List<ApiSource>)
++ String withDeploymentHints(EditableText, application: String, List<String>, List<String>)
 + String withExternalChannel(EditableText, system: String, sends: boolean, contract: String, subscription: String)
++ String withProcessSource(EditableText, application: String, source: Object)
 + EditableText create(Path, text: String)
 ]
+[<AD> ⟦a.out:aoy⟧ CatalogExtensionsAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ CatalogPort <<SecondaryPort>> |
+|
++ List<CatalogEntry> entries(file: String, text: String)
+]
+[<AD> ⟦a.out:aoy⟧ DeploymentExtensionsAdapter <<Adapter>> ]
+[<SP> ⟦out:app⟧ DeploymentAnalysisPort <<SecondaryPort>> |
+|
++ boolean available()
++ String unavailable()
++ List<DeliveryDefinition> definitions(DefinitionFiles)
++ RenderResult render(ChartRequest)
++ DependencyBuild buildDependencies(Path, timeout: Duration)
++ Map<String, ResourceIcon> icons()
+]
 
+[<SP>⟦out:app⟧ ProcessModelPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:pro⟧ BpmnProcessModelAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ DeploymentSourcesPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aog⟧ DeploymentSourcesAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ RepositoryCheckoutPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aog⟧ GitCheckoutAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ CodeChangesPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aog⟧ GitCodeChangesAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ HistoryPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aog⟧ GitHistoryAdapter <<Adapter>>]
@@ -211,13 +268,18 @@ out — dddlens-output
 [<SP>⟦out:app⟧ ModulePomPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aom⟧ MavenModulePomAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ ProjectStructurePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aom⟧ MavenProjectStructureAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ RunRecordPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:out⟧ RunRecordAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ MachineFolderPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aop2⟧ MachineFolderAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ PathDialogPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aop2⟧ NativePathDialogAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ IdeLauncherPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aop2⟧ ProcessIdeLauncherAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ MachineSettingsPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aop2⟧ UserSettingsAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ ArchitectureProfilePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aop3⟧ LayeredProfileAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ ProjectFolderPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ ProjectFolderAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ ImageCachePort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ FileImageCacheAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ ModuleDiagramPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ ModuleDiagramAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ PageOutputPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ GeneratedPagesOutputAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ UseCaseDiagramPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aor⟧ UseCaseDiagramAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ ImageRenderPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:rb⟧ BpmnImageRenderAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ ConfigurationEditPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aoy⟧ YamlConfigurationEditAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ WorkspaceEditPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aoy⟧ YamlWorkspaceEditAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ CatalogPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aoy⟧ CatalogExtensionsAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ DeploymentAnalysisPort <<SecondaryPort>>]  <:-- [<AD>⟦a.out:aoy⟧ DeploymentExtensionsAdapter <<Adapter>>]

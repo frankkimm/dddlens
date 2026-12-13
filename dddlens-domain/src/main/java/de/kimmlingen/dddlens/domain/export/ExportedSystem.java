@@ -2,6 +2,7 @@ package de.kimmlingen.dddlens.domain.export;
 
 import de.kimmlingen.dddlens.domain.frontend.AnalysedFrontend;
 import de.kimmlingen.dddlens.domain.system.ContractChannelDrawing;
+import de.kimmlingen.dddlens.domain.system.ProcessLink;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -21,11 +22,14 @@ import java.util.Objects;
  * @param contractDetails    the channels of the contracts with title, address, messages and operations
  * @param channelLinks       the connections over channels, sorted
  * @param findings           the findings of the system overview
+ * @param processLinks       the process map: the processes of the applications with what they reach, sorted
+ * @param deployment         the deliveries and the catalogue; {@link ExportedDeployment#NONE} without
  */
 public record ExportedSystem(String label, int formatVersion, List<Participant> participants,
         List<InterfaceLink> interfaceRelations, List<ContextLink> contextRelations, List<ConceptLink> conceptLinks,
         List<AnalysedFrontend> frontends, List<Channel> channels, List<String> contractChannels,
-        List<ContractChannelDetail> contractDetails, List<ChannelLink> channelLinks, List<Finding> findings) {
+        List<ContractChannelDetail> contractDetails, List<ChannelLink> channelLinks, List<Finding> findings,
+        List<ProcessLink> processLinks, ExportedDeployment deployment) {
 
     /**
      * Validates and normalises the components.
@@ -42,8 +46,12 @@ public record ExportedSystem(String label, int formatVersion, List<Participant> 
      * @param contractDetails    {@code null} becomes empty
      * @param channelLinks       {@code null} becomes empty
      * @param findings           {@code null} becomes empty
+     * @param processLinks       {@code null} becomes empty
+     * @param deployment         {@code null} becomes {@link ExportedDeployment#NONE}
      */
     public ExportedSystem {
+        deployment = deployment == null ? ExportedDeployment.NONE : deployment;
+        processLinks = processLinks == null ? List.of() : processLinks.stream().sorted().toList();
         contractDetails = contractDetails == null ? List.of() : List.copyOf(contractDetails);
         channelLinks = channelLinks == null ? List.of() : channelLinks.stream().sorted().toList();
         findings = findings == null ? List.of() : List.copyOf(findings);
@@ -61,6 +69,32 @@ public record ExportedSystem(String label, int formatVersion, List<Participant> 
         contextRelations = contextRelations == null ? List.of() : contextRelations.stream().sorted().toList();
         conceptLinks = conceptLinks == null ? List.of() : conceptLinks.stream().sorted().toList();
         frontends = frontends == null ? List.of() : List.copyOf(frontends);
+    }
+
+    /**
+     * Creates an export without process map, deliveries and catalogue.
+     *
+     * @param label              name for reports
+     * @param formatVersion      version of the format
+     * @param participants       the participants
+     * @param interfaceRelations the connections over interfaces
+     * @param contextRelations   the relationships of the context map
+     * @param conceptLinks       the conceptual dependencies
+     * @param frontends          the frontends
+     * @param channels           the named message channels
+     * @param contractChannels   the channels of the contracts
+     * @param contractDetails    the channels of the contracts in detail
+     * @param channelLinks       the connections over channels
+     * @param findings           the findings
+     */
+    public ExportedSystem(final String label, final int formatVersion, final List<Participant> participants,
+            final List<InterfaceLink> interfaceRelations, final List<ContextLink> contextRelations,
+            final List<ConceptLink> conceptLinks, final List<AnalysedFrontend> frontends,
+            final List<Channel> channels, final List<String> contractChannels,
+            final List<ContractChannelDetail> contractDetails, final List<ChannelLink> channelLinks,
+            final List<Finding> findings) {
+        this(label, formatVersion, participants, interfaceRelations, contextRelations, conceptLinks, frontends,
+            channels, contractChannels, contractDetails, channelLinks, findings, null, null);
     }
 
     /**

@@ -12,6 +12,17 @@ import de.kimmlingen.dddlens.domain.export.ExportedRole;
 import de.kimmlingen.dddlens.domain.export.ExportedSystem;
 import de.kimmlingen.dddlens.domain.export.ExportedType;
 import de.kimmlingen.dddlens.domain.export.ExportedViews;
+import de.kimmlingen.dddlens.domain.model.TypeRef;
+import de.kimmlingen.dddlens.domain.process.ElementKind;
+import de.kimmlingen.dddlens.domain.process.EventDefinition;
+import de.kimmlingen.dddlens.domain.process.Process;
+import de.kimmlingen.dddlens.domain.process.ProcessAssembly;
+import de.kimmlingen.dddlens.domain.process.ProcessCode;
+import de.kimmlingen.dddlens.domain.process.ProcessElement;
+import de.kimmlingen.dddlens.domain.process.ProcessFacts;
+import de.kimmlingen.dddlens.domain.process.ProcessModel;
+import de.kimmlingen.dddlens.domain.process.ProcessParts;
+import de.kimmlingen.dddlens.domain.process.Work;
 import de.kimmlingen.dddlens.domain.workspace.Application;
 import de.kimmlingen.dddlens.domain.workspace.ArtifactCoordinate;
 import de.kimmlingen.dddlens.domain.workspace.FailureStage;
@@ -21,6 +32,7 @@ import de.kimmlingen.dddlens.domain.workspace.RunRecord;
 import de.kimmlingen.dddlens.domain.workspace.Workspace;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -199,5 +211,68 @@ public final class ViewSamples {
             final Map<String, String> details) {
         return new ExportedRole(role.equals("APPLICATION_SERVICE") || role.endsWith("_PORT") ? "HEXAGONAL" : "DDD",
             role, source, ref, 0, new TreeMap<>(details), List.of());
+    }
+
+    /**
+     * The sample workspace whose application {@code order} has the process {@code shipping} with a step bound to
+     * {@code com.acme.order.PickWorker}, a message and an error.
+     *
+     * @return the workspace
+     */
+    public static WorkspaceSnapshot withProcesses() {
+        return withProcesses("com.acme.order.PickWorker");
+    }
+
+    /**
+     * The sample workspace of {@link #withProcesses()} with another performer of the step {@code pick}.
+     *
+     * @param performer qualified name of the performing class
+     * @return the workspace
+     */
+    public static WorkspaceSnapshot withProcesses(final String performer) {
+        return withProcesses(performer, List.of());
+    }
+
+    /**
+     * The sample workspace of {@link #withProcesses()} whose code deploys the model {@code shipping.bpmn}.
+     *
+     * @return the workspace
+     */
+    public static WorkspaceSnapshot withDeployedProcesses() {
+        return withProcesses("com.acme.order.PickWorker", List.of(new ProcessCode.ProcessDeployment(TypeRef.of(
+            "com.acme.order.Deployer"), List.of("shipping.bpmn"), List.of(), null)));
+    }
+
+    private static WorkspaceSnapshot withProcesses(final String performer,
+            final List<ProcessCode.ProcessDeployment> deployments) {
+        final WorkspaceSnapshot base = snapshot();
+        final Process shipping = new Process("shipping", "Shipping", true, List.of(
+            ProcessElement.of("pick", "Pick goods", ElementKind.SERVICE_TASK).withWork(new Work("shipping.pick",
+                false, null, List.of(), null)),
+            new ProcessElement("sent", "Parcel sent", ElementKind.INTERMEDIATE_THROW_EVENT, EventDefinition.MESSAGE,
+                null, null, null, null, null, null, "Message_sent", null, null, null),
+            new ProcessElement("failed", "Failed", ElementKind.END_EVENT, EventDefinition.ERROR, null, null, null,
+                null, null, null, null, "Error_stock", null, null),
+            ProcessElement.of("note", "Note", ElementKind.ANNOTATION)), List.of());
+        final ProcessModel model = new ProcessModel(new ProcessModel.Origin("order", null), "shipping.bpmn",
+            List.of(shipping), List.of(), List.of(), List.of(new ProcessParts.ProcessMessage("Message_sent",
+                "parcel.sent", null)), List.of(new ProcessParts.ProcessError("Error_stock", "Stock", "NO_STOCK")), true,
+            List.of(), "");
+        final ProcessFacts facts = ProcessAssembly.assemble("order", List.of(model), new ProcessCode(List.of(
+            new ProcessCode.Performer(TypeRef.of(performer), "pick", new ProcessCode.NamedValue(
+                "shipping.pick", ProcessCode.TypeSource.LITERAL), ProcessCode.Performer.Kind.STEP)), deployments,
+            List.of(), List.of(new ProcessCode.OpenPerformer(TypeRef.of("com.acme.order.Workers"), "open",
+                "com/acme/order/Workers.java", 9, "registered through com.acme.tools.Jobs.open"))),
+            new ArrayList<>());
+        final Map<String, WorkspaceSnapshot.LoadedApplication> applications = new LinkedHashMap<>(
+            base.applications());
+        final WorkspaceSnapshot.LoadedApplication order = applications.get("order");
+        final ExportedModel exported = order.model();
+        applications.put("order", new WorkspaceSnapshot.LoadedApplication(order.application(), new ExportedModel(
+            exported.label(), exported.formatVersion(), exported.generatorVersion(), exported.language(),
+            exported.application(), exported.types(), exported.relations(), exported.findings(), exported.edges(),
+            exported.views().withProcesses(facts)), order.exportFile(), order.exported(), order.record(),
+            order.quick(), order.pending()));
+        return new WorkspaceSnapshot(base.workspace(), applications, base.system(), base.stamps());
     }
 }

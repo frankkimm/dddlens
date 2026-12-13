@@ -6,3 +6,6 @@ classes:
   - { class: Invoice, role: AGGREGATE_ROOT }
   - { class: InvoiceId, role: IDENTITY }
   - { class: InvoiceRepository, role: REPOSITORY, aggregate: Invoice }
+
+output:
+  formats: [nomnoml, plantuml, html]   # without svg: no images, no renderers needed

@@ -82,6 +82,34 @@ class DocumentationPagesServiceTest {
     }
 
     @Test
+    @DisplayName("links the architecture page to the overview of the system relative to the output folder")
+    void shouldLinkTheArchitecturePageToTheSystem() {
+        final RecordingFormat html = new RecordingFormat(DocumentationFormat.HTML);
+        final DocumentationPagesService withHtml = new DocumentationPagesService(List.of(html), output);
+
+        withHtml.architecturePage(model(DocumentationSettings.on()), generated(), provenance(), OUTPUT,
+            OUTPUT.resolveSibling("system").resolve("index.html"));
+
+        assertThat(html.context.pageLinks()).containsExactly(Map.entry(DocumentationPagesService.SYSTEM_PAGE,
+            "../system/index.html"));
+        assertThat(html.page.sections().get(0).blocks()).anySatisfy(block -> assertThat(block.toString())
+            .contains("page:" + DocumentationPagesService.SYSTEM_PAGE));
+    }
+
+    @Test
+    @DisplayName("names no system on the architecture page without an overview of it")
+    void shouldNameNoSystemWithoutOverview() {
+        final RecordingFormat html = new RecordingFormat(DocumentationFormat.HTML);
+        final DocumentationPagesService withHtml = new DocumentationPagesService(List.of(html), output);
+
+        withHtml.architecturePage(model(DocumentationSettings.on()), generated(), provenance(), OUTPUT);
+
+        assertThat(html.context.pageLinks()).isEmpty();
+        assertThat(html.page.sections().get(0).blocks()).noneSatisfy(block -> assertThat(block.toString())
+            .contains("page:"));
+    }
+
+    @Test
     @DisplayName("refuses a format without a writer")
     void shouldRefuseAFormatWithoutWriter() {
         final DocumentationSettings asciidoc = new DocumentationSettings(true, DocumentationFormat.ASCIIDOC, null,
@@ -119,13 +147,23 @@ class DocumentationPagesServiceTest {
      */
     private static final class RecordingFormat implements DocumentationPagePort {
 
+        private final DocumentationFormat format;
+
         private Page page;
 
         private PageContext context;
 
+        RecordingFormat() {
+            this(DocumentationFormat.MARKDOWN);
+        }
+
+        RecordingFormat(final DocumentationFormat format) {
+            this.format = format;
+        }
+
         @Override
         public DocumentationFormat format() {
-            return DocumentationFormat.MARKDOWN;
+            return format;
         }
 
         @Override

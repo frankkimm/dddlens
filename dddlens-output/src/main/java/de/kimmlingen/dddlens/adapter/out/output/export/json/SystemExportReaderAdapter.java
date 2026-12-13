@@ -2,13 +2,19 @@ package de.kimmlingen.dddlens.adapter.out.output.export.json;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import de.kimmlingen.dddlens.application.comparison.port.out.SystemExportReaderPort;
+import de.kimmlingen.dddlens.domain.documentation.DeploymentSections;
+import de.kimmlingen.dddlens.domain.export.ExportedDeployment;
 import de.kimmlingen.dddlens.domain.export.ExportedSystem;
 import de.kimmlingen.dddlens.domain.export.ExportedSystem.Channel;
 import de.kimmlingen.dddlens.domain.export.ExportedSystem.ConceptLink;
 import de.kimmlingen.dddlens.domain.export.ExportedSystem.ContextLink;
 import de.kimmlingen.dddlens.domain.export.ExportedSystem.InterfaceLink;
 import de.kimmlingen.dddlens.domain.export.ExportedSystem.Participant;
+import de.kimmlingen.dddlens.domain.process.ProcessDelivery;
+import de.kimmlingen.dddlens.domain.process.StepCall;
 import de.kimmlingen.dddlens.domain.system.ContractChannelDrawing;
+import de.kimmlingen.dddlens.domain.system.ProcessLink;
+import java.util.Locale;
 
 import static de.kimmlingen.dddlens.adapter.out.output.export.json.JsonTree.list;
 import static de.kimmlingen.dddlens.adapter.out.output.export.json.JsonTree.text;
@@ -49,7 +55,29 @@ public class SystemExportReaderAdapter implements SystemExportReaderPort {
                 text(relation, "contractChannel"), text(relation, "subscription"), text(relation, "basis"))),
             list(root, "findings", finding -> new ExportedSystem.Finding(text(finding, "severity"),
                 text(finding, "category"), text(finding, "participant"), text(finding, "subject"),
-                text(finding, "message"))));
+                text(finding, "message"))),
+            list(root, "processLinks", SystemExportReaderAdapter::processLink),
+            new ExportedDeployment(DeploymentJson.deployment(root.path("deployment")),
+                DeploymentJson.trees(root.path("deployment")), DeploymentJson.catalog(root.path("catalog"))));
+    }
+
+    /** A process of the process map with the applications taking part, its calls, messages and deliveries. */
+    private static ProcessLink processLink(final JsonNode node) {
+        return new ProcessLink(text(node, "application"), text(node, "process"), text(node, "name"),
+            node.path("deployed").asBoolean(), texts(node, "performers"), texts(node, "reached"),
+            list(node, "calls", call -> new ProcessLink.Call(text(call, "element"), text(call, "process"),
+                text(call, "application"), text(call, "key"))),
+            list(node, "messages", message -> new ProcessLink.Message(text(message, "message"),
+                text(message, "application"), text(message, "process"), ProcessLink.Basis.valueOf(text(message,
+                    "basis").toUpperCase(Locale.ROOT)))),
+            list(node, "deliveries", delivery -> new ProcessDelivery(text(delivery, "environment"),
+                text(delivery, "definition"), text(delivery, "chart"), text(delivery, "release"),
+                text(delivery, "namespace"), DeploymentSections.treeLink(text(delivery, "environment"),
+                    text(node, "application")))),
+            list(node, "stepCalls", call -> new StepCall(text(node, "process"), text(call, "element"),
+                text(call, "participant"), "application".equals(text(call, "kind")), call.has("channel")
+                    ? text(call, "channel") : text(call, "interface"), text(call, "client"), call.has("channel"),
+                call.has("caller") ? text(call, "caller") : text(node, "application"))));
     }
 
     /** A channel of a contract with its messages, the payload schema where it differs, and its operations. */

@@ -1,6 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
-/** The probes of the stages (spec 028, FR-084): the UI as the user operates it, against the packaged jar. */
+/**
+ * The probes of the stages (spec 028, FR-084): the UI as the user operates it, against the packaged jar. Stages and
+ * ports are listed in README.md; stage 11 (deployment, port 8691) is reserved.
+ */
 export default defineConfig({
   testDir: '.',
   testMatch: '**/*.spec.ts',
@@ -28,6 +31,10 @@ export default defineConfig({
     { command: 'node serve.mjs wizard 8695', url: 'http://127.0.0.1:8695/api/query/status', timeout: 60_000, reuseExistingServer: false, stdout: 'ignore' },
     { command: 'node serve.mjs frontend 8694', url: 'http://127.0.0.1:8694/api/query/status', timeout: 240_000, reuseExistingServer: false, stdout: 'ignore' },
     { command: 'node serve.mjs events 8693', url: 'http://127.0.0.1:8693/api/query/status', timeout: 180_000, reuseExistingServer: false, stdout: 'ignore' },
+    { command: 'node serve.mjs processes 8692', url: 'http://127.0.0.1:8692/api/query/status', timeout: 180_000, reuseExistingServer: false, stdout: 'ignore' },
+    { command: 'node serve.mjs deployment 8691', url: 'http://127.0.0.1:8691/api/query/status', timeout: 300_000, reuseExistingServer: false, stdout: 'ignore' },
+    { command: 'node serve.mjs deployment-missing 8690', url: 'http://127.0.0.1:8690/api/query/status', timeout: 300_000, reuseExistingServer: false, stdout: 'ignore' },
+    { command: 'node serve.mjs deployment-many 8700', url: 'http://127.0.0.1:8700/api/query/status', timeout: 300_000, reuseExistingServer: false, stdout: 'ignore' },
     { command: 'node serve.mjs empty 8699', url: 'http://127.0.0.1:8699/api/query/status', timeout: 60_000, reuseExistingServer: false, stdout: 'ignore' },
   ],
 });

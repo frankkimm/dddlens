@@ -53,7 +53,7 @@ public class ModelExportReaderAdapter implements ModelExportReaderPort {
             text(root, "language"),
             new ExportedApplication(text(application, "basePackage"), text(application, "version"),
                 texts(application, "scope"), texts(application, "ignoredPackages"), text(revision, "commit"),
-                revision.path("dirty").asBoolean(false), code(application.get("code"))),
+                revision.path("dirty").asBoolean(false), code(application.get("code")), text(revision, "repository")),
             list(root, "types", ModelExportReaderAdapter::type),
             list(root, "relations", ModelExportReaderAdapter::relation),
             list(root, "findings", ModelExportReaderAdapter::finding),
@@ -104,7 +104,8 @@ public class ModelExportReaderAdapter implements ModelExportReaderPort {
             .withHandoverPaths(list(root, "handoverPaths", path -> new ExportedViews.HandoverPath(text(path, "channel"),
                 text(path, "sender"), texts(path, "triggers"), list(path, "handovers",
                     handover -> new ExportedViews.Handover(text(handover, "table"), text(handover, "writer"),
-                        text(handover, "reader"))), texts(path, "messageTypes"))));
+                        text(handover, "reader"))), texts(path, "messageTypes"))))
+            .withProcesses(ProcessesExport.read(root.path("processes"), ""));
     }
 
     private static ExportedViews.UseCase useCase(final JsonNode node) {

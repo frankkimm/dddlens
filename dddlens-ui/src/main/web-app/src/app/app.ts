@@ -65,6 +65,21 @@ export class App {
   protected readonly apps = computed(() => this.status.value()?.applications ?? []);
   /** The frontends of the workspace; they stand with the applications and lead to their views. */
   protected readonly frontends = computed(() => this.status.value()?.frontends ?? []);
+  /** The processes of the process map; without processes the entry stays out of the navigation. */
+  private readonly processMap = load(() => this.status.value()?.file ?? '', () => this.api.processMap(true));
+  protected readonly processes = computed(() => this.processMap.value()?.processes.length ?? 0);
+  protected readonly processCount = computed(() => this.i18n.t('processMapCount')
+    .replace('{n}', String(this.processes())));
+  /** The environments the operations view shows; without deliveries the entry stays out of the navigation. */
+  private readonly deployment = load(() => this.status.value()?.file ?? '', () => this.api.deployment(true));
+  protected readonly environments = computed(() => this.deployment.value()?.rows.length
+    ? this.deployment.value()!.environments.length : 0);
+  protected readonly environmentCount = computed(() => this.i18n.t('ops.environments')
+    .replace('{n}', String(this.environments())));
+  /** Without environments the entry still shows when the run reported findings about the deliveries, e.g. because
+   * the extension for deliveries could not be loaded; the page explains them. */
+  protected readonly operations = computed(() => this.environments() > 0
+    || (this.deployment.value()?.findings.length ?? 0) > 0);
 
   protected readonly query = signal('');
   protected readonly groups = signal<SearchGroup[]>([]);

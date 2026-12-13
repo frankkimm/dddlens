@@ -10,12 +10,13 @@ import { Runs } from '../core/runs';
 import { NamePipe } from '../ui/format';
 import { ProblemNote } from '../ui/problem-note';
 import { RefLink } from '../ui/ref-link';
+import { PerformedSteps } from '../ui/performed-steps';
 import { SourceCode } from '../ui/source-code';
 
 /** One type: its roles with their source and the place that takes effect, where it occurs, relations, code. */
 @Component({
   selector: 'dl-type',
-  imports: [RouterLink, RefLink, ProblemNote, NamePipe, SourceCode],
+  imports: [RouterLink, RefLink, ProblemNote, NamePipe, SourceCode, PerformedSteps],
   template: `
     @if (view.problem(); as problem) {
       <dl-problem [problem]="problem" />
@@ -26,6 +27,7 @@ import { SourceCode } from '../ui/source-code';
           <p class="sub mono">{{ v.ref.id }}</p>
           <a class="btn small" [routerLink]="['/app', app(), 'files']" [queryParams]="{ file: 'export', find: v.ref.id }">
             {{ i18n.t('showInExport') }}</a>
+          <dl-performed-steps [app]="app()" [id]="v.ref.id" />
         </section>
         <div class="grid2">
           <section class="card">
@@ -84,7 +86,7 @@ import { SourceCode } from '../ui/source-code';
         </section>
       </div>
     } @else {
-      <div class="skeleton" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
+      <div class="skeleton" role="status" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
     }`,
   styles: `
     .title { font-size: 20px; margin-bottom: 4px; overflow-wrap: anywhere; }

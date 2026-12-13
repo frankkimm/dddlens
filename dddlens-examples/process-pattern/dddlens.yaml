@@ -1,0 +1,28 @@
+# Billing service that registers its workers its own way; the section processes says how.
+version: 1
+basePackage: com.example.billing
+scope:
+  packages: [domain.., application..]
+
+rules:
+  - { id: tasks, package: application.tasks, nameSuffix: Task, role: APPLICATION_SERVICE }
+
+classes:
+  - { class: domain.Bill, role: VALUE_OBJECT }
+
+processes:
+  workers:
+    - implementing: com.example.billing.application.tasks.BillingTask
+      key: name
+      workType: "billing.tasks.{key}.type"
+      registeredBy: com.example.billing.adapter.in.process.BillingSetup
+    - workType: "billing.shortcuts.*.type"
+      registeredBy: com.example.billing.adapter.in.process.BillingSetup
+      kind: jump
+    - workType: "billing.retired.*.type"
+      registeredBy: com.example.billing.adapter.in.process.BillingSetup
+  deployments:
+    - configuration: "billing.models.*.file"
+
+output:
+  formats: [nomnoml, plantuml, html]   # without svg: no images, no renderers needed

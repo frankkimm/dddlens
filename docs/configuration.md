@@ -125,8 +125,14 @@ foreignConcepts:                            # optional; types that belong to ano
   - owner: payment
     types: [domain.PaymentId]
 
+processes:                                  # optional; BPMN processes, see processes.md
+  enabled: true                             # false reads no models
+  workers: []                               # patterns of performers the code registers its own way
+  deployments: []                           # configuration keys naming deployed models
+  messages: []                              # message → channel or contract channel
+
 output:
-  formats: [nomnoml, plantuml, html]        # default these three; add svg for images
+  formats: [nomnoml, plantuml, html, svg]   # the default; leave out svg for no images
   language: en                              # en|de; labels and report
   layout: TOP_DOWN                          # TOP_DOWN|AGGREGATES_LEFT; default of display.layout
   fileNames: default                        # default|legacy-de
@@ -136,11 +142,12 @@ output:
   modelExport: true                         # write model.json next to the report (default true)
   # With the format svg dddlens renders images itself, see docs/rendering.md:
   svg:
-    sources: [plantuml]                     # plantuml|nomnoml; which text forms become images
+    sources: [plantuml, nomnoml]            # plantuml|nomnoml; which text forms become images; default both
     layout: graphviz                        # graphviz (WebAssembly, default)|smetana|graphviz-local
     background: white                       # white|transparent
     timeout: 60s                            # per diagram
     isolation: process                      # process (JVM of its own, default)|in-process
+    cache: true                             # images of BPMN models from cache/bpmn of the central folder (--no-cache: off)
     versions: {}                            # optional: plantuml, nomnoml, graphviz
   page:                                     # diagram page with one image per diagram
     enabled: true                           # default with svg

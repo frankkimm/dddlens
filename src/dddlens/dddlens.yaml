@@ -63,6 +63,8 @@ classes:
   - { class: domain.usecase.UseCaseKinds, role: DOMAIN_SERVICE }   # reading or writing use case
   - { class: domain.diagram.DisplaySettings, role: DOMAIN_SERVICE }   # inheritance of the display options
   - { class: domain.diagram.SequenceEntries, role: DOMAIN_SERVICE }   # which use cases get a sequence
+  - { class: domain.deployment.ConfigurationFlow, role: DOMAIN_SERVICE }   # the way of a value to the application
+  - { class: domain.deployment.Reachability, role: DOMAIN_SERVICE }   # paths from outside to the operations
   - { class: domain.context.TypeUsages, role: VALUE_OBJECT }   # uses between types, computed from the model
   # data handed to or returned by ports, nested in the port or outside the model packages
   - { class: domain.documentation.ApplicationPageInput, role: APPLICATION_MODEL }
@@ -113,19 +115,21 @@ partitions:
     packages: [domain.model.., domain.role.., domain.finding.., domain.service.., domain.module.., domain.convention..,
       application.rolemodel..]
   - name: Adapter model
-    description: Inbound and outbound adapters with their interfaces, clients and tables
-    packages: [domain.adapter.., application.adaptermodel..]
+    description: Inbound and outbound adapters with their interfaces, clients and tables, and the BPMN processes their code performs
+    packages: [domain.adapter.., application.adaptermodel.., domain.process.., application.process..]
   - name: Parts
     description: Declared parts of an application, their relationships and foreign concepts
     packages: [domain.context.., application.parts..]
   - name: Diagrams
     description: Selection, display options and rendering of diagrams, report, export and documentation pages
-    packages: [domain.diagram.., domain.output.., domain.documentation.., application.diagrams..]
+    packages: [domain.diagram.., domain.output.., domain.documentation.., domain.source.., application.diagrams..]
   - name: Workspace and system
-    description: Documentation from outside, the system overview of several applications and the frontends read in a run
-    packages: [domain.workspace.., domain.system.., application.workspace.., application.frontend..]
+    description: Documentation from outside, the system overview of several applications, the frontends read in a run and the deliveries
+    packages: [domain.workspace.., domain.system.., application.workspace.., application.frontend.., domain.deployment..,
+      domain.catalog.., application.deployment..]
     # domain types that serve this part, although their package belongs to another one
     classes:
+      - domain.documentation.DeploymentSections
       - domain.documentation.SystemPageAssembler
       - domain.documentation.SystemPageInput
       - domain.documentation.SystemPageInput.ApplicationEntry
@@ -173,3 +177,4 @@ mavenModules:
     dddlens-adapter-out-plugins: outbound   # loads the extensions
     dddlens-api: outbound                   # reads descriptions of interfaces, offers none
     dddlens-typescript: outbound            # reads frontends; its entry point is an extension, no adapter
+    dddlens-deployment: outbound            # reads deliveries; loaded only when the workspace names them

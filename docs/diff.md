@@ -63,6 +63,11 @@ states can be compared with today's configuration.
 | Edges of the application | inbound and outbound ports, inbound and outbound adapters, offered and used interfaces, operations with HTTP method and path, persistence types, tables, foreign keys |
 | Findings | new and resolved findings, matched by code, category and type; the language of the messages does not count |
 | System (workspace) | added and removed systems and changed states, added and removed connections with interface and client, relationships with a new kind or another origin of the kind |
+| Deliveries (workspace) | per environment and application: charts with version and state, images of the workloads, values of the configuration (secrets only by their source), resources present in one state only; see [operations.md](operations.md) |
+
+Two environments of one state, e.g. test against prod, are compared in the web UI: tab „Compare“ of the tree of
+an application (`#/deployment/<environment>/<application>/compare?with=<environment>`) with the same groups as the
+deliveries above.
 
 Relations, edges and findings of a moved type are compared under its new name, so that the move appears once.
 

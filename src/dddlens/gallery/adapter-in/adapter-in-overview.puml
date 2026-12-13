@@ -88,6 +88,14 @@ class "⟦in:app⟧ CompareCodeStatesUseCase" as C_CompareCodeStatesUseCase <<Ap
   --
   {method} +CodeStatesDiff execute(CompareCodeStatesCommand)
 }
+class "⟦a.in:cli⟧ InstallCommand" as C_InstallCommand <<Controller>> {
+  --
+  {method} +Integer call()
+}
+class "⟦in:app⟧ ManageMachineUseCase" as C_ManageMachineUseCase <<ApplicationService>> {
+  --
+  {method} +Result execute(Command)
+}
 class "⟦a.in:cli⟧ RunCommand" as C_RunCommand <<PrimaryAdapter>> {
   --
   {method} +PluginOptions pluginOptions()
@@ -211,10 +219,27 @@ class "⟦in:app⟧ DeclareExternalChannelUseCase" as C_DeclareExternalChannelUs
   --
   {method} +ChannelDeclarationResult execute(ExternalChannelCommand)
 }
+class "⟦in:app⟧ AddProcessSourceUseCase" as C_AddProcessSourceUseCase <<ApplicationService>> {
+  --
+  {method} +ProcessSourceResult execute(ProcessSourceCommand)
+}
+class "⟦in:app⟧ AssignProcessMessageUseCase" as C_AssignProcessMessageUseCase <<ApplicationService>> {
+  --
+  {method} +ProcessMessageResult execute(ProcessMessageCommand)
+}
+class "⟦in:app⟧ AssignDeploymentUseCase" as C_AssignDeploymentUseCase <<ApplicationService>> {
+  --
+  {method} +DeploymentAssignmentResult execute(DeploymentAssignmentCommand)
+}
+class "⟦in:app⟧ FetchChartDependenciesUseCase" as C_FetchChartDependenciesUseCase <<ApplicationService>> {
+  --
+  {method} +DependencyBuild execute(repository: String, ref: String, path: String)
+}
 class "⟦a.in:ui⟧ FullRuns" as C_FullRuns <<Controller>> {
   --
   {method} +void close()
 }
+class "⟦a.in:ui⟧ MachineController" as C_MachineController <<PrimaryAdapter>>
 class "⟦a.in:ui⟧ QueryController" as C_QueryController <<PrimaryAdapter>>
 class "⟦in:app⟧ ReadSourceFileUseCase" as C_ReadSourceFileUseCase <<ApplicationService>> {
   --
@@ -320,6 +345,7 @@ C_UsesPlugins <|.. C_DiffCommand
 C_DiffCommand --> C_CompareModelsUseCase
 C_DiffCommand --> C_CompareWorkspaceUseCase
 C_DiffCommand --> C_CompareCodeStatesUseCase
+C_InstallCommand --> C_ManageMachineUseCase
 C_UsesPlugins <|.. C_RunCommand
 C_RunCommand --> C_RunWorkspaceUseCase
 C_AnalyzeMojo --> C_CompileSourcesUseCase
@@ -350,9 +376,14 @@ C_CommandController --> C_OpenInIdeUseCase
 C_CommandController --> C_SetPrefixUseCase
 C_CommandController --> C_AssignChannelUseCase
 C_CommandController --> C_DeclareExternalChannelUseCase
+C_CommandController --> C_AddProcessSourceUseCase
+C_CommandController --> C_AssignProcessMessageUseCase
+C_CommandController --> C_AssignDeploymentUseCase
+C_CommandController --> C_FetchChartDependenciesUseCase
 C_FullRuns --> C_LoadViewUseCase
 C_FullRuns --> C_RunWorkspaceUseCase
 C_FullRuns --> C_RecordStateUseCase
+C_MachineController --> C_ManageMachineUseCase
 C_QueryController --> C_LoadViewUseCase
 C_QueryController --> C_ReadSourceFileUseCase
 C_QueryController --> C_LoadFixOptionsUseCase

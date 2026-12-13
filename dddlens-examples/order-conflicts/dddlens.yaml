@@ -13,3 +13,6 @@ classes:
 # The types without role are deliberate here; the roles the profile would give them stay off.
 conventions:
   profileRules: false
+
+output:
+  formats: [nomnoml, plantuml, html]   # without svg: no images, no renderers needed

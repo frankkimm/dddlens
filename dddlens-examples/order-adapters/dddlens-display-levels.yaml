@@ -48,3 +48,6 @@ display:
   adapters: { methods: false }
   diagrams:
     aggregate-Order: { legend: false, layout: AGGREGATES_LEFT }
+
+output:
+  formats: [nomnoml, plantuml, html]   # without svg: no images, no renderers needed

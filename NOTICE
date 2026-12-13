@@ -9,3 +9,16 @@ GraalJS and Viz.js on demand, list theirs in META-INF/<artifact>-THIRD-PARTY.txt
 
 SootUp (https://github.com/soot-oss/SootUp) is bundled unmodified under the GNU Lesser General Public License,
 Version 2.1; its source is available there. It can be replaced by another version of the same libraries.
+
+The diagram pages of the outputs load nomnoml 1.7.0 (Copyright Daniel Kallin, MIT License) and graphre 0.1.3
+(Copyright Chris Pettitt, MIT License) from the folder assets next to the outputs; their licence texts lie there too.
+
+The renderer of BPMN models (dddlens-renderer-bpmn) bundles bpmn-js (bpmn.io licence; the bpmn.io logo in the
+images links back to https://bpmn.io and must stay visible) and the font Arimo 1.33 (Copyright 2020 The Arimo
+Project Authors) under the SIL Open Font License, Version 1.1; the licence texts are part of that artifact.
+
+The module dddlens-deployment, loaded on demand when a workspace names deliveries, renders Helm charts with helm-java
+(Apache License, Version 2.0), its native part for the platform and Java Native Access (JNA, Apache License, Version
+2.0 or LGPL 2.1); it lists them in META-INF/dddlens-deployment-THIRD-PARTY.txt. Its icons of Kubernetes resources come
+from kubernetes/community (Apache License, Version 2.0), its symbols from Tabler Icons (MIT License); see
+dddlens-deployment/src/main/icons/NOTICE.md.

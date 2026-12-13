@@ -95,6 +95,14 @@ ui — dddlens-ui
 |
 + CodeStatesDiff execute(CompareCodeStatesCommand)
 ]
+[<CT> ⟦a.in:cli⟧ InstallCommand <<Controller>> |
+|
++ Integer call()
+]
+[<AS> ⟦in:app⟧ ManageMachineUseCase <<ApplicationService>> |
+|
++ Result execute(Command)
+]
 [<PA> ⟦a.in:cli⟧ RunCommand <<PrimaryAdapter>> |
 |
 + PluginOptions pluginOptions()
@@ -218,10 +226,27 @@ ui — dddlens-ui
 |
 + ChannelDeclarationResult execute(ExternalChannelCommand)
 ]
+[<AS> ⟦in:app⟧ AddProcessSourceUseCase <<ApplicationService>> |
+|
++ ProcessSourceResult execute(ProcessSourceCommand)
+]
+[<AS> ⟦in:app⟧ AssignProcessMessageUseCase <<ApplicationService>> |
+|
++ ProcessMessageResult execute(ProcessMessageCommand)
+]
+[<AS> ⟦in:app⟧ AssignDeploymentUseCase <<ApplicationService>> |
+|
++ DeploymentAssignmentResult execute(DeploymentAssignmentCommand)
+]
+[<AS> ⟦in:app⟧ FetchChartDependenciesUseCase <<ApplicationService>> |
+|
++ DependencyBuild execute(repository: String, ref: String, path: String)
+]
 [<CT> ⟦a.in:ui⟧ FullRuns <<Controller>> |
 |
 + void close()
 ]
+[<PA> ⟦a.in:ui⟧ MachineController <<PrimaryAdapter>> ]
 [<PA> ⟦a.in:ui⟧ QueryController <<PrimaryAdapter>> ]
 [<AS> ⟦in:app⟧ ReadSourceFileUseCase <<ApplicationService>> |
 |
@@ -328,6 +353,7 @@ ui — dddlens-ui
 [<PA>⟦a.in:cli⟧ DiffCommand <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ CompareModelsUseCase <<ApplicationService>>]
 [<PA>⟦a.in:cli⟧ DiffCommand <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ CompareWorkspaceUseCase <<ApplicationService>>]
 [<PA>⟦a.in:cli⟧ DiffCommand <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ CompareCodeStatesUseCase <<ApplicationService>>]
+[<CT>⟦a.in:cli⟧ InstallCommand <<Controller>>]  -> [<AS>⟦in:app⟧ ManageMachineUseCase <<ApplicationService>>]
 [<API>⟦a.in:cli⟧ UsesPlugins <<Api>>]  <:-- [<PA>⟦a.in:cli⟧ RunCommand <<PrimaryAdapter>>]
 [<PA>⟦a.in:cli⟧ RunCommand <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]
 [<PA>⟦a.in:mp⟧ AnalyzeMojo <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ CompileSourcesUseCase <<ApplicationService>>]
@@ -358,9 +384,14 @@ ui — dddlens-ui
 [<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ SetPrefixUseCase <<ApplicationService>>]
 [<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ AssignChannelUseCase <<ApplicationService>>]
 [<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ DeclareExternalChannelUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ AddProcessSourceUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ AssignProcessMessageUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ AssignDeploymentUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ CommandController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ FetchChartDependenciesUseCase <<ApplicationService>>]
 [<CT>⟦a.in:ui⟧ FullRuns <<Controller>>]  -> [<AS>⟦in:app⟧ LoadViewUseCase <<ApplicationService>>]
 [<CT>⟦a.in:ui⟧ FullRuns <<Controller>>]  -> [<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]
 [<CT>⟦a.in:ui⟧ FullRuns <<Controller>>]  -> [<AS>⟦in:app⟧ RecordStateUseCase <<ApplicationService>>]
+[<PA>⟦a.in:ui⟧ MachineController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ ManageMachineUseCase <<ApplicationService>>]
 [<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ LoadViewUseCase <<ApplicationService>>]
 [<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ ReadSourceFileUseCase <<ApplicationService>>]
 [<PA>⟦a.in:ui⟧ QueryController <<PrimaryAdapter>>]  -> [<AS>⟦in:app⟧ LoadFixOptionsUseCase <<ApplicationService>>]

@@ -1,11 +1,11 @@
 import { Component, ElementRef as DomRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../core/api/api.service';
-import { I18n } from '../core/i18n';
+import { I18n, type TextKey } from '../core/i18n';
 import { load } from '../core/load';
 import { Preferences } from '../core/preferences';
-import type { FileLink } from '../core/api/types';
-import { Graph } from '../ui/graph';
+import type { FileLink, MeshRow } from '../core/api/types';
+import { Graph, type GraphEdge } from '../ui/graph';
 import { Page } from '../core/page';
 import { routeOf } from '../core/routes';
 import { ProblemNote } from '../ui/problem-note';
@@ -13,6 +13,9 @@ import { MarkTag } from '../ui/mark';
 import { RefLink } from '../ui/ref-link';
 import { CountPipe, WhenPipe } from '../ui/format';
 import { StateTag } from '../ui/state-tag';
+
+/** Texts of the lines of the process map the server names by their kind; a message keeps its name. */
+const PROCESS_EDGE_LABELS: Record<string, TextKey> = { call: 'processMapStarts', performs: 'processMapPerforms', calls: 'processMapCalls' };
 
 /** The system: applications, callers, external systems and relations. */
 @Component({
@@ -31,8 +34,16 @@ import { StateTag } from '../ui/state-tag';
         @if (v.nodes.length > 0) {
           <section class="card" aria-labelledby="drawing">
             <h2 id="drawing" class="h3">{{ i18n.t('systemDrawing') }}</h2>
-            <dl-graph [nodes]="v.nodes" [edges]="v.edges" [label]="i18n.t('systemDrawing')" />
+            <dl-graph [nodes]="v.nodes" [edges]="edges()" [label]="i18n.t('systemDrawing')" />
           </section>
+        }
+        @if (processMap.value(); as map) {
+          @if (map.processes.length > 0) {
+            <section class="card" aria-labelledby="process-map">
+              <h2 id="process-map" class="h3"><a routerLink="/processes">{{ i18n.t('processMap') }}</a></h2>
+              <dl-graph [nodes]="map.nodes" [edges]="processEdges()" [label]="i18n.t('processMap')" direction="RIGHT" />
+            </section>
+          }
         }
         @if (diagrams(v.files); as pictures) {
           @if (pictures.length > 0) {
@@ -74,8 +85,9 @@ import { StateTag } from '../ui/state-tag';
             <h2 id="apps" class="lane-title">{{ i18n.t('applications') }}</h2>
             @for (card of v.applications; track card.ref.id) {
               <a class="box appcard" [routerLink]="['/app', card.ref.id]">
-                <span class="head"><b>{{ card.ref.label }}</b><dl-mark [ref]="card.ref" /><dl-state-tag [state]="card.state" />@if (card.pending) { <span class="tag new">{{ i18n.t('openChangesTag') }}</span> }</span>
+                <span class="head"><b>{{ card.ref.label }}</b><dl-mark [ref]="card.ref" /><dl-state-tag [state]="card.state" />@if (card.pending) { <span class="tag new">{{ i18n.t('openChangesTag') }}</span> }@if (outside().get(card.ref.id); as hosts) { <span class="tag outside" [attr.title]="hosts" [class.warn]="exposed().has(card.ref.id)">{{ i18n.t('ops.fromOutside') }}</span> }</span>
                 <small>{{ card.version }}@if (card.revision) { · {{ i18n.t('revision') }} {{ card.revision }} }@if (card.lastRun) { · {{ i18n.t('lastRun') }} {{ card.lastRun | when }} }</small>
+                @if (catalog().get(card.ref.id); as entry) { <small class="catalog">{{ i18n.t('ops.catalog') }}: {{ [entry.system, entry.owner, entry.lifecycle].filter(present).join(' · ') || entry.name }}</small> }
                 @if (card.metrics; as m) {
                   <span class="metrics">
                     <span><b>{{ m.types }}</b>{{ i18n.t('types') }}</span>
@@ -111,6 +123,43 @@ import { StateTag } from '../ui/state-tag';
             </div>
           }
         </section>
+        @if (mesh.value(); as net) {
+          @if (net.rows.length > 0 || net.findings.length > 0) {
+            <section class="card">
+              <h2 class="h3">{{ i18n.t('ops.mesh') }}</h2>
+              <p class="sub">{{ i18n.t('ops.helpMesh') }}</p>
+              @if (net.rows.length > 0) {
+                <div class="scroll" tabindex="0" role="region" [attr.aria-label]="i18n.t('ops.mesh')">
+                  <table class="table">
+                    <thead><tr>
+                      <th scope="col">{{ i18n.t('ops.meshFrom') }}</th>
+                      <th scope="col">{{ i18n.t('ops.meshTo') }}</th>
+                      <th scope="col">{{ i18n.t('ops.environment') }}</th>
+                      <th scope="col">{{ i18n.t('ops.meshKind') }}</th>
+                      <th scope="col">{{ i18n.t('ops.meshRule') }}</th>
+                      <th scope="col">{{ i18n.t('ops.meshResource') }}</th>
+                    </tr></thead>
+                    <tbody>
+                      @for (row of net.rows; track $index) {
+                        <tr>
+                          <td>{{ row.from }}</td>
+                          <td>{{ row.to }}</td>
+                          <td><a [routerLink]="['/deployment', row.environment, row.from]">{{ row.environment }}</a></td>
+                          <td>{{ kind(row) }}</td>
+                          <td>{{ row.text }}</td>
+                          <td class="mono">{{ row.resource }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+              @if (net.findings.length > 0) {
+                <ul class="found">@for (finding of net.findings; track $index) { <li><span class="mono">{{ finding.code }}</span> {{ finding.message }}</li> }</ul>
+              }
+            </section>
+          }
+        }
         @if (v.specifications.length > 0) {
           <section class="card">
             <h2 class="h3">{{ i18n.t('specifications') }}</h2>
@@ -126,7 +175,7 @@ import { StateTag } from '../ui/state-tag';
         }
       </div>
     } @else {
-      <div class="skeleton" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
+      <div class="skeleton" role="status" aria-busy="true" [attr.aria-label]="i18n.t('loading')"></div>
     }`,
   styles: `
     .title { font-size: 20px; margin-bottom: 4px; }
@@ -134,11 +183,18 @@ import { StateTag } from '../ui/state-tag';
     .lanes section { display: flex; flex-direction: column; gap: 8px; }
     .lane-title, .h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 4px; font-weight: 600; }
     .appcard { gap: 6px; padding: 12px; }
+    .tag.outside { border-color: var(--accent); color: var(--accent-text); }
+    .tag.outside.warn { border-color: var(--warn); color: var(--warn); }
     .head { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
     .bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
     .bar .h3 { margin: 0; }
     .tabs, .actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .tabs [aria-selected="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+    .scroll { overflow-x: auto; }
+    .table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .table th, .table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .table thead th { color: var(--muted); font-weight: 500; }
+    .found { color: var(--warn); }
     .picture { overflow: auto; background: #ffffff; border-radius: var(--radius-box); padding: 8px; }
     .picture img { display: block; max-width: none; }
     .pictures:fullscreen { overflow: auto; border-radius: 0; }`,
@@ -147,7 +203,51 @@ export class SystemView {
   protected readonly i18n = inject(I18n);
   private readonly api = inject(ApiService);
   protected readonly view = load(() => 0, () => this.api.system());
+  /** The process map; the section stays out without processes. */
+  protected readonly processMap = load(() => 0, () => this.api.processMap(true));
+  protected readonly processEdges = computed(() => (this.processMap.value()?.edges ?? []).map((edge) => {
+    const key = edge.label ? PROCESS_EDGE_LABELS[edge.label] : undefined;
+    return key ? { ...edge, label: this.i18n.t(key) } : edge;
+  }));
+  private readonly reach = load(() => 0, () => this.api.allReachability(true));
+  protected readonly mesh = load(() => 0, () => this.api.mesh(true));
+  private readonly operations = load(() => 0, () => this.api.deployment(true));
+  /** Per application its entry of the software catalogue. */
+  protected readonly catalog = computed(() => new Map((this.operations.value()?.catalog ?? [])
+    .filter((row) => row.kind === 'component' && row.application).map((row) => [row.application?.id ?? '', row])));
+  protected readonly present = (text: string | null): boolean => !!text;
+  /** The lines of the drawing with the rules of network and mesh at their connections. */
+  protected readonly edges = computed<GraphEdge[]>(() => {
+    const rows = this.mesh.value()?.rows ?? [];
+    const environments = new Set(rows.map((row) => row.environment));
+    return (this.view.value()?.edges ?? []).map((edge) => {
+      const texts = new Map<string, Set<string>>();
+      rows.filter((row) => row.from === edge.from && row.to === edge.to && row.text
+        && (row.kind === 'CONNECTION' || row.kind === 'EXTERNAL'))
+        .forEach((row) => texts.set(row.text, (texts.get(row.text) ?? new Set()).add(row.environment)));
+      const mesh = [...texts].map(([text, where]) => where.size === environments.size ? text
+        : `${[...where].sort().join(', ')}: ${text}`).sort();
+      return mesh.length > 0 ? { ...edge, mesh } : edge;
+    });
+  });
+  /** Per application reachable from outside the hosts and paths of its accesses. */
+  protected readonly outside = computed(() => {
+    const result = new Map<string, string>();
+    for (const row of this.reach.value()?.rows ?? []) {
+      const here = `${row.environment}: ${row.hosts.join(', ')}${row.path}`;
+      const before = result.get(row.application.id);
+      result.set(row.application.id, before ? `${before}\n${here}` : here);
+    }
+    return result;
+  });
+  /** The applications whose management endpoints are reachable from outside. */
+  protected readonly exposed = computed(() => new Set((this.reach.value()?.rows ?? [])
+    .filter((row) => row.management).map((row) => row.application.id)));
   protected readonly link = routeOf;
+
+  protected kind(row: MeshRow): string {
+    return this.i18n.t(`ops.mesh.${row.kind}`);
+  }
   private readonly preferences = inject(Preferences);
   private readonly pictureFrame = viewChild<DomRef<HTMLElement>>('pictureFrame');
   /** The diagram tab chosen by the user; the first one until then. */
@@ -156,7 +256,8 @@ export class SystemView {
 
   /** The two diagrams of the documentation: the components and the context map. */
   protected diagrams(files: FileLink[]): FileLink[] {
-    return files.filter((file) => file.label === 'system-components' || file.label === 'system-context-map');
+    return files.filter((file) => file.label === 'system-components' || file.label === 'system-context-map'
+      || file.label === 'system-process-map');
   }
 
   protected shown(pictures: FileLink[]): FileLink {

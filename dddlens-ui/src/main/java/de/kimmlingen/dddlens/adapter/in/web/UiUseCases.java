@@ -16,6 +16,7 @@ import de.kimmlingen.dddlens.application.correction.port.in.PreviewRuleChangeUse
 import de.kimmlingen.dddlens.application.correction.port.in.QuickRunUseCase;
 import de.kimmlingen.dddlens.application.correction.port.in.SetAccessUseCase;
 import de.kimmlingen.dddlens.application.correction.port.in.StartAnalysisUseCase;
+import de.kimmlingen.dddlens.application.exploration.port.in.FetchChartDependenciesUseCase;
 import de.kimmlingen.dddlens.application.exploration.port.in.LoadApplicationFilesUseCase;
 import de.kimmlingen.dddlens.application.exploration.port.in.LoadViewUseCase;
 import de.kimmlingen.dddlens.application.exploration.port.in.OpenInIdeUseCase;
@@ -33,7 +34,10 @@ import de.kimmlingen.dddlens.application.recording.port.in.LoadPendingChangesUse
 import de.kimmlingen.dddlens.application.recording.port.in.LoadSettingsUseCase;
 import de.kimmlingen.dddlens.application.recording.port.in.RecordStateUseCase;
 import de.kimmlingen.dddlens.application.recording.port.in.SetPrefixUseCase;
+import de.kimmlingen.dddlens.application.recording.port.in.AddProcessSourceUseCase;
+import de.kimmlingen.dddlens.application.correction.port.in.AssignProcessMessageUseCase;
 import de.kimmlingen.dddlens.application.recording.port.in.AssignChannelUseCase;
+import de.kimmlingen.dddlens.application.recording.port.in.AssignDeploymentUseCase;
 import de.kimmlingen.dddlens.application.recording.port.in.DeclareExternalChannelUseCase;
 import de.kimmlingen.dddlens.application.wizard.port.in.CheckPathDialogUseCase;
 import de.kimmlingen.dddlens.application.wizard.port.in.ChoosePathUseCase;
@@ -86,6 +90,11 @@ import java.util.Objects;
  * @param setPrefix           sets which application serves a prefix of a frontend; {@code null} if not offered
  * @param assignChannel       assigns a channel of the code to a contract channel; {@code null} if not offered
  * @param declareExternalChannel declares a channel of an external system; {@code null} if not offered
+ * @param addProcessSource    adds a further source of process models to an application; {@code null} if not offered
+ * @param assignProcessMessage assigns a message of a process to a channel; {@code null} if not offered
+ * @param assignDeployment  names images and charts of an application for its deliveries; {@code null} if not
+ *                          offered
+ * @param fetchChartDependencies fetches the dependencies of a chart of the deliveries; {@code null} if not offered
  */
 public record UiUseCases(LoadViewUseCase loadView, OpenWorkspaceUseCase openWorkspace,
         ReadSourceFileUseCase readSourceFile, LoadFixOptionsUseCase loadFixOptions,
@@ -106,7 +115,9 @@ public record UiUseCases(LoadViewUseCase loadView, OpenWorkspaceUseCase openWork
         ReadApplicationFileUseCase readApplicationFile, CheckPathDialogUseCase checkPathDialog,
         OpenInIdeUseCase openInIde, LoadEffectiveConfigurationUseCase loadEffectiveConfiguration,
         SetPrefixUseCase setPrefix, AssignChannelUseCase assignChannel,
-        DeclareExternalChannelUseCase declareExternalChannel) {
+        DeclareExternalChannelUseCase declareExternalChannel,
+        AddProcessSourceUseCase addProcessSource, AssignProcessMessageUseCase assignProcessMessage,
+        AssignDeploymentUseCase assignDeployment, FetchChartDependenciesUseCase fetchChartDependencies) {
 
     /**
      * Validates the components.
@@ -154,6 +165,10 @@ public record UiUseCases(LoadViewUseCase loadView, OpenWorkspaceUseCase openWork
      * @param setPrefix           use case or {@code null}
      * @param assignChannel       use case or {@code null}
      * @param declareExternalChannel use case or {@code null}
+     * @param addProcessSource    use case or {@code null}
+     * @param assignProcessMessage use case or {@code null}
+     * @param assignDeployment  use case or {@code null}
+     * @param fetchChartDependencies use case or {@code null}
      */
     public UiUseCases {
         Objects.requireNonNull(loadView, "loadView");
@@ -261,7 +276,8 @@ public record UiUseCases(LoadViewUseCase loadView, OpenWorkspaceUseCase openWork
             loadHistory, loadComparison, loadCodeChanges, loadCodeDiff, inspectSources, testBuildCommand,
             saveWorkspace, generateConfiguration, loadAccessOptions, previewAccess, setAccess, compareCodeStates,
             clearCopies, loadCodeStates, checkCodeState, choosePath, loadApplicationFiles, readApplicationFile,
-            checkPathDialog, openInIde, loadEffectiveConfiguration, setPrefix, null, null);
+            checkPathDialog, openInIde, loadEffectiveConfiguration, setPrefix, null, null, null,
+            null, null, null);
     }
 
     /**
@@ -464,7 +480,7 @@ public record UiUseCases(LoadViewUseCase loadView, OpenWorkspaceUseCase openWork
             loadSettings, changeSettings, loadPendingChanges, discardChanges, commitChanges, loadHistory,
             loadComparison, loadCodeChanges, loadCodeDiff, inspectSources, testBuildCommand, saveWorkspace,
             generateConfiguration, loadAccessOptions, previewAccess, setAccess, null, null, null, null, null, null, null, null,
-            null, null);
+            null, null, null);
     }
 
     /**
@@ -524,6 +540,162 @@ public record UiUseCases(LoadViewUseCase loadView, OpenWorkspaceUseCase openWork
             loadSettings, changeSettings, loadPendingChanges, discardChanges, commitChanges, loadHistory,
             loadComparison, loadCodeChanges, loadCodeDiff, inspectSources, testBuildCommand, saveWorkspace,
             generateConfiguration, loadAccessOptions, previewAccess, setAccess, compareCodeStates, clearCopies, null,
-            null, null, null, null, null, null, null);
+            null, null, null, null, null, null, null, null);
+    }
+
+    /**
+     * Creates the use cases without adding sources of process models.
+     *
+     * @param loadView see the components
+     * @param openWorkspace see the components
+     * @param readSourceFile see the components
+     * @param loadFixOptions see the components
+     * @param previewCorrection see the components
+     * @param correctAssignment see the components
+     * @param quickRun see the components
+     * @param loadAnalysis see the components
+     * @param startAnalysis see the components
+     * @param loadConfiguration see the components
+     * @param previewRuleChange see the components
+     * @param changeRules see the components
+     * @param runWorkspace see the components
+     * @param recordState see the components
+     * @param loadSettings see the components
+     * @param changeSettings see the components
+     * @param loadPendingChanges see the components
+     * @param discardChanges see the components
+     * @param commitChanges see the components
+     * @param loadHistory see the components
+     * @param loadComparison see the components
+     * @param loadCodeChanges see the components
+     * @param loadCodeDiff see the components
+     * @param inspectSources see the components
+     * @param testBuildCommand see the components
+     * @param saveWorkspace see the components
+     * @param generateConfiguration see the components
+     * @param loadAccessOptions see the components
+     * @param previewAccess see the components
+     * @param setAccess see the components
+     * @param compareCodeStates see the components
+     * @param clearCopies see the components
+     * @param loadCodeStates see the components
+     * @param checkCodeState see the components
+     * @param choosePath see the components
+     * @param loadApplicationFiles see the components
+     * @param readApplicationFile see the components
+     * @param checkPathDialog see the components
+     * @param openInIde see the components
+     * @param loadEffectiveConfiguration see the components
+     * @param setPrefix see the components
+     * @param assignChannel see the components
+     * @param declareExternalChannel see the components
+     */
+    public UiUseCases(final LoadViewUseCase loadView, final OpenWorkspaceUseCase openWorkspace,
+            final ReadSourceFileUseCase readSourceFile, final LoadFixOptionsUseCase loadFixOptions,
+            final PreviewCorrectionUseCase previewCorrection, final CorrectAssignmentUseCase correctAssignment,
+            final QuickRunUseCase quickRun, final LoadAnalysisViewUseCase loadAnalysis,
+            final StartAnalysisUseCase startAnalysis, final LoadConfigurationViewUseCase loadConfiguration,
+            final PreviewRuleChangeUseCase previewRuleChange, final ChangeRulesUseCase changeRules,
+            final RunWorkspaceUseCase runWorkspace, final RecordStateUseCase recordState,
+            final LoadSettingsUseCase loadSettings, final ChangeSettingsUseCase changeSettings,
+            final LoadPendingChangesUseCase loadPendingChanges, final DiscardChangesUseCase discardChanges,
+            final CommitChangesUseCase commitChanges, final LoadHistoryUseCase loadHistory,
+            final LoadComparisonUseCase loadComparison, final LoadCodeChangesUseCase loadCodeChanges,
+            final LoadCodeDiffUseCase loadCodeDiff, final InspectSourcesUseCase inspectSources,
+            final TestBuildCommandUseCase testBuildCommand, final SaveWorkspaceUseCase saveWorkspace,
+            final GenerateConfigurationUseCase generateConfiguration,
+            final LoadAccessOptionsUseCase loadAccessOptions, final PreviewAccessUseCase previewAccess,
+            final SetAccessUseCase setAccess, final CompareCodeStatesUseCase compareCodeStates,
+            final ClearCopiesUseCase clearCopies, final LoadCodeStatesUseCase loadCodeStates,
+            final CheckCodeStateUseCase checkCodeState, final ChoosePathUseCase choosePath,
+            final LoadApplicationFilesUseCase loadApplicationFiles,
+            final ReadApplicationFileUseCase readApplicationFile, final CheckPathDialogUseCase checkPathDialog,
+            final OpenInIdeUseCase openInIde, final LoadEffectiveConfigurationUseCase loadEffectiveConfiguration,
+            final SetPrefixUseCase setPrefix, final AssignChannelUseCase assignChannel,
+            final DeclareExternalChannelUseCase declareExternalChannel) {
+        this(loadView, openWorkspace, readSourceFile, loadFixOptions, previewCorrection, correctAssignment, quickRun,
+            loadAnalysis, startAnalysis, loadConfiguration, previewRuleChange, changeRules, runWorkspace, recordState,
+            loadSettings, changeSettings, loadPendingChanges, discardChanges, commitChanges, loadHistory,
+            loadComparison, loadCodeChanges, loadCodeDiff, inspectSources, testBuildCommand, saveWorkspace,
+            generateConfiguration, loadAccessOptions, previewAccess, setAccess, compareCodeStates, clearCopies,
+            loadCodeStates, checkCodeState, choosePath, loadApplicationFiles, readApplicationFile, checkPathDialog,
+            openInIde, loadEffectiveConfiguration, setPrefix, assignChannel, declareExternalChannel, null, null, null,
+            null);
+    }
+
+    /**
+     * Copies the use cases with the one that adds sources of process models.
+     *
+     * @param addProcessSource the use case; {@code null} if not offered
+     * @return the copy
+     */
+    public UiUseCases withAddProcessSource(final AddProcessSourceUseCase addProcessSource) {
+        return new UiUseCases(loadView(), openWorkspace(), readSourceFile(), loadFixOptions(), previewCorrection(),
+            correctAssignment(), quickRun(), loadAnalysis(), startAnalysis(), loadConfiguration(),
+            previewRuleChange(), changeRules(), runWorkspace(), recordState(), loadSettings(), changeSettings(),
+            loadPendingChanges(), discardChanges(), commitChanges(), loadHistory(), loadComparison(),
+            loadCodeChanges(), loadCodeDiff(), inspectSources(), testBuildCommand(), saveWorkspace(),
+            generateConfiguration(), loadAccessOptions(), previewAccess(), setAccess(), compareCodeStates(),
+            clearCopies(), loadCodeStates(), checkCodeState(), choosePath(), loadApplicationFiles(),
+            readApplicationFile(), checkPathDialog(), openInIde(), loadEffectiveConfiguration(), setPrefix(),
+            assignChannel(), declareExternalChannel(), addProcessSource, assignProcessMessage(), assignDeployment(),
+            fetchChartDependencies());
+    }
+
+    /**
+     * Copies the use cases with the one that assigns messages of processes to channels.
+     *
+     * @param assignProcessMessage the use case; {@code null} if not offered
+     * @return the copy
+     */
+    public UiUseCases withAssignProcessMessage(final AssignProcessMessageUseCase assignProcessMessage) {
+        return new UiUseCases(loadView(), openWorkspace(), readSourceFile(), loadFixOptions(), previewCorrection(),
+            correctAssignment(), quickRun(), loadAnalysis(), startAnalysis(), loadConfiguration(),
+            previewRuleChange(), changeRules(), runWorkspace(), recordState(), loadSettings(), changeSettings(),
+            loadPendingChanges(), discardChanges(), commitChanges(), loadHistory(), loadComparison(),
+            loadCodeChanges(), loadCodeDiff(), inspectSources(), testBuildCommand(), saveWorkspace(),
+            generateConfiguration(), loadAccessOptions(), previewAccess(), setAccess(), compareCodeStates(),
+            clearCopies(), loadCodeStates(), checkCodeState(), choosePath(), loadApplicationFiles(),
+            readApplicationFile(), checkPathDialog(), openInIde(), loadEffectiveConfiguration(), setPrefix(),
+            assignChannel(), declareExternalChannel(), addProcessSource(), assignProcessMessage, assignDeployment(),
+            fetchChartDependencies());
+    }
+
+    /**
+     * Copies the use cases with the one that names images and charts of an application for its deliveries.
+     *
+     * @param assignDeployment the use case; {@code null} if not offered
+     * @return the copy
+     */
+    public UiUseCases withAssignDeployment(final AssignDeploymentUseCase assignDeployment) {
+        return new UiUseCases(loadView(), openWorkspace(), readSourceFile(), loadFixOptions(), previewCorrection(),
+            correctAssignment(), quickRun(), loadAnalysis(), startAnalysis(), loadConfiguration(),
+            previewRuleChange(), changeRules(), runWorkspace(), recordState(), loadSettings(), changeSettings(),
+            loadPendingChanges(), discardChanges(), commitChanges(), loadHistory(), loadComparison(),
+            loadCodeChanges(), loadCodeDiff(), inspectSources(), testBuildCommand(), saveWorkspace(),
+            generateConfiguration(), loadAccessOptions(), previewAccess(), setAccess(), compareCodeStates(),
+            clearCopies(), loadCodeStates(), checkCodeState(), choosePath(), loadApplicationFiles(),
+            readApplicationFile(), checkPathDialog(), openInIde(), loadEffectiveConfiguration(), setPrefix(),
+            assignChannel(), declareExternalChannel(), addProcessSource(), assignProcessMessage(), assignDeployment,
+            fetchChartDependencies());
+    }
+
+    /**
+     * Copies the use cases with the one that fetches the dependencies of a chart of the deliveries.
+     *
+     * @param fetchChartDependencies the use case; {@code null} if not offered
+     * @return the copy
+     */
+    public UiUseCases withFetchChartDependencies(final FetchChartDependenciesUseCase fetchChartDependencies) {
+        return new UiUseCases(loadView(), openWorkspace(), readSourceFile(), loadFixOptions(), previewCorrection(),
+            correctAssignment(), quickRun(), loadAnalysis(), startAnalysis(), loadConfiguration(),
+            previewRuleChange(), changeRules(), runWorkspace(), recordState(), loadSettings(), changeSettings(),
+            loadPendingChanges(), discardChanges(), commitChanges(), loadHistory(), loadComparison(),
+            loadCodeChanges(), loadCodeDiff(), inspectSources(), testBuildCommand(), saveWorkspace(),
+            generateConfiguration(), loadAccessOptions(), previewAccess(), setAccess(), compareCodeStates(),
+            clearCopies(), loadCodeStates(), checkCodeState(), choosePath(), loadApplicationFiles(),
+            readApplicationFile(), checkPathDialog(), openInIde(), loadEffectiveConfiguration(), setPrefix(),
+            assignChannel(), declareExternalChannel(), addProcessSource(), assignProcessMessage(), assignDeployment(),
+            fetchChartDependencies);
     }
 }

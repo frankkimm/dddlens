@@ -5,6 +5,8 @@ import de.kimmlingen.dddlens.domain.diff.SystemDiff;
 import de.kimmlingen.dddlens.domain.diff.SystemDiffService;
 import de.kimmlingen.dddlens.domain.export.ExportedSystem;
 import de.kimmlingen.dddlens.domain.export.ExportedSystem.Participant;
+import de.kimmlingen.dddlens.domain.process.ProcessDelivery;
+import de.kimmlingen.dddlens.domain.process.StepCall;
 import de.kimmlingen.dddlens.domain.system.ContractChannelDrawing;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -38,6 +40,37 @@ class SystemExportReaderAdapterTest {
             assertThat(link.kind()).isEqualTo("conformist");
             assertThat(link.kindOrigin()).isEqualTo("declared");
         });
+    }
+
+    @Test
+    @DisplayName("reads the systems the steps of the processes call")
+    void shouldReadTheCallsOfSteps() {
+        final ExportedSystem system = reader.read("""
+            {"formatVersion": 1, "processLinks": [{"application": "orders", "process": "order", "deployed": true,
+              "stepCalls": [{"element": "pay", "participant": "payments", "kind": "application",
+                "interface": "com.pay.PaymentsApi", "client": "com.orders.PaymentClient"},
+                {"element": "ship", "participant": "carrier", "kind": "external", "channel": "parcels",
+                "caller": "shipping"}]}]}
+            """, "now");
+
+        assertThat(system.processLinks()).singleElement().satisfies(link -> assertThat(link.stepCalls())
+            .containsExactly(new StepCall("order", "pay", "payments", true, "com.pay.PaymentsApi",
+                "com.orders.PaymentClient", false, "orders"), new StepCall("order", "ship", "carrier", false,
+                    "parcels", null, true, "shipping")));
+    }
+
+    @Test
+    @DisplayName("reads the deliveries of the processes on the process map")
+    void shouldReadTheDeliveriesOfProcesses() {
+        final ExportedSystem system = reader.read("""
+            {"formatVersion": 1, "processLinks": [{"application": "orders", "process": "order", "deployed": true,
+              "deliveries": [{"environment": "test", "definition": "orders-test", "chart": "orders 1.2.0",
+                "release": "orders", "namespace": "shop"}]}]}
+            """, "now");
+
+        assertThat(system.processLinks()).singleElement().satisfies(link -> assertThat(link.deliveries())
+            .containsExactly(new ProcessDelivery("test", "orders-test", "orders 1.2.0", "orders", "shop",
+                "diagram:SYSTEM:deployment-test-orders")));
     }
 
     @Test

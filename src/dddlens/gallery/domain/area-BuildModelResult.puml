@@ -62,6 +62,7 @@ package "BuildModelResult" as F_BuildModelResult <<Model>> {
     {field} mavenModules: ModuleSettings
     {field} conventions: ConventionSettings
     {field} tables: Map<String, DddlensConfiguration.TableConfig>
+    {field} processes: ProcessesConfig
   }
   class "⟦app:app⟧ ScopeConfig" as C_BuildModelResult__ScopeConfig <<ApplicationModel>> {
     {field} packages: List<String>
@@ -155,6 +156,12 @@ package "BuildModelResult" as F_BuildModelResult <<Model>> {
   class "⟦app:app⟧ TableConfig" as C_BuildModelResult__TableConfig <<ApplicationModel>> {
     {field} handover: Boolean
   }
+  class "⟦app:app⟧ ProcessesConfig" as C_BuildModelResult__ProcessesConfig <<ApplicationModel>> {
+    {field} enabled: boolean
+    {field} workers: List<ProcessesConfig.WorkerPattern>
+    {field} deployments: List<ProcessesConfig.DeploymentPattern>
+    {field} messages: List<ProcessesConfig.MessageMapping>
+  }
   class "⟦d:dom⟧ TypeKind" as C_BuildModelResult__TypeKind <<Enum>> {
     {field} CLASS
     {field} ABSTRACT_CLASS
@@ -220,6 +227,23 @@ package "BuildModelResult" as F_BuildModelResult <<Model>> {
     {field} description: String
     {field} location: String
   }
+  class "⟦app:app⟧ WorkerPattern" as C_BuildModelResult__WorkerPattern <<ApplicationModel>> {
+    {field} implementing: String
+    {field} key: String
+    {field} workType: String
+    {field} method: String
+    {field} registeredBy: String
+    {field} kind: ProcessesConfig.WorkerPattern.Kind
+  }
+  class "⟦app:app⟧ DeploymentPattern" as C_BuildModelResult__DeploymentPattern <<ApplicationModel>> {
+    {field} configuration: String
+    {field} processId: boolean
+  }
+  class "⟦app:app⟧ MessageMapping" as C_BuildModelResult__MessageMapping <<ApplicationModel>> {
+    {field} message: String
+    {field} channel: String
+    {field} contract: String
+  }
   class "⟦d:dom⟧ UseCaseSelection" as C_BuildModelResult__UseCaseSelection <<Enum>> {
     {field} ALL
     {field} WRITING
@@ -243,6 +267,11 @@ package "BuildModelResult" as F_BuildModelResult <<Model>> {
     {field} OPEN_HOST_SERVICE
     {field} PUBLISHED_LANGUAGE
   }
+  class "Kind" as C_BuildModelResult__Kind <<Enum>> {
+    {field} STEP
+    {field} COMPANION
+    {field} JUMP
+  }
   class "⟦d:dom⟧ ConfiguredAccess" as C_BuildModelResult__ConfiguredAccess <<Enum>> {
     {field} READ
     {field} WRITE
@@ -260,6 +289,7 @@ package "BuildModelResult" as F_BuildModelResult <<Model>> {
   C_BuildModelResult__DddlensConfiguration *-- C_BuildModelResult__LayerConfig : layers 0..*
   C_BuildModelResult__DddlensConfiguration *-- C_BuildModelResult__PartitionsConfig : partitions
   C_BuildModelResult__DddlensConfiguration *-- C_BuildModelResult__TableConfig : tables 0..*
+  C_BuildModelResult__DddlensConfiguration *-- C_BuildModelResult__ProcessesConfig : processes
   C_BuildModelResult__RuleConfig *-- C_BuildModelResult__TypeKind : kind
   C_BuildModelResult__RuleConfig *-- C_BuildModelResult__Role : roles 0..*
   C_BuildModelResult__ClassConfig *-- C_BuildModelResult__Role : roles 0..*
@@ -268,10 +298,14 @@ package "BuildModelResult" as F_BuildModelResult <<Model>> {
   C_BuildModelResult__PartitionsConfig *-- C_BuildModelResult__PartitionConfig : entries 0..*
   C_BuildModelResult__PartitionsConfig *-- C_BuildModelResult__RelationConfig : relations 0..*
   C_BuildModelResult__PartitionsConfig *-- C_BuildModelResult__ForeignConceptConfig : concepts 0..*
+  C_BuildModelResult__ProcessesConfig *-- C_BuildModelResult__WorkerPattern : workers 0..*
+  C_BuildModelResult__ProcessesConfig *-- C_BuildModelResult__DeploymentPattern : deployments 0..*
+  C_BuildModelResult__ProcessesConfig *-- C_BuildModelResult__MessageMapping : messages 0..*
   C_BuildModelResult__UseCasesConfig *-- C_BuildModelResult__UseCaseSelection : select
   C_BuildModelResult__UseCasesConfig *-- C_BuildModelResult__AccessConfig : access 0..*
   C_BuildModelResult__PartitionConfig *-- C_BuildModelResult__Classification : classification
   C_BuildModelResult__RelationConfig *-- C_BuildModelResult__RelationKind : kind
+  C_BuildModelResult__WorkerPattern *-- C_BuildModelResult__Kind : kind
   C_BuildModelResult__AccessConfig *-- C_BuildModelResult__ConfiguredAccess : access
   C_BuildModelResult__AccessConfig *-- C_BuildModelResult__ConfiguredAccess : tables 0..*
 }
@@ -354,6 +388,9 @@ class "⟦app:app⟧ CodeStatesService" as C_CodeStatesService <<ApplicationServ
   {field} + Path repository(Application)
   {field} + String resolve(Application, String)
 }
+class "⟦in:app⟧ AssignProcessMessageUseCase" as C_AssignProcessMessageUseCase <<ApplicationService>> {
+  {field} + ProcessMessageResult execute(ProcessMessageCommand)
+}
 class "⟦in:app⟧ ChangeRulesUseCase" as C_ChangeRulesUseCase <<ApplicationService>> {
   {field} + RuleChangeResult execute(RuleCommand)
 }
@@ -417,6 +454,9 @@ class "⟦app:app⟧ CorrectionService" as C_CorrectionService <<ApplicationServ
   {field} + CorrectionResult preview(CorrectionCommand)
   {field} + CorrectionResult save(CorrectionCommand)
 }
+class "⟦app:app⟧ ProcessMessageService" as C_ProcessMessageService <<ApplicationService>> {
+  {field} + ProcessMessageResult assign(ProcessMessageCommand)
+}
 class "⟦app:app⟧ RulesService" as C_RulesService <<ApplicationService>> {
   {field} + RulesService.Analysed analysed(String, DddlensConfiguration)
   {field} + View.Configuration configuration(String)
@@ -445,6 +485,8 @@ class "⟦app:app⟧ DocumentationService" as C_DocumentationService <<Applicati
   {field} + BuiltModel buildModelTolerant(Path, AnalysisInput, boolean)
   {field} + GeneratedOutput generate(BuiltModel, AnalysisInput, Path)
   {field} + GeneratedOutput generate(BuiltModel, AnalysisInput, Path, boolean)
+  {field} + List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path)
+  {field} + List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path, Map)
   {field} + Map<TypeRef, String> moduleOfType(TypeInventory)
   {field} + ModuleFacts readModules(TypeInventory)
   {field} + TypeInventory readTypes(AnalysisInput)
@@ -453,6 +495,10 @@ class "⟦app:app⟧ DocumentationService" as C_DocumentationService <<Applicati
   {field} + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput, Map)
   {field} + UseCaseKinds useCaseKinds(BuiltModel, AnalysisInput, Path)
   {field} + List<UseCaseView> useCaseViews(BuiltModel, AnalysisInput, Path)
+  {field} + DocumentationService withProcesses(ProcessAnalysisService)
+}
+class "⟦app:app⟧ ProcessAnalysisService" as C_ProcessAnalysisService <<ApplicationService>> {
+  {field} + ArchitectureModel analyse(ArchitectureModel, DddlensConfiguration, AnalysisInput, boolean)
 }
 class "⟦in:app⟧ CommitChangesUseCase" as C_CommitChangesUseCase <<ApplicationService>> {
   {field} + RecordResult execute(String, String, String)
@@ -544,9 +590,11 @@ C_AnalysisViewService --> C_AnalysisService
 C_CorrectionService --> C_ConfigurationPort
 C_CorrectionService --> C_ConfigurationEditPort
 C_CorrectionService --> C_AnalysisViewService
+C_ProcessMessageService --> C_ConfigurationEditPort
 C_RulesService --> C_DocumentationService
 C_RulesService --> C_ConfigurationEditPort
 C_RulesService ..> C_BuildModelResult__BuildModelResult : «uses» DddlensConfiguration
+C_AssignProcessMessageUseCase --> C_ProcessMessageService
 C_ChangeRulesUseCase --> C_RulesService
 C_CorrectAssignmentUseCase --> C_CorrectionService
 C_LoadAccessOptionsUseCase --> C_AccessCorrectionService
@@ -570,9 +618,11 @@ C_DocumentationService --> C_ConfigurationPort
 C_DocumentationService --> C_ModelAssemblyService
 C_DocumentationService --> C_AdapterModelService
 C_DocumentationService --> C_DiagramRenderingService
+C_DocumentationService --> C_ProcessAnalysisService
 C_DocumentationService ..> C_BuildModelResult__BuildModelResult : «uses» DddlensConfiguration
 C_GenerateDiagramsUseCase --> C_DocumentationService
 C_GenerateDiagramsCommand ..> C_GenerateDiagramsUseCase : «is processed by» GenerateDiagramsHandler.execute
+C_ProcessAnalysisService ..> C_BuildModelResult__BuildModelResult : «uses» DddlensConfiguration
 C_PendingChangesService --> C_ConfigurationEditPort
 C_CommitChangesUseCase --> C_PendingChangesService
 C_DiscardChangesUseCase --> C_PendingChangesService

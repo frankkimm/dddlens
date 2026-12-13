@@ -19,10 +19,12 @@ import java.util.Objects;
  * @param current             {@code true} to analyse what the project directories have checked out, also where the
  *                            workspace file fixes a state
  * @param images              {@code false} to render no images and leave those of earlier runs as they are
+ * @param cache               {@code false} to render the images of process models again instead of taking them from
+ *                            the cache of the user
  */
 public record RunOptions(boolean skipBuilds, boolean verbose, Duration defaultBuildTimeout,
         RepositorySettings repository, SourceSelection source, Path checkouts, boolean fetch, boolean current,
-        boolean images) {
+        boolean images, boolean cache) {
 
     /** Time limit of a build without own or run-wide limit. */
     public static final Duration DEFAULT_BUILD_TIMEOUT = Duration.ofMinutes(30);
@@ -42,6 +44,7 @@ public record RunOptions(boolean skipBuilds, boolean verbose, Duration defaultBu
      * @param fetch               whether repositories may be fetched
      * @param current             whether fixed states are passed over
      * @param images              whether images are rendered
+     * @param cache               whether the cache of images is used
      */
     public RunOptions {
         defaultBuildTimeout = Objects.requireNonNullElse(defaultBuildTimeout, DEFAULT_BUILD_TIMEOUT);
@@ -68,6 +71,25 @@ public record RunOptions(boolean skipBuilds, boolean verbose, Duration defaultBu
             final RepositorySettings repository, final SourceSelection source, final Path checkouts,
             final boolean fetch, final boolean current) {
         this(skipBuilds, verbose, defaultBuildTimeout, repository, source, checkouts, fetch, current, true);
+    }
+
+    /**
+     * Creates options that use the cache of images.
+     *
+     * @param skipBuilds          skip builds
+     * @param verbose             verbose build output
+     * @param defaultBuildTimeout time limit or {@code null}
+     * @param repository          repository settings or {@code null}
+     * @param source              selection or {@code null}
+     * @param checkouts           folder or {@code null}
+     * @param fetch               whether repositories may be fetched
+     * @param current             whether fixed states are passed over
+     * @param images              whether images are rendered
+     */
+    public RunOptions(final boolean skipBuilds, final boolean verbose, final Duration defaultBuildTimeout,
+            final RepositorySettings repository, final SourceSelection source, final Path checkouts,
+            final boolean fetch, final boolean current, final boolean images) {
+        this(skipBuilds, verbose, defaultBuildTimeout, repository, source, checkouts, fetch, current, images, true);
     }
 
     /**
@@ -108,7 +130,7 @@ public record RunOptions(boolean skipBuilds, boolean verbose, Duration defaultBu
      */
     public RunOptions withCurrent(final boolean value) {
         return new RunOptions(skipBuilds, verbose, defaultBuildTimeout, repository, source, checkouts, fetch, value,
-            images);
+            images, cache);
     }
 
     /**
@@ -119,6 +141,17 @@ public record RunOptions(boolean skipBuilds, boolean verbose, Duration defaultBu
      */
     public RunOptions withImages(final boolean value) {
         return new RunOptions(skipBuilds, verbose, defaultBuildTimeout, repository, source, checkouts, fetch, current,
-            value);
+            value, cache);
+    }
+
+    /**
+     * The same options with or without the cache of images.
+     *
+     * @param value {@code false} to render the images of process models again
+     * @return the options
+     */
+    public RunOptions withCache(final boolean value) {
+        return new RunOptions(skipBuilds, verbose, defaultBuildTimeout, repository, source, checkouts, fetch, current,
+            images, value);
     }
 }

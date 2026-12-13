@@ -51,6 +51,7 @@ package "Use case" as F_Use_case <<Layer>> {
 package "Application" as F_Application <<Layer>> {
   package "Adapter model" as F_Adapter_model <<Part>> {
     class "⟦app:app⟧ AdapterModelService" as C_Adapter_model__AdapterModelService <<ApplicationService>>
+    class "⟦app:app⟧ ProcessAnalysisService" as C_Adapter_model__ProcessAnalysisService <<ApplicationService>>
   }
   package "Role model" as F_Role_model <<Part>> {
     class "⟦app:app⟧ BuildArchitectureModelHandler" as C_Role_model__BuildArchitectureModelHandler <<ApplicationService>>
@@ -80,16 +81,18 @@ package "Domain" as F_Domain <<Layer>> {
     class "⟦d:dom⟧ ModuleRuleService" as C_Role_model__ModuleRuleService <<DomainService>>
     class "⟦d:dom⟧ PlacementService" as C_Role_model__PlacementService <<DomainService>>
     class "⟦d:dom⟧ PrecedenceRule" as C_Role_model__PrecedenceRule <<DomainService>>
-    class "⟦d:dom⟧ RelationDerivation" as C_Role_model__RelationDerivation <<DomainService>>
   }
-  package "Analysis" as F_Analysis <<Part>> {
-    class "⟦d:dom⟧ ProfileSelection" as C_Analysis__ProfileSelection <<DomainService>>
+  package "Adapter model" as F_Adapter_model <<Part>> {
+    class "⟦d:dom⟧ PerformerReach" as C_Adapter_model__PerformerReach <<DomainService>>
+    class "⟦d:dom⟧ ProcessAssembly" as C_Adapter_model__ProcessAssembly <<DomainService>>
+    class "⟦d:dom⟧ ProcessBinding" as C_Adapter_model__ProcessBinding <<DomainService>>
   }
 }
 package "Outbound ports" as F_Outbound_ports <<Layer>> {
   package "Adapter model" as F_Adapter_model <<Part>> {
     class "⟦out:app⟧ AdapterSourcePort" as C_Adapter_model__AdapterSourcePort <<SecondaryPort>>
     class "⟦out:app⟧ ApplicationSettingsPort" as C_Adapter_model__ApplicationSettingsPort <<SecondaryPort>>
+    class "⟦out:app⟧ ProcessModelPort" as C_Adapter_model__ProcessModelPort <<SecondaryPort>>
     class "⟦out:app⟧ SchemaPort" as C_Adapter_model__SchemaPort <<SecondaryPort>>
   }
   package "Analysis" as F_Analysis <<Part>> {
@@ -105,6 +108,7 @@ package "Outbound ports" as F_Outbound_ports <<Layer>> {
 package "Outbound adapters" as F_Outbound_adapters <<Layer>> {
   class "⟦a.out:jav⟧ AdapterModelAdapter" as C_Outbound_adapters__AdapterModelAdapter <<Adapter>>
   class "⟦a.out:jav⟧ ApplicationSettingsAdapter" as C_Outbound_adapters__ApplicationSettingsAdapter <<Adapter>>
+  class "⟦a.out:pro⟧ BpmnProcessModelAdapter" as C_Outbound_adapters__BpmnProcessModelAdapter <<Adapter>>
   class "⟦a.out:jav⟧ ClassFileInventoryAdapter" as C_Outbound_adapters__ClassFileInventoryAdapter <<Adapter>>
   class "⟦a.out:aop3⟧ HexagonalApplicationProfileAdapter" as C_Outbound_adapters__HexagonalApplicationProfileAdapter <<Adapter>>
   class "⟦a.out:aop3⟧ HexagonalProfileAdapter" as C_Outbound_adapters__HexagonalProfileAdapter <<Adapter>>
@@ -125,9 +129,14 @@ C_Analysis__ArchitectureProfilePort --> C_Outbound_adapters__HexagonalApplicatio
 C_Analysis__ArchitectureProfilePort --> C_Outbound_adapters__HexagonalProfileAdapter
 C_Analysis__ArchitectureProfilePort --> C_Outbound_adapters__LayeredProfileAdapter
 C_Diagrams__DocumentationService --> C_Adapter_model__AdapterModelService
+C_Diagrams__DocumentationService --> C_Adapter_model__ProcessAnalysisService
 C_Diagrams__DocumentationService --> C_Role_model__ConfigurationPort
 C_Diagrams__DocumentationService --> C_Role_model__TypeInventoryPort
 C_Diagrams__DocumentationService --> C_Role_model__ModelAssemblyService
+C_Adapter_model__ProcessModelPort --> C_Outbound_adapters__BpmnProcessModelAdapter
+C_Adapter_model__ProcessAnalysisService --> C_Adapter_model__ProcessModelPort
+C_Adapter_model__ProcessAnalysisService --> C_Adapter_model__PerformerReach
+C_Adapter_model__ProcessAnalysisService --> C_Adapter_model__ProcessAssembly
 C_Role_model__BuildArchitectureModelUseCase --> C_Role_model__BuildArchitectureModelHandler
 C_Role_model__ConfigurationPort --> C_Outbound_adapters__YamlConfigurationAdapter
 C_Role_model__ModulePomPort --> C_Outbound_adapters__MavenModulePomAdapter
@@ -145,7 +154,6 @@ C_Role_model__ModelAssemblyService --> C_Parts__ConceptualDependencyDerivation
 C_Role_model__ModelAssemblyService --> C_Parts__PartitionAssignmentService
 C_Role_model__ModelAssemblyService --> C_Parts__PartitionRelationDerivation
 C_Role_model__ModelAssemblyService --> C_Role_model__DataAccessDerivation
-C_Role_model__ModelAssemblyService --> C_Role_model__RelationDerivation
 C_Role_model__ModelAssemblyService --> C_Role_model__ModelValidator
 C_Role_model__ModelAssemblyService --> C_Role_model__PlacementService
 C_Role_model__ModelAssemblyService --> C_Role_model__PrecedenceRule
@@ -155,12 +163,12 @@ C_Role_model__ModuleFactsService --> C_Role_model__ModuleLayerService
 C_Role_model__ModuleFactsService --> C_Role_model__ModuleRuleService
 C_Role_model__ModuleFactsService --> C_Role_model__PlacementService
 C_Role_model__ProfileConventionService --> C_Analysis__ArchitectureProfilePort
-C_Role_model__ProfileConventionService --> C_Analysis__ProfileSelection
 C_Role_model__BuildArchitectureModelHandler --> C_Diagrams__DocumentationService
 C_Parts__PartitionAssignmentService --> C_Parts__MainSubject
 C_Role_model__ModuleCutService --> C_Role_model__ModuleRuleService
 C_Role_model__ModuleLayerService --> C_Role_model__ModuleCutService
 C_Role_model__ModuleRuleService --> C_Role_model__LibraryGroups
+C_Adapter_model__ProcessAssembly --> C_Adapter_model__ProcessBinding
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |
@@ -170,7 +178,8 @@ legend top left
 |<#FFE6CC> SecondaryPort | out — Outbound port | app — dddlens-application |
 |<#D5E8D4> Controller | a.in — Inbound adapter | dom — dddlens-domain |
 |<#F8CECC> Adapter | a.out — Outbound adapter | jav — dddlens-java |
-|  |  | mp — dddlens-maven-plugin |
+|<#FFFFFF> More |  | mp — dddlens-maven-plugin |
+|  |  | pro — dddlens-process |
 endlegend
 right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
 @enduml

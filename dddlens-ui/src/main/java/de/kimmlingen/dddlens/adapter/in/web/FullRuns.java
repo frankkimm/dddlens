@@ -93,7 +93,8 @@ final class FullRuns implements AutoCloseable {
      * @param message      text of the user for the commit; {@code null} for none
      * @param build        {@code false} to take the classes as they are, without build
      * @param source       {@code sources} to compile the sources without build, whatever {@code build} says;
-     *                     {@code null} or {@code classes} otherwise
+     *                     {@code classes} to read only the compiled classes without build; {@code null} to follow
+     *                     the source the workspace file sets for each application
      * @param checkedOut   {@code true} to pass over fixed states of the workspace file
      * @param images       {@code false} to render no images and keep those of earlier runs
      * @return the state of the started run
@@ -111,10 +112,12 @@ final class FullRuns implements AutoCloseable {
         final Path workspace = Path.of(status.file()).toAbsolutePath().normalize();
         final boolean sources = SOURCES.equals(source);
         current = new Run(UUID.randomUUID().toString(), names, record, build && !sources,
-            sources ? SOURCES : build ? null : CLASSES, checkedOut, images, Instant.now());
+            sources ? SOURCES : build || !CLASSES.equals(source) ? null : CLASSES, checkedOut, images, Instant.now());
         final Run run = current;
         LOG.info("full run {} started: applications {}, {}, images {}, current {}, record {}", run.id,
-            names, run.build ? "with build" : "without build from " + run.source, images, checkedOut, record);
+            names, run.build ? "with build" : "without build from "
+                + (run.source == null ? "the source of the workspace file" : run.source),
+            images, checkedOut, record);
         task = executor.submit(() -> execute(run, workspace, selected, message));
         return run;
     }
@@ -145,14 +148,15 @@ final class FullRuns implements AutoCloseable {
 
     /**
      * The options of a run: with build as the workspace file says, or without build from the classes or the
-     * sources for all applications.
+     * sources for all applications, or from what the workspace file sets for each application.
      */
     private static RunOptions options(final Run run) {
         if (run.build) {
             return RunOptions.DEFAULT.withCurrent(run.current).withImages(run.images);
         }
-        return new RunOptions(true, false, null, null, SOURCES.equals(run.source) ? SourceSelection.SOURCES
-            : SourceSelection.CLASSES, null, true, run.current, run.images);
+        final SourceSelection selection = run.source == null ? null
+            : SOURCES.equals(run.source) ? SourceSelection.SOURCES : SourceSelection.CLASSES;
+        return new RunOptions(true, false, null, null, selection, null, true, run.current, run.images);
     }
 
     private void execute(final Run run, final Path workspace, final Set<String> selected, final String message) {
@@ -348,7 +352,8 @@ final class FullRuns implements AutoCloseable {
         /**
          * Returns what a run without build analyses.
          *
-         * @return {@code classes} or {@code sources}; {@code null} with build, which follows the workspace file
+         * @return {@code classes} or {@code sources}; {@code null} with build or where the run follows the source
+         *         the workspace file sets
          */
         public String getSource() {
             return source;

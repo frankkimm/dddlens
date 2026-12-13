@@ -1,5 +1,6 @@
 package de.kimmlingen.dddlens.adapter.out.git;
 
+import de.kimmlingen.dddlens.application.deployment.model.FetchedState;
 import de.kimmlingen.dddlens.application.error.DddlensException;
 import de.kimmlingen.dddlens.application.workspace.model.CheckedOutRepository;
 import de.kimmlingen.dddlens.application.workspace.port.out.RepositoryCheckoutPort;
@@ -78,6 +79,13 @@ public class GitCheckoutAdapter implements RepositoryCheckoutPort {
             throw new DddlensException(DddlensException.FETCH_FAILED,
                 "cannot prepare the copy in " + copy + ": " + e.getMessage(), e);
         }
+    }
+
+    /** {@inheritDoc}. */
+    @Override
+    public FetchedState checkoutRef(final String repository, final String ref, final Path checkouts,
+            final boolean fetch, final Duration timeout) {
+        return new GitRefCheckout(git).checkout(repository, ref, checkouts, fetch, timeout);
     }
 
     private void prepare(final RepositorySource source, final Path copy, final boolean fetch) throws IOException {

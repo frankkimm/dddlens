@@ -1,0 +1,41 @@
+# Icons of the kinds of resources and of the sources of deliveries, one line each:
+#   <kind> official <file in kubernetes/ and kubernetes-unlabeled/>
+#   <kind> own <symbol in tabler/> <label>
+# A new kind costs one line. The generator (src/build/java) writes the icons, small icons and PlantUML sprites.
+Deployment official deploy
+StatefulSet official sts
+DaemonSet official ds
+ReplicaSet official rs
+Job official job
+CronJob official cronjob
+Pod official pod
+Service official svc
+Ingress official ing
+ConfigMap official cm
+Secret official secret
+PersistentVolumeClaim official pvc
+NetworkPolicy official netpol
+HorizontalPodAutoscaler official hpa
+ServiceAccount official sa
+Role official role
+RoleBinding official rb
+Namespace official ns
+ExternalSecret own key es
+PodDisruptionBudget own heart-rate-monitor pdb
+ServiceMonitor own chart-line sm
+PodMonitor own chart-line pm
+PrometheusRule own bell-ringing pr
+Route own world-www route
+DeploymentConfig own stack-2 dc
+VirtualService own route vs
+Gateway own door-enter gw
+DestinationRule own arrows-split dr
+AuthorizationPolicy own shield-check authz
+ServiceEntry own world-upload se
+PeerAuthentication own shield-lock pa
+Sidecar own layers-subtract sc
+Application own git-branch app
+ApplicationSet own git-branch appset
+Chart own brand-git chart
+Values own file-settings values
+Resource own box res

@@ -6,7 +6,7 @@
     <parent>
         <groupId>de.kimmlingen.dddlens</groupId>
         <artifactId>dddlens-parent</artifactId>
-        <version>0.2.0</version>
+        <version>0.3.0</version>
     </parent>
 
     <artifactId>dddlens-adapter-out-render</artifactId>
@@ -25,4 +25,21 @@
             <artifactId>dddlens-application</artifactId>
         </dependency>
     </dependencies>
+
+    <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <!-- the scripts the diagram pages load, the same files the nomnoml renderer runs -->
+            <resource>
+                <directory>${project.basedir}/../dddlens-renderer-nomnoml/src/main/resources/de/kimmlingen/dddlens/adapter/out/renderer/nomnoml</directory>
+                <targetPath>de/kimmlingen/dddlens/adapter/out/render/assets</targetPath>
+                <includes>
+                    <include>graphre-*</include>
+                    <include>nomnoml-*</include>
+                </includes>
+            </resource>
+        </resources>
+    </build>
 </project>

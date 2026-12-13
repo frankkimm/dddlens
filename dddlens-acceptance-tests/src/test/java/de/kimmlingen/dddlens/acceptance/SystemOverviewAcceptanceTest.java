@@ -69,6 +69,12 @@ class SystemOverviewAcceptanceTest {
                 "\"kind\": \"conformist\"", "\"kindOrigin\": \"declared\"");
         assertThat(Files.readString(result.index(), StandardCharsets.UTF_8))
             .contains("<p>System: successful <a href=\"system/index.html\">system overview</a></p>");
+        // the pages of an application lead to the overview of its system
+        final Path payment = Examples.output("system").resolve("payment");
+        assertThat(Files.readString(payment.resolve("index.html"), StandardCharsets.UTF_8))
+            .contains("<a href=\"../system/index.html\">System overview</a>");
+        assertThat(Files.readString(payment.resolve("architecture.html"), StandardCharsets.UTF_8))
+            .contains("href=\"../system/index.html\"");
         GoldenFiles.assertMatches(output, "system", OUTPUTS);
     }
 
@@ -138,6 +144,10 @@ class SystemOverviewAcceptanceTest {
         assertThat(result.system().failure()).startsWith("DDDLENS-007").contains("BankRestClent", "line 21");
         assertThat(Examples.output("system-typo").resolve("payment/index.html")).exists();
         assertThat(Examples.output("system-typo").resolve("system/index.html")).doesNotExist();
+        assertThat(Files.readString(Examples.output("system-typo").resolve("payment/index.html"),
+            StandardCharsets.UTF_8)).doesNotContain("system/index.html");
+        assertThat(Files.readString(Examples.output("system-typo").resolve("payment/architecture.html"),
+            StandardCharsets.UTF_8)).doesNotContain("system/index.html");
     }
 
     @Test

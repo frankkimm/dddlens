@@ -94,10 +94,10 @@ package "Domain" as F_Domain <<Layer>> {
     class "⟦d:dom⟧ ModuleRuleService" as C_Role_model__ModuleRuleService <<DomainService>>
     class "⟦d:dom⟧ PlacementService" as C_Role_model__PlacementService <<DomainService>>
     class "⟦d:dom⟧ PrecedenceRule" as C_Role_model__PrecedenceRule <<DomainService>>
-    class "⟦d:dom⟧ RelationDerivation" as C_Role_model__RelationDerivation <<DomainService>>
   }
-  package "Analysis" as F_Analysis <<Part>> {
-    class "⟦d:dom⟧ ProfileSelection" as C_Analysis__ProfileSelection <<DomainService>>
+  package "Adapter model" as F_Adapter_model <<Part>> {
+    class "⟦d:dom⟧ PerformerReach" as C_Adapter_model__PerformerReach <<DomainService>>
+    class "⟦d:dom⟧ ProcessAssembly" as C_Adapter_model__ProcessAssembly <<DomainService>>
   }
 }
 package "Outbound ports" as F_Outbound_ports <<Layer>> {
@@ -105,6 +105,7 @@ package "Outbound ports" as F_Outbound_ports <<Layer>> {
     class "⟦out:app⟧ AdapterCodePort" as C_Adapter_model__AdapterCodePort <<SecondaryPort>>
     class "⟦out:app⟧ AdapterSourcePort" as C_Adapter_model__AdapterSourcePort <<SecondaryPort>>
     class "⟦out:app⟧ ApplicationSettingsPort" as C_Adapter_model__ApplicationSettingsPort <<SecondaryPort>>
+    class "⟦out:app⟧ ProcessModelPort" as C_Adapter_model__ProcessModelPort <<SecondaryPort>>
   }
   package "Analysis" as F_Analysis <<Part>> {
     class "⟦out:app⟧ ArchitectureProfilePort" as C_Analysis__ArchitectureProfilePort <<SecondaryPort>>
@@ -115,7 +116,6 @@ package "Outbound ports" as F_Outbound_ports <<Layer>> {
     class "⟦out:app⟧ ProjectRevisionPort" as C_Workspace_and_system__ProjectRevisionPort <<SecondaryPort>>
     class "⟦out:app⟧ ProjectStructurePort" as C_Workspace_and_system__ProjectStructurePort <<SecondaryPort>>
     class "⟦out:app⟧ RepositoryCheckoutPort" as C_Workspace_and_system__RepositoryCheckoutPort <<SecondaryPort>>
-    class "⟦out:app⟧ RunRecordPort" as C_Workspace_and_system__RunRecordPort <<SecondaryPort>>
   }
   package "Correction" as F_Correction <<Part>> {
     class "⟦out:app⟧ ConfigurationEditPort" as C_Correction__ConfigurationEditPort <<SecondaryPort>>
@@ -133,6 +133,7 @@ package "Outbound adapters" as F_Outbound_adapters <<Layer>> {
   class "⟦a.out:jav⟧ AdapterCodeAdapter" as C_Outbound_adapters__AdapterCodeAdapter <<Adapter>>
   class "⟦a.out:jav⟧ AdapterModelAdapter" as C_Outbound_adapters__AdapterModelAdapter <<Adapter>>
   class "⟦a.out:jav⟧ ApplicationSettingsAdapter" as C_Outbound_adapters__ApplicationSettingsAdapter <<Adapter>>
+  class "⟦a.out:pro⟧ BpmnProcessModelAdapter" as C_Outbound_adapters__BpmnProcessModelAdapter <<Adapter>>
   class "⟦a.out:jav⟧ ClassFileInventoryAdapter" as C_Outbound_adapters__ClassFileInventoryAdapter <<Adapter>>
   class "⟦a.out:jav⟧ EcjSourceCompilationAdapter" as C_Outbound_adapters__EcjSourceCompilationAdapter <<Adapter>>
   class "⟦a.out:aog⟧ GitCheckoutAdapter" as C_Outbound_adapters__GitCheckoutAdapter <<Adapter>>
@@ -144,7 +145,6 @@ package "Outbound adapters" as F_Outbound_adapters <<Layer>> {
   class "⟦a.out:aop3⟧ LayeredProfileAdapter" as C_Outbound_adapters__LayeredProfileAdapter <<Adapter>>
   class "⟦a.out:jav⟧ LiquibaseForeignKeysAdapter" as C_Outbound_adapters__LiquibaseForeignKeysAdapter <<Adapter>>
   class "⟦a.out:aom⟧ MavenModulePomAdapter" as C_Outbound_adapters__MavenModulePomAdapter <<Adapter>>
-  class "⟦a.out:aom⟧ MavenProjectStructureAdapter" as C_Outbound_adapters__MavenProjectStructureAdapter <<Adapter>>
 }
 C_Callers__QueryController --> C_Correction__PreviewAccessUseCase
 C_Application__JavaAnnotation --> C_Application__BytecodeModel_Annotation
@@ -161,11 +161,11 @@ C_Correction__AccessCorrectionService --> C_Correction__ConfigurationEditPort
 C_Correction__AccessCorrectionService --> C_Correction__AccessPolicy
 C_Diagrams__DocumentationService --> C_Adapter_model__AdapterModelService
 C_Diagrams__DocumentationService --> C_Role_model__ConfigurationPort
+C_Adapter_model__ProcessModelPort --> C_Outbound_adapters__BpmnProcessModelAdapter
 C_Role_model__ModulePomPort --> C_Outbound_adapters__MavenModulePomAdapter
 C_Role_model__ConventionReportService --> C_Role_model__ConventionService
 C_Role_model__ConventionReportService --> C_Role_model__DataAccessDerivation
 C_Workspace_and_system__ProjectRevisionPort --> C_Outbound_adapters__GitProjectRevisionAdapter
-C_Workspace_and_system__ProjectStructurePort --> C_Outbound_adapters__MavenProjectStructureAdapter
 C_Workspace_and_system__RepositoryCheckoutPort --> C_Outbound_adapters__GitCheckoutAdapter
 C_Parts__PartitionAssignmentService --> C_Parts__MainSubject
 C_Role_model__ModuleCutService --> C_Role_model__ModuleRuleService
@@ -180,7 +180,8 @@ legend top left
 |<#FFE6CC> SecondaryPort | out — Outbound port | app — dddlens-application |
 |<#D5E8D4> Controller | a.in — Inbound adapter | dom — dddlens-domain |
 |<#F8CECC> Adapter | a.out — Outbound adapter | jav — dddlens-java |
-|<#FFFFFF> More |  | ui — dddlens-ui |
+|<#FFFFFF> More |  | pro — dddlens-process |
+|  |  | ui — dddlens-ui |
 endlegend
 right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
 @enduml

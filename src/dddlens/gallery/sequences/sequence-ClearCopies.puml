@@ -19,10 +19,12 @@ participant "⟦app:app⟧ ClearCopiesHandler" as P1 <<ApplicationService>>
 participant "⟦app:app⟧ WorkspacePreparationService" as P2 <<ApplicationService>>
 participant "⟦a.out:aoy⟧ YamlWorkspaceAdapter" as P3 <<Adapter>>
 participant "⟦a.out:aoy⟧ YamlLocations" as P4 <<Adapter>>
-participant "⟦a.out:aoy⟧ OutputSettingsReader" as P5 <<Adapter>>
-participant "⟦a.out:aoy⟧ DocumentationSettingsReader" as P6 <<Adapter>>
-participant "⟦a.out:aog⟧ GitStateCopiesAdapter" as P7 <<Adapter>>
-participant "⟦a.out:aog⟧ GitCommands" as P8 <<Adapter>>
+participant "⟦a.out:aoy⟧ ProcessSourcesReader" as P5 <<Adapter>>
+participant "⟦a.out:aoy⟧ OutputSettingsReader" as P6 <<Adapter>>
+participant "⟦a.out:aoy⟧ DocumentationSettingsReader" as P7 <<Adapter>>
+participant "⟦a.out:aoy⟧ DeploymentSettingsReader" as P8 <<Adapter>>
+participant "⟦a.out:aog⟧ GitStateCopiesAdapter" as P9 <<Adapter>>
+participant "⟦a.out:aog⟧ GitCommands" as P10 <<Adapter>>
 [-> P1 : execute(ClearCopiesCommand)
 activate P1
 P1 -> P2 : load(Path)
@@ -30,17 +32,19 @@ activate P2
 P2 -> P3 : load(Path) [WorkspacePort]
 activate P3
 P3 -> P4 : entries()
-P3 -> P5 : formats()
-P3 -> P5 : images()
-P3 -> P5 : page()
-P3 -> P6 : read()
+P3 -> P5 : read()
+P3 -> P6 : formats()
+P3 -> P6 : images()
+P3 -> P6 : page()
+P3 -> P7 : read()
+P3 -> P8 : read()
 deactivate P3
 deactivate P2
-P1 -> P7 : list(Path) [StateCopiesPort]
-activate P7
-P7 -> P8 : run()
-deactivate P7
-P1 -> P7 : delete(Path) [StateCopiesPort]
+P1 -> P9 : list(Path) [StateCopiesPort]
+activate P9
+P9 -> P10 : run()
+deactivate P9
+P1 -> P9 : delete(Path) [StateCopiesPort]
 deactivate P1
 legend top left
 <b>Legend</b>

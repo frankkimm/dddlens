@@ -227,10 +227,19 @@ progress: WorkspaceProgress
 // !!! de.kimmlingen.dddlens.application.diagrams.service.DocumentationPagesService !!!
 [<AS> ⟦app:app⟧ DocumentationPagesService <<ApplicationService>> |
 + Page applicationPage(BuiltModel, GeneratedOutput, Provenance, List, DocumentationSettings)
++ Page applicationPage(BuiltModel, GeneratedOutput, Provenance, List, DocumentationSettings, String)
 + Document architecturePage(BuiltModel, GeneratedOutput, Provenance, Path)
++ Document architecturePage(BuiltModel, GeneratedOutput, Provenance, Path, Path)
++ Document architecturePage(BuiltModel, GeneratedOutput, Provenance, Path, Path, Map)
 + String relative(Path, Path)
 + Document render(Page, DocumentationSettings, String, Path, Path, GeneratedOutput, DiagramNaming, Map)
++ Document render(Page, DocumentationSettings, String, Path, Path, GeneratedOutput, DiagramNaming, Map, PageSources)
++ Document render(Page, DocumentationSettings, String, Path, Path, GeneratedOutput, DiagramNaming, Map, Map)
++ Document render(Page, DocumentationSettings, String, Path, Path, GeneratedOutput, DiagramNaming, Map, Map, PageSources)
 + Document render(Page, DocumentationSettings, String, Map, Map)
++ Document render(Page, DocumentationSettings, String, Map, Map, PageSources)
++ PageSources sources(Page, Provenance)
++ DocumentationPagesService withSourceFiles(BiFunction)
 + List<Finding> write(Path, List, Set)
 + List<Finding> writeApplication(BuiltModel, GeneratedOutput, Provenance, Path)
 + PageWriteResult writePages(Path, List, Set)
@@ -243,6 +252,8 @@ progress: WorkspaceProgress
 + BuiltModel buildModelTolerant(Path, AnalysisInput, boolean)
 + GeneratedOutput generate(BuiltModel, AnalysisInput, Path)
 + GeneratedOutput generate(BuiltModel, AnalysisInput, Path, boolean)
++ List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path)
++ List<Path> linkSystem(BuiltModel, AnalysisInput, Path, GeneratedOutput, Path, Map)
 + Map<TypeRef, String> moduleOfType(TypeInventory)
 + ModuleFacts readModules(TypeInventory)
 + TypeInventory readTypes(AnalysisInput)
@@ -251,6 +262,7 @@ progress: WorkspaceProgress
 + List<Path> rewriteUseCases(BuiltModel, AnalysisInput, Path, List, List, GeneratedOutput, Map)
 + UseCaseKinds useCaseKinds(BuiltModel, AnalysisInput, Path)
 + List<UseCaseView> useCaseViews(BuiltModel, AnalysisInput, Path)
++ DocumentationService withProcesses(ProcessAnalysisService)
 ]
 // !!! de.kimmlingen.dddlens.application.rolemodel.port.in.BuildArchitectureModelUseCase !!!
 [<AS> ⟦in:app⟧ BuildArchitectureModelUseCase <<ApplicationService>> |
@@ -286,6 +298,7 @@ progress: WorkspaceProgress
 // !!! de.kimmlingen.dddlens.application.workspace.service.WorkspacePagesService !!!
 [<AS> ⟦app:app⟧ WorkspacePagesService <<ApplicationService>> |
 + Map<String, List<Finding>> write(Workspace, List, Map, Map, Optional, String)
++ Map<String, List<Finding>> write(Workspace, List, Map, Map, Optional, String, SourceCopies)
 ]
 [<AF> AnalysisOutcome <<Model>>|
 // !!! de.kimmlingen.dddlens.application.analysis.model.AnalysisOutcome !!!
@@ -308,6 +321,8 @@ applicationVersion: String
 dddlensVersion: String
 revisionCommit: String
 revisionDirty: boolean
+sourceRepository: String
+sourceDirectory: Path
 ]
 // !!! de.kimmlingen.dddlens.application.analysis.model.AnalysisOptions !!!
 [<APM> ⟦app:app⟧ AnalysisOptions <<ApplicationModel>> |

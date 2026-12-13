@@ -11,21 +11,46 @@ import java.util.Set;
  *
  * @param load    extensions to load, in the order named
  * @param disable identifiers of extensions to switch off, shipped or loaded
+ * @param demand  modules of dddlens the workspace needs, by artifact, loaded in the version of dddlens
  */
-public record PluginSettings(List<Plugin> load, Set<String> disable) {
+public record PluginSettings(List<Plugin> load, Set<String> disable, Set<String> demand) {
 
     /** Only the extensions shipped with dddlens, all switched on. */
-    public static final PluginSettings NONE = new PluginSettings(null, null);
+    public static final PluginSettings NONE = new PluginSettings(null, null, null);
 
     /**
      * Copies the lists.
      *
      * @param load    extensions to load; {@code null} for none
      * @param disable identifiers to switch off; {@code null} for none
+     * @param demand  modules of dddlens to load; {@code null} for none
      */
     public PluginSettings {
         load = load == null ? List.of() : List.copyOf(load);
         disable = disable == null ? Set.of() : Set.copyOf(new LinkedHashSet<>(disable));
+        demand = demand == null ? Set.of() : Set.copyOf(new LinkedHashSet<>(demand));
+    }
+
+    /**
+     * Creates settings without modules the workspace needs.
+     *
+     * @param load    extensions to load; {@code null} for none
+     * @param disable identifiers to switch off; {@code null} for none
+     */
+    public PluginSettings(final List<Plugin> load, final Set<String> disable) {
+        this(load, disable, null);
+    }
+
+    /**
+     * Returns the settings with a further module of dddlens the workspace needs.
+     *
+     * @param artifact the artifact of the module, e.g. {@code dddlens-deployment}
+     * @return the settings
+     */
+    public PluginSettings demanding(final String artifact) {
+        final Set<String> all = new LinkedHashSet<>(demand);
+        all.add(Objects.requireNonNull(artifact, "artifact"));
+        return new PluginSettings(load, disable, all);
     }
 
     /**
@@ -39,16 +64,18 @@ public record PluginSettings(List<Plugin> load, Set<String> disable) {
         plugins.addAll(further.load());
         final Set<String> off = new LinkedHashSet<>(disable);
         off.addAll(further.disable());
-        return new PluginSettings(plugins, off);
+        final Set<String> needed = new LinkedHashSet<>(demand);
+        needed.addAll(further.demand());
+        return new PluginSettings(plugins, off, needed);
     }
 
     /**
      * Tells whether the settings name nothing.
      *
-     * @return {@code true} without plugins to load or switch off
+     * @return {@code true} without plugins to load or switch off and without modules needed
      */
     public boolean isEmpty() {
-        return load.isEmpty() && disable.isEmpty();
+        return load.isEmpty() && disable.isEmpty() && demand.isEmpty();
     }
 
     /**

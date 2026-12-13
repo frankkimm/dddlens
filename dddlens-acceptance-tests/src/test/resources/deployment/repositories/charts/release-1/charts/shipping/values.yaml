@@ -1,0 +1,2 @@
+image: example/shipping:latest
+queue: shipments-test

@@ -21,10 +21,12 @@ import java.util.Set;
  *                       with a system overview, where it cannot be known
  * @param sections       the sections to write
  * @param handovers      the paths over tables from the use cases that start them to a channel
+ * @param systemPage     identifier of the overview page of the system the application belongs to; {@code null} when
+ *                       no such page was written
  */
 public record ApplicationPageInput(ArchitectureModel model, PageHeader header, String basePackage,
         List<DiagramSpec> diagrams, List<UseCaseView> useCaseViews, List<UnusedInterface> unused,
-        Set<SectionId> sections, List<HandoverDerivation.HandoverPath> handovers) {
+        Set<SectionId> sections, List<HandoverDerivation.HandoverPath> handovers, String systemPage) {
 
     /**
      * Validates the components and copies the lists.
@@ -37,6 +39,7 @@ public record ApplicationPageInput(ArchitectureModel model, PageHeader header, S
      * @param unused       unused interfaces or {@code null}
      * @param sections     sections or {@code null} for all
      * @param handovers    handover paths; {@code null} becomes empty
+     * @param systemPage   page of the system or {@code null}
      */
     public ApplicationPageInput {
         Objects.requireNonNull(model, "model");
@@ -62,6 +65,36 @@ public record ApplicationPageInput(ArchitectureModel model, PageHeader header, S
     public ApplicationPageInput(final ArchitectureModel model, final PageHeader header, final String basePackage,
             final List<DiagramSpec> diagrams, final List<UseCaseView> useCaseViews,
             final List<UnusedInterface> unused, final Set<SectionId> sections) {
-        this(model, header, basePackage, diagrams, useCaseViews, unused, sections, null);
+        this(model, header, basePackage, diagrams, useCaseViews, unused, sections, null, null);
+    }
+
+    /**
+     * Creates the input without a page of the system.
+     *
+     * @param model        model; required
+     * @param header       origin; required
+     * @param basePackage  base package or {@code null}
+     * @param diagrams     diagrams or {@code null}
+     * @param useCaseViews views or {@code null}
+     * @param unused       unused interfaces or {@code null}
+     * @param sections     sections or {@code null} for all
+     * @param handovers    handover paths; {@code null} becomes empty
+     */
+    public ApplicationPageInput(final ArchitectureModel model, final PageHeader header, final String basePackage,
+            final List<DiagramSpec> diagrams, final List<UseCaseView> useCaseViews,
+            final List<UnusedInterface> unused, final Set<SectionId> sections,
+            final List<HandoverDerivation.HandoverPath> handovers) {
+        this(model, header, basePackage, diagrams, useCaseViews, unused, sections, handovers, null);
+    }
+
+    /**
+     * Returns the input with the page of the system the application belongs to.
+     *
+     * @param page identifier of the overview page of the system; {@code null} for none
+     * @return the input
+     */
+    public ApplicationPageInput withSystemPage(final String page) {
+        return new ApplicationPageInput(model, header, basePackage, diagrams, useCaseViews, unused, sections,
+            handovers, page);
     }
 }

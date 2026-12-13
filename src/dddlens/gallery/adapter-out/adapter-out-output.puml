@@ -60,6 +60,7 @@ class "⟦out:app⟧ OutputPort" as C_OutputPort <<SecondaryPort>> {
   --
   {method} +List<Path> write(Path, List<Diagram>, List<Document>, Set<String>, RenderingEnvironment)
   {method} +List<Path> writeDiagrams(Path, List<Diagram>, RenderingEnvironment)
+  {method} +List<Path> writeOverview(Path, List<DiagramText>, Map<String, String>, RenderingEnvironment)
 }
 class "⟦a.out:aor⟧ ModelSequenceDiagramAdapter" as C_ModelSequenceDiagramAdapter <<Adapter>>
 class "⟦out:app⟧ ModelSequenceDiagramPort" as C_ModelSequenceDiagramPort <<SecondaryPort>> {

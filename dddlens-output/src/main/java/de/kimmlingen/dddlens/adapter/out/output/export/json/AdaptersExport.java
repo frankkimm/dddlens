@@ -28,10 +28,13 @@ import java.util.List;
  * @param outbound    outbound adapters
  * @param persistence persistence types and foreign keys
  * @param mappings    mappings of all mappers
+ * @param configuration keys of the configuration the application reads, from its code and from placeholders in its
+ *                    configuration files; left out when there are none
  */
-@JsonPropertyOrder({"inbound", "outbound", "persistence", "mappings"})
+@JsonPropertyOrder({"inbound", "outbound", "persistence", "mappings", "configuration"})
 record AdaptersExport(List<InboundExport> inbound, List<OutboundExport> outbound, PersistenceExport persistence,
-        List<MappingExport> mappings) {
+        List<MappingExport> mappings,
+        @JsonInclude(JsonInclude.Include.NON_EMPTY) List<ConfigurationExport> configuration) {
 
     /**
      * Creates the section from the adapters of the model.
@@ -40,7 +43,7 @@ record AdaptersExport(List<InboundExport> inbound, List<OutboundExport> outbound
      * @return the section; {@code null} if there is nothing to export
      */
     static AdaptersExport of(final AdapterModel adapters) {
-        if (adapters.isEmpty()) {
+        if (adapters.isEmpty() && adapters.configuration().isEmpty()) {
             return null;
         }
         return new AdaptersExport(
@@ -50,7 +53,23 @@ record AdaptersExport(List<InboundExport> inbound, List<OutboundExport> outbound
                 adapters.foreignKeys().stream().map(AdaptersExport::foreignKey).toList()),
             adapters.mappers().stream().flatMap(mapper -> mapper.mappings().stream()
                 .map(mapping -> new MappingExport(name(mapper.mapper()), name(mapping.source()),
-                    name(mapping.target())))).toList());
+                    name(mapping.target())))).toList(),
+            adapters.configuration().stream().map(read -> new ConfigurationExport(read.key(), read.codeDefault(),
+                read.readers().stream().map(reader -> name(reader.type()) + "#" + reader.member()).toList()))
+                .toList());
+    }
+
+    /**
+     * A key of the configuration the application reads.
+     *
+     * @param key         the key
+     * @param codeDefault the default the code names; left out without one
+     * @param readers     the places in the code that read it, as {@code <class>#<member>}; empty for a key only a
+     *                    placeholder in the configuration files names
+     */
+    @JsonPropertyOrder({"key", "codeDefault", "readers"})
+    record ConfigurationExport(String key, @JsonInclude(JsonInclude.Include.NON_NULL) String codeDefault,
+            List<String> readers) {
     }
 
     private static InboundExport inbound(final InboundAdapterInfo adapter, final AdapterModel adapters) {

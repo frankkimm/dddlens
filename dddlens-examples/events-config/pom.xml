@@ -6,19 +6,24 @@
     <parent>
         <groupId>de.kimmlingen.dddlens</groupId>
         <artifactId>dddlens-examples</artifactId>
-        <version>0.2.0</version>
+        <version>0.3.0</version>
     </parent>
 
     <artifactId>example-events-config</artifactId>
     <name>example-events-config</name>
     <description>Message channels named by the configuration: the destination of a sender from @ConfigProperty at a
         constructor parameter and from @Value, placeholders in @KafkaListener and @JmsListener, values in
-        application.yaml with profiles, a %prod block and a profile file. Nothing runs.</description>
+        application.yaml with profiles, a %prod block and a profile file; keys the code reads with and without default,
+        through a @ConfigMapping interface and through placeholders in application.yaml. Nothing runs.</description>
 
     <dependencies>
         <dependency>
             <groupId>org.eclipse.microprofile.config</groupId>
             <artifactId>microprofile-config-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.smallrye.config</groupId>
+            <artifactId>smallrye-config-core</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework</groupId>

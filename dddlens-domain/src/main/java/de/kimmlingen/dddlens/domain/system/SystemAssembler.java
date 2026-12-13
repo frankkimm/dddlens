@@ -10,6 +10,7 @@ import de.kimmlingen.dddlens.domain.context.Classification;
 import de.kimmlingen.dddlens.domain.context.ConceptualDependency;
 import de.kimmlingen.dddlens.domain.context.PartitionKind;
 import de.kimmlingen.dddlens.domain.documentation.UnusedInterface;
+import de.kimmlingen.dddlens.domain.model.ArchitectureModel;
 import de.kimmlingen.dddlens.domain.model.TypeRef;
 import de.kimmlingen.dddlens.domain.system.ContextRelation.Origin;
 import de.kimmlingen.dddlens.domain.system.InterfaceRelation.Declared;
@@ -131,7 +132,8 @@ public final class SystemAssembler {
                 participants.add(new ApplicationParticipant(input.name(), input.failure(), offered.get(input.name()),
                     clients.get(input.name()), classification, contexts,
                     framed ? input.model().partitioning().relations() : null, channels(input), database)
-                    .withHandoverPaths(input.handoverPaths()));
+                    .withHandoverPaths(input.handoverPaths()).withConfiguration(input.analysed()
+                        ? input.model().adapters().configuration() : List.of()));
                 if (database != null) {
                     participants.add(new ExternalParticipant(new ExternalSystem(input.name()
                         + ApplicationParticipant.DATABASE_SUFFIX, ExternalSystem.Kind.DATABASE,
@@ -155,9 +157,12 @@ public final class SystemAssembler {
                     unused.application(), unused.name(), unused.application() + " offers " + unused.name()
                         + (unused.certainty() == UnusedInterface.Certainty.CONSUMER_UNDETERMINED
                             ? ", but its consumer is undetermined" : ", but no relation of the system reaches it"))));
+            final Map<String, ArchitectureModel> models = new LinkedHashMap<>();
+            inputs.forEach((name, input) -> models.put(name, input.model()));
             return new SystemModel(participants, anchored, context,
                 findings.stream().map(finding -> finding.inMode(strict)).toList(), conceptual, channelRelations,
-                null, contracts);
+                null, contracts, ProcessLinks.of(models, anchored, (application, sent) -> receivers(application, sent,
+                    contracts)), null, null);
         }
 
         // -------------------------------------------------------------------------------------------- contracts
@@ -276,6 +281,27 @@ public final class SystemAssembler {
                 workspace.externalSystems(), this::declaredBetween);
             findings.addAll(result.findings());
             return result.relations();
+        }
+
+        /**
+         * The participants receiving what an application sends on some of its channels, connected the same way as the
+         * channels of the system: over contract channels, the workspace and names.
+         */
+        private Set<String> receivers(final String application, final List<MessageChannel> sent,
+                final SystemContracts contracts) {
+            final Map<String, List<MessageChannel>> channels = new TreeMap<>();
+            for (final ApplicationInput input : inputs.values()) {
+                if (input.analysed() && !input.name().equals(application)) {
+                    channels.put(input.name(), input.model().adapters().channels().stream()
+                        .filter(channel -> channel.flow() != MessageChannel.Flow.OUT).toList());
+                }
+            }
+            channels.put(application, sent);
+            final Set<String> receivers = new TreeSet<>();
+            new ChannelRelations().connect(channels, contracts, workspace.externalSystems(), this::declaredBetween)
+                .relations().stream().filter(relation -> relation.from().equals(application))
+                .forEach(relation -> receivers.add(relation.to()));
+            return receivers;
         }
 
         private boolean declaredBetween(final String first, final String second) {

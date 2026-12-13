@@ -7,6 +7,7 @@ import de.kimmlingen.dddlens.adapter.out.java.api.JavaCode;
 import de.kimmlingen.dddlens.adapter.out.java.api.JavaMethod;
 import de.kimmlingen.dddlens.adapter.out.java.api.JavaTechnology;
 import de.kimmlingen.dddlens.adapter.out.java.api.JavaType;
+import de.kimmlingen.dddlens.domain.adapter.ConfigurationRead;
 import de.kimmlingen.dddlens.domain.adapter.DatabaseUse.Access;
 import de.kimmlingen.dddlens.domain.adapter.FactConflict;
 import de.kimmlingen.dddlens.domain.adapter.HttpEndpoint;
@@ -15,6 +16,7 @@ import de.kimmlingen.dddlens.domain.adapter.Serialization;
 import de.kimmlingen.dddlens.domain.adapter.Operation;
 import de.kimmlingen.dddlens.domain.adapter.OutboundAdapterInfo.ClientUse;
 import de.kimmlingen.dddlens.domain.model.TypeRef;
+import de.kimmlingen.dddlens.domain.process.ProcessCode;
 import de.kimmlingen.dddlens.spi.ExtensionException;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -32,6 +34,7 @@ import net.bytebuddy.description.field.FieldDescription;
 import net.bytebuddy.description.method.MethodDescription;
 import net.bytebuddy.description.method.ParameterDescription;
 import net.bytebuddy.description.type.TypeDescription;
+import net.bytebuddy.pool.TypePool;
 
 /**
  * The technologies of a run as the readers of this package ask them: every question goes to all technologies, in the
@@ -108,6 +111,116 @@ final class JavaTechnologies {
 
     private JavaType type(final TypeDescription type) {
         return BytecodeModel.type(type, code.codeTypes());
+    }
+
+    // ---------------------------------------------------------------------------------------- configuration
+
+    /** Annotation of SmallRye Config on an interface that maps the keys below a prefix to its methods. */
+    private static final String CONFIG_MAPPING = "io.smallrye.config.ConfigMapping";
+
+    private static final String WITH_NAME = "io.smallrye.config.WithName";
+
+    private static final String WITH_DEFAULT = "io.smallrye.config.WithDefault";
+
+    /** Blocks of messaging channels, which the channels themselves describe. */
+    private static final String MESSAGING = "mp.messaging.";
+
+    private static final java.util.regex.Pattern PLACEHOLDER = java.util.regex.Pattern.compile(
+        "^\\$\\{([^}:]+)(?::(.*))?}$");
+
+    /**
+     * The keys of the configuration a class reads: fields and parameters of constructors and methods that a
+     * technology names as configured, e.g. through {@code @ConfigProperty} or {@code @Value}, and the methods of a
+     * {@code @ConfigMapping} interface below its prefix. Keys of messaging channels are left to the channels.
+     *
+     * @param type the class
+     * @return the keys with the default the code names and the member reading it
+     */
+    List<ConfigurationRead> configurationReads(final TypeDescription type) {
+        final TypeRef ref = TypeRef.of(type.getName());
+        final List<ConfigurationRead> reads = new ArrayList<>();
+        final JavaType wrapped = type(type);
+        final List<de.kimmlingen.dddlens.adapter.out.java.api.JavaField> fields = new ArrayList<>(
+            wrapped.instanceFields());
+        fields.addAll(wrapped.staticFields());
+        for (final de.kimmlingen.dddlens.adapter.out.java.api.JavaField field : fields) {
+            if (field.annotations().isEmpty()) {
+                continue;
+            }
+            configured(technology -> technology.configuredValue(field)).flatMap(text -> read(text, ref, field.name()))
+                .ifPresent(reads::add);
+        }
+        for (final MethodDescription method : type.getDeclaredMethods()) {
+            final String owner = method.isConstructor() ? "<init>" : method.getName();
+            for (final ParameterDescription parameter : method.getParameters()) {
+                // only annotated parameters name a key; the others are not asked, so that their types, which may
+                // be missing from the class path, are never resolved
+                if (parameter.getDeclaredAnnotations().isEmpty()) {
+                    continue;
+                }
+                final de.kimmlingen.dddlens.adapter.out.java.api.JavaParameter wrappedParameter = BytecodeModel
+                    .parameter(parameter);
+                configured(technology -> technology.configuredValue(wrappedParameter))
+                    .flatMap(text -> read(text, ref, owner + "(" + wrappedParameter.name() + ")"))
+                    .ifPresent(reads::add);
+            }
+        }
+        if (type.isInterface()) {
+            wrapped.annotation(CONFIG_MAPPING).flatMap(mapping -> mapping.text("prefix")).ifPresent(prefix ->
+                wrapped.methods().stream().filter(method -> method.parameters().isEmpty() && !method.isStatic())
+                    .forEach(method -> reads.add(mapped(prefix, method, ref))));
+        }
+        return reads.stream().filter(read -> !read.key().startsWith(MESSAGING)).toList();
+    }
+
+    /**
+     * The value a technology names for a member; nothing when the type of the member is missing from the class path,
+     * e.g. the body of an endpoint from a library the analysis does not have: such a member reads no configuration.
+     */
+    private Optional<String> configured(final Function<JavaTechnology, Optional<String>> question) {
+        try {
+            return first(question);
+        } catch (final ExtensionException e) {
+            for (Throwable cause = e; cause != null; cause = cause.getCause()) {
+                if (cause instanceof TypePool.Resolution.NoSuchTypeException) {
+                    return Optional.empty();
+                }
+            }
+            throw e;
+        }
+    }
+
+    /**
+     * Reads a placeholder as the code writes it, {@code ${key}} or {@code ${key:default}}; an empty default is a
+     * default, as Spring and MicroProfile read it.
+     */
+    private static Optional<ConfigurationRead> read(final String text, final TypeRef type, final String member) {
+        final java.util.regex.Matcher matcher = PLACEHOLDER.matcher(text.strip());
+        if (!matcher.matches() || matcher.group(1).isBlank()) {
+            return Optional.empty();
+        }
+        return Optional.of(new ConfigurationRead(matcher.group(1), matcher.group(2),
+            List.of(new ConfigurationRead.Reader(type, member))));
+    }
+
+    /**
+     * The key of a method of a mapping interface: the prefix and the name the method gives itself with
+     * {@code @WithName}, else its name in kebab case; a default from {@code @WithDefault}, and an empty one for an
+     * optional value.
+     */
+    private static ConfigurationRead mapped(final String prefix, final JavaMethod method, final TypeRef type) {
+        final String name = method.annotation(WITH_NAME).flatMap(annotation -> annotation.text("value"))
+            .orElseGet(() -> kebab(method.name()));
+        final String returned = method.returnType().name();
+        final String fallback = method.annotation(WITH_DEFAULT).flatMap(annotation -> annotation.text("value"))
+            .orElse(returned.startsWith("java.util.Optional") ? "" : null);
+        return new ConfigurationRead(prefix.isBlank() ? name : prefix + "." + name, fallback,
+            List.of(new ConfigurationRead.Reader(type, method.name() + "()")));
+    }
+
+    /** A name in camel case in kebab case, {@code maxSize} → {@code max-size}. */
+    private static String kebab(final String name) {
+        return name.replaceAll("([a-z0-9])([A-Z])", "$1-$2").toLowerCase(java.util.Locale.ROOT);
     }
 
     // ---------------------------------------------------------------------------------------- inbound HTTP
@@ -216,6 +329,19 @@ final class JavaTechnologies {
     List<MessageChannel> received(final TypeDescription type) {
         final JavaType wrapped = type(type);
         return inMethodOrder(wrapped, channels(technology -> technology.received(wrapped, code)));
+    }
+
+    /**
+     * What the code does with business processes, by all technologies together.
+     *
+     * @return the process code
+     */
+    ProcessCode processes() {
+        ProcessCode result = ProcessCode.NONE;
+        for (final JavaTechnology technology : technologies) {
+            result = result.and(technology.processes(code));
+        }
+        return result;
     }
 
     List<MessageChannel> sent(final TypeDescription type) {

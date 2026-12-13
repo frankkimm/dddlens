@@ -6,6 +6,7 @@ import de.kimmlingen.dddlens.domain.api.ContractChannel;
 import de.kimmlingen.dddlens.domain.context.BoundedContext;
 import de.kimmlingen.dddlens.domain.context.Classification;
 import de.kimmlingen.dddlens.domain.context.InternalPartitionRelation;
+import de.kimmlingen.dddlens.domain.deployment.MeshCheck;
 import de.kimmlingen.dddlens.domain.model.TypeRef;
 import de.kimmlingen.dddlens.domain.system.ChannelAssignment;
 import de.kimmlingen.dddlens.domain.system.ConceptualRelation;
@@ -236,13 +237,13 @@ final class SystemDiagrams {
             final String target = relation.to().type() == null ? "[" + relation.to().participant() + "]"
                 : "[<lollipop> " + names.get(relation.to().type()) + "]";
             if (relation.from().type() == null) {
-                lines.add("[" + relation.from().participant() + "] " + arrow + " " + target);
+                lines.add("[" + relation.from().participant() + "] " + arrow + meshNomnoml(relation) + " " + target);
             } else {
                 final String client = clientNode(relation.from().type(), offeredNames);
                 if (clients.add(relation.from().participant() + "\n" + client)) {
                     lines.add("[" + relation.from().participant() + "] - " + client);
                 }
-                lines.add(client + " " + arrow + " " + target);
+                lines.add(client + " " + arrow + meshNomnoml(relation) + " " + target);
                 connected.add(relation.from().participant() + "\n" + relation.from().type().qualifiedName());
             }
         }
@@ -255,6 +256,24 @@ final class SystemDiagrams {
         }
         lines.addAll(databaseAndChannelsNomnoml());
         return String.join("\n", lines) + "\n";
+    }
+
+    /** The rules of network and mesh at a connection as label at the end of its edge in nomnoml. */
+    private String meshNomnoml(final InterfaceRelation relation) {
+        final List<String> label = meshLabel(relation);
+        return label.isEmpty() ? "" : " " + String.join(" / ", label).replaceAll("[\\[\\]|;#]", " ").strip()
+            .replaceAll(" {2,}", " ");
+    }
+
+    /** The rules of network and mesh at a connection as label of its edge in PlantUML. */
+    private String meshPlantUml(final InterfaceRelation relation) {
+        final List<String> label = meshLabel(relation);
+        return label.isEmpty() ? "" : " : " + String.join("\\n", label).replace("\"", "'");
+    }
+
+    private List<String> meshLabel(final InterfaceRelation relation) {
+        return system.deployment() == null ? List.of() : MeshCheck.label(system.deployment().meshRules(),
+            relation.from().participant(), relation.to().participant());
     }
 
     /** The box of a client in the component diagram; named apart from an offered interface of the same name. */
@@ -511,7 +530,7 @@ final class SystemDiagrams {
             final String from = relation.from().type() == null ? alias(relation.from().participant())
                 : clientAlias(relation.from().participant(), relation.from().type(), clientAliases, lines);
             lines.add(from + " " + arrow(relation.declared() ? "..>" : "-->", relation.from().participant(),
-                relation.to().participant()) + " " + target);
+                relation.to().participant()) + " " + target + meshPlantUml(relation));
             if (relation.from().type() != null) {
                 connected.add(relation.from().participant() + "\n" + relation.from().type().qualifiedName());
             }

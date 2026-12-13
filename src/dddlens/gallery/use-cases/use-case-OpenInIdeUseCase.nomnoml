@@ -71,6 +71,11 @@ ui — dddlens-ui
 ]
 ]
 [<AF> Outbound ports <<Layer>>|
+[<AF> Workspace and system <<Part>>|
+[<SP> ⟦out:app⟧ DeploymentSourcesPort <<SecondaryPort>> ]
+[<SP> ⟦out:app⟧ RunRecordPort <<SecondaryPort>> ]
+[<SP> ⟦out:app⟧ WorkspacePort <<SecondaryPort>> ]
+]
 [<AF> Exploration <<Part>>|
 [<SP> ⟦out:app⟧ IdeLauncherPort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ MachineSettingsPort <<SecondaryPort>> ]
@@ -82,12 +87,9 @@ ui — dddlens-ui
 [<SP> ⟦out:app⟧ TextFilePort <<SecondaryPort>> ]
 [<SP> ⟦out:app⟧ WorkspaceRepositoryPort <<SecondaryPort>> ]
 ]
-[<AF> Workspace and system <<Part>>|
-[<SP> ⟦out:app⟧ RunRecordPort <<SecondaryPort>> ]
-[<SP> ⟦out:app⟧ WorkspacePort <<SecondaryPort>> ]
-]
 ]
 [<AF> Outbound adapters <<Layer>>|
+[<AD> ⟦a.out:aog⟧ DeploymentSourcesAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter <<Adapter>> ]
 [<AD> ⟦a.out:out⟧ ModelExportReaderAdapter <<Adapter>> ]
 [<AD> ⟦a.out:aop2⟧ ProcessIdeLauncherAdapter <<Adapter>> ]
@@ -103,6 +105,7 @@ ui — dddlens-ui
 [<SP>⟦out:app⟧ SystemExportReaderPort <<SecondaryPort>>]  -> [<AD>⟦a.out:out⟧ SystemExportReaderAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ TextFilePort <<SecondaryPort>>]  -> [<AD>⟦a.out:aor⟧ TextFileAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ WorkspaceRepositoryPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter <<Adapter>>]
+[<SP>⟦out:app⟧ DeploymentSourcesPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aog⟧ DeploymentSourcesAdapter <<Adapter>>]
 [<PP>⟦in:app⟧ OpenInIdeUseCase <<PrimaryPort>>]  -> [<AS>⟦app:app⟧ OpenInIdeHandler <<ApplicationService>>]
 [<SP>⟦out:app⟧ IdeLauncherPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aop2⟧ ProcessIdeLauncherAdapter <<Adapter>>]
 [<SP>⟦out:app⟧ MachineSettingsPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aop2⟧ UserSettingsAdapter <<Adapter>>]

@@ -108,6 +108,8 @@ public final class PageTexts {
         both(TextKey.METRIC_FILES, "Source files", "Quelldateien");
         both(TextKey.METRIC_LINES, "Lines of code (without blank lines)", "Codezeilen (ohne Leerzeilen)");
         both(TextKey.METRIC_LARGEST, "Largest classes (lines)", "Größte Klassen (Zeilen)");
+        both(TextKey.METRIC_SYSTEM, "System", "System");
+        both(TextKey.SYSTEM_OVERVIEW_LINK, "system overview", "Systemübersicht");
         both(TextKey.GENERATED_FROM, "{0} · dddlens {1}", "{0} · dddlens {1}");
         both(TextKey.KIND_READING, "reading", "lesend");
         both(TextKey.KIND_WRITING, "writing", "schreibend");
@@ -161,6 +163,97 @@ public final class PageTexts {
         both(TextKey.SEVERITY_ERROR, "error", "Fehler");
         both(TextKey.SEVERITY_WARNING, "warning", "Warnung");
         both(TextKey.SEVERITY_INFO, "info", "Hinweis");
+        both(TextKey.SECTION_PROCESSES, "Processes", "Prozesse");
+        both(TextKey.SUB_PROCESS, "{0} ({1})", "{0} ({1})");
+        both(TextKey.PROCESSES_INTRO, "BPMN processes of the application: their versions, where they are deployed, and "
+            + "for each element the work type it hands to code and the code that performs it.",
+            "BPMN-Prozesse der Anwendung: ihre Fassungen, wo sie bereitgestellt werden, und je Element der "
+                + "Auftragstyp, den es an Code übergibt, und der Code, der ihn ausführt.");
+        both(TextKey.PROCESS_LEADING_DEPLOYED, "Leading version: {0}, deployed",
+            "Führende Fassung: {0}, bereitgestellt");
+        both(TextKey.PROCESS_LEADING, "Leading version: {0}, not deployed",
+            "Führende Fassung: {0}, nicht bereitgestellt");
+        both(TextKey.PROCESS_VERSION_DEPLOYED, "Version: {0}, deployed", "Fassung: {0}, bereitgestellt");
+        both(TextKey.PROCESS_VERSION, "Version: {0}, not deployed", "Fassung: {0}, nicht bereitgestellt");
+        both(TextKey.PROCESS_DEPLOYED_BY, "Deployed by: {0}", "Bereitgestellt von: {0}");
+        both(TextKey.PROCESS_DELIVERED, "Delivered:", "Ausgeliefert:");
+        both(TextKey.COL_DELIVERY, "Delivery", "Auslieferung");
+        both(TextKey.COL_RELEASE, "Release", "Release");
+        both(TextKey.PROCESS_STEP_CALLS, "Calls of other systems:", "Aufrufe anderer Systeme:");
+        both(TextKey.COL_CALLS, "Calls", "Ruft auf");
+        both(TextKey.COL_INTERFACE_OR_CHANNEL, "Interface or channel", "Schnittstelle oder Kanal");
+        both(TextKey.CAPTION_PROCESS, "Drawing of {0}", "Zeichnung von {0}");
+        both(TextKey.PROCESS_DIFFERENCE, "Only in some versions: {0}", "Nur in einigen Fassungen: {0}");
+        both(TextKey.COL_ELEMENT, "Element", "Element");
+        both(TextKey.COL_WORK_TYPE, "Work type", "Auftragstyp");
+        both(TextKey.COL_PERFORMER, "Performer", "Ausführer");
+        both(TextKey.COL_DETAILS, "Details", "Details");
+        both(TextKey.COL_SENDERS, "Sent by", "Gesendet von");
+        both(TextKey.COL_ERROR, "Error", "Fehler");
+        both(TextKey.COL_THROWERS, "Thrown by", "Geworfen von");
+        both(TextKey.COL_VARIABLE, "Variable", "Variable");
+        both(TextKey.COL_READERS, "Read by", "Gelesen von");
+        both(TextKey.COL_WRITERS, "Written by", "Geschrieben von");
+        both(TextKey.SECTION_PROCESS_MAP, "Process map", "Prozesslandkarte");
+        both(TextKey.CAPTION_PROCESS_MAP, "Processes of the applications", "Prozesse der Anwendungen");
+        both(TextKey.COL_PROCESS, "Process", "Prozess");
+        both(TextKey.COL_PERFORMED_BY, "Performed by", "Ausgeführt von");
+        both(TextKey.COL_REACHES, "Calls", "Ruft auf");
+        both(TextKey.COL_STARTS, "Starts", "Startet");
+        both(TextKey.COL_MESSAGES, "Messages to", "Nachrichten an");
+        both(TextKey.SECTION_DEPLOYMENT, "Operations", "Betrieb");
+        both(TextKey.SECTION_ENVIRONMENT_PROPERTIES, "Properties per environment", "Eigenschaften je Umgebung");
+        both(TextKey.SECTION_SYSTEM_DEPLOYMENT, "Operations", "Betrieb");
+        both(TextKey.SECTION_CATALOG, "Catalogue", "Katalog");
+        both(TextKey.COL_ENVIRONMENT, "Environment", "Umgebung");
+        both(TextKey.COL_CHART, "Chart", "Chart");
+        both(TextKey.COL_IMAGES, "Images", "Images");
+        both(TextKey.COL_NAMESPACE, "Namespace", "Namespace");
+        both(TextKey.COL_RESOURCES, "Resources", "Ressourcen");
+        both(TextKey.DEPLOYMENT_NOT_RENDERED, "not rendered", "nicht gerendert");
+        both(TextKey.CAPTION_RESOURCE_TREE, "Resources of {0} in {1}", "Ressourcen von {0} in {1}");
+        both(TextKey.COL_ENTRY, "Entry", "Eintrag");
+        both(TextKey.COL_OWNER, "Owner", "Verantwortlich");
+        both(TextKey.COL_FILE, "File", "Datei");
+        both(TextKey.COL_WORKLOAD, "Workload", "Workload");
+        both(TextKey.COL_REPLICAS, "Replicas", "Replikas");
+        both(TextKey.COL_LIMITS, "Limits", "Limits");
+        both(TextKey.COL_PROBES, "Probes", "Probes");
+        both(TextKey.COL_ACCESS, "Access", "Zugang");
+        both(TextKey.COL_HOSTS, "Hosts", "Hosts");
+        both(TextKey.COL_OPERATIONS, "Operations", "Operationen");
+        both(TextKey.COL_MANAGEMENT, "Management endpoints", "Verwaltungsendpunkte");
+        both(TextKey.REACH_NO_OPERATION, "no known operation", "keine bekannte Operation");
+        both(TextKey.REACH_MANAGEMENT, "reachable from outside", "von außen erreichbar");
+        both(TextKey.MESH_INTRO, "Network and mesh: rules at the connections of the system",
+            "Netz und Mesh: Regeln an den Verbindungen des Systems");
+        both(TextKey.PROCESS_ENVIRONMENTS_INTRO, "Processes in the environments: the version of the application that"
+            + " delivers each process; a version that differs from the environment before is marked",
+            "Prozesse in den Umgebungen: die Version der Anwendung, die den Prozess ausliefert; eine Version, die von"
+                + " der Umgebung davor abweicht, ist markiert");
+        both(TextKey.VERSION_DIFFERS, "{0} (differs)", "{0} (abweichend)");
+        both(TextKey.ENVIRONMENT_GROUP, "{0} – {1} environments", "{0} – {1} Umgebungen");
+        both(TextKey.ENVIRONMENT_GROUP_CLUSTER, "Cluster {0} – {1} environments", "Cluster {0} – {1} Umgebungen");
+        both(TextKey.ENVIRONMENT_GROUP_FOLDER, "Folder {0} – {1} environments", "Ordner {0} – {1} Umgebungen");
+        both(TextKey.ENVIRONMENT_GROUP_WITHOUT_CLUSTER, "Without cluster – {0} environments",
+            "Ohne Cluster – {0} Umgebungen");
+        both(TextKey.ENVIRONMENT_GROUP_FURTHER, "Further environments – {0}", "Weitere Umgebungen – {0}");
+        both(TextKey.COL_RULE, "Rule", "Regel");
+        both(TextKey.COL_RULE_RESOURCE, "Resource", "Ressource");
+        both(TextKey.MESH_PERMISSION, "permission to call", "Aufrufberechtigung");
+        both(TextKey.MESH_EXTERNAL, "host outside", "Ziel außerhalb");
+        both(TextKey.MESH_CONNECTION, "connection rule", "Verbindungsregel");
+        both(TextKey.MESH_NETWORK, "network rule", "Netzregel");
+        both(TextKey.COL_PROPERTY, "Property", "Eigenschaft");
+        both(TextKey.PROPERTY_FROM_FILE, "configuration file {1}, profile {0}",
+            "Konfigurationsdatei {1}, Profil {0}");
+        both(TextKey.PROPERTY_FROM_PROFILE, "configuration, profile {0}", "Konfiguration, Profil {0}");
+        both(TextKey.PROPERTY_FROM_VARIABLE, "variable {0} {1}", "Variable {0} {1}");
+        both(TextKey.PROPERTY_WITHOUT_VALUE, "no value", "kein Wert");
+        both(TextKey.PROPERTY_FROM_CODE_DEFAULT, "default in the code", "Default im Code");
+        both(TextKey.COL_CONFIGURATION_FILE, "Configuration file", "Konfigurationsdatei");
+        both(TextKey.COL_READ_BY, "Read by", "Liest");
+        both(TextKey.PROPERTY_SECRET_VALUE, "(secret)", "(Secret)");
     }
 
     private PageTexts() {

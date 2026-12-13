@@ -1,0 +1,135 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title dddlens – Area ManageMachineUseCase.Result
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<SecondaryPort>> #FFE6CC
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "ManageMachineUseCase.Result" as F_ManageMachineUseCase_Result <<Model>> {
+  class "Result" as C_ManageMachineUseCase_Result__Result <<ApplicationModel>> {
+    {field} settings: MachineSettings
+    {field} folder: MachineFolder
+  }
+  class "⟦app:app⟧ MachineSettings" as C_ManageMachineUseCase_Result__MachineSettings <<ApplicationModel>> {
+    {field} graphvizDot: String
+    {field} intellij: String
+    {field} vscode: String
+    {field} mavenRepository: String
+    {field} home: String
+  }
+  class "⟦app:app⟧ MachineFolder" as C_ManageMachineUseCase_Result__MachineFolder <<ApplicationModel>> {
+    {field} home: Path
+    {field} origin: String
+    {field} cache: Path
+    {field} cacheBytes: long
+    {field} mavenRepository: Path
+    {field} scripts: StartScripts
+  }
+  class "⟦app:app⟧ StartScripts" as C_ManageMachineUseCase_Result__StartScripts <<ApplicationModel>> {
+    {field} folder: Path
+    {field} written: List<Path>
+    {field} pathHint: String
+    {field} onPath: boolean
+  }
+  C_ManageMachineUseCase_Result__Result *-- C_ManageMachineUseCase_Result__MachineSettings : settings
+  C_ManageMachineUseCase_Result__Result *-- C_ManageMachineUseCase_Result__MachineFolder : folder
+  C_ManageMachineUseCase_Result__MachineFolder *-- C_ManageMachineUseCase_Result__StartScripts : scripts
+}
+class "⟦in:app⟧ Command" as C_Command <<DomainCommand>> {
+  {field} action: ManageMachineUseCase.Action
+  {field} mavenRepository: String
+  {field} home: String
+}
+class "⟦in:app⟧ Command" as C_Command <<DomainCommand>> {
+  {field} application: String
+  {field} type: String
+  {field} ide: Ide
+  {field} file: SourceLocation
+}
+class "⟦in:app⟧ ManageMachineUseCase" as C_ManageMachineUseCase <<ApplicationService>> {
+  {field} + ManageMachineUseCase.Result execute(ManageMachineUseCase.Command)
+}
+class "⟦in:app⟧ OpenInIdeUseCase" as C_OpenInIdeUseCase <<ApplicationService>> {
+  {field} + OpenInIdeUseCase.Result execute(OpenInIdeUseCase.Command)
+}
+class "⟦out:app⟧ MachineFolderPort" as C_MachineFolderPort <<SecondaryPort>> {
+  {field} + MachineFolder clearCache()
+  {field} + MachineFolder describe()
+  {field} + StartScripts installStartScripts()
+}
+class "⟦out:app⟧ MachineSettingsPort" as C_MachineSettingsPort <<SecondaryPort>> {
+  {field} + Optional<Path> graphvizDot()
+  {field} + Path location()
+  {field} + Optional<Path> program(Ide)
+  {field} + MachineSettings read()
+  {field} + void write(MachineSettings)
+}
+class "⟦in:app⟧ ChangeSettingsUseCase" as C_ChangeSettingsUseCase <<ApplicationService>> {
+  {field} + View.Settings execute(SettingsCommand)
+}
+class "⟦in:app⟧ LoadSettingsUseCase" as C_LoadSettingsUseCase <<ApplicationService>> {
+  {field} + View.Settings execute()
+}
+class "⟦app:app⟧ SettingsService" as C_SettingsService <<ApplicationService>> {
+  {field} + View.Settings change(SettingsCommand)
+  {field} + boolean quickRun()
+  {field} + View.Settings settings()
+}
+C_MachineFolderPort ..> F_ManageMachineUseCase_Result : «provides» MachineFolderPort.describe MachineFolder
+C_MachineFolderPort ..> F_ManageMachineUseCase_Result : «provides» MachineFolderPort.clearCache MachineFolder
+C_MachineFolderPort ..> F_ManageMachineUseCase_Result : «provides» MachineFolderPort.installStartScripts StartScripts
+C_MachineSettingsPort ..> F_ManageMachineUseCase_Result : «provides» MachineSettingsPort.read MachineSettings
+C_MachineSettingsPort ..> F_ManageMachineUseCase_Result : «uses» MachineSettings
+C_ManageMachineUseCase --> C_MachineSettingsPort
+C_ManageMachineUseCase --> C_MachineFolderPort
+C_Command ..> C_ManageMachineUseCase : «is processed by» ManageMachineHandler.execute
+C_ManageMachineUseCase ..> F_ManageMachineUseCase_Result : «provides» ManageMachineHandler.execute
+C_OpenInIdeUseCase --> C_MachineSettingsPort
+C_Command ..> C_OpenInIdeUseCase : «is processed by» OpenInIdeHandler.execute
+C_SettingsService --> C_MachineSettingsPort
+C_ChangeSettingsUseCase --> C_SettingsService
+C_LoadSettingsUseCase --> C_SettingsService
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#FFB266> DomainCommand | app — Application | app — dddlens-application |
+|<#EEE8D5> ApplicationService | in — Inbound port |  |
+|<#FFFFFF> ApplicationModel | out — Outbound port |  |
+|<#FFE6CC> SecondaryPort |  |  |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

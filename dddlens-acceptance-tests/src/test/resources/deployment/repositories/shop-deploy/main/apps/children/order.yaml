@@ -1,0 +1,32 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: order
+  namespace: gitops
+spec:
+  generators:
+    - list:
+        elements:
+          - env: test
+            revision: main
+          - env: prod
+            revision: v1.0
+  template:
+    metadata:
+      name: 'order-{{env}}'
+    spec:
+      project: default
+      sources:
+        - repoURL: https://git.example.com/shop/charts.git
+          targetRevision: '{{revision}}'
+          path: charts/order
+          helm:
+            valueFiles:
+              - values.yaml
+              - $values/env/{{env}}/values-order.yaml
+        - repoURL: https://git.example.com/shop/shop-deploy.git
+          targetRevision: main
+          ref: values
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: 'shop-{{env}}'

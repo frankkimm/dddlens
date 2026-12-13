@@ -21,18 +21,21 @@ participant "⟦app:app⟧ WorkspaceSnapshotService" as P3 <<ApplicationService>
 participant "⟦a.out:aor⟧ TextFileAdapter" as P4 <<Adapter>>
 participant "⟦a.out:aoy⟧ YamlWorkspaceAdapter" as P5 <<Adapter>>
 participant "⟦a.out:aoy⟧ YamlLocations" as P6 <<Adapter>>
-participant "⟦a.out:aoy⟧ OutputSettingsReader" as P7 <<Adapter>>
-participant "⟦a.out:aoy⟧ DocumentationSettingsReader" as P8 <<Adapter>>
-participant "⟦a.out:out⟧ RunRecordAdapter" as P9 <<Adapter>>
-participant "⟦a.out:out⟧ ModelExportReaderAdapter" as P10 <<Adapter>>
-participant "⟦a.out:out⟧ JsonTree" as P11 <<Adapter>>
-participant "⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter" as P12 <<Adapter>>
-participant "⟦a.out:aog⟧ GitCommands" as P13 <<Adapter>>
-participant "⟦a.out:out⟧ SystemExportReaderAdapter" as P14 <<Adapter>>
-participant "⟦a.out:aoy⟧ YamlWorkspaceEditAdapter" as P15 <<Adapter>>
-participant "⟦a.out:aoy⟧ YamlConfigurationEditAdapter" as P16 <<Adapter>>
-participant "⟦a.out:aoy⟧ YamlConfigurationWriterAdapter" as P17 <<Adapter>>
-participant "⟦a.out:aoy⟧ YamlTextEditor" as P18 <<Adapter>>
+participant "⟦a.out:aoy⟧ ProcessSourcesReader" as P7 <<Adapter>>
+participant "⟦a.out:aoy⟧ OutputSettingsReader" as P8 <<Adapter>>
+participant "⟦a.out:aoy⟧ DocumentationSettingsReader" as P9 <<Adapter>>
+participant "⟦a.out:aoy⟧ DeploymentSettingsReader" as P10 <<Adapter>>
+participant "⟦a.out:out⟧ RunRecordAdapter" as P11 <<Adapter>>
+participant "⟦a.out:out⟧ ModelExportReaderAdapter" as P12 <<Adapter>>
+participant "⟦a.out:out⟧ JsonTree" as P13 <<Adapter>>
+participant "⟦a.out:aog⟧ GitWorkspaceRepositoryAdapter" as P14 <<Adapter>>
+participant "⟦a.out:aog⟧ GitCommands" as P15 <<Adapter>>
+participant "⟦a.out:out⟧ SystemExportReaderAdapter" as P16 <<Adapter>>
+participant "⟦a.out:out⟧ DeploymentJson" as P17 <<Adapter>>
+participant "⟦a.out:aoy⟧ YamlWorkspaceEditAdapter" as P18 <<Adapter>>
+participant "⟦a.out:aoy⟧ YamlConfigurationEditAdapter" as P19 <<Adapter>>
+participant "⟦a.out:aoy⟧ YamlConfigurationWriterAdapter" as P20 <<Adapter>>
+participant "⟦a.out:aoy⟧ YamlTextEditor" as P21 <<Adapter>>
 [-> P1 : execute(PrefixCommand)
 activate P1
 P1 -> P2 : set(PrefixCommand)
@@ -43,85 +46,90 @@ P3 -> P4 : modified(Path) [TextFilePort]
 P3 -> P5 : load(Path) [WorkspacePort]
 activate P5
 P5 -> P6 : entries()
-P5 -> P7 : formats()
-P5 -> P7 : images()
-P5 -> P7 : page()
-P5 -> P8 : read()
+P5 -> P7 : read()
+P5 -> P8 : formats()
+P5 -> P8 : images()
+P5 -> P8 : page()
+P5 -> P9 : read()
+P5 -> P10 : read()
 deactivate P5
 P3 -> P4 : modified(Path) [TextFilePort]
-P3 -> P9 : read(Path) [RunRecordPort]
+P3 -> P11 : read(Path) [RunRecordPort]
 P3 -> P4 : modified(Path) [TextFilePort]
 P3 -> P4 : read(Path) [TextFilePort]
-P3 -> P10 : read(String, String) [ModelExportReaderPort]
-activate P10
-P10 -> P11 : parse()
-P10 -> P11 : text()
-P10 -> P11 : texts()
-P10 -> P11 : list()
-deactivate P10
+P3 -> P12 : read(String, String) [ModelExportReaderPort]
+activate P12
+P12 -> P13 : parse()
+P12 -> P13 : text()
+P12 -> P13 : texts()
+P12 -> P13 : list()
+deactivate P12
 P3 -> P4 : modified(Path) [TextFilePort]
 P3 -> P4 : read(Path) [TextFilePort]
-P3 -> P10 : read(String, String) [ModelExportReaderPort]
+P3 -> P12 : read(String, String) [ModelExportReaderPort]
 P3 -> P4 : modified(Path) [TextFilePort]
-P3 -> P12 : locate(Path) [WorkspaceRepositoryPort]
-activate P12
-P12 -> P13 : run()
-deactivate P12
-P3 -> P12 : stateFile(Path) [WorkspaceRepositoryPort]
-activate P12
-P12 -> P13 : run()
-deactivate P12
-P3 -> P4 : read(Path) [TextFilePort]
-P3 -> P12 : resolve(Path, String) [WorkspaceRepositoryPort]
-activate P12
-P12 -> P13 : run()
-deactivate P12
-P3 -> P12 : fileAt(Path, String, String) [WorkspaceRepositoryPort]
-activate P12
-P12 -> P13 : run()
-deactivate P12
-P3 -> P4 : read(Path) [TextFilePort]
-P3 -> P14 : read(String, String) [SystemExportReaderPort]
+P3 -> P14 : locate(Path) [WorkspaceRepositoryPort]
 activate P14
-P14 -> P11 : parse()
-P14 -> P11 : text()
-P14 -> P11 : list()
-P14 -> P11 : texts()
+P14 -> P15 : run()
 deactivate P14
+P3 -> P14 : stateFile(Path) [WorkspaceRepositoryPort]
+activate P14
+P14 -> P15 : run()
+deactivate P14
+P3 -> P4 : read(Path) [TextFilePort]
+P3 -> P14 : resolve(Path, String) [WorkspaceRepositoryPort]
+activate P14
+P14 -> P15 : run()
+deactivate P14
+P3 -> P14 : fileAt(Path, String, String) [WorkspaceRepositoryPort]
+activate P14
+P14 -> P15 : run()
+deactivate P14
+P3 -> P4 : read(Path) [TextFilePort]
+P3 -> P16 : read(String, String) [SystemExportReaderPort]
+activate P16
+P16 -> P13 : parse()
+P16 -> P13 : text()
+P16 -> P13 : list()
+P16 -> P13 : texts()
+P16 -> P17 : deployment()
+P16 -> P17 : trees()
+P16 -> P17 : catalog()
+deactivate P16
 deactivate P3
-P2 -> P15 : read(Path) [WorkspaceEditPort]
-activate P15
-P15 -> P16 : read()
-deactivate P15
-P2 -> P15 : withPrefixes(EditableText, String, List) [WorkspaceEditPort]
-activate P15
-P15 -> P17 : scalar()
-P15 -> P18 : setItemValue()
-P15 -> P5 : load()
-deactivate P15
-P2 -> P15 : write(Path, String, String) [WorkspaceEditPort]
-activate P15
-P15 -> P16 : write()
-deactivate P15
+P2 -> P18 : read(Path) [WorkspaceEditPort]
+activate P18
+P18 -> P19 : read()
+deactivate P18
+P2 -> P18 : withPrefixes(EditableText, String, List) [WorkspaceEditPort]
+activate P18
+P18 -> P20 : scalar()
+P18 -> P21 : setItemValue()
+P18 -> P5 : load()
+deactivate P18
+P2 -> P18 : write(Path, String, String) [WorkspaceEditPort]
+activate P18
+P18 -> P19 : write()
+deactivate P18
 P2 -> P3 : open(Path)
 activate P3
 P3 -> P5 : load(Path) [WorkspacePort]
 P3 -> P4 : modified(Path) [TextFilePort]
-P3 -> P9 : read(Path) [RunRecordPort]
+P3 -> P11 : read(Path) [RunRecordPort]
 P3 -> P4 : modified(Path) [TextFilePort]
 P3 -> P4 : read(Path) [TextFilePort]
-P3 -> P10 : read(String, String) [ModelExportReaderPort]
+P3 -> P12 : read(String, String) [ModelExportReaderPort]
 P3 -> P4 : modified(Path) [TextFilePort]
 P3 -> P4 : read(Path) [TextFilePort]
-P3 -> P10 : read(String, String) [ModelExportReaderPort]
+P3 -> P12 : read(String, String) [ModelExportReaderPort]
 P3 -> P4 : modified(Path) [TextFilePort]
-P3 -> P12 : locate(Path) [WorkspaceRepositoryPort]
-P3 -> P12 : stateFile(Path) [WorkspaceRepositoryPort]
+P3 -> P14 : locate(Path) [WorkspaceRepositoryPort]
+P3 -> P14 : stateFile(Path) [WorkspaceRepositoryPort]
 P3 -> P4 : read(Path) [TextFilePort]
-P3 -> P12 : resolve(Path, String) [WorkspaceRepositoryPort]
-P3 -> P12 : fileAt(Path, String, String) [WorkspaceRepositoryPort]
+P3 -> P14 : resolve(Path, String) [WorkspaceRepositoryPort]
+P3 -> P14 : fileAt(Path, String, String) [WorkspaceRepositoryPort]
 P3 -> P4 : read(Path) [TextFilePort]
-P3 -> P14 : read(String, String) [SystemExportReaderPort]
+P3 -> P16 : read(String, String) [SystemExportReaderPort]
 deactivate P3
 deactivate P2
 deactivate P1

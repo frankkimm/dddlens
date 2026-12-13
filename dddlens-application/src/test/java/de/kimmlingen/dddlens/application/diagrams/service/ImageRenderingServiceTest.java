@@ -1,8 +1,10 @@
 package de.kimmlingen.dddlens.application.diagrams.service;
 
 import de.kimmlingen.dddlens.application.diagrams.model.ImageRequest;
+import de.kimmlingen.dddlens.application.diagrams.model.ModelImage;
 import de.kimmlingen.dddlens.application.diagrams.model.RenderedImage;
 import de.kimmlingen.dddlens.application.diagrams.model.RendererCoordinates;
+import de.kimmlingen.dddlens.application.diagrams.port.out.ImageCachePort;
 import de.kimmlingen.dddlens.application.diagrams.port.out.ImageRenderPort;
 import de.kimmlingen.dddlens.application.diagrams.port.out.RendererProvisionPort;
 import de.kimmlingen.dddlens.application.error.DddlensException;
@@ -22,6 +24,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import org.junit.jupiter.api.DisplayName;
@@ -149,6 +152,68 @@ class ImageRenderingServiceTest {
         assertThat(outcome.shown(output)).containsExactly("overview.svg");
     }
 
+    @Test
+    @DisplayName("renders models once, takes them from the cache the next time and puts the links in afterwards")
+    void shouldRenderModelsWithCache() {
+        final Map<String, String> kept = new TreeMap<>();
+        final ImageCachePort cache = new ImageCachePort() {
+            @Override
+            public Optional<String> read(final String key) {
+                return Optional.ofNullable(kept.get(key));
+            }
+
+            @Override
+            public void write(final String key, final String svg) {
+                kept.put(key, svg);
+            }
+        };
+        final ImageRenderingService service = new ImageRenderingService((coordinates, settings) -> {
+            provided.add(coordinates.name());
+            return renderer(coordinates);
+        }, "1.0", cache);
+        final ModelImage model = new ModelImage("process-order", "processes/order.bpmn.svg", "Order", "<bpmn/>",
+            Map.of("Task_check", "../architecture.html#process-order-task-check"));
+
+        final ImageRenderingService.ImageOutcome first = service.renderModels(List.of(model), List.of("svg"),
+            settings(ImageSource.PLANTUML));
+        final ImageRenderingService.ImageOutcome second = service.renderModels(List.of(model), List.of("svg"),
+            settings(ImageSource.PLANTUML));
+        final ImageRenderingService.ImageOutcome again = ImageRenderingService.withoutCache(() ->
+            service.renderModels(List.of(model), List.of("svg"), settings(ImageSource.PLANTUML)));
+        final ImageRenderingService.ImageOutcome none = service.renderModels(List.of(model), List.of("html"),
+            settings(ImageSource.PLANTUML));
+
+        assertThat(first.images()).extracting(Document::fileName).containsExactly("processes/order.bpmn.svg");
+        assertThat(second.images()).isEqualTo(first.images());
+        assertThat(again.images()).isEqualTo(first.images());
+        assertThat(provided).containsExactly("bpmn");
+        assertThat(rendered).containsExactly("bpmn:<bpmn/>", "bpmn:<bpmn/>");
+        assertThat(kept).hasSize(1).allSatisfy((key, svg) -> assertThat(key).hasSize(64));
+        assertThat(none.images()).isEmpty();
+        assertThat(none.obsolete()).containsExactly("processes/order.bpmn.svg");
+        final ModelImage moved = new ModelImage("process-order", "processes/order.bpmn.svg", "Order", "<bpmn/>",
+            Map.of("Task_check", "../pages/architecture.html#process-order-task-check"));
+        assertThat(service.renderModels(List.of(moved), List.of("svg"), settings(ImageSource.PLANTUML)).images())
+            .singleElement().extracting(Document::content).asString()
+            .contains("<a href=\"../pages/architecture.html#process-order-task-check\">");
+        assertThat(first.images().getFirst().content()).contains("<a href=\"../architecture.html#process-order-task-check\">");
+        assertThat(rendered).hasSize(2);
+    }
+
+    @Test
+    @DisplayName("wraps the elements with a target in links and leaves the others alone")
+    void shouldWrapElementsInLinks() {
+        final String svg = "<svg><g class=\"djs-group\"><g class=\"djs-element djs-shape\" data-element-id=\"A\">"
+            + "<g class=\"djs-visual\"><rect/></g></g></g><g class=\"djs-element djs-shape\" data-element-id=\"B\">"
+            + "<g/></g></svg>";
+
+        assertThat(ImageLinks.wrap(svg, Map.of("A", "page.html#a&b"))).isEqualTo("<svg><g class=\"djs-group\">"
+            + "<a href=\"page.html#a&amp;b\"><g class=\"djs-element djs-shape\" data-element-id=\"A\">"
+            + "<g class=\"djs-visual\"><rect/></g></g></a></g><g class=\"djs-element djs-shape\" "
+            + "data-element-id=\"B\"><g/></g></svg>");
+        assertThat(ImageLinks.wrap(svg, Map.of())).isSameAs(svg);
+    }
+
     private ImageRenderingService service(final Set<String> unavailable) {
         final RendererProvisionPort provision = (coordinates, settings) -> {
             provided.add(coordinates + " " + coordinates.managedVersions());
@@ -177,7 +242,9 @@ class ImageRenderingServiceTest {
                 return requests.stream().map(request -> {
                     rendered.add(coordinates.name() + ":" + request.text());
                     return request.text().contains("broken") ? RenderedImage.failed(request.diagramId(),
-                        "broken text") : RenderedImage.of(request.diagramId(), "<svg/>");
+                        "broken text") : RenderedImage.of(request.diagramId(), "bpmn".equals(coordinates.name())
+                        ? "<svg><g class=\"djs-element djs-shape\" data-element-id=\"Task_check\"><rect/></g></svg>"
+                        : "<svg/>");
                 }).toList();
             }
         };
