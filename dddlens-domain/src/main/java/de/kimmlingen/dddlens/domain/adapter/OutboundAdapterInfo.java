@@ -52,9 +52,12 @@ public record OutboundAdapterInfo(TypeRef type, boolean genericPort, List<TypeRe
      *                   partner system of their own if they match nothing
      * @param style      whether the client is declared as interface or calls programmatically
      * @param resilience what the client does itself when a call fails or takes long
+     * @param configKey  key under which the configuration names the partner system, or {@code null}; unlike a
+     *                   name it does not make the client a partner system of its own, it only names the partner
+     *                   in findings
      */
     public record ClientUse(TypeRef client, List<Operation> operations, List<ModelUse> models, String target,
-            String name, ClientStyle style, ClientResilience resilience) implements Collaborator {
+            String name, ClientStyle style, ClientResilience resilience, String configKey) implements Collaborator {
 
         /**
          * Validates the components and copies the lists.
@@ -66,6 +69,7 @@ public record OutboundAdapterInfo(TypeRef type, boolean genericPort, List<TypeRe
          * @param name       name or {@code null}; blank becomes {@code null}
          * @param style      style; {@code null} becomes {@link ClientStyle#DECLARATIVE}
          * @param resilience resilience; {@code null} becomes {@link ClientResilience#NONE}
+         * @param configKey  configuration key or {@code null}; blank becomes {@code null}
          */
         public ClientUse {
             Objects.requireNonNull(client, "client");
@@ -75,6 +79,23 @@ public record OutboundAdapterInfo(TypeRef type, boolean genericPort, List<TypeRe
             name = name == null || name.isBlank() ? null : name.strip();
             style = style == null ? ClientStyle.DECLARATIVE : style;
             resilience = resilience == null ? ClientResilience.NONE : resilience;
+            configKey = configKey == null || configKey.isBlank() ? null : configKey.strip();
+        }
+
+        /**
+         * Creates a client without configuration key.
+         *
+         * @param client     the client
+         * @param operations operations; {@code null} becomes empty
+         * @param models     models; {@code null} becomes empty
+         * @param target     address or key or {@code null}
+         * @param name       name or {@code null}
+         * @param style      style or {@code null}
+         * @param resilience resilience or {@code null}
+         */
+        public ClientUse(final TypeRef client, final List<Operation> operations, final List<ModelUse> models,
+                final String target, final String name, final ClientStyle style, final ClientResilience resilience) {
+            this(client, operations, models, target, name, style, resilience, null);
         }
 
         /**

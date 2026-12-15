@@ -1,0 +1,178 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title dddlens – Area ClientSpecifications
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<SecondaryPort>> #FFE6CC
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "ClientSpecifications" as F_ClientSpecifications <<Model>> {
+  class "⟦d:dom⟧ ClientSpecifications" as C_ClientSpecifications__ClientSpecifications <<ValueObject>> {
+    {field} declared: Map<String, List<ApiSpecification>>
+    {field} catalog: Map<String, List<ApiSpecification>>
+    {field} all: List<ApiSpecification>
+  }
+  class "⟦d:dom⟧ ApiSpecification" as C_ClientSpecifications__ApiSpecification <<ValueObject>> {
+    {field} name: String
+    {field} source: String
+    {field} operations: List<ApiOperation>
+    {field} channels: List<ContractChannel>
+    {field} messageOperations: List<MessageOperation>
+    {field} findings: List<Finding>
+    {field} base: String
+    {field} version: String
+  }
+  class "⟦d:dom⟧ ApiOperation" as C_ClientSpecifications__ApiOperation <<ValueObject>> {
+    {field} specification: String
+    {field} operationId: String
+    {field} verb: String
+    {field} path: String
+    {field} tags: List<String>
+  }
+  class "⟦d:dom⟧ ContractChannel" as C_ClientSpecifications__ContractChannel <<ValueObject>> {
+    {field} name: String
+    {field} address: AddressTemplate
+    {field} title: String
+    {field} description: String
+    {field} messages: List<ContractMessage>
+  }
+  class "⟦d:dom⟧ MessageOperation" as C_ClientSpecifications__MessageOperation <<ValueObject>> {
+    {field} name: String
+    {field} direction: MessageOperation.Direction
+    {field} channel: String
+    {field} messages: List<String>
+  }
+  class "⟦d:dom⟧ AddressTemplate" as C_ClientSpecifications__AddressTemplate <<ValueObject>> {
+    {field} text: String
+    {field} parameters: List<String>
+  }
+  class "⟦d:dom⟧ ContractMessage" as C_ClientSpecifications__ContractMessage <<ValueObject>> {
+    {field} name: String
+    {field} title: String
+    {field} payloadSchema: String
+    {field} headerSchema: String
+  }
+  class "⟦d:dom⟧ Direction" as C_ClientSpecifications__Direction <<Enum>> {
+    {field} SEND
+    {field} RECEIVE
+  }
+  C_ClientSpecifications__ClientSpecifications *-- C_ClientSpecifications__ApiSpecification : all 0..*
+  C_ClientSpecifications__ApiSpecification *-- C_ClientSpecifications__ApiOperation : operations 0..*
+  C_ClientSpecifications__ApiSpecification *-- C_ClientSpecifications__ContractChannel : channels 0..*
+  C_ClientSpecifications__ApiSpecification *-- C_ClientSpecifications__MessageOperation : messageOperations 0..*
+  C_ClientSpecifications__ContractChannel *-- C_ClientSpecifications__AddressTemplate : address
+  C_ClientSpecifications__ContractChannel *-- C_ClientSpecifications__ContractMessage : messages 0..*
+  C_ClientSpecifications__MessageOperation *-- C_ClientSpecifications__Direction : direction
+}
+class "⟦in:app⟧ RunWorkspaceCommand" as C_RunWorkspaceCommand <<DomainCommand>> {
+  {field} workspaceFile: Path
+  {field} applications: Set<String>
+  {field} options: RunOptions
+  {field} progress: WorkspaceProgress
+}
+class "⟦out:app⟧ ApiDescriptionPort" as C_ApiDescriptionPort <<SecondaryPort>> {
+  {field} + Optional<ApiSpecification> read(String, String, String)
+  {field} + Optional<ApiSpecification> read(String, String, String, ApiDescriptionPort.References)
+}
+class "⟦app:app⟧ FrontendAnalysisService" as C_FrontendAnalysisService <<ApplicationService>> {
+  {field} + List<AnalysedFrontend> analyse(Workspace, Collection, RepositorySettings)
+  {field} + AnalysedFrontend analyse(Path, Frontend, Map, RepositorySettings)
+  {field} + Map<String, List<ApiSpecification>> consumedContracts(Workspace, RepositorySettings)
+  {field} + Map<String, List<ApiSpecification>> contracts(Workspace, RepositorySettings)
+  {field} + Optional<ApiSpecification> description(Path, ApiSource, RepositorySettings)
+  {field} + Optional<ApiSpecification> description(String, String)
+}
+class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationService>> {
+  {field} + WorkspaceResult execute(RunWorkspaceCommand)
+}
+class "⟦app:app⟧ SystemOverviewService" as C_SystemOverviewService <<ApplicationService>> {
+  {field} + SourceCopies copies(Workspace)
+  {field} + SystemResult create(Workspace, Collection)
+  {field} + SystemResult create(Workspace, Collection, List)
+  {field} + SystemResult create(Workspace, Collection, List, Map)
+  {field} + SystemResult create(Workspace, Collection, List, ContractReading)
+  {field} + Optional<SystemModel> model(Workspace, Collection)
+  {field} + Optional<SystemModel> model(Workspace, Collection, List)
+  {field} + Optional<SystemModel> model(Workspace, Collection, List, Map)
+  {field} + Optional<SystemModel> model(Workspace, Collection, List, ContractReading)
+  {field} + DeploymentOutcome prepareDeployment(Workspace, Path, boolean)
+}
+class "⟦d:dom⟧ ApiMatchingService" as C_ApiMatchingService <<DomainService>> {
+  {field} + boolean fits(ApiOperation, String, String)
+  {field} + ApiMatch match(FrontendApplication, List, Map, Map)
+}
+class "⟦d:dom⟧ SpecificationOwners" as C_SpecificationOwners <<DomainService>> {
+  {field} + Map<String, List<ApiSpecification>> assign(List, Map, List)
+}
+class "⟦d:dom⟧ ContractMatcher" as C_ContractMatcher <<DomainService>> {
+  {field} + OperationEndpoint endpoint(ApiSpecification, ApiOperation, List, String)
+  {field} + Optional<ApiOperation> operation(ApiSpecification, String, String, String)
+  {field} + List<ApiOperation> operations(ApiSpecification, String, String, String)
+}
+class "⟦d:dom⟧ SystemAssembler" as C_SystemAssembler <<DomainService>> {
+  {field} + SystemModel assemble(Workspace, Collection)
+  {field} + SystemModel assemble(Workspace, Collection, Map)
+  {field} + SystemModel assemble(Workspace, Collection, Map, ClientSpecifications)
+}
+C_ApiDescriptionPort ..> C_ClientSpecifications__ClientSpecifications : «provides» ApiDescriptionPort.read ApiSpecification
+C_FrontendAnalysisService --> C_ApiDescriptionPort
+C_FrontendAnalysisService --> C_ApiMatchingService
+C_FrontendAnalysisService ..> C_ClientSpecifications__ClientSpecifications : «provides» FrontendAnalysisService.contracts ApiSpecification
+C_FrontendAnalysisService ..> C_ClientSpecifications__ClientSpecifications : «provides» FrontendAnalysisService.consumedContracts ApiSpecification
+C_FrontendAnalysisService ..> C_ClientSpecifications__ClientSpecifications : «provides» FrontendAnalysisService.description ApiSpecification
+C_SystemOverviewService --> C_SystemAssembler
+C_RunWorkspaceUseCase --> C_SystemOverviewService
+C_RunWorkspaceUseCase --> C_FrontendAnalysisService
+C_RunWorkspaceCommand ..> C_RunWorkspaceUseCase : «is processed by» RunWorkspaceHandler.execute
+C_ApiMatchingService ..> C_ClientSpecifications__ClientSpecifications : «uses» ApiOperation
+C_SpecificationOwners ..> C_ClientSpecifications__ClientSpecifications : «provides» SpecificationOwners.assign ApiSpecification
+C_ContractMatcher ..> C_ClientSpecifications__ClientSpecifications : «uses» ApiSpecification
+C_ContractMatcher ..> C_ClientSpecifications__ClientSpecifications : «uses» ApiOperation
+C_ContractMatcher ..> C_ClientSpecifications__ClientSpecifications : «provides» ContractMatcher.operation ApiOperation
+C_ContractMatcher ..> C_ClientSpecifications__ClientSpecifications : «provides» ContractMatcher.operations ApiOperation
+C_SystemAssembler ..> C_ClientSpecifications__ClientSpecifications : «uses»
+legend top left
+<b>Legend</b>
+|= Roles |= Layers |= Modules |
+|<#FFFFCC> ValueObject | d — Domain | app — dddlens-application |
+|<#FFFFCC> Enum | app — Application | dom — dddlens-domain |
+|<#FFB266> DomainCommand | in — Inbound port |  |
+|<#EEE8D5> ApplicationService | out — Outbound port |  |
+|<#E0E0E0> DomainService |  |  |
+|<#FFE6CC> SecondaryPort |  |  |
+endlegend
+right footer dddlens ${dddlens.version} · dddlens ${dddlens.version}
+@enduml

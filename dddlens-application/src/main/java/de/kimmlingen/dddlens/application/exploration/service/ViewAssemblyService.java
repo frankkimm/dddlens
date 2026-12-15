@@ -6,6 +6,7 @@ import de.kimmlingen.dddlens.application.exploration.model.view.ApplicationCard;
 import de.kimmlingen.dddlens.application.exploration.model.view.DeploymentQuery;
 import de.kimmlingen.dddlens.application.exploration.model.view.DeploymentView;
 import de.kimmlingen.dddlens.application.exploration.model.view.ElementRef;
+import de.kimmlingen.dddlens.application.exploration.model.view.SpecificationKeys;
 import de.kimmlingen.dddlens.application.exploration.model.view.View;
 import de.kimmlingen.dddlens.application.exploration.model.view.ViewQuery;
 import de.kimmlingen.dddlens.application.exploration.model.view.WorkspaceIndex;
@@ -40,11 +41,22 @@ import de.kimmlingen.dddlens.domain.model.CodeFacts;
 import de.kimmlingen.dddlens.domain.model.TypeRef;
 import de.kimmlingen.dddlens.domain.process.StepCall;
 import de.kimmlingen.dddlens.domain.source.SourceLinks;
+import de.kimmlingen.dddlens.domain.system.ApiContract;
 import de.kimmlingen.dddlens.domain.system.ContractChannelDrawing;
+import de.kimmlingen.dddlens.domain.system.ContractOrigin;
+import de.kimmlingen.dddlens.domain.system.ContractProvider;
+import de.kimmlingen.dddlens.domain.system.ContractUser;
+import de.kimmlingen.dddlens.domain.system.MatchStage;
+import de.kimmlingen.dddlens.domain.system.MemberRef;
+import de.kimmlingen.dddlens.domain.system.OperationEndpoint;
 import de.kimmlingen.dddlens.domain.system.ProcessLink;
 import de.kimmlingen.dddlens.domain.system.ProcessLinks;
 import de.kimmlingen.dddlens.domain.system.RelationKind;
 import de.kimmlingen.dddlens.domain.system.SystemContracts;
+import de.kimmlingen.dddlens.domain.system.SystemGroups;
+import de.kimmlingen.dddlens.domain.system.SystemMembership;
+import de.kimmlingen.dddlens.domain.system.SystemStatus;
+import de.kimmlingen.dddlens.domain.system.UseVia;
 import de.kimmlingen.dddlens.domain.workspace.Frontend;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -189,7 +201,8 @@ public class ViewAssemblyService {
 
     /**
      * The properties with the lines in the sources of the application: the line of the configuration file that writes
-     * a value and the member that reads a property, each with its page on the Git host at the analysed commit.
+     * a value and the member that reads a property, each with its page on the Git host at the analysed commit, and
+     * whether the class of each reader has a view, so that a class outside the model is not linked to a missing page.
      */
     private DeploymentView.Properties withSources(final WorkspaceSnapshot snapshot,
             final DeploymentView.Properties view) {
@@ -201,11 +214,13 @@ public class ViewAssemblyService {
         final String commit = loaded.get().model().application().revisionCommit();
         final Optional<Path> root = sourceRoot(snapshot, loaded.get());
         final List<Path> folders = snapshot.workspace().sourceDirectories(loaded.get().application());
+        final ExportedModel model = loaded.get().model();
         final List<DeploymentView.PropertyRow> rows = view.rows().stream().map(row -> new DeploymentView.PropertyRow(
             row.key(), row.channels(), row.values().stream().map(cell -> cell.withConfiguration(placeLink(
                 cell.place(), repository, commit))).toList(), row.readers(), root.isEmpty() ? List.of()
                     : row.readers().stream().map(reader -> readerLink(reader, folders, root.get(), repository,
-                        commit)).toList())).toList();
+                        commit)).toList(), row.readers().stream().map(reader -> model.type(reader.id())
+                            .or(() -> adapterOutsideScope(model, reader.id())).isPresent()).toList())).toList();
         return new DeploymentView.Properties(view.application(), view.environments(), rows, view.findings());
     }
 
@@ -222,8 +237,16 @@ public class ViewAssemblyService {
         return Optional.ofNullable(project.directory());
     }
 
-    /** The line of a place {@code <path>:<line>} of the configuration files; {@code null} if only its name is known. */
-    private static DeploymentView.SourceLink placeLink(final String place, final String repository,
+    /**
+     * The line of a place {@code <path>:<line>} of the configuration files, with its page on the Git host at the
+     * analysed commit if the host is known.
+     *
+     * @param place      the place, the path in the repository of the application and the line
+     * @param repository address of the repository of the application; {@code null} if unknown
+     * @param commit     the analysed commit; {@code null} if unknown
+     * @return the line; {@code null} if only the name of the file is known
+     */
+    static DeploymentView.SourceLink placeLink(final String place, final String repository,
             final String commit) {
         final int colon = place.lastIndexOf(':');
         if (colon < 1 || !place.substring(0, colon).contains("/")) {
@@ -680,15 +703,18 @@ public class ViewAssemblyService {
                     && system.interfaceRelations().stream().noneMatch(link -> link.to().equals(participant.name()));
                 final View.ExternalRow row = new View.ExternalRow(ref, snapshot.workspace().applications().stream()
                     .anyMatch(application -> application.name().equals(participant.name())) ? null
-                        : description(snapshot, participant.name()), "planned".equals(participant.state()));
+                        : description(snapshot, participant.name()), "planned".equals(participant.state())
+                            || planned(snapshot, participant.name()));
                 (onlyCalls ? callers : externals).add(row);
             }
             final Set<String> seen = new LinkedHashSet<>();
+            final Map<String, SpecificationUse> uses = specificationUses(snapshot);
             for (final ExportedSystem.InterfaceLink link : system.interfaceRelations()) {
                 final String via = link.interfaceType() == null ? null : ElementRef.simple(link.interfaceType());
                 if (seen.add(link.from() + "|" + link.to() + "|" + via)) {
                     relations.add(new View.RelationRow(participant(snapshot, link.from()),
-                        participant(snapshot, link.to()), via, link.source()));
+                        participant(snapshot, link.to()), via, link.source(), null, relationSpecification(snapshot,
+                            uses, link)));
                 }
             }
             // connections over channels: the contract channel by its title, linked to its page
@@ -705,20 +731,73 @@ public class ViewAssemblyService {
                 }
             }
         }
+        final SystemGroups groups = system == null ? SystemGroups.NONE : system.groups();
         final List<View.Node> nodes = new ArrayList<>();
-        callers.forEach(row -> nodes.add(systemNode(row.ref(), row.description(), "CALLER")));
-        cards(snapshot).forEach(card -> nodes.add(systemNode(card.ref(), card.version(), "APPLICATION")));
-        externals.forEach(row -> nodes.add(systemNode(row.ref(), row.description(),
+        callers.forEach(row -> nodes.add(systemNode(groups, row.ref(), row.description(), "CALLER")));
+        cards(snapshot).forEach(card -> nodes.add(systemNode(groups, card.ref(), card.version(), "APPLICATION")));
+        externals.forEach(row -> nodes.add(systemNode(groups, row.ref(), row.description(),
             row.planned() ? "PLANNED" : "EXTERNAL")));
         final Path systemDirectory = snapshot.workspace().system().output();
         return new View.System(snapshot.name(), callers, cards(snapshot), externals, relations, nodes,
             system == null ? List.of() : systemEdges(system, nodes),
             join(systemPictures(snapshot, systemDirectory), existing(snapshot, systemDirectory,
-                List.of("index.html", "diagrams.md"))), specificationRows(snapshot));
+                List.of("index.html", "diagrams.md"))), specificationRows(snapshot),
+            snapshot.systemOutdated().orElse(null), systemFindings(snapshot, false), systemFindings(snapshot, true),
+            systemLegend(groups, nodes));
     }
 
-    private static View.Node systemNode(final ElementRef ref, final String note, final String style) {
-        return new View.Node(ref.id(), ref, ref.label(), note, null, style);
+    /**
+     * The legend of the drawn system: the systems of its boxes in the order of their colors, and a row without color
+     * for the boxes without system, if there are such boxes next to boxes with one.
+     */
+    private static List<View.SystemLegendRow> systemLegend(final SystemGroups groups, final List<View.Node> nodes) {
+        if (groups.isEmpty()) {
+            return List.of();
+        }
+        final List<View.SystemLegendRow> rows = new ArrayList<>(groups.systems().stream()
+            .map(member -> new View.SystemLegendRow(member.system(), member.title(), member.origin().label(),
+                member.color().hex())).toList());
+        if (nodes.stream().anyMatch(node -> node.system() == null)) {
+            rows.add(new View.SystemLegendRow(null, null, null, null));
+        }
+        return rows;
+    }
+
+    /**
+     * The system a box of the drawn system belongs to. A frontend can be known as analysed frontend or as external
+     * system of kind frontend; an external system as such.
+     */
+    static Optional<SystemMembership> membership(final SystemGroups groups, final ElementRef ref) {
+        return switch (ref.kind()) {
+            case APPLICATION -> groups.ofBox(ref.label(), false);
+            case FRONTEND -> groups.of(MemberRef.frontend(ref.label()))
+                .or(() -> groups.of(MemberRef.external(ref.label())));
+            case EXTERNAL -> groups.of(MemberRef.external(ref.label()))
+                .or(() -> groups.of(MemberRef.frontend(ref.label())));
+            default -> Optional.empty();
+        };
+    }
+
+    /** The findings of the system overview in its order, either those about deliveries and catalogue or the others. */
+    private static List<View.SystemFindingRow> systemFindings(final WorkspaceSnapshot snapshot,
+            final boolean deliveries) {
+        final ExportedSystem system = snapshot.system();
+        if (system == null) {
+            return List.of();
+        }
+        return system.findings().stream().filter(finding -> DeploymentViews.aboutDeliveries(finding) == deliveries)
+            .map(finding -> new View.SystemFindingRow(finding.severity(), finding.category(),
+                finding.participant() == null || finding.participant().isBlank() ? null
+                    : participant(snapshot, finding.participant()), finding.subject(), finding.message()))
+            .toList();
+    }
+
+    private static View.Node systemNode(final SystemGroups groups, final ElementRef ref, final String note,
+            final String style) {
+        final Optional<SystemMembership> member = membership(groups, ref);
+        return new View.Node(ref.id(), ref, ref.label(), note, null, style, member.map(SystemMembership::system)
+            .orElse(null), member.map(SystemMembership::title).orElse(null), member.map(found -> found.color().hex())
+                .orElse(null));
     }
 
     /**
@@ -781,6 +860,12 @@ public class ViewAssemblyService {
             case PUBLISHED_LANGUAGE -> "PL";
         }).orElse(link.kind());
         return "suggested".equals(link.kindOrigin()) ? abbreviation + "?" : abbreviation;
+    }
+
+    /** Whether the workspace marks an external system as only planned. */
+    private static boolean planned(final WorkspaceSnapshot snapshot, final String name) {
+        return snapshot.workspace().externalSystems().stream().anyMatch(external -> external.name().equals(name)
+            && external.status() == SystemStatus.PLANNED);
     }
 
     private static String description(final WorkspaceSnapshot snapshot, final String name) {
@@ -1376,7 +1461,7 @@ public class ViewAssemblyService {
                         operation.httpPath())))));
             return new View.Interface(row.ref(), true, operations, index.callers(application, name), null,
                 pictures(snapshot, loaded, diagram -> "ADAPTER_IN_DETAIL".equals(diagram.kind())
-                    && diagram.implementing(name)));
+                    && diagram.implementing(name)), interfaceSpecifications(snapshot, application, name, true));
         }
         edges.outbound().stream().flatMap(outbound -> outbound.clients().stream())
             .filter(client -> client.type().equals(name)).findFirst()
@@ -1384,7 +1469,32 @@ public class ViewAssemblyService {
                 operation.name(), operation.httpMethod(), operation.httpPath(), row.other() == null
                     || row.other().kind() != ElementRef.Kind.APPLICATION ? null : startedUseCase(index,
                         row.other().id(), operation.name(), operation.httpMethod(), operation.httpPath())))));
-        return new View.Interface(row.ref(), false, operations, List.of(), row.other(), List.of());
+        return new View.Interface(row.ref(), false, operations, List.of(), row.other(), List.of(),
+            interfaceSpecifications(snapshot, application, name, false));
+    }
+
+    /**
+     * The specifications whose operations an interface carries out, or that a client calls.
+     *
+     * @param snapshot    the open workspace
+     * @param application the application
+     * @param type        the qualified name of the interface or client
+     * @param offered     whether it is offered
+     * @return the specifications, each once
+     */
+    private static List<ElementRef> interfaceSpecifications(final WorkspaceSnapshot snapshot,
+            final String application, final String type, final boolean offered) {
+        if (snapshot.system() == null) {
+            return List.of();
+        }
+        final Map<String, SpecificationUse> uses = specificationUses(snapshot);
+        final SpecificationKeys keys = keys(snapshot);
+        return snapshot.system().apiContracts().stream().filter(contract -> offered
+            ? contract.provider(application).stream().flatMap(provider -> provider.operations().stream())
+                .anyMatch(operation -> operation.endpoint() != null && operation.endpoint().type().equals(type))
+            : contract.users().stream().anyMatch(user -> user.participant().equals(application)
+                && user.via() instanceof UseVia.Client client && client.client().qualifiedName().equals(type)))
+            .map(contract -> specificationRef(uses.get(keys.key(contract)))).distinct().toList();
     }
 
     /**
@@ -1418,8 +1528,9 @@ public class ViewAssemblyService {
             routeRows(frontend, reach, top, 0, routes);
         }
         final List<ElementRef> specifications = new ArrayList<>();
+        final SpecificationKeys keys = keys(snapshot);
         frontend.specifications().forEach((application, specs) -> specs.forEach(spec -> specifications.add(
-            new ElementRef(ElementRef.Kind.SPECIFICATION, application, spec.name(), spec.name()))));
+            new ElementRef(ElementRef.Kind.SPECIFICATION, application, keys.key(spec), keys.key(spec)))));
         final List<View.OperationRow> operations = frontend.match().operations().stream()
             .map(target -> operationRow(snapshot, index, target.application(), target.operation(),
                 target.endpoint(), target.callers().size())).toList();
@@ -1432,7 +1543,9 @@ public class ViewAssemblyService {
             snapshot.workspace().frontends().stream().filter(entry -> entry.name().equals(name)).findFirst()
                 .map(entry -> entry.prefixes()).orElse(List.of()),
             snapshot.workspace().applications().stream().map(application -> application.name()).toList(),
-            drawing.nodes(), drawing.edges());
+            drawing.nodes(), drawing.edges(), snapshot.system() == null ? null
+                : membership(snapshot.system().groups(), frontendRef(name)).map(member -> new View.SystemLegendRow(
+                    member.system(), member.title(), member.origin().label(), member.color().hex())).orElse(null));
     }
 
     /**
@@ -1599,6 +1712,22 @@ public class ViewAssemblyService {
                     frontendRef(frontend.name()));
             }
         }
+        // an operation of a contract no frontend calls: its endpoint at the first provider that carries it out
+        for (final ApiContract contract : snapshot.system() == null ? List.<ApiContract>of()
+            : snapshot.system().apiContracts()) {
+            final Optional<ApiOperation> operation = contract.specification().operations().stream()
+                .filter(candidate -> operationId(candidate).equals(id)).findFirst();
+            if (operation.isPresent()) {
+                final Optional<ContractProvider> provider = contract.providers().stream().filter(candidate -> candidate
+                    .operations().stream().anyMatch(found -> found.found() && found.operation().equals(operation
+                        .get()))).findFirst().or(() -> contract.providers().stream().findFirst());
+                final View.OperationRow row = operationRow(snapshot, index, provider.map(
+                    ContractProvider::application).orElse(""), operation.get(), provider.flatMap(found -> found
+                        .operations().stream().filter(candidate -> candidate.operation().equals(operation.get()))
+                        .findFirst()).map(OperationEndpoint::endpoint).orElse(null), 0);
+                return new View.OperationDetail(row.ref(), row, contract.name(), List.of(), List.of(), null);
+            }
+        }
         throw unknown("operation " + id);
     }
 
@@ -1625,38 +1754,122 @@ public class ViewAssemblyService {
 
     /**
      * The descriptions of interfaces the frontends read, each once, with the backend it belongs to and the frontends
-     * that read it; in the order the frontends name them.
+     * that read it; in the order the frontends name them, by the key of the specification.
      */
     private static Map<String, SpecificationUse> specificationUses(final WorkspaceSnapshot snapshot) {
+        final SpecificationKeys keys = keys(snapshot);
         final Map<String, SpecificationUse> uses = new LinkedHashMap<>();
         for (final AnalysedFrontend frontend : readFrontends(snapshot)) {
             frontend.specifications().forEach((application, specs) -> specs.forEach(spec -> {
-                final SpecificationUse use = uses.computeIfAbsent(spec.name(), name -> new SpecificationUse(spec,
-                    application.isEmpty() ? null : application, new ArrayList<>()));
+                final SpecificationUse use = uses.computeIfAbsent(keys.key(spec), key -> new SpecificationUse(key,
+                    spec, application.isEmpty() ? null : application, new ArrayList<>(), null));
                 if (!use.frontends().contains(frontend)) {
                     use.frontends().add(frontend);
                 }
             }));
         }
+        // the contracts of the system: a specification the frontends read keeps its backend
+        for (final ApiContract contract : contracts(snapshot)) {
+            final String provider = contract.providers().stream().sorted(Comparator.comparing(
+                (ContractProvider candidate) -> !candidate.declared())).map(ContractProvider::application)
+                .findFirst().orElse(null);
+            final String key = keys.key(contract);
+            final SpecificationUse read = uses.get(key);
+            uses.put(key, read == null ? new SpecificationUse(key, contract.specification(), provider,
+                new ArrayList<>(), contract) : new SpecificationUse(key, read.specification(), read.application()
+                    == null ? provider : read.application(), read.frontends(), contract));
+        }
         return uses;
     }
 
+    private static List<ApiContract> contracts(final WorkspaceSnapshot snapshot) {
+        return snapshot.system() == null ? List.of() : snapshot.system().apiContracts();
+    }
+
+    /** The keys of the specifications: the title, with the version where several contracts carry one title. */
+    private static SpecificationKeys keys(final WorkspaceSnapshot snapshot) {
+        return SpecificationKeys.of(contracts(snapshot));
+    }
+
     /**
-     * A description of interfaces as the frontends use it.
+     * A description of interfaces as the frontends and the system use it.
      *
+     * @param key           the key of the description in the views
      * @param specification the description
      * @param application   the backend it belongs to; {@code null} if none fits
      * @param frontends     the frontends that read it
+     * @param contract      the contract of the system; {@code null} if it is none
      */
-    private record SpecificationUse(ApiSpecification specification, String application,
-            List<AnalysedFrontend> frontends) {
+    private record SpecificationUse(String key, ApiSpecification specification, String application,
+            List<AnalysedFrontend> frontends, ApiContract contract) {
     }
 
     private List<View.SpecificationRow> specificationRows(final WorkspaceSnapshot snapshot) {
         return specificationUses(snapshot).values().stream().map(use -> new View.SpecificationRow(
             specificationRef(use), use.application() != null && snapshot.applications().containsKey(use.application())
                 ? ElementRef.application(use.application()) : null, use.specification().operations().size(),
-            use.frontends().stream().map(frontend -> frontendRef(frontend.name())).toList())).toList();
+            consumers(snapshot, use))).toList();
+    }
+
+    /** The frontends that read a description and the participants that use its contract, each once. */
+    private static List<ElementRef> consumers(final WorkspaceSnapshot snapshot, final SpecificationUse use) {
+        final Set<ElementRef> result = new LinkedHashSet<>();
+        use.frontends().forEach(frontend -> result.add(frontendRef(frontend.name())));
+        if (use.contract() != null) {
+            use.contract().users().forEach(user -> result.add(participantRef(snapshot, user.participant())));
+        }
+        return List.copyOf(result);
+    }
+
+    /**
+     * The specification an entry of the catalogue for an interface was read into.
+     *
+     * @param snapshot the open workspace
+     * @param entity   the name of the entry
+     * @return the specification; {@code null} if its definition gave none
+     */
+    static ElementRef catalogSpecification(final WorkspaceSnapshot snapshot, final String entity) {
+        return (snapshot.system() == null ? List.<ApiContract>of() : snapshot.system().apiContracts()).stream()
+            .filter(contract -> contract.origins().stream().anyMatch(origin -> origin
+                instanceof ContractOrigin.Catalog catalog && catalog.entity().equals(entity)))
+            .findFirst().map(contract -> specificationRef(specificationUses(snapshot).get(keys(snapshot)
+                .key(contract))))
+            .orElse(null);
+    }
+
+    /**
+     * The specification a relation over an interface uses: the contract its caller uses with that client and its
+     * callee provides.
+     */
+    private static ElementRef relationSpecification(final WorkspaceSnapshot snapshot,
+            final Map<String, SpecificationUse> uses, final ExportedSystem.InterfaceLink link) {
+        return snapshot.system().apiContracts().stream().filter(contract -> contract.provider(link.to()).isPresent()
+            && contract.users().stream().anyMatch(user -> user.participant().equals(link.from())
+                && usesClient(user, link.client()))).findFirst()
+            .map(contract -> uses.values().stream().filter(use -> use.contract() == contract).findFirst()
+                .map(ViewAssemblyService::specificationRef).orElse(null)).orElse(null);
+    }
+
+    /**
+     * Whether a user of a contract reaches it with the client of a relation: a relation with a client only through
+     * that client, so that of two contracts of one provider the one the client calls is named.
+     */
+    private static boolean usesClient(final ContractUser user, final String client) {
+        if (client == null) {
+            return true;
+        }
+        return user.via() instanceof UseVia.Client used && (used.client().qualifiedName().equals(client)
+            || used.client().simpleName().equals(client));
+    }
+
+    /** An application, a frontend or another participant of the system by its name. */
+    private static ElementRef participantRef(final WorkspaceSnapshot snapshot, final String name) {
+        if (snapshot.applications().containsKey(name)) {
+            return ElementRef.application(name);
+        }
+        final boolean frontend = snapshot.system() != null && snapshot.system().frontends().stream()
+            .anyMatch(candidate -> candidate.name().equals(name));
+        return frontend ? frontendRef(name) : new ElementRef(ElementRef.Kind.EXTERNAL, null, name, name);
     }
 
     /** The descriptions of interfaces the frontends read that belong to an application. */
@@ -1666,9 +1879,8 @@ public class ViewAssemblyService {
     }
 
     private static ElementRef specificationRef(final SpecificationUse use) {
-        final String name = use.specification().name();
         return new ElementRef(ElementRef.Kind.SPECIFICATION, use.application() == null ? "" : use.application(),
-            name, name);
+            use.key(), use.key());
     }
 
     private View.Specification specification(final WorkspaceSnapshot snapshot, final WorkspaceIndex index,
@@ -1684,7 +1896,7 @@ public class ViewAssemblyService {
         final FrontendReach reach = new FrontendReach();
         for (final AnalysedFrontend frontend : use.frontends()) {
             for (final ApiMatch.OperationTarget target : frontend.match().operations()) {
-                if (!name.equals(target.operation().specification())) {
+                if (!use.specification().name().equals(target.operation().specification())) {
                     continue;
                 }
                 final View.OperationRow row = operationRow(snapshot, index, target.application(), target.operation(),
@@ -1718,11 +1930,42 @@ public class ViewAssemblyService {
         } catch (final RuntimeException e) {
             // an artifact or an address, no file
         }
+        final List<View.ContractProviderRow> providers = new ArrayList<>();
+        final List<View.ContractUserRow> users = new ArrayList<>();
+        final List<View.ContractDeviationRow> deviations = new ArrayList<>();
+        if (use.contract() != null) {
+            // the operations of the contract with the endpoints of its providers, where the frontends name none
+            for (final ContractProvider provider : use.contract().providers()) {
+                providers.add(new View.ContractProviderRow(participantRef(snapshot, provider.application()),
+                    provider.declared(), (int) provider.covered(), provider.operations().size(), provider.operations()
+                        .stream().filter(OperationEndpoint::found).map(OperationEndpoint::stage).distinct().sorted()
+                        .map(MatchStage::label).toList()));
+                for (final OperationEndpoint operation : provider.operations()) {
+                    final View.OperationRow row = operationRow(snapshot, index, provider.application(),
+                        operation.operation(), operation.endpoint(), 0);
+                    operations.putIfAbsent(row.ref().id(), row);
+                }
+            }
+            use.contract().specification().operations().stream().filter(operation -> operations.values().stream()
+                .noneMatch(row -> row.ref().id().equals(operationId(operation)))).forEach(operation -> {
+                    final View.OperationRow row = operationRow(snapshot, index, use.application() == null ? ""
+                        : use.application(), operation, null, 0);
+                    operations.putIfAbsent(row.ref().id(), row);
+                });
+            use.contract().users().forEach(user -> users.add(new View.ContractUserRow(participantRef(snapshot,
+                user.participant()), user.via().type(), user.via() instanceof UseVia.Client client
+                    ? client.client().qualifiedName() : user.via() instanceof UseVia.FrontendCall ? ""
+                        : user.via().shown(), user.declared(), user.operations().stream().map(ApiOperation::id)
+                            .toList())));
+            use.contract().deviations().forEach(deviation -> deviations.add(new View.ContractDeviationRow(
+                deviation.kind().label(), deviation.application().isEmpty() ? null : participantRef(snapshot,
+                    deviation.application()), deviation.subject())));
+        }
         return new View.Specification(specificationRef(use), source, file, use.application() != null
             && snapshot.applications().containsKey(use.application()) ? ElementRef.application(use.application())
                 : null, List.copyOf(operations.values()), use.frontends().stream()
                     .map(frontend -> frontendRef(frontend.name())).toList(), List.copyOf(routes), unmatched,
-            findings.stream().distinct().toList());
+            findings.stream().distinct().toList(), providers, users, deviations);
     }
 
     /** The identifier of an operation in the views: its description and its operation id or method and path. */

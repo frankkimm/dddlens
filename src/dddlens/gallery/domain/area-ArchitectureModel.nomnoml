@@ -425,9 +425,11 @@ progress: WorkspaceProgress
 + SystemResult create(Workspace, Collection)
 + SystemResult create(Workspace, Collection, List)
 + SystemResult create(Workspace, Collection, List, Map)
++ SystemResult create(Workspace, Collection, List, ContractReading)
 + Optional<SystemModel> model(Workspace, Collection)
 + Optional<SystemModel> model(Workspace, Collection, List)
 + Optional<SystemModel> model(Workspace, Collection, List, Map)
++ Optional<SystemModel> model(Workspace, Collection, List, ContractReading)
 + DeploymentOutcome prepareDeployment(Workspace, Path, boolean)
 ]
 // !!! de.kimmlingen.dddlens.application.workspace.service.WorkspacePreparationService !!!
@@ -523,6 +525,8 @@ progress: WorkspaceProgress
 [<DS> Builder <<DomainService>> |
 + TechnologyHints build()
 + TechnologyHints.Builder frameworks(String...)
++ TechnologyHints.Builder http(String...)
++ TechnologyHints.Builder httpPackages(String...)
 + TechnologyHints.Builder inbound(String...)
 + TechnologyHints.Builder library(String, LibraryGroup)
 + TechnologyHints.Builder management(String...)
@@ -593,6 +597,7 @@ progress: WorkspaceProgress
 [<DS> ⟦d:dom⟧ SystemAssembler <<DomainService>> |
 + SystemModel assemble(Workspace, Collection)
 + SystemModel assemble(Workspace, Collection, Map)
++ SystemModel assemble(Workspace, Collection, Map, ClientSpecifications)
 ]
 // !!! de.kimmlingen.dddlens.domain.usecase.HandoverDerivation !!!
 [<DS> ⟦d:dom⟧ HandoverDerivation <<DomainService>> |
@@ -837,11 +842,13 @@ target: String
 name: String
 style: OutboundAdapterInfo.ClientStyle
 resilience: ClientResilience
+configKey: String
 ]
 // !!! de.kimmlingen.dddlens.domain.adapter.UnresolvedInterface !!!
 [<VO> ⟦d:dom⟧ UnresolvedInterface <<ValueObject>> |
 type: TypeRef
 missingType: String
+reason: UnresolvedInterface.Reason
 ]
 // !!! de.kimmlingen.dddlens.domain.adapter.FactConflict !!!
 [<VO> ⟦d:dom⟧ FactConflict <<ValueObject>> |
@@ -1034,6 +1041,11 @@ direction: Direction
 [<V> ⟦d:dom⟧ ClientStyle <<Enum>> |
 DECLARATIVE
 PROGRAMMATIC
+]
+// !!! de.kimmlingen.dddlens.domain.adapter.UnresolvedInterface$Reason !!!
+[<V> Reason <<Enum>> |
+FRAMEWORK_TYPE
+MISSING_SUPERTYPE
 ]
 // !!! de.kimmlingen.dddlens.domain.context.PartitionKind !!!
 [<V> ⟦d:dom⟧ PartitionKind <<Enum>> |
@@ -1267,6 +1279,7 @@ CONVENTION
 [<VO>⟦d:dom⟧ MapperInfo <<ValueObject>>]  +-[<label> mappings 0..*] - [<VO>⟦d:dom⟧ TypeMapping <<ValueObject>>]
 [<VO>⟦d:dom⟧ ClientUse <<ValueObject>>]  +-[<label> models 0..*] - [<VO>⟦d:dom⟧ ModelUse <<ValueObject>>]
 [<VO>⟦d:dom⟧ ClientUse <<ValueObject>>]  +-[<label> style] - [<V>⟦d:dom⟧ ClientStyle <<Enum>>]
+[<VO>⟦d:dom⟧ UnresolvedInterface <<ValueObject>>]  +-[<label> reason] - [<V>Reason <<Enum>>]
 [<VO>⟦d:dom⟧ PartitionAssignments <<ValueObject>>]  +-[<label> kind] - [<V>⟦d:dom⟧ PartitionKind <<Enum>>]
 [<VO>⟦d:dom⟧ PartitionAssignments <<ValueObject>>]  +-[<label> partitions 0..*] - [<VO>⟦d:dom⟧ Partition <<ValueObject>>]
 [<VO>⟦d:dom⟧ PartitionAssignments <<ValueObject>>]  +-[<label> byType 0..*] - [<VO>⟦d:dom⟧ PartitionAssignment <<ValueObject>>]

@@ -1,19 +1,16 @@
 # Texts of the German overview image: element, English text, German text, separated by tabs.
 # Element * means every line. scripts/Overview.java applies the rules in this order.
-*	aria-label="dddlens overview: started from the Maven plugin, the command line, the web UI or its REST API, also as a container in Kubernetes, it reads code, frontends, roles and configuration, BPMN processes and the deployments with their environments, builds one role and architecture model, and writes diagrams, reports and a model export and shows them in the web UI; languages, technologies and formats are extensions behind a SPI; distributed on Maven Central"	aria-label="dddlens im Überblick: gestartet über Maven-Plugin, Kommandozeile, Web-UI oder ihre REST-API, auch als Container in Kubernetes, liest Code, Frontends, Rollen und Konfiguration, BPMN-Prozesse und die Auslieferungen mit ihren Umgebungen, baut ein Rollen- und Architekturmodell, schreibt Diagramme, Berichte und einen Modell-Export und zeigt sie in der Web-UI; Sprachen, Technologien und Formate sind Erweiterungen hinter einer SPI; bezogen über Maven Central"
-*	>makes the architecture of Java systems visible, from the business process through the code to the pod<	>macht die Architektur von Java-Systemen sichtbar, vom Prozess über den Code bis zum Pod<
+*	aria-label="dddlens overview – your microservices through a DDD lens, zoomed out to the whole system and in to the aggregate: started as one small jar with subcommands, from the Maven plugin, the web UI or its REST API, also as a container with the command line in Kubernetes, it reads code, frontends, roles and configuration, OpenAPI and AsyncAPI contracts, the catalogue, BPMN processes and the deployments with their environments from Git, builds one role and architecture model with systems and contracts, keeps its state in Git as local commits without a database, and writes diagrams, reports and a model export and shows them in the web UI; languages, technologies and formats are extensions behind a SPI; distributed on Maven Central"	aria-label="dddlens im Überblick – Microservices unter der DDD-Lupe, vom Gesamtsystem bis zum Aggregat: gestartet als ein kleines Jar mit Unterbefehlen, über Maven-Plugin, Web-UI oder ihre REST-API, auch als Container mit Kommandozeile in Kubernetes, liest Code, Frontends, Rollen und Konfiguration, OpenAPI- und AsyncAPI-Verträge, den Katalog, BPMN-Prozesse und die Auslieferungen mit ihren Umgebungen aus Git, baut ein Rollen- und Architekturmodell mit Systemen und Verträgen, hält seinen Stand als lokale Commits in Git ohne Datenbank, schreibt Diagramme, Berichte und einen Modell-Export und zeigt sie in der Web-UI; Sprachen, Technologien und Formate sind Erweiterungen hinter einer SPI; bezogen über Maven Central"
+*	>Your microservices through a DDD lens: zoom out to the whole system, zoom in to the aggregate.<	>Microservices unter der DDD-Lupe: herauszoomen aufs Gesamtsystem, hineinzoomen bis zum Aggregat.<
 *	>RUN IT<	>STARTEN<
 *	>Maven plugin<	>Maven-Plugin<
 *	>Command line<	>Kommandozeile<
 *	>Web UI <	>Web-UI <
-*	>jar · container image · Helm chart<	>Jar · Container-Image · Helm-Chart<
 *	>REST API <	>REST-API <
 *	>queries · commands · files · events<	>Abfragen · Befehle · Dateien · Ereignisse<
 *	>one process, also as a pod in Kubernetes<	>ein Prozess, auch als Pod in Kubernetes<
 *	>starts a run<	>startet einen Lauf<
 *	>READS<	>LIEST<
-*	>Java classes (bytecode), built or not:<	>Java-Klassen (Bytecode), auch ohne Build:<
-*	>sources compiled with ECJ<	>Quellen, kompiliert mit ECJ<
 *	>TypeScript frontends: Angular · NgRx<	>TypeScript-Frontends: Angular · NgRx<
 *	>Roles in the code<	>Rollen im Code<
 *	>DomainLifeCycles marker interfaces<	>DomainLifeCycles-Marker-Interfaces<
@@ -27,7 +24,6 @@
 *	>values.yaml per environment · Kubernetes YAML<	>values.yaml je Umgebung · Kubernetes-YAML<
 *	>rendered locally per environment, no cluster<	>lokal je Umgebung gerendert, ohne Cluster<
 *	>Application code<	>Anwendungscode<
-*	>Contracts and schemas as code<	>Verträge und Schemas als Code<
 *	>Processes as code<	>Prozesse als Code<
 *	>Operations as code<	>Betrieb als Code<
 *	>processes · deployments · environments<	>Prozesse · Auslieferungen · Umgebungen<
@@ -46,8 +42,6 @@
 *	>message events connected with channels<	>Nachrichten-Events mit Kanälen verbunden<
 *	>application.yaml · .properties per profile<	>application.yaml · .properties je Profil<
 *	>Liquibase changelogs → tables<	>Liquibase-Changelogs → Tabellen<
-*	>OpenAPI and AsyncAPI specs from a file, jar or URL<	>OpenAPI-/AsyncAPI-Specs aus Datei, Jar oder URL<
-*	>Maven artifacts, resolved on their own<	>Maven-Artefakte, selbst aufgelöst<
 *	>everything as code, from Git at a fixed commit, also offline<	>alles als Code, aus Git an festem Commit, auch offline<
 *	>1–4: precedence, code first<	>1–4: Rangfolge, Code zuerst<
 *	>collects<	>sammelt<
@@ -58,8 +52,6 @@
 *	>Architecture model<	>Architekturmodell<
 *	>aggregates · relations · use cases<	>Aggregate · Beziehungen · Use Cases<
 *	>ports · adapters · interfaces · channels<	>Ports · Adapter · Schnittstellen · Kanäle<
-*	>parts · bounded contexts<	>Teile · Bounded Contexts<
-*	>frontends · tables · findings<	>Frontends · Tabellen · Befunde<
 *	>roles woven into copies of the classes,<	>Rollen nur in Kopien der Klassen eingewebt,<
 *	>your code and artifacts stay untouched<	>Code und Artefakte bleiben unverändert<
 *	>WRITES · SHOWS<	>SCHREIBT · ZEIGT<
@@ -67,7 +59,6 @@
 *	>domain: overview, aggregates, areas<	>Domäne: Übersicht, Aggregate, Bereiche<
 *	>adapters: inbound and outbound<	>Adapter: eingehend und ausgehend<
 *	>sequences of the use cases<	>Sequenzen der Use Cases<
-*	>system: components, context map, contract channels<	>System: Komponenten, Context Map, Vertragskanäle<
 *	>frontends: routes and their calls<	>Frontends: Routen und ihre Aufrufe<
 *	>one per part or bounded context<	>je Teil oder Bounded Context<
 *	>Reports and exports<	>Berichte und Exporte<
@@ -75,7 +66,6 @@
 *	</tspan> the model for tools<	</tspan> das Modell für Werkzeuge<
 *	</tspan> for a pull request<	</tspan> für den Pull Request<
 *	>proposed <tspan	>vorgeschlagene <tspan
-*	>entry page index.html per workspace<	>Einstiegsseite index.html je Workspace<
 *	>Formats<	>Formate<
 *	>rendered by dddlens itself, deterministic<	>von dddlens selbst gerendert, deterministisch<
 *	>renders<	>zeichnet<
@@ -93,4 +83,24 @@
 *	>outputs<	>Ausgaben<
 *	>built-in ones can be switched off · your own: a jar with an entry in META-INF/services, loaded by the workspace, --plugin or the Maven plugin<	>eingebaute abschaltbar · eigene: ein Jar mit Eintrag in META-INF/services, geladen über den Workspace, --plugin oder das Maven-Plugin<
 *	>GET IT<	>BEZUG<
-*	>renderers, loaded only for images<	>Renderer, nur für Bilder geladen<
+*	>dddlens ui · image · Helm chart<	>dddlens ui · Image · Helm-Chart<
+*	>Java: classes or sources (compiled with ECJ)<	>Java: Klassen oder Quellen (kompiliert mit ECJ)<
+*	>REST also outside the adapter packages<	>REST auch außerhalb der Adapterpakete<
+*	>Contracts, schemas, catalogue<	>Verträge, Schemas, Katalog<
+*	>OpenAPI · AsyncAPI specs: contracts of the system<	>OpenAPI-/AsyncAPI-Specs: Verträge des Systems<
+*	>used in the code or declared: <	>im Code genutzt oder deklariert: <
+*	>Backstage catalogue: systems · components · APIs<	>Backstage-Katalog: Systeme · Komponenten · APIs<
+*	>parts · bounded contexts · frontends<	>Teile · Bounded Contexts · Frontends<
+*	>systems · contracts · tables · findings<	>Systeme · Verträge · Tabellen · Befunde<
+*	>State in Git<	>Stand in Git<
+*	>no database<	>keine Datenbank<
+*	>runs as local commits,<	>Läufe als lokale Commits,<
+*	>never pushed<	>nie gepusht<
+*	>history · comparison · diff<	>Historie · Vergleich · Diff<
+*	>system: context map, components, systems in colour<	>System: Context Map, Komponenten, Systemfarben<
+*	>contracts: coverage and deviations<	>Verträge: Abdeckung und Abweichungen<
+*	>the rest loads on demand<	>der Rest lädt bei Bedarf<
+*	>goals in the build<	>Goals im Build<
+*	>small · ui · run · diff · analyze …<	>klein · ui · run · diff · analyze …<
+*	>offline archive · GitHub release<	>Offline-Archiv · GitHub-Release<
+*	>web UI + command line<	>Web-UI + Kommandozeile<

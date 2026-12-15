@@ -28,6 +28,7 @@ import de.kimmlingen.dddlens.domain.system.InterfaceRelation;
 import de.kimmlingen.dddlens.domain.system.InterfaceRelation.Declared;
 import de.kimmlingen.dddlens.domain.system.InterfaceRelation.Derived;
 import de.kimmlingen.dddlens.domain.system.KindSuggestion;
+import de.kimmlingen.dddlens.domain.system.MemberRef;
 import de.kimmlingen.dddlens.domain.system.OfferedInterface;
 import de.kimmlingen.dddlens.domain.system.ProcessLink;
 import de.kimmlingen.dddlens.domain.system.SystemFinding;
@@ -86,8 +87,23 @@ public class SystemExportAdapter implements SystemExportPort {
     public Path write(final SystemModel system, final SystemSettings settings) {
         final Map<String, Object> document = new LinkedHashMap<>();
         document.put("formatVersion", FORMAT_VERSION);
-        document.put("participants", system.participants().stream()
-            .map(participant -> participant(participant, system.contracts())).toList());
+        // additive: only systems whose boxes belong to systems carry these keys
+        if (!system.groups().isEmpty()) {
+            document.put("systems", system.groups().systems().stream().map(member -> {
+                final Map<String, Object> entry = new LinkedHashMap<>();
+                entry.put("name", member.system());
+                entry.put("title", member.title());
+                entry.put("origin", member.origin().name().toLowerCase(java.util.Locale.ROOT));
+                entry.put("color", member.color().hex());
+                return entry;
+            }).toList());
+        }
+        document.put("participants", system.participants().stream().map(participant -> {
+            final Map<String, Object> entry = participant(participant, system.contracts());
+            system.groups().ofBox(participant.name(), participant instanceof ExternalParticipant)
+                .ifPresent(member -> entry.put("system", member.system()));
+            return entry;
+        }).toList());
         // additive: only systems whose applications list contracts carry these keys
         if (!system.contracts().isEmpty()) {
             document.put("contractChannels", contractChannels(system.contracts(), ContractChannelDrawing.of(system)));
@@ -100,6 +116,10 @@ public class SystemExportAdapter implements SystemExportPort {
                     return entry;
                 }).toList());
             }
+        }
+        // additive: only systems with specifications of HTTP operations carry this key
+        if (!system.apiContracts().isEmpty()) {
+            document.put("apiContracts", system.apiContracts().stream().map(ApiContractJson::write).toList());
         }
         document.put("interfaceRelations", system.interfaceRelations().stream()
             .map(SystemExportAdapter::interfaceRelation).toList());
@@ -134,7 +154,12 @@ public class SystemExportAdapter implements SystemExportPort {
         }
         if (!system.frontends().isEmpty()) {
             document.put("operations", system.frontends().stream().map(SystemExportAdapter::operations).toList());
-            document.put("frontends", system.frontends().stream().map(FrontendJson::write).toList());
+            document.put("frontends", system.frontends().stream().map(frontend -> {
+                final Map<String, Object> entry = new LinkedHashMap<>(FrontendJson.write(frontend));
+                system.groups().of(MemberRef.frontend(frontend.name())).ifPresent(member -> entry.put("system",
+                    member.system()));
+                return entry;
+            }).toList());
         }
         if (!system.deployment().isEmpty()) {
             document.put("deployment", DeploymentJson.deployment(system));

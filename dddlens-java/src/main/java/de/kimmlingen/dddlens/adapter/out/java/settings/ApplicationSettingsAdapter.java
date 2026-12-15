@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import de.kimmlingen.dddlens.application.adaptermodel.port.out.ApplicationSettingsPort;
 import de.kimmlingen.dddlens.application.rolemodel.model.AnalysisInput;
+import de.kimmlingen.dddlens.application.rolemodel.port.out.ModulePomPort;
 import de.kimmlingen.dddlens.domain.adapter.ConfigurationValue;
 import java.io.IOException;
 import java.io.InputStream;
@@ -128,27 +129,111 @@ public class ApplicationSettingsAdapter implements ApplicationSettingsPort {
         return path.isEmpty() ? place : path + place.substring(colon);
     }
 
-    /** The path of a configuration file in the repository; empty if its source is not found. */
+    /**
+     * The path of a configuration file in the repository; empty if its source is not found. The module of the entry
+     * decides: the folder of classes inside it, or for sources compiled by dddlens the folder of the module named
+     * next to their classes. Otherwise the one file of that name in the sources of the repository, and of several the
+     * one with the content of the file the entry holds.
+     */
     private static String source(final Path entry, final String name, final Path root) {
         final Path base = root.toAbsolutePath().normalize();
         Path folder = Files.isDirectory(entry) ? entry.toAbsolutePath().normalize() : null;
         for (int up = 0; folder != null && folder.startsWith(base) && up < 4; up++) {
-            final Path candidate = folder.resolve("src").resolve("main").resolve("resources").resolve(name);
+            final Path candidate = resources(folder, name);
             if (Files.isRegularFile(candidate)) {
-                return base.relativize(candidate).toString().replace('\\', '/');
+                return relative(base, candidate);
             }
             folder = folder.getParent();
         }
+        final Path module = compiledModule(entry);
+        if (module != null && module.startsWith(base) && Files.isRegularFile(resources(module, name))) {
+            return relative(base, resources(module, name));
+        }
         // classes built elsewhere or an archive: the one file of that name in the sources of the repository
         final List<Path> found = sources(base, name);
-        return found.size() == 1 ? base.relativize(found.getFirst()).toString().replace('\\', '/') : "";
+        if (found.size() == 1) {
+            return relative(base, found.getFirst());
+        }
+        final byte[] read = content(entry, name);
+        final List<Path> same = read == null ? List.of() : found.stream().filter(file -> sameContent(file, read))
+            .toList();
+        return same.size() == 1 ? relative(base, same.getFirst()) : "";
+    }
+
+    /** The file of a name in {@code src/main/resources} of a module. */
+    private static Path resources(final Path module, final String name) {
+        return module.resolve("src").resolve("main").resolve("resources").resolve(name);
+    }
+
+    /** The path of a file relative to the folder of the repository, with forward slashes. */
+    private static String relative(final Path base, final Path file) {
+        return base.relativize(file.toAbsolutePath().normalize()).toString().replace('\\', '/');
+    }
+
+    /**
+     * The folder in the project of a module whose sources dddlens compiled: written next to their classes,
+     * {@code <module>/target/classes}, as {@value ModulePomPort#MODULE_DIRECTORY_FILE}.
+     *
+     * @param entry the analysed entry
+     * @return the folder of the module; {@code null} if the entry names none
+     */
+    private static Path compiledModule(final Path entry) {
+        final Path target = entry.toAbsolutePath().normalize().getParent();
+        if (target == null || target.getParent() == null || !Files.isDirectory(entry)) {
+            return null;
+        }
+        final Path named = target.getParent().resolve(ModulePomPort.MODULE_DIRECTORY_FILE);
+        try {
+            return Files.isRegularFile(named) ? Path.of(Files.readString(named, StandardCharsets.UTF_8).strip())
+                .toAbsolutePath().normalize() : null;
+        } catch (final IOException | RuntimeException e) {
+            // an unreadable or wrong name names no module
+            return null;
+        }
+    }
+
+    /** The content of the configuration file of a name in an entry, a folder or an archive; {@code null} if none. */
+    private static byte[] content(final Path entry, final String name) {
+        try {
+            if (Files.isDirectory(entry)) {
+                final Path file = entry.resolve(name);
+                return Files.isRegularFile(file) ? Files.readAllBytes(file) : null;
+            }
+            if (Files.isRegularFile(entry)) {
+                try (ZipFile jar = new ZipFile(entry.toFile())) {
+                    final ZipEntry file = jar.getEntry(name);
+                    if (file == null) {
+                        return null;
+                    }
+                    try (InputStream stream = jar.getInputStream(file)) {
+                        return stream.readAllBytes();
+                    }
+                }
+            }
+        } catch (final IOException e) {
+            // an unreadable entry tells no content
+        }
+        return null;
+    }
+
+    /** Whether a file has the given content, ignoring the line endings a checkout may have changed. */
+    private static boolean sameContent(final Path file, final byte[] content) {
+        try {
+            return lines(Files.readAllBytes(file)).equals(lines(content));
+        } catch (final IOException e) {
+            return false;
+        }
+    }
+
+    private static String lines(final byte[] content) {
+        return new String(content, StandardCharsets.UTF_8).replace("\r\n", "\n");
     }
 
     /** The configuration files of a name in {@code src/main/resources} of the modules of a repository. */
     private static List<Path> sources(final Path base, final String name) {
         final List<Path> found = new ArrayList<>();
         final List<Path> modules = new ArrayList<>(List.of(base));
-        for (int depth = 0; depth < 4 && !modules.isEmpty() && found.size() < 2; depth++) {
+        for (int depth = 0; depth < 4 && !modules.isEmpty(); depth++) {
             final List<Path> next = new ArrayList<>();
             for (final Path module : modules) {
                 final Path candidate = module.resolve("src").resolve("main").resolve("resources").resolve(name);

@@ -286,6 +286,17 @@ final class JavaTechnologies {
         return any(technology -> technology.restClient(wrapped));
     }
 
+    /**
+     * The key of the configuration a REST client names its partner by, e.g. {@code configKey} of MicroProfile.
+     *
+     * @param type the client
+     * @return the key; empty if no technology finds one
+     */
+    Optional<String> restClientKey(final TypeDescription type) {
+        final JavaType wrapped = type(type);
+        return first(technology -> technology.restClientKey(wrapped));
+    }
+
     Optional<ClientUse> programmatic(final TypeDescription type) {
         final JavaType wrapped = type(type);
         return first(technology -> technology.programmaticClient(wrapped, code));

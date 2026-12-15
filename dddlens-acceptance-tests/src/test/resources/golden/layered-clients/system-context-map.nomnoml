@@ -1,0 +1,17 @@
+#direction: right
+#spacing: 120
+#padding: 16
+#.context: fill=#D5E8D4 bold
+#.notanalysed: fill=#F8CECC bold dashed
+#.frontend: fill=#DAE8FC bold
+#.partner: fill=#EAEAEA bold
+#.LG:fill=#FFFFFF italic
+[<LG> Legend |
+[<context> Bounded context (application)]
+|
+U — upstream (is used)
+D — downstream (uses)
+]
+[<context> library-branch]
+[<context> library-stock]
+[library-branch] D -> U [library-stock]

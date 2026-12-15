@@ -1,5 +1,6 @@
 package de.kimmlingen.dddlens.domain.system;
 
+import de.kimmlingen.dddlens.domain.api.ApiSpecification;
 import de.kimmlingen.dddlens.domain.catalog.Catalog;
 import de.kimmlingen.dddlens.domain.catalog.CatalogEntry;
 import de.kimmlingen.dddlens.domain.deployment.Delivery;
@@ -60,6 +61,22 @@ class CatalogCheckTest {
             SystemFinding::category).containsExactly(SystemFinding.Category.CATALOG_API_NOT_IN_CODE,
                 SystemFinding.Category.CODE_API_NOT_IN_CATALOG);
         assertThat(CatalogCheck.check(system(List.of(), List.of()))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("does not take a description named under consumesApis for an interface the application offers")
+    void shouldNotTakeAConsumedSpecificationAsOffered() {
+        final ApiSpecification own = new ApiSpecification("Returns API", "returns.yaml", List.of());
+        final ApiSpecification used = new ApiSpecification("Invoices API", "invoices.yaml", List.of());
+        final SystemModel plain = system(List.of("orders-api", "returns-api"), List.of("payments-api"));
+        final SystemModel model = new SystemModel(plain.participants(), plain.interfaceRelations(), List.of(),
+            List.of(), List.of(), List.of(), List.of(), new SystemContracts(Map.of("order", List.of(own, used)),
+                Map.of("order", List.of(used)), null, null)).withDeployment(DeploymentModel.NONE, plain.catalog(),
+                    List.of());
+
+        assertThat(CatalogCheck.check(model)).isEmpty();
+        assertThat(model.contracts().provided("order")).containsExactly(own);
+        assertThat(model.contracts().provided("payment")).isEmpty();
     }
 
     @Test

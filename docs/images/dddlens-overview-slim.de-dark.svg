@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 1298" width="640" height="1298" role="img" aria-label="dddlens im Überblick – Microservices unter der DDD-Lupe, vom Gesamtsystem bis zum Aggregat: liest Code in Java und TypeScript, BPMN-Prozesse, Verträge (OpenAPI, AsyncAPI und den Katalog), den Betrieb (Argo CD, Helm, Kubernetes) und die Konfiguration aus Git, auch offline; baut ein Modell aus Rollen, Architektur und System; und zeigt Diagramme, die Web-UI, einen Bericht mit Befunden, einen Diff und einen Export. Sein Stand liegt in Git, ohne Datenbank. Es läuft als Maven-Plugin, auf der Kommandozeile, als Web-UI und im Container.">
+  <title>dddlens im Überblick – Microservices unter der DDD-Lupe, vom Gesamtsystem bis zum Aggregat: liest Code in Java und TypeScript, BPMN-Prozesse, Verträge (OpenAPI, AsyncAPI und den Katalog), den Betrieb (Argo CD, Helm, Kubernetes) und die Konfiguration aus Git, auch offline; baut ein Modell aus Rollen, Architektur und System; und zeigt Diagramme, die Web-UI, einen Bericht mit Befunden, einen Diff und einen Export. Sein Stand liegt in Git, ohne Datenbank. Es läuft als Maven-Plugin, auf der Kommandozeile, als Web-UI und im Container.</title>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9da7b3"/>
+    </marker>
+    <linearGradient id="lens" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#10302d"/>
+      <stop offset="1" stop-color="#134e4a"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="640" height="1298" rx="18" fill="#0d1117"/>
+  <rect x="0.5" y="0.5" width="639" height="1297" rx="18" fill="none" stroke="#30363d"/>
+  <g font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#e6edf3">
+    <text x="40" y="62" font-size="32" font-weight="700">dddlens</text>
+    <text x="40" y="100" font-size="21" font-weight="600" fill="#2dd4bf">Microservices unter der DDD-Lupe:</text>
+    <text x="40" y="128" font-size="21" fill="#9da7b3">herauszoomen aufs Gesamtsystem,</text>
+    <text x="40" y="156" font-size="21" fill="#9da7b3">hineinzoomen bis zum Aggregat.</text>
+    <text x="40" y="190" font-size="19" fill="#8b949e">Generierte Diagramme auf jeder Ebene: Fachlichkeit,</text>
+    <text x="40" y="215" font-size="19" fill="#8b949e">Prozesse und Betrieb, gelesen aus Git.</text>
+    <g transform="translate(0 148)">
+    <text x="40" y="112" font-size="15" font-weight="700" letter-spacing="1.5" fill="#8b949e">LIEST</text>
+    <text x="600" y="112" font-size="18" fill="#8b949e" text-anchor="end">aus Git, auch offline</text>
+    <rect x="40" y="128" width="560" height="54" rx="12" fill="#161b22" stroke="#30363d"/>
+    <g transform="translate(74 155)"><path fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M-6,-9 L-14,0 L-6,9 M6,-9 L14,0 L6,9 M3,-12 L-3,12"/></g>
+    <text x="108" y="163" font-size="22" font-weight="700">Code</text>
+    <text x="584" y="162" font-size="19" fill="#9da7b3" text-anchor="end">Java · TypeScript</text>
+    <rect x="40" y="192" width="560" height="54" rx="12" fill="#161b22" stroke="#30363d"/>
+    <g transform="translate(74 219)"><g fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="-11" cy="0" r="4"/><rect x="-3" y="-6" width="11" height="12" rx="2.5"/><path d="M-7,0 L-3,0 M8,0 L10,0 M14,-4 L18,0 L14,4 L10,0 Z"/></g></g>
+    <text x="108" y="227" font-size="22" font-weight="700">BPMN-Prozesse</text>
+    <rect x="40" y="256" width="560" height="54" rx="12" fill="#161b22" stroke="#30363d"/>
+    <g transform="translate(74 283)"><g fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M-9,-13 L4,-13 L10,-7 L10,13 L-9,13 Z M4,-13 L4,-7 L10,-7"/><path d="M-4,-2 L5,-2 M-4,3 L5,3 M-4,8 L2,8"/></g></g>
+    <text x="108" y="291" font-size="22" font-weight="700">Verträge</text>
+    <text x="584" y="290" font-size="19" fill="#9da7b3" text-anchor="end">OpenAPI · AsyncAPI · Katalog</text>
+    <rect x="40" y="320" width="560" height="54" rx="12" fill="#161b22" stroke="#30363d"/>
+    <g transform="translate(74 347)"><g fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle r="9"/><circle r="3"/><path d="M3.00,0.00 L13.00,0.00"/><path d="M1.50,2.60 L6.50,11.26"/><path d="M-1.50,2.60 L-6.50,11.26"/><path d="M-3.00,0.00 L-13.00,0.00"/><path d="M-1.50,-2.60 L-6.50,-11.26"/><path d="M1.50,-2.60 L6.50,-11.26"/></g></g>
+    <text x="108" y="355" font-size="22" font-weight="700">Betrieb</text>
+    <text x="584" y="354" font-size="19" fill="#9da7b3" text-anchor="end">Argo CD · Helm · Kubernetes</text>
+    <rect x="40" y="384" width="560" height="54" rx="12" fill="#161b22" stroke="#30363d"/>
+    <g transform="translate(74 411)"><g fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M-13,-8 L13,-8 M-13,0 L13,0 M-13,8 L13,8"/></g><circle cx="-4" cy="-8" r="3.5" fill="#2dd4bf"/><circle cx="6" cy="0" r="3.5" fill="#2dd4bf"/><circle cx="-8" cy="8" r="3.5" fill="#2dd4bf"/></g>
+    <text x="108" y="419" font-size="22" font-weight="700">Konfiguration</text>
+    <text x="584" y="418" font-size="19" fill="#9da7b3" text-anchor="end">YAML · Properties</text>
+    <path d="M240,446 L240,486" fill="none" stroke="#9da7b3" stroke-width="2" marker-end="url(#arr)"/>
+    <path d="M240,490 C360,502 440,540 440,572 C440,604 360,642 240,654 C120,642 40,604 40,572 C40,540 120,502 240,490 Z" fill="url(#lens)" stroke="#2dd4bf" stroke-width="2"/>
+    <text x="240" y="540" font-size="15" font-weight="700" letter-spacing="1.5" fill="#2dd4bf" text-anchor="middle">EIN MODELL</text>
+    <rect x="68" y="556" width="91" height="38" rx="19" fill="#161b22" stroke="#2dd4bf" stroke-width="1.6"/>
+    <text x="113.5" y="581" font-size="18" font-weight="600" text-anchor="middle">Rollen</text>
+    <rect x="169" y="556" width="142" height="38" rx="19" fill="#161b22" stroke="#2dd4bf" stroke-width="1.6"/>
+    <text x="240" y="581" font-size="18" font-weight="600" text-anchor="middle">Architektur</text>
+    <rect x="321" y="556" width="91" height="38" rx="19" fill="#161b22" stroke="#2dd4bf" stroke-width="1.6"/>
+    <text x="366.5" y="581" font-size="18" font-weight="600" text-anchor="middle">System</text>
+    <path d="M440,572 L462,572" fill="none" stroke="#9da7b3" stroke-width="1.6" stroke-dasharray="4 4"/>
+    <rect x="462" y="508" width="138" height="128" rx="12" fill="none" stroke="#9da7b3" stroke-width="1.6" stroke-dasharray="5 4"/>
+    <g transform="translate(531 540)"><g fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="-7" cy="-10" r="3.5"/><circle cx="-7" cy="10" r="3.5"/><circle cx="8" cy="-4" r="3.5"/><path d="M-7,-6.5 L-7,6.5 M8,-0.5 C8,6 -2,3 -5,7"/></g></g>
+    <text x="531" y="590" font-size="18" font-weight="700" text-anchor="middle">Stand in Git</text>
+    <text x="531" y="614" font-size="16" fill="#9da7b3" text-anchor="middle">keine Datenbank</text>
+    <path d="M240,656 L240,694" fill="none" stroke="#9da7b3" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="40" y="726" font-size="15" font-weight="700" letter-spacing="1.5" fill="#8b949e">ZEIGT</text>
+    <rect x="40" y="742" width="272" height="58" rx="12" fill="#161b22" stroke="#30363d"/>
+    <g transform="translate(74 771)"><g fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="-14" y="-12" width="11" height="8" rx="2"/><rect x="3" y="-12" width="11" height="8" rx="2"/><rect x="-5.5" y="4" width="11" height="8" rx="2"/><path d="M-3,-8 L3,-8 M-8.5,-4 L-2,4 M8.5,-4 L2,4"/></g></g>
+    <text x="108" y="779" font-size="22" font-weight="700">Diagramme</text>
+    <rect x="328" y="742" width="272" height="58" rx="12" fill="#161b22" stroke="#30363d"/>
+    <g transform="translate(362 771)"><g fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="-14" y="-11" width="28" height="22" rx="3"/><path d="M-14,-4 L14,-4"/></g><circle cx="-10" cy="-7.5" r="1.4" fill="#2dd4bf"/><circle cx="-6" cy="-7.5" r="1.4" fill="#2dd4bf"/><circle cx="-2" cy="-7.5" r="1.4" fill="#2dd4bf"/></g>
+    <text x="396" y="779" font-size="22" font-weight="700">Web-UI</text>
+    <rect x="40" y="812" width="560" height="58" rx="12" fill="#161b22" stroke="#30363d"/>
+    <g transform="translate(74 841)"><g fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="-10" y="-12" width="20" height="25" rx="2.5"/><path d="M-4,-14 L4,-14 L4,-10 L-4,-10 Z"/><path d="M-5,1 L-1,5 L6,-3"/></g></g>
+    <text x="108" y="849" font-size="22" font-weight="700">Bericht und Befunde</text>
+    <rect x="40" y="882" width="272" height="58" rx="12" fill="#161b22" stroke="#30363d"/>
+    <g transform="translate(74 911)"><g fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M-12,-5 L11,-5 M6,-10 L11,-5 L6,0"/><path d="M12,6 L-11,6 M-6,1 L-11,6 L-6,11"/></g></g>
+    <text x="108" y="919" font-size="22" font-weight="700">Diff</text>
+    <rect x="328" y="882" width="272" height="58" rx="12" fill="#161b22" stroke="#30363d"/>
+    <g transform="translate(362 911)"><g fill="none" stroke="#2dd4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M-11,-1 L-11,12 L11,12 L11,-1"/><path d="M0,5 L0,-13 M-6,-7 L0,-13 L6,-7"/></g></g>
+    <text x="396" y="919" font-size="22" font-weight="700">Export</text>
+    <line x1="40" y1="968" x2="600" y2="968" stroke="#30363d"/>
+    <text x="40" y="1000" font-size="15" font-weight="700" letter-spacing="1.5" fill="#8b949e">LÄUFT ALS</text>
+    <rect x="40" y="1016" width="272" height="46" rx="10" fill="#2d333b"/>
+    <text x="176" y="1046" font-size="19" font-weight="700" fill="#f8fafc" text-anchor="middle">Maven-Plugin</text>
+    <rect x="328" y="1016" width="272" height="46" rx="10" fill="#2d333b"/>
+    <text x="464" y="1046" font-size="19" font-weight="700" fill="#f8fafc" text-anchor="middle">Kommandozeile</text>
+    <rect x="40" y="1074" width="272" height="46" rx="10" fill="#2d333b"/>
+    <text x="176" y="1104" font-size="19" font-weight="700" fill="#f8fafc" text-anchor="middle">Web-UI</text>
+    <rect x="328" y="1074" width="272" height="46" rx="10" fill="#2d333b"/>
+    <text x="464" y="1104" font-size="19" font-weight="700" fill="#f8fafc" text-anchor="middle">Container</text>
+    </g>
+  </g>
+</svg>

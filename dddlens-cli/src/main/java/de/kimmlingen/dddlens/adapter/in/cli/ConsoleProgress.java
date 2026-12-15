@@ -370,7 +370,7 @@ public class ConsoleProgress implements AnalysisProgress {
         step = null;
         activity = null;
         out.println(prefix("system") + "overview " + ascii(result.describe())
-            + (result.output() == null || result.skipped() ? "" : " -> " + relative(result.output())));
+            + (result.written() ? " -> " + relative(result.output()) : ""));
         out.flush();
     }
 

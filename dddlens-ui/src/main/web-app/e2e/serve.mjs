@@ -23,19 +23,34 @@
 //                                    one service delivered by Helm charts into eleven environments (dev-a … dev-f,
 //                                    test-1 … test-3, prod-eu, prod-us) in target/e2e-deployment-many: the tables of
 //                                    the environments are turned and grouped
+//   node serve.mjs screenshots <port>
+//                                    dddlens itself, the workers of its process, its chart and the cargo example
+//                                    dddsample in target/e2e-screenshots, with images, for screenshots.mjs
+//   node serve.mjs system <port>     runs the example system-contracts from its sources with its boxes in two
+//                                    systems in target/e2e-system and serves it, for the probes of contracts and
+//                                    systems
 //   node serve.mjs empty <port>      serves the UI without a workspace (start page)
-// The jar comes from DDDLENS_UI_JAR or dddlens-ui/target, the examples from DDDLENS_EXAMPLES or dddlens-examples.
+// The web UI comes from the build in dddlens-ui/target (see APP below), the examples from DDDLENS_EXAMPLES or dddlens-examples.
+// The probes of operations read what their own Maven repository lacks from DDDLENS_PROBE_M2_TAIL, by default from
+// ~/.m2/repository; a build with a Maven repository of its own sets it to that repository.
 import { spawn, spawnSync } from 'node:child_process';
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { delimiter, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const [mode, port] = process.argv.slice(2);
 const target = resolve(here, '../../../../target');
-const jar = process.env.DDDLENS_UI_JAR ?? join(target, readdirSync(target)
-  .find((name) => /^dddlens-ui-.*\.jar$/.test(name) && !name.startsWith('original-')));
+// The web UI of this build: its classes and the class path of its runtime dependencies, which the build writes to
+// target/classpath.txt; DDDLENS_UI_CLASSPATH gives another class path. Neither the start artifact nor a jar with
+// all dependencies: the probes test the web UI, the start artifact has tests of its own.
+const classpath = process.env.DDDLENS_UI_CLASSPATH
+  ?? [join(target, 'classes'), readFileSync(join(target, 'classpath.txt'), 'utf8').trim()].join(delimiter);
+// The class path goes into an argument file of java: on Windows it would make the command line too long.
+const argumentFile = join(target, `probe-${mode}.args`);
+writeFileSync(argumentFile, `-cp "${classpath.replace(/\\/g, '/')}"\n`);
+const APP = [`@${argumentFile}`, 'de.kimmlingen.dddlens.adapter.in.web.UiMain'];
 const examples = process.env.DDDLENS_EXAMPLES ?? resolve(here, '../../../../../dddlens-examples');
 const workspace = join(examples, 'ui-workspace');
 
@@ -49,6 +64,8 @@ const LOG = `-Ddddlens.log=${join(target, 'e2e-log', 'server.log')}`;
 // never touches the one of the user
 export const homeFolder = join(target, 'e2e-home');
 const HOME = `-Ddddlens.home=${homeFolder}`;
+// as if started from the start artifact, so that the probe of the start scripts finds a program to name in them
+const LAUNCHER = `-Ddddlens.launcher.jar=${join(target, 'dddlens-probe.jar')}`;
 
 export const editFolder = join(target, 'e2e-edit');
 
@@ -74,6 +91,9 @@ export const deploymentMissingFolder = join(target, 'e2e-deployment-missing');
 
 /** The folder of the probe of operations with many environments. */
 export const deploymentManyFolder = join(target, 'e2e-deployment-many');
+
+/** The folder of the probes of contracts and systems: the example system-contracts with its boxes in systems. */
+export const systemFolder = join(target, 'e2e-system');
 
 /** The fixtures of deliveries shared with the acceptance tests. */
 const deploymentFixtures = resolve(here, '../../../../../dddlens-acceptance-tests/src/test/resources/deployment');
@@ -164,10 +184,7 @@ function historyWorkspace() {
   git('config', 'user.email', 'probe@example.com');
   git('config', 'commit.gpgsign', 'false');
   const record = (message) => {
-    const run = spawnSync('java', [LOG, '-jar', jar, 'dddlens-workspace.yaml', '--run-only'], { cwd: historyFolder, stdio: 'inherit' });
-    if (run.status !== 0) {
-      process.exit(run.status ?? 1);
-    }
+    runOnly([LOG, ...REPO, ...APP, 'dddlens-workspace.yaml', '--run-only'], historyFolder);
     git('add', '-A');
     git('commit', '-q', '-m', message);
   };
@@ -228,6 +245,8 @@ function deploymentWorkspace(folder = deploymentFolder) {
   for (const name of ['charts', 'shop-deploy']) {
     gitRepository(join(deploymentFixtures, 'repositories', name), join(repositories, `${name}.git`));
   }
+  // a file of the catalogue named by the web address of this repository, reached over the same mapping
+  gitRepository(join(deploymentFixtures, 'repositories', 'catalog'), join(repositories, 'catalog'));
   const path = (folder) => join(examples, folder).replaceAll('\\', '/');
   const app = (name, folder) => `  - name: ${name}\n    version: 1.0.0\n    directory: ${path(folder)}\n`
     + `    source: sources\n    config: ${path(folder)}/dddlens.yaml\n    output: out/${name}\n`;
@@ -248,6 +267,11 @@ function deploymentWorkspace(folder = deploymentFolder) {
   writeFileSync(join(annotation, 'Deployment.java'), 'package io.camunda.client.annotation;\n\n'
     + 'import java.lang.annotation.Retention;\nimport java.lang.annotation.RetentionPolicy;\n\n'
     + '@Retention(RetentionPolicy.RUNTIME)\npublic @interface Deployment {\n  String[] resources() default {};\n}\n');
+  // a further folder with a configuration file of the same name, as a module of tools in the same repository has it:
+  // the places of the values still name the file of the analysed module
+  const tools = join(shipping, 'tools', 'src', 'main', 'resources');
+  mkdirSync(tools, { recursive: true });
+  writeFileSync(join(tools, 'application.yaml'), 'tools:\n  port: 8081\n');
   // a repository of its own with an address on a Git host, so that the properties link into its sources at the commit
   const shippingGit = (...args) => spawnSync('git', args, { cwd: shipping, stdio: 'ignore' });
   shippingGit('init', '-q', '-b', 'main');
@@ -274,9 +298,18 @@ function deploymentWorkspace(folder = deploymentFolder) {
     + `catalogs:\n  - ${fixtures}/catalog/all.yaml\n  - ${fixtures}/catalog/components.yaml\n`);
 }
 
+/** The Maven repository the probes of operations read from, without writing to it: DDDLENS_PROBE_M2_TAIL, by default
+ *  the local repository of the user. */
+const m2Tail = process.env.DDDLENS_PROBE_M2_TAIL || join(homedir(), '.m2', 'repository');
+
+/** With DDDLENS_PROBE_M2_TAIL set, e.g. by a build with a Maven repository of its own, every run of the probes reads
+ *  from that repository and writes to one of the probes; otherwise the runs use the settings of the user as before. */
+const REPO = process.env.DDDLENS_PROBE_M2_TAIL
+  ? [`-Dmaven.repo.local=${join(target, 'e2e-m2')}`, `-Dmaven.repo.local.tail=${m2Tail}`] : [];
+
 /** The arguments that let the UI load the module for deliveries on demand from a Maven repository of the probes:
  *  the module built in the reactor and its parent are installed there, everything else comes read-only from the
- *  local repository of the user, which stays untouched. */
+ *  repository of m2Tail, which stays untouched; so does Maven installing them. */
 function deploymentRepository(folder = deploymentFolder) {
   const repository = join(folder, 'repository');
   const module = resolve(here, '../../../../../dddlens-deployment');
@@ -284,8 +317,9 @@ function deploymentRepository(folder = deploymentFolder) {
   if (!built) {
     throw new Error('dddlens-deployment is not built; run mvn package for it first');
   }
+  const local = [`-Dmaven.repo.local=${repository}`, `-Dmaven.repo.local.tail=${m2Tail}`];
   const mvn = (...args) => {
-    const result = spawnSync('mvn', ['-B', '-q', '-ntp', ...args], { stdio: 'inherit', shell: process.platform === 'win32' });
+    const result = spawnSync('mvn', ['-B', '-q', '-ntp', ...local, ...args], { stdio: 'inherit', shell: process.platform === 'win32' });
     if (result.status !== 0) {
       throw new Error(`mvn ${args.join(' ')} failed`);
     }
@@ -295,7 +329,7 @@ function deploymentRepository(folder = deploymentFolder) {
     `-DlocalRepositoryPath=${repository}`);
   mvn(install, `-Dfile=${join(module, 'target', built)}`, `-DpomFile=${join(module, 'pom.xml')}`,
     `-DlocalRepositoryPath=${repository}`);
-  return [`-Dmaven.repo.local=${repository}`, `-Dmaven.repo.local.tail=${join(homedir(), '.m2', 'repository')}`];
+  return local;
 }
 
 /** Writes the workspace of the probe with many environments: the chart of order from its state main in the
@@ -323,27 +357,74 @@ function deploymentManyWorkspace() {
     + '  buildDependencies: false\n');
 }
 
-let server;
-if (mode === 'workspace') {
-  const run = spawnSync('java', [LOG, '-jar', jar, 'dddlens-workspace.yaml', '--run-only'], { cwd: workspace, stdio: 'inherit' });
-  if (run.status !== 0) {
+/** The folder of the screenshots of the README and the GitHub Pages (screenshots.mjs); its name is the name of the
+ *  workspace in the header of the web UI. */
+export const screenshotsFolder = join(target, 'e2e-screenshots', 'dddlens');
+
+/** The commit of dddsample the screenshot of its aggregate shows. */
+const DDDSAMPLE = { url: 'https://github.com/citerus/dddsample-core', commit: 'd8b896254ed4e18ba8117dcd5bf9a54708bdeaaf' };
+
+/** Writes the workspace of the screenshots: dddlens and the workers of its process as its self description has them
+ *  (src/dddlens), with the chart of dddlens in two environments and its browser application, and the cargo example
+ *  dddsample, fetched from GitHub at a fixed commit. Always with images. */
+function screenshotsWorkspace() {
+  removeTree(join(screenshotsFolder, 'out'));
+  mkdirSync(screenshotsFolder, { recursive: true });
+  const root = resolve(here, '../../../../..').replaceAll('\\', '/');
+  const version = readFileSync(join(root, 'pom.xml'), 'utf8').match(/<artifactId>dddlens-parent<\/artifactId>\s*<version>([^<]+)</)[1];
+  cpSync(join(here, 'screenshots', 'dddsample.yaml'), join(screenshotsFolder, 'dddsample.yaml'));
+  writeFileSync(join(screenshotsFolder, 'dddlens-workspace.yaml'), 'version: 1\n'
+    + 'system:\n  output: out/system\n  formats: [nomnoml, plantuml, html, svg]\n'
+    + 'applications:\n'
+    + `  - name: dddlens\n    version: ${version}\n    directory: ${root}\n    source: sources\n`
+    + '    excludeModules: [dddlens-test-support, dddlens-examples, dddlens-maven-plugin-it, dddlens-acceptance-tests,\n'
+    + '      dddlens-launcher, dddlens-process-worker]\n'
+    + `    config: ${root}/src/dddlens/dddlens.yaml\n    output: out/dddlens\n`
+    + '    deployment:\n      images: [dddlens-ui]\n'
+    + `  - name: dddlens-process-worker\n    version: ${version}\n    directory: ${root}/dddlens-process-worker\n`
+    + `    source: sources\n    config: ${root}/dddlens-process-worker/dddlens.yaml\n    output: out/process-worker\n`
+    + `  - name: dddsample\n    version: 1.0.0\n    repository: { url: "${DDDSAMPLE.url}", commit: ${DDDSAMPLE.commit} }\n`
+    + '    source: sources\n    config: dddsample.yaml\n    output: out/dddsample\n'
+    + `deployments:\n  sources:\n    - repository: ${root}\n      ref: HEAD\n      charts:\n        - path: charts/dddlens\n`
+    + '          environments:\n            - name: default\n              namespace: dddlens\n'
+    + '            - name: docker-desktop\n              namespace: dddlens\n'
+    + '              values: [charts/dddlens/values-docker-desktop.yaml]\n'
+    // the browser application of the web UI, as in the self description
+    + `frontends:\n  - name: dddlens-web\n    directory: ${root}/dddlens-ui/src/main/web-app\n`
+    + `    apis:\n      - ${root}/dddlens-ui/src/main/openapi/dddlens-ui-api.yaml\n`
+    + '    prefixes:\n      - { prefix: /api, application: dddlens }\n');
+}
+
+/**
+ * Runs a workspace without starting the server and stops the probes if the run broke off. The workspaces of the
+ * probes hold applications that fail on purpose (error findings in strict mode, missing projects), so a run ends with
+ * 1 there; it counts as complete when it recorded its outcome anew in dddlens-run.json. Any other end stops.
+ */
+function runOnly(args, cwd) {
+  const record = join(cwd, 'dddlens-run.json');
+  const started = Date.now() - 2000;
+  const run = spawnSync('java', args, { cwd, stdio: 'inherit' });
+  const recorded = existsSync(record) && statSync(record).mtimeMs >= started;
+  if (run.status !== 0 && !(run.status === 1 && recorded)) {
     process.exit(run.status ?? 1);
   }
+}
+
+let server;
+if (mode === 'workspace') {
+  runOnly([LOG, ...REPO, ...APP, 'dddlens-workspace.yaml', '--run-only'], workspace);
   writeFileSync(probeWorkspace, readFileSync(join(workspace, 'dddlens-workspace.yaml'), 'utf8')
     + '  - name: inventory\n    version: 0.1.0\n    directory: ../inventory-missing\n    source: sources\n'
     + '    output: target/inventory\n');
-  server = spawn('java', [LOG, '-jar', jar, 'e2e-workspace.yaml', '--no-browser', '--port', port], { cwd: workspace, stdio: 'inherit' });
+  server = spawn('java', [LOG, ...REPO, ...APP, 'e2e-workspace.yaml', '--no-browser', '--port', port], { cwd: workspace, stdio: 'inherit' });
 } else if (mode === 'edit') {
   editWorkspace();
-  const run = spawnSync('java', [LOG, '-jar', jar, 'dddlens-workspace.yaml', '--run-only'], { cwd: editFolder, stdio: 'inherit' });
-  if (run.status !== 0) {
-    process.exit(run.status ?? 1);
-  }
+  runOnly([LOG, ...REPO, ...APP, 'dddlens-workspace.yaml', '--run-only'], editFolder);
   editRepository();
-  server = spawn('java', [LOG, '-jar', jar, 'dddlens-workspace.yaml', '--no-browser', '--port', port], { cwd: editFolder, stdio: 'inherit' });
+  server = spawn('java', [LOG, ...REPO, ...APP, 'dddlens-workspace.yaml', '--no-browser', '--port', port], { cwd: editFolder, stdio: 'inherit' });
 } else if (mode === 'history') {
   historyWorkspace();
-  server = spawn('java', [LOG, '-jar', jar, 'dddlens-workspace.yaml', '--no-browser', '--port', port], { cwd: historyFolder, stdio: 'inherit' });
+  server = spawn('java', [LOG, ...REPO, ...APP, 'dddlens-workspace.yaml', '--no-browser', '--port', port], { cwd: historyFolder, stdio: 'inherit' });
 } else if (mode === 'frontend') {
   // the web shop with the two services it calls, read from their sources
   removeTree(frontendFolder);
@@ -361,11 +442,8 @@ if (mode === 'workspace') {
     + '      - { prefix: /api/orders-service, application: order-adapters, rewrite: "" }\n'
     + '      - { prefix: /api/payment-service, application: payment, rewrite: "" }\n'
     + '    httpWrappers:\n      - { class: Gateway, method: send, verb: DELETE, url: 1 }\n');
-  const run = spawnSync('java', [LOG, '-jar', jar, 'dddlens-workspace.yaml', '--run-only'], { cwd: frontendFolder, stdio: 'inherit' });
-  if (run.status !== 0) {
-    process.exit(run.status ?? 1);
-  }
-  server = spawn('java', [LOG, '-jar', jar, 'dddlens-workspace.yaml', '--no-browser', '--port', port], { cwd: frontendFolder, stdio: 'inherit' });
+  runOnly([LOG, ...REPO, ...APP, 'dddlens-workspace.yaml', '--run-only'], frontendFolder);
+  server = spawn('java', [LOG, ...REPO, ...APP, 'dddlens-workspace.yaml', '--no-browser', '--port', port], { cwd: frontendFolder, stdio: 'inherit' });
 } else if (mode === 'events') {
   // the stock service that hands each change to every subscription, read from its sources with its AsyncAPI
   // description; the warehouse receives through its own queue, the audit is declared by a probe
@@ -377,11 +455,8 @@ if (mode === 'workspace') {
     + `    config: ${stock}/dddlens.yaml\n    output: out/stock\n    apis:\n      - ${stock}/contracts/asyncapi.yaml\n`
     + 'externalSystems:\n  - name: warehouse\n    kind: partner\n    receives:\n'
     + '      - { contract: stock.events, subscription: warehouse }\n  - name: audit\n    kind: partner\n');
-  const run = spawnSync('java', [LOG, '-jar', jar, 'dddlens-workspace.yaml', '--run-only'], { cwd: eventsFolder, stdio: 'inherit' });
-  if (run.status !== 0) {
-    process.exit(run.status ?? 1);
-  }
-  server = spawn('java', [LOG, '-jar', jar, 'dddlens-workspace.yaml', '--no-browser', '--port', port], { cwd: eventsFolder, stdio: 'inherit' });
+  runOnly([LOG, ...REPO, ...APP, 'dddlens-workspace.yaml', '--run-only'], eventsFolder);
+  server = spawn('java', [LOG, ...REPO, ...APP, 'dddlens-workspace.yaml', '--no-browser', '--port', port], { cwd: eventsFolder, stdio: 'inherit' });
 } else if (mode === 'processes') {
   // shipping carries a drawing (BPMNDI), invoicing binds its steps through use cases to a port and its adapter,
   // ordering starts the payment process of payments, returns has a second version of its model in a folder of its own
@@ -398,29 +473,57 @@ if (mode === 'workspace') {
     + app('returns', 'process-versions', `    processes:\n      - ${path('process-versions')}/models\n`)
     // the step Book invoice of invoicing books at the ledger, a partner system its REST client calls
     + 'externalSystems:\n  - { name: ledger, kind: partner }\nrelations:\n  - { from: invoicing, client: LedgerClient, to: ledger }\n');
-  const run = spawnSync('java', [LOG, '-jar', jar, 'dddlens-workspace.yaml', '--run-only'], { cwd: processesFolder, stdio: 'inherit' });
-  if (run.status !== 0) {
-    process.exit(run.status ?? 1);
-  }
-  server = spawn('java', [LOG, '-jar', jar, 'dddlens-workspace.yaml', '--no-browser', '--port', port], { cwd: processesFolder, stdio: 'inherit' });
+  runOnly([LOG, ...REPO, ...APP, 'dddlens-workspace.yaml', '--run-only'], processesFolder);
+  server = spawn('java', [LOG, ...REPO, ...APP, 'dddlens-workspace.yaml', '--no-browser', '--port', port], { cwd: processesFolder, stdio: 'inherit' });
+} else if (mode === 'system') {
+  // the specifications of HTTP operations as contracts and the systems of the boxes: the example system-contracts
+  // read from the sources, its boxes in two systems, one of them named by the catalogue, and boxes without system
+  removeTree(systemFolder);
+  mkdirSync(systemFolder, { recursive: true });
+  const path = (folder) => join(examples, folder).replaceAll('\\', '/');
+  const contracts = path('system-contracts');
+  const app = (name, folder, extra) => `  - name: ${name}\n    version: 1.0.0\n    directory: ${path(folder)}\n`
+    + `    source: sources\n    config: ${path(folder)}/dddlens.yaml\n    output: out/${name}\n` + extra;
+  writeFileSync(join(systemFolder, 'dddlens-workspace.yaml'), 'version: 1\n'
+    + `catalogs:\n  - ${path('system-groups')}/catalog/catalog-info.yaml\n`
+    + 'system:\n  output: out/system\n  formats: [nomnoml, plantuml, html, svg]\n'
+    + '  svg: { sources: [plantuml, nomnoml] }\napplications:\n'
+    + app('order-adapters', 'order-adapters', `    system: shop\n    apis: [${contracts}/specs/orders-api.yaml]\n`
+      + `    consumesApis: [${contracts}/specs/payment-api.yaml]\n`)
+    + app('payment', 'payment', `    apis: [${contracts}/specs/payment-api.yaml]\n`
+      + `    consumesApis: [${contracts}/specs/bank-api.yaml]\n`)
+    + app('invoicing', 'process-client', `    consumesApis: [${contracts}/specs/ledger-api.yaml, `
+      + `${contracts}/specs/archive-api.yaml]\n`)
+    + app('ledger', 'contracts-ledger', `    system: billing\n    apis: [${contracts}/specs/ledger-api.yaml, `
+      + `${contracts}/specs/reports-api.yaml]\n`)
+    + `frontends:\n  - name: shop-web\n    directory: ${path('shop-web')}\n    system: shop\n    apis:\n`
+    + `      - ${path('shop-web')}/api/orders-api.yaml\n      - ${path('shop-web')}/api/payment-api.yaml\n`
+    + '    prefixes:\n'
+    + '      - { prefix: /api/orders-service, application: order-adapters, rewrite: "" }\n'
+    + '      - { prefix: /api/payment-service, application: payment, rewrite: "" }\n'
+    + 'externalSystems:\n  - { name: bank, kind: partner, system: billing }\n'
+    + '  - { name: fraud-check, kind: partner, status: planned, system: shop }\n'
+    + '  - { name: mail, kind: partner }\n'
+    + 'relations:\n  - { from: payment, client: BankRestClient, to: bank }\n');
+  runOnly([LOG, ...REPO, ...APP, 'dddlens-workspace.yaml', '--run-only'], systemFolder);
+  server = spawn('java', [LOG, ...REPO, ...APP, 'dddlens-workspace.yaml', '--no-browser', '--port', port], { cwd: systemFolder, stdio: 'inherit' });
 } else if (mode === 'deployment') {
   deploymentWorkspace();
-  const run = spawnSync('java', [LOG, HOME, ...deploymentRepository(), '-jar', jar, 'dddlens-workspace.yaml', '--run-only'],
-    { cwd: deploymentFolder, stdio: 'inherit' });
-  if (run.status !== 0) {
-    process.exit(run.status ?? 1);
-  }
-  server = spawn('java', [LOG, HOME, ...deploymentRepository(), '-jar', jar, 'dddlens-workspace.yaml', '--no-browser',
+  runOnly([LOG, HOME, ...deploymentRepository(), ...APP, 'dddlens-workspace.yaml', '--run-only'], deploymentFolder);
+  server = spawn('java', [LOG, HOME, LAUNCHER, ...deploymentRepository(), ...APP, 'dddlens-workspace.yaml', '--no-browser',
     '--port', port], { cwd: deploymentFolder, stdio: 'inherit' });
+} else if (mode === 'screenshots') {
+  // the run with images takes minutes: the self description of dddlens renders its large overview
+  screenshotsWorkspace();
+  const repository = deploymentRepository(screenshotsFolder);
+  runOnly([LOG, HOME, ...repository, ...APP, 'dddlens-workspace.yaml', '--run-only'], screenshotsFolder);
+  server = spawn('java', [LOG, HOME, ...repository, ...APP, 'dddlens-workspace.yaml', '--no-browser', '--port', port],
+    { cwd: screenshotsFolder, stdio: 'inherit' });
 } else if (mode === 'deployment-many') {
   deploymentManyWorkspace();
   const repository = deploymentRepository(deploymentManyFolder);
-  const run = spawnSync('java', [LOG, ...repository, '-jar', jar, 'dddlens-workspace.yaml', '--run-only'],
-    { cwd: deploymentManyFolder, stdio: 'inherit' });
-  if (run.status !== 0) {
-    process.exit(run.status ?? 1);
-  }
-  server = spawn('java', [LOG, ...repository, '-jar', jar, 'dddlens-workspace.yaml', '--no-browser', '--port', port],
+  runOnly([LOG, ...repository, ...APP, 'dddlens-workspace.yaml', '--run-only'], deploymentManyFolder);
+  server = spawn('java', [LOG, ...repository, ...APP, 'dddlens-workspace.yaml', '--no-browser', '--port', port],
     { cwd: deploymentManyFolder, stdio: 'inherit' });
 } else if (mode === 'deployment-missing') {
   // a Maven repository of its own without the module for deliveries and without the repository of the user as a
@@ -429,9 +532,9 @@ if (mode === 'workspace') {
   // reports it as a finding and therefore ends with an error status, which is expected here
   deploymentWorkspace(deploymentMissingFolder);
   const missing = [`-Dmaven.repo.local=${join(deploymentMissingFolder, 'repository')}`];
-  spawnSync('java', [LOG, ...missing, '-jar', jar, 'dddlens-workspace.yaml', '--run-only'],
+  spawnSync('java', [LOG, ...missing, ...APP, 'dddlens-workspace.yaml', '--run-only'],
     { cwd: deploymentMissingFolder, stdio: 'inherit' });
-  server = spawn('java', [LOG, ...missing, '-jar', jar, 'dddlens-workspace.yaml', '--no-browser', '--port', port],
+  server = spawn('java', [LOG, ...missing, ...APP, 'dddlens-workspace.yaml', '--no-browser', '--port', port],
     { cwd: deploymentMissingFolder, stdio: 'inherit' });
 } else if (mode === 'wizard') {
   // two copies of a Maven example the wizard adds, a documentation folder it creates; no workspace is open
@@ -440,9 +543,9 @@ if (mode === 'workspace') {
     cpSync(join(examples, 'order-adapters', 'src'), join(wizardFolder, 'projects', name, 'src'), { recursive: true });
     cpSync(join(examples, 'order-adapters', 'pom.xml'), join(wizardFolder, 'projects', name, 'pom.xml'));
   }
-  server = spawn('java', [LOG, '-jar', jar, '--no-browser', '--port', port], { cwd: wizardFolder, stdio: 'inherit' });
+  server = spawn('java', [LOG, ...REPO, ...APP, '--no-browser', '--port', port], { cwd: wizardFolder, stdio: 'inherit' });
 } else {
-  server = spawn('java', [LOG, '-jar', jar, '--no-browser', '--port', port], { cwd: mkdtempSync(join(tmpdir(), 'dddlens-ui-')), stdio: 'inherit' });
+  server = spawn('java', [LOG, ...REPO, ...APP, '--no-browser', '--port', port], { cwd: mkdtempSync(join(tmpdir(), 'dddlens-ui-')), stdio: 'inherit' });
 }
 const stop = () => {
   server.kill();

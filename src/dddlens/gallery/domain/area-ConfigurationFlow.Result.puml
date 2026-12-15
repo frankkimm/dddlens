@@ -106,6 +106,16 @@ package "ConfigurationFlow.Result" as F_ConfigurationFlow_Result <<Model>> {
     {field} CATALOG_REFERENCE_MISSING
     {field} CATALOG_IMAGE_WITHOUT_WORKLOAD
     {field} CHART_DEPENDENCY_MISSING
+    {field} CLIENT_TARGET_BY_COVERAGE
+    {field} CONTRACT_OPERATION_WITHOUT_ENDPOINT
+    {field} ENDPOINT_WITHOUT_CONTRACT
+    {field} CONTRACT_UNUSED
+    {field} CONTRACT_WITHOUT_PROVIDER
+    {field} CONTRACT_AMBIGUOUS
+    {field} CONSUMED_CONTRACT_WITHOUT_CLIENT
+    {field} PROVIDER_AMBIGUOUS
+    {field} SYSTEM_DIFFERS_FROM_CATALOG
+    {field} SYSTEM_COLORS_REPEATED
   }
   C_ConfigurationFlow_Result__Result *-- C_ConfigurationFlow_Result__SystemFinding : findings 0..*
   C_ConfigurationFlow_Result__SystemFinding *-- C_ConfigurationFlow_Result__Severity : severity
@@ -119,6 +129,7 @@ class "⟦in:app⟧ RunWorkspaceCommand" as C_RunWorkspaceCommand <<DomainComman
 }
 class "⟦app:app⟧ DeploymentService" as C_DeploymentService <<ApplicationService>> {
   {field} + SystemModel apply(Workspace, SystemModel)
+  {field} + Catalog catalog(Workspace)
   {field} + SourceCopies copies(Workspace)
   {field} + void forget()
   {field} + DeploymentOutcome prepare(Workspace, Path, boolean)
@@ -131,9 +142,11 @@ class "⟦app:app⟧ SystemOverviewService" as C_SystemOverviewService <<Applica
   {field} + SystemResult create(Workspace, Collection)
   {field} + SystemResult create(Workspace, Collection, List)
   {field} + SystemResult create(Workspace, Collection, List, Map)
+  {field} + SystemResult create(Workspace, Collection, List, ContractReading)
   {field} + Optional<SystemModel> model(Workspace, Collection)
   {field} + Optional<SystemModel> model(Workspace, Collection, List)
   {field} + Optional<SystemModel> model(Workspace, Collection, List, Map)
+  {field} + Optional<SystemModel> model(Workspace, Collection, List, ContractReading)
   {field} + DeploymentOutcome prepareDeployment(Workspace, Path, boolean)
 }
 class "⟦d:dom⟧ ConfigurationFlow" as C_ConfigurationFlow <<DomainService>> {

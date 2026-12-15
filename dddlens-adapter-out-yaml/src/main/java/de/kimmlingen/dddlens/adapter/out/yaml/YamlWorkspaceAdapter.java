@@ -6,8 +6,6 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import de.kimmlingen.dddlens.application.comparison.port.out.WorkspaceTextPort;
 import de.kimmlingen.dddlens.application.error.DddlensException;
 import de.kimmlingen.dddlens.application.rolemodel.model.ExtensionOrigin;
@@ -70,7 +68,7 @@ public class YamlWorkspaceAdapter implements WorkspacePort, WorkspaceTextPort {
 
     private static final String CONFIG_FILE = "dddlens.yaml";
 
-    private final ObjectMapper mapper = new ObjectMapper(new YAMLFactory())
+    private final ObjectMapper mapper = new ObjectMapper(YamlLocations.strictFactory())
         .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
         .enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY);
 
@@ -122,7 +120,8 @@ public class YamlWorkspaceAdapter implements WorkspacePort, WorkspaceTextPort {
                 contracts.add(new ApplicationContracts(entry.name(), apiSources(entry.apis()),
                     entry.channels() == null ? null : entry.channels().stream().map(channel ->
                         new ApplicationContracts.ChannelDeclaration(channel.key(), channel.contract())).toList(),
-                    ProcessSourcesReader.read(directory, entry.processes())));
+                    ProcessSourcesReader.read(directory, entry.processes()), apiSources(entry.consumesApis(),
+                        "consumesApis")));
             } catch (final IllegalArgumentException e) {
                 throw invalid(absolute.getFileName() + at(locations, index) + " (applications[" + index + "]): "
                     + e.getMessage(), e);
@@ -137,8 +136,8 @@ public class YamlWorkspaceAdapter implements WorkspacePort, WorkspaceTextPort {
                 document.checkouts() == null ? null : path(directory, document.checkouts()),
                 new DocumentationSettingsReader(mapper, absolute.getFileName().toString(), text, true)
                     .read(document.documentation()).resolvedAgainst(directory), ui(document.ui()),
-                frontends(absolute, directory, document.frontends()), contracts, deployment(absolute, directory, text,
-                    document));
+                frontends(absolute, directory, document.frontends(), document.frontends() == null ? List.of()
+                    : locations(text, "frontends")), contracts, deployment(absolute, directory, text, document));
         } catch (final IllegalArgumentException e) {
             throw invalid(absolute.getFileName() + ": " + e.getMessage(), e);
         }
@@ -170,7 +169,7 @@ public class YamlWorkspaceAdapter implements WorkspacePort, WorkspaceTextPort {
             doc.build().command(), duration(doc.build().timeout()));
         return new Application(name, doc.version(), coordinates(doc.analysis()), coordinates(doc.classpath()),
             config, output, build, doc.strict() != null && doc.strict(), doc.pathPrefix(),
-            classification(doc.classification()), project, doc.basePackage());
+            classification(doc.classification()), project, doc.basePackage(), doc.system());
     }
 
     /**
@@ -228,8 +227,8 @@ public class YamlWorkspaceAdapter implements WorkspacePort, WorkspaceTextPort {
             throw new IllegalArgumentException("with a repository the state is given inside it: repository.commit or "
                 + "repository.tag");
         }
-        final RepositorySource repository = new RepositorySource(doc.repository().url(), doc.repository().commit(),
-            doc.repository().tag());
+        final RepositorySource repository = new RepositorySource(RepositorySource.resolved(doc.repository().url(),
+            directory), doc.repository().commit(), doc.repository().tag());
         final Path inside = doc.directory() == null || doc.directory().isBlank() ? null
             : Path.of(doc.directory().strip());
         return new ProjectSource(null, repository, inside, selection, doc.excludeModules());
@@ -288,7 +287,7 @@ public class YamlWorkspaceAdapter implements WorkspacePort, WorkspaceTextPort {
             try {
                 result.add(new ExternalSystem(doc.name(), kind, doc.description(),
                     classification(doc.classification()), status, channelUses(doc.sends()),
-                    channelUses(doc.receives())));
+                    channelUses(doc.receives()), doc.system()));
             } catch (final IllegalArgumentException e) {
                 throw invalid(position + e.getMessage(), e);
             }
@@ -409,6 +408,13 @@ public class YamlWorkspaceAdapter implements WorkspacePort, WorkspaceTextPort {
      * {@code url}.
      */
     private static List<ApiSource> apiSources(final List<JsonNode> entries) {
+        return apiSources(entries, "apis");
+    }
+
+    /**
+     * Reads descriptions of interfaces under a key; an invalid entry names the key.
+     */
+    private static List<ApiSource> apiSources(final List<JsonNode> entries, final String key) {
         final List<ApiSource> apis = new ArrayList<>();
         for (final JsonNode api : entries == null ? List.<JsonNode>of() : entries) {
             if (api.isTextual()) {
@@ -418,7 +424,8 @@ public class YamlWorkspaceAdapter implements WorkspacePort, WorkspaceTextPort {
             } else if (api.isObject() && api.size() == 1 && api.path("url").isTextual()) {
                 apis.add(new ApiSource(ApiSource.Kind.URL, api.path("url").asText()));
             } else {
-                throw new IllegalArgumentException("an entry of apis is a path or a map with artifact or url: " + api);
+                throw new IllegalArgumentException("an entry of " + key + " is a path or a map with artifact or url: "
+                    + api);
             }
         }
         return apis;
@@ -443,14 +450,14 @@ public class YamlWorkspaceAdapter implements WorkspacePort, WorkspaceTextPort {
      * map with {@code artifact} or {@code url}.
      */
     private static List<Frontend> frontends(final Path file, final Path directory,
-            final List<WorkspaceDocument.FrontendDocument> documents) {
+            final List<WorkspaceDocument.FrontendDocument> documents, final List<JsonLocation> locations) {
         final List<Frontend> frontends = new ArrayList<>();
         if (documents == null) {
             return frontends;
         }
         for (int index = 0; index < documents.size(); index++) {
             final WorkspaceDocument.FrontendDocument document = documents.get(index);
-            final String at = file.getFileName() + " (frontends[" + index + "]): ";
+            final String at = file.getFileName() + at(locations, index) + " (frontends[" + index + "]): ";
             final List<ApiSource> apis;
             try {
                 apis = apiSources(document.apis());
@@ -468,13 +475,14 @@ public class YamlWorkspaceAdapter implements WorkspacePort, WorkspaceTextPort {
                     // the folder of the frontend inside the copy of its repository; the root without directory
                     frontends.add(new Frontend(document.name(), Path.of(document.directory() == null ? ""
                         : document.directory().strip()), apis, prefixes, wrappers, new RepositorySource(
-                            document.repository().url(), document.repository().commit(),
-                            document.repository().tag())));
+                            RepositorySource.resolved(document.repository().url(), directory),
+                            document.repository().commit(),
+                            document.repository().tag()), document.system()));
                 } else if (document.directory() == null) {
                     throw new IllegalArgumentException("a frontend needs a directory or a repository");
                 } else {
                     frontends.add(new Frontend(document.name(), path(directory, document.directory()), apis,
-                        prefixes, wrappers));
+                        prefixes, wrappers, null, document.system()));
                 }
             } catch (final IllegalArgumentException e) {
                 throw invalid(at + e.getMessage(), e);
@@ -503,9 +511,7 @@ public class YamlWorkspaceAdapter implements WorkspacePort, WorkspaceTextPort {
         final JsonLocation location = e.getLocation();
         final String position = location == null ? ""
             : " at line " + location.getLineNr() + ", column " + location.getColumnNr();
-        final String reason = e instanceof UnrecognizedPropertyException unknown
-            ? "unknown key '" + unknown.getPropertyName() + "'"
-            : e.getOriginalMessage();
+        final String reason = YamlLocations.reason(e);
         final String path = e instanceof JsonMappingException mapping ? keyPath(mapping) : "";
         return file.getFileName() + position + (path.isEmpty() ? "" : " (" + path + ")") + ": " + reason;
     }

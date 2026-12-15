@@ -99,6 +99,27 @@ public record RepositorySource(String url, String commit, String tag, boolean pe
     }
 
     /**
+     * The address of a repository as the workspace file gives it, with a local path relative to the folder of the file:
+     * git would read such a path relative to the copy, so it becomes a {@code file:} address. Addresses with a scheme,
+     * in the form {@code user@host:path} and absolute paths stay as they are.
+     *
+     * @param url  the address from the workspace file; {@code null} stays {@code null}
+     * @param base the folder of the workspace file
+     * @return the address to fetch from
+     */
+    public static String resolved(final String url, final Path base) {
+        if (url == null || url.isBlank()) {
+            return url;
+        }
+        final String address = url.strip();
+        if (WITH_SCHEME.matcher(address).matches() || SCP_LIKE.matcher(address).matches()
+            || address.startsWith("/") || address.startsWith("\\") || address.matches("^[a-zA-Z]:[\\\\/].*")) {
+            return url;
+        }
+        return base.resolve(address).toAbsolutePath().normalize().toUri().toString();
+    }
+
+    /**
      * Creates a state of a local repository, e.g. of a project directory, with a copy of its own.
      *
      * @param repository root of the local repository

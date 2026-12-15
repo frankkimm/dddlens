@@ -129,6 +129,23 @@ class HexagonalProfileAdapterTest {
         assertThat(repository.evidence()).extracting(sign -> sign.value()).contains("Repository");
     }
 
+    @Test
+    @DisplayName("takes the package of an HTTP class next to model and application as package of inbound adapters")
+    void shouldProposeInboundAdaptersOutsideTheLayers() {
+        final FactsBuilder facts = new FactsBuilder()
+            .type("model.Order", TypeKind.CLASS).field("model.Order", "orderId", "model.OrderId")
+            .type("model.OrderId", TypeKind.RECORD)
+            .type("application.port.in.PlaceOrderUseCase", TypeKind.INTERFACE)
+            .method("application.port.in.PlaceOrderUseCase", "execute", "model.OrderId", null, "model.Order")
+            .type("web.OrdersController", TypeKind.CLASS).annotate("web.OrdersController", "jakarta.ws.rs.Path")
+            .field("web.OrdersController", "orders", "application.port.in.PlaceOrderUseCase");
+        final ProfileProposal proposal = profile.propose(facts.build());
+
+        assertThat(proposal.structure().adapters().inPackage()).isEqualTo("web..");
+        assertThat(candidates(facts)).doesNotContainKey(ref("web.OrdersController"));
+        assertThat(proposal.structure().scopePackages()).doesNotContain("web..");
+    }
+
     private Map<TypeRef, RoleCandidate> candidates(final FactsBuilder facts) {
         return profile.propose(facts.build()).candidates().stream()
             .collect(Collectors.toMap(RoleCandidate::type, Function.identity()));

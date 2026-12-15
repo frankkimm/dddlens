@@ -127,8 +127,14 @@ final class MissingAnnotations {
         return text.length();
     }
 
-    /** Skips a comment, a string, a text block or a character literal starting at the position. */
-    private static int skip(final String text, final int at) {
+    /**
+     * Skips a comment, a string, a text block or a character literal starting at the position.
+     *
+     * @param text the source
+     * @param at   the position
+     * @return the position after it; {@code at} if none starts there
+     */
+    static int skip(final String text, final int at) {
         if (text.startsWith("//", at)) {
             final int end = text.indexOf('\n', at);
             return end < 0 ? text.length() : end;

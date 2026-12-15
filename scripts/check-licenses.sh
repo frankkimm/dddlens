@@ -5,7 +5,8 @@
 #
 # Builds the third-party lists of the modules in scripts/release-modules.txt (license-maven-plugin, without test,
 # provided and system scope and without dddlens itself) and fails if a library has none of the allowed licenses.
-# Different spellings of a license are merged by scripts/license-merges.txt. Run after mvn install.
+# Different spellings of a license are merged by scripts/license-merges.txt. Run after mvn install. The offline archive
+# and the container image hold only these modules and their libraries, so the check covers them as well.
 set -euo pipefail
 
 root="$(git rev-parse --show-toplevel)"

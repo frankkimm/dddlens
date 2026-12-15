@@ -561,8 +561,8 @@ public final class ApplicationPageAssembler {
                 key(spec), Text.of(TextKey.CAPTION_ADAPTERS, spec.title()))));
             Block.Table.of(List.of(Text.of(TextKey.COL_PORT), Text.of(TextKey.COL_ADAPTER),
                 Text.of(TextKey.COL_INTERFACE)), inbound).ifPresent(inboundBlocks::add);
-            Section.sub(unique("inbound"), Text.of(TextKey.SUB_INBOUND), inboundBlocks, List.of())
-                .ifPresent(subsections::add);
+            Section.sub(unique("inbound"), Text.of(TextKey.SUB_INBOUND), inboundBlocks,
+                details(DiagramKind.ADAPTER_IN_DETAIL, "adapter-in")).ifPresent(subsections::add);
 
             final List<List<Cell>> outbound = new ArrayList<>();
             final Set<TypeRef> implemented = new TreeSet<>();
@@ -584,9 +584,24 @@ public final class ApplicationPageAssembler {
                 new Block.DiagramRef(key(spec), Text.of(TextKey.CAPTION_ADAPTERS, spec.title()))));
             Block.Table.of(List.of(Text.of(TextKey.COL_PORT), Text.of(TextKey.COL_ROLE), Text.of(TextKey.COL_ADAPTER),
                 Text.of(TextKey.COL_TARGET)), outbound).ifPresent(outboundBlocks::add);
-            Section.sub(unique("outbound"), Text.of(TextKey.SUB_OUTBOUND), outboundBlocks, List.of())
-                .ifPresent(subsections::add);
+            Section.sub(unique("outbound"), Text.of(TextKey.SUB_OUTBOUND), outboundBlocks,
+                details(DiagramKind.ADAPTER_OUT_DETAIL, "adapter-out")).ifPresent(subsections::add);
             return Section.of(id, List.of(), subsections);
+        }
+
+        /**
+         * The diagrams of the single adapters of a kind, each as a subsection with its heading and its picture, sorted
+         * by title, as for the aggregates: every page shows them in their section, and the picture links to the page of
+         * the diagram.
+         */
+        private List<Section> details(final DiagramKind kind, final String prefix) {
+            final List<Section> details = new ArrayList<>();
+            input.diagrams().stream().filter(spec -> spec.kind() == kind)
+                .sorted(Comparator.comparing(DiagramSpec::title).thenComparing(DiagramSpec::id))
+                .forEach(spec -> Section.sub(unique(Section.anchorOf(prefix, spec.title())),
+                    Text.of(TextKey.SUB_ADAPTER, spec.title()), List.of(new Block.DiagramRef(key(spec),
+                        Text.of(TextKey.CAPTION_ADAPTER, spec.title()))), List.of()).ifPresent(details::add));
+            return details;
         }
 
         private List<TypeRef> outboundPorts() {

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>dddlens</title>
-<meta name="description" content="dddlens makes the architecture of Java systems visible, from the business process through the code to the pod: domain, adapter, sequence, system, process and operations diagrams from code, roles, BPMN models and deployments.">
+<meta name="description" content="Your microservices through a DDD lens: zoom out to the whole system, zoom in to the aggregate. Generated diagrams on every level: domain, processes and operations, read from Git.">
 <link rel="icon" href="images/dddlens-overview.svg">
 <style>
 /* Start page of the GitHub Pages of dddlens. Texts come from overview.tsv, which also feeds the READMEs. */
@@ -37,11 +37,22 @@ a { color: var(--accent); }
 .langbar button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 header { display: grid; gap: 10px; }
 h1 { margin: 0; font-size: clamp(28px, 4vw, 42px); line-height: 1.15; text-wrap: balance; }
+.subline { margin: 0; font-size: 19px; font-weight: 600; color: var(--accent); }
 .lede { margin: 0; max-width: 68ch; color: var(--muted); font-size: 17px; }
 h2 { margin: 0 0 14px; font-size: 22px; }
 code { font-family: var(--mono); font-size: .92em; }
 .figbox { overflow-x: auto; border-radius: 14px; border: 1px solid var(--line); background: var(--fig-bg); }
 .figbox img { display: block; width: 100%; min-width: 760px; height: auto; }
+/* the slim overview is made for narrow screens: no sideways scrolling, at most its own width */
+.figbox.slim { max-width: 640px; margin: 0 auto; overflow: hidden; }
+.figbox.slim img { min-width: 0; }
+.whole p { margin: 0 0 12px; color: var(--muted); }
+/* screenshots of the web UI: a band on top and one per tile, light and dark (images/screenshots/<motif>[-dark].png) */
+.shots { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(260px, 1fr); gap: 14px; overflow-x: auto;
+  padding-bottom: 6px; }
+.shots figure, .feat .shot { margin: 0; }
+.shots img, .feat .shot img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); }
+.shots figcaption { margin-top: 6px; color: var(--muted); font-size: 13px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
 .feat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: grid;
   gap: 6px; align-content: start; min-width: 0; }
@@ -56,7 +67,7 @@ code { font-family: var(--mono); font-size: .92em; }
 .limits { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
 .limits ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--muted); font-size: 14px; }
 .limits strong { color: var(--fg); font-weight: 600; }
-.start { display: grid; gap: 8px; }
+.start, .thanks { display: grid; gap: 8px; }
 .start pre { margin: 0; overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
   padding: 12px 14px; font-family: var(--mono); font-size: 13px; }
 footer { color: var(--muted); font-size: 13px; }
@@ -70,6 +81,7 @@ footer { color: var(--muted); font-size: 13px; }
       <a href="https://github.com/frankkimm/dddlens" data-en="Source on GitHub" data-de="Quellen auf GitHub">Source on GitHub</a>
       <a href="https://github.com/frankkimm/dddlens/releases" data-en="Releases" data-de="Releases">Releases</a>
       <a href="architecture/" data-en="dddlens drawn by dddlens" data-de="dddlens, von dddlens gezeichnet">dddlens drawn by dddlens</a>
+      <a href="https://frankkimm.github.io/dddlens-showcase/" data-en="See it on real projects" data-de="Auf echten Projekten ansehen">See it on real projects</a>
       <span class="langbar" role="group" aria-label="Language / Sprache">
         <button type="button" data-set="en" aria-pressed="true">English</button>
         <button type="button" data-set="de" aria-pressed="false">Deutsch</button>
@@ -78,25 +90,47 @@ footer { color: var(--muted); font-size: 13px; }
   </div>
 
   <header>
-    <h1 data-en="Make the architecture of a Java system visible, from the business process through the code to the pod"
-        data-de="Die Architektur eines Java-Systems sichtbar machen, vom Prozess über den Code bis zum Pod">Make the architecture of a Java system visible, from the business process through the code to the pod</h1>
-    <p class="lede"
-       data-en="dddlens reads code, the roles declared in it and its configuration, BPMN processes and the deployments of the applications, builds one domain-driven model from them and draws domain, adapter, sequence, system, process and operations diagrams: from the step of a process through use case, port and table to the resource in Kubernetes, frontends included. A report shows every type with its role and where that role comes from. Production code and build artifacts stay untouched."
-       data-de="dddlens liest Code, die darin deklarierten Rollen und die Konfiguration, BPMN-Prozesse und die Auslieferungen der Anwendungen, baut daraus ein Modell nach Domain-Driven Design und zeichnet Domänen-, Adapter-, Sequenz-, System-, Prozess- und Betriebsdiagramme: vom Schritt eines Prozesses über Use Case, Port und Tabelle bis zur Ressource in Kubernetes, Frontends eingeschlossen. Ein Bericht zeigt für jeden Typ seine Rolle und deren Herkunft. Produktivcode und Build-Artefakte bleiben unverändert.">dddlens reads code, the roles declared in it and its configuration, BPMN processes and the deployments of the applications, builds one domain-driven model from them and draws domain, adapter, sequence, system, process and operations diagrams: from the step of a process through use case, port and table to the resource in Kubernetes, frontends included. A report shows every type with its role and where that role comes from. Production code and build artifacts stay untouched.</p>
+    <h1 data-en="Your microservices through a DDD lens: zoom out to the whole system, zoom in to the aggregate."
+        data-de="Microservices unter der DDD-Lupe: herauszoomen aufs Gesamtsystem, hineinzoomen bis zum Aggregat.">Your microservices through a DDD lens: zoom out to the whole system, zoom in to the aggregate.</h1>
+    <p class="subline" data-en="Generated diagrams on every level: domain, processes and operations, read from Git." data-de="Generierte Diagramme auf jeder Ebene: Fachlichkeit, Prozesse und Betrieb, gelesen aus Git.">Generated diagrams on every level: domain, processes and operations, read from Git.</p>
+    <p class="lede"><span data-en="dddlens generates the diagrams that make the domain-driven architecture of a Java microservice system visible, straight from the code." data-de="dddlens generiert die Diagramme, die die domänengetriebene Architektur eines Java-Microservice-Systems sichtbar machen, direkt aus dem Code.">dddlens generates the diagrams that make the domain-driven architecture of a Java microservice system visible, straight from the code.</span> <span data-en="Domain-driven design (DDD) builds software around the business domain: a shared language with the experts, bounded contexts that each own one model, and aggregates that guard its rules (" data-de="Domain-driven Design (DDD) baut Software um die Fachdomäne herum: eine gemeinsame Sprache mit den Fachleuten, Bounded Contexts mit je einem eigenen Modell und Aggregate, die dessen Regeln schützen (">Domain-driven design (DDD) builds software around the business domain: a shared language with the experts, bounded contexts that each own one model, and aggregates that guard its rules (</span><a href="https://www.domainlanguage.com/ddd/" data-en="DDD by Eric Evans" data-de="DDD nach Eric Evans">DDD by Eric Evans</a>). <span data-en="Your code does not have to be textbook DDD: dddlens reads layered, hexagonal and ports-and-adapters applications, with or without DDD annotations, from a plain Spring service to a modular monolith. Roles come from conventions and packages; marker interfaces and annotations only sharpen them." data-de="Ihr Code muss kein DDD-Lehrbuch sein: dddlens liest Anwendungen mit Schichten, hexagonaler Architektur oder Ports und Adaptern, mit oder ohne DDD-Annotationen, vom schlichten Spring-Service bis zum modularen Monolithen. Die Rollen kommen aus Konventionen und Paketen; Marker-Interfaces und Annotationen schärfen sie nur.">Your code does not have to be textbook DDD: dddlens reads layered, hexagonal and ports-and-adapters applications, with or without DDD annotations, from a plain Spring service to a modular monolith. Roles come from conventions and packages; marker interfaces and annotations only sharpen them.</span> <span data-en="Zoomed out, it shows how all services work together: bounded contexts and their relations, the interfaces and events between them. Zoomed in, it shows each service in DDD terms: aggregates, use cases, ports and adapters, down to the line of code. On every level it adds two more views: the process view, with each BPMN step bound to the code that runs it, and the operations view, with how each service runs in each environment. dddlens reads all of it from Git, needs neither a build nor a running system, and keeps its own state in Git as well. The diagrams come as SVG, PlantUML and nomnoml, deterministic and fit for version control: they stay current with every commit, and nobody draws them by hand. Production code and build artifacts stay untouched." data-de="Herausgezoomt zeigt es, wie alle Services zusammenspielen: Bounded Contexts und ihre Beziehungen, die Schnittstellen und Events dazwischen. Hineingezoomt zeigt es jeden Service in DDD-Begriffen: Aggregate, Use Cases, Ports und Adapter bis zur Codezeile. Auf jeder Ebene kommen zwei Sichten dazu: die Prozesssicht, mit jedem BPMN-Schritt am Code, der ihn ausführt, und die Betriebssicht: wie jeder Service in jeder Umgebung läuft. dddlens liest alles aus Git, braucht weder Build noch laufendes System und hält auch seinen eigenen Stand in Git. Die Diagramme entstehen als SVG, PlantUML und nomnoml, deterministisch und versionierbar: Sie bleiben mit jedem Commit aktuell, und niemand zeichnet sie von Hand. Produktivcode und Build-Artefakte bleiben unverändert.">Zoomed out, it shows how all services work together: bounded contexts and their relations, the interfaces and events between them. Zoomed in, it shows each service in DDD terms: aggregates, use cases, ports and adapters, down to the line of code. On every level it adds two more views: the process view, with each BPMN step bound to the code that runs it, and the operations view, with how each service runs in each environment. dddlens reads all of it from Git, needs neither a build nor a running system, and keeps its own state in Git as well. The diagrams come as SVG, PlantUML and nomnoml, deterministic and fit for version control: they stay current with every commit, and nobody draws them by hand. Production code and build artifacts stay untouched.</span></p>
+    <p class="lede"><a href="https://frankkimm.github.io/dddlens-showcase/"><strong data-en="See it on real projects" data-de="Auf echten Projekten ansehen">See it on real projects</strong></a>: <span data-en="public DDD and hexagonal repositories, each with documentation, architecture, report, analysis, export and system view." data-de="öffentliche DDD- und hexagonale Repositories, jeweils mit Dokumentation, Architektur, Bericht, Analyse, Export und Systemsicht.">public DDD and hexagonal repositories, each with documentation, architecture, report, analysis, export and system view.</span></p>
   </header>
 
   <figure style="margin:0">
-    <div class="figbox">
+    <div class="figbox slim">
       <picture>
-        <source id="img-dark" media="(prefers-color-scheme: dark)" srcset="images/dddlens-overview-dark.svg">
-        <img id="img-light" src="images/dddlens-overview.svg" alt="dddlens reads code, frontends, the roles declared in it and its configuration, BPMN processes and deployments, builds one role and architecture model and writes diagrams, reports and a model export; it runs from the Maven plugin, the command line or the web UI, also in Kubernetes, and comes from Maven Central">
+        <source id="slim-dark" media="(prefers-color-scheme: dark)" srcset="images/dddlens-overview-slim-dark.svg">
+        <img id="slim-light" src="images/dddlens-overview-slim.svg" width="640" alt="dddlens reads code, BPMN processes, contracts, operations and configuration from Git, builds one model of roles, architecture and system, and shows diagrams, the web UI, a report with findings, a diff and an export; its state lives in Git; it runs as a Maven plugin, on the command line, as a web UI and in a container">
       </picture>
     </div>
   </figure>
 
+  <!-- Screenshot band: docs/images/screenshots/<motif>.png and <motif>-dark.png, written by
+       dddlens-ui/src/main/web-app/e2e/screenshots.mjs (the Pages workflow copies the folder) -->
+  <section class="shots" aria-label="Screenshots">
+    <figure><picture><source media="(prefers-color-scheme: dark)" srcset="images/screenshots/system-dark.png"><img src="images/screenshots/system.png" alt="System view of the web UI" loading="lazy"></picture><figcaption data-en="System" data-de="System">System</figcaption></figure>
+    <figure><picture><source media="(prefers-color-scheme: dark)" srcset="images/screenshots/process-dark.png"><img src="images/screenshots/process.png" alt="A process with its steps in the web UI" loading="lazy"></picture><figcaption data-en="Process" data-de="Prozess">Process</figcaption></figure>
+    <figure><picture><source media="(prefers-color-scheme: dark)" srcset="images/screenshots/operations-dark.png"><img src="images/screenshots/operations.png" alt="Operations view of the web UI" loading="lazy"></picture><figcaption data-en="Operations" data-de="Betrieb">Operations</figcaption></figure>
+    <figure><picture><source media="(prefers-color-scheme: dark)" srcset="images/screenshots/use-case-dark.png"><img src="images/screenshots/use-case.png" alt="A use case down to the code in the web UI" loading="lazy"></picture><figcaption data-en="Use case" data-de="Use Case">Use case</figcaption></figure>
+    <figure><picture><source media="(prefers-color-scheme: dark)" srcset="images/screenshots/aggregate-dark.png"><img src="images/screenshots/aggregate.png" alt="An aggregate in the web UI" loading="lazy"></picture><figcaption data-en="Aggregate" data-de="Aggregat">Aggregate</figcaption></figure>
+  </section>
+
   <section>
     <h2 data-en="Features" data-de="Was dddlens bietet">Features</h2>
     <div class="grid" id="features"></div>
+  </section>
+
+  <section class="whole">
+    <h2 data-en="The whole picture" data-de="Das Gesamtbild">The whole picture</h2>
+    <p data-en="Everything dddlens reads, builds, writes and shows, with the ways to run and to get it."
+       data-de="Alles, was dddlens liest, aufbaut, schreibt und zeigt, mit den Wegen, es zu starten und zu beziehen.">Everything dddlens reads, builds, writes and shows, with the ways to run and to get it.</p>
+    <div class="figbox">
+      <picture>
+        <source id="img-dark" media="(prefers-color-scheme: dark)" srcset="images/dddlens-overview-dark.svg">
+        <img id="img-light" src="images/dddlens-overview.svg" loading="lazy" alt="dddlens reads code, frontends, the roles declared in it and its configuration, contracts and the catalogue, BPMN processes and deployments, builds one role and architecture model with systems and contracts, keeps its state in Git and writes diagrams, reports and a model export; one small jar runs the web UI and the command line, also as a container in Kubernetes, next to the Maven plugin">
+      </picture>
+    </div>
   </section>
 
   <section>
@@ -111,10 +145,16 @@ footer { color: var(--muted); font-size: 13px; }
 
   <section class="start">
     <h2 data-en="Get started" data-de="Loslegen">Get started</h2>
-    <p style="margin:0;color:var(--muted)" data-en="dddlens lies on Maven Central under the group de.kimmlingen.dddlens and needs JDK 25. The README describes the Maven plugin, the command line and the web UI."
-       data-de="dddlens liegt auf Maven Central unter der Gruppe de.kimmlingen.dddlens und braucht JDK 25. Das README beschreibt Maven-Plugin, Kommandozeile und Web-UI.">dddlens lies on Maven Central under the group de.kimmlingen.dddlens and needs JDK 25. The README describes the Maven plugin, the command line and the web UI.</p>
+    <pre>java -jar dddlens-&lt;version&gt;.jar ui</pre>
+    <p style="margin:0;color:var(--muted)" data-en="One small jar from Maven Central (group de.kimmlingen.dddlens, JDK 25); it loads the rest of its version on demand through Maven. For networks without Maven access the GitHub release has the offline archive dddlens-&lt;version&gt;-full.zip. The README describes the Maven plugin, the command line and the web UI."
+       data-de="Ein kleines Jar von Maven Central (Gruppe de.kimmlingen.dddlens, JDK 25); den Rest seiner Version lädt es bei Bedarf über Maven. Für Netze ohne Maven-Zugang hat das GitHub-Release das Offline-Archiv dddlens-&lt;version&gt;-full.zip. Das README beschreibt Maven-Plugin, Kommandozeile und Web-UI.">One small jar from Maven Central (group de.kimmlingen.dddlens, JDK 25); it loads the rest of its version on demand through Maven. For networks without Maven access the GitHub release has the offline archive dddlens-&lt;version&gt;-full.zip. The README describes the Maven plugin, the command line and the web UI.</p>
     <p style="margin:0"><a href="https://github.com/frankkimm/dddlens#quickstart" data-en="Quickstart in the README" data-de="Schnellstart im README">Quickstart in the README</a></p>
     <noscript><p>The features are listed in the <a href="https://github.com/frankkimm/dddlens#features">README</a>.</p></noscript>
+  </section>
+
+  <section class="thanks">
+    <h2 data-en="Acknowledgements" data-de="Danksagung">Acknowledgements</h2>
+    <p style="margin:0;color:var(--muted)"><span data-en="dddlens owes its idea to " data-de="Die Idee zu dddlens stammt von ">dddlens owes its idea to </span><a href="https://www.domainlifecycles.io">DomainLifeCycles</a><span data-en=": drawing diagrams straight from the code of a domain-driven application. It still reads the call order of command processing with it. dddlens is built on " data-de=": Diagramme direkt aus dem Code einer domänengetriebenen Anwendung zu erzeugen. dddlens liest damit bis heute die Aufrufreihenfolge der Command-Verarbeitung. dddlens baut auf ">: drawing diagrams straight from the code of a domain-driven application. It still reads the call order of command processing with it. dddlens is built on </span><a href="https://soot-oss.github.io/SootUp/">SootUp</a><span data-en=" (bytecode analysis), " data-de=" (Bytecode-Analyse), "> (bytecode analysis), </span><a href="https://plantuml.com">PlantUML</a><span data-en=" and " data-de=" und "> and </span><a href="https://nomnoml.com">nomnoml</a><span data-en=" (text diagrams), " data-de=" (Textdiagramme), "> (text diagrams), </span><a href="https://bpmn.io/toolkit/bpmn-js/">bpmn-js</a><span data-en=" (BPMN), " data-de=" (BPMN), "> (BPMN), </span><a href="https://github.com/xmolecules/jmolecules">jMolecules</a><span data-en=" (DDD annotations), " data-de=" (DDD-Annotationen), "> (DDD annotations), </span><a href="https://github.com/manusa/helm-java">helm-java</a><span data-en=" (Helm), " data-de=" (Helm), "> (Helm), </span><a href="https://github.com/maveniverse/mima">MIMA</a><span data-en=" (Maven resolution) and " data-de=" (Maven-Auflösung) und "> (Maven resolution) and </span><a href="https://angular.dev">Angular</a><span data-en=" (web UI). Their licences are listed in " data-de=" (Web-UI) auf. Ihre Lizenzen stehen in "> (web UI). Their licences are listed in </span><a href="https://github.com/frankkimm/dddlens/blob/main/NOTICE">NOTICE</a>.</p>
   </section>
 
   <footer data-en="dddlens · Apache License 2.0" data-de="dddlens · Apache License 2.0">dddlens · Apache License 2.0</footer>
@@ -143,10 +183,25 @@ footer { color: var(--muted); font-size: 13px; }
   function of(language, kind) {
     return entries.filter(function (e) { return e.language === language && e.kind === kind; });
   }
+  // Screenshot per tile: English title of the feature -> motif in images/screenshots/<motif>.png and <motif>-dark.png
+  // (written by dddlens-ui/src/main/web-app/e2e/screenshots.mjs).
+  var SHOTS = { "System overview": "system", "BPMN processes": "process", "Operations": "operations",
+    "Web UI": "use-case", "Domain diagrams": "aggregate" };
+  function shot(motif, title) {
+    if (!motif) {
+      return "";
+    }
+    var base = "images/screenshots/" + motif;
+    return '<picture class="shot"><source media="(prefers-color-scheme: dark)" srcset="' + base + '-dark.png">'
+      + '<img src="' + base + '.png" alt="' + escapeHtml(title) + '" loading="lazy"></picture>';
+  }
   function render(language) {
-    document.getElementById("features").innerHTML = of(language, "feature").map(function (e) {
-      return '<div class="feat"><span class="tag">' + escapeHtml(e.tag) + "</span><h3>" + escapeHtml(e.title)
-        + "</h3><p>" + inline(e.text) + "</p></div>";
+    // the features of both languages are in the same order, the English title names the screenshot
+    var english = of("en", "feature");
+    document.getElementById("features").innerHTML = of(language, "feature").map(function (e, i) {
+      var key = english[i] ? english[i].title : e.title;
+      return '<div class="feat">' + shot(SHOTS[key], e.title) + '<span class="tag">' + escapeHtml(e.tag)
+        + "</span><h3>" + escapeHtml(e.title) + "</h3><p>" + inline(e.text) + "</p></div>";
     }).join("");
     document.getElementById("uses").innerHTML = of(language, "use").map(function (e) {
       return '<div class="use"><h3>' + escapeHtml(e.title) + "</h3><p>" + inline(e.text) + "</p></div>";
@@ -166,6 +221,8 @@ footer { color: var(--muted); font-size: 13px; }
     var suffix = language === "de" ? ".de" : "";
     document.getElementById("img-light").src = "images/dddlens-overview" + suffix + ".svg";
     document.getElementById("img-dark").srcset = "images/dddlens-overview" + suffix + "-dark.svg";
+    document.getElementById("slim-light").src = "images/dddlens-overview-slim" + suffix + ".svg";
+    document.getElementById("slim-dark").srcset = "images/dddlens-overview-slim" + suffix + "-dark.svg";
     render(language);
     try { localStorage.setItem(KEY, language); } catch (e) { /* no storage */ }
   }

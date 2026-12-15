@@ -1,7 +1,10 @@
 package de.kimmlingen.dddlens.domain.system;
 
 import de.kimmlingen.dddlens.domain.adapter.DatabaseUse;
+import de.kimmlingen.dddlens.domain.adapter.HttpEndpoint;
 import de.kimmlingen.dddlens.domain.adapter.MessageChannel;
+import de.kimmlingen.dddlens.domain.adapter.Operation;
+import de.kimmlingen.dddlens.domain.adapter.UnresolvedInterface;
 import de.kimmlingen.dddlens.domain.api.ApiSpecification;
 import de.kimmlingen.dddlens.domain.api.ContractChannel;
 import de.kimmlingen.dddlens.domain.api.ContractMessage;
@@ -82,7 +85,26 @@ public final class SystemAssembler {
      */
     public SystemModel assemble(final Workspace workspace, final Collection<ApplicationInput> inputs,
             final Map<String, List<ApiSpecification>> specifications) {
-        return new Assembly(workspace, inputs, specifications == null ? Map.of() : specifications).run();
+        return assemble(workspace, inputs, specifications, ClientSpecifications.of(specifications == null ? List.of()
+            : specifications.values().stream().flatMap(List::stream).toList()));
+    }
+
+    /**
+     * Assembles the system with the contracts the workspace lists for its applications and the specifications that
+     * give clients whose generated interface is missing their operations.
+     *
+     * @param workspace      the workspace with all applications, external systems and declarations
+     * @param inputs         what is known about the applications; an application without input counts as not
+     *                       analysed
+     * @param specifications the descriptions read, by the application whose workspace entry lists them
+     * @param completing     the specifications for clients whose generated interface is missing, by precedence;
+     *                       {@code null} for none
+     * @return the system
+     */
+    public SystemModel assemble(final Workspace workspace, final Collection<ApplicationInput> inputs,
+            final Map<String, List<ApiSpecification>> specifications, final ClientSpecifications completing) {
+        return new Assembly(workspace, inputs, specifications == null ? Map.of() : specifications,
+            completing == null ? ClientSpecifications.NONE : completing).run();
     }
 
     /**
@@ -99,11 +121,17 @@ public final class SystemAssembler {
         private final List<SystemFinding> findings = new ArrayList<>();
         private final Set<String> declaredClients = new HashSet<>();
         private final Map<String, ExternalSystem> partners = new TreeMap<>();
+        /** Per application the clients whose operations come from a specification, with its name. */
+        private final Map<String, Map<String, String>> completedFrom = new LinkedHashMap<>();
+
+        /** The specifications that can complete a client, by precedence. */
+        private final ClientSpecifications completing;
 
         Assembly(final Workspace workspace, final Collection<ApplicationInput> given,
-                final Map<String, List<ApiSpecification>> specifications) {
+                final Map<String, List<ApiSpecification>> specifications, final ClientSpecifications completing) {
             this.workspace = Objects.requireNonNull(workspace, "workspace");
             this.specifications = specifications;
+            this.completing = completing;
             final Map<String, ApplicationInput> byName = new LinkedHashMap<>();
             given.forEach(input -> byName.put(input.name(), input));
             for (final Application application : workspace.applications()) {
@@ -116,6 +144,7 @@ public final class SystemAssembler {
         }
 
         SystemModel run() {
+            inputs.values().stream().filter(ApplicationInput::analysed).forEach(this::completeClients);
             workspace.relations().forEach(this::declare);
             inputs.values().stream().filter(ApplicationInput::analysed).forEach(input -> clients.get(input.name())
                 .forEach(this::derive));
@@ -165,6 +194,101 @@ public final class SystemAssembler {
                     contracts)), null, null);
         }
 
+        // ------------------------------------------------------------------------------------- generated clients
+
+        /**
+         * Gives the clients whose generated supertype is missing, e.g. read from the sources without the build, the
+         * operations of the specifications: a generator names the interface of an operation after its tag with the
+         * suffix {@code Api} and the method after its identifier. The specifications are asked by precedence: those
+         * the workspace entry consumes, those the component in the catalogue consumes, then all known ones; the first
+         * level with operations for the interface decides. If several specifications of that level have operations
+         * for it, the one with operations for the missing supertypes of all clients of the application is taken, as
+         * one run of a generator makes the interfaces of one specification; otherwise none is taken.
+         */
+        private void completeClients(final ApplicationInput input) {
+            final Map<String, String> sources = new LinkedHashMap<>();
+            final Set<String> allMissing = new TreeSet<>();
+            input.model().adapters().unresolved().stream().filter(unresolved -> unresolved.reason()
+                == UnresolvedInterface.Reason.MISSING_SUPERTYPE && unresolved.missingType() != null
+                && clients.get(input.name()).stream().anyMatch(client -> client.client().equals(unresolved.type())
+                    && !client.hasEndpoints())).forEach(unresolved -> allMissing.add(simpleName(unresolved)));
+            for (final UnresolvedInterface unresolved : input.model().adapters().unresolved()) {
+                if (unresolved.reason() != UnresolvedInterface.Reason.MISSING_SUPERTYPE
+                    || unresolved.missingType() == null) {
+                    continue;
+                }
+                if (clients.get(input.name()).stream().noneMatch(client -> client.client().equals(unresolved.type())
+                    && !client.hasEndpoints())) {
+                    // e.g. an inbound adapter implementing a generated interface, or a client with operations
+                    continue;
+                }
+                final String missing = simpleName(unresolved);
+                final Map<String, List<Operation>> bySpecification = new LinkedHashMap<>();
+                for (final List<ApiSpecification> level : completing.levels(input.name())) {
+                    bySpecification.putAll(operations(level, missing, allMissing));
+                    if (!bySpecification.isEmpty()) {
+                        break;
+                    }
+                }
+                if (bySpecification.size() > 1) {
+                    findings.add(SystemFinding.of(Category.CONTRACT_AMBIGUOUS, input.name(),
+                        unresolved.type().qualifiedName(), "the operations of " + missing + ", the missing supertype"
+                            + " of " + unresolved.type().simpleName() + ", come from several specifications ("
+                            + String.join(", ", bySpecification.keySet()) + "); none is taken"));
+                    continue;
+                }
+                if (bySpecification.isEmpty()) {
+                    continue;
+                }
+                final Map.Entry<String, List<Operation>> found = bySpecification.entrySet().iterator().next();
+                final List<UsedInterface> own = new ArrayList<>(clients.get(input.name()));
+                for (int index = 0; index < own.size(); index++) {
+                    final UsedInterface client = own.get(index);
+                    if (client.client().equals(unresolved.type()) && !client.hasEndpoints()) {
+                        own.set(index, new UsedInterface(client.application(), client.client(), client.adapter(),
+                            found.getValue(),
+                            client.models(), client.target(), client.name(), client.resilience(),
+                            client.configKey()));
+                        sources.put(unresolved.type().qualifiedName(), found.getKey());
+                    }
+                }
+                clients.put(input.name(), own);
+            }
+            completedFrom.put(input.name(), sources);
+        }
+
+        /**
+         * The operations of one level of specifications for a missing interface, by specification; of several, only
+         * the one that has operations for all missing interfaces of the application if there is exactly one.
+         */
+        private static Map<String, List<Operation>> operations(final List<ApiSpecification> level,
+                final String missing, final Set<String> allMissing) {
+            // one specification per name, in the order given
+            final Map<String, ApiSpecification> candidates = new LinkedHashMap<>();
+            level.forEach(specification -> candidates.putIfAbsent(specification.name(), specification));
+            // the paths without the path of the server, as the endpoints of the providers name them
+            final Map<String, List<Operation>> bySpecification = new LinkedHashMap<>();
+            candidates.values().forEach(specification -> specification.operations().stream()
+                .filter(operation -> operation.operationId() != null && operation.taggedFor(missing))
+                .forEach(operation -> bySpecification.computeIfAbsent(specification.name(), key -> new ArrayList<>())
+                    .add(new Operation(operation.operationId(), "?", List.of(), new HttpEndpoint(operation.verb(), "",
+                        specification.withoutBase(operation))))));
+            if (bySpecification.size() > 1) {
+                final List<String> covering = bySpecification.keySet().stream().filter(name -> allMissing.stream()
+                    .allMatch(type -> candidates.get(name).operations().stream().anyMatch(operation ->
+                        operation.operationId() != null && operation.taggedFor(type)))).toList();
+                if (covering.size() == 1) {
+                    bySpecification.keySet().retainAll(covering);
+                }
+            }
+            return bySpecification;
+        }
+
+        /** The simple name of the missing supertype, e.g. {@code OrdersApi}. */
+        private static String simpleName(final UnresolvedInterface unresolved) {
+            return unresolved.missingType().substring(unresolved.missingType().lastIndexOf('.') + 1);
+        }
+
         // -------------------------------------------------------------------------------------------- contracts
 
         /**
@@ -197,7 +321,8 @@ public final class SystemAssembler {
                 findings.addAll(result.findings());
                 choices.addAll(result.choices());
             }
-            final SystemContracts contracts = new SystemContracts(specifications, assignments, choices);
+            final SystemContracts contracts = new SystemContracts(specifications, completing.declared(), assignments,
+                choices);
             unused(contracts, channelsByApplication);
             return contracts;
         }
@@ -254,9 +379,16 @@ public final class SystemAssembler {
                 return List.of();
             }
             input.model().adapters().unresolved().forEach(unresolved -> findings.add(SystemFinding.of(
-                Category.INTERFACE_UNRESOLVED, input.name(), unresolved.type().qualifiedName(), "the interface of "
-                    + unresolved.type().simpleName() + " is not recognised: " + unresolved.missingType()
-                    + " is missing in the sources")));
+                Category.INTERFACE_UNRESOLVED, input.name(), unresolved.type().qualifiedName(),
+                (unresolved.reason() == UnresolvedInterface.Reason.MISSING_SUPERTYPE
+                    ? unresolved.type().simpleName() + " implements the missing type " + unresolved.missingType()
+                        + "; its interface cannot be recognised - add the artifact of "
+                        + unresolved.missingType() + " to the class path"
+                    : "the interface of " + unresolved.type().simpleName() + " is not recognised: "
+                        + unresolved.missingType() + " is missing in the sources")
+                    + Optional.ofNullable(completedFrom.getOrDefault(input.name(), Map.of())
+                        .get(unresolved.type().qualifiedName())).map(specification -> "; its operations are taken"
+                            + " from the specification " + specification).orElse(""))));
             final List<MessageChannel> channels = input.model().adapters().channels();
             channels.stream().filter(channel -> !channel.named()).forEach(channel -> findings.add(SystemFinding.of(
                 Category.CHANNEL_UNNAMED, input.name(), channel.location(), "the " + channel.technology().label()
@@ -536,14 +668,21 @@ public final class SystemAssembler {
             final InterfaceMatcher.Result result = InterfaceMatcher.match(client, allOffered(), this::prefix);
             final Set<String> others = new TreeSet<>(result.applications());
             others.remove(application);
+            // of several applications, the only one offering every operation of the client is its target
+            final List<String> complete = others.stream().filter(other -> result.unmatchedFor(other).isEmpty())
+                .toList();
             if (others.size() == 1) {
-                final String target = others.iterator().next();
-                result.hits().get(target).forEach((offeredInterface, matches) -> relations.add(new InterfaceRelation(
-                    new End(application, client.client()), new End(target, offeredInterface.type()),
-                    new Derived(matches))));
-                result.unmatchedFor(target).forEach(operation -> findings.add(SystemFinding.of(
-                    Category.UNMATCHED_OPERATION, application, name + "." + operation,
-                    "operation " + operation + " of " + name + " matches no operation of " + target)));
+                connect(client, result, others.iterator().next());
+            } else if (others.size() > 1 && complete.size() == 1) {
+                final String target = complete.getFirst();
+                connect(client, result, target);
+                final int all = result.withEndpoint().size();
+                final List<String> partly = others.stream().filter(other -> !other.equals(target))
+                    .map(other -> other + " with " + (all - result.unmatchedFor(other).size()) + " of " + all)
+                    .toList();
+                findings.add(SystemFinding.of(Category.CLIENT_TARGET_BY_COVERAGE, application, name,
+                    name + " is connected with " + target + ", which offers all its " + all
+                        + " operations; it also matches " + String.join(", ", partly) + " operations"));
             } else if (others.size() > 1) {
                 findings.add(SystemFinding.of(Category.AMBIGUOUS_CLIENT, application, name,
                     name + " matches interfaces of " + String.join(", ", others)
@@ -557,9 +696,23 @@ public final class SystemAssembler {
                 final List<String> notAnalysed = inputs.values().stream().filter(input -> !input.analysed())
                     .map(ApplicationInput::name).toList();
                 findings.add(SystemFinding.of(Category.UNMATCHED_CLIENT, application, name,
-                    name + " matches no interface in the workspace; declare its target in the workspace file"
+                    name + (client.configKey() == null ? "" : " (partner system " + client.configKey()
+                        + " in the configuration)") + " matches no interface in the workspace; declare its target"
+                        + " in the workspace file"
                         + (notAnalysed.isEmpty() ? "" : " (not analysed: " + String.join(", ", notAnalysed) + ")")));
             }
+        }
+
+        /** Connects a client with the interfaces of the target application it hits; its other operations are findings. */
+        private void connect(final UsedInterface client, final InterfaceMatcher.Result result, final String target) {
+            final String application = client.application();
+            final String name = client.client().simpleName();
+            result.hits().get(target).forEach((offeredInterface, matches) -> relations.add(new InterfaceRelation(
+                new End(application, client.client()), new End(target, offeredInterface.type()),
+                new Derived(matches))));
+            result.unmatchedFor(target).forEach(operation -> findings.add(SystemFinding.of(
+                Category.UNMATCHED_OPERATION, application, name + "." + operation,
+                "operation " + operation + " of " + name + " matches no operation of " + target)));
         }
 
         /**

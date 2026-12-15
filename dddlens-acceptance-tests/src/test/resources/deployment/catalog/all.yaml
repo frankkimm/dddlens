@@ -6,12 +6,17 @@ spec:
   targets:
     - ./components.yaml
     - ./missing.yaml
+    # a file of another repository by the address of its web view, reached over deployments.repositories
+    - https://git.example.com/shop/catalog/-/blob/main/apis.yaml
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Domain
 metadata:
   name: sales
   title: Sales
+  links:
+    - url: https://docs.example.com/sales
+      title: Sales handbook
 spec:
   owner: team-sales
 ---
@@ -20,6 +25,9 @@ kind: System
 metadata:
   name: shop
   title: Shop
+  links:
+    - url: https://docs.example.com/shop
+      title: Shop board
 spec:
   owner: team-sales
   domain: sales

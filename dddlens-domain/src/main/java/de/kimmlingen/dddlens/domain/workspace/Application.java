@@ -28,10 +28,11 @@ import java.util.regex.Pattern;
  * @param classification declared classification of the application, or {@code null}
  * @param project        project directory or repository and the choice between classes and sources
  * @param basePackage    base package the analysis takes instead of determining it, or {@code null}
+ * @param system         the system the application belongs to, e.g. a product system of the catalogue, or {@code null}
  */
 public record Application(String name, String version, List<ArtifactCoordinate> analysis,
         List<ArtifactCoordinate> classpath, Path configFile, OutputLocation output, Build build, boolean strict,
-        String pathPrefix, Classification classification, ProjectSource project, String basePackage) {
+        String pathPrefix, Classification classification, ProjectSource project, String basePackage, String system) {
 
     private static final Pattern NAME = Pattern.compile("[A-Za-z0-9._\\-]+");
 
@@ -52,8 +53,10 @@ public record Application(String name, String version, List<ArtifactCoordinate> 
      * @param project    project or {@code null} for {@link ProjectSource#NONE}; {@code sources} needs a project
      *                   directory, a repository or a build directory
      * @param basePackage base package or {@code null}; blank becomes {@code null}
+     * @param system     system or {@code null}; blank becomes {@code null}, same characters as the name
      */
     public Application {
+        system = SystemName.checked(system, "application " + name);
         basePackage = basePackage == null || basePackage.isBlank() ? null : basePackage.strip();
         if (name == null || !NAME.matcher(name).matches() || ".".equals(name) || "..".equals(name)) {
             throw new IllegalArgumentException("invalid application name '" + name + "'");
@@ -85,6 +88,30 @@ public record Application(String name, String version, List<ArtifactCoordinate> 
         configFile = configFile.normalize();
         Objects.requireNonNull(output, "output");
         pathPrefix = pathPrefix == null || pathPrefix.isBlank() ? null : pathPrefix.strip();
+    }
+
+    /**
+     * Creates an application without system.
+     *
+     * @param name           name
+     * @param version        version or {@code null}
+     * @param analysis       analysed artifacts
+     * @param classpath      class path artifacts or {@code null}
+     * @param configFile     absolute configuration file
+     * @param output         output directory
+     * @param build          build or {@code null}
+     * @param strict         strict mode
+     * @param pathPrefix     path prefix or {@code null}
+     * @param classification classification or {@code null}
+     * @param project        project or {@code null}
+     * @param basePackage    base package or {@code null}
+     */
+    public Application(final String name, final String version, final List<ArtifactCoordinate> analysis,
+            final List<ArtifactCoordinate> classpath, final Path configFile, final OutputLocation output,
+            final Build build, final boolean strict, final String pathPrefix, final Classification classification,
+            final ProjectSource project, final String basePackage) {
+        this(name, version, analysis, classpath, configFile, output, build, strict, pathPrefix, classification,
+            project, basePackage, null);
     }
 
     /**
@@ -230,7 +257,7 @@ public record Application(String name, String version, List<ArtifactCoordinate> 
         final Build moved = build == null ? null
             : new Build(moved(build.directory(), root, copy), build.command(), build.timeout());
         return new Application(name, version, analysis, classpath, moved(configFile, root, copy), target, moved, strict,
-            pathPrefix, classification, project.inCopy(directory), basePackage);
+            pathPrefix, classification, project.inCopy(directory), basePackage, system);
     }
 
     /**
@@ -242,7 +269,7 @@ public record Application(String name, String version, List<ArtifactCoordinate> 
      */
     public Application withConfigFile(final Path file) {
         return new Application(name, version, analysis, classpath, file, output, build, strict, pathPrefix,
-            classification, project, basePackage);
+            classification, project, basePackage, system);
     }
 
     private static Path moved(final Path path, final Path root, final Path copy) {

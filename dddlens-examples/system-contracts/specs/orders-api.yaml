@@ -1,0 +1,29 @@
+openapi: 3.0.3
+info:
+  title: Orders API
+  version: 1.0.0
+servers:
+  - url: https://shop.example.org/api
+paths:
+  /orders:
+    post:
+      operationId: placeOrder
+      tags: [orders]
+      responses:
+        '201':
+          description: placed
+    get:
+      operationId: listOrders
+      tags: [orders]
+      responses:
+        '200':
+          description: the orders; the order service does not offer this yet
+  /orders/{id}:
+    get:
+      operationId: getOrder
+      tags: [orders]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: the order

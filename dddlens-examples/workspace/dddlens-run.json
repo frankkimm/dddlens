@@ -25,5 +25,8 @@
       "name": "order-yaml",
       "status": "SUCCESS"
     }
-  ]
+  ],
+  "system": {
+    "status": "SUCCESS"
+  }
 }

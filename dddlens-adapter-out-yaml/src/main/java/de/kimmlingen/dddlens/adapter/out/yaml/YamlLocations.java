@@ -2,20 +2,54 @@ package de.kimmlingen.dddlens.adapter.out.yaml;
 
 import com.fasterxml.jackson.core.JsonLocation;
 import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.StreamReadFeature;
 import com.fasterxml.jackson.core.JsonToken;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
+import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Positions of the entries of a top-level list in a YAML file, for messages that name line and column.
  */
 final class YamlLocations {
 
+    private static final Pattern DUPLICATE = Pattern.compile("Duplicate field '(.*)'");
+
     private YamlLocations() {
+    }
+
+    /**
+     * A factory for the files of dddlens that rejects a key given twice in the same mapping, instead of taking the
+     * last value without a word.
+     *
+     * @return the factory
+     */
+    static YAMLFactory strictFactory() {
+        return YAMLFactory.builder().enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION).build();
+    }
+
+    /**
+     * The reason of a parse error in words of the file: an unknown or a repeated key, or the message of the parser.
+     *
+     * @param e the error
+     * @return the reason
+     */
+    static String reason(final JsonProcessingException e) {
+        if (e instanceof UnrecognizedPropertyException unknown) {
+            return "unknown key '" + unknown.getPropertyName() + "'";
+        }
+        final String message = e.getOriginalMessage();
+        final Matcher duplicate = message == null ? null : DUPLICATE.matcher(message);
+        return duplicate != null && duplicate.find() ? "key '" + duplicate.group(1)
+            + "' is given twice in the same section; only one value counts" : message;
     }
 
     /**

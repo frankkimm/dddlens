@@ -45,6 +45,8 @@ public enum TextKey {
     SUB_PART,
     /** Subsection of an aggregate: {@code Aggregate {0}}. */
     SUB_AGGREGATE,
+    /** Subsection of a single adapter with its diagram: {@code Adapter {0}}. */
+    SUB_ADAPTER,
     /** Subsection of a use case: {@code {0}}. */
     SUB_USE_CASE,
     /** Subsection of inbound ports. */
@@ -262,6 +264,8 @@ public enum TextKey {
     CAPTION_USE_CASE,
     /** Caption of an overview of adapters: {@code {0}}. */
     CAPTION_ADAPTERS,
+    /** Caption of the diagram of a single adapter: {@code Adapter {0}}. */
+    CAPTION_ADAPTER,
     /** Caption of the context map of the parts. */
     CAPTION_PARTS,
     /** Caption of the module diagram. */
@@ -392,6 +396,8 @@ public enum TextKey {
     COL_OWNER,
     /** Column: file. */
     COL_FILE,
+    /** Column: links, e.g. of an entry of the catalogue. */
+    COL_LINKS,
     /** Column: workload. */
     COL_WORKLOAD,
     /** Column: replicas. */
@@ -457,5 +463,37 @@ public enum TextKey {
     /** Kind of rule: retries, time limit or transport security of the connection. */
     MESH_CONNECTION,
     /** Kind of rule: a rule of the network. */
-    MESH_NETWORK
+    MESH_NETWORK,
+    /** Heading of {@link SectionId#API_CONTRACTS}. */
+    SECTION_API_CONTRACTS,
+    /** Column: specification of a contract. */
+    COL_SPECIFICATION,
+    /** Column: applications that provide a contract. */
+    COL_PROVIDERS,
+    /** Column: participants that use a contract. */
+    COL_USERS,
+    /** Column: deviations of the code from a contract. */
+    COL_DEVIATIONS,
+    /** A user the workspace names for a contract: name of the participant. */
+    USER_DECLARED,
+    /** A user the workspace names for a contract without a client in the code: name of the participant. */
+    USER_DECLARED_WITHOUT_CLIENT,
+    /** Deviation: operations without endpoint: application and number. */
+    DEVIATION_OPERATIONS_WITHOUT_ENDPOINT,
+    /** Deviation: endpoints without specification: application and number. */
+    DEVIATION_ENDPOINTS_WITHOUT_CONTRACT,
+    /** Deviation: the contract is not used. */
+    DEVIATION_UNUSED,
+    /** Deviation: a declared user without client: application. */
+    DEVIATION_CONSUMED_WITHOUT_CLIENT,
+    /** Column: product system; also the heading of the legend of the systems. */
+    COL_PRODUCT_SYSTEM,
+    /** Column: colour of a product system in the diagrams. */
+    COL_COLOR,
+    /** Boxes without a product system in the legend. */
+    SYSTEM_NONE,
+    /** Note of the legend of the systems: each box is a bounded context of its own. */
+    SYSTEM_LEGEND_NOTE,
+    /** Origin of the system of a box: a component of the catalogue. */
+    ORIGIN_CATALOG
 }

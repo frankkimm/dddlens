@@ -1,0 +1,72 @@
+@startuml
+skinparam componentStyle rectangle
+left to right direction
+title System – components
+<style>
+.outlined {
+  LineThickness 3
+}
+.outlineddashed {
+  LineThickness 3
+  LineStyle 7-7
+}
+</style>
+hide <<outlined>> stereotype
+hide <<outlineddashed>> stereotype
+component "bank" <<partner>> <<outlined>> as p1 #EAEAEA;line:0A47B5
+component "fraud-check\n(planned)" <<partner>> <<planned>> <<outlineddashed>> as p2 #F5F5F5;line:853D00;text:757575
+component "invoicing" as p3 #D5E8D4
+interface "InvoiceStep" as i1
+p3 -- i1
+component "ledger" <<outlined>> as p4 #D5E8D4;line:0A47B5
+interface "BookingsController" as i2
+p4 -- i2
+database "ledger database" as p5 #FFF2CC
+component "mail" <<partner>> as p6 #EAEAEA
+component "order-adapters" <<outlined>> as p7 #D5E8D4;line:853D00
+interface "OrdersApi" as i3
+p7 -- i3
+database "order-adapters database" as p8 #FFF2CC
+component "payment" <<outlined>> as p9 #D5E8D4;line:0A47B5
+interface "PaymentApi" as i4
+p9 -- i4
+component "shop-web" <<outlined>> as p10 #D5E8D4;line:853D00
+component "LedgerClient" <<client>> as c1
+p3 -- c1
+c1 --> i2
+component "PaymentRestClient" <<client>> as c2
+p7 -- c2
+c2 --> i4
+component "BankRestClient" <<client>> as c3
+p9 -- c3
+c3 ..> p1
+component "OrdersService" <<client>> as c4
+p10 -- c4
+c4 --> i3
+component "PaymentsStore" <<client>> as c5
+p10 -- c5
+c5 --> i4
+component "placeOrder." <<client>> as c6
+p10 -- c6
+c6 --> i3
+interface "OrdersApiClient?" <<unresolved>> as u1
+component "OrdersApiClient" <<client>> as c7
+p10 -- c7
+c7 --> u1
+p4 --> p5 : JPA
+p7 --> p8 : JPA
+legend top left
+|= Legend |
+|<#D5E8D4> analysed application |
+|<#EAEAEA> partner system |
+|<#FFF2CC> database (found in the code: kind of access on the connection) |
+|<#F5F5F5> planned system, not connected yet |
+|<#FFFFFF> <color:#0A47B5>**Billing**</color> |
+|<#FFFFFF> <color:#853D00>**shop**</color> |
+|<#FFFFFF> without system |
+| Each box is a bounded context of its own; the color of its outline shows the system it belongs to |
+| -> derived from the code |
+| - - -> declared in the workspace file |
+| X? — client without matching interface; X is the partner system of its configuration, else the client |
+endlegend
+@enduml

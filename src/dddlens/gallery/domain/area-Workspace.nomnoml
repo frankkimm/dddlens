@@ -265,6 +265,7 @@ progress: WorkspaceProgress
 // !!! de.kimmlingen.dddlens.application.deployment.service.DeploymentService !!!
 [<AS> ⟦app:app⟧ DeploymentService <<ApplicationService>> |
 + SystemModel apply(Workspace, SystemModel)
++ Catalog catalog(Workspace)
 + SourceCopies copies(Workspace)
 + void forget()
 + DeploymentOutcome prepare(Workspace, Path, boolean)
@@ -396,7 +397,10 @@ progress: WorkspaceProgress
 [<AS> ⟦app:app⟧ FrontendAnalysisService <<ApplicationService>> |
 + List<AnalysedFrontend> analyse(Workspace, Collection, RepositorySettings)
 + AnalysedFrontend analyse(Path, Frontend, Map, RepositorySettings)
++ Map<String, List<ApiSpecification>> consumedContracts(Workspace, RepositorySettings)
 + Map<String, List<ApiSpecification>> contracts(Workspace, RepositorySettings)
++ Optional<ApiSpecification> description(Path, ApiSource, RepositorySettings)
++ Optional<ApiSpecification> description(String, String)
 ]
 // !!! de.kimmlingen.dddlens.application.history.port.in.LoadCodeChangesUseCase !!!
 [<AS> ⟦in:app⟧ LoadCodeChangesUseCase <<ApplicationService>> |
@@ -600,9 +604,11 @@ progress: WorkspaceProgress
 + SystemResult create(Workspace, Collection)
 + SystemResult create(Workspace, Collection, List)
 + SystemResult create(Workspace, Collection, List, Map)
++ SystemResult create(Workspace, Collection, List, ContractReading)
 + Optional<SystemModel> model(Workspace, Collection)
 + Optional<SystemModel> model(Workspace, Collection, List)
 + Optional<SystemModel> model(Workspace, Collection, List, Map)
++ Optional<SystemModel> model(Workspace, Collection, List, ContractReading)
 + DeploymentOutcome prepareDeployment(Workspace, Path, boolean)
 ]
 // !!! de.kimmlingen.dddlens.application.workspace.service.WorkspacePagesService !!!
@@ -625,10 +631,19 @@ progress: WorkspaceProgress
 [<DS> ⟦d:dom⟧ DeploymentProposal <<DomainService>> |
 + Optional<DeploymentSettings.Source> propose(String, String, List, Set)
 ]
+// !!! de.kimmlingen.dddlens.domain.system.ContractAssembly !!!
+[<DS> ⟦d:dom⟧ ContractAssembly <<DomainService>> |
++ SystemModel apply(SystemModel, Workspace, ContractSources)
+]
 // !!! de.kimmlingen.dddlens.domain.system.SystemAssembler !!!
 [<DS> ⟦d:dom⟧ SystemAssembler <<DomainService>> |
 + SystemModel assemble(Workspace, Collection)
 + SystemModel assemble(Workspace, Collection, Map)
++ SystemModel assemble(Workspace, Collection, Map, ClientSpecifications)
+]
+// !!! de.kimmlingen.dddlens.domain.system.SystemGrouping !!!
+[<DS> ⟦d:dom⟧ SystemGrouping <<DomainService>> |
++ SystemModel apply(SystemModel, Workspace)
 ]
 [<AF> Workspace <<Model>>|
 // !!! de.kimmlingen.dddlens.domain.workspace.Workspace !!!
@@ -659,6 +674,7 @@ pathPrefix: String
 classification: Classification
 project: ProjectSource
 basePackage: String
+system: String
 ]
 // !!! de.kimmlingen.dddlens.domain.system.SystemSettings !!!
 [<VO> ⟦d:dom⟧ SystemSettings <<ValueObject>> |
@@ -706,6 +722,7 @@ apis: List<ApiSource>
 prefixes: List<PrefixMapping>
 httpWrappers: List<HttpWrapper>
 repository: RepositorySource
+system: String
 ]
 // !!! de.kimmlingen.dddlens.domain.workspace.ApplicationContracts !!!
 [<VO> ⟦d:dom⟧ ApplicationContracts <<ValueObject>> |
@@ -713,6 +730,7 @@ application: String
 apis: List<ApiSource>
 channels: List<ApplicationContracts.ChannelDeclaration>
 processes: List<ProcessSource>
+consumesApis: List<ApiSource>
 ]
 // !!! de.kimmlingen.dddlens.domain.deployment.DeploymentSettings !!!
 [<VO> ⟦d:dom⟧ DeploymentSettings <<ValueObject>> |
@@ -812,6 +830,7 @@ DEPLOYMENT
 ENVIRONMENT_PROPERTIES
 SYSTEM_DEPLOYMENT
 CATALOG
+API_CONTRACTS
 ]
 // !!! de.kimmlingen.dddlens.domain.documentation.EmbedMode !!!
 [<V> ⟦d:dom⟧ EmbedMode <<Enum>> |
@@ -961,6 +980,7 @@ values: List<String>
 [<VO>⟦d:dom⟧ ApplicationContracts <<ValueObject>>]  +-[<label> apis 0..*] - [<VO>⟦d:dom⟧ ApiSource <<ValueObject>>]
 [<VO>⟦d:dom⟧ ApplicationContracts <<ValueObject>>]  +-[<label> channels 0..*] - [<VO>⟦d:dom⟧ ChannelDeclaration <<ValueObject>>]
 [<VO>⟦d:dom⟧ ApplicationContracts <<ValueObject>>]  +-[<label> processes 0..*] - [<VO>⟦d:dom⟧ ProcessSource <<ValueObject>>]
+[<VO>⟦d:dom⟧ ApplicationContracts <<ValueObject>>]  +-[<label> consumesApis 0..*] - [<VO>⟦d:dom⟧ ApiSource <<ValueObject>>]
 [<VO>⟦d:dom⟧ DeploymentSettings <<ValueObject>>]  +-[<label> sources 0..*] - [<VO>Source <<ValueObject>>]
 [<VO>⟦d:dom⟧ DeploymentSettings <<ValueObject>>]  +-[<label> repositories 0..*] - [<VO>⟦d:dom⟧ RepositoryMapping <<ValueObject>>]
 [<VO>⟦d:dom⟧ DeploymentSettings <<ValueObject>>]  +-[<label> environments] - [<VO>⟦d:dom⟧ EnvironmentNaming <<ValueObject>>]
@@ -1067,6 +1087,7 @@ values: List<String>
 [<AS>⟦app:app⟧ FrontendAnalysisService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ RepositoryCheckoutPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ FrontendAnalysisService <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> Workspace <<Model>>]
 [<AS>⟦app:app⟧ FrontendAnalysisService <<ApplicationService>>]  --[<label> <<uses>> Frontend] --> [<AF> Workspace <<Model>>]
+[<AS>⟦app:app⟧ FrontendAnalysisService <<ApplicationService>>]  --[<label> <<uses>> ApiSource] --> [<AF> Workspace <<Model>>]
 [<AS>⟦app:app⟧ CodeChangesService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ StateSnapshotService <<ApplicationService>>]
 [<AS>⟦app:app⟧ ComparisonService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ StateSnapshotService <<ApplicationService>>]
 [<AS>⟦app:app⟧ HistoryService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ StateSnapshotService <<ApplicationService>>]
@@ -1128,6 +1149,8 @@ values: List<String>
 [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ SystemExportPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ImageRenderingService <<ApplicationService>>]
 [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DiagramPageService <<ApplicationService>>]
+[<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ ContractAssembly <<DomainService>>]
+[<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ SystemGrouping <<DomainService>>]
 [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]
 [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  --[<label> <<uses>>] --> [<AF> Workspace <<Model>>]
 [<AS>⟦app:app⟧ WorkspacePagesService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DocumentationPagesService <<ApplicationService>>]
@@ -1152,4 +1175,6 @@ values: List<String>
 [<DC>⟦in:app⟧ RunWorkspaceCommand <<DomainCommand>>]  --[<label> <<is processed by>> RunWorkspaceHandler.execute] --> [<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]
 [<DS>⟦d:dom⟧ DeploymentProposal <<DomainService>>]  --[<label> <<provides>> DeploymentProposal.propose DeploymentSettings] --> [<AF> Workspace <<Model>>]
 [<DS>⟦d:dom⟧ DeploymentProposal <<DomainService>>]  --[<label> <<provides>> DeploymentProposal.propose Source] --> [<AF> Workspace <<Model>>]
+[<DS>⟦d:dom⟧ ContractAssembly <<DomainService>>]  --[<label> <<uses>>] --> [<AF> Workspace <<Model>>]
 [<DS>⟦d:dom⟧ SystemAssembler <<DomainService>>]  --[<label> <<uses>>] --> [<AF> Workspace <<Model>>]
+[<DS>⟦d:dom⟧ SystemGrouping <<DomainService>>]  --[<label> <<uses>>] --> [<AF> Workspace <<Model>>]

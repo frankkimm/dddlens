@@ -39,6 +39,20 @@ class RepositorySourceTest {
     }
 
     @Test
+    @DisplayName("reads a local path relative to the workspace file and keeps other addresses")
+    void shouldResolveARelativeLocalPath(@org.junit.jupiter.api.io.TempDir final Path base) {
+        assertThat(RepositorySource.resolved("../shop", base.resolve("workspace")))
+            .isEqualTo(base.resolve("shop").toUri().toString()).startsWith("file:");
+        assertThat(RepositorySource.resolved("https://git.example.com/shop.git", base))
+            .isEqualTo("https://git.example.com/shop.git");
+        assertThat(RepositorySource.resolved("git@git.example.com:shop/order.git", base))
+            .isEqualTo("git@git.example.com:shop/order.git");
+        assertThat(RepositorySource.resolved("/srv/git/shop", base)).isEqualTo("/srv/git/shop");
+        assertThat(RepositorySource.resolved("C:/git/shop", base)).isEqualTo("C:/git/shop");
+        assertThat(RepositorySource.resolved(null, base)).isNull();
+    }
+
+    @Test
     @DisplayName("keeps the copy of a deeply nested local repository short and apart from others with the same name")
     void shouldKeepDeepLocalCheckoutPathShort() {
         final String deep = "file:///C:/Users/someone/AppData/Local/Temp/tmp.4k9SdXNYxV/public/module/target/acceptance/"

@@ -6,7 +6,7 @@
     <parent>
         <groupId>de.kimmlingen.dddlens</groupId>
         <artifactId>dddlens-parent</artifactId>
-        <version>0.3.0</version>
+        <version>0.4.0</version>
     </parent>
 
     <artifactId>dddlens-cli</artifactId>
@@ -36,6 +36,8 @@
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>license-maven-plugin</artifactId>
             </plugin>
+            <!-- A library without a start of its own: the start artifact dddlens (java -jar dddlens-<version>.jar run …)
+                 resolves it with its dependencies; the version of the manifest names the version of the command line -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>
@@ -43,32 +45,9 @@
                     <archive>
                         <manifest>
                             <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
-                            <mainClass>de.kimmlingen.dddlens.adapter.in.cli.DddlensCommand</mainClass>
-                            <addClasspath>true</addClasspath>
-                            <classpathPrefix>lib/</classpathPrefix>
-                            <useUniqueVersions>false</useUniqueVersions>
                         </manifest>
                     </archive>
                 </configuration>
-            </plugin>
-            <!-- Distribution: dddlens-cli-<version>-bin.zip with dddlens-cli.jar, lib/ and start scripts in bin/ -->
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-assembly-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <id>distribution</id>
-                        <phase>package</phase>
-                        <goals>
-                            <goal>single</goal>
-                        </goals>
-                        <configuration>
-                            <descriptors>
-                                <descriptor>src/assembly/distribution.xml</descriptor>
-                            </descriptors>
-                        </configuration>
-                    </execution>
-                </executions>
             </plugin>
         </plugins>
     </build>

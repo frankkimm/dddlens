@@ -241,10 +241,12 @@ package "ArchitectureModel" as F_ArchitectureModel <<Model>> {
     {field} name: String
     {field} style: OutboundAdapterInfo.ClientStyle
     {field} resilience: ClientResilience
+    {field} configKey: String
   }
   class "⟦d:dom⟧ UnresolvedInterface" as C_ArchitectureModel__UnresolvedInterface <<ValueObject>> {
     {field} type: TypeRef
     {field} missingType: String
+    {field} reason: UnresolvedInterface.Reason
   }
   class "⟦d:dom⟧ FactConflict" as C_ArchitectureModel__FactConflict <<ValueObject>> {
     {field} type: TypeRef
@@ -407,6 +409,10 @@ package "ArchitectureModel" as F_ArchitectureModel <<Model>> {
   class "⟦d:dom⟧ ClientStyle" as C_ArchitectureModel__ClientStyle <<Enum>> {
     {field} DECLARATIVE
     {field} PROGRAMMATIC
+  }
+  class "Reason" as C_ArchitectureModel__Reason <<Enum>> {
+    {field} FRAMEWORK_TYPE
+    {field} MISSING_SUPERTYPE
   }
   class "⟦d:dom⟧ PartitionKind" as C_ArchitectureModel__PartitionKind <<Enum>> {
     {field} AREA
@@ -619,6 +625,7 @@ package "ArchitectureModel" as F_ArchitectureModel <<Model>> {
   C_ArchitectureModel__MapperInfo *-- C_ArchitectureModel__TypeMapping : mappings 0..*
   C_ArchitectureModel__ClientUse *-- C_ArchitectureModel__ModelUse : models 0..*
   C_ArchitectureModel__ClientUse *-- C_ArchitectureModel__ClientStyle : style
+  C_ArchitectureModel__UnresolvedInterface *-- C_ArchitectureModel__Reason : reason
   C_ArchitectureModel__PartitionAssignments *-- C_ArchitectureModel__PartitionKind : kind
   C_ArchitectureModel__PartitionAssignments *-- C_ArchitectureModel__Partition : partitions 0..*
   C_ArchitectureModel__PartitionAssignments *-- C_ArchitectureModel__PartitionAssignment : byType 0..*
@@ -954,9 +961,11 @@ class "⟦app:app⟧ SystemOverviewService" as C_SystemOverviewService <<Applica
   {field} + SystemResult create(Workspace, Collection)
   {field} + SystemResult create(Workspace, Collection, List)
   {field} + SystemResult create(Workspace, Collection, List, Map)
+  {field} + SystemResult create(Workspace, Collection, List, ContractReading)
   {field} + Optional<SystemModel> model(Workspace, Collection)
   {field} + Optional<SystemModel> model(Workspace, Collection, List)
   {field} + Optional<SystemModel> model(Workspace, Collection, List, Map)
+  {field} + Optional<SystemModel> model(Workspace, Collection, List, ContractReading)
   {field} + DeploymentOutcome prepareDeployment(Workspace, Path, boolean)
 }
 class "⟦app:app⟧ WorkspacePreparationService" as C_WorkspacePreparationService <<ApplicationService>> {
@@ -1036,6 +1045,8 @@ class "⟦d:dom⟧ ModuleRuleService" as C_ModuleRuleService <<DomainService>> {
 class "Builder" as C_Builder <<DomainService>> {
   {field} + TechnologyHints build()
   {field} + TechnologyHints.Builder frameworks(String...)
+  {field} + TechnologyHints.Builder http(String...)
+  {field} + TechnologyHints.Builder httpPackages(String...)
   {field} + TechnologyHints.Builder inbound(String...)
   {field} + TechnologyHints.Builder library(String, LibraryGroup)
   {field} + TechnologyHints.Builder management(String...)
@@ -1094,6 +1105,7 @@ class "⟦d:dom⟧ RelationKindRule" as C_RelationKindRule <<DomainService>> {
 class "⟦d:dom⟧ SystemAssembler" as C_SystemAssembler <<DomainService>> {
   {field} + SystemModel assemble(Workspace, Collection)
   {field} + SystemModel assemble(Workspace, Collection, Map)
+  {field} + SystemModel assemble(Workspace, Collection, Map, ClientSpecifications)
 }
 class "⟦d:dom⟧ HandoverDerivation" as C_HandoverDerivation <<DomainService>> {
   {field} + HandoverDerivation.Result derive(List, Map, Map)

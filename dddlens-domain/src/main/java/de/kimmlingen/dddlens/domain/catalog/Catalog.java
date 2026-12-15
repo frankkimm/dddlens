@@ -50,6 +50,20 @@ public record Catalog(List<CatalogEntry> entries, Map<String, String> applicatio
     }
 
     /**
+     * Names a product system as people read it: by the title of its entry, else by its name.
+     *
+     * @param name name of the product system; may be blank
+     * @return the title, the name, or the blank name as given
+     */
+    public String systemTitle(final String name) {
+        if (name == null || name.isBlank()) {
+            return name;
+        }
+        return entry(CatalogEntry.Kind.PRODUCT_SYSTEM, name).map(CatalogEntry::title).filter(title -> !title.isBlank())
+            .orElse(name);
+    }
+
+    /**
      * The component entry of an application.
      *
      * @param application name of the application

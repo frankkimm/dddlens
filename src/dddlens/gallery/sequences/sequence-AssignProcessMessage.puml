@@ -44,6 +44,7 @@ activate P3
 P3 -> P4 : modified(Path) [TextFilePort]
 P3 -> P5 : load(Path) [WorkspacePort]
 activate P5
+P5 -> P6 : reason()
 P5 -> P6 : entries()
 P5 -> P7 : read()
 P5 -> P8 : formats()
@@ -95,6 +96,7 @@ P16 -> P17 : deployment()
 P16 -> P17 : trees()
 P16 -> P17 : catalog()
 deactivate P16
+P3 -> P11 : readSystem(Path) [RunRecordPort]
 deactivate P3
 P2 -> P18 : read(Path) [ConfigurationEditPort]
 P2 -> P18 : edit(EditableText, ConfigurationChange) [ConfigurationEditPort]

@@ -41,6 +41,7 @@ activate P2
 P2 -> P3 : modified(Path) [TextFilePort]
 P2 -> P4 : load(Path) [WorkspacePort]
 activate P4
+P4 -> P5 : reason()
 P4 -> P5 : entries()
 P4 -> P6 : read()
 P4 -> P7 : formats()
@@ -92,6 +93,7 @@ P15 -> P16 : deployment()
 P15 -> P16 : trees()
 P15 -> P16 : catalog()
 deactivate P15
+P2 -> P10 : readSystem(Path) [RunRecordPort]
 deactivate P2
 P1 -> P17 : read(Path) [WorkspaceEditPort]
 activate P17
@@ -126,6 +128,7 @@ P2 -> P13 : resolve(Path, String) [WorkspaceRepositoryPort]
 P2 -> P13 : fileAt(Path, String, String) [WorkspaceRepositoryPort]
 P2 -> P3 : read(Path) [TextFilePort]
 P2 -> P15 : read(String, String) [SystemExportReaderPort]
+P2 -> P10 : readSystem(Path) [RunRecordPort]
 deactivate P2
 deactivate P1
 legend top left

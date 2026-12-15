@@ -44,9 +44,11 @@ record WorkspaceDocument(
      * @param prefixes     which application serves which prefix
      * @param httpWrappers classes that wrap HTTP requests
      * @param repository   repository dddlens fetches the frontend from at a fixed state
+     * @param system       the system the frontend belongs to; optional
      */
     record FrontendDocument(@JsonProperty(required = true) String name, String directory, List<JsonNode> apis,
-            List<PrefixDocument> prefixes, List<HttpWrapperDocument> httpWrappers, RepositoryDocument repository) {
+            List<PrefixDocument> prefixes, List<HttpWrapperDocument> httpWrappers, RepositoryDocument repository,
+            String system) {
     }
 
     /**
@@ -134,6 +136,9 @@ record WorkspaceDocument(
      * @param processes  further sources of process models: a path, or a map with {@code repository} and optional
      *                   {@code directory}, or with {@code artifact}; optional
      * @param deployment images and charts that belong to the application; optional
+     * @param consumesApis descriptions of HTTP operations the application uses, in the forms of {@code apis};
+     *                   optional
+     * @param system     the system the application belongs to, e.g. a product system of the catalogue; optional
      */
     record ApplicationDocument(
             @JsonProperty(required = true) String name,
@@ -156,7 +161,9 @@ record WorkspaceDocument(
             List<JsonNode> apis,
             List<ChannelDocument> channels,
             List<JsonNode> processes,
-            DeploymentsDocument.HintsDocument deployment) {
+            DeploymentsDocument.HintsDocument deployment,
+            List<JsonNode> consumesApis,
+            String system) {
     }
 
     /**
@@ -212,7 +219,8 @@ record WorkspaceDocument(
             String classification,
             String status,
             List<ChannelUseDocument> sends,
-            List<ChannelUseDocument> receives) {
+            List<ChannelUseDocument> receives,
+            String system) {
     }
 
     /**

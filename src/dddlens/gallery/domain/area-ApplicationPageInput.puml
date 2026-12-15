@@ -72,6 +72,7 @@ package "ApplicationPageInput" as F_ApplicationPageInput <<Model>> {
     {field} ENVIRONMENT_PROPERTIES
     {field} SYSTEM_DEPLOYMENT
     {field} CATALOG
+    {field} API_CONTRACTS
   }
   C_ApplicationPageInput__ApplicationPageInput *-- C_ApplicationPageInput__SectionId : sections 0..*
 }

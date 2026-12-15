@@ -15,9 +15,14 @@ import java.util.Optional;
  * @param channels          its message channels, sorted by name
  * @param messageOperations its operations on the channels
  * @param findings          what reading the description found, e.g. references that cannot be followed
+ * @param base              the path of the first server the description names, e.g. {@code /api}, which the paths
+ *                          of its operations start with; empty without one
+ * @param version           the version the description gives itself, e.g. {@code info.version} of an OpenAPI
+ *                          description; empty without one
  */
 public record ApiSpecification(String name, String source, List<ApiOperation> operations,
-        List<ContractChannel> channels, List<MessageOperation> messageOperations, List<Finding> findings) {
+        List<ContractChannel> channels, List<MessageOperation> messageOperations, List<Finding> findings,
+        String base, String version) {
 
     /**
      * Copies the lists.
@@ -28,8 +33,12 @@ public record ApiSpecification(String name, String source, List<ApiOperation> op
      * @param channels          {@code null} becomes empty; names are unique
      * @param messageOperations {@code null} becomes empty
      * @param findings          {@code null} becomes empty
+     * @param base              {@code null}, blank and {@code /} become empty; a trailing slash is dropped
+     * @param version           {@code null} and blank become empty
      */
     public ApiSpecification {
+        base = base == null || base.isBlank() || "/".equals(base.strip()) ? "" : ApiPaths.normalise(base);
+        version = version == null ? "" : version.strip();
         Objects.requireNonNull(name, "name");
         Objects.requireNonNull(source, "source");
         operations = operations == null ? List.of() : List.copyOf(operations);
@@ -39,6 +48,51 @@ public record ApiSpecification(String name, String source, List<ApiOperation> op
         if (channels.stream().map(ContractChannel::name).distinct().count() != channels.size()) {
             throw new IllegalArgumentException("a channel is described more than once in " + name);
         }
+    }
+
+    /**
+     * Creates a specification without version.
+     *
+     * @param name              not {@code null}
+     * @param source            not {@code null}
+     * @param operations        {@code null} becomes empty
+     * @param channels          {@code null} becomes empty; names are unique
+     * @param messageOperations {@code null} becomes empty
+     * @param findings          {@code null} becomes empty
+     * @param base              {@code null}, blank and {@code /} become empty; a trailing slash is dropped
+     */
+    public ApiSpecification(final String name, final String source, final List<ApiOperation> operations,
+            final List<ContractChannel> channels, final List<MessageOperation> messageOperations,
+            final List<Finding> findings, final String base) {
+        this(name, source, operations, channels, messageOperations, findings, base, null);
+    }
+
+    /**
+     * The same specification read from another place, e.g. with its source relative to the workspace instead of
+     * relative to the file that names it.
+     *
+     * @param otherSource where it was read from; not {@code null}
+     * @return the specification with that source
+     */
+    public ApiSpecification withSource(final String otherSource) {
+        return new ApiSpecification(name, otherSource, operations, channels, messageOperations, findings, base,
+            version);
+    }
+
+    /**
+     * Creates a specification whose operations start with no path of a server.
+     *
+     * @param name              not {@code null}
+     * @param source            not {@code null}
+     * @param operations        {@code null} becomes empty
+     * @param channels          {@code null} becomes empty; names are unique
+     * @param messageOperations {@code null} becomes empty
+     * @param findings          {@code null} becomes empty
+     */
+    public ApiSpecification(final String name, final String source, final List<ApiOperation> operations,
+            final List<ContractChannel> channels, final List<MessageOperation> messageOperations,
+            final List<Finding> findings) {
+        this(name, source, operations, channels, messageOperations, findings, null);
     }
 
     /**
@@ -83,5 +137,20 @@ public record ApiSpecification(String name, String source, List<ApiOperation> op
      */
     public List<ContractMessage> messages() {
         return channels.stream().flatMap(channel -> channel.messages().stream()).distinct().toList();
+    }
+
+    /**
+     * The path of an operation without the path of the server, e.g. {@code /stock/{isbn}} of
+     * {@code /api/stock/{isbn}} for the server path {@code /api}.
+     *
+     * @param operation an operation of this specification
+     * @return the path without the server path; the path itself if it does not start with it
+     */
+    public String withoutBase(final ApiOperation operation) {
+        final String path = ApiPaths.normalise(operation.path());
+        if (base.isEmpty() || !(path.equals(base) || path.startsWith(base + "/"))) {
+            return path;
+        }
+        return path.length() == base.length() ? "/" : path.substring(base.length());
     }
 }

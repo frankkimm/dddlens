@@ -19,6 +19,17 @@ public sealed interface ResourceConcept {
     List<String> lines();
 
     /**
+     * An unchangeable copy of a map of texts with its keys in their natural order, so that the exports list them the
+     * same way in every run; {@link Map#copyOf} keeps no order.
+     *
+     * @param map the map, or {@code null}
+     * @return the sorted copy; empty for {@code null}
+     */
+    private static Map<String, String> sorted(final Map<String, String> map) {
+        return map == null ? Map.of() : java.util.Collections.unmodifiableMap(new java.util.TreeMap<>(map));
+    }
+
+    /**
      * The group the resource is shown in.
      *
      * @return the group
@@ -71,12 +82,12 @@ public sealed interface ResourceConcept {
          * @param job            runs to completion
          */
         public Workload {
-            limits = limits == null ? Map.of() : Map.copyOf(limits);
-            requests = requests == null ? Map.of() : Map.copyOf(requests);
+            limits = sorted(limits);
+            requests = sorted(requests);
             probes = probes == null ? List.of() : List.copyOf(probes);
             environment = environment == null ? List.of() : List.copyOf(environment);
             mountedConfigs = mountedConfigs == null ? List.of() : List.copyOf(mountedConfigs);
-            selectorLabels = selectorLabels == null ? Map.of() : Map.copyOf(selectorLabels);
+            selectorLabels = sorted(selectorLabels);
         }
 
         /**
@@ -164,7 +175,7 @@ public sealed interface ResourceConcept {
          * @param ports    {@code null} becomes empty
          */
         public ServiceEndpoint {
-            selector = selector == null ? Map.of() : Map.copyOf(selector);
+            selector = sorted(selector);
             ports = ports == null ? List.of() : List.copyOf(ports);
         }
 
@@ -384,7 +395,7 @@ public sealed interface ResourceConcept {
          * @param egress   {@code null} becomes empty
          */
         public NetworkRule {
-            selector = selector == null ? Map.of() : Map.copyOf(selector);
+            selector = sorted(selector);
             ingress = ingress == null ? List.of() : List.copyOf(ingress);
             egress = egress == null ? List.of() : List.copyOf(egress);
         }
@@ -420,7 +431,7 @@ public sealed interface ResourceConcept {
          * @param action   {@code null} becomes {@code ALLOW}
          */
         public CallPermission {
-            selector = selector == null ? Map.of() : Map.copyOf(selector);
+            selector = sorted(selector);
             from = from == null ? List.of() : List.copyOf(from);
             paths = paths == null ? List.of() : List.copyOf(paths);
             methods = methods == null ? List.of() : List.copyOf(methods);

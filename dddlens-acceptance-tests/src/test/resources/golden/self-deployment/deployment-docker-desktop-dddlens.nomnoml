@@ -3,7 +3,7 @@
 #padding: 10
 #.finding: stroke=#c62828 dashed
 #.source: fill=#eef3fd
-[<frame> dddlens|[<package> Workload|[Deployment: dddlens-docker-desktop;dddlens-ui:0.3.0;1 replica];[PersistentVolumeClaim: dddlens-docker-desktop;2Gi]];[<package> Service and access|[Service: dddlens-docker-desktop;ports 8686→http]];[<package> Configuration|[ConfigMap: dddlens-docker-desktop;1 key]]]
+[<frame> dddlens|[<package> Workload|[Deployment: dddlens-docker-desktop;dddlens-ui:0.4.0;1 replica];[PersistentVolumeClaim: dddlens-docker-desktop;2Gi]];[<package> Service and access|[Service: dddlens-docker-desktop;ports 8686→http]];[<package> Configuration|[ConfigMap: dddlens-docker-desktop;1 key]]]
 [<source> Application: dddlens-docker-desktop]
 [<source> Chart: dddlens (chart version);charts/dddlens @ HEAD]
 [<source> Values: charts/dddlens/values-docker-desktop.yaml;1. HEAD]

@@ -1,0 +1,14 @@
+# Kiosk of a library: lends books through a REST client of the lending service.
+version: 1
+basePackage: com.example.kiosk
+
+scope:
+  packages: [application.., adapter..]
+
+adapters:
+  out:
+    package: adapter.out..
+    portPackage: application.port.out..
+
+output:
+  formats: [nomnoml, plantuml, html]   # without svg: no images, no renderers needed

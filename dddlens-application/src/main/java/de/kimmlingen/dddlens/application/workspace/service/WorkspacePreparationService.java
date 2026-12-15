@@ -175,8 +175,8 @@ public class WorkspacePreparationService {
             } catch (final RuntimeException e) {
                 return Preparation.failed(failure(FailureStage.FETCH, e), null);
             }
-            return prepare(application.inCopy(application.project().directory(), state.directory(),
-                application.output()), checkouts, options, progress);
+            return withOrigin(prepare(application.inCopy(application.project().directory(), state.directory(),
+                application.output()), checkouts, options, progress), application.project().directory());
         }
         CheckedOutRepository repository = null;
         if (application.project().repository() != null) {
@@ -276,6 +276,27 @@ public class WorkspacePreparationService {
         } catch (final RuntimeException e) {
             return Preparation.failed(failure(FailureStage.RESOLUTION, e), build);
         }
+    }
+
+    /**
+     * Gives the input of a fixed state, analysed in a copy cloned from the project directory, the address of the
+     * repository of the project directory itself: the copy only knows the local folder it was cloned from, which
+     * links nowhere.
+     */
+    private Preparation withOrigin(final Preparation copied, final Path project) {
+        if (copied.input() == null || revisionPort == null) {
+            return copied;
+        }
+        final String known = copied.input().provenance().sourceRepository();
+        if (known != null && !known.startsWith("file:")) {
+            return copied;
+        }
+        final String origin = revisionPort.revision(project).map(ProjectRevisionPort.Revision::remote).orElse(null);
+        if (origin == null) {
+            return copied;
+        }
+        return new Preparation(copied.input().withSources(origin, copied.input().provenance().sourceDirectory()),
+            copied.build(), copied.failure(), copied.release());
     }
 
     /**

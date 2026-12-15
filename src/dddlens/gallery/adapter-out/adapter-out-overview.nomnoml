@@ -242,6 +242,8 @@ rp — dddlens-renderer-plantuml
 |
 + List<RunRecord> read(Path)
 + void write(Path, List<RunRecord>)
++ Optional<SystemRunRecord> readSystem(Path)
++ void write(Path, List<RunRecord>, SystemRunRecord)
 ]
 [<AD> ⟦a.out:out⟧ SystemExportAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ SystemExportPort <<SecondaryPort>> |

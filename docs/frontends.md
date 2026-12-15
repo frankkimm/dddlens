@@ -25,7 +25,16 @@ frontends:
       - { prefix: /api/payments, application: payment-service }
     httpWrappers:                                  # optional: own classes that wrap HTTP requests
       - { class: Gateway, method: send, verb: DELETE, url: 1 }
+    system: shop                                   # optional: the system the frontend belongs to
 ```
+
+- `system`: the system the frontend belongs to; its box takes the color of that system in the overview
+  ([workspace.md](workspace.md#systems-of-the-boxes)). Without it dddlens takes `spec.system` of the component of the
+  same name in the software catalogue.
+- The descriptions under `apis` are contracts of the system as well ([workspace.md](workspace.md#specifications-as-contracts)):
+  the frontend is one of their users, with the operations its calls reach. A description with the same file or title as
+  one of an application is the same contract; its page in the web UI and the section „Interface specifications“ of
+  the system page show providers, users and deviations.
 
 - `prefixes`: `rewrite` is what the prefix becomes on the way to the backend, like `pathRewrite` of a
   `proxy.conf.json`; empty removes it, left out keeps it.
@@ -35,7 +44,8 @@ frontends:
   holds the address. The requests inside the wrapper itself are not reported.
 - `repository`: instead of a local folder, dddlens fetches the frontend like an application
   ([sources.md](sources.md)) at a fixed `commit` or `tag` into the folder for copies; `directory` is then the folder
-  inside the repository (its root if left out). The web UI shows the code from that copy.
+  inside the repository (its root if left out). The web UI shows the code from that copy. A local repository can be
+  named by its path relative to the workspace file, e.g. `url: ../shop`.
 
 ```yaml
 frontends:

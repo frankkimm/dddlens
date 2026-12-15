@@ -52,6 +52,7 @@ activate P4
 P4 -> P5 : modified(Path) [TextFilePort]
 P4 -> P6 : load(Path) [WorkspacePort]
 activate P6
+P6 -> P7 : reason()
 P6 -> P7 : entries()
 P6 -> P8 : read()
 P6 -> P9 : formats()
@@ -104,6 +105,7 @@ P17 -> P18 : deployment()
 P17 -> P18 : trees()
 P17 -> P18 : catalog()
 deactivate P17
+P4 -> P12 : readSystem(Path) [RunRecordPort]
 deactivate P4
 P2 -> P19 : read(Path) [WorkspaceEditPort]
 activate P19
@@ -143,6 +145,7 @@ P4 -> P12 : read(Path) [RunRecordPort]
 note right of P4 : internal: loadApplication,\nquicker,\npending
 P4 -> P5 : read(Path) [TextFilePort]
 P4 -> P17 : read(String, String) [SystemExportReaderPort]
+P4 -> P12 : readSystem(Path) [RunRecordPort]
 deactivate P4
 P23 -> P15 : locate(Path) [WorkspaceRepositoryPort]
 P23 -> P24 : state(Path) [RecordingPort]

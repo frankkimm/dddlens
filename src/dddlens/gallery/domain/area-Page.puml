@@ -81,6 +81,7 @@ package "Page" as F_Page <<Model>> {
     {field} ENVIRONMENT_PROPERTIES
     {field} SYSTEM_DEPLOYMENT
     {field} CATALOG
+    {field} API_CONTRACTS
   }
   C_Page__Page *-- C_Page__PageHeader : header
   C_Page__Page *-- C_Page__Section : sections 0..*

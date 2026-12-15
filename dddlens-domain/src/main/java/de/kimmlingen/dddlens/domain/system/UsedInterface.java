@@ -18,9 +18,11 @@ import java.util.Objects;
  * @param name        name of the partner system the client declares, or {@code null}; a client with name or
  *                    target that matches nothing stands for a partner system of its own
  * @param resilience  what the client does itself when a call fails or takes long
+ * @param configKey   key under which the configuration names the partner system, or {@code null}; it names the
+ *                    partner in findings only and does not make the client a partner system of its own
  */
 public record UsedInterface(String application, TypeRef client, TypeRef adapter, List<Operation> operations,
-        List<TypeRef> models, String target, String name, ClientResilience resilience) {
+        List<TypeRef> models, String target, String name, ClientResilience resilience, String configKey) {
 
     /**
      * Validates the components and copies the lists.
@@ -33,6 +35,7 @@ public record UsedInterface(String application, TypeRef client, TypeRef adapter,
      * @param target      target or {@code null}
      * @param name        name or {@code null}
      * @param resilience  resilience; {@code null} becomes {@link ClientResilience#NONE}
+     * @param configKey   configuration key or {@code null}
      */
     public UsedInterface {
         Objects.requireNonNull(application, "application");
@@ -41,6 +44,24 @@ public record UsedInterface(String application, TypeRef client, TypeRef adapter,
         operations = operations == null ? List.of() : List.copyOf(operations);
         models = models == null ? List.of() : List.copyOf(models);
         resilience = resilience == null ? ClientResilience.NONE : resilience;
+    }
+
+    /**
+     * Creates a used interface without configuration key.
+     *
+     * @param application application
+     * @param client      client
+     * @param adapter     adapter
+     * @param operations  operations; {@code null} becomes empty
+     * @param models      models; {@code null} becomes empty
+     * @param target      target or {@code null}
+     * @param name        name or {@code null}
+     * @param resilience  resilience or {@code null}
+     */
+    public UsedInterface(final String application, final TypeRef client, final TypeRef adapter,
+            final List<Operation> operations, final List<TypeRef> models, final String target, final String name,
+            final ClientResilience resilience) {
+        this(application, client, adapter, operations, models, target, name, resilience, null);
     }
 
     /**
@@ -56,7 +77,7 @@ public record UsedInterface(String application, TypeRef client, TypeRef adapter,
      */
     public UsedInterface(final String application, final TypeRef client, final TypeRef adapter,
             final List<Operation> operations, final List<TypeRef> models, final String target, final String name) {
-        this(application, client, adapter, operations, models, target, name, null);
+        this(application, client, adapter, operations, models, target, name, null, null);
     }
 
     /**

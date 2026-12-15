@@ -13,6 +13,7 @@ import de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceCommand;
 import de.kimmlingen.dddlens.application.workspace.port.in.WorkspaceProgress;
 import de.kimmlingen.dddlens.domain.workspace.ApplicationResult;
 import de.kimmlingen.dddlens.domain.workspace.SourceSelection;
+import de.kimmlingen.dddlens.domain.workspace.SystemResult;
 import de.kimmlingen.dddlens.domain.workspace.WorkspaceResult;
 import io.javalin.http.ConflictResponse;
 import java.nio.file.Files;
@@ -168,6 +169,12 @@ final class FullRuns implements AutoCloseable {
                 run.application(application.name()).finished(application, workspace.getParent());
                 successful &= !application.failed();
             }
+            // an overview that could not be made leaves the one of an earlier run: the run failed
+            run.system = SystemStep.of(result.system());
+            if (run.system != null && !run.system.successful()) {
+                LOG.warn("full run {}: system overview failed - {}", run.id, run.system.message());
+                successful = false;
+            }
             if (run.cancelled || Thread.currentThread().isInterrupted()) {
                 run.end("cancelled", null);
             } else if (run.record) {
@@ -291,6 +298,7 @@ final class FullRuns implements AutoCloseable {
         private volatile RecordResult recorded;
         private volatile String problem;
         private volatile boolean recording;
+        private volatile SystemStep system;
 
         Run(final String id, final List<String> names, final boolean record, final boolean build,
                 final String source, final boolean current, final boolean images, final Instant started) {
@@ -425,6 +433,16 @@ final class FullRuns implements AutoCloseable {
         }
 
         /**
+         * Returns how the system overview of the run ended.
+         *
+         * @return the outcome; {@code null} while running or if the run made no overview, e.g. of selected
+         *         applications
+         */
+        public SystemStep getSystem() {
+            return system;
+        }
+
+        /**
          * Tells whether the outputs are being recorded as a commit, after the applications are done.
          *
          * @return {@code true} while the commit runs
@@ -444,6 +462,39 @@ final class FullRuns implements AutoCloseable {
             this.finished = Instant.now();
             this.result = outcome;
             this.recording = false;
+        }
+    }
+
+    /**
+     * How the system overview of a run ended.
+     *
+     * @param result  {@code success} if it was made, {@code failed} if not, so that an earlier one stays
+     * @param message why it failed, with the code of the error if it has one, as the command line names it;
+     *                {@code null} after success
+     */
+    record SystemStep(String result, String message) {
+
+        /**
+         * The outcome of an overview.
+         *
+         * @param overview the result of the overview; {@code null} if none was made
+         * @return the outcome; {@code null} if the run made no overview
+         */
+        static SystemStep of(final SystemResult overview) {
+            if (overview == null || overview.skipped()) {
+                return null;
+            }
+            return overview.failure() == null ? new SystemStep("success", null)
+                : new SystemStep("failed", overview.failure());
+        }
+
+        /**
+         * Tells whether the overview was made.
+         *
+         * @return {@code true} after success
+         */
+        boolean successful() {
+            return "success".equals(result);
         }
     }
 

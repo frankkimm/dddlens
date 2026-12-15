@@ -100,5 +100,69 @@ class BackstageExtensionTest {
         assertThat(facts.get(1).area()).isEqualTo("sales");
         assertThat(facts.get(2).targets()).containsExactly("./a.yaml", "./b.yaml");
         assertThat(new BackstageExtension().describe().kind()).isEqualTo(ExtensionKind.CATALOG);
+        assertThat(facts.get(3).definition()).isNull();
+        assertThat(order.definition()).isNull();
+    }
+
+    @Test
+    @DisplayName("reads the definition of an interface as location, as text or as nested document")
+    void shouldReadDefinitions() {
+        final List<CatalogFact> facts = new BackstageExtension().entries(new CatalogFile("catalog-info.yaml", """
+            apiVersion: backstage.io/v1alpha1
+            kind: API
+            metadata:
+              name: by-file
+            spec:
+              type: openapi
+              definition:
+                $text: ./specs/orders.yaml
+            ---
+            apiVersion: backstage.io/v1alpha1
+            kind: API
+            metadata:
+              name: by-address
+            spec:
+              type: openapi
+              definition:
+                $openapi: https://example.org/payments.yaml
+            ---
+            apiVersion: backstage.io/v1alpha1
+            kind: API
+            metadata:
+              name: as-text
+            spec:
+              type: openapi
+              definition: |
+                openapi: 3.0.0
+                paths: {}
+            ---
+            apiVersion: backstage.io/v1alpha1
+            kind: API
+            metadata:
+              name: nested
+            spec:
+              type: openapi
+              definition:
+                openapi: 3.0.0
+                paths: {}
+            ---
+            apiVersion: backstage.io/v1alpha1
+            kind: API
+            metadata:
+              name: empty
+            spec:
+              type: openapi
+              definition: {}
+            """));
+
+        assertThat(facts).extracting(CatalogFact::definition).containsExactly(
+            new CatalogEntry.Definition(false, "./specs/orders.yaml"),
+            new CatalogEntry.Definition(false, "https://example.org/payments.yaml"),
+            new CatalogEntry.Definition(true, "openapi: 3.0.0\npaths: {}"), facts.get(3).definition(), null);
+        assertThat(facts.get(1).definition().address()).isTrue();
+        assertThat(facts.get(0).definition().address()).isFalse();
+        assertThat(facts.get(3).definition().inline()).isTrue();
+        assertThat(facts.get(3).definition().value()).contains("openapi").contains("3.0.0");
+        assertThat(facts.get(3).entry("catalog-info.yaml").definition()).isEqualTo(facts.get(3).definition());
     }
 }

@@ -1,0 +1,59 @@
+# The example system-contracts with the specifications of the ledger from the software catalogue in catalog/:
+# the ledger names them under providesApis, their definitions point at the files in specs/. An interface with an
+# empty definition (draft-api) gives no contract.
+#   dddlens run dddlens-workspace-catalog.yaml
+version: 1
+catalogs:
+  - catalog/catalog-info.yaml
+system:
+  output: target/system
+applications:
+  - name: order-adapters
+    version: 0.4.0
+    analysis: de.kimmlingen.dddlens:example-order-adapters
+    config: ../order-adapters/dddlens.yaml
+    output: target/order-adapters
+    apis:
+      - specs/orders-api.yaml
+    consumesApis:
+      - specs/payment-api.yaml
+  - name: payment
+    version: 0.4.0
+    analysis: de.kimmlingen.dddlens:example-payment
+    config: ../payment/dddlens.yaml
+    output: target/payment
+    apis:
+      - specs/payment-api.yaml
+    consumesApis:
+      - specs/bank-api.yaml
+  - name: invoicing
+    version: 0.4.0
+    analysis: de.kimmlingen.dddlens:example-process-client
+    config: ../process-client/dddlens.yaml
+    output: target/invoicing
+    consumesApis:
+      - specs/ledger-api.yaml
+      - specs/archive-api.yaml
+  - name: ledger
+    version: 0.4.0
+    analysis: de.kimmlingen.dddlens:example-contracts-ledger
+    config: ../contracts-ledger/dddlens.yaml
+    output: target/ledger
+frontends:
+  - name: shop-web
+    directory: ../shop-web
+    apis:
+      - ../shop-web/api/orders-api.yaml
+      - ../shop-web/api/payment-api.yaml
+    prefixes:
+      - { prefix: /api/orders-service, application: order-adapters, rewrite: "" }
+      - { prefix: /api/payment-service, application: payment, rewrite: "" }
+externalSystems:
+  - name: bank
+    kind: partner
+    description: Bank that carries out the transfers
+relations:
+  - from: payment
+    client: BankRestClient
+    to: bank
+    kind: conformist

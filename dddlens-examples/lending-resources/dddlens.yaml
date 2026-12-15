@@ -1,0 +1,13 @@
+# Lending service with its REST class in a package resources and no section adapters: dddlens recognises the class
+# as inbound adapter and notes that it lies outside the package of inbound adapters (DDDLENS-153).
+version: 1
+basePackage: com.example.lending
+# the profile of services with application, adapters and without domain rules of their own gives the adapters roles
+profile: hexagonal-application
+
+scope:
+  # the interface generated from the description stays outside, as the generated code of a build would
+  packages: [application.., adapter.., resources..]
+
+output:
+  formats: [nomnoml, plantuml, html]   # without svg: no images, no renderers needed

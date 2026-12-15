@@ -3,7 +3,7 @@
 # the nodes do not see the local images: load it first with dddlens-ui/src/main/docker/load-into-cluster.sh, else
 # the pod ends in ErrImageNeverPull (docs/kubernetes.md).
 image:
-  tag: "0.3.0"
+  tag: "0.4.0"
   pullPolicy: Never
 
 persistence:

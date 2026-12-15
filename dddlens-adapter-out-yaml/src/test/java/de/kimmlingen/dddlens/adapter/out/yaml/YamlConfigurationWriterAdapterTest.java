@@ -149,6 +149,24 @@ class YamlConfigurationWriterAdapterTest {
     }
 
     @Test
+    @DisplayName("leaves the diagrams out of a proposal with only inbound adapters, which the convention switches on")
+    void shouldLeaveOutTheDiagramsTheConventionSwitchesOn() throws IOException {
+        final Path file = directory.resolve("dddlens.yaml");
+        final var configuration = new DddlensConfiguration(1, "com.example", new DddlensConfiguration.ScopeConfig(
+            List.of("domain..", "web.."), null, null), null, null, null, null, new AdaptersConfig(null, "web..", null,
+                null, null, null, null), new DddlensConfiguration.DiagramsConfig(true, true, null, null, true, true,
+                    null), null);
+
+        writer.write(ConfigurationDraft.of(configuration), file);
+
+        assertThat(Files.readString(file)).contains("adapters:").doesNotContain("diagrams:");
+        final DddlensConfiguration read = new YamlConfigurationAdapter().load(file);
+        assertThat(read.adapters().inPackage()).isEqualTo("web..");
+        assertThat(read.diagrams().adapters()).isTrue();
+        assertThat(read.diagrams().sequences()).isTrue();
+    }
+
+    @Test
     @DisplayName("leaves out empty sections")
     void shouldLeaveOutEmptySections() throws IOException {
         final Path file = directory.resolve("dddlens.yaml");

@@ -120,6 +120,7 @@ package "AccessOverrideService.Applied" as F_AccessOverrideService_Applied <<Mod
     {field} PROCESS_NOT_DEPLOYED
     {field} PROCESS_MODEL_UNREADABLE
     {field} PROCESS_PATTERN_UNUSED
+    {field} ADAPTER_OUTSIDE_PACKAGE
   }
   class "⟦d:dom⟧ Severity" as C_AccessOverrideService_Applied__Severity <<Enum>> {
     {field} ERROR

@@ -310,6 +310,7 @@ workspace: Workspace
 applications: Map<String, WorkspaceSnapshot.LoadedApplication>
 system: ExportedSystem
 stamps: Map<Path, Instant>
+systemRun: SystemRunRecord
 ]
 // !!! de.kimmlingen.dddlens.application.exploration.model.view.WorkspaceSnapshot$LoadedApplication !!!
 [<APM> ⟦app:app⟧ LoadedApplication <<ApplicationModel>> |

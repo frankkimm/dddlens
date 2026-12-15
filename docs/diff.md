@@ -142,7 +142,8 @@ A workspace result has `"kind": "workspace"`, `name`, `from`, `to`, `application
 
 ## In a CI
 
-The command line comes as `dddlens-cli-<version>-bin.zip`. In the documentation repository of a workspace:
+The command line comes as the start artifact `dddlens-<version>.jar` (see [workspace.md](workspace.md#command-line)).
+In the documentation repository of a workspace:
 
 ```bash
 dddlens diff --workspace dddlens/dddlens-workspace.yaml --from origin/main --stdout > architecture-diff.md

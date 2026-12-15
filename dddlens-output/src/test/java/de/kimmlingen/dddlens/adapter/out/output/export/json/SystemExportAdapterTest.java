@@ -6,6 +6,7 @@ import de.kimmlingen.dddlens.domain.adapter.HttpEndpoint;
 import de.kimmlingen.dddlens.domain.adapter.Operation;
 import de.kimmlingen.dddlens.domain.context.BoundedContext;
 import de.kimmlingen.dddlens.domain.context.Classification;
+import de.kimmlingen.dddlens.domain.frontend.AnalysedFrontend;
 import de.kimmlingen.dddlens.domain.model.TypeRef;
 import de.kimmlingen.dddlens.domain.process.ProcessDelivery;
 import de.kimmlingen.dddlens.domain.process.StepCall;
@@ -18,11 +19,15 @@ import de.kimmlingen.dddlens.domain.system.InterfaceRelation.Derived;
 import de.kimmlingen.dddlens.domain.system.InterfaceRelation.End;
 import de.kimmlingen.dddlens.domain.system.InterfaceRelation.OperationMatch;
 import de.kimmlingen.dddlens.domain.system.KindSuggestion;
+import de.kimmlingen.dddlens.domain.system.MemberRef;
 import de.kimmlingen.dddlens.domain.system.OfferedInterface;
 import de.kimmlingen.dddlens.domain.system.ProcessLink;
 import de.kimmlingen.dddlens.domain.system.RelationKind;
 import de.kimmlingen.dddlens.domain.system.SourceLocation;
+import de.kimmlingen.dddlens.domain.system.SystemColor;
 import de.kimmlingen.dddlens.domain.system.SystemFinding;
+import de.kimmlingen.dddlens.domain.system.SystemGroups;
+import de.kimmlingen.dddlens.domain.system.SystemMembership;
 import de.kimmlingen.dddlens.domain.system.SystemModel;
 import de.kimmlingen.dddlens.domain.system.SystemParticipant.ApplicationParticipant;
 import de.kimmlingen.dddlens.domain.system.SystemParticipant.ExternalParticipant;
@@ -211,6 +216,37 @@ class SystemExportAdapterTest {
             StandardCharsets.UTF_8);
 
         assertThat(second).isEqualTo(first).endsWith("}\n").doesNotContain("\r");
+    }
+
+    @Test
+    @DisplayName("exportiert die Systeme der Kästen und liest sie unverändert zurück")
+    void shouldExportSystemsOfTheBoxes() throws IOException {
+        final SystemMembership billing = new SystemMembership("billing", "Billing", SystemMembership.Origin.CATALOG,
+            SystemColor.at(0));
+        final SystemMembership shop = new SystemMembership("shop", "shop", SystemMembership.Origin.WORKSPACE,
+            SystemColor.at(1));
+        final SystemModel plain = system();
+        final SystemGroups groups = new SystemGroups(List.of(billing, shop), java.util.Map.of(
+            MemberRef.application("payment"), billing, MemberRef.external("bank"), billing,
+            MemberRef.frontend("web"), shop));
+        final SystemModel system = new SystemModel(plain.participants(), plain.interfaceRelations(),
+            plain.contextRelations(), plain.findings(), null, null, List.of(new AnalysedFrontend("web", null,
+                java.util.Map.of(), null, List.of("not read")))).withGroups(groups, List.of());
+
+        final Path file = new SystemExportAdapter().write(system, settings());
+        final JsonNode document = new ObjectMapper().readTree(file.toFile());
+
+        assertThat(document.fieldNames()).toIterable().startsWith("formatVersion", "systems", "participants");
+        assertThat(document.get("systems").toString()).isEqualTo("[{\"name\":\"billing\",\"title\":\"Billing\","
+            + "\"origin\":\"catalog\",\"color\":\"#0A47B5\"},{\"name\":\"shop\",\"title\":\"shop\","
+            + "\"origin\":\"workspace\",\"color\":\"#853D00\"}]");
+        assertThat(document.get("participants").get(0).get("system").asText()).isEqualTo("billing");
+        assertThat(document.get("participants").get(1).has("system")).isFalse();
+        assertThat(document.get("participants").get(2).get("system").asText()).isEqualTo("billing");
+        assertThat(document.get("frontends").get(0).get("system").asText()).isEqualTo("shop");
+        assertThat(new SystemExportReaderAdapter().read(Files.readString(file), "now").groups()).isEqualTo(groups);
+        assertThat(new ObjectMapper().readTree(new SystemExportAdapter().write(plain, settings()).toFile())
+            .has("systems")).isFalse();
     }
 
     private SystemSettings settings() {

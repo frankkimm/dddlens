@@ -1,0 +1,25 @@
+@startuml
+left to right direction
+title System – context map
+rectangle "bank" <<partner>> as p1 #EAEAEA
+rectangle "invoicing" <<bounded context>> as p2 #D5E8D4
+rectangle "ledger" <<bounded context>> as p3 #D5E8D4
+rectangle "order-adapters" <<bounded context>> as p5 #D5E8D4
+rectangle "payment" <<bounded context>> as p7 #D5E8D4
+rectangle "shop-web" <<bounded context>> as p8 #D5E8D4
+p2 "D" --> "U" p3
+p5 "D" ..> "U" p7 : //ACL?//
+p7 "D" ..> "U" p1 : //CF?//
+p8 "D" --> "U" p5
+p8 "D" --> "U" p7
+legend top left
+|= Legend |
+|<#D5E8D4> Bounded context (application) |
+|<#EAEAEA> partner system |
+| U — upstream (is used) |
+| D — downstream (uses) |
+| CF — Conformist |
+| ACL — Anticorruption Layer |
+| ? — suggested by dddlens, not declared |
+endlegend
+@enduml

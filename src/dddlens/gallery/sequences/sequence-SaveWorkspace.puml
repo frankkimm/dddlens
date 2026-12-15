@@ -51,6 +51,7 @@ activate P2
 note right of P2 : internal: path
 P2 -> P3 : load(Path) [WorkspacePort]
 activate P3
+P3 -> P4 : reason()
 P3 -> P4 : entries()
 P3 -> P5 : read()
 P3 -> P6 : formats()
@@ -172,6 +173,7 @@ P28 -> P29 : deployment()
 P28 -> P29 : trees()
 P28 -> P29 : catalog()
 deactivate P28
+P23 -> P25 : readSystem(Path) [RunRecordPort]
 deactivate P23
 deactivate P2
 deactivate P1

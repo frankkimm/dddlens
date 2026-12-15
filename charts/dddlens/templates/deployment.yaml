@@ -63,6 +63,8 @@ spec:
         - name: dddlens
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          # the arguments of the web UI, which the entrypoint of the image starts (dddlens.jar ui); the command line
+          # is on the PATH of the container: kubectl exec deploy/<name> -- dddlens run /workspace/dddlens-workspace.yaml
           args: ["/workspace/dddlens-workspace.yaml", "--host", "0.0.0.0", "--port", "8686", "--no-browser"]
           ports:
             - name: http

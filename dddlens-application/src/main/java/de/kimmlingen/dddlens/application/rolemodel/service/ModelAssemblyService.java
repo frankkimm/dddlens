@@ -251,9 +251,10 @@ public class ModelAssemblyService {
             decided.addAll(ignoredTypes);
             final Set<TypeRef> codeRoles = assignments.stream().filter(assignment -> assignment.source().kind()
                 .isCode()).map(RoleAssignment::type).collect(Collectors.toCollection(TreeSet::new));
-            final List<RoleAssignment> fromProfile = profileConvention.roles(inventory,
-                configuration.basePackage(), codeRoles, configuration.conventions().profile(), scope, decided)
-                .assignments();
+            final ProfileConventionService.Result profiled = profileConvention.roles(inventory,
+                configuration.basePackage(), codeRoles, configuration.conventions().profile(), scope, decided);
+            final List<RoleAssignment> fromProfile = profiled.assignments();
+            findings.addAll(outsideAdapterNotes(profiled.findings(), configuration));
             if (!fromProfile.isEmpty()) {
                 assignments.addAll(fromProfile);
                 resolution = precedenceRule.resolve(assignments);
@@ -424,6 +425,21 @@ public class ModelAssemblyService {
             }
         }
         return kept;
+    }
+
+    /**
+     * Drops the note on an inbound adapter outside the packages of adapters for types the configured package of
+     * inbound adapters covers: the configuration classifies them already.
+     */
+    private static List<Finding> outsideAdapterNotes(final List<Finding> notes,
+            final DddlensConfiguration configuration) {
+        final String inPackage = configuration.adapters() == null ? null : configuration.adapters().inPackage();
+        if (inPackage == null) {
+            return notes;
+        }
+        final PackagePattern pattern = PackagePattern.relativeTo(configuration.basePackage(), inPackage);
+        return notes.stream().filter(note -> note.category() != FindingCategory.ADAPTER_OUTSIDE_PACKAGE
+            || note.type() == null || !pattern.matches(note.type().packageName())).toList();
     }
 
     private static List<TypeRef> types(final List<String> names, final DddlensConfiguration configuration,

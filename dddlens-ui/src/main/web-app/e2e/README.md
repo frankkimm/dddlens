@@ -16,6 +16,7 @@ servers they use are started by `serve.mjs`, one mode per port.
 | `stage-9` | contract channels (AsyncAPI) |
 | `stage-10` | BPMN processes: list, process page with drawing, selection, step page, versions, process map, search, model source |
 | `stage-11` | operations view (0.3.0) |
+| `stage-12` | specifications as contracts, systems of the boxes: outline, legend, frontend (0.4.0) |
 
 | Server (`serve.mjs` mode) | Port |
 |---|---|
@@ -30,6 +31,7 @@ servers they use are started by `serve.mjs`, one mode per port.
 | `deployment` (stage 11) | 8691 |
 | `deployment-missing` (stage 11) | 8690 |
 | `deployment-many` (stage 11) | 8700 |
+| `system` (stage 12) | 8689 |
 
 A new stage takes the next number; a new server takes the next free port below the last one, so that stages added
 side by side do not collide.

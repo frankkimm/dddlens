@@ -18,6 +18,8 @@ import de.kimmlingen.dddlens.domain.system.InterfaceRelation;
 import de.kimmlingen.dddlens.domain.system.ProcessEnvironments;
 import de.kimmlingen.dddlens.domain.system.ProcessLink;
 import de.kimmlingen.dddlens.domain.system.SystemFinding;
+import de.kimmlingen.dddlens.domain.system.SystemMembership;
+import de.kimmlingen.dddlens.domain.system.SystemModel;
 import de.kimmlingen.dddlens.domain.system.SystemParticipant;
 import de.kimmlingen.dddlens.domain.system.SystemStatus;
 import java.util.ArrayList;
@@ -69,6 +71,10 @@ public final class SystemPageAssembler {
         if (input.sections().contains(SectionId.CATALOG)) {
             catalog(input).ifPresent(sections::add);
         }
+        // the contracts stand with the system, before its findings
+        if (input.sections().contains(SectionId.API_CONTRACTS)) {
+            ApiContractSection.of(input.system()).ifPresent(sections::add);
+        }
         if (input.sections().contains(SectionId.SYSTEM_FINDINGS)) {
             findings(input).ifPresent(sections::add);
         }
@@ -84,9 +90,41 @@ public final class SystemPageAssembler {
         if (input.components() != null) {
             blocks.add(new Block.DiagramRef(input.components(), Text.of(TextKey.CAPTION_COMPONENTS)));
         }
+        // the legend of the systems right below the diagrams whose outlines it explains
+        if (!input.system().groups().isEmpty() && (input.contextMap() != null || input.components() != null)) {
+            blocks.add(new Block.Group(Text.of(TextKey.COL_PRODUCT_SYSTEM), systemLegend(input.system())));
+        }
         input.contractChannels().forEach((contractChannel, diagram) -> blocks.add(new Block.DiagramRef(diagram,
             Text.of(TextKey.CAPTION_CONTRACT_CHANNEL, contractChannel.substring(contractChannel.indexOf('#') + 1)))));
         return Section.of(SectionId.CONTEXT, blocks, List.of());
+    }
+
+    /**
+     * The legend of the systems: color, title and origin of each system, a row for the boxes without system if there
+     * are such boxes next to boxes with one, and the note that each box is a bounded context of its own.
+     */
+    private static List<Block> systemLegend(final SystemModel system) {
+        final List<List<Cell>> rows = new ArrayList<>();
+        for (final SystemMembership member : system.groups().systems()) {
+            rows.add(List.of(Cell.color(member.color().hex()), Cell.of(member.title()), Cell.of(member.origin()
+                == SystemMembership.Origin.CATALOG ? TextKey.ORIGIN_CATALOG : TextKey.ORIGIN_WORKSPACE)));
+        }
+        if (system.participants().stream().filter(participant -> !(participant instanceof SystemParticipant
+            .ExternalParticipant external && external.system().kind() == ExternalSystem.Kind.DATABASE))
+            .anyMatch(participant -> !member(system, participant))) {
+            rows.add(List.of(Cell.of(""), Cell.of(TextKey.SYSTEM_NONE), Cell.of("")));
+        }
+        final List<Block> blocks = new ArrayList<>();
+        Block.Table.of(List.of(Text.of(TextKey.COL_COLOR), Text.of(TextKey.COL_PRODUCT_SYSTEM),
+            Text.of(TextKey.COL_ORIGIN)), rows).ifPresent(blocks::add);
+        blocks.add(new Block.Paragraph(Text.of(TextKey.SYSTEM_LEGEND_NOTE)));
+        return blocks;
+    }
+
+    /** Whether a participant belongs to a system; a frontend may be known as analysed frontend or as external one. */
+    private static boolean member(final SystemModel system, final SystemParticipant participant) {
+        return system.groups().ofBox(participant.name(),
+            participant instanceof SystemParticipant.ExternalParticipant).isPresent();
     }
 
     /** A contract channel by its title, else its name, linked to its diagram when one was drawn. */
@@ -417,18 +455,22 @@ public final class SystemPageAssembler {
         return cell.linked(DeploymentSections.treeLink(environment, application));
     }
 
-    /** The entries of the software catalogue: kind, name, product system, owner and file. */
+    /** The entries of the software catalogue: kind, name, product system, owner, file and links. */
     private static Optional<Section> catalog(final SystemPageInput input) {
         final List<List<Cell>> rows = new ArrayList<>();
         for (final CatalogEntry entry : input.system().catalog().entries()) {
             if (entry.kind() != CatalogEntry.Kind.LOCATION) {
                 rows.add(List.of(Cell.of(entry.name()), Cell.of(entry.kind().name().toLowerCase(Locale.ROOT)),
-                    Cell.of(entry.system()), Cell.of(entry.owner()), Cell.code(entry.place())));
+                    Cell.of(input.system().catalog().systemTitle(entry.system())), Cell.of(entry.owner()),
+                    Cell.code(entry.place()),
+                    Cell.joined(entry.links().entrySet().stream().map(link -> Cell.of(link.getKey())
+                        .linked(link.getValue())).toList())));
             }
         }
         sort(rows);
         return Block.Table.of(List.of(Text.of(TextKey.COL_ENTRY), Text.of(TextKey.COL_KIND),
-            Text.of(TextKey.COL_SYSTEM), Text.of(TextKey.COL_OWNER), Text.of(TextKey.COL_FILE)), rows)
+            Text.of(TextKey.COL_SYSTEM), Text.of(TextKey.COL_OWNER), Text.of(TextKey.COL_FILE),
+            Text.of(TextKey.COL_LINKS)), rows)
             .flatMap(table -> Section.of(SectionId.CATALOG, List.of(table), List.of()));
     }
 

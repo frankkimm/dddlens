@@ -6,7 +6,7 @@
     <parent>
         <groupId>de.kimmlingen.dddlens</groupId>
         <artifactId>dddlens-parent</artifactId>
-        <version>0.3.0</version>
+        <version>0.4.0</version>
     </parent>
 
     <artifactId>dddlens-ui</artifactId>
@@ -67,39 +67,22 @@
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>license-maven-plugin</artifactId>
             </plugin>
-            <!-- Executable jar with all dependencies: java -jar dddlens-ui-<version>.jar -->
+            <!-- A library without a start of its own: the start artifact dddlens (java -jar dddlens-<version>.jar ui)
+                 resolves it with its dependencies. The probes start the web UI from the classes of this build and
+                 the class path of its runtime dependencies, written here. -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-shade-plugin</artifactId>
+                <artifactId>maven-dependency-plugin</artifactId>
                 <executions>
                     <execution>
-                        <phase>package</phase>
+                        <id>probe-classpath</id>
                         <goals>
-                            <goal>shade</goal>
+                            <goal>build-classpath</goal>
                         </goals>
+                        <phase>prepare-package</phase>
                         <configuration>
-                            <createDependencyReducedPom>false</createDependencyReducedPom>
-                            <transformers>
-                                <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
-                                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                                    <mainClass>de.kimmlingen.dddlens.adapter.in.web.UiMain</mainClass>
-                                    <manifestEntries>
-                                        <Multi-Release>true</Multi-Release>
-                                    </manifestEntries>
-                                </transformer>
-                            </transformers>
-                            <filters>
-                                <filter>
-                                    <artifact>*:*</artifact>
-                                    <excludes>
-                                        <exclude>META-INF/*.SF</exclude>
-                                        <exclude>META-INF/*.DSA</exclude>
-                                        <exclude>META-INF/*.RSA</exclude>
-                                        <exclude>module-info.class</exclude>
-                                        <exclude>META-INF/versions/*/module-info.class</exclude>
-                                    </excludes>
-                                </filter>
-                            </filters>
+                            <includeScope>runtime</includeScope>
+                            <outputFile>${project.build.directory}/classpath.txt</outputFile>
                         </configuration>
                     </execution>
                 </executions>
@@ -209,7 +192,8 @@
                 </plugins>
             </build>
         </profile>
-        <!-- Runs the probes of the stages with Playwright against the packaged jar (needs the profile ui). -->
+        <!-- Runs the probes of the stages with Playwright against the web UI of this build: its classes and the class
+             path of its dependencies (target/classpath.txt); needs the profile ui. -->
         <profile>
             <id>ui-e2e</id>
             <build>
@@ -241,7 +225,6 @@
                                 <configuration>
                                     <arguments>run e2e</arguments>
                                     <environmentVariables>
-                                        <DDDLENS_UI_JAR>${project.build.directory}/${project.build.finalName}.jar</DDDLENS_UI_JAR>
                                         <DDDLENS_EXAMPLES>${project.basedir}/../dddlens-examples</DDDLENS_EXAMPLES>
                                     </environmentVariables>
                                 </configuration>

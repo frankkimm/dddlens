@@ -61,7 +61,7 @@ rectangle "Sources" as sources {
 }
 frame "<$res_namespace{scale=0.5,color=#326ce5}> dddlens" as n4 {
   package "Workload" as n5 {
-    rectangle "<$res_deployment{scale=0.5,color=#326ce5}> <size:9>DEPLOYMENT</size>\n**dddlens-docker-desktop**\n<size:10>dddlens-ui:0.3.0</size>\n<size:10>1 replica</size>" as n6
+    rectangle "<$res_deployment{scale=0.5,color=#326ce5}> <size:9>DEPLOYMENT</size>\n**dddlens-docker-desktop**\n<size:10>dddlens-ui:0.4.0</size>\n<size:10>1 replica</size>" as n6
     rectangle "<$res_persistentvolumeclaim{scale=0.5,color=#326ce5}> <size:9>PERSISTENTVOLUMECLAIM</size>\n**dddlens-docker-desktop**\n<size:10>2Gi</size>" as n7
   }
   package "Service and access" as n8 {

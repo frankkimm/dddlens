@@ -55,6 +55,8 @@ class DeploymentAcceptanceTest {
         for (final String name : List.of("charts", "shop-deploy")) {
             GitFixture.repository(RESOURCES.resolve("repositories").resolve(name), repositories.resolve(name + ".git"));
         }
+        // a file of the catalogue named by the web address of this repository, reached over the same mapping
+        GitFixture.repository(RESOURCES.resolve("repositories/catalog"), repositories.resolve("catalog"));
         final String order = slashed(Examples.classes("order-adapters").getParent().getParent()) + "/";
         final String shipping = slashed(Examples.classes("events-config").getParent().getParent()) + "/";
         final String payment = slashed(Examples.classes("payment").getParent().getParent()) + "/";
@@ -327,6 +329,36 @@ class DeploymentAcceptanceTest {
             "orders-api", "team-orders", "example/order");
         assertThat(Files.readString(folder.resolve("target/system/index.html"), StandardCharsets.UTF_8))
             .contains("id=\"catalog\"", "team-orders");
+        // the components name their system: the boxes get its color from the catalogue, without workspace entries
+        assertThat(system.path("systems").toString()).contains("\"name\":\"shop\"", "\"origin\":\"catalog\"",
+            "\"color\":\"#0A47B5\"");
+        assertThat(Files.readString(folder.resolve("target/system/system-context-map.puml"), StandardCharsets.UTF_8))
+            .contains(";line:0A47B5", "<color:#0A47B5>**Shop**</color>");
+    }
+
+    @Test
+    @DisplayName("follows a location given by the web address of a file into its repository and shows all links")
+    void shouldFollowALocationByWebAddress() throws IOException {
+        final List<String> missing = new ArrayList<>();
+        system.path("findings").forEach(finding -> {
+            if ("catalog-reference-missing".equals(finding.path("category").asText())) {
+                missing.add(finding.path("subject").asText());
+            }
+        });
+        final ExportedSystem exported = new SystemExportReaderAdapter().read(Files.readString(folder.resolve(
+            "target/system/system.json"), StandardCharsets.UTF_8), "now");
+
+        // the interface comes only from the repository of the web address
+        assertThat(exported.deployment().catalog().entries()).filteredOn(entry -> entry.name().equals(
+            "payments-api")).singleElement().satisfies(entry -> assertThat(entry.file()).endsWith("apis.yaml"));
+        assertThat(missing).noneMatch(subject -> subject.startsWith("https://"));
+        assertThat(Files.readString(folder.resolve("target/system/index.html"), StandardCharsets.UTF_8))
+            .contains("<a href=\"https://docs.example.com/shop\">Shop board</a>",
+                "<a href=\"https://docs.example.com/sales\">Sales handbook</a>",
+                "<a href=\"https://docs.example.com/order\">Handbook</a>");
+        // the system page over the page model: a column of links in the catalogue
+        assertThat(Files.readString(folder.resolve("docs/index.md"), StandardCharsets.UTF_8))
+            .contains("| Entry | Kind | System | Owner | File | Links |", "[Shop board](https://docs.example.com/shop)");
     }
 
     @Test

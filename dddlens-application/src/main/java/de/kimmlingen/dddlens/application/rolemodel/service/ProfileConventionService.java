@@ -4,10 +4,13 @@ import de.kimmlingen.dddlens.application.analysis.port.out.ArchitectureProfilePo
 import de.kimmlingen.dddlens.application.rolemodel.model.TypeInventory;
 import de.kimmlingen.dddlens.domain.analysis.AnalysisStatus;
 import de.kimmlingen.dddlens.domain.analysis.Confidence;
+import de.kimmlingen.dddlens.domain.analysis.Evidence;
 import de.kimmlingen.dddlens.domain.analysis.ProfileSelection;
 import de.kimmlingen.dddlens.domain.analysis.RoleCandidate;
 import de.kimmlingen.dddlens.domain.analysis.TypeFacts;
 import de.kimmlingen.dddlens.domain.convention.Convention;
+import de.kimmlingen.dddlens.domain.finding.Finding;
+import de.kimmlingen.dddlens.domain.finding.FindingCategory;
 import de.kimmlingen.dddlens.domain.model.Scope;
 import de.kimmlingen.dddlens.domain.model.TypeRef;
 import de.kimmlingen.dddlens.domain.role.Role;
@@ -48,21 +51,24 @@ public final class ProfileConventionService {
      *
      * @param profile    the chosen profile; empty without profiles
      * @param assignments the roles, each with the convention as source
+     * @param findings    notes on roles given, e.g. an inbound adapter outside the packages of adapters
      */
-    public record Result(String profile, List<RoleAssignment> assignments) {
+    public record Result(String profile, List<RoleAssignment> assignments, List<Finding> findings) {
 
         /** No profile, no roles. */
-        public static final Result NONE = new Result("", List.of());
+        public static final Result NONE = new Result("", List.of(), List.of());
 
         /**
-         * Copies the list.
+         * Copies the lists.
          *
          * @param profile     the profile; {@code null} becomes empty
          * @param assignments the roles; {@code null} becomes empty
+         * @param findings    the notes; {@code null} becomes empty
          */
         public Result {
             profile = profile == null ? "" : profile;
             assignments = assignments == null ? List.of() : List.copyOf(assignments);
+            findings = findings == null ? List.of() : List.copyOf(findings);
         }
     }
 
@@ -87,6 +93,7 @@ public final class ProfileConventionService {
         final RoleSource source = RoleSource.of(RoleSourceKind.CONVENTION,
             Convention.PROFILE_RULES.id() + ":" + selected.profile());
         final List<RoleAssignment> assignments = new ArrayList<>();
+        final List<Finding> findings = new ArrayList<>();
         for (final RoleCandidate candidate : proposal.candidates()) {
             if (decided.contains(candidate.type()) || !scope.requiresRole(candidate.type())
                 || (selected.status() != AnalysisStatus.COMPLETE && !candidate.reaches(Confidence.HIGH))) {
@@ -95,8 +102,13 @@ public final class ProfileConventionService {
             for (final Role role : candidate.roles()) {
                 assignments.add(new RoleAssignment(candidate.type(), role, candidate.details(), source));
             }
+            if (candidate.roles().contains(Role.PRIMARY_ADAPTER)
+                && candidate.evidence().contains(Evidence.OUTSIDE_ADAPTER_PACKAGE)) {
+                findings.add(Finding.of(FindingCategory.ADAPTER_OUTSIDE_PACKAGE, candidate.type(),
+                    candidate.type().qualifiedName()));
+            }
         }
-        return new Result(selected.profile(), assignments);
+        return new Result(selected.profile(), assignments, findings);
     }
 
     /** The chosen profile and its candidates, computed once for the same types, base package and code roles. */

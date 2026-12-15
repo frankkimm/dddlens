@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System – report</title>
+<style>
+  body { margin: 0; padding: 16px; font-family: Helvetica, Arial, sans-serif; color: #222222; }
+  h1 { font-size: 20px; }
+  h2 { font-size: 16px; margin-top: 24px; }
+  table { border-collapse: collapse; }
+  th, td { text-align: left; vertical-align: top; padding: 4px 12px 4px 0; border-bottom: 1px solid #dddddd; }
+  td.error { color: #b00020; }
+  code { font-size: 13px; }
+  .figure { overflow: auto; }
+  .figure img { max-width: none; border: 1px solid #dddddd; }
+  .switch label { margin-right: 12px; }
+  ul { margin: 0; padding-left: 18px; }
+  a { color: #0b5cad; }
+</style>
+</head>
+<body>
+<h1>System – report</h1>
+<h2>Summary</h2>
+<p>2 application(s), 2 external system(s), 2 connection(s), 1 relationship(s), 0 error(s), 1 warning(s), 2 note(s)</p>
+<h2>Diagrams</h2>
+<p class="switch">Rendering: <label><input type="radio" name="rendering" value="default" checked> PlantUML</label> <label><input type="radio" name="rendering" value="alternative"> nomnoml</label></p>
+<h3>System – components</h3>
+<div class="figure">
+<a href="system-components.plantuml.svg" data-default="system-components.plantuml.svg" data-alternative="system-components.svg"><img src="system-components.plantuml.svg" alt="System – components" data-default="system-components.plantuml.svg" data-alternative="system-components.svg"></a>
+<p><a href="system-components.puml">PlantUML</a> · <a href="system-components.html">interactive (nomnoml)</a></p>
+</div>
+<h3>System – context map</h3>
+<div class="figure">
+<a href="system-context-map.plantuml.svg" data-default="system-context-map.plantuml.svg" data-alternative="system-context-map.svg"><img src="system-context-map.plantuml.svg" alt="System – context map" data-default="system-context-map.plantuml.svg" data-alternative="system-context-map.svg"></a>
+<p><a href="system-context-map.puml">PlantUML</a> · <a href="system-context-map.html">interactive (nomnoml)</a></p>
+</div>
+<script>
+  document.querySelectorAll('input[name="rendering"]').forEach(function (choice) {
+    choice.addEventListener('change', function () {
+      document.querySelectorAll('[data-alternative]').forEach(function (element) {
+        var path = element.getAttribute('data-' + choice.value);
+        element.setAttribute(element.tagName === 'IMG' ? 'src' : 'href', path);
+      });
+    });
+  });
+</script>
+<h2>Participants</h2>
+<table>
+<tr><th>Name</th><th>Kind</th><th>Status</th><th>Bounded contexts</th><th>offers</th><th>uses</th></tr>
+<tr><td>library-branch</td><td>application</td><td>analysed</td><td>library-branch</td><td><ul><li>com.example.branch.web.ShelfController</li></ul></td><td><ul><li>com.example.branch.client.ReviewsClient</li><li>com.example.branch.client.StockClient</li><li>com.example.branch.service.ShelfService</li></ul></td></tr>
+<tr><td>library-branch database</td><td>database</td><td>found in the code: JPA</td><td></td><td></td><td></td></tr>
+<tr><td>library-stock</td><td>application</td><td>analysed</td><td>library-stock</td><td><ul><li>com.example.stock.web.StockController</li></ul></td><td></td></tr>
+<tr><td>library-stock database</td><td>database</td><td>found in the code: JPA</td><td></td><td></td><td></td></tr>
+</table>
+<h2>Offered HTTP interfaces</h2>
+<table>
+<tr><th>application</th><th>Adapter</th><th>Kind</th><th>Endpoints</th></tr>
+<tr><td>library-branch</td><td>com.example.branch.web.ShelfController</td><td>rest</td><td><ul><li>GET /shelves/{isbn}</li><li>GET /shelves/{isbn}/reviews</li><li>POST /shelves/{isbn}/orders</li></ul></td></tr>
+<tr><td>library-stock</td><td>com.example.stock.web.StockController</td><td>rest</td><td><ul><li>GET /stock/{isbn}</li><li>POST /stock/{isbn}/reservations</li></ul></td></tr>
+</table>
+<h2>Databases</h2>
+<table>
+<tr><th>application</th><th>Name</th><th>Access</th><th>Evidence</th></tr>
+<tr><td>library-branch</td><td>library-branch database</td><td>JPA</td><td>Shelf</td></tr>
+<tr><td>library-stock</td><td>library-stock database</td><td>JPA</td><td>StockItem</td></tr>
+</table>
+<h2>Connections</h2>
+<table>
+<tr><th>from</th><th>to</th><th>Source</th></tr>
+<tr><td>library-branch · StockClient</td><td>library-stock · StockController</td><td>derived: <ul><li>GET /stock/{isbn} (available → available)</li></ul></td></tr>
+<tr><td>library-branch · ShelfService</td><td>library-stock · StockController</td><td>derived: <ul><li>POST /stock/{isbn}/reservations (order → reserve)</li></ul></td></tr>
+</table>
+<h2>Relationships of the context map</h2>
+<table>
+<tr><th>from</th><th>to</th><th>Kind</th><th>Origin</th><th>Evidence</th><th>overridden</th></tr>
+<tr><td>library-branch (D)</td><td>library-stock (U)</td><td></td><td>none</td><td></td><td></td></tr>
+</table>
+<h2>Findings</h2>
+<table>
+<tr><th>Severity</th><th>Category</th><th>application</th><th>Subject</th><th>Message</th></tr>
+<tr><td>warning</td><td>unmatched-client</td><td>library-branch</td><td>ReviewsClient</td><td>ReviewsClient (partner system reviews in the configuration) matches no interface in the workspace; declare its target in the workspace file</td></tr>
+<tr><td>info</td><td>interface-without-consumer</td><td>library-branch</td><td>com.example.branch.web.ShelfController</td><td>library-branch offers com.example.branch.web.ShelfController, but no relation of the system reaches it</td></tr>
+<tr><td>info</td><td>relation-without-kind</td><td>library-branch</td><td>library-branch -&gt; library-stock</td><td>neither declared nor suggested</td></tr>
+</table>
+
+</body>
+</html>

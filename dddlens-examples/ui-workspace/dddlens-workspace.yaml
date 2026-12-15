@@ -2,7 +2,7 @@
 # the sources of the other examples, without builds or installed artifacts. The order service calls the billing
 # service and both exchange messages (system, sideways steps), shop has parts, markers has roles in the code, and
 # legacy points to a folder that does not exist, so that its run fails.
-#   java -jar ../../dddlens-ui/target/dddlens-ui-<version>.jar dddlens-workspace.yaml --run
+#   java -jar ../../dddlens-launcher/target/dddlens-<version>.jar ui dddlens-workspace.yaml --run
 version: 1
 system:
   output: target/system

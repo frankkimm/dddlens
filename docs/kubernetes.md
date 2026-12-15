@@ -23,6 +23,9 @@ The profile `container` of the module `dddlens-image` builds `dddlens-ui:<versio
 - checks during the build that the base image has Java 25 and that `dot` and `git` are there, with a clear message
   if not,
 - carries no secret and no file of the workspace: those come from the cluster.
+- starts the web UI (`java -jar /opt/dddlens/dddlens.jar ui …`) and has the command line on its `PATH`:
+  `kubectl exec deploy/<deployment> -- dddlens run /workspace/dddlens-workspace.yaml` or
+  `docker run --rm --network none --entrypoint dddlens dddlens-ui:<version> --version`.
 
 | Property | Default | Meaning |
 |---|---|---|
@@ -99,7 +102,7 @@ is not wanted, push the image to a registry the cluster pulls from and set `imag
 
 | Value | Default | Meaning |
 |---|---|---|
-| `image.repository`, `image.tag` | `dddlens-ui`, `0.3.0` | the image; always a fixed state, never `latest` |
+| `image.repository`, `image.tag` | `dddlens-ui`, the version of dddlens (`0.4.0` in release 0.4.0) | the image; always a fixed state, never `latest` |
 | `workspace` | an empty workspace | the workspace file, mounted as `/workspace/dddlens-workspace.yaml`; `--set-file workspace=…` takes a file |
 | `persistence.enabled`, `size`, `storageClassName` | on, `5Gi`, default class | volume for the copies of the repositories and the outputs below `/workspace` |
 | `home.path` | `/var/lib/dddlens` | the path of the central folder of dddlens (`DDDLENS_HOME`) in the container; the chart mounts the sub folder `dddlens-home` of the same volume there (`subPath`), so it survives a restart of the pod: caches, unpacked native libraries, the local Maven repository (`m2`) and the temporary files (`tmp`), see [ui.md](ui.md#central-folder-dddlens_home) |
@@ -133,8 +136,10 @@ of its own (`/opt/dddlens/repository`), which joins the local Maven repository o
 | `dddlens-deployment` with the native library of Helm (`com.marcnuri.helm-java:linux-amd64`, `linux-arm64`) | the workspace names `deployments` |
 | `dddlens-renderer-plantuml`, `dddlens-renderer-nomnoml` | images of the diagrams (on by default) |
 | `dddlens-renderer-bpmn` | images of the processes |
+| `dddlens-ui`, `dddlens-cli` | the web UI and the command line themselves: the start artifact `/opt/dddlens/dddlens.jar` resolves them from here |
 
-While the image is built, `RepositoryCheck` resolves each of them with its dependencies offline and from this
+While the image is built, the start artifact resolves the web UI and the command line offline from this repository
+(`--prepare`), and `RepositoryCheck` resolves each of them with its dependencies offline and from this
 repository only; if one is missing, the build stops with its name. Every Maven build of the module `dddlens-image`
 fills this repository in `target/repository`, with the parent POM of dddlens and the imported BOMs, and runs the
 same check, also without the profile `container`, so that a gap shows before Docker.
@@ -251,7 +256,8 @@ extraEnv:
 
 ### Central folder (DDDLENS_HOME)
 
-The image sets `DDDLENS_HOME=/var/lib/dddlens`; the chart puts it on the volume with `home.path`. What the folder
+The image sets `DDDLENS_HOME=/var/lib/dddlens`; the chart puts it on the volume with `home.path`. The image creates
+its sub folders `m2` and `tmp` before Java starts, so that an empty volume works from the first start. What the folder
 holds (settings, logs, caches of the renderers and of Helm) is described in
 [ui.md, Central folder (DDDLENS_HOME)](ui.md#central-folder-dddlens_home).
 

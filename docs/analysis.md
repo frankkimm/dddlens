@@ -97,7 +97,8 @@ the layer its module suggests, so that an application cut into modules but not i
 
 Fits when there is a domain package (`domain`, `model`, `core`) free of frameworks (DDD markers allowed), at least one
 aggregate and port interfaces. Scope: domain and application; adapters get their roles from the ports they implement
-(`inheritRoleToSubtypes`).
+(`inheritRoleToSubtypes`). An HTTP class next to the layers, e.g. in `web` beside `model` and `application`, gives
+`adapters.in.package` (`web..`); it gets no role and stays out of the scope.
 
 | Evidence | Role |
 |---|---|
@@ -123,7 +124,9 @@ every type is `APPLICATION_MODEL`, except records ending with `Id` (`VALUE_OBJEC
 and helpers (`Builder`, `Utils`, … – ignored). Use cases are `APPLICATION_SERVICE` and `PRIMARY_PORT`, their
 implementations `APPLICATION_SERVICE`, outbound ports `SECONDARY_PORT`. Adapters with an inbound annotation (JAX-RS,
 Spring web, picocli, Maven) or a field of a use case are `PRIMARY_ADAPTER`, those implementing an outbound port
-`SECONDARY_ADAPTER`; other adapter types are ignored.
+`SECONDARY_ADAPTER`; other adapter types are ignored. An HTTP class outside the packages of the layers is a
+`PRIMARY_ADAPTER` too, and its root package (e.g. `web..`) goes into the proposed scope; the scope can be narrowed by
+hand in `dddlens.yaml`, e.g. to `web.controllers..`.
 
 ### `layered` – layers with persistence entities as domain model
 

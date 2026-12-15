@@ -47,6 +47,17 @@ public final class ApiPaths {
     }
 
     /**
+     * Tells whether two paths have the same shape once normalised, whatever the names of their placeholders.
+     *
+     * @param one   a path
+     * @param other another path
+     * @return whether both have the same shape; {@code false} if one is {@code null}
+     */
+    public static boolean samePath(final String one, final String other) {
+        return one != null && other != null && shape(normalise(one)).equals(shape(normalise(other)));
+    }
+
+    /**
      * Tells whether two operations written as {@code METHOD /path} are the same endpoint. The methods are equal apart
      * from case; the paths are equal after normalising, whatever the names of their placeholders
      * ({@code {oeId}} and {@code {id}}), or one path ends with the other one, so that a prefix of the application or

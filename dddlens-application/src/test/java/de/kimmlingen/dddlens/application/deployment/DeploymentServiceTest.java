@@ -431,4 +431,44 @@ class DeploymentServiceTest {
         // paths shown relative to the folder of the workspace file, so that no local folder shows
         assertThat(outcome.findings().getFirst().subject()).isEqualTo("missing.yaml");
     }
+
+    @Test
+    @DisplayName("follows locations of the catalogue given as web addresses into the fetched repository")
+    void shouldFollowLocationsByWebAddress() throws IOException {
+        Files.createDirectories(dir.resolve("order"));
+        Files.writeString(dir.resolve("order/catalog-info.yaml"), "kind: Location", StandardCharsets.UTF_8);
+        final Path copy = copy();
+        Files.writeString(copy.resolve("apis.yaml"), "kind: API", StandardCharsets.UTF_8);
+        final CatalogPort catalog = (file, text) -> text.contains("Location") ? List.of(new CatalogEntry(
+            CatalogEntry.Kind.LOCATION, "more", null, null, null, null, null, null, null, null, null, null, null,
+            List.of("https://github.com/example/catalog/blob/main/apis.yaml",
+                "https://github.com/example/catalog/blob/missing/apis.yaml",
+                "https://wiki.example.com/catalog.yaml",
+                "https://git.example.com/projects/SHOP/repos/catalog/browse/apis.yaml"), file, 1))
+            : List.of(new CatalogEntry(CatalogEntry.Kind.API, "orders-api", null, null, null, null, null, null,
+                null, null, null, null, null, null, file, 1));
+        final DeploymentService service = new DeploymentService(sources(copy), analysis(List.of()), catalog);
+        final Application order = new Application("order", "1.0", List.of(ArtifactCoordinate.parse("g:order")),
+            null, dir.resolve("order/dddlens.yaml"), new OutputLocation(dir.resolve("out/order"), false), null,
+            false, null, null, new ProjectSource(dir.resolve("order"), null, null, SourceSelection.AUTO));
+        final Workspace workspace = new Workspace(dir.resolve("dddlens-workspace.yaml"), List.of(order))
+            .withDeployment(new DeploymentSettings(null, List.of(new DeploymentSettings.RepositoryMapping(
+                "https://github.com/example/", "https://mirror.example.com/")), null, null, null,
+                List.of("order/catalog-info.yaml"), null));
+
+        final DeploymentOutcome outcome = service.prepare(workspace, null, true);
+
+        // the address is reached over the mapping; without a ref the default branch is fetched
+        assertThat(fetched).containsExactly("https://mirror.example.com/catalog@main",
+            "https://mirror.example.com/catalog@missing", "https://git.example.com/scm/shop/catalog.git@HEAD");
+        assertThat(outcome.catalog().entries()).extracting(CatalogEntry::kind, CatalogEntry::name)
+            .contains(tuple(CatalogEntry.Kind.API, "orders-api"));
+        assertThat(outcome.findings()).extracting(SystemFinding::category, SystemFinding::subject)
+            .containsExactly(tuple(SystemFinding.Category.CATALOG_REFERENCE_MISSING,
+                "https://github.com/example/catalog/blob/missing/apis.yaml"),
+                tuple(SystemFinding.Category.CATALOG_REFERENCE_MISSING, "https://wiki.example.com/catalog.yaml"));
+        assertThat(outcome.findings().getFirst().message()).contains("no such branch",
+            "deployments.repositories");
+        assertThat(outcome.findings().get(1).message()).contains("deployments.catalogs");
+    }
 }

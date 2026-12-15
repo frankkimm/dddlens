@@ -425,6 +425,7 @@ PROCESS_MODEL_INCOMPLETE
 PROCESS_NOT_DEPLOYED
 PROCESS_MODEL_UNREADABLE
 PROCESS_PATTERN_UNUSED
+ADAPTER_OUTSIDE_PACKAGE
 ]
 // !!! de.kimmlingen.dddlens.domain.finding.Severity !!!
 [<V> ⟦d:dom⟧ Severity <<Enum>> |

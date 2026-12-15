@@ -166,6 +166,27 @@ system:
 The system page shows the component diagram and the context map; images that cannot be rendered become findings of
 the system overview.
 
+### Systems of the boxes
+
+When applications, frontends or external systems name the system they belong to (`system` in the workspace file or
+`spec.system` in the software catalogue, see [workspace.md](workspace.md#systems-of-the-boxes)), the context map and
+the component diagram draw the **outline** of each box in the color of its system; the fill and the stereotypes keep
+showing kind and classification. A planned external system keeps its dashed line, in the color of its system.
+
+- nomnoml gets one style per kind and system that is used (`stroke=<color>`); nomnoml draws every line 3 px wide.
+  PlantUML gets the color per element (`#<fill>;line:<color>`) and the hidden stereotype `<<outlined>>` (planned:
+  `<<outlineddashed>>`), whose style draws the outline 3 px wide (planned: dashed). The web UI draws the outline 3 px
+  wide as well.
+- Both diagrams get a legend that names each system by its title in its color (PlantUML: bold colored text on white), _without system_ only if a box has
+  none next to boxes with one, and the sentence that each box is a bounded context of its own.
+- The colors come from a palette of eight dark colors of clearly different hues: blue `#0A47B5`, orange `#853D00`,
+  green `#0F5E12`, purple `#6F27A8` and red `#A3111B` first, as they differ most, then teal `#00595C`, magenta
+  `#93166F` and olive `#525500`, given to the systems in the order of their names. nomnoml writes the text of a box
+  in the color of its outline, so each color keeps a contrast of at least 4.5:1 (WCAG AA) against every fill of the
+  boxes, the strong green of the core domain included. The web UI and the page of the overview use the same colors;
+  on a dark surface the web UI lightens them (55 % of the color, 45 % white).
+  Without any system the diagrams look as before.
+
 ## Icons of the resources
 
 The trees of resources ([operations.md](operations.md)) draw each resource with the icon of its kind. The icons of

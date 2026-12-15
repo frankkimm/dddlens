@@ -307,3 +307,13 @@ sections; without them the file stays as it was.
 | `catalog` | `entries[]` of the software catalogue (Backstage) with `kind`, `name`, `owner`, `system`, `provides`, `consumes`, `file`, and `applications` (application → component) |
 
 Secrets appear with their name and keys only, never with values.
+
+## Contracts and systems in `system.json`
+
+| Section | Content |
+|---|---|
+| `apiContracts[]` | each OpenAPI description of the workspace as a contract ([workspace.md](workspace.md#specifications-as-contracts)): `name`, `source` (relative to the workspace file, also for a file the catalogue names), `base` (the base path of the server), `version` (`info.version`, if given; two descriptions are one contract with the same source or else the same title and version), `operations` (`operationId`, `method`, `path`), `origins` (`type` `workspace`, `consumed`, `catalog` or `frontend` with `application`, `entity` and `file`, or `frontend`), `providers` (`application`, `declared`, `analysed` and per operation the `endpoint`, `endpointPath`, the `stage` of the match and `ambiguous`), `users` (`participant`, `declared`, `via` with `type` `client`, `processStep`, `frontend` or `declaration` and the client, process and step, and the reached `operations`) and `deviations` (`kind`, `application`, `subject`) |
+| `systems[]` | the systems of the boxes: `name`, `title`, `origin` (`workspace` or `catalog`) and `color`; left out without systems |
+| `participants[].system`, `frontends[].system` | the system of an application, external system or frontend; left out without one |
+
+Readers of older exports take missing sections as empty.

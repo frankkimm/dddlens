@@ -129,6 +129,25 @@ class YamlConfigurationAdapterTest {
     }
 
     @Test
+    @DisplayName("rejects a key given twice with file, line and key")
+    void shouldRejectDuplicateKey() throws IOException {
+        final Path file = write("""
+            version: 1
+            basePackage: com.example
+            scope:
+              packages: [domain..]
+            scope:
+              packages: [application..]
+            """);
+
+        assertThatThrownBy(() -> adapter.load(file))
+            .isInstanceOf(DddlensException.class)
+            .hasMessageContaining("DDDLENS-001")
+            .hasMessageContaining(file.getFileName() + " at line 5")
+            .hasMessageContaining("key 'scope' is given twice in the same section");
+    }
+
+    @Test
     @DisplayName("rejects an unknown role with its position")
     void shouldRejectUnknownRole() throws IOException {
         final Path file = write("""

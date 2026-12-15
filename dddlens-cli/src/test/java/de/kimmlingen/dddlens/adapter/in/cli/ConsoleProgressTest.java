@@ -148,17 +148,19 @@ class ConsoleProgressTest {
     }
 
     @Test
-    @DisplayName("writes the outcome of the system overview in ASCII")
+    @DisplayName("writes the outcome of the system overview in ASCII, with its folder only if it was written")
     void shouldWriteSystemOverview() {
         final ConsoleProgress progress = progress(false, 80);
 
         progress.systemFinished(new SystemResult(DIR.resolve("system"), null, 2, 0, null, false));
+        progress.systemFinished(new SystemResult(DIR.resolve("system"), null, 3, 1, null, false));
         progress.systemFinished(SystemResult.failed(DIR.resolve("system"), "boom"));
         progress.systemFinished(SystemResult.skippedForSelection());
 
         assertThat(text.toString().lines().toList()).containsExactly(
             "[system] overview with findings - 2 finding(s) -> system/",
-            "[system] overview failed - boom -> system/",
+            "[system] overview written - 1 error finding(s) -> system/",
+            "[system] overview failed - boom",
             "[system] overview not made in this run (selected applications only)");
     }
 

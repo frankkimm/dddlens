@@ -70,15 +70,25 @@ public record SystemResult(Path output, Path report, long findingCount, long err
     /**
      * Outcome as short English text for summaries and the entry page.
      *
-     * @return e.g. {@code successful} or {@code with findings – 2 finding(s)}
+     * @return e.g. {@code successful}, {@code with findings – 2 finding(s)}, {@code written – 1 error finding(s)} for an
+     *         overview written with error findings, or {@code failed – <cause>} for one that could not be written
      */
     public String describe() {
         return switch (outcome()) {
             case SUCCESSFUL -> "successful";
             case WITH_FINDINGS -> "with findings – " + findingCount + " finding(s)";
-            case FAILED -> failure != null ? "failed – " + failure : "failed – " + errorCount + " error finding(s)";
+            case FAILED -> failure != null ? "failed – " + failure : "written – " + errorCount + " error finding(s)";
             case SKIPPED -> "not made in this run (selected applications only)";
         };
+    }
+
+    /**
+     * Whether the overview was written to its folder: made and not stopped by a failure, also with error findings.
+     *
+     * @return {@code true} if its folder holds it
+     */
+    public boolean written() {
+        return output != null && !skipped && failure == null;
     }
 
     /**

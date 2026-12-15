@@ -1,0 +1,69 @@
+# Example of the specifications of HTTP operations as contracts of the system: the order service offers the
+# Orders API and uses the Payment API, the payment service offers it and calls a bank, the invoicing service books
+# at the ledger from a step of its process, and the web shop calls the order and the payment service.
+# What the example shows on the page of each specification:
+#   - providers named under apis, matched with and without the base path of the server (/api)
+#   - users found in the code (clients, a step of a process, the web shop) and users named under consumesApis
+#   - deviations: an operation without endpoint (listOrders), an endpoint without specification (GET /bookings),
+#     a specification nobody uses (Reports API), a named use without client (Archive API)
+#   - the Bank API of a partner system: no application offers it, the payment service calls it with its client
+# Install the examples first, then run from this folder:
+#   mvn -f ../pom.xml install
+#   dddlens run
+# dddlens-workspace-catalog.yaml takes the specifications from a software catalogue instead.
+version: 1
+system:
+  output: target/system
+applications:
+  - name: order-adapters
+    version: 0.4.0
+    analysis: de.kimmlingen.dddlens:example-order-adapters
+    config: ../order-adapters/dddlens.yaml
+    output: target/order-adapters
+    apis:
+      - specs/orders-api.yaml
+    consumesApis:
+      - specs/payment-api.yaml
+  - name: payment
+    version: 0.4.0
+    analysis: de.kimmlingen.dddlens:example-payment
+    config: ../payment/dddlens.yaml
+    output: target/payment
+    apis:
+      - specs/payment-api.yaml
+    consumesApis:
+      - specs/bank-api.yaml
+  - name: invoicing
+    version: 0.4.0
+    analysis: de.kimmlingen.dddlens:example-process-client
+    config: ../process-client/dddlens.yaml
+    output: target/invoicing
+    consumesApis:
+      - specs/ledger-api.yaml
+      - specs/archive-api.yaml
+  - name: ledger
+    version: 0.4.0
+    analysis: de.kimmlingen.dddlens:example-contracts-ledger
+    config: ../contracts-ledger/dddlens.yaml
+    output: target/ledger
+    apis:
+      - specs/ledger-api.yaml
+      - specs/reports-api.yaml
+frontends:
+  - name: shop-web
+    directory: ../shop-web
+    apis:
+      - ../shop-web/api/orders-api.yaml
+      - ../shop-web/api/payment-api.yaml
+    prefixes:
+      - { prefix: /api/orders-service, application: order-adapters, rewrite: "" }
+      - { prefix: /api/payment-service, application: payment, rewrite: "" }
+externalSystems:
+  - name: bank
+    kind: partner
+    description: Bank that carries out the transfers
+relations:
+  - from: payment
+    client: BankRestClient
+    to: bank
+    kind: conformist

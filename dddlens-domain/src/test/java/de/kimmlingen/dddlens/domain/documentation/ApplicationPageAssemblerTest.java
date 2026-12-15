@@ -249,6 +249,47 @@ class ApplicationPageAssemblerTest {
             assertThat(table(outbound, 0).rows().get(1).get(3).text()).isEqualTo(Text.of(TextKey.TABLES, "orders"));
             assertThat(cells(table(outbound, 0).rows().get(2))).endsWith("payment");
         }
+
+        @Test
+        @DisplayName("embeds the diagram of each single adapter in a subsection of its own, as for the aggregates")
+        void shouldListDetailDiagrams() {
+            final ApplicationPageInput plain = input();
+            final List<DiagramSpec> diagrams = new ArrayList<>(plain.diagrams());
+            diagrams.add(new DiagramSpec("adapter-in-overview", DiagramKind.ADAPTER_IN_OVERVIEW, "Inbound adapters",
+                List.of()));
+            diagrams.add(new DiagramSpec("adapter-in-OrderResource", DiagramKind.ADAPTER_IN_DETAIL, "OrderResource",
+                List.of(CONTROLLER)));
+            diagrams.add(new DiagramSpec("adapter-out-PaymentClientAdapter", DiagramKind.ADAPTER_OUT_DETAIL,
+                "PaymentClientAdapter", List.of(PAYMENT_ADAPTER)));
+            diagrams.add(new DiagramSpec("adapter-out-OrderJpaAdapter", DiagramKind.ADAPTER_OUT_DETAIL,
+                "OrderJpaAdapter", List.of(JPA_ADAPTER)));
+            final Section ports = section(page(new ApplicationPageInput(plain.model(), plain.header(),
+                plain.basePackage(), diagrams, plain.useCaseViews(), plain.unused(), plain.sections(),
+                plain.handovers(), plain.systemPage())), SectionId.PORTS_AND_ADAPTERS);
+            final Section inbound = ports.subsections().get(0);
+            final Section outbound = ports.subsections().get(1);
+
+            assertThat(inbound.blocks().get(0)).isInstanceOf(Block.DiagramRef.class);
+            assertThat(inbound.subsections()).singleElement().satisfies(detail -> {
+                assertThat(detail.anchor()).isEqualTo("adapter-in-orderresource");
+                assertThat(detail.title()).isEqualTo(Text.of(TextKey.SUB_ADAPTER, "OrderResource"));
+                assertThat(detail.blocks()).containsExactly(new Block.DiagramRef(
+                    "ADAPTER_IN_DETAIL:adapter-in-OrderResource", Text.of(TextKey.CAPTION_ADAPTER, "OrderResource")));
+            });
+            assertThat(outbound.subsections()).flatExtracting(Section::blocks).containsExactly(
+                new Block.DiagramRef("ADAPTER_OUT_DETAIL:adapter-out-OrderJpaAdapter",
+                    Text.of(TextKey.CAPTION_ADAPTER, "OrderJpaAdapter")),
+                new Block.DiagramRef("ADAPTER_OUT_DETAIL:adapter-out-PaymentClientAdapter",
+                    Text.of(TextKey.CAPTION_ADAPTER, "PaymentClientAdapter")));
+        }
+
+        @Test
+        @DisplayName("adds no subsections of single adapters without their diagrams")
+        void shouldOmitDetailsWithoutDiagrams() {
+            final Section ports = section(page(input()), SectionId.PORTS_AND_ADAPTERS);
+
+            assertThat(ports.subsections()).flatExtracting(Section::subsections).isEmpty();
+        }
     }
 
     @Nested

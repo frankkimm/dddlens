@@ -1,0 +1,30 @@
+#direction: right
+#spacing: 120
+#padding: 16
+#.application: fill=#D5E8D4 bold
+#.notanalysed: fill=#F8CECC bold dashed
+#.frontend: fill=#DAE8FC bold
+#.partner: fill=#EAEAEA bold
+#.client: fill=#FFFFFF
+#.LG:fill=#FFFFFF italic
+[<LG> Legend |
+[<application> analysed application]
+[<database> database (found in the code: kind of access on the connection)]
+|
+-> derived from the code
+X? — client without matching interface; X is the partner system of its configuration, else the client
+]
+[<application> library-branch]
+[library-branch] - [<lollipop> ShelfController]
+[<database> library-branch database]
+[<application> library-stock]
+[library-stock] - [<lollipop> StockController]
+[<database> library-stock database]
+[library-branch] - [<client> StockClient]
+[<client> StockClient] -> [<lollipop> StockController]
+[library-branch] - [<client> ShelfService]
+[<client> ShelfService] -> [<lollipop> StockController]
+[library-branch] - [<client> ReviewsClient]
+[<client> ReviewsClient] -> [<socket> reviews?]
+[library-branch] -> JPA [library-branch database]
+[library-stock] -> JPA [library-stock database]

@@ -19,14 +19,33 @@ class OverviewAcceptanceTest {
     @Test
     @DisplayName("keeps the derived images and the README sections up to date")
     void shouldKeepTheOverviewUpToDate() throws Exception {
+        final String output = check("scripts/Overview.java");
+
+        assertThat(output).contains("overview is up to date");
+    }
+
+    @Test
+    @DisplayName("keeps the slim overview images up to date with their source")
+    void shouldKeepTheSlimOverviewUpToDate() throws Exception {
+        final String output = check("scripts/OverviewSlim.java");
+
+        assertThat(output).contains("slim overview is up to date");
+    }
+
+    /**
+     * Runs a generator of the overview with {@code --check} in the root of the repository.
+     *
+     * @param script the generator, relative to the root
+     * @return its output; the exit code is checked to be 0
+     */
+    private static String check(final String script) throws Exception {
         final Path root = Path.of("..").toAbsolutePath().normalize();
         final Path java = Path.of(System.getProperty("java.home"), "bin", "java");
-        final Process process = new ProcessBuilder(List.of(java.toString(), "scripts/Overview.java", "--check", "."))
+        final Process process = new ProcessBuilder(List.of(java.toString(), script, "--check", "."))
             .directory(root.toFile()).redirectErrorStream(true).start();
         final String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         assertThat(process.waitFor(2, TimeUnit.MINUTES)).as("finished").isTrue();
-
         assertThat(process.exitValue()).as(output).isZero();
-        assertThat(output).contains("overview is up to date");
+        return output;
     }
 }

@@ -20,19 +20,42 @@ import java.util.stream.Stream;
 
 /**
  * The central folder of dddlens in the file system: sums and empties {@code cache/} and writes the start scripts into
- * {@code bin/}. The program a script starts is the archive the running process was started from with {@code -jar}: the
- * command line ({@code dddlens-cli*.jar}) or the web UI ({@code dddlens-ui*.jar}).
+ * {@code bin/}. The scripts {@code dddlens} and {@code dddlens.cmd} start the start artifact the running process was
+ * started from ({@code java -jar dddlens-<version>.jar}, which names itself in the system property
+ * {@value #LAUNCHER_PROPERTY}): {@code dddlens <command>} the command line, {@code dddlens ui} the web UI. A start
+ * from the offline archive passes its bundled repository ({@value #BUNDLED_PROPERTY}) on to the scripts. The scripts
+ * {@code dddlens-ui} and {@code dddlens-ui.cmd} earlier versions wrote are removed when dddlens wrote them.
  */
 public class MachineFolderAdapter implements MachineFolderPort {
 
-    /** JVM options of the scripts, as in the scripts of the distribution: GraalJS loads native code. */
+    /** System property in which the start artifact names its jar. */
+    static final String LAUNCHER_PROPERTY = "dddlens.launcher.jar";
+
+    /** System property with the bundled repository of the offline archive or the image. */
+    static final String BUNDLED_PROPERTY = "dddlens.repository.bundled";
+
+    /** JVM options of the scripts, as in the scripts of the offline archive: GraalJS loads native code. */
     private static final String OPTIONS = "--enable-native-access=ALL-UNNAMED --sun-misc-unsafe-memory-access=allow";
+
+    /** Name of the scripts. */
+    private static final String NAME = "dddlens";
+
+    /** Start scripts of the web UI earlier versions wrote into {@code bin/}. */
+    private static final List<String> EARLIER_SCRIPTS = List.of("dddlens-ui", "dddlens-ui.cmd");
+
+    /** What the first lines of a start script dddlens wrote say, in lower case. */
+    private static final String MARK = "written by dddlens";
+
+    /** How many lines at the top of a script are searched for the mark. */
+    private static final int HEADER_LINES = 3;
 
     private final DddlensHome home;
 
     private final String origin;
 
-    private final String command;
+    private final Path launcher;
+
+    private final Path bundled;
 
     private final Map<String, String> environment;
 
@@ -44,7 +67,7 @@ public class MachineFolderAdapter implements MachineFolderPort {
     public MachineFolderAdapter() {
         this(DddlensHome.current(), origin(System.getProperty(DddlensHome.PROPERTY), System.getenv(),
             new UserSettingsAdapter(UserSettingsAdapter.STARTED, Map.of(), "").read().home()),
-            System.getProperty("sun.java.command", ""), System.getenv(),
+            path(System.getProperty(LAUNCHER_PROPERTY)), path(System.getProperty(BUNDLED_PROPERTY)), System.getenv(),
             System.getProperty("os.name", ""));
     }
 
@@ -53,17 +76,29 @@ public class MachineFolderAdapter implements MachineFolderPort {
      *
      * @param home        the central folder
      * @param origin      what named it
-     * @param command     the command line of the process, first the archive started with {@code -jar}
+     * @param launcher    the start artifact the process was started from, or {@code null}
+     * @param bundled     the bundled repository of the start, or {@code null}
      * @param environment environment variables
      * @param os          name of the operating system as in {@code os.name}
      */
-    MachineFolderAdapter(final DddlensHome home, final String origin, final String command,
+    MachineFolderAdapter(final DddlensHome home, final String origin, final Path launcher, final Path bundled,
             final Map<String, String> environment, final String os) {
         this.home = home;
         this.origin = origin;
-        this.command = command == null ? "" : command;
+        this.launcher = launcher;
+        this.bundled = bundled;
         this.environment = Map.copyOf(environment);
         this.windows = os.toLowerCase(Locale.ROOT).startsWith("windows");
+    }
+
+    /**
+     * A path from a system property.
+     *
+     * @param value the value, or {@code null}
+     * @return the absolute path; {@code null} for a missing or blank value
+     */
+    static Path path(final String value) {
+        return value == null || value.isBlank() ? null : Path.of(value.strip()).toAbsolutePath().normalize();
     }
 
     /**
@@ -89,7 +124,7 @@ public class MachineFolderAdapter implements MachineFolderPort {
     public MachineFolder describe() {
         return new MachineFolder(home.root(), origin, home.cache(), size(home.cache()), mavenRepository(
             System.getProperty(UserSettingsAdapter.MAVEN_PROPERTY), System.getProperty("user.home", "")),
-            scripts(List.of()));
+            scripts(List.of(), List.of()));
     }
 
     /**
@@ -118,41 +153,54 @@ public class MachineFolderAdapter implements MachineFolderPort {
      */
     @Override
     public StartScripts installStartScripts() {
-        final Path archive = archive(command);
         final List<Path> written = new ArrayList<>();
-        if (archive != null) {
-            final String name = archive.getFileName().toString().startsWith("dddlens-ui") ? "dddlens-ui" : "dddlens";
+        final List<Path> removed = new ArrayList<>();
+        if (launcher != null) {
             try {
                 Files.createDirectories(home.bin());
-                final Path shell = home.bin().resolve(name);
-                Files.writeString(shell, shell(archive, name), StandardCharsets.UTF_8);
+                final Path shell = home.bin().resolve(NAME);
+                Files.writeString(shell, shell(launcher, bundled), StandardCharsets.UTF_8);
                 shell.toFile().setExecutable(true, false);
                 written.add(shell);
-                final Path batch = home.bin().resolve(name + ".cmd");
-                Files.writeString(batch, batch(archive, name), StandardCharsets.UTF_8);
+                final Path batch = home.bin().resolve(NAME + ".cmd");
+                Files.writeString(batch, batch(launcher, bundled), StandardCharsets.UTF_8);
                 written.add(batch);
+                removed.addAll(removeEarlierScripts(home.bin()));
             } catch (final IOException e) {
                 throw new DddlensException(DddlensException.OUTPUT_FAILED, "cannot write the start scripts to "
                     + home.bin() + ": " + e.getMessage(), e);
             }
         }
-        return scripts(written);
+        return scripts(written, removed);
     }
 
     /**
-     * The archive a command line starts with {@code -jar}, if it is one of dddlens.
+     * Removes the start scripts of the web UI that earlier versions wrote; {@code dddlens ui} replaces them. A file of
+     * that name that dddlens did not write, recognised by the missing mark in its first lines, stays.
      *
-     * @param command the command line of the process
-     * @return the archive, absolute; {@code null} for another start, e.g. from the classes of a build
+     * @param bin the folder of the start scripts
+     * @return the scripts removed
+     * @throws IOException if a script cannot be read or removed
      */
-    static Path archive(final String command) {
-        final String first = command.strip().split("\\s+", 2)[0];
-        if (!first.endsWith(".jar")) {
-            return null;
+    static List<Path> removeEarlierScripts(final Path bin) throws IOException {
+        final List<Path> removed = new ArrayList<>();
+        for (final String name : EARLIER_SCRIPTS) {
+            final Path script = bin.resolve(name);
+            if (Files.isRegularFile(script) && writtenByDddlens(script)) {
+                Files.delete(script);
+                removed.add(script);
+            }
         }
-        final String name = Path.of(first).getFileName().toString();
-        return name.startsWith("dddlens-cli") || name.startsWith("dddlens-ui")
-            ? Path.of(first).toAbsolutePath().normalize() : null;
+        return removed;
+    }
+
+    private static boolean writtenByDddlens(final Path script) throws IOException {
+        try (Stream<String> lines = Files.lines(script, StandardCharsets.UTF_8)) {
+            return lines.limit(HEADER_LINES).anyMatch(line -> line.toLowerCase(Locale.ROOT).contains(MARK));
+        } catch (final UncheckedIOException e) {
+            // a file that is no text of UTF-8 is none of the scripts
+            return false;
+        }
     }
 
     /**
@@ -168,7 +216,7 @@ public class MachineFolderAdapter implements MachineFolderPort {
             : Path.of(userHome, ".m2", "repository");
     }
 
-    private StartScripts scripts(final List<Path> written) {
+    private StartScripts scripts(final List<Path> written, final List<Path> removed) {
         final Path bin = home.bin();
         final String path = environment.getOrDefault("PATH", environment.getOrDefault("Path", ""));
         boolean onPath = false;
@@ -181,23 +229,29 @@ public class MachineFolderAdapter implements MachineFolderPort {
         }
         final String hint = windows ? "setx PATH \"%PATH%;" + bin + "\""
             : "export PATH=\"" + bin + ":$PATH\"   # e.g. in ~/.profile";
-        return new StartScripts(bin, written, hint, onPath);
+        return new StartScripts(bin, written, removed, hint, onPath);
     }
 
-    private static String shell(final Path archive, final String name) {
+    private static String shell(final Path launcher, final Path bundled) {
+        final String repository = bundled == null ? ""
+            : " \"-D" + BUNDLED_PROPERTY + "=" + bundled.toString().replace('\\', '/') + "\"";
         return "#!/bin/sh\n"
-            + "# Starts " + name + ", written by dddlens into the central folder. Further JVM options in DDDLENS_OPTS.\n"
+            + "# Starts dddlens: dddlens <command> the command line, dddlens ui the web UI.\n"
+            + "# Written by dddlens into the central folder. Further JVM options in DDDLENS_OPTS.\n"
             + "if [ -n \"$JAVA_HOME\" ]; then\n    JAVA=\"$JAVA_HOME/bin/java\"\nelse\n    JAVA=java\nfi\n"
             + "# shellcheck disable=SC2086\n"
-            + "exec \"$JAVA\" " + OPTIONS + " $DDDLENS_OPTS -jar \"" + archive.toString().replace('\\', '/') + "\" \"$@\"\n";
+            + "exec \"$JAVA\" " + OPTIONS + repository + " $DDDLENS_OPTS -jar \""
+            + launcher.toString().replace('\\', '/') + "\" \"$@\"\n";
     }
 
-    private static String batch(final Path archive, final String name) {
+    private static String batch(final Path launcher, final Path bundled) {
+        final String repository = bundled == null ? "" : " \"-D" + BUNDLED_PROPERTY + "=" + bundled + "\"";
         return "@echo off\r\n"
-            + "rem Starts " + name + ", written by dddlens into the central folder. Further JVM options in DDDLENS_OPTS.\r\n"
+            + "rem Starts dddlens: dddlens <command> the command line, dddlens ui the web UI.\r\n"
+            + "rem Written by dddlens into the central folder. Further JVM options in DDDLENS_OPTS.\r\n"
             + "setlocal\r\n"
             + "if defined JAVA_HOME (set \"JAVA=%JAVA_HOME%\\bin\\java\") else (set \"JAVA=java\")\r\n"
-            + "\"%JAVA%\" " + OPTIONS + " %DDDLENS_OPTS% -jar \"" + archive + "\" %*\r\n"
+            + "\"%JAVA%\" " + OPTIONS + repository + " %DDDLENS_OPTS% -jar \"" + launcher + "\" %*\r\n"
             + "exit /b %ERRORLEVEL%\r\n";
     }
 

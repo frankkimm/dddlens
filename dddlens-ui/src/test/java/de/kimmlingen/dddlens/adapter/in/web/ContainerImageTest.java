@@ -44,13 +44,21 @@ class ContainerImageTest {
         assertThat(lines).filteredOn(line -> line.startsWith("ENV ") || line.startsWith("ARG ")).noneMatch(
             line -> Pattern.compile("(?i)password|token|secret|credential|apikey").matcher(line).find());
         assertThat(lines).filteredOn(line -> line.startsWith("COPY ")).allSatisfy(line -> assertThat(line)
-            .containsAnyOf("dddlens-ui.jar", "repository /opt/dddlens/", "preloaded.txt")
+            .containsAnyOf("dddlens.jar /opt/dddlens/dddlens.jar", "bin /opt/dddlens/bin", "repository /opt/dddlens/",
+                "preloaded.txt")
             .doesNotContain("settings.xml").doesNotContain(".git"));
-        // the repository of the image is complete without network access, or the image is not built
-        assertThat(lines).anyMatch(line -> line.startsWith("RUN java -cp /opt/dddlens/dddlens-ui.jar "
-            + "de.kimmlingen.dddlens.bootstrap.RepositoryCheck"));
+        // the repository of the image is complete without network access, or the image is not built: the start
+        // artifact resolves web UI and command line from it offline, the check every coordinate of preloaded.txt
+        final String dockerfile = Files.readString(DOCKERFILE, StandardCharsets.UTF_8);
+        assertThat(dockerfile).contains("-Ddddlens.repository.bundled=/opt/dddlens/repository",
+            "-jar /opt/dddlens/dddlens.jar --prepare", "<offline>true</offline>",
+            "de.kimmlingen.dddlens.bootstrap.RepositoryCheck /opt/dddlens/repository /opt/dddlens/preloaded.txt");
         assertThat(lines).anyMatch(line -> line.startsWith("ENTRYPOINT ") && line.contains("cp -R $keep /opt/dddlens/"
             + "repository/.") && line.contains("--update=none") && line.contains("exec java"));
+        // the web UI through the start artifact; the command line on the PATH
+        assertThat(lines).anyMatch(line -> line.startsWith("ENTRYPOINT ")
+            && line.contains("-jar /opt/dddlens/dddlens.jar ui \\\"$@\\\""));
+        assertThat(lines).anyMatch(line -> line.startsWith("PATH=/opt/dddlens/bin:$PATH"));
         // no warning of Java about native access and no "ERROR StatusLogger" of the Log4j API at the start
         assertThat(lines).anyMatch(line -> line.startsWith("ENTRYPOINT ")
             && line.contains("--enable-native-access=ALL-UNNAMED")
@@ -89,7 +97,11 @@ class ContainerImageTest {
             "<argument>PACKAGES=${dddlens.container.packages}</argument>",
             // the parent of the modules belongs to the repository of the image, which every build checks
             "dddlens-parent/${project.version}/dddlens-parent-${project.version}.pom",
-            "<id>container-repository-check</id>");
+            "<id>container-repository-prepare</id>", "<argument>--prepare</argument>",
+            "<id>container-repository-check</id>",
+            // the offline archive with the native libraries of Helm for every platform, never deployed
+            "<id>offline-archive</id>", "<attach>false</attach>", "<artifactId>darwin-arm64</artifactId>",
+            "<artifactId>windows-amd64</artifactId>");
         assertThat(licenses).contains("eclipse-temurin:25-jre", "Classpath Exception");
     }
 
@@ -142,6 +154,8 @@ class ContainerImageTest {
         assertThat(output).as("no warning at the start").isEmpty();
         assertThat(home.resolve("m2/org/example/lib/1.0/lib-1.0.jar")).hasContent("from the image");
         assertThat(known).hasContent("downloaded before");
+        // the temporary folder of java.io.tmpdir exists before Java starts, also on a new, empty volume
+        assertThat(home.resolve("tmp")).isDirectory();
     }
 
     @Test

@@ -8,6 +8,9 @@ import de.kimmlingen.dddlens.domain.export.ExportedSystem.Participant;
 import de.kimmlingen.dddlens.domain.process.ProcessDelivery;
 import de.kimmlingen.dddlens.domain.process.StepCall;
 import de.kimmlingen.dddlens.domain.system.ContractChannelDrawing;
+import de.kimmlingen.dddlens.domain.system.MemberRef;
+import de.kimmlingen.dddlens.domain.system.SystemGroups;
+import de.kimmlingen.dddlens.domain.system.SystemMembership;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -40,6 +43,35 @@ class SystemExportReaderAdapterTest {
             assertThat(link.kind()).isEqualTo("conformist");
             assertThat(link.kindOrigin()).isEqualTo("declared");
         });
+    }
+
+    @Test
+    @DisplayName("liest die Systeme der Kästen tolerant")
+    void shouldReadSystemsOfTheBoxes() {
+        final ExportedSystem system = reader.read("""
+            {"formatVersion": 1,
+             "systems": [{"name": "billing", "title": "Billing", "origin": "catalog", "color": "#6f27a8"},
+               {"name": "shop", "color": "#123456"}, {"title": "without name"}],
+             "participants": [{"name": "payment", "type": "application", "status": "analysed", "system": "billing"},
+               {"name": "bank", "type": "external", "kind": "partner", "system": "billing"},
+               {"name": "audit", "type": "external", "kind": "partner", "system": "unknown"},
+               {"name": "archive", "type": "application", "status": "analysed"}],
+             "frontends": [{"name": "shop-web", "system": "shop"}]}
+            """, "now");
+
+        assertThat(system.groups().systems()).extracting(SystemMembership::system, SystemMembership::title,
+            SystemMembership::origin, member -> member.color().hex()).containsExactly(
+                org.assertj.core.groups.Tuple.tuple("billing", "Billing", SystemMembership.Origin.CATALOG,
+                    "#6F27A8"),
+                org.assertj.core.groups.Tuple.tuple("shop", "shop", SystemMembership.Origin.WORKSPACE, "#853D00"));
+        assertThat(system.groups().of(MemberRef.application("payment"))).map(SystemMembership::system)
+            .contains("billing");
+        assertThat(system.groups().of(MemberRef.external("bank"))).isPresent();
+        assertThat(system.groups().of(MemberRef.external("audit"))).isEmpty();
+        assertThat(system.groups().of(MemberRef.application("archive"))).isEmpty();
+        assertThat(system.groups().of(MemberRef.frontend("shop-web"))).map(SystemMembership::system)
+            .contains("shop");
+        assertThat(reader.read("{\"formatVersion\": 1}", "now").groups()).isEqualTo(SystemGroups.NONE);
     }
 
     @Test

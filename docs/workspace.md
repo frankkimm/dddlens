@@ -9,7 +9,7 @@ workspace file links all results.
 
 Two accesses run a workspace file with the same outputs:
 
-- the **command line** `dddlens run` (distribution `dddlens-cli-<version>-bin.zip`),
+- the **command line** `dddlens run` (start artifact `dddlens-<version>.jar`, see [Command line](#command-line)),
 - the **Maven goal** `dddlens:workspace`, which needs no project.
 
 The goal `dddlens:diagram` inside a build stays as it is; for the same classes it writes the same files.
@@ -53,14 +53,16 @@ applications:
 | `applications[].strict` | no | boolean | as the plugin parameter `strict` |
 | `applications[].directory` | no | path | project directory with the root `pom.xml` or a Gradle build or project; with `repository` a folder inside the copy ([sources.md](sources.md#gradle-projects)) |
 | `applications[].source` | no | `auto`, `classes`, `sources` | classes of the build or sources of the project; default `auto` ([sources.md](sources.md)) |
-| `applications[].repository` | no | `url` and `commit` (full hash) or `tag` | repository that dddlens fetches at this state ([sources.md](sources.md)) |
+| `applications[].repository` | no | `url` and `commit` (full hash) or `tag` | repository that dddlens fetches at this state ([sources.md](sources.md)); a local path as `url` is relative to the workspace file |
 | `applications[].commit`, `applications[].tag` | no | full hash or tag | with `directory`: the fixed state that every run analyses, in a copy of its own below `checkouts`; the project directory stays as it is. A project directory at that commit without local changes is taken itself, with its classes. The directory must be the root of a git repository. Recording a run writes the analysed commit here (a tag stays); `--current` analyses what the directory has checked out |
 | `applications[].basePackage` | no | package name | base package the analysis takes instead of determining it, e.g. when the repository also holds libraries of its own; a `--base-package` given on the command line wins |
 | `applications[].excludeModules` | no | list of artifacts | modules of the project (`directory` or `repository`) that are neither analysed nor on the class path and do not appear among the modules, e.g. a module for local experiments; an excluded module that collects others excludes them too |
-| `applications[].apis` | no | list of paths, URLs or `artifact:` coordinates | OpenAPI and AsyncAPI descriptions the application carries out or uses, recognised by their content; a jar with `META-INF/openapi.yaml` or `META-INF/asyncapi.yaml` ([events.md](events.md#asyncapi-as-contract)) |
+| `applications[].apis` | no | list of paths, URLs or `artifact:` coordinates | OpenAPI and AsyncAPI descriptions the application carries out or uses, recognised by their content; a jar with `META-INF/openapi.yaml` or `META-INF/asyncapi.yaml` ([events.md](events.md#asyncapi-as-contract)). AsyncAPI descriptions take effect; an OpenAPI description becomes a contract of the system with the application as its declared provider ([Specifications as contracts](#specifications-as-contracts)) |
+| `applications[].consumesApis` | no | list of paths, URLs or `artifact:` coordinates | OpenAPI descriptions the application uses, in the same forms as `apis`; the application is listed as declared user, its clients are checked against the description, and without a client calling it the finding `consumed-contract-without-client` (DDDLENS-191) is written |
 | `applications[].processes` | no | list of paths, `repository` with `url` and `commit`/`tag` (optional `directory`), or `artifact:` coordinates | further sources of BPMN models of the application, e.g. the repository of its modellers ([processes.md](processes.md#where-the-models-come-from)) |
 | `applications[].channels` | no | list of `key` and `contract` | assigns a channel of the code (configuration key or name) to a contract channel, where message type and address do not decide; written by _Fix …_ in the web UI ([events.md](events.md#assigning-channels)) |
 | `applications[].deployment` | no | `images`, `charts` | images and charts of the application, only when catalogue and image name are not enough to assign the resources of its deliveries ([operations.md](operations.md)) |
+| `applications[].system` | no | text `[A-Za-z0-9._-]+` | the system the application belongs to, e.g. a product system of the catalogue; wins over `spec.system` of its component in the catalogue ([Systems of the boxes](#systems-of-the-boxes)). Not to be confused with the top-level block `system`, which configures the overview |
 | `checkouts` | no | path | folder for fetched repositories; default `.dddlens/repositories` |
 | `deployments` | no | `sources`, `repositories`, `environments`, `timeout`, `helm`, `buildDependencies` | how the applications are delivered: Argo CD definitions or charts with values per environment, read from Git and rendered locally ([operations.md](operations.md)) |
 | `catalogs` | no | list of paths | further files of a software catalogue (Backstage `catalog-info.yaml`) besides the one in the folder of each application ([operations.md](operations.md)) |
@@ -90,12 +92,27 @@ under `analysis` and the further dependencies of the module under `classpath`.
 
 ## Command line
 
-Unpack `dddlens-cli-<version>-bin.zip` anywhere and run `bin/dddlens` (`bin\dddlens.cmd` on Windows). Java 25 is
-needed, from `JAVA_HOME` or the `PATH`; further JVM options go into `DDDLENS_OPTS`.
+The start artifact `dddlens-<version>.jar` (Maven Central `de.kimmlingen.dddlens:dddlens`, or a GitHub release)
+starts the command line with every first argument but `ui`, which starts the web UI. Java 25 is needed.
+
+- **First start.** It loads the command line of its version through Maven, with `~/.m2/settings.xml`: in a company
+  network a mirror of the repository manager (`<mirrorOf>*</mirrorOf>`), the proxy and the servers with their
+  credentials apply as in every Maven build (`-Dmaven.settings=<file>` names other settings, `-Dmaven.repo.local`
+  another local repository). It remembers the class path in `launcher/<version>/` of the central folder.
+- **Later starts** read the remembered class path and need no network. If a jar of it is gone (e.g. a cleaned local
+  repository), it resolves once again; without network it names the missing file and stops with exit code 1.
+- **Settings of the computer.** `home` and `mavenRepository` in `settings.yaml` of the central folder apply to the
+  start artifact as well; `-Ddddlens.home` and `DDDLENS_HOME` come first.
+- **Without Maven access** the offline archive `dddlens-<version>-full.zip` of the GitHub release holds everything:
+  unpack it anywhere and run `bin/dddlens` (`bin\dddlens.cmd` on Windows); it takes its libraries from `repository/`
+  next to it and downloads nothing of dddlens. `THIRD-PARTY.txt` at its top lists every library of that repository
+  with its license ([NOTICE](../NOTICE)).
+- `java -jar dddlens-<version>.jar install` writes the start scripts `dddlens` and `dddlens.cmd` into `bin/` of the
+  central folder; with that folder on the `PATH` the command is `dddlens`. Further JVM options go into `DDDLENS_OPTS`.
 
 ```text
 dddlens run [<workspace-file>] [options]
-java -jar dddlens-cli.jar run [<workspace-file>] [options]
+java -jar dddlens-<version>.jar run [<workspace-file>] [options]
 ```
 
 | Argument / option | Default | Meaning |
@@ -148,6 +165,10 @@ Summary
   (system)       successful
 Entry page: /docs/index.html
 ```
+
+The line of the system overview names its folder only if the overview was written there; with error findings it
+reads `[system] overview written - 2 error finding(s) -> system/`. `failed` stands only for an overview that could
+not be written (`[system] overview failed - DDDLENS-007 ...`), without a folder.
 
 ### Exit codes
 
@@ -218,8 +239,11 @@ of the system overview with a
 link to its report.
 
 Next to it, `dddlens-run.json` keeps how the last run of each application ended (successful, or the stage and the
-message of the failure); applications not selected for a run keep their earlier entry. The [web UI](ui.md) reads it
-to show failed runs.
+message of the failure); applications not selected for a run keep their earlier entry. Under `system` it keeps how
+the system overview of the last run of all applications ended: `SUCCESS`, or `FAILED` with the message when the
+overview could not be written and the one of an earlier run stays (error findings of a written overview are no
+failure). It names no time, so that the file stays the same for the same outcome. The [web UI](ui.md) reads it to
+show failed runs and marks the system view as outdated with the message.
 
 ## System overview
 
@@ -228,7 +252,7 @@ leaves an earlier overview untouched). It writes into `system/` next to the work
 
 | File | Content |
 |---|---|
-| `system-components.nomnoml`, `.puml`, `.html` | applications and external systems; every offered interface as lollipop of its application; every client as connection to the interface it uses; clients without target end in an open socket marked `?` |
+| `system-components.nomnoml`, `.puml`, `.html` | applications and external systems; every offered interface as lollipop of its application; every client as connection to the interface it uses; clients without target end in an open socket marked `?`, named after the partner system of the `configKey` of the client, else after the client |
 | `system-context-map.nomnoml`, `.puml`, `.html` | bounded contexts and external systems, one arrow per pair from downstream (`D`) to upstream (`U`) with the short form of the kind (`ACL`, `CF`, `C/S`, `OHS`, `PL`, `SK`, `P`; `?` marks a suggestion) |
 | `index.html` | report: the images of both diagrams (with `svg`, otherwise links to their pages), participants, connections with their source, relationships with kind, origin and evidence, findings |
 | `system.json` | the same as machine-readable export, `formatVersion` 1, rules as for `model.json` |
@@ -245,7 +269,7 @@ dddlens finds the interfaces an application carries in its code, from classes an
 
 | What | Recognised from | Shown as |
 |---|---|---|
-| Offered HTTP endpoints | Spring MVC (`@RestController`, `@Controller`, `@RequestMapping`, `@GetMapping` …) and Jakarta REST (`@Path`, `@GET` …) on the class, its methods and what they inherit; controllers and resources are found by their annotation, also outside `adapters.in.package` | one lollipop per controller or resource; method and full path of each endpoint in report and export. A mapping without HTTP method answers every method (`ANY`); placeholders such as `${api.prefix}` stay. Endpoints already offered through an implemented interface are not repeated |
+| Offered HTTP endpoints | Spring MVC (`@RestController`, `@Controller`, `@RequestMapping`, `@GetMapping` …) and Jakarta REST (`@Path`, `@GET` …) on the class, its methods and what they inherit; controllers and resources are found by their annotation, also outside `adapters.in.package`, and a resource also when only an own interface or superclass declares `@Path`, e.g. an interface the build generates from a description of the interface | one lollipop per controller or resource; method and full path of each endpoint in report and export. A mapping without HTTP method answers every method (`ANY`); placeholders such as `${api.prefix}` stay. Endpoints already offered through an implemented interface are not repeated |
 | Web user interface | a `@Controller` method without `@ResponseBody` that returns a view name, a view or nothing | marked `(web)`; kind `web` in the export. Pages take no part in matching calls; a controller with one endpoint for programs counts as `rest` |
 | Used systems over HTTP | Feign clients (`name`, `url`, `path`, operations), MicroProfile REST clients as before, classes calling `RestTemplate`, `WebClient`, `RestClient` or the Jakarta REST client | connection to the matching REST endpoints of another application; otherwise a partner system named after the address from the code (scheme, host, port), the configuration key (`${routing.url}`) or the client, with `target-unknown` under Open when no address is in the code |
 | Message channels | `@JmsListener`, `@KafkaListener`, `@RabbitListener`, message driven beans, `@Incoming`; sending methods of the JMS, Kafka and RabbitMQ templates and producers, `@Outgoing`, SmallRye emitters | a channel between sender and receiver, with contract channel, target, distribution and message types ([events.md](events.md)); sender and receiver of the same named channel in two applications are connected (`channelRelations` in the export). A destination read from the configuration (`@ConfigProperty` or Spring `@Value` on a field or constructor parameter, a placeholder `${key}` in a listener) names the channel by its key; the report shows the key with its values per profile from `application.{properties,yaml,yml}` and `application-<profile>.*`, environment variables as such. A channel whose name is only known at run time is listed under Open (`channel-unnamed`) and connects nothing |
@@ -256,6 +280,11 @@ Names come from constants only: string constants and `static final` fields in th
 with `@Value` or `@ConfigProperty`; nothing is executed and no configuration file is read. When the sources lack a
 type these recognitions depend on, the classes using it are listed under Open (`interface-unresolved`) instead of
 being left out.
+The same hint names an inbound adapter that extends or implements a missing type directly, e.g. a resource that
+implements an interface generated from an OpenAPI description outside the class path: its endpoints sit on that
+interface and cannot be recognised until its artifact is added to the class path. A class counts as inbound adapter in
+the package `adapters.in.package` or when it carries an HTTP annotation or uses HTTP types of a technology, e.g.
+`Response` of JAX-RS or `ResponseEntity` of Spring; other classes with a missing supertype are not named.
 
 Declarations of the workspace keep precedence: a declared relationship replaces a connection found in the code
 between the same participants.
@@ -270,11 +299,64 @@ matter, upper and lower case do.
 
 - A client that matches interfaces of exactly one other application is connected with every interface it hits;
   operations without a match are findings (`unmatched-operation`).
-- A client that matches none (`unmatched-client`) or interfaces of several applications (`ambiguous-client`) is a
-  finding, not a guessed connection. So is a client without any HTTP annotation (`no-http-endpoints`).
+- A client that matches interfaces of several applications is connected with the only one that offers all its
+  operations; a note (`client-target-by-coverage`, DDDLENS-183) names the others and how many operations they offer.
+- A client that matches none (`unmatched-client`), or several applications none or more than one of which offers all
+  its operations (`ambiguous-client`), is a finding, not a guessed connection. So is a client without any HTTP annotation (`no-http-endpoints`).
 - A client that only matches its own application is noted (`self-call`), not drawn.
 
+The context map shows only known contexts: the open end of a client without target appears only in the component
+diagram and as finding `unmatched-client`; to show it in the context map, name the target as external system with a
+relation (`relations: [{ from: <application>, client: <client>, to: <external system> }]`).
+
 If an application is reached under an additional prefix, e.g. behind a gateway, name it with `pathPrefix`.
+
+### Specifications as contracts
+
+Every OpenAPI description of the workspace becomes a contract of the system: those under `applications[].apis` and
+`applications[].consumesApis`, those the frontends read (`frontends[].apis`) and those an `API` entry of the
+software catalogue defines (`spec.definition` with `$openapi`, `$text`, `$yaml` or the description itself; an empty
+definition gives none). Descriptions with the same file, in whatever spelling (a file the catalogue names counts
+relative to the workspace), or else with the same title and the same `info.version` are one contract.
+
+- **Providers** are the applications that name it under `apis` or, in the catalogue, under `providesApis`, and those a
+  frontend names as the application of a description it reads. Only when none is named, the analysed application
+  whose code carries out the most of its operations by method and path, at least half of them, is one; the same name
+  of a method alone does not count, and an application with fewer of the same paths, e.g. a backend for frontend that
+  passes some calls on, does not become a second provider. Several applications that each carry out all operations
+  are all providers. Several that carry out the same largest part, but not all, stay providers, and the finding
+  `provider-ambiguous` (DDDLENS-192, warning) names them; listing the description under `apis` of the application
+  that offers it settles the case. An operation matches an endpoint by
+  method and path: first with the base path of the server (`servers[0].url`), then without it, then with the
+  `pathPrefix` of the application, last by its `operationId` and the name of the method. Several endpoints of one stage
+  are the finding `contract-ambiguous` (DDDLENS-188), as is a method of a client that fits several operations; none
+  is taken.
+- **Users** are the clients whose relations reach its operations, the steps of processes whose performers call such a
+  client, the frontends whose calls reach them, and the applications that name it under `consumesApis` (marked
+  declared). Such an application without a relation is matched directly against the description, so that the
+  description of a partner system needs no provider in the workspace.
+- **Deviations** are findings: an operation the provider does not carry out (`contract-operation-without-endpoint`,
+  DDDLENS-184, warning), an endpoint of a provider no description it provides contains
+  (`endpoint-without-contract`, DDDLENS-185), a contract nobody uses (`contract-unused`, DDDLENS-186), a contract no
+  analysed application provides (`contract-without-provider`, DDDLENS-187) and a named use without client
+  (`consumed-contract-without-client`, DDDLENS-191, warning; not for an application whose analysis failed). The
+  endpoints without description are listed once per application, with its first contract. A description only
+  frontends read gives neither DDDLENS-184 nor DDDLENS-185: the frontend already reports its calls without endpoint,
+  and such a description is no contract the backend states.
+
+In source mode a client whose generated interface is missing takes its operations from the description whose tag
+names that interface (`orders` for `OrdersApi`); the note `interface-unresolved` then names the description. dddlens
+asks the descriptions in this order and stops at the first level that describes the interface:
+
+1. those under `consumesApis` of the application in the workspace file,
+2. those the component of the application in the catalogue names under `spec.consumesApis`,
+3. all it knows: under `apis` and `consumesApis` of all applications, of the catalogue and of the frontends.
+
+If several descriptions of that level describe the interface, it takes the one that describes the missing interfaces
+of all clients of the application, as one run of a generator makes the interfaces of one description; otherwise the
+finding `contract-ambiguous` names them and none is taken. Naming the description under `consumesApis` settles such a
+case. A client whose generated interface is not missing, but lies outside the base package, e.g. in a library, takes
+the HTTP operations of that interface.
 
 ### Declarations
 
@@ -331,6 +413,8 @@ relations:
   the one of the application.
 - `status: planned` marks an external system that does not exist yet. The context map draws it dashed and its
   connections pale; each connection to it is noted (`planned-system-connected`).
+- `system` of an external system (and of a frontend under `frontends`) names the system it belongs to, as for
+  applications ([Systems of the boxes](#systems-of-the-boxes)).
 - `receives` and `sends` of an external system name the contract channels of AsyncAPI descriptions it reads from or
   writes to, with the `subscription` it reads through if it has one of its own; the system is then connected over the
   contract channel ([events.md](events.md#external-systems)).
@@ -338,6 +422,42 @@ relations:
   drawn as a frame with its bounded contexts, and its declared foreign concepts become `uses concepts` edges; an owner
   that is no system of the workspace is a warning (`foreign-concept-owner-unknown`). See
   [bounded-contexts.md](bounded-contexts.md).
+
+### Systems of the boxes
+
+Several applications often form one product system, e.g. a backend, its importer and its frontend. `system` at an
+application, a frontend or an external system names that system; without it dddlens takes `spec.system` of the
+component of the same name in the software catalogue. A value of the workspace file wins over the catalogue; where
+they differ the finding `system-differs-from-catalog` (DDDLENS-189, info) says so.
+
+- Each box still is a bounded context of its own. Its fill keeps showing its kind and classification; the **outline**
+  takes the color of its system: in the context map, the component diagram, the web UI and `system.json`. A planned
+  system keeps its dashed line in the color of its system.
+- The colors come from a palette of eight, given to the systems in the order of their names. From the ninth system
+  on the colors repeat; the finding `system-colors-repeated` (DDDLENS-190, info) names the systems sharing one.
+- The legend of both diagrams, of the web UI and of the page of the overview names each system by the title of its
+  `System` entry in the catalogue (else by its name) with its color and its origin (workspace or catalogue), and
+  _without system_ if a box has none next to boxes with one. A workspace without any system looks as before.
+- `system.json` lists the systems under `systems` (name, title, origin, color) and names the system of each
+  participant and frontend under `system`; both keys are left out without systems.
+
+```yaml
+applications:
+  - name: order-service
+    analysis: com.example:order-service:1.4.0
+    system: shop                # optional: the system the application belongs to
+frontends:
+  - name: shop-web
+    directory: ../shop-web
+    system: shop
+externalSystems:
+  - name: bank
+    kind: partner
+    system: billing
+```
+
+The example `dddlens-examples/system-groups` shows two systems, one taken from the catalogue, a deviation and
+boxes without system.
 
 ### Kinds of relationships
 

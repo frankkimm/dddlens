@@ -203,6 +203,40 @@ public final class ClientFixtures {
         }
     }
 
+    /** Client described with the annotations of resources that names its partner in the configuration. */
+    @org.eclipse.microprofile.rest.client.inject.RegisterRestClient(configKey = "ledger")
+    @jakarta.ws.rs.Path("/entries")
+    public interface KeyedRestClient {
+
+        /**
+         * Books an entry.
+         *
+         * @param entry entry
+         */
+        @jakarta.ws.rs.POST
+        void book(String entry);
+    }
+
+    /** Client described with the annotations of resources without configuration key. */
+    @org.eclipse.microprofile.rest.client.inject.RegisterRestClient
+    @jakarta.ws.rs.Path("/entries")
+    public interface PlainRestClient {
+
+        /**
+         * Books an entry.
+         *
+         * @param entry entry
+         */
+        @jakarta.ws.rs.POST
+        void book(String entry);
+    }
+
+    /** Client extending an interface generated outside the own code. */
+    @org.eclipse.microprofile.rest.client.inject.RegisterRestClient(configKey = "reporting")
+    public interface GeneratedRestClient extends
+            de.kimmlingen.dddlens.adapter.out.java.adaptermodel.generatedapi.ReportsApi, AutoCloseable {
+    }
+
     /** Makes no HTTP call. */
     public static class Quiet {
 

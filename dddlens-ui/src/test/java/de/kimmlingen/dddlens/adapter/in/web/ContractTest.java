@@ -40,7 +40,8 @@ class ContractTest {
         entry("Metrics", ApplicationCard.Metrics.class), entry("Finding", ApplicationCard.Finding.class),
         entry("FileLink", ApplicationCard.FileLink.class), entry("StatusView", View.Status.class),
         entry("SystemView", View.System.class), entry("ExternalRow", View.ExternalRow.class),
-        entry("RelationRow", View.RelationRow.class), entry("ApplicationView", View.Application.class),
+        entry("RelationRow", View.RelationRow.class), entry("SystemFindingRow", View.SystemFindingRow.class),
+        entry("ApplicationView", View.Application.class),
         entry("PartRow", View.PartRow.class), entry("ModuleRow", View.ModuleRow.class),
         entry("UseCaseRow", View.UseCaseRow.class), entry("InterfaceRow", View.InterfaceRow.class),
         entry("TableRow", View.TableRow.class), entry("TypesView", View.Types.class),
@@ -83,7 +84,8 @@ class ContractTest {
         entry("DeploymentSourceView", DeploymentView.SourceFile.class),
         entry("SourceOpenRequest", CommandController.SourceOpenRequest.class),
         entry("DeploymentAssignmentRequest", CommandController.DeploymentAssignmentRequest.class),
-        entry("DeploymentAssignmentResult", DeploymentAssignmentResult.class));
+        entry("DeploymentAssignmentResult", DeploymentAssignmentResult.class),
+        entry("RunSystem", FullRuns.SystemStep.class));
 
     private static JsonNode contract;
 

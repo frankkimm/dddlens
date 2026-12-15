@@ -53,6 +53,7 @@ progress: WorkspaceProgress
 // !!! de.kimmlingen.dddlens.application.deployment.service.DeploymentService !!!
 [<AS> ⟦app:app⟧ DeploymentService <<ApplicationService>> |
 + SystemModel apply(Workspace, SystemModel)
++ Catalog catalog(Workspace)
 + SourceCopies copies(Workspace)
 + void forget()
 + DeploymentOutcome prepare(Workspace, Path, boolean)
@@ -83,9 +84,11 @@ progress: WorkspaceProgress
 + SystemResult create(Workspace, Collection)
 + SystemResult create(Workspace, Collection, List)
 + SystemResult create(Workspace, Collection, List, Map)
++ SystemResult create(Workspace, Collection, List, ContractReading)
 + Optional<SystemModel> model(Workspace, Collection)
 + Optional<SystemModel> model(Workspace, Collection, List)
 + Optional<SystemModel> model(Workspace, Collection, List, Map)
++ Optional<SystemModel> model(Workspace, Collection, List, ContractReading)
 + DeploymentOutcome prepareDeployment(Workspace, Path, boolean)
 ]
 // !!! de.kimmlingen.dddlens.domain.documentation.DeploymentSections !!!
@@ -110,6 +113,10 @@ progress: WorkspaceProgress
 [<DS> ⟦d:dom⟧ ConformistRule <<DomainService>> |
 + Optional<KindSuggestion> suggest(UsedInterface, ArchitectureModel)
 ]
+// !!! de.kimmlingen.dddlens.domain.system.ContractAssembly !!!
+[<DS> ⟦d:dom⟧ ContractAssembly <<DomainService>> |
++ SystemModel apply(SystemModel, Workspace, ContractSources)
+]
 // !!! de.kimmlingen.dddlens.domain.system.FrontendContribution !!!
 [<DS> ⟦d:dom⟧ FrontendContribution <<DomainService>> |
 + SystemModel apply(SystemModel, List)
@@ -123,6 +130,11 @@ progress: WorkspaceProgress
 [<DS> ⟦d:dom⟧ SystemAssembler <<DomainService>> |
 + SystemModel assemble(Workspace, Collection)
 + SystemModel assemble(Workspace, Collection, Map)
++ SystemModel assemble(Workspace, Collection, Map, ClientSpecifications)
+]
+// !!! de.kimmlingen.dddlens.domain.system.SystemGrouping !!!
+[<DS> ⟦d:dom⟧ SystemGrouping <<DomainService>> |
++ SystemModel apply(SystemModel, Workspace)
 ]
 // !!! de.kimmlingen.dddlens.domain.system.UnusedInterfaces !!!
 [<DS> ⟦d:dom⟧ UnusedInterfaces <<DomainService>> |
@@ -148,6 +160,8 @@ contracts: SystemContracts
 processLinks: List<ProcessLink>
 deployment: DeploymentModel
 catalog: Catalog
+apiContracts: List<ApiContract>
+groups: SystemGroups
 ]
 // !!! de.kimmlingen.dddlens.domain.system.SystemParticipant !!!
 [<VO> ⟦d:dom⟧ SystemParticipant <<ValueObject>> ]
@@ -177,6 +191,7 @@ usedBy: SortedSet<TypeRef>
 // !!! de.kimmlingen.dddlens.domain.system.SystemContracts !!!
 [<VO> ⟦d:dom⟧ SystemContracts <<ValueObject>> |
 specifications: Map<String, List<ApiSpecification>>
+consumed: Map<String, List<ApiSpecification>>
 assignments: List<ChannelAssignment>
 choices: List<ChannelChoice>
 ]
@@ -233,6 +248,8 @@ evidence: List<String>
 [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ SystemReportPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ SystemExportPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ FrontendContribution <<DomainService>>]
+[<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ ContractAssembly <<DomainService>>]
+[<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ SystemGrouping <<DomainService>>]
 [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]
 [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  --[<label> <<provides>> SystemOverviewService.model] --> [<AF> SystemModel <<Model>>]
 [<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]
@@ -242,10 +259,14 @@ evidence: List<String>
 [<DS>⟦d:dom⟧ CatalogCheck <<DomainService>>]  --[<label> <<uses>>] --> [<AF> SystemModel <<Model>>]
 [<DS>⟦d:dom⟧ ChannelRelations <<DomainService>>]  --[<label> <<uses>> SystemContracts] --> [<AF> SystemModel <<Model>>]
 [<DS>⟦d:dom⟧ ConformistRule <<DomainService>>]  --:> [<DS>⟦d:dom⟧ RelationKindRule <<DomainService>>]
+[<DS>⟦d:dom⟧ ContractAssembly <<DomainService>>]  --[<label> <<uses>>] --> [<AF> SystemModel <<Model>>]
+[<DS>⟦d:dom⟧ ContractAssembly <<DomainService>>]  --[<label> <<provides>> ContractAssembly.apply] --> [<AF> SystemModel <<Model>>]
 [<DS>⟦d:dom⟧ FrontendContribution <<DomainService>>]  --[<label> <<uses>>] --> [<AF> SystemModel <<Model>>]
 [<DS>⟦d:dom⟧ FrontendContribution <<DomainService>>]  --[<label> <<provides>> FrontendContribution.apply] --> [<AF> SystemModel <<Model>>]
 [<DS>⟦d:dom⟧ RelationKindRule <<DomainService>>]  --[<label> <<provides>> RelationKindRule.suggest KindSuggestion] --> [<AF> SystemModel <<Model>>]
 [<DS>⟦d:dom⟧ SystemAssembler <<DomainService>>]  -> [<DS>⟦d:dom⟧ RelationKindRule <<DomainService>>]
 [<DS>⟦d:dom⟧ SystemAssembler <<DomainService>>]  --[<label> <<provides>> SystemAssembler.assemble] --> [<AF> SystemModel <<Model>>]
+[<DS>⟦d:dom⟧ SystemGrouping <<DomainService>>]  --[<label> <<uses>>] --> [<AF> SystemModel <<Model>>]
+[<DS>⟦d:dom⟧ SystemGrouping <<DomainService>>]  --[<label> <<provides>> SystemGrouping.apply] --> [<AF> SystemModel <<Model>>]
 [<DS>⟦d:dom⟧ UnusedInterfaces <<DomainService>>]  --[<label> <<uses>>] --> [<AF> SystemModel <<Model>>]
 [<DS>⟦d:dom⟧ CrossApplicationViewService <<DomainService>>]  --[<label> <<uses>>] --> [<AF> SystemModel <<Model>>]

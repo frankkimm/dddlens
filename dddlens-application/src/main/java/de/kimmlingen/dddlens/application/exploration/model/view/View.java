@@ -161,10 +161,99 @@ public sealed interface View permits View.Status, View.System, View.Application,
      *                     the relation between the contexts
      * @param files        image and page of the system overview
      * @param specifications the descriptions of interfaces the frontends read
+     * @param outdated     why the overview shown is outdated: the cause of the failure of the last run of all
+     *                     applications, which could not make a new one; {@code null} if it is current
+     * @param findings     the findings of the system overview in its order, except those about deliveries and
+     *                     catalogue
+     * @param deliveryFindings the findings about deliveries and catalogue, which the operations view shows as well
+     * @param systems      the legend of the drawing: the systems its boxes belong to, each with its color; empty if
+     *                     no box belongs to a system
      */
     record System(String name, List<ExternalRow> callers, List<ApplicationCard> applications,
             List<ExternalRow> externals, List<RelationRow> relations, List<Node> nodes, List<Edge> edges,
-            List<ApplicationCard.FileLink> files, List<SpecificationRow> specifications) implements View {
+            List<ApplicationCard.FileLink> files, List<SpecificationRow> specifications, String outdated,
+            List<SystemFindingRow> findings, List<SystemFindingRow> deliveryFindings,
+            List<SystemLegendRow> systems) implements View {
+
+        /**
+         * Creates the system whose boxes belong to no system.
+         *
+         * @param name             name of the workspace
+         * @param callers          external participants that only call into the workspace
+         * @param applications     the applications
+         * @param externals        external systems the applications use
+         * @param relations        relations with their source
+         * @param nodes            boxes of the drawn system
+         * @param edges            dependencies between the boxes
+         * @param files            image and page of the system overview
+         * @param specifications   the descriptions of interfaces the frontends read
+         * @param outdated         why the overview shown is outdated; {@code null} if it is current
+         * @param findings         the findings of the system overview
+         * @param deliveryFindings the findings about deliveries and catalogue
+         */
+        public System(final String name, final List<ExternalRow> callers, final List<ApplicationCard> applications,
+                final List<ExternalRow> externals, final List<RelationRow> relations, final List<Node> nodes,
+                final List<Edge> edges, final List<ApplicationCard.FileLink> files,
+                final List<SpecificationRow> specifications, final String outdated,
+                final List<SystemFindingRow> findings, final List<SystemFindingRow> deliveryFindings) {
+            this(name, callers, applications, externals, relations, nodes, edges, files, specifications, outdated,
+                findings, deliveryFindings, List.of());
+        }
+
+        /**
+         * Creates the system without findings.
+         *
+         * @param name           name of the workspace
+         * @param callers        external participants that only call into the workspace
+         * @param applications   the applications
+         * @param externals      external systems the applications use
+         * @param relations      relations with their source
+         * @param nodes          boxes of the drawn system
+         * @param edges          dependencies between the boxes
+         * @param files          image and page of the system overview
+         * @param specifications the descriptions of interfaces the frontends read
+         * @param outdated       why the overview shown is outdated; {@code null} if it is current
+         */
+        public System(final String name, final List<ExternalRow> callers, final List<ApplicationCard> applications,
+                final List<ExternalRow> externals, final List<RelationRow> relations, final List<Node> nodes,
+                final List<Edge> edges, final List<ApplicationCard.FileLink> files,
+                final List<SpecificationRow> specifications, final String outdated) {
+            this(name, callers, applications, externals, relations, nodes, edges, files, specifications, outdated,
+                List.of(), List.of());
+        }
+
+        /**
+         * Creates the system with a current overview.
+         *
+         * @param name           name of the workspace
+         * @param callers        external participants that only call into the workspace
+         * @param applications   the applications
+         * @param externals      external systems the applications use
+         * @param relations      relations with their source
+         * @param nodes          boxes of the drawn system
+         * @param edges          dependencies between the boxes
+         * @param files          image and page of the system overview
+         * @param specifications the descriptions of interfaces the frontends read
+         */
+        public System(final String name, final List<ExternalRow> callers, final List<ApplicationCard> applications,
+                final List<ExternalRow> externals, final List<RelationRow> relations, final List<Node> nodes,
+                final List<Edge> edges, final List<ApplicationCard.FileLink> files,
+                final List<SpecificationRow> specifications) {
+            this(name, callers, applications, externals, relations, nodes, edges, files, specifications, null);
+        }
+    }
+
+    /**
+     * A finding of the system overview, with the same columns as the page of the overview.
+     *
+     * @param severity    {@code error}, {@code warning} or {@code info}
+     * @param category    category, e.g. {@code ambiguous-client}
+     * @param participant the application or external system concerned; {@code null} if none
+     * @param subject     what the finding is about
+     * @param message     the message
+     */
+    record SystemFindingRow(String severity, String category, ElementRef participant, String subject,
+            String message) {
     }
 
     /**
@@ -186,8 +275,11 @@ public sealed interface View permits View.Status, View.System, View.Application,
      * @param source where it comes from, e.g. {@code declared} or {@code found}
      * @param contractChannel the contract channel a connection over a channel rests on, by its title; {@code null}
      *                        for an interface or a channel without contract
+     * @param specification the specification of HTTP operations a relation over an interface uses; {@code null} if
+     *                      none
      */
-    record RelationRow(ElementRef from, ElementRef to, String via, String source, ElementRef contractChannel) {
+    record RelationRow(ElementRef from, ElementRef to, String via, String source, ElementRef contractChannel,
+            ElementRef specification) {
 
         /**
          * Creates a relation over an interface.
@@ -198,7 +290,21 @@ public sealed interface View permits View.Status, View.System, View.Application,
          * @param source origin
          */
         public RelationRow(final ElementRef from, final ElementRef to, final String via, final String source) {
-            this(from, to, via, source, null);
+            this(from, to, via, source, null, null);
+        }
+
+        /**
+         * Creates a relation over a channel.
+         *
+         * @param from            calling participant
+         * @param to              called participant
+         * @param via             channel
+         * @param source          origin
+         * @param contractChannel the contract channel; {@code null} if none
+         */
+        public RelationRow(final ElementRef from, final ElementRef to, final String via, final String source,
+                final ElementRef contractChannel) {
+            this(from, to, via, source, contractChannel, null);
         }
     }
 
@@ -360,8 +466,38 @@ public sealed interface View permits View.Status, View.System, View.Application,
      * @param group identifier of the box it lies in; {@code null} at the top
      * @param style {@code AGGREGATE}, {@code ROOT}, {@code TYPE}, {@code USE_CASE}, {@code PORT}, {@code ADAPTER},
      *              {@code NEIGHBOUR}
+     * @param system      the system the box belongs to; {@code null} if none or not a box of the drawn system
+     * @param systemTitle the title of that system; {@code null} without one
+     * @param systemColor the color of the outline in that system, e.g. {@code #0A47B5}; {@code null} without one
      */
-    record Node(String id, ElementRef ref, String title, String note, String group, String style) {
+    record Node(String id, ElementRef ref, String title, String note, String group, String style, String system,
+            String systemTitle, String systemColor) {
+
+        /**
+         * Creates a box that belongs to no system.
+         *
+         * @param id    identifier within the drawing
+         * @param ref   the element
+         * @param title text in the box
+         * @param note  smaller text
+         * @param group identifier of the box it lies in; {@code null} at the top
+         * @param style kind of box
+         */
+        public Node(final String id, final ElementRef ref, final String title, final String note, final String group,
+                final String style) {
+            this(id, ref, title, note, group, style, null, null, null);
+        }
+    }
+
+    /**
+     * A system in the legend of the drawn system.
+     *
+     * @param name   name of the system
+     * @param title  title from the catalogue, else the name
+     * @param origin {@code workspace} or {@code catalog}: where the system of its boxes comes from
+     * @param color  the color of the outline of its boxes, e.g. {@code #0A47B5}
+     */
+    record SystemLegendRow(String name, String title, String origin, String color) {
     }
 
     /**
@@ -579,9 +715,11 @@ public sealed interface View permits View.Status, View.System, View.Application,
      * @param callers    for an offered one: who calls it
      * @param target     for a used one: the application or external system called; {@code null} if unknown
      * @param files      for an offered one: the images of the diagrams of the inbound adapters implementing it
+     * @param specifications the specifications whose operations it carries out or calls
      */
     record Interface(ElementRef ref, boolean offered, List<Operation> operations, List<ElementRef> callers,
-            ElementRef target, List<ApplicationCard.FileLink> files) implements View {
+            ElementRef target, List<ApplicationCard.FileLink> files, List<ElementRef> specifications)
+            implements View {
     }
 
     /**
@@ -1092,11 +1230,12 @@ public sealed interface View permits View.Status, View.System, View.Application,
      * @param applications    the applications of the workspace, to choose for a prefix
      * @param nodes           boxes of the drawn frontend: its routes and services in one group, the backends
      * @param edges           lines from the routes to the services they reach and from the services to the backends
+     * @param system          the system the frontend belongs to, with title and color; {@code null} if none
      */
     record Frontend(ElementRef ref, String framework, List<RouteRow> routes, List<ElementRef> specifications,
             List<OperationRow> operations, List<FrontendFinding> findings, List<String> missingPackages,
             List<String> problems, List<ApplicationCard.FileLink> files, List<PrefixMapping> prefixes,
-            List<String> applications, List<Node> nodes, List<Edge> edges) implements View {
+            List<String> applications, List<Node> nodes, List<Edge> edges, SystemLegendRow system) implements View {
     }
 
     /**
@@ -1227,10 +1366,64 @@ public sealed interface View permits View.Status, View.System, View.Application,
      * @param routes     the routes whose calls reach its operations
      * @param unmatched  calls of the frontends to the backend that no operation fits
      * @param findings   unused operations and operations without endpoint
+     * @param providers  the applications that provide it as contract of the system
+     * @param users      the participants that use it, those the workspace names marked
+     * @param deviations where the code deviates from it
      */
     record Specification(ElementRef ref, String source, String file, ElementRef provider,
             List<OperationRow> operations, List<ElementRef> consumers, List<ElementRef> routes,
-            List<CallRow> unmatched, List<FrontendFinding> findings) implements View {
+            List<CallRow> unmatched, List<FrontendFinding> findings, List<ContractProviderRow> providers,
+            List<ContractUserRow> users, List<ContractDeviationRow> deviations) implements View {
+    }
+
+    /**
+     * An application that provides a specification.
+     *
+     * @param application the application
+     * @param declared    whether the workspace or the catalogue names it as provider
+     * @param covered     the number of operations its code carries out
+     * @param operations  the number of operations of the specification
+     * @param stages      the stages in which its endpoints were found, each once in the order of the stages, e.g.
+     *                    {@code withoutServerBase}
+     */
+    record ContractProviderRow(ElementRef application, boolean declared, int covered, int operations,
+            List<String> stages) {
+
+        /**
+         * Copies the stages.
+         *
+         * @param application the application
+         * @param declared    whether it is named as provider
+         * @param covered     operations carried out
+         * @param operations  operations of the specification
+         * @param stages      {@code null} becomes empty
+         */
+        public ContractProviderRow {
+            stages = stages == null ? List.of() : List.copyOf(stages);
+        }
+    }
+
+    /**
+     * A participant that uses a specification.
+     *
+     * @param participant the application or frontend
+     * @param via         how: {@code client}, {@code processStep}, {@code frontend} or {@code declaration}
+     * @param through     the client or the step of the process; empty otherwise
+     * @param declared    whether the workspace names it as user
+     * @param operations  the operations it uses, by their identifier
+     */
+    record ContractUserRow(ElementRef participant, String via, String through, boolean declared,
+            List<String> operations) {
+    }
+
+    /**
+     * A deviation of the code from a specification.
+     *
+     * @param kind        e.g. {@code operationWithoutEndpoint}
+     * @param application the application; {@code null} for the specification as a whole
+     * @param subject     the operation or the endpoint; empty for the specification as a whole
+     */
+    record ContractDeviationRow(String kind, ElementRef application, String subject) {
     }
 
     /**

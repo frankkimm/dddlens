@@ -55,6 +55,8 @@ package "ExportedSystem" as F_ExportedSystem <<Model>> {
     {field} findings: List<ExportedSystem.Finding>
     {field} processLinks: List<ProcessLink>
     {field} deployment: ExportedDeployment
+    {field} apiContracts: List<ApiContract>
+    {field} groups: SystemGroups
   }
   class "⟦d:dom⟧ Participant" as C_ExportedSystem__Participant <<ValueObject>> {
     {field} name: String
@@ -146,6 +148,17 @@ package "ExportedSystem" as F_ExportedSystem <<Model>> {
     {field} trees: List<ResourceTreeDrawing>
     {field} catalog: Catalog
   }
+  class "⟦d:dom⟧ ApiContract" as C_ExportedSystem__ApiContract <<ValueObject>> {
+    {field} specification: ApiSpecification
+    {field} origins: List<ContractOrigin>
+    {field} providers: List<ContractProvider>
+    {field} users: List<ContractUser>
+    {field} deviations: List<ContractDeviation>
+  }
+  class "⟦d:dom⟧ SystemGroups" as C_ExportedSystem__SystemGroups <<ValueObject>> {
+    {field} systems: List<SystemMembership>
+    {field} memberships: Map<MemberRef, SystemMembership>
+  }
   class "⟦d:dom⟧ FrontendApplication" as C_ExportedSystem__FrontendApplication <<ValueObject>> {
     {field} name: String
     {field} framework: String
@@ -199,6 +212,30 @@ package "ExportedSystem" as F_ExportedSystem <<Model>> {
     {field} sources: List<ResourceTreeDrawing.Card>
     {field} frames: List<ResourceTreeDrawing.Frame>
     {field} edges: List<ResourceTreeDrawing.Edge>
+  }
+  class "⟦d:dom⟧ ContractOrigin" as C_ExportedSystem__ContractOrigin <<ValueObject>>
+  class "⟦d:dom⟧ ContractProvider" as C_ExportedSystem__ContractProvider <<ValueObject>> {
+    {field} application: String
+    {field} declared: boolean
+    {field} analysed: boolean
+    {field} operations: List<OperationEndpoint>
+  }
+  class "⟦d:dom⟧ ContractUser" as C_ExportedSystem__ContractUser <<ValueObject>> {
+    {field} participant: String
+    {field} via: UseVia
+    {field} declared: boolean
+    {field} operations: List<ApiOperation>
+  }
+  class "⟦d:dom⟧ ContractDeviation" as C_ExportedSystem__ContractDeviation <<ValueObject>> {
+    {field} kind: DeviationKind
+    {field} application: String
+    {field} subject: String
+  }
+  class "⟦d:dom⟧ SystemMembership" as C_ExportedSystem__SystemMembership <<ValueObject>> {
+    {field} system: String
+    {field} title: String
+    {field} origin: SystemMembership.Origin
+    {field} color: SystemColor
   }
   class "⟦d:dom⟧ Route" as C_ExportedSystem__Route <<ValueObject>> {
     {field} path: String
@@ -344,6 +381,26 @@ package "ExportedSystem" as F_ExportedSystem <<Model>> {
     {field} to: String
     {field} label: String
   }
+  class "⟦d:dom⟧ OperationEndpoint" as C_ExportedSystem__OperationEndpoint <<ValueObject>> {
+    {field} operation: ApiOperation
+    {field} endpoint: ApiEndpoint
+    {field} stage: MatchStage
+  }
+  class "⟦d:dom⟧ UseVia" as C_ExportedSystem__UseVia <<ValueObject>>
+  class "⟦d:dom⟧ DeviationKind" as C_ExportedSystem__DeviationKind <<Enum>> {
+    {field} OPERATION_WITHOUT_ENDPOINT
+    {field} ENDPOINT_WITHOUT_CONTRACT
+    {field} UNUSED
+    {field} CONSUMED_WITHOUT_CLIENT
+  }
+  class "Origin" as C_ExportedSystem__Origin <<Enum>> {
+    {field} WORKSPACE
+    {field} CATALOG
+  }
+  class "⟦d:dom⟧ SystemColor" as C_ExportedSystem__SystemColor <<ValueObject>> {
+    {field} index: int
+    {field} hex: String
+  }
   class "⟦d:dom⟧ SourceLocation" as C_ExportedSystem__SourceLocation <<ValueObject>> {
     {field} file: String
     {field} line: int
@@ -452,6 +509,12 @@ package "ExportedSystem" as F_ExportedSystem <<Model>> {
     {field} group: ResourceGroup
     {field} cards: List<ResourceTreeDrawing.Card>
   }
+  class "⟦d:dom⟧ MatchStage" as C_ExportedSystem__MatchStage <<Enum>> {
+    {field} WITH_SERVER_BASE
+    {field} WITHOUT_SERVER_BASE
+    {field} WITH_PATH_PREFIX
+    {field} OPERATION_ID
+  }
   class "⟦d:dom⟧ ValuesReference" as C_ExportedSystem__ValuesReference <<ValueObject>> {
     {field} repository: String
     {field} ref: String
@@ -498,6 +561,8 @@ package "ExportedSystem" as F_ExportedSystem <<Model>> {
   C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__Finding : findings 0..*
   C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__ProcessLink : processLinks 0..*
   C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__ExportedDeployment : deployment
+  C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__ApiContract : apiContracts 0..*
+  C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__SystemGroups : groups
   C_ExportedSystem__AnalysedFrontend *-- C_ExportedSystem__FrontendApplication : frontend
   C_ExportedSystem__AnalysedFrontend *-- C_ExportedSystem__ApiMatch : match
   C_ExportedSystem__ContractChannelDetail *-- C_ExportedSystem__ContractChannelDrawing : drawing
@@ -505,6 +570,12 @@ package "ExportedSystem" as F_ExportedSystem <<Model>> {
   C_ExportedSystem__ProcessLink *-- C_ExportedSystem__Message : messages 0..*
   C_ExportedSystem__ExportedDeployment *-- C_ExportedSystem__DeploymentModel : model
   C_ExportedSystem__ExportedDeployment *-- C_ExportedSystem__ResourceTreeDrawing : trees 0..*
+  C_ExportedSystem__ApiContract *-- C_ExportedSystem__ContractOrigin : origins 0..*
+  C_ExportedSystem__ApiContract *-- C_ExportedSystem__ContractProvider : providers 0..*
+  C_ExportedSystem__ApiContract *-- C_ExportedSystem__ContractUser : users 0..*
+  C_ExportedSystem__ApiContract *-- C_ExportedSystem__ContractDeviation : deviations 0..*
+  C_ExportedSystem__SystemGroups *-- C_ExportedSystem__SystemMembership : systems 0..*
+  C_ExportedSystem__SystemGroups *-- C_ExportedSystem__SystemMembership : memberships 0..*
   C_ExportedSystem__FrontendApplication *-- C_ExportedSystem__Route : routes 0..*
   C_ExportedSystem__FrontendApplication *-- C_ExportedSystem__FrontendComponent : components 0..*
   C_ExportedSystem__FrontendApplication *-- C_ExportedSystem__FrontendService : services 0..*
@@ -526,6 +597,11 @@ package "ExportedSystem" as F_ExportedSystem <<Model>> {
   C_ExportedSystem__ResourceTreeDrawing *-- C_ExportedSystem__Card : sources 0..*
   C_ExportedSystem__ResourceTreeDrawing *-- C_ExportedSystem__Frame : frames 0..*
   C_ExportedSystem__ResourceTreeDrawing *-- C_ExportedSystem__Edge : edges 0..*
+  C_ExportedSystem__ContractProvider *-- C_ExportedSystem__OperationEndpoint : operations 0..*
+  C_ExportedSystem__ContractUser *-- C_ExportedSystem__UseVia : via
+  C_ExportedSystem__ContractDeviation *-- C_ExportedSystem__DeviationKind : kind
+  C_ExportedSystem__SystemMembership *-- C_ExportedSystem__Origin : origin
+  C_ExportedSystem__SystemMembership *-- C_ExportedSystem__SystemColor : color
   C_ExportedSystem__Route *-- C_ExportedSystem__SourceLocation : source
   C_ExportedSystem__FrontendComponent *-- C_ExportedSystem__SourceLocation : source
   C_ExportedSystem__FrontendService *-- C_ExportedSystem__SourceLocation : source
@@ -549,6 +625,8 @@ package "ExportedSystem" as F_ExportedSystem <<Model>> {
   C_ExportedSystem__MeshRule *-- C_ExportedSystem__Kind : kind
   C_ExportedSystem__Card *-- C_ExportedSystem__Target : target
   C_ExportedSystem__Frame *-- C_ExportedSystem__Row : rows 0..*
+  C_ExportedSystem__OperationEndpoint *-- C_ExportedSystem__ApiEndpoint : endpoint
+  C_ExportedSystem__OperationEndpoint *-- C_ExportedSystem__MatchStage : stage
   C_ExportedSystem__Source *-- C_ExportedSystem__ValuesReference : values 0..*
   C_ExportedSystem__Resource *-- C_ExportedSystem__ResourceConcept : concept
   C_ExportedSystem__EnvironmentValue *-- C_ExportedSystem__Source : source
@@ -709,6 +787,7 @@ class "⟦app:app⟧ DeploymentDiscoveryService" as C_DeploymentDiscoveryService
 }
 class "⟦app:app⟧ DeploymentService" as C_DeploymentService <<ApplicationService>> {
   {field} + SystemModel apply(Workspace, SystemModel)
+  {field} + Catalog catalog(Workspace)
   {field} + SourceCopies copies(Workspace)
   {field} + void forget()
   {field} + DeploymentOutcome prepare(Workspace, Path, boolean)
@@ -749,7 +828,10 @@ class "⟦out:app⟧ FrontendSourcePort" as C_FrontendSourcePort <<SecondaryPort
 class "⟦app:app⟧ FrontendAnalysisService" as C_FrontendAnalysisService <<ApplicationService>> {
   {field} + List<AnalysedFrontend> analyse(Workspace, Collection, RepositorySettings)
   {field} + AnalysedFrontend analyse(Path, Frontend, Map, RepositorySettings)
+  {field} + Map<String, List<ApiSpecification>> consumedContracts(Workspace, RepositorySettings)
   {field} + Map<String, List<ApiSpecification>> contracts(Workspace, RepositorySettings)
+  {field} + Optional<ApiSpecification> description(Path, ApiSource, RepositorySettings)
+  {field} + Optional<ApiSpecification> description(String, String)
 }
 class "⟦in:app⟧ LoadCodeChangesUseCase" as C_LoadCodeChangesUseCase <<ApplicationService>> {
   {field} + View.CodeChanges execute(String, String, String)
@@ -856,12 +938,15 @@ class "⟦app:app⟧ SystemOverviewService" as C_SystemOverviewService <<Applica
   {field} + SystemResult create(Workspace, Collection)
   {field} + SystemResult create(Workspace, Collection, List)
   {field} + SystemResult create(Workspace, Collection, List, Map)
+  {field} + SystemResult create(Workspace, Collection, List, ContractReading)
   {field} + Optional<SystemModel> model(Workspace, Collection)
   {field} + Optional<SystemModel> model(Workspace, Collection, List)
   {field} + Optional<SystemModel> model(Workspace, Collection, List, Map)
+  {field} + Optional<SystemModel> model(Workspace, Collection, List, ContractReading)
   {field} + DeploymentOutcome prepareDeployment(Workspace, Path, boolean)
 }
 class "⟦d:dom⟧ ApiMatchingService" as C_ApiMatchingService <<DomainService>> {
+  {field} + boolean fits(ApiOperation, String, String)
   {field} + ApiMatch match(FrontendApplication, List, Map, Map)
 }
 class "⟦d:dom⟧ GeneratedEndpoints" as C_GeneratedEndpoints <<DomainService>> {
@@ -888,6 +973,11 @@ class "⟦d:dom⟧ SystemDiffService" as C_SystemDiffService <<DomainService>> {
 class "⟦d:dom⟧ FrontendReach" as C_FrontendReach <<DomainService>> {
   {field} + FrontendReach.Reached reach(FrontendApplication, Route)
   {field} + List<ApiCall> unreachable(FrontendApplication)
+}
+class "⟦d:dom⟧ ContractMatcher" as C_ContractMatcher <<DomainService>> {
+  {field} + OperationEndpoint endpoint(ApiSpecification, ApiOperation, List, String)
+  {field} + Optional<ApiOperation> operation(ApiSpecification, String, String, String)
+  {field} + List<ApiOperation> operations(ApiSpecification, String, String, String)
 }
 class "⟦d:dom⟧ ProcessLinks" as C_ProcessLinks <<DomainService>> {
   {field} + List<ProcessDelivery> deliveries(DeploymentModel, String)
@@ -996,6 +1086,7 @@ C_SystemDiffService ..> C_ExportedSystem__ExportedSystem : «uses»
 C_FrontendReach ..> C_ExportedSystem__ExportedSystem : «uses» FrontendApplication
 C_FrontendReach ..> C_ExportedSystem__ExportedSystem : «uses» Route
 C_FrontendReach ..> C_ExportedSystem__ExportedSystem : «provides» FrontendReach.unreachable ApiCall
+C_ContractMatcher ..> C_ExportedSystem__ExportedSystem : «provides» ContractMatcher.endpoint OperationEndpoint
 C_ProcessLinks ..> C_ExportedSystem__ExportedSystem : «provides» ProcessLinks.of ProcessLink
 C_ProcessLinks ..> C_ExportedSystem__ExportedSystem : «uses» DeploymentModel
 legend top left

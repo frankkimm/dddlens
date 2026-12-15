@@ -259,7 +259,10 @@ class "⟦app:app⟧ ApplicationFilesService" as C_ApplicationFilesService <<App
 class "⟦app:app⟧ FrontendAnalysisService" as C_FrontendAnalysisService <<ApplicationService>> {
   {field} + List<AnalysedFrontend> analyse(Workspace, Collection, RepositorySettings)
   {field} + AnalysedFrontend analyse(Path, Frontend, Map, RepositorySettings)
+  {field} + Map<String, List<ApiSpecification>> consumedContracts(Workspace, RepositorySettings)
   {field} + Map<String, List<ApiSpecification>> contracts(Workspace, RepositorySettings)
+  {field} + Optional<ApiSpecification> description(Path, ApiSource, RepositorySettings)
+  {field} + Optional<ApiSpecification> description(String, String)
 }
 class "⟦app:app⟧ ProcessAnalysisService" as C_ProcessAnalysisService <<ApplicationService>> {
   {field} + ArchitectureModel analyse(ArchitectureModel, DddlensConfiguration, AnalysisInput, boolean)

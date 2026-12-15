@@ -1,6 +1,7 @@
 package de.kimmlingen.dddlens.domain.system;
 
 import de.kimmlingen.dddlens.domain.context.Classification;
+import de.kimmlingen.dddlens.domain.workspace.SystemName;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -17,9 +18,10 @@ import java.util.Optional;
  * @param status         whether the system exists or is planned
  * @param sends          contract channels the system sends to
  * @param receives       contract channels the system receives from
+ * @param system         the system it belongs to, e.g. a product system of the catalogue, or {@code null}
  */
 public record ExternalSystem(String name, Kind kind, String description, Classification classification,
-        SystemStatus status, List<ChannelUse> sends, List<ChannelUse> receives) {
+        SystemStatus status, List<ChannelUse> sends, List<ChannelUse> receives, String system) {
 
     /**
      * Validates the components.
@@ -31,12 +33,14 @@ public record ExternalSystem(String name, Kind kind, String description, Classif
      * @param status         status; {@code null} becomes {@link SystemStatus#ACTIVE}
      * @param sends          sent channels; {@code null} becomes empty
      * @param receives       received channels; {@code null} becomes empty
+     * @param system         system or {@code null}; blank becomes {@code null}
      */
     public ExternalSystem {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("an external system needs a name");
         }
         name = name.strip();
+        system = SystemName.checked(system, "external system " + name);
         Objects.requireNonNull(kind, "kind");
         description = description == null || description.isBlank() ? null : description.strip();
         status = status == null ? SystemStatus.ACTIVE : status;
@@ -66,7 +70,24 @@ public record ExternalSystem(String name, Kind kind, String description, Classif
      * @return the system with the channels
      */
     public ExternalSystem withChannels(final List<ChannelUse> sent, final List<ChannelUse> received) {
-        return new ExternalSystem(name, kind, description, classification, status, sent, received);
+        return new ExternalSystem(name, kind, description, classification, status, sent, received, system);
+    }
+
+    /**
+     * Creates an external system without system it belongs to.
+     *
+     * @param name           name, not blank
+     * @param kind           kind
+     * @param description    description or {@code null}
+     * @param classification classification or {@code null}
+     * @param status         status or {@code null}
+     * @param sends          sent channels or {@code null}
+     * @param receives       received channels or {@code null}
+     */
+    public ExternalSystem(final String name, final Kind kind, final String description,
+            final Classification classification, final SystemStatus status, final List<ChannelUse> sends,
+            final List<ChannelUse> receives) {
+        this(name, kind, description, classification, status, sends, receives, null);
     }
 
     /**

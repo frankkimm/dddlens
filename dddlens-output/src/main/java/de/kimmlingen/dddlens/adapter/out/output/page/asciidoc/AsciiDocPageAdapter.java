@@ -25,6 +25,9 @@ import java.util.List;
  */
 public class AsciiDocPageAdapter implements PageFormatExtension {
 
+    /** Separator between the parts of a cell, e.g. several links. */
+    private static final String PART_SEPARATOR = ", ";
+
     /** Identifier of the format. */
     public static final String ID = "asciidoc";
 
@@ -130,6 +133,12 @@ public class AsciiDocPageAdapter implements PageFormatExtension {
     }
 
     private String cell(final Page page, final Cell cell, final PageContext context) {
+        final StringBuilder shown = new StringBuilder(part(page, cell, context));
+        cell.more().forEach(further -> shown.append(PART_SEPARATOR).append(part(page, further, context)));
+        return shown.toString();
+    }
+
+    private String part(final Page page, final Cell cell, final PageContext context) {
         final String raw = text(cell.text(), context);
         if (raw.isEmpty()) {
             return "";

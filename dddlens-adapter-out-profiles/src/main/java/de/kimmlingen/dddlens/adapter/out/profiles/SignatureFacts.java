@@ -9,6 +9,7 @@ import de.kimmlingen.dddlens.domain.model.TypeRef;
 import de.kimmlingen.dddlens.domain.module.TechnologyHints;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.SortedSet;
@@ -164,6 +165,23 @@ public final class SignatureFacts {
             used.add(method.returnType());
         });
         return used.stream().noneMatch(type -> hints.framework(type.qualifiedName()));
+    }
+
+    /**
+     * Tells whether a type serves HTTP by an annotation the technologies name for it, itself or on an analysed
+     * supertype; other inbound annotations, e.g. of command lines or build plugins, do not count.
+     *
+     * @param info the type
+     * @return {@code true} with such an annotation
+     */
+    public boolean httpAnnotated(final TypeInfo info) {
+        if (info.annotations().stream().anyMatch(annotation -> hints.httpAnnotations().contains(
+            annotation.qualifiedName()))) {
+            return true;
+        }
+        return facts.allSupertypes(info.type()).stream().map(facts::info).filter(Objects::nonNull)
+            .anyMatch(supertype -> supertype.annotations().stream().anyMatch(annotation ->
+                hints.httpAnnotations().contains(annotation.qualifiedName())));
     }
 
     /**

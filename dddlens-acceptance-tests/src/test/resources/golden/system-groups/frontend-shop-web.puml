@@ -1,0 +1,84 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title shop-web
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<Application>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Component>> #DAE8FC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<FrontendService>> #EEE8D5
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<Route>> #D5E8D4
+  BackgroundColor<<Store>> #FFCCE5
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "shop-web" as F_shop_web <<Frontend>> {
+  class "/orders" as C_shop_web___orders <<Route>> {
+    {field} 0 operations
+  }
+  class "/orders/:id" as C_shop_web___orders__id <<Route>> {
+    {field} 1 operation
+  }
+  class "/checkout" as C_shop_web___checkout <<Route>> {
+    {field} 2 operations
+  }
+  class "AppComponent" as C_shop_web__AppComponent <<Component>>
+  class "CheckoutPage" as C_shop_web__CheckoutPage <<Component>>
+  class "HeaderComponent" as C_shop_web__HeaderComponent <<Component>>
+  class "OrderDetailPage" as C_shop_web__OrderDetailPage <<Component>>
+  class "OrdersPage" as C_shop_web__OrdersPage <<Component>>
+  class "Gateway" as C_shop_web__Gateway <<FrontendService>>
+  class "OrdersApiClient" as C_shop_web__OrdersApiClient <<FrontendService>>
+  class "OrdersEffects" as C_shop_web__OrdersEffects <<Store>>
+  class "OrdersService" as C_shop_web__OrdersService <<FrontendService>>
+  class "placeOrder$" as C_shop_web__placeOrder_ <<FrontendService>>
+  class "PaymentsStore" as C_shop_web__PaymentsStore <<FrontendService>>
+}
+class "order-adapters" as C_order_adapters <<Application>> {
+  {field} backend
+}
+class "payment" as C_payment <<Application>> {
+  {field} backend
+}
+C_shop_web___orders --> C_shop_web__OrdersPage
+C_shop_web___orders__id --> C_shop_web__OrderDetailPage
+C_shop_web___checkout --> C_shop_web__CheckoutPage
+C_shop_web__AppComponent *-- C_shop_web__HeaderComponent
+C_shop_web__OrdersPage --> C_shop_web__OrdersService
+C_shop_web__OrdersEffects --> C_shop_web__OrdersService
+C_shop_web__OrdersService --> C_shop_web__Gateway
+C_shop_web__OrdersService --> C_order_adapters : 1 operation
+C_shop_web__placeOrder_ --> C_order_adapters : 1 operation
+C_shop_web__PaymentsStore --> C_payment : 1 operation
+@enduml

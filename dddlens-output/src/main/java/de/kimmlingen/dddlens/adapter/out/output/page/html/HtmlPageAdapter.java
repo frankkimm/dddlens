@@ -23,6 +23,9 @@ import java.util.List;
  */
 public class HtmlPageAdapter implements PageFormatExtension {
 
+    /** Separator between the parts of a cell, e.g. several links. */
+    private static final String PART_SEPARATOR = ", ";
+
     /** Identifier of the format. */
     public static final String ID = "html";
 
@@ -170,11 +173,22 @@ public class HtmlPageAdapter implements PageFormatExtension {
     }
 
     private String cell(final Cell cell, final PageContext context) {
+        final StringBuilder shown = new StringBuilder(part(cell, context));
+        cell.more().forEach(further -> shown.append(PART_SEPARATOR).append(part(further, context)));
+        return shown.toString();
+    }
+
+    private String part(final Cell cell, final PageContext context) {
         final String raw = text(cell.text(), context);
         if (raw.isEmpty()) {
             return "";
         }
-        final String shown = cell.code() ? "<code>" + escape(raw) + "</code>" : escape(raw);
+        // a color as a small outlined box, as the outlines of the boxes in the pictures show it; styled in place, so
+        // that the style sheet of all pages stays as it is
+        final String swatch = cell.color() == null ? "" : "<span style=\"display:inline-block;width:14px;"
+            + "height:10px;border:3px solid " + cell.color() + ";border-radius:3px;vertical-align:middle;"
+            + "background:#ffffff\"></span> ";
+        final String shown = swatch + (cell.code() ? "<code>" + escape(raw) + "</code>" : escape(raw));
         final String target = PageLinks.target(cell.link(), context);
         return (cell.anchor() == null ? "" : "<span id=\"" + escape(cell.anchor()) + "\"></span>")
             + (target == null ? shown : "<a href=\"" + escape(target) + "\">" + shown + "</a>");

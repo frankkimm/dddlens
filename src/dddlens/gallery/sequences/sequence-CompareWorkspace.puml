@@ -58,6 +58,7 @@ deactivate P2
 note right of P1 : internal: relative
 P1 -> P6 : parse(Path, String) [WorkspaceTextPort]
 activate P6
+P6 -> P7 : reason()
 P6 -> P7 : entries()
 P6 -> P8 : read()
 P6 -> P9 : formats()

@@ -29,6 +29,53 @@ import { RefLink } from '../ui/ref-link';
             <p>{{ i18n.t('routes') }}: @for (route of v.routes; track route.application + route.id; let last = $last) { <dl-ref [ref]="route" />@if (!last) {, } }</p>
           }
         </section>
+        @if (v.providers.length > 0) {
+          <section class="card scroll-x">
+            <h2 class="h3">{{ i18n.t('contractProviders') }}</h2>
+            <table class="t">
+              <thead><tr><th scope="col">{{ i18n.t('application') }}</th><th scope="col">{{ i18n.t('operations') }}</th>
+                <th scope="col">{{ i18n.t('contractOrigin') }}</th><th scope="col">{{ i18n.t('matchStage') }}</th></tr></thead>
+              <tbody>
+                @for (provider of v.providers; track provider.application.id) {
+                  <tr><td><dl-ref [ref]="provider.application" /></td><td>{{ provider.covered }} / {{ provider.operations }}</td>
+                    <td>@if (provider.declared) { <span class="tag">{{ i18n.t('declared') }}</span> } @else { {{ i18n.t('byCoverage') }} }</td>
+                    <td>{{ stagesText(provider.stages) }}</td></tr>
+                }
+              </tbody>
+            </table>
+          </section>
+        }
+        @if (v.users.length > 0) {
+          <section class="card scroll-x">
+            <h2 class="h3">{{ i18n.t('contractUsers') }}</h2>
+            <table class="t">
+              <thead><tr><th scope="col">{{ i18n.t('participant') }}</th><th scope="col">{{ i18n.t('via') }}</th>
+                <th scope="col">{{ i18n.t('operations') }}</th></tr></thead>
+              <tbody>
+                @for (user of v.users; track $index) {
+                  <tr><td><dl-ref [ref]="user.participant" />
+                      @if (user.declared) { <span class="tag" [class.warn]="user.via === 'declaration'">{{ user.via === 'declaration' ? i18n.t('declaredNoClient') : i18n.t('declared') }}</span> }</td>
+                    <td>{{ viaText(user.via) }}@if (user.through) { <span class="mono"> {{ simple(user.through) }}</span> }</td>
+                    <td class="mono">{{ user.operations.join(', ') }}</td></tr>
+                }
+              </tbody>
+            </table>
+          </section>
+        }
+        @if (v.deviations.length > 0) {
+          <section class="card scroll-x">
+            <h2 class="h3">{{ i18n.t('deviations') }}</h2>
+            <table class="t">
+              <tbody>
+                @for (deviation of v.deviations; track $index) {
+                  <tr><td>{{ deviationText(deviation.kind) }}</td>
+                    <td>@if (deviation.application) { <dl-ref [ref]="deviation.application" /> }</td>
+                    <td class="mono">{{ deviation.subject }}</td></tr>
+                }
+              </tbody>
+            </table>
+          </section>
+        }
         <section class="card scroll-x">
           <h2 class="h3">{{ i18n.t('operations') }}</h2>
           <table class="t">
@@ -91,6 +138,46 @@ export class SpecificationPage {
 
   protected url(file: string): string {
     return this.api.fileUrl(file);
+  }
+
+  /** How a participant uses the specification, as text. */
+  protected viaText(via: string): string {
+    switch (via) {
+      case 'client': return this.i18n.t('viaClient');
+      case 'processStep': return this.i18n.t('viaProcessStep');
+      case 'frontend': return this.i18n.t('viaFrontend');
+      default: return this.i18n.t('viaDeclaration');
+    }
+  }
+
+  /** The stages in which the endpoints of a provider were found, as text; a dash without any. */
+  protected stagesText(stages: readonly string[]): string {
+    if (stages.length === 0) {
+      return '—';
+    }
+    return stages.map((stage) => {
+      switch (stage) {
+        case 'withServerBase': return this.i18n.t('stageWithServerBase');
+        case 'withoutServerBase': return this.i18n.t('stageWithoutServerBase');
+        case 'withPathPrefix': return this.i18n.t('stageWithPathPrefix');
+        default: return this.i18n.t('stageOperationId');
+      }
+    }).join(', ');
+  }
+
+  /** A deviation of the code from the specification, as text. */
+  protected deviationText(kind: string): string {
+    switch (kind) {
+      case 'operationWithoutEndpoint': return this.i18n.t('deviationOperationWithoutEndpoint');
+      case 'endpointWithoutContract': return this.i18n.t('deviationEndpointWithoutContract');
+      case 'unused': return this.i18n.t('deviationUnused');
+      default: return this.i18n.t('deviationConsumedWithoutClient');
+    }
+  }
+
+  /** The simple name of a qualified name of a client; a step of a process stays as it is. */
+  protected simple(name: string): string {
+    return name.includes(' / ') ? name : name.substring(name.lastIndexOf('.') + 1);
   }
 
   constructor() {

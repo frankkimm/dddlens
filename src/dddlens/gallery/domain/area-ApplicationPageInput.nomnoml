@@ -333,6 +333,7 @@ DEPLOYMENT
 ENVIRONMENT_PROPERTIES
 SYSTEM_DEPLOYMENT
 CATALOG
+API_CONTRACTS
 ]
 [<APM>⟦d:dom⟧ ApplicationPageInput <<ApplicationModel>>]  +-[<label> sections 0..*] - [<V>⟦d:dom⟧ SectionId <<Enum>>]
 ]

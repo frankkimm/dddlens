@@ -6,12 +6,11 @@
 
     <groupId>de.kimmlingen.dddlens</groupId>
     <artifactId>dddlens-parent</artifactId>
-    <version>0.3.0</version>
+    <version>0.4.0</version>
     <packaging>pom</packaging>
 
     <name>dddlens</name>
-    <description>Makes the architecture of Java systems visible, from the business process through the code to the pod: merges roles from code markers,
-        jMolecules annotations and YAML configuration into one model and renders diagrams from it.</description>
+    <description>Your microservices through a DDD lens: zoom out to the whole system, zoom in to the aggregate.</description>
     <url>https://github.com/frankkimm/dddlens</url>
     <inceptionYear>2026</inceptionYear>
 
@@ -62,6 +61,7 @@
         <module>dddlens-bootstrap</module>
         <module>dddlens-cli</module>
         <module>dddlens-ui</module>
+        <module>dddlens-launcher</module>
         <module>dddlens-image</module>
         <module>dddlens-process-worker</module>
         <module>dddlens-maven-plugin</module>
@@ -130,6 +130,7 @@
 
         <!-- Build plugins -->
         <maven-compiler-plugin.version>3.14.0</maven-compiler-plugin.version>
+        <maven-clean-plugin.version>3.5.0</maven-clean-plugin.version>
         <maven-surefire-plugin.version>3.5.2</maven-surefire-plugin.version>
         <maven-enforcer-plugin.version>3.6.1</maven-enforcer-plugin.version>
         <maven-invoker-plugin.version>3.9.1</maven-invoker-plugin.version>
@@ -589,6 +590,16 @@
         <pluginManagement>
             <plugins>
                 <plugin>
+                    <!-- the acceptance tests and probes leave Git copies whose objects Git writes read-only; on Windows
+                         a plain clean could not delete them -->
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-clean-plugin</artifactId>
+                    <version>${maven-clean-plugin.version}</version>
+                    <configuration>
+                        <force>true</force>
+                    </configuration>
+                </plugin>
+                <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-compiler-plugin</artifactId>
                     <version>${maven-compiler-plugin.version}</version>
@@ -744,16 +755,32 @@
 
     <profiles>
         <!--
-          Release to Maven Central, run by the workflow of the public repository on a tag: sources and Javadoc of every
-          published module, GPG signature (key and passphrase from MAVEN_GPG_KEY and MAVEN_GPG_PASSPHRASE), upload
-          through the Central Portal (token of the server "central"). The release builds only the published modules
-          and what they need (scripts/release-modules.txt, -pl … -am); examples and tests are never uploaded.
+          Release to Maven Central, run by the workflow of the public repository on a tag: sources of every published
+          module, GPG signature (key and passphrase from MAVEN_GPG_KEY and MAVEN_GPG_PASSPHRASE), upload through the
+          Central Portal (token of the server "central"). The release builds only the published modules and what they
+          need (scripts/release-modules.txt, -pl … -am); examples and tests are never uploaded.
+          Javadoc in full only for the modules others program against (dddlens-spi, dddlens-java: they set
+          dddlens.javadoc.skip and dddlens.javadoc.placeholder.phase); every other module gets the Javadoc jar Maven
+          Central asks for with a README.md pointing to the documentation and the sources. Checksums only MD5 and
+          SHA-1, which Maven Central requires.
           The web UI jar must carry the browser application, so the release always runs together with the profile ui;
           without it the build of dddlens-ui fails.
           Locally without signature and upload: mvn -Prelease,ui -Dgpg.skip -DskipTests -pl <modules> -am verify
+          Count and measure without upload (the plugin builds no bundle without uploading it):
+          mvn -Prelease,ui -DskipTests -Dgpg.skip -pl <modules> -am install -Dmaven.repo.local=<folder>, then
+          scripts/check-bundle.sh <folder>
+          Upload with validation, published only by hand in the Central Portal:
+          -Ddddlens.central.autoPublish=false -Ddddlens.central.waitUntil=validated
         -->
         <profile>
             <id>release</id>
+            <properties>
+                <!-- placeholder Javadoc; dddlens-spi and dddlens-java set false and none -->
+                <dddlens.javadoc.skip>true</dddlens.javadoc.skip>
+                <dddlens.javadoc.placeholder.phase>package</dddlens.javadoc.placeholder.phase>
+                <dddlens.central.autoPublish>true</dddlens.central.autoPublish>
+                <dddlens.central.waitUntil>published</dddlens.central.waitUntil>
+            </properties>
             <build>
                 <plugins>
                     <plugin>
@@ -774,11 +801,54 @@
                         <configuration>
                             <doclint>none</doclint>
                             <quiet>true</quiet>
+                            <!-- the web fonts alone are about 1 MB per Javadoc jar -->
+                            <additionalOptions>--no-fonts</additionalOptions>
                         </configuration>
                         <executions>
                             <execution>
                                 <id>attach-javadocs</id>
                                 <goals><goal>jar</goal></goals>
+                                <configuration>
+                                    <skip>${dddlens.javadoc.skip}</skip>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <!-- the placeholder of the Javadoc for the modules without full Javadoc -->
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-antrun-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>javadoc-placeholder</id>
+                                <phase>${dddlens.javadoc.placeholder.phase}</phase>
+                                <goals><goal>run</goal></goals>
+                                <configuration>
+                                    <target>
+                                        <echo file="${project.build.directory}/javadoc-placeholder/README.md"># ${project.artifactId} ${project.version}
+
+This module of dddlens has no published Javadoc; its classes are not meant to be programmed against.
+Documentation: https://github.com/frankkimm/dddlens
+Sources: the jar ${project.artifactId}-${project.version}-sources.jar next to this one.
+</echo>
+                                    </target>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-jar-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>javadoc-placeholder</id>
+                                <phase>${dddlens.javadoc.placeholder.phase}</phase>
+                                <goals><goal>jar</goal></goals>
+                                <configuration>
+                                    <classifier>javadoc</classifier>
+                                    <classesDirectory>${project.build.directory}/javadoc-placeholder</classesDirectory>
+                                    <skipIfEmpty>false</skipIfEmpty>
+                                </configuration>
                             </execution>
                         </executions>
                     </plugin>
@@ -807,8 +877,10 @@
                         <extensions>true</extensions>
                         <configuration>
                             <publishingServerId>central</publishingServerId>
-                            <autoPublish>true</autoPublish>
-                            <waitUntil>published</waitUntil>
+                            <autoPublish>${dddlens.central.autoPublish}</autoPublish>
+                            <waitUntil>${dddlens.central.waitUntil}</waitUntil>
+                            <!-- MD5 and SHA-1 only: SHA-256 and SHA-512 are optional and would add half the files -->
+                            <checksums>required</checksums>
                             <excludeArtifacts>
                                 <excludeArtifact>dddlens-test-support</excludeArtifact>
                                 <excludeArtifact>dddlens-image</excludeArtifact>

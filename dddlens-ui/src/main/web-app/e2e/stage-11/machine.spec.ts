@@ -45,7 +45,7 @@ test('Startskripte einrichten nennt den Ordner und die Zeile für den PATH, ohne
 
   await machine.getByRole('button', { name: 'Startskripte einrichten' }).click();
 
-  await expect(machine.getByRole('status')).toContainText('dddlens-ui');
+  await expect(machine.getByRole('status')).toContainText('dddlens.cmd');
   await expect(machine.getByTestId('path-hint')).toContainText(path.join('e2e-home', 'bin'));
-  expect(existsSync(path.join(homeFolder, 'bin', 'dddlens-ui.cmd'))).toBe(true);
+  expect(existsSync(path.join(homeFolder, 'bin', 'dddlens.cmd'))).toBe(true);
 });

@@ -14,10 +14,12 @@ import de.kimmlingen.dddlens.application.exploration.model.view.WorkspaceSnapsho
 import de.kimmlingen.dddlens.application.model.view.DeploymentSamples;
 import de.kimmlingen.dddlens.application.model.view.ViewSamples;
 import de.kimmlingen.dddlens.domain.export.ExportedModel;
+import de.kimmlingen.dddlens.domain.export.ExportedSystem;
 import de.kimmlingen.dddlens.domain.export.ExportedViews;
 import de.kimmlingen.dddlens.domain.output.Document;
 import de.kimmlingen.dddlens.domain.process.StepCall;
 import de.kimmlingen.dddlens.domain.system.ProcessLink;
+import de.kimmlingen.dddlens.domain.workspace.SystemRunRecord;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.List;
@@ -125,6 +127,238 @@ class ViewAssemblyServiceTest {
                 View.RelationRow::via).contains(tuple("frontend", ElementRef.Kind.APPLICATION, "OrdersApi"),
                     tuple("billing", ElementRef.Kind.EXTERNAL, null));
             assertThat(system.files()).extracting(ApplicationCard.FileLink::path).isEmpty();
+            assertThat(system.outdated()).isNull();
+        }
+
+        @Test
+        @DisplayName("gibt den Kästen der Systemzeichnung System, Titel und Farbe und legt die Legende dazu")
+        void shouldColorTheBoxesBySystem() {
+            final de.kimmlingen.dddlens.domain.system.SystemMembership billing =
+                new de.kimmlingen.dddlens.domain.system.SystemMembership("billing", "Billing",
+                    de.kimmlingen.dddlens.domain.system.SystemMembership.Origin.CATALOG,
+                    de.kimmlingen.dddlens.domain.system.SystemColor.at(0));
+            final de.kimmlingen.dddlens.domain.system.SystemMembership shop =
+                new de.kimmlingen.dddlens.domain.system.SystemMembership("shop", "shop",
+                    de.kimmlingen.dddlens.domain.system.SystemMembership.Origin.WORKSPACE,
+                    de.kimmlingen.dddlens.domain.system.SystemColor.at(1));
+            final ExportedSystem base = snapshot.system();
+            final ExportedSystem system = new ExportedSystem(base.label(), base.formatVersion(), base.participants(),
+                base.interfaceRelations(), base.contextRelations(), base.conceptLinks(), base.frontends(),
+                base.channels(), base.contractChannels(), base.contractDetails(), base.channelLinks(),
+                base.findings(), base.processLinks(), base.deployment(), base.apiContracts(),
+                new de.kimmlingen.dddlens.domain.system.SystemGroups(List.of(billing, shop), java.util.Map.of(
+                    de.kimmlingen.dddlens.domain.system.MemberRef.application("billing"), billing,
+                    de.kimmlingen.dddlens.domain.system.MemberRef.external("bank"), billing,
+                    de.kimmlingen.dddlens.domain.system.MemberRef.external("frontend"), shop)));
+            final WorkspaceSnapshot grouped = new WorkspaceSnapshot(snapshot.workspace(), snapshot.applications(),
+                system, snapshot.stamps());
+
+            final View.System view = (View.System) service.assemble(grouped, WorkspaceIndex.of(grouped),
+                new ViewQuery.System());
+
+            assertThat(view.nodes()).filteredOn(node -> node.ref().label().equals("billing")).singleElement()
+                .extracting(View.Node::system, View.Node::systemTitle, View.Node::systemColor)
+                .containsExactly("billing", "Billing", "#0A47B5");
+            assertThat(view.nodes()).filteredOn(node -> node.ref().label().equals("bank")).singleElement()
+                .extracting(View.Node::systemColor).isEqualTo("#0A47B5");
+            assertThat(view.nodes()).filteredOn(node -> node.ref().label().equals("frontend")).singleElement()
+                .extracting(View.Node::systemColor).isEqualTo("#853D00");
+            assertThat(view.nodes()).filteredOn(node -> node.ref().label().equals("tax")).singleElement()
+                .extracting(View.Node::system).isNull();
+            assertThat(view.systems()).containsExactly(
+                new View.SystemLegendRow("billing", "Billing", "catalog", "#0A47B5"),
+                new View.SystemLegendRow("shop", "shop", "workspace", "#853D00"),
+                new View.SystemLegendRow(null, null, null, null));
+            assertThat(((View.System) view(new ViewQuery.System())).systems()).isEmpty();
+            assertThat(ViewAssemblyService.membership(system.groups(), ElementRef.application("order"))).isEmpty();
+            assertThat(ViewAssemblyService.membership(system.groups(), new ElementRef(ElementRef.Kind.FRONTEND,
+                "frontend", "frontend", "frontend"))).contains(shop);
+            assertThat(ViewAssemblyService.membership(system.groups(), new ElementRef(ElementRef.Kind.EXTERNAL,
+                null, "billing", "billing"))).isEmpty();
+        }
+
+        @Test
+        @DisplayName("marks the overview as outdated when the last run of all applications could not make a new one")
+        void shouldMarkTheOverviewAsOutdated() {
+            final WorkspaceSnapshot failed = new WorkspaceSnapshot(snapshot.workspace(), snapshot.applications(),
+                snapshot.system(), snapshot.stamps(), new SystemRunRecord(
+                    false, "DDDLENS-003 the overview cannot be written"));
+            final WorkspaceSnapshot made = new WorkspaceSnapshot(snapshot.workspace(), snapshot.applications(),
+                snapshot.system(), snapshot.stamps(), new SystemRunRecord(
+                    true, null));
+
+            assertThat(((View.System) service.assemble(failed, WorkspaceIndex.of(failed), new ViewQuery.System()))
+                .outdated()).isEqualTo("DDDLENS-003 the overview cannot be written");
+            assertThat(((View.System) service.assemble(made, WorkspaceIndex.of(made), new ViewQuery.System()))
+                .outdated()).isNull();
+        }
+
+        @Test
+        @DisplayName("lists the findings of the system in their order, those about deliveries apart")
+        void shouldListTheFindingsOfTheSystem() {
+            final ExportedSystem system = new ExportedSystem("system", 1, null, null, null, null, null, List.of(),
+                List.of(), List.of(), List.of(), List.of(
+                    new ExportedSystem.Finding("error", "deployment-reference-missing", "", "definition",
+                        "refers to a missing branch"),
+                    new ExportedSystem.Finding("warning", "ambiguous-client", "order", "PaymentRestClient",
+                        "matches interfaces of billing, stock"),
+                    new ExportedSystem.Finding("info", "relation-without-kind", "", "order -> billing",
+                        "neither declared nor suggested")));
+            final WorkspaceSnapshot withFindings = new WorkspaceSnapshot(snapshot.workspace(),
+                snapshot.applications(), system, snapshot.stamps());
+
+            final View.System view = (View.System) service.assemble(withFindings, WorkspaceIndex.of(withFindings),
+                new ViewQuery.System());
+
+            assertThat(view.findings()).containsExactly(
+                new View.SystemFindingRow("warning", "ambiguous-client", ElementRef.application("order"),
+                    "PaymentRestClient", "matches interfaces of billing, stock"),
+                new View.SystemFindingRow("info", "relation-without-kind", null, "order -> billing",
+                    "neither declared nor suggested"));
+            assertThat(view.deliveryFindings()).extracting(View.SystemFindingRow::category)
+                .containsExactly("deployment-reference-missing");
+        }
+
+        @Test
+        @DisplayName("shows a contract with providers, users and deviations and links it from relation and search")
+        void shouldShowTheContracts() {
+            final de.kimmlingen.dddlens.domain.api.ApiOperation pay = new de.kimmlingen.dddlens.domain.api
+                .ApiOperation("Billing API", "pay", "POST", "/payments");
+            final de.kimmlingen.dddlens.domain.api.ApiOperation refund = new de.kimmlingen.dddlens.domain.api
+                .ApiOperation("Billing API", "refund", "POST", "/refunds");
+            final de.kimmlingen.dddlens.domain.system.ApiContract contract =
+                new de.kimmlingen.dddlens.domain.system.ApiContract(new de.kimmlingen.dddlens.domain.api
+                    .ApiSpecification("Billing API", "specs/billing.yaml", List.of(pay, refund)), List.of(
+                        new de.kimmlingen.dddlens.domain.system.ContractOrigin.Workspace("billing"),
+                        new de.kimmlingen.dddlens.domain.system.ContractOrigin.Catalog("billing-api",
+                            "catalog-info.yaml")), List.of(new de.kimmlingen.dddlens.domain.system
+                                .ContractProvider("billing", true, true, List.of(new de.kimmlingen.dddlens.domain
+                                    .system.OperationEndpoint(pay, new de.kimmlingen.dddlens.domain.api.ApiEndpoint(
+                                        "billing", "POST", "/payments", "com.example.billing.PaymentsController",
+                                        "pay"), de.kimmlingen.dddlens.domain.system.MatchStage.WITH_SERVER_BASE),
+                                    new de.kimmlingen.dddlens.domain.system.OperationEndpoint(refund, null, null)))),
+                List.of(new de.kimmlingen.dddlens.domain.system.ContractUser("order",
+                    new de.kimmlingen.dddlens.domain.system.UseVia.Client(
+                        de.kimmlingen.dddlens.domain.model.TypeRef.of(PAYMENT_CLIENT)), true, List.of(pay)),
+                    new de.kimmlingen.dddlens.domain.system.ContractUser("order",
+                        new de.kimmlingen.dddlens.domain.system.UseVia.ProcessStep("checkout", "Task_pay",
+                            "PaymentClient"), false, List.of(pay)),
+                    new de.kimmlingen.dddlens.domain.system.ContractUser("stock",
+                        new de.kimmlingen.dddlens.domain.system.UseVia.Declaration(), true, List.of())),
+                List.of(new de.kimmlingen.dddlens.domain.system.ContractDeviation(
+                    de.kimmlingen.dddlens.domain.system.DeviationKind.OPERATION_WITHOUT_ENDPOINT, "billing",
+                    "refund"), new de.kimmlingen.dddlens.domain.system.ContractDeviation(
+                        de.kimmlingen.dddlens.domain.system.DeviationKind.UNUSED, "", "Billing API")));
+            final ExportedSystem base = snapshot.system();
+            final ExportedSystem system = new ExportedSystem(base.label(), base.formatVersion(), base.participants(),
+                base.interfaceRelations(), base.contextRelations(), base.conceptLinks(), base.frontends(),
+                base.channels(), base.contractChannels(), base.contractDetails(), base.channelLinks(),
+                base.findings(), base.processLinks(), base.deployment(), List.of(contract));
+            final WorkspaceSnapshot withContract = new WorkspaceSnapshot(snapshot.workspace(),
+                snapshot.applications(), system, snapshot.stamps());
+            final WorkspaceIndex index = WorkspaceIndex.of(withContract);
+
+            final View.Specification view = (View.Specification) service.assemble(withContract, index,
+                new ViewQuery.Specification("Billing API"));
+
+            assertThat(view.provider()).isEqualTo(ElementRef.application("billing"));
+            assertThat(view.providers()).containsExactly(new View.ContractProviderRow(ElementRef.application(
+                "billing"), true, 1, 2, List.of("withServerBase")));
+            assertThat(view.users()).extracting(View.ContractUserRow::via, View.ContractUserRow::through,
+                View.ContractUserRow::declared).containsExactly(tuple("client", PAYMENT_CLIENT, true),
+                    tuple("processStep", "checkout / Task_pay", false), tuple("declaration", "", true));
+            assertThat(view.deviations()).extracting(View.ContractDeviationRow::kind, View.ContractDeviationRow::subject)
+                .containsExactly(tuple("operationWithoutEndpoint", "refund"), tuple("unused", "Billing API"));
+            assertThat(view.deviations().get(1).application()).isNull();
+            assertThat(view.operations()).extracting(row -> row.ref().label()).containsExactly("pay", "refund");
+            assertThat(view.operations().getFirst().endpoint().label()).isEqualTo("PaymentsController");
+            assertThat(view.consumers()).isEmpty();
+
+            final View.System overview = (View.System) service.assemble(withContract, index, new ViewQuery.System());
+            assertThat(overview.specifications()).singleElement().satisfies(row -> {
+                assertThat(row.provider()).isEqualTo(ElementRef.application("billing"));
+                assertThat(row.consumers()).containsExactly(ElementRef.application("order"),
+                    ElementRef.application("stock"));
+            });
+            assertThat(overview.relations()).filteredOn(row -> row.specification() != null)
+                .extracting(row -> row.from().id() + " -> " + row.to().id()).containsExactly("order -> billing");
+
+            final View.OperationDetail refundView = (View.OperationDetail) service.assemble(withContract, index,
+                new ViewQuery.Operation("Billing API#refund"));
+            assertThat(refundView.frontend()).isNull();
+            assertThat(refundView.specification()).isEqualTo("Billing API");
+            assertThat(refundView.row().endpoint()).isNull();
+            assertThat(ViewAssemblyService.catalogSpecification(withContract, "billing-api").id())
+                .isEqualTo("Billing API");
+            assertThat(ViewAssemblyService.catalogSpecification(withContract, "other-api")).isNull();
+            assertThat(index.search("refund", 10)).extracting(ElementRef::kind).contains(ElementRef.Kind.OPERATION);
+            assertThat(index.search("Billing API", 10)).extracting(ElementRef::kind)
+                .contains(ElementRef.Kind.SPECIFICATION);
+        }
+
+        @Test
+        @DisplayName("keeps two versions of one interface apart in the views and the search")
+        void shouldKeepTwoVersionsApart() {
+            final ExportedSystem base = snapshot.system();
+            final ExportedSystem system = new ExportedSystem(base.label(), base.formatVersion(), base.participants(),
+                base.interfaceRelations(), base.contextRelations(), base.conceptLinks(), base.frontends(),
+                base.channels(), base.contractChannels(), base.contractDetails(), base.channelLinks(),
+                base.findings(), base.processLinks(), base.deployment(), List.of(version("1.0", "billing"),
+                    version("2.0", "stock")));
+            final WorkspaceSnapshot withContracts = new WorkspaceSnapshot(snapshot.workspace(),
+                snapshot.applications(), system, snapshot.stamps());
+            final WorkspaceIndex index = WorkspaceIndex.of(withContracts);
+
+            final View.Specification first = (View.Specification) service.assemble(withContracts, index,
+                new ViewQuery.Specification("Billing API 1.0"));
+            final View.Specification second = (View.Specification) service.assemble(withContracts, index,
+                new ViewQuery.Specification("Billing API 2.0"));
+
+            assertThat(first.providers()).extracting(row -> row.application().id()).containsExactly("billing");
+            assertThat(second.providers()).extracting(row -> row.application().id()).containsExactly("stock");
+            final View.System overview = (View.System) service.assemble(withContracts, index, new ViewQuery.System());
+            assertThat(overview.specifications()).extracting(row -> row.ref().id())
+                .containsExactly("Billing API 1.0", "Billing API 2.0");
+            assertThat(index.search("Billing API", 10)).filteredOn(ref -> ref.kind() == ElementRef.Kind.SPECIFICATION)
+                .extracting(ElementRef::id).containsExactlyInAnyOrder("Billing API 1.0", "Billing API 2.0");
+        }
+
+        @Test
+        @DisplayName("links an interface with each version of a specification of the same title")
+        void shouldLinkTheInterfaceWithEachVersion() {
+            final ExportedSystem base = snapshot.system();
+            final ExportedSystem system = new ExportedSystem(base.label(), base.formatVersion(), base.participants(),
+                base.interfaceRelations(), base.contextRelations(), base.conceptLinks(), base.frontends(),
+                base.channels(), base.contractChannels(), base.contractDetails(), base.channelLinks(),
+                base.findings(), base.processLinks(), base.deployment(), List.of(version("1.0", "order",
+                    ORDERS_API), version("2.0", "order", ORDERS_API)));
+            final WorkspaceSnapshot withContracts = new WorkspaceSnapshot(snapshot.workspace(),
+                snapshot.applications(), system, snapshot.stamps());
+
+            final View.Interface offered = (View.Interface) service.assemble(withContracts,
+                WorkspaceIndex.of(withContracts), new ViewQuery.Interface("order", ORDERS_API));
+
+            assertThat(offered.specifications()).extracting(ElementRef::id)
+                .containsExactly("Billing API 1.0", "Billing API 2.0");
+        }
+
+        private static de.kimmlingen.dddlens.domain.system.ApiContract version(final String version,
+                final String provider) {
+            return version(version, provider, null);
+        }
+
+        private static de.kimmlingen.dddlens.domain.system.ApiContract version(final String version,
+                final String provider, final String type) {
+            final de.kimmlingen.dddlens.domain.api.ApiOperation pay = new de.kimmlingen.dddlens.domain.api
+                .ApiOperation("Billing API", "pay", "POST", "/payments");
+            final de.kimmlingen.dddlens.domain.api.ApiEndpoint endpoint = type == null ? null
+                : new de.kimmlingen.dddlens.domain.api.ApiEndpoint(provider, "POST", "/payments", type, "pay", type);
+            return new de.kimmlingen.dddlens.domain.system.ApiContract(new de.kimmlingen.dddlens.domain.api
+                .ApiSpecification("Billing API", "specs/billing-" + version + ".yaml", List.of(pay), null, null, null,
+                    null, version), List.of(new de.kimmlingen.dddlens.domain.system.ContractOrigin.Workspace(
+                        provider)), List.of(new de.kimmlingen.dddlens.domain.system.ContractProvider(provider, true,
+                            true, List.of(new de.kimmlingen.dddlens.domain.system.OperationEndpoint(pay, endpoint,
+                                null)))), List.of(), List.of());
         }
 
         @Test
@@ -666,6 +900,43 @@ class ViewAssemblyServiceTest {
             assertThat(row.values()).extracting(DeploymentView.PropertyCell::configuration).containsOnlyNulls();
             assertThat(row.readerSources()).isEmpty();
         });
+    }
+
+    @Test
+    @DisplayName("tells which readers of a property have a view, so that a class outside the model is not linked")
+    void shouldTellWhichReadersAreInTheModel() {
+        final WorkspaceSnapshot delivered = DeploymentSamples.snapshot(List.of(ViewSamples.SERVICE + "#timeout",
+            "com.example.order.ignored.CarrierSettings#host"));
+
+        final DeploymentView.Properties properties = (DeploymentView.Properties) service.assemble(delivered,
+            WorkspaceIndex.of(delivered), new DeploymentQuery.Properties("order"));
+
+        assertThat(properties.rows()).singleElement().satisfies(row -> {
+            assertThat(row.readers()).extracting(ElementRef::label).containsExactly("PlaceOrderService.timeout",
+                "CarrierSettings.host");
+            assertThat(row.readersInModel()).containsExactly(true, false);
+        });
+    }
+
+    @Test
+    @DisplayName("links the place of a value in a configuration file to its line on the Git host, else names it as text")
+    void shouldLinkThePlaceOfAValueToTheGitHost() {
+        final DeploymentView.SourceLink hosted = ViewAssemblyService.placeLink(
+            "orders/src/main/resources/application.yaml:13", "https://github.com/example/shop", "abc123");
+        assertThat(hosted.path()).isEqualTo("orders/src/main/resources/application.yaml");
+        assertThat(hosted.line()).isEqualTo(13);
+        assertThat(hosted.web()).isEqualTo(
+            "https://github.com/example/shop/blob/abc123/orders/src/main/resources/application.yaml#L13");
+
+        // without a known host the path in the repository and the line stay, without a link
+        final DeploymentView.SourceLink local = ViewAssemblyService.placeLink(
+            "orders/src/main/resources/application.yaml:13", null, null);
+        assertThat(local.path()).isEqualTo("orders/src/main/resources/application.yaml");
+        assertThat(local.line()).isEqualTo(13);
+        assertThat(local.web()).isNull();
+        // a file known only by its name has no place in the repository
+        assertThat(ViewAssemblyService.placeLink("application.yaml:2", "https://github.com/example/shop", "abc123"))
+            .isNull();
     }
 
     @Test

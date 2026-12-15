@@ -29,7 +29,7 @@ class MachineFolderAdapterTest {
         Files.write(home.cache("bpmn").resolve("a.svg"), new byte[100]);
         Files.createDirectories(home.cache("native/x"));
         Files.write(home.cache("native/x").resolve("lib.so"), new byte[50]);
-        final MachineFolderAdapter adapter = new MachineFolderAdapter(home, "default", "", Map.of(), "Linux");
+        final MachineFolderAdapter adapter = new MachineFolderAdapter(home, "default", null, null, Map.of(), "Linux");
 
         final MachineFolder described = adapter.describe();
         assertThat(described.home()).isEqualTo(home.root());
@@ -41,49 +41,80 @@ class MachineFolderAdapterTest {
     }
 
     @Test
-    @DisplayName("writes the start scripts of the archive it was started from and tells how to add bin/ to the PATH")
+    @DisplayName("writes the start scripts of the start artifact it was started from and tells how to add bin/ to the "
+        + "PATH")
     void shouldWriteTheStartScripts() throws IOException {
         final DddlensHome home = new DddlensHome(folder.resolve("home"));
-        final Path jar = folder.resolve("dist/dddlens-cli.jar");
-        final MachineFolderAdapter adapter = new MachineFolderAdapter(home, "default", jar + " install",
+        final Path jar = folder.resolve("dist/dddlens-0.4.0.jar");
+        final MachineFolderAdapter adapter = new MachineFolderAdapter(home, "default", jar, null,
             Map.of("PATH", "/usr/bin"), "Linux");
 
         final StartScripts scripts = adapter.installStartScripts();
 
         assertThat(scripts.written()).containsExactly(home.bin().resolve("dddlens"), home.bin().resolve("dddlens.cmd"));
         assertThat(Files.readString(home.bin().resolve("dddlens"), StandardCharsets.UTF_8))
-            .startsWith("#!/bin/sh").contains("-jar \"" + jar.toString().replace('\\', '/') + "\" \"$@\"");
+            .startsWith("#!/bin/sh").contains("dddlens ui the web UI")
+            .contains("allow $DDDLENS_OPTS -jar \"" + jar.toString().replace('\\', '/') + "\" \"$@\"");
         assertThat(Files.readString(home.bin().resolve("dddlens.cmd"), StandardCharsets.UTF_8))
-            .contains("-jar \"" + jar + "\" %*");
+            .contains("allow %DDDLENS_OPTS% -jar \"" + jar + "\" %*");
         assertThat(scripts.onPath()).isFalse();
         assertThat(scripts.pathHint()).isEqualTo("export PATH=\"" + home.bin() + ":$PATH\"   # e.g. in ~/.profile");
     }
 
     @Test
-    @DisplayName("names the web UI by its archive, finds bin/ on the PATH and gives the hint of Windows")
-    void shouldNameTheWebUiAndFindThePath() {
+    @DisplayName("removes the start scripts of the web UI that dddlens wrote earlier and leaves foreign files alone")
+    void shouldRemoveEarlierScriptsOfDddlensOnly() throws IOException {
         final DddlensHome home = new DddlensHome(folder.resolve("home"));
-        final MachineFolderAdapter adapter = new MachineFolderAdapter(home, "environment",
-            folder.resolve("dddlens-ui-0.3.0.jar") + " workspace.yaml",
+        Files.createDirectories(home.bin());
+        Files.writeString(home.bin().resolve("dddlens-ui"), "#!/bin/sh\n# Starts dddlens-ui, written by dddlens into the"
+            + " central folder. Further JVM options in DDDLENS_OPTS.\nexec java -jar dddlens-ui-0.3.0.jar \"$@\"\n",
+            StandardCharsets.UTF_8);
+        Files.writeString(home.bin().resolve("dddlens-ui.cmd"), "@echo off\r\nrem my own start of the web UI\r\n",
+            StandardCharsets.UTF_8);
+        final MachineFolderAdapter adapter = new MachineFolderAdapter(home, "default", folder.resolve(
+            "dist/dddlens-0.4.0.jar"), null, Map.of(), "Linux");
+
+        final StartScripts scripts = adapter.installStartScripts();
+
+        assertThat(scripts.removed()).containsExactly(home.bin().resolve("dddlens-ui"));
+        assertThat(home.bin().resolve("dddlens-ui")).doesNotExist();
+        assertThat(home.bin().resolve("dddlens-ui.cmd")).exists();
+        assertThat(adapter.installStartScripts().removed()).isEmpty();
+        assertThat(adapter.describe().scripts().removed()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("passes the bundled repository of the offline archive on, finds bin/ on the PATH and gives the hint "
+        + "of Windows")
+    void shouldPassTheBundledRepositoryAndFindThePath() throws IOException {
+        final DddlensHome home = new DddlensHome(folder.resolve("home"));
+        final Path jar = folder.resolve("dddlens-0.4.0/dddlens-0.4.0.jar");
+        final Path bundled = folder.resolve("dddlens-0.4.0/repository");
+        final MachineFolderAdapter adapter = new MachineFolderAdapter(home, "environment", jar, bundled,
             Map.of("Path", "C:\\Windows" + File.pathSeparator + home.bin()), "Windows 11");
 
         final StartScripts scripts = adapter.installStartScripts();
 
         assertThat(scripts.written()).extracting(path -> path.getFileName().toString())
-            .containsExactly("dddlens-ui", "dddlens-ui.cmd");
+            .containsExactly("dddlens", "dddlens.cmd");
+        assertThat(Files.readString(home.bin().resolve("dddlens"), StandardCharsets.UTF_8))
+            .contains("\"-Ddddlens.repository.bundled=" + bundled.toString().replace('\\', '/') + "\" $DDDLENS_OPTS");
+        assertThat(Files.readString(home.bin().resolve("dddlens.cmd"), StandardCharsets.UTF_8))
+            .contains("\"-Ddddlens.repository.bundled=" + bundled + "\" %DDDLENS_OPTS%");
         assertThat(scripts.onPath()).isTrue();
         assertThat(scripts.pathHint()).startsWith("setx PATH \"%PATH%;");
     }
 
     @Test
-    @DisplayName("writes nothing when the process was not started from an archive of dddlens")
-    void shouldWriteNothingWithoutAnArchive() {
+    @DisplayName("writes nothing when the process was not started from the start artifact")
+    void shouldWriteNothingWithoutTheStartArtifact() {
         final DddlensHome home = new DddlensHome(folder.resolve("home"));
 
-        assertThat(new MachineFolderAdapter(home, "default", "org.example.Main", Map.of(), "Linux")
+        assertThat(new MachineFolderAdapter(home, "default", null, null, Map.of(), "Linux")
             .installStartScripts().written()).isEmpty();
-        assertThat(MachineFolderAdapter.archive("other.jar run")).isNull();
         assertThat(home.bin()).doesNotExist();
+        assertThat(MachineFolderAdapter.path(" ")).isNull();
+        assertThat(MachineFolderAdapter.path("x.jar")).isAbsolute();
     }
 
     @Test

@@ -6,13 +6,19 @@
     <parent>
         <groupId>de.kimmlingen.dddlens</groupId>
         <artifactId>dddlens-parent</artifactId>
-        <version>0.3.0</version>
+        <version>0.4.0</version>
     </parent>
 
     <artifactId>dddlens-spi</artifactId>
     <name>dddlens-spi</name>
     <description>Extension points of dddlens: languages, technologies, role sources, interface descriptions, diagram
         languages, exports and page formats. Not yet stable.</description>
+
+    <!-- in the release the full Javadoc: others program against this module -->
+    <properties>
+        <dddlens.javadoc.skip>false</dddlens.javadoc.skip>
+        <dddlens.javadoc.placeholder.phase>none</dddlens.javadoc.placeholder.phase>
+    </properties>
 
     <dependencies>
         <dependency>

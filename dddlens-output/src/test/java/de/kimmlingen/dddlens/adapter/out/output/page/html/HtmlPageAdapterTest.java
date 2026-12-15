@@ -104,4 +104,35 @@ class HtmlPageAdapterTest {
             Section.of(SectionId.FINDINGS, List.of(new Block.Group(Text.of(TextKey.ENVIRONMENT_GROUP, "dev", "2"),
                 List.of(table))), List.of()).orElseThrow()));
     }
+
+    @Test
+    @DisplayName("shows the parts of a cell one after the other, a cell of one part as before")
+    void shouldShowThePartsOfACell() {
+        final Block.Table table = new Block.Table(List.of(Text.of(TextKey.COL_LINKS)), List.of(
+            List.of(Cell.joined(List.of(Cell.of("Wiki").linked("https://wiki.example.com/order"), Cell.of("Runbook")
+                .linked("https://wiki.example.com/run"), Cell.code("x")))),
+            List.of(Cell.joined(List.of(Cell.of("Wiki").linked("https://wiki.example.com/order"))))));
+        final Page parts = new Page("parts", Text.literal("Parts"), new PageHeader("parts", null, null, null), List.of(
+            Section.of(SectionId.FINDINGS, List.of(table), List.of()).orElseThrow()));
+
+        assertThat(adapter.render(parts, new PageContext("en", 1, null, null, null)).content()).contains("<a href=\"https://wiki.example.com/order\">Wiki</a>, <a href=\"https://wiki.example.com/run\">Runbook</a>, <code>x</code>",
+            "<td><a href=\"https://wiki.example.com/order\">Wiki</a></td>");
+    }
+
+    @Test
+    @DisplayName("shows a color as outlined swatch before its value, which stays the text of the other formats")
+    void shouldShowAColorAsSwatch() {
+        final Block.Table table = new Block.Table(List.of(Text.of(TextKey.COL_COLOR)), List.of(
+            List.of(Cell.color("#1F77B4")), List.of(Cell.joined(List.of(Cell.color("#FF7F0E"), Cell.of("shop"))))));
+        final Page colors = new Page("colors", Text.literal("Colors"), new PageHeader("colors", null, null, null),
+            List.of(Section.of(SectionId.SYSTEMS, List.of(table), List.of()).orElseThrow()));
+
+        assertThat(adapter.render(colors, new PageContext("en", 1, null, null, null)).content()).contains(
+            "<td><span style=\"display:inline-block;width:14px;height:10px;border:3px solid #1F77B4;border-radius:3px;"
+                + "vertical-align:middle;background:#ffffff\"></span> <code>#1F77B4</code></td>",
+            "border:3px solid #FF7F0E;");
+        assertThat(Cell.color("#1F77B4").linked("#x").anchored("y").color()).isEqualTo("#1F77B4");
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> Cell.color("blue"))
+            .isInstanceOf(IllegalArgumentException.class);
+    }
 }

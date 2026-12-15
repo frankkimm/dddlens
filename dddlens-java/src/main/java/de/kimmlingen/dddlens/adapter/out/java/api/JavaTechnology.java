@@ -106,6 +106,17 @@ public interface JavaTechnology extends DddlensExtension {
     }
 
     /**
+     * Reads the key under which the configuration names the partner system of a client described with the
+     * annotations of resources.
+     *
+     * @param type the interface
+     * @return the key; empty if the client names none
+     */
+    default Optional<String> restClientKey(final JavaType type) {
+        return Optional.empty();
+    }
+
+    /**
      * Reads the HTTP calls of a class that calls a client library of the technology itself.
      *
      * @param type the class

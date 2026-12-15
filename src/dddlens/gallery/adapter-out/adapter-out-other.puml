@@ -125,6 +125,8 @@ class "⟦out:app⟧ RunRecordPort" as C_RunRecordPort <<SecondaryPort>> {
   --
   {method} +List<RunRecord> read(Path)
   {method} +void write(Path, List<RunRecord>)
+  {method} +Optional<SystemRunRecord> readSystem(Path)
+  {method} +void write(Path, List<RunRecord>, SystemRunRecord)
 }
 class "⟦a.out:aop2⟧ MachineFolderAdapter" as C_MachineFolderAdapter <<Adapter>>
 class "⟦out:app⟧ MachineFolderPort" as C_MachineFolderPort <<SecondaryPort>> {

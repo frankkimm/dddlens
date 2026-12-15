@@ -81,14 +81,15 @@ package "Domain" as F_Domain <<Layer>> {
   }
   package "Workspace and system" as F_Workspace_and_system <<Part>> {
     class "⟦d:dom⟧ AnticorruptionLayerRule" as C_Workspace_and_system__AnticorruptionLayerRule <<DomainService>>
+    class "⟦d:dom⟧ ApiContractSection" as C_Workspace_and_system__ApiContractSection <<DomainService>>
     class "⟦d:dom⟧ CatalogCheck" as C_Workspace_and_system__CatalogCheck <<DomainService>>
     class "⟦d:dom⟧ ChannelAssignmentService" as C_Workspace_and_system__ChannelAssignmentService <<DomainService>>
     class "⟦d:dom⟧ ChannelRelations" as C_Workspace_and_system__ChannelRelations <<DomainService>>
     class "⟦d:dom⟧ ConfigurationFlow" as C_Workspace_and_system__ConfigurationFlow <<DomainService>>
     class "⟦d:dom⟧ ConformistRule" as C_Workspace_and_system__ConformistRule <<DomainService>>
+    class "⟦d:dom⟧ ContractAssembly" as C_Workspace_and_system__ContractAssembly <<DomainService>>
+    class "⟦d:dom⟧ ContractMatcher" as C_Workspace_and_system__ContractMatcher <<DomainService>>
     class "⟦d:dom⟧ CrossApplicationViewService" as C_Workspace_and_system__CrossApplicationViewService <<DomainService>>
-    class "⟦d:dom⟧ DeliveryCheck" as C_Workspace_and_system__DeliveryCheck <<DomainService>>
-    class "⟦d:dom⟧ DeploymentSections" as C_Workspace_and_system__DeploymentSections <<DomainService>>
   }
   package "Frontends" as F_Frontends <<Part>> {
     class "⟦d:dom⟧ ApiMatchingService" as C_Frontends__ApiMatchingService <<DomainService>>
@@ -99,9 +100,6 @@ package "Domain" as F_Domain <<Layer>> {
   }
   package "Parts" as F_Parts <<Part>> {
     class "⟦d:dom⟧ ConceptualDependencyDerivation" as C_Parts__ConceptualDependencyDerivation <<DomainService>>
-  }
-  package "Role model" as F_Role_model <<Part>> {
-    class "⟦d:dom⟧ DataAccessDerivation" as C_Role_model__DataAccessDerivation <<DomainService>>
   }
 }
 package "Outbound ports" as F_Outbound_ports <<Layer>> {
@@ -164,7 +162,6 @@ C_Workspace_and_system__DeploymentService --> C_Workspace_and_system__CatalogPor
 C_Workspace_and_system__DeploymentService --> C_Workspace_and_system__DeploymentAnalysisPort
 C_Workspace_and_system__DeploymentService --> C_Workspace_and_system__DeploymentSourcesPort
 C_Workspace_and_system__DeploymentService --> C_Workspace_and_system__ConfigurationFlow
-C_Workspace_and_system__DeploymentService --> C_Workspace_and_system__DeliveryCheck
 C_Workspace_and_system__DeploymentService --> C_Workspace_and_system__CatalogCheck
 C_Diagrams__AdapterDiagramPort --> C_Outbound_adapters__AdapterDiagramAdapter
 C_Diagrams__DiagramPageService --> C_Diagrams__DiagramPagePort
@@ -173,9 +170,11 @@ C_Diagrams__DiagramRenderingService --> C_Diagrams__DiagramRenderPort
 C_Workspace_and_system__ApiDescriptionPort --> C_Outbound_adapters__AsyncApiExtension
 C_Workspace_and_system__ApiTextPort --> C_Outbound_adapters__ApiTextAdapter
 C_Role_model__ConventionReportService --> C_Role_model__ConventionService
-C_Role_model__ConventionReportService --> C_Role_model__DataAccessDerivation
 C_Frontends__ApiMatchingService --> C_Frontends__ApiPaths
-C_Workspace_and_system__DeploymentSections --> C_Frontends__ApiPaths
+C_Workspace_and_system__ContractAssembly --> C_Frontends__ApiPaths
+C_Workspace_and_system__ContractAssembly --> C_Workspace_and_system__ContractMatcher
+C_Workspace_and_system__ContractMatcher --> C_Frontends__ApiMatchingService
+C_Workspace_and_system__ContractMatcher --> C_Frontends__ApiPaths
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |= Modules |

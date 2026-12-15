@@ -56,6 +56,7 @@ progress: WorkspaceProgress
 // !!! de.kimmlingen.dddlens.application.deployment.service.DeploymentService !!!
 [<AS> ⟦app:app⟧ DeploymentService <<ApplicationService>> |
 + SystemModel apply(Workspace, SystemModel)
++ Catalog catalog(Workspace)
 + SourceCopies copies(Workspace)
 + void forget()
 + DeploymentOutcome prepare(Workspace, Path, boolean)
@@ -70,9 +71,11 @@ progress: WorkspaceProgress
 + SystemResult create(Workspace, Collection)
 + SystemResult create(Workspace, Collection, List)
 + SystemResult create(Workspace, Collection, List, Map)
++ SystemResult create(Workspace, Collection, List, ContractReading)
 + Optional<SystemModel> model(Workspace, Collection)
 + Optional<SystemModel> model(Workspace, Collection, List)
 + Optional<SystemModel> model(Workspace, Collection, List, Map)
++ Optional<SystemModel> model(Workspace, Collection, List, ContractReading)
 + DeploymentOutcome prepareDeployment(Workspace, Path, boolean)
 ]
 [<AF> DeploymentAssignment <<Model>>|
@@ -110,6 +113,7 @@ consumes: List<String>
 targets: List<String>
 file: String
 line: int
+definition: CatalogEntry.Definition
 ]
 // !!! de.kimmlingen.dddlens.domain.catalog.CatalogEntry$Kind !!!
 [<V> Kind <<Enum>> |
@@ -126,14 +130,21 @@ resourceSelector: String
 deliverySelector: String
 deliveryInstance: String
 ]
+// !!! de.kimmlingen.dddlens.domain.catalog.CatalogEntry$Definition !!!
+[<VO> ⟦d:dom⟧ Definition <<ValueObject>> |
+inline: boolean
+value: String
+]
 [<VO>⟦d:dom⟧ DeploymentAssignment <<ValueObject>>]  +-[<label> hints 0..*] - [<VO>⟦d:dom⟧ Hints <<ValueObject>>]
 [<VO>⟦d:dom⟧ DeploymentAssignment <<ValueObject>>]  +-[<label> catalog] - [<VO>⟦d:dom⟧ Catalog <<ValueObject>>]
 [<VO>⟦d:dom⟧ Catalog <<ValueObject>>]  +-[<label> entries 0..*] - [<VO>⟦d:dom⟧ CatalogEntry <<ValueObject>>]
 [<VO>⟦d:dom⟧ CatalogEntry <<ValueObject>>]  +-[<label> kind] - [<V>Kind <<Enum>>]
 [<VO>⟦d:dom⟧ CatalogEntry <<ValueObject>>]  +-[<label> assignment] - [<VO>Assignment <<ValueObject>>]
+[<VO>⟦d:dom⟧ CatalogEntry <<ValueObject>>]  +-[<label> definition] - [<VO>⟦d:dom⟧ Definition <<ValueObject>>]
 ]
 [<SP>⟦out:app⟧ CatalogPort <<SecondaryPort>>]  --[<label> <<provides>> CatalogPort.entries CatalogEntry] --> [<AF> DeploymentAssignment <<Model>>]
 [<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ CatalogPort <<SecondaryPort>>]
+[<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]  --[<label> <<provides>> DeploymentService.catalog Catalog] --> [<AF> DeploymentAssignment <<Model>>]
 [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]
 [<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]  -> [<AS>⟦app:app⟧ SystemOverviewService <<ApplicationService>>]
 [<DC>⟦in:app⟧ RunWorkspaceCommand <<DomainCommand>>]  --[<label> <<is processed by>> RunWorkspaceHandler.execute] --> [<AS>⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>>]

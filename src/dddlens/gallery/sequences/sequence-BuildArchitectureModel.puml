@@ -42,33 +42,36 @@ participant "⟦a.out:jav⟧ JavaTechnologies" as P24 <<Adapter>>
 participant "⟦a.out:jav⟧ ApplicationSettingsAdapter" as P25 <<Adapter>>
 participant "⟦a.out:jav⟧ ProcessPatterns" as P26 <<Adapter>>
 participant "⟦a.out:jav⟧ AdapterFactsReader" as P27 <<Adapter>>
-participant "⟦a.out:jav⟧ LiquibaseForeignKeysAdapter" as P28 <<Adapter>>
-participant "⟦d:dom⟧ DataAccessDerivation" as P29 <<DomainService>>
-participant "⟦app:app⟧ ModuleFactsService" as P30 <<ApplicationService>>
-participant "⟦d:dom⟧ PlacementService" as P31 <<DomainService>>
-participant "⟦a.out:aom⟧ MavenModulePomAdapter" as P32 <<Adapter>>
-participant "⟦d:dom⟧ PartitionAssignmentService" as P33 <<DomainService>>
-participant "⟦d:dom⟧ PartitionRelationDerivation" as P34 <<DomainService>>
-participant "⟦d:dom⟧ ConceptualDependencyDerivation" as P35 <<DomainService>>
-participant "⟦d:dom⟧ ModuleLayerService" as P36 <<DomainService>>
-participant "⟦d:dom⟧ ModuleCutService" as P37 <<DomainService>>
-participant "⟦d:dom⟧ ModuleRuleService" as P38 <<DomainService>>
-participant "⟦app:app⟧ ProcessAnalysisService" as P39 <<ApplicationService>>
-participant "⟦a.out:pro⟧ BpmnProcessModelAdapter" as P40 <<Adapter>>
-participant "⟦a.out:pro⟧ ProcessFileFinder" as P41 <<Adapter>>
-participant "⟦a.out:pro⟧ BpmnModelReader" as P42 <<Adapter>>
-participant "⟦d:dom⟧ ProcessAssembly" as P43 <<DomainService>>
-participant "⟦d:dom⟧ ProcessVersions" as P44 <<DomainService>>
-participant "⟦d:dom⟧ ProcessBinding" as P45 <<DomainService>>
-participant "⟦d:dom⟧ ProcessMessages" as P46 <<DomainService>>
-participant "⟦d:dom⟧ PerformerReach" as P47 <<DomainService>>
-participant "⟦app:app⟧ ConventionReportService" as P48 <<ApplicationService>>
+participant "⟦a.out:jav⟧ JavaTechnology" as P28 <<Adapter>>
+participant "⟦a.out:jav⟧ AdapterTypes" as P29 <<Adapter>>
+participant "⟦a.out:jav⟧ LiquibaseForeignKeysAdapter" as P30 <<Adapter>>
+participant "⟦d:dom⟧ DataAccessDerivation" as P31 <<DomainService>>
+participant "⟦app:app⟧ ModuleFactsService" as P32 <<ApplicationService>>
+participant "⟦d:dom⟧ PlacementService" as P33 <<DomainService>>
+participant "⟦a.out:aom⟧ MavenModulePomAdapter" as P34 <<Adapter>>
+participant "⟦d:dom⟧ PartitionAssignmentService" as P35 <<DomainService>>
+participant "⟦d:dom⟧ PartitionRelationDerivation" as P36 <<DomainService>>
+participant "⟦d:dom⟧ ConceptualDependencyDerivation" as P37 <<DomainService>>
+participant "⟦d:dom⟧ ModuleLayerService" as P38 <<DomainService>>
+participant "⟦d:dom⟧ ModuleCutService" as P39 <<DomainService>>
+participant "⟦d:dom⟧ ModuleRuleService" as P40 <<DomainService>>
+participant "⟦app:app⟧ ProcessAnalysisService" as P41 <<ApplicationService>>
+participant "⟦a.out:pro⟧ BpmnProcessModelAdapter" as P42 <<Adapter>>
+participant "⟦a.out:pro⟧ ProcessFileFinder" as P43 <<Adapter>>
+participant "⟦a.out:pro⟧ BpmnModelReader" as P44 <<Adapter>>
+participant "⟦d:dom⟧ ProcessAssembly" as P45 <<DomainService>>
+participant "⟦d:dom⟧ ProcessVersions" as P46 <<DomainService>>
+participant "⟦d:dom⟧ ProcessBinding" as P47 <<DomainService>>
+participant "⟦d:dom⟧ ProcessMessages" as P48 <<DomainService>>
+participant "⟦d:dom⟧ PerformerReach" as P49 <<DomainService>>
+participant "⟦app:app⟧ ConventionReportService" as P50 <<ApplicationService>>
 [-> P1 : execute(BuildModelCommand)
 activate P1
 P1 -> P2 : buildModel(Path, AnalysisInput, boolean)
 activate P2
 P2 -> P3 : load(Path) [ConfigurationPort]
 activate P3
+P3 -> P4 : reason()
 P3 -> P4 : entries()
 P3 -> P4 : position()
 P3 -> P5 : read()
@@ -117,6 +120,7 @@ note right of P17 : implemented by HexagonalApplicationProfileAdapter, Hexagonal
 P16 -> P17 : propose(TypeFacts)
 note right of P17 : implemented by HexagonalApplicationProfileAdapter, HexagonalProfileAdapter, LayeredProfileAdapter
 deactivate P16
+note right of P12 : internal: outsideAdapterNotes
 P12 -> P19 : validate(Map, Map, Scope)
 activate P19
 note right of P19 : internal: needsRole,\nderiveIdentity,\ncheckRepository,\ncheckIdentityOf
@@ -133,113 +137,117 @@ P22 -> P25 : read()
 P22 -> P26 : read()
 P22 -> P27 : read()
 P22 -> P26 : registrars()
-P22 -> P23 : close()
 P22 -> P24 : recognises()
+P22 -> P28 : hints()
+P22 -> P23 : types()
+P22 -> P23 : missingDirectSupertypes()
+P22 -> P29 : packageName()
+P22 -> P23 : close()
 deactivate P22
 P21 -> P25 : read(AnalysisInput) [ApplicationSettingsPort]
 note right of P21 : internal: withValues,\nwithConfiguration
-P21 -> P28 : foreignKeys(AnalysisInput, String) [SchemaPort]
+P21 -> P30 : foreignKeys(AnalysisInput, String) [SchemaPort]
 note right of P21 : internal: orphanGroupEntries
 deactivate P21
 P2 -> P12 : dataAccess(ArchitectureModel, DddlensConfiguration)
 activate P12
-P12 -> P29 : apply(ArchitectureModel, ClassLinks)
-activate P29
-note right of P29 : internal: derive,\nwithLinks,\nlink
-deactivate P29
+P12 -> P31 : apply(ArchitectureModel, ClassLinks)
+activate P31
+note right of P31 : internal: derive,\nwithLinks,\nlink
+deactivate P31
 deactivate P12
 P2 -> P12 : place(ArchitectureModel, DddlensConfiguration)
 activate P12
-P12 -> P30 : moduleNames(Collection)
-activate P30
-P30 -> P31 : moduleName(String)
-note right of P30 : internal: classFolder
-P30 -> P32 : read(Collection) [ModulePomPort]
-deactivate P30
-P12 -> P31 : placements(Map, Map)
-activate P31
-note right of P31 : internal: moduleName,\nmodules,\nlayer
-deactivate P31
+P12 -> P32 : moduleNames(Collection)
+activate P32
+P32 -> P33 : moduleName(String)
+note right of P32 : internal: classFolder
+P32 -> P34 : read(Collection) [ModulePomPort]
+deactivate P32
+P12 -> P33 : placements(Map, Map)
+activate P33
+note right of P33 : internal: moduleName,\nmodules,\nlayer
+deactivate P33
 deactivate P12
 P2 -> P12 : partition(ArchitectureModel, DddlensConfiguration, boolean, boolean)
 activate P12
 note right of P12 : internal: types,\npresent
-P12 -> P33 : assign(ArchitectureModel, String, PartitionKind, List, boolean)
-activate P33
-note right of P33 : internal: validate,\npartitions,\nconsidered,\ncandidate,\nrelated,\naggregateMembers,\nmoduleCandidates,\npackageCandidates,\ndomainServices,\nvia,\nderived,\nusedParts
-deactivate P33
-P12 -> P34 : derive(ArchitectureModel, PartitionAssignments, List)
-activate P34
-note right of P34 : internal: declaration
-deactivate P34
-P12 -> P35 : derive(ArchitectureModel, PartitionAssignments, List)
+P12 -> P35 : assign(ArchitectureModel, String, PartitionKind, List, boolean)
+activate P35
+note right of P35 : internal: validate,\npartitions,\nconsidered,\ncandidate,\nrelated,\naggregateMembers,\nmoduleCandidates,\npackageCandidates,\ndomainServices,\nvia,\nderived,\nusedParts
+deactivate P35
+P12 -> P36 : derive(ArchitectureModel, PartitionAssignments, List)
+activate P36
+note right of P36 : internal: declaration
+deactivate P36
+P12 -> P37 : derive(ArchitectureModel, PartitionAssignments, List)
 deactivate P12
 P2 -> P12 : modules(ArchitectureModel, DddlensConfiguration, boolean, List)
 activate P12
-P12 -> P30 : attach(ArchitectureModel, DddlensConfiguration, boolean, Collection)
-activate P30
-note right of P30 : internal: moduleOfOrigin
-P30 -> P32 : read(Collection) [ModulePomPort]
-note right of P30 : internal: onClasspath,\nfacts
-note right of P30 : internal: moduleOfOrigin,\nlayerCounts
-P30 -> P36 : assign(ModuleFacts, Map, ModuleSettings)
-activate P36
-note right of P36 : internal: shares,\nlayer
-P36 -> P37 : cut(ModuleFacts)
-deactivate P36
-P30 -> P38 : check(ModuleFacts, ModuleSettings)
+P12 -> P32 : attach(ArchitectureModel, DddlensConfiguration, boolean, Collection)
+activate P32
+note right of P32 : internal: moduleOfOrigin
+P32 -> P34 : read(Collection) [ModulePomPort]
+note right of P32 : internal: onClasspath,\nfacts
+note right of P32 : internal: moduleOfOrigin,\nlayerCounts
+P32 -> P38 : assign(ModuleFacts, Map, ModuleSettings)
 activate P38
-note right of P38 : internal: assessment,\nallowed,\nsuggested
+note right of P38 : internal: shares,\nlayer
+P38 -> P39 : cut(ModuleFacts)
 deactivate P38
-note right of P30 : internal: findings,\nwithoutExtension
-deactivate P30
-deactivate P12
-P2 -> P39 : analyse(ArchitectureModel, DddlensConfiguration, AnalysisInput, boolean)
-activate P39
-note right of P39 : internal: application
-P39 -> P40 : read(String, List, List, Path) [ProcessModelPort]
+P32 -> P40 : check(ModuleFacts, ModuleSettings)
 activate P40
-P40 -> P41 : find()
-P40 -> P42 : read()
+note right of P40 : internal: assessment,\nallowed,\nsuggested
 deactivate P40
-P39 -> P43 : assemble(String, List, ProcessCode, List)
-activate P43
-P43 -> P44 : group(String, List, List, List)
-activate P44
-note right of P44 : internal: mergeByName,\ndifferences
-deactivate P44
-P43 -> P45 : bind(Applied, List, List)
+note right of P32 : internal: findings,\nwithoutExtension
+deactivate P32
+deactivate P12
+P2 -> P41 : analyse(ArchitectureModel, DddlensConfiguration, AnalysisInput, boolean)
+activate P41
+note right of P41 : internal: application
+P41 -> P42 : read(String, List, List, Path) [ProcessModelPort]
+activate P42
+P42 -> P43 : find()
+P42 -> P44 : read()
+deactivate P42
+P41 -> P45 : assemble(String, List, ProcessCode, List)
 activate P45
-note right of P45 : internal: bindWork,\nbindElementIds,\nperformersWithoutStep,\nmessages,\nerrors,\nvariables
-deactivate P45
-deactivate P43
-P39 -> P46 : link(ProcessFacts, Collection, List)
+P45 -> P46 : group(String, List, List, List)
 activate P46
-note right of P46 : internal: names
-P46 -> P44 : normalized(String)
+note right of P46 : internal: mergeByName,\ndifferences
 deactivate P46
-P39 -> P47 : types(ArchitectureModel, TypeRef)
-P39 -> P47 : sent(ArchitectureModel, Set)
-deactivate P39
+P45 -> P47 : bind(Applied, List, List)
+activate P47
+note right of P47 : internal: bindWork,\nbindElementIds,\nperformersWithoutStep,\nmessages,\nerrors,\nvariables
+deactivate P47
+deactivate P45
+P41 -> P48 : link(ProcessFacts, Collection, List)
+activate P48
+note right of P48 : internal: names
+P48 -> P46 : normalized(String)
+deactivate P48
+P41 -> P49 : types(ArchitectureModel, TypeRef)
+P41 -> P49 : sent(ArchitectureModel, Set)
+deactivate P41
 P2 -> P12 : conventionReport(DddlensConfiguration, Effective, ArchitectureModel, TypeInventory, Function)
 activate P12
-P12 -> P48 : report(DddlensConfiguration, Effective, ArchitectureModel, TypeInventory, Function)
-activate P48
-note right of P48 : internal: roles
-P48 -> P16 : roles(TypeInventory, String, Set, String, Scope, Set)
-note right of P48 : internal: details
-note right of P48 : internal: roles,\neffect,\nconfirmed,\nadded,\ntechnical
-P48 -> P13 : segment(String)
-P48 -> P29 : derive(ArchitectureModel, ClassLinks, boolean)
-activate P29
-note right of P29 : internal: ports,\ndeclaresProjection,\nprojection,\ninherited
-deactivate P29
-note right of P48 : internal: onlyLinks,\nsame
-P48 -> P29 : adapterAggregate(ArchitectureModel, Set)
-activate P29
-note right of P29 : internal: adapterAggregates,\nportAggregates,\nchosen
-deactivate P29
-deactivate P48
+P12 -> P50 : report(DddlensConfiguration, Effective, ArchitectureModel, TypeInventory, Function)
+activate P50
+note right of P50 : internal: roles
+P50 -> P16 : roles(TypeInventory, String, Set, String, Scope, Set)
+note right of P50 : internal: details
+note right of P50 : internal: roles,\neffect,\nconfirmed,\nadded,\ntechnical
+P50 -> P13 : segment(String)
+P50 -> P31 : derive(ArchitectureModel, ClassLinks, boolean)
+activate P31
+note right of P31 : internal: ports,\ndeclaresProjection,\nprojection,\ninherited
+deactivate P31
+note right of P50 : internal: onlyLinks,\nsame
+P50 -> P31 : adapterAggregate(ArchitectureModel, Set)
+activate P31
+note right of P31 : internal: adapterAggregates,\nportAggregates,\nchosen
+deactivate P31
+deactivate P50
 deactivate P12
 deactivate P2
 deactivate P1

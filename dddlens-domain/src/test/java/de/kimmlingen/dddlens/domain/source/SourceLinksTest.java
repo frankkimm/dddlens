@@ -48,4 +48,39 @@ class SourceLinksTest {
         assertThat(SourceLinks.hosted("https://github.com/o/r", null, null, "a.yaml", 2)).isEmpty();
         assertThat(SourceLinks.hosted("https://git.example.com/x", null, C, "a.yaml", 1)).isEmpty();
     }
+
+    @Test
+    @DisplayName("splits the web address of a file into repository, ref and path")
+    void shouldParseTheWebAddressOfAFile() {
+        assertThat(SourceLinks.parse("https://github.com/example/catalog/blob/main/apis/orders.yaml#L3"))
+            .contains(new SourceLinks.WebLocation("https://github.com/example/catalog", "main", "apis/orders.yaml"));
+        assertThat(SourceLinks.parse("https://gitlab.example.com/shop/platform/catalog/-/blob/v1.2/apis.yaml"))
+            .contains(new SourceLinks.WebLocation("https://gitlab.example.com/shop/platform/catalog", "v1.2",
+                "apis.yaml"));
+        assertThat(SourceLinks.parse(
+            "https://git.example.com/projects/SHOP/repos/catalog/browse/apis/all.yaml?at=refs%2Fheads%2Frelease"))
+            .contains(new SourceLinks.WebLocation("https://git.example.com/scm/shop/catalog.git", "release",
+                "apis/all.yaml"));
+        assertThat(SourceLinks.parse("https://git.example.com/projects/SHOP/repos/catalog/browse/apis/all.yaml"))
+            .contains(new SourceLinks.WebLocation("https://git.example.com/scm/shop/catalog.git", null,
+                "apis/all.yaml"));
+    }
+
+    @Test
+    @DisplayName("keeps the scheme of the address and decodes the path")
+    void shouldKeepTheSchemeAndDecodeThePath() {
+        assertThat(SourceLinks.parse("http://git.example.com/projects/SHOP/repos/catalog/browse/my%20apis/a+b.yaml"))
+            .contains(new SourceLinks.WebLocation("http://git.example.com/scm/shop/catalog.git", null,
+                "my apis/a+b.yaml"));
+        assertThat(SourceLinks.parse("http://github.example.com/example/catalog/blob/main/apis.yaml"))
+            .contains(new SourceLinks.WebLocation("http://github.example.com/example/catalog", "main", "apis.yaml"));
+    }
+
+    @Test
+    @DisplayName("has no parts for addresses that name no file of a known form")
+    void shouldNotParseOtherAddresses() {
+        assertThat(SourceLinks.parse("https://github.com/example/catalog")).isEmpty();
+        assertThat(SourceLinks.parse("https://wiki.example.com/pages/catalog.yaml")).isEmpty();
+        assertThat(SourceLinks.parse(null)).isEmpty();
+    }
 }

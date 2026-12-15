@@ -120,8 +120,9 @@ async function arrange(nodes: DiagramNode[], edges: GraphEdge[], direction: 'RIG
             }
           }
           @for (placed of d.nodes; track placed.node.id) {
-            <a [class]="'box node ' + placed.node.style.toLowerCase()" [routerLink]="link(placed.node)"
-              [style.left.px]="placed.x" [style.top.px]="placed.y" [style.width.px]="placed.width" [style.height.px]="placed.height">
+            <a [class]="'box node ' + placed.node.style.toLowerCase() + (placed.node.systemColor ? ' in-system' : '')" [routerLink]="link(placed.node)"
+              [style.left.px]="placed.x" [style.top.px]="placed.y" [style.width.px]="placed.width" [style.height.px]="placed.height"
+              [style.--system-color]="placed.node.systemColor" [attr.title]="placed.node.systemTitle ? i18n.t('systemOf') + ': ' + placed.node.systemTitle : null">
               <span>{{ placed.node.title }} <dl-mark [ref]="placed.node.ref" /></span>@if (placed.node.note) { <small>{{ placed.node.note | name }}</small> }
             </a>
           }
@@ -142,7 +143,12 @@ async function arrange(nodes: DiagramNode[], edges: GraphEdge[], direction: 'RIG
     .node.root, .node.application { border-color: var(--accent); font-weight: 600; }
     .node.use_case, .node.caller { background: var(--bg); }
     .node.neighbour, .node.planned { border-style: dashed; background: var(--bg); }
-    .node.external { background: var(--bg); }`,
+    .node.external { background: var(--bg); }
+    /* the outline in the color of the system of the box; planned boxes keep their dashed line */
+    .node.in-system { border-width: 3px; border-color: var(--system-color); }
+    /* the colors are dark for the light theme; on a dark surface they are lightened to stay visible */
+    :host-context([data-theme='dark']) .node.in-system { border-color: color-mix(in srgb, var(--system-color) 55%, white); }
+    @media (prefers-color-scheme: dark) { :host-context(html:not([data-theme='light'])) .node.in-system { border-color: color-mix(in srgb, var(--system-color) 55%, white); } }`,
 })
 export class Graph {
   readonly nodes = input.required<DiagramNode[]>();

@@ -136,13 +136,24 @@ public final class ApiMatchingService {
     }
 
     private static Optional<ApiEndpoint> endpoint(final ApiOperation operation, final List<ApiEndpoint> endpoints) {
-        final String shape = ApiPaths.shape(ApiPaths.normalise(operation.path()));
-        final List<ApiEndpoint> fitting = endpoints.stream().filter(endpoint -> endpoint.verb().equals(
-            operation.verb()) && ApiPaths.shape(endpoint.path()).equals(shape)).toList();
+        final List<ApiEndpoint> fitting = endpoints.stream().filter(endpoint -> fits(operation, endpoint.verb(),
+            endpoint.path())).toList();
         if (fitting.size() == 1) {
             return Optional.of(fitting.getFirst());
         }
         return endpoints.stream().filter(endpoint -> operation.operationId() != null
             && operation.operationId().equals(endpoint.method())).findFirst();
+    }
+
+    /**
+     * Tells whether an endpoint or a call fits an operation: the same HTTP method and a path of the same shape.
+     *
+     * @param operation the operation of a specification
+     * @param verb      the HTTP method of the endpoint or call
+     * @param path      its path
+     * @return whether both fit
+     */
+    public static boolean fits(final ApiOperation operation, final String verb, final String path) {
+        return operation.verb().equalsIgnoreCase(verb) && ApiPaths.samePath(operation.path(), path);
     }
 }

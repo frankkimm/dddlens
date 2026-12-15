@@ -10,7 +10,9 @@ import de.kimmlingen.dddlens.application.rolemodel.model.BasisKind;
 import de.kimmlingen.dddlens.application.diagrams.model.RenderingEnvironment;
 import de.kimmlingen.dddlens.application.rolemodel.model.BuiltModel;
 import de.kimmlingen.dddlens.application.workspace.model.BuildRun;
+import de.kimmlingen.dddlens.application.workspace.model.ContractReading;
 import de.kimmlingen.dddlens.application.workspace.model.DocumentedApplication;
+import de.kimmlingen.dddlens.application.workspace.model.RepositorySettings;
 import de.kimmlingen.dddlens.application.workspace.model.RunOptions;
 import de.kimmlingen.dddlens.application.workspace.model.WorkProgress;
 import de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceCommand;
@@ -30,6 +32,8 @@ import de.kimmlingen.dddlens.application.workspace.service.WorkspacePreparationS
 import de.kimmlingen.dddlens.application.workspace.service.WorkspacePreparationService.PreparationProgress;
 import de.kimmlingen.dddlens.domain.api.ApiSpecification;
 import de.kimmlingen.dddlens.domain.api.GeneratedEndpoints;
+import de.kimmlingen.dddlens.domain.catalog.Catalog;
+import de.kimmlingen.dddlens.domain.catalog.CatalogEntry;
 import de.kimmlingen.dddlens.domain.deployment.Delivery;
 import de.kimmlingen.dddlens.domain.finding.Finding;
 import de.kimmlingen.dddlens.domain.model.ArchitectureModel;
@@ -40,12 +44,14 @@ import de.kimmlingen.dddlens.domain.process.ProcessFacts;
 import de.kimmlingen.dddlens.domain.process.StepCall;
 import de.kimmlingen.dddlens.domain.frontend.AnalysedFrontend;
 import de.kimmlingen.dddlens.domain.system.ApplicationInput;
+import de.kimmlingen.dddlens.domain.system.ContractSources;
 import de.kimmlingen.dddlens.domain.system.ProcessLinks;
 import de.kimmlingen.dddlens.domain.system.SystemModel;
 import de.kimmlingen.dddlens.domain.usecase.CrossApplicationViewService;
 import de.kimmlingen.dddlens.domain.usecase.EndpointKind;
 import de.kimmlingen.dddlens.domain.usecase.HandoverDerivation;
 import de.kimmlingen.dddlens.domain.usecase.UseCaseView;
+import de.kimmlingen.dddlens.domain.workspace.ApiSource;
 import de.kimmlingen.dddlens.domain.workspace.Application;
 import de.kimmlingen.dddlens.domain.workspace.ApplicationFailure;
 import de.kimmlingen.dddlens.domain.workspace.ApplicationResult;
@@ -53,6 +59,7 @@ import de.kimmlingen.dddlens.domain.workspace.FailureStage;
 import de.kimmlingen.dddlens.domain.workspace.ProcessSource;
 import de.kimmlingen.dddlens.domain.workspace.RunRecord;
 import de.kimmlingen.dddlens.domain.workspace.SystemResult;
+import de.kimmlingen.dddlens.domain.workspace.SystemRunRecord;
 import de.kimmlingen.dddlens.domain.workspace.Workspace;
 import de.kimmlingen.dddlens.domain.workspace.WorkspaceResult;
 import java.nio.file.Files;
@@ -201,15 +208,18 @@ public class RunWorkspaceHandler implements RunWorkspaceUseCase {
         // the calls of a frontend are matched with all applications, so only a run of all reads the frontends
         final List<AnalysedFrontend> read = complete && frontends != null
             ? frontends.analyse(all, inputs.values(), command.options().repository()) : List.of();
-        completeGenerated(inputs, read);
         // the channels of all applications are assigned to the contracts, so only a run of all reads them
         final Map<String, List<ApiSpecification>> contracts = complete && frontends != null
             ? frontends.contracts(all, command.options().repository()) : Map.of();
+        completeGenerated(inputs, read, contracts);
+        final ContractReading reading = complete && frontends != null ? new ContractReading(contracts,
+            frontends.consumedContracts(all, command.options().repository()), catalog -> catalogContracts(all,
+                catalog, command.options().repository())) : ContractReading.provided(contracts);
         Optional<SystemModel> systemModel = Optional.empty();
         if (complete) {
             prepareDeployment(all, command.options(), progress);
-            system = overview.create(all, inputs.values(), read, contracts);
-            systemModel = overview.model(all, inputs.values(), read, contracts);
+            system = overview.create(all, inputs.values(), read, reading);
+            systemModel = overview.model(all, inputs.values(), read, reading);
             systemModel.ifPresent(model -> withSystemFacts(documented, model));
             continueUseCases(all, inputs, documented, Map.of(), contracts);
             linkSystem(documented, system);
@@ -222,8 +232,10 @@ public class RunWorkspaceHandler implements RunWorkspaceUseCase {
         progress.systemFinished(system);
         final WorkspaceResult result = new WorkspaceResult(workspace.file(), results, null, system, read);
         if (runRecords != null) {
+            // a run of selected applications makes no overview and leaves the record of the last one
             runRecords.write(workspace.directory(), RunRecord.merge(runRecords.read(workspace.directory()), results,
-                all.applications().stream().map(Application::name).toList()));
+                all.applications().stream().map(Application::name).toList()), SystemRunRecord.of(system)
+                    .or(() -> runRecords.readSystem(workspace.directory())).orElse(null));
         }
         return result.withIndex(indexPort.write(workspace.directory(), all, result));
     }
@@ -337,8 +349,11 @@ public class RunWorkspaceHandler implements RunWorkspaceUseCase {
      * them with HTTP method and path.
      */
     private static void completeGenerated(final Map<String, ApplicationInput> inputs,
-            final List<AnalysedFrontend> read) {
+            final List<AnalysedFrontend> read, final Map<String, List<ApiSpecification>> provided) {
         final Map<String, List<ApiSpecification>> specifications = new LinkedHashMap<>();
+        // the descriptions an application lists under apis describe its own interfaces first
+        provided.forEach((application, own) -> specifications.computeIfAbsent(application,
+            name -> new ArrayList<>()).addAll(own));
         read.forEach(frontend -> frontend.specifications().forEach((application, own) -> specifications
             .computeIfAbsent(application, name -> new ArrayList<>()).addAll(own)));
         specifications.forEach((application, own) -> {
@@ -348,6 +363,63 @@ public class RunWorkspaceHandler implements RunWorkspaceUseCase {
                     GeneratedEndpoints.complete(input.model(), own)));
             }
         });
+    }
+
+    /**
+     * Reads the specifications the interface entries of a catalogue define: a location relative to the file of the
+     * catalogue, an address or the specification itself. An empty definition gives none.
+     */
+    private List<ContractSources.CatalogSpecification> catalogContracts(final Workspace workspace,
+            final Catalog catalog, final RepositorySettings repository) {
+        final Map<String, String> applications = new LinkedHashMap<>();
+        catalog.applications().forEach((application, component) -> applications.put(component, application));
+        final List<ContractSources.CatalogSpecification> result = new ArrayList<>();
+        for (final CatalogEntry entry : catalog.entries()) {
+            if (entry.kind() != CatalogEntry.Kind.API || entry.definition() == null) {
+                continue;
+            }
+            final Optional<ApiSpecification> specification;
+            if (entry.definition().inline()) {
+                specification = frontends.description(entry.place(), entry.definition().value());
+            } else if (entry.definition().address()) {
+                specification = frontends.description(workspace.directory(), new ApiSource(ApiSource.Kind.URL,
+                    entry.definition().value()), repository);
+            } else {
+                // the definition names its file relative to the catalogue; the contract names it relative to the
+                // workspace, as the entries of the workspace do, so that both are one contract and its link works
+                final Path directory = catalogDirectory(workspace, entry.file());
+                specification = frontends.description(directory, new ApiSource(ApiSource.Kind.FILE,
+                    entry.definition().value()), repository).map(read -> read.withSource(relativeToWorkspace(
+                        workspace, directory.resolve(entry.definition().value()))));
+            }
+            final List<String> providers = catalog.entries().stream().filter(component -> component.kind()
+                == CatalogEntry.Kind.COMPONENT && component.provides().contains(entry.name()))
+                .map(component -> applications.getOrDefault(component.name(), component.name())).toList();
+            specification.ifPresent(read -> result.add(new ContractSources.CatalogSpecification(entry.name(),
+                entry.file(), read, providers)));
+        }
+        return result;
+    }
+
+    /** A file as the workspace names it: relative to its folder, absolute on another drive. */
+    private static String relativeToWorkspace(final Workspace workspace, final Path file) {
+        final Path normalised = file.toAbsolutePath().normalize();
+        final Path folder = workspace.directory().toAbsolutePath().normalize();
+        try {
+            return folder.relativize(normalised).toString().replace('\\', '/');
+        } catch (final IllegalArgumentException e) {
+            return normalised.toString().replace('\\', '/');
+        }
+    }
+
+    /** The folder of a file of the catalogue as the run shows it: relative to the workspace or to the copies. */
+    private static Path catalogDirectory(final Workspace workspace, final String file) {
+        final Path inWorkspace = workspace.directory().resolve(file).normalize();
+        if (Files.isRegularFile(inWorkspace)) {
+            return inWorkspace.getParent();
+        }
+        final Path inCopies = workspace.checkouts().resolve(file).normalize();
+        return (Files.isRegularFile(inCopies) ? inCopies : inWorkspace).getParent();
     }
 
     /** Reads the deliveries of the workspace, if it names any, and tells the observer how far it is. */

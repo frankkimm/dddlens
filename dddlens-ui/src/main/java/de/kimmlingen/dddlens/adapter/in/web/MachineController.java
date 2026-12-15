@@ -73,6 +73,7 @@ final class MachineController {
         body.put("pathHint", folder.scripts().pathHint());
         final List<String> written = folder.scripts().written().stream().map(Path::toString).toList();
         body.put("scriptsWritten", written);
+        body.put("scriptsRemoved", folder.scripts().removed().stream().map(Path::toString).toList());
         return body;
     }
 

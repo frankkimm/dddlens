@@ -12,23 +12,40 @@ import java.util.Objects;
  * @param apis        sources of the descriptions, e.g. AsyncAPI or OpenAPI files
  * @param channels    channels assigned in the workspace
  * @param processes   further sources of process models
+ * @param consumesApis sources of the descriptions of HTTP operations the application uses, in the same forms as
+ *                     {@code apis}
  */
 public record ApplicationContracts(String application, List<ApiSource> apis, List<ChannelDeclaration> channels,
-        List<ProcessSource> processes) {
+        List<ProcessSource> processes, List<ApiSource> consumesApis) {
 
     /**
      * Validates the application and copies the lists.
      *
-     * @param application name, not {@code null}
-     * @param apis        sources; {@code null} becomes empty
-     * @param channels    channels; {@code null} becomes empty
-     * @param processes   sources of process models; {@code null} becomes empty
+     * @param application  name, not {@code null}
+     * @param apis         sources; {@code null} becomes empty
+     * @param channels     channels; {@code null} becomes empty
+     * @param processes    sources of process models; {@code null} becomes empty
+     * @param consumesApis sources of used descriptions; {@code null} becomes empty
      */
     public ApplicationContracts {
         processes = processes == null ? List.of() : List.copyOf(processes);
+        consumesApis = consumesApis == null ? List.of() : List.copyOf(consumesApis);
         Objects.requireNonNull(application, "application");
         apis = apis == null ? List.of() : List.copyOf(apis);
         channels = channels == null ? List.of() : List.copyOf(channels);
+    }
+
+    /**
+     * Creates the contracts without used descriptions.
+     *
+     * @param application name
+     * @param apis        sources of descriptions
+     * @param channels    channels
+     * @param processes   sources of process models
+     */
+    public ApplicationContracts(final String application, final List<ApiSource> apis,
+            final List<ChannelDeclaration> channels, final List<ProcessSource> processes) {
+        this(application, apis, channels, processes, null);
     }
 
     /**
@@ -46,10 +63,10 @@ public record ApplicationContracts(String application, List<ApiSource> apis, Lis
     /**
      * Tells whether the workspace declares anything for the application.
      *
-     * @return {@code true} without descriptions, channels and sources of process models
+     * @return {@code true} without descriptions, used descriptions, channels and sources of process models
      */
     public boolean isEmpty() {
-        return apis.isEmpty() && channels.isEmpty() && processes.isEmpty();
+        return apis.isEmpty() && channels.isEmpty() && processes.isEmpty() && consumesApis.isEmpty();
     }
 
     /**

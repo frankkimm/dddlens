@@ -66,6 +66,7 @@ package "Workspace" as F_Workspace <<Model>> {
     {field} classification: Classification
     {field} project: ProjectSource
     {field} basePackage: String
+    {field} system: String
   }
   class "⟦d:dom⟧ SystemSettings" as C_Workspace__SystemSettings <<ValueObject>> {
     {field} output: Path
@@ -108,12 +109,14 @@ package "Workspace" as F_Workspace <<Model>> {
     {field} prefixes: List<PrefixMapping>
     {field} httpWrappers: List<HttpWrapper>
     {field} repository: RepositorySource
+    {field} system: String
   }
   class "⟦d:dom⟧ ApplicationContracts" as C_Workspace__ApplicationContracts <<ValueObject>> {
     {field} application: String
     {field} apis: List<ApiSource>
     {field} channels: List<ApplicationContracts.ChannelDeclaration>
     {field} processes: List<ProcessSource>
+    {field} consumesApis: List<ApiSource>
   }
   class "⟦d:dom⟧ DeploymentSettings" as C_Workspace__DeploymentSettings <<ValueObject>> {
     {field} sources: List<DeploymentSettings.Source>
@@ -202,6 +205,7 @@ package "Workspace" as F_Workspace <<Model>> {
     {field} ENVIRONMENT_PROPERTIES
     {field} SYSTEM_DEPLOYMENT
     {field} CATALOG
+    {field} API_CONTRACTS
   }
   class "⟦d:dom⟧ EmbedMode" as C_Workspace__EmbedMode <<Enum>> {
     {field} AUTO
@@ -330,6 +334,7 @@ package "Workspace" as F_Workspace <<Model>> {
   C_Workspace__ApplicationContracts *-- C_Workspace__ApiSource : apis 0..*
   C_Workspace__ApplicationContracts *-- C_Workspace__ChannelDeclaration : channels 0..*
   C_Workspace__ApplicationContracts *-- C_Workspace__ProcessSource : processes 0..*
+  C_Workspace__ApplicationContracts *-- C_Workspace__ApiSource : consumesApis 0..*
   C_Workspace__DeploymentSettings *-- C_Workspace__Source : sources 0..*
   C_Workspace__DeploymentSettings *-- C_Workspace__RepositoryMapping : repositories 0..*
   C_Workspace__DeploymentSettings *-- C_Workspace__EnvironmentNaming : environments
@@ -527,6 +532,7 @@ class "⟦app:app⟧ DeploymentDiscoveryService" as C_DeploymentDiscoveryService
 }
 class "⟦app:app⟧ DeploymentService" as C_DeploymentService <<ApplicationService>> {
   {field} + SystemModel apply(Workspace, SystemModel)
+  {field} + Catalog catalog(Workspace)
   {field} + SourceCopies copies(Workspace)
   {field} + void forget()
   {field} + DeploymentOutcome prepare(Workspace, Path, boolean)
@@ -639,7 +645,10 @@ class "⟦app:app⟧ WorkspaceSnapshotService" as C_WorkspaceSnapshotService <<A
 class "⟦app:app⟧ FrontendAnalysisService" as C_FrontendAnalysisService <<ApplicationService>> {
   {field} + List<AnalysedFrontend> analyse(Workspace, Collection, RepositorySettings)
   {field} + AnalysedFrontend analyse(Path, Frontend, Map, RepositorySettings)
+  {field} + Map<String, List<ApiSpecification>> consumedContracts(Workspace, RepositorySettings)
   {field} + Map<String, List<ApiSpecification>> contracts(Workspace, RepositorySettings)
+  {field} + Optional<ApiSpecification> description(Path, ApiSource, RepositorySettings)
+  {field} + Optional<ApiSpecification> description(String, String)
 }
 class "⟦in:app⟧ LoadCodeChangesUseCase" as C_LoadCodeChangesUseCase <<ApplicationService>> {
   {field} + View.CodeChanges execute(String, String, String)
@@ -801,9 +810,11 @@ class "⟦app:app⟧ SystemOverviewService" as C_SystemOverviewService <<Applica
   {field} + SystemResult create(Workspace, Collection)
   {field} + SystemResult create(Workspace, Collection, List)
   {field} + SystemResult create(Workspace, Collection, List, Map)
+  {field} + SystemResult create(Workspace, Collection, List, ContractReading)
   {field} + Optional<SystemModel> model(Workspace, Collection)
   {field} + Optional<SystemModel> model(Workspace, Collection, List)
   {field} + Optional<SystemModel> model(Workspace, Collection, List, Map)
+  {field} + Optional<SystemModel> model(Workspace, Collection, List, ContractReading)
   {field} + DeploymentOutcome prepareDeployment(Workspace, Path, boolean)
 }
 class "⟦app:app⟧ WorkspacePagesService" as C_WorkspacePagesService <<ApplicationService>> {
@@ -823,9 +834,16 @@ class "⟦app:app⟧ WorkspacePreparationService" as C_WorkspacePreparationServi
 class "⟦d:dom⟧ DeploymentProposal" as C_DeploymentProposal <<DomainService>> {
   {field} + Optional<DeploymentSettings.Source> propose(String, String, List, Set)
 }
+class "⟦d:dom⟧ ContractAssembly" as C_ContractAssembly <<DomainService>> {
+  {field} + SystemModel apply(SystemModel, Workspace, ContractSources)
+}
 class "⟦d:dom⟧ SystemAssembler" as C_SystemAssembler <<DomainService>> {
   {field} + SystemModel assemble(Workspace, Collection)
   {field} + SystemModel assemble(Workspace, Collection, Map)
+  {field} + SystemModel assemble(Workspace, Collection, Map, ClientSpecifications)
+}
+class "⟦d:dom⟧ SystemGrouping" as C_SystemGrouping <<DomainService>> {
+  {field} + SystemModel apply(SystemModel, Workspace)
 }
 C_AnalysisService --> C_DocumentationService
 C_ContractDiscoveryService ..> C_Workspace__Workspace : «uses»
@@ -915,6 +933,7 @@ C_ReadSourceFileUseCase --> C_WorkspaceSnapshotService
 C_FrontendAnalysisService --> C_RepositoryCheckoutPort
 C_FrontendAnalysisService ..> C_Workspace__Workspace : «uses»
 C_FrontendAnalysisService ..> C_Workspace__Workspace : «uses» Frontend
+C_FrontendAnalysisService ..> C_Workspace__Workspace : «uses» ApiSource
 C_CodeChangesService --> C_StateSnapshotService
 C_ComparisonService --> C_StateSnapshotService
 C_HistoryService --> C_StateSnapshotService
@@ -976,6 +995,8 @@ C_SystemOverviewService --> C_SystemReportPort
 C_SystemOverviewService --> C_SystemExportPort
 C_SystemOverviewService --> C_ImageRenderingService
 C_SystemOverviewService --> C_DiagramPageService
+C_SystemOverviewService --> C_ContractAssembly
+C_SystemOverviewService --> C_SystemGrouping
 C_SystemOverviewService --> C_DeploymentService
 C_SystemOverviewService ..> C_Workspace__Workspace : «uses»
 C_WorkspacePagesService --> C_DocumentationPagesService
@@ -1000,7 +1021,9 @@ C_RunWorkspaceUseCase --> C_FrontendAnalysisService
 C_RunWorkspaceCommand ..> C_RunWorkspaceUseCase : «is processed by» RunWorkspaceHandler.execute
 C_DeploymentProposal ..> C_Workspace__Workspace : «provides» DeploymentProposal.propose DeploymentSettings
 C_DeploymentProposal ..> C_Workspace__Workspace : «provides» DeploymentProposal.propose Source
+C_ContractAssembly ..> C_Workspace__Workspace : «uses»
 C_SystemAssembler ..> C_Workspace__Workspace : «uses»
+C_SystemGrouping ..> C_Workspace__Workspace : «uses»
 legend top left
 <b>Legend</b>
 |= Roles |= Layers |= Modules |

@@ -64,6 +64,7 @@ public final class HexagonalCandidates {
     private final SortedSet<TypeRef> applicationServices = new TreeSet<>();
     private final SortedSet<TypeRef> primaryAdapters = new TreeSet<>();
     private final SortedSet<TypeRef> secondaryAdapters = new TreeSet<>();
+    private final SortedSet<TypeRef> outsideAdapters = new TreeSet<>();
 
     /**
      * Recognises the building blocks.
@@ -262,6 +263,18 @@ public final class HexagonalCandidates {
                 primaryAdapters.add(type);
             }
         }
+        // A concrete class that serves HTTP, by an annotation of its own or of a supertype, is an inbound adapter
+        // also outside the packages of the layers, e.g. a REST class in a package resources or controller. Types of
+        // domain and application keep their roles.
+        for (final TypeRef type : packages.keySet()) {
+            final TypeInfo info = facts.info(type);
+            if (adapters.contains(type) || domain.contains(type) || application.contains(type)
+                || technical.contains(type) || info.kind() != TypeKind.CLASS || !signatures.httpAnnotated(info)) {
+                continue;
+            }
+            primaryAdapters.add(type);
+            outsideAdapters.add(type);
+        }
     }
 
     /**
@@ -371,6 +384,16 @@ public final class HexagonalCandidates {
      */
     public SortedSet<TypeRef> primaryAdapters() {
         return primaryAdapters;
+    }
+
+    /**
+     * Primary adapters outside the packages of the layers: concrete classes that serve HTTP by an annotation of
+     * their own or of a supertype.
+     *
+     * @return the adapters
+     */
+    public SortedSet<TypeRef> primaryAdaptersOutside() {
+        return outsideAdapters;
     }
 
     /**

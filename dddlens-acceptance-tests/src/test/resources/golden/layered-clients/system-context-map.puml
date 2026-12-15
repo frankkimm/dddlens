@@ -1,0 +1,13 @@
+@startuml
+left to right direction
+title System – context map
+rectangle "library-branch" <<bounded context>> as p1 #D5E8D4
+rectangle "library-stock" <<bounded context>> as p3 #D5E8D4
+p1 "D" --> "U" p3
+legend top left
+|= Legend |
+|<#D5E8D4> Bounded context (application) |
+| U — upstream (is used) |
+| D — downstream (uses) |
+endlegend
+@enduml

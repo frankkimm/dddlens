@@ -1,0 +1,13 @@
+openapi: 3.0.3
+info:
+  title: Reports API
+  version: 0.1.0
+paths:
+  /reports/{month}:
+    get:
+      operationId: monthlyReport
+      parameters:
+        - { name: month, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: the bookings of a month; planned, nobody offers or calls it yet

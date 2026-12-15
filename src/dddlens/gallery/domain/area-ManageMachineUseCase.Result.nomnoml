@@ -115,6 +115,7 @@ scripts: StartScripts
 [<APM> ⟦app:app⟧ StartScripts <<ApplicationModel>> |
 folder: Path
 written: List<Path>
+removed: List<Path>
 pathHint: String
 onPath: boolean
 ]

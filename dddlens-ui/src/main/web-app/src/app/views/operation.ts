@@ -28,10 +28,12 @@ import { ReachedFromOutside } from './reachability';
             <p>{{ i18n.t('routes') }}: @for (route of v.routes; track route.id; let last = $last) { <dl-ref [ref]="route" />@if (!last) {, } }</p>
           }
         </section>
-        <section class="card scroll-x">
-          <h2 class="h3">{{ i18n.t('calls') }}</h2>
-          <dl-call-table [frontend]="v.frontend.id" [calls]="v.calls" />
-        </section>
+        @if (v.frontend; as frontend) {
+          <section class="card scroll-x">
+            <h2 class="h3">{{ i18n.t('calls') }}</h2>
+            <dl-call-table [frontend]="frontend.id" [calls]="v.calls" />
+          </section>
+        }
         @if (v.row.application; as application) {
           <dl-reached-from-outside [app]="application.id" [operations]="[v.row.method + ' ' + v.row.path]" />
         }

@@ -15,6 +15,7 @@ import de.kimmlingen.dddlens.domain.system.ContextRelation.Origin;
 import de.kimmlingen.dddlens.domain.system.ExternalSystem;
 import de.kimmlingen.dddlens.domain.system.InterfaceRelation;
 import de.kimmlingen.dddlens.domain.system.OfferedInterface;
+import de.kimmlingen.dddlens.domain.system.SystemMembership;
 import de.kimmlingen.dddlens.domain.system.SystemModel;
 import de.kimmlingen.dddlens.domain.system.SystemParticipant;
 import de.kimmlingen.dddlens.domain.system.SystemParticipant.ApplicationParticipant;
@@ -66,6 +67,28 @@ final class SystemDiagrams {
     private static final String SHARED_COLOR = "#FFF2CC";
 
     private static final String SHARED_STYLE = "#.shared: fill=" + SHARED_COLOR + " bold";
+
+    /** The style classes of the boxes in nomnoml, by kind, that a system colors in its outline. */
+    private static final Map<String, String> NOMNOML_STYLES = Map.of("application", "fill=#D5E8D4 bold",
+        "notanalysed", "fill=#F8CECC bold dashed", "frontend", "fill=#DAE8FC bold", "partner", "fill=#EAEAEA bold",
+        "planned", "fill=#F5F5F5 dashed", "context", "fill=#D5E8D4 bold", "core", "fill=" + CORE_COLOR + " bold",
+        "frame", "visual=frame");
+
+    /**
+     * The fills of all boxes a system can outline, in both renderers: the kinds, the core domain, shared parts, clients
+     * and the legend. The colors of the systems must stay readable on each of them.
+     *
+     * @return the fills as {@code #RRGGBB}
+     */
+    static java.util.SortedSet<String> fills() {
+        final java.util.SortedSet<String> fills = new java.util.TreeSet<>(COLORS.values());
+        fills.add(CORE_COLOR);
+        fills.add(SHARED_COLOR);
+        fills.add("#FFFFFF");
+        // the frame of an application with several bounded contexts has no fill of its own: nomnoml's default
+        fills.add("#EEE8D5");
+        return fills;
+    }
 
     private final SystemModel system;
     private final SystemTexts texts;
@@ -215,9 +238,10 @@ final class SystemDiagrams {
         if (planned()) {
             lines.add(lines.size() - 1, PLANNED_STYLE);
         }
+        lines.addAll(lines.size() - 1, systemStyles(SystemDiagrams::style, false));
         lines.addAll(nomnomlLegend("application", "legend.application", componentsLegendTexts()));
         for (final SystemParticipant participant : system.participants()) {
-            lines.add("[<" + style(participant) + "> " + label(participant, false) + "]");
+            lines.add("[<" + systemStyle(participant, style(participant)) + "> " + label(participant, false) + "]");
             if (participant instanceof ApplicationParticipant application) {
                 for (final TypeRef offered : offeredTypes(application)) {
                     lines.add("[" + participant.name() + "] - [<lollipop> " + names.get(offered) + "]");
@@ -252,7 +276,7 @@ final class SystemDiagrams {
             if (clients.add(client.application() + "\n" + node)) {
                 lines.add("[" + client.application() + "] - " + node);
             }
-            lines.add(node + " -> [<socket> " + names.get(client.client()) + "?]");
+            lines.add(node + " -> [<socket> " + openEnd(client, names.get(client.client())) + "?]");
         }
         lines.addAll(databaseAndChannelsNomnoml());
         return String.join("\n", lines) + "\n";
@@ -300,6 +324,8 @@ final class SystemDiagrams {
         if (framed()) {
             lines.add(lines.size() - 1, SHARED_STYLE);
         }
+        lines.addAll(lines.size() - 1, systemStyles(participant -> participant instanceof ApplicationParticipant
+            application && application.framed() ? "frame" : contextStyle(participant), true));
         lines.addAll(nomnomlLegend("context", "legend.context", contextMapLegendTexts()));
         for (final SystemParticipant participant : system.participants()) {
             if (foundDatabases.contains(participant.name())) {
@@ -308,7 +334,8 @@ final class SystemDiagrams {
             if (participant instanceof ApplicationParticipant application && application.framed()) {
                 lines.addAll(frameNomnoml(application));
             } else {
-                lines.add("[<" + contextStyle(participant) + "> " + label(participant, true) + "]");
+                lines.add("[<" + systemStyle(participant, contextStyle(participant)) + "> "
+                    + label(participant, true) + "]");
             }
         }
         for (final ContextRelation relation : system.contextRelations()) {
@@ -328,7 +355,7 @@ final class SystemDiagrams {
      */
     private List<String> frameNomnoml(final ApplicationParticipant application) {
         final List<String> lines = new ArrayList<>();
-        lines.add("[<frame> " + application.name() + " |");
+        lines.add("[<" + systemStyle(application, "frame") + "> " + application.name() + " |");
         for (final BoundedContext context : application.boundedContexts()) {
             final String style = context.sharedKernel() ? "shared"
                 : context.classification() == Classification.CORE ? "core" : "context";
@@ -365,24 +392,130 @@ final class SystemDiagrams {
             lines.add("[<" + ("application".equals(style) ? analysedStyle : style) + "> "
                 + texts.get("application".equals(style) ? analysedText : "legend." + style) + "]");
         }
-        if (!explanations.isEmpty()) {
+        final boolean contextMap = "context".equals(analysedStyle);
+        if (!system.groups().isEmpty()) {
             lines.add("|");
-            lines.addAll(explanations);
+            system.groups().systems().forEach(member -> lines.add("[<LGs" + member.color().index() + "> "
+                + nomnomlText(member.title()) + "]"));
+            if (withoutSystem(contextMap)) {
+                lines.add("[<LGnone> " + texts.get("legend.noSystem") + "]");
+            }
+        }
+        final List<String> all = withSystemSentence(explanations);
+        if (!all.isEmpty()) {
+            lines.add("|");
+            lines.addAll(all);
         }
         lines.add("]");
         return lines;
+    }
+
+    /**
+     * A title of the catalogue inside a box of nomnoml, escaped with a backslash where nomnoml would end the box or
+     * the line.
+     *
+     * @param text the title
+     * @return the escaped title
+     */
+    static String nomnomlText(final String text) {
+        final StringBuilder result = new StringBuilder(text.length());
+        for (final char c : text.toCharArray()) {
+            if (c == '\\' || c == '[' || c == ']' || c == '|' || c == ';') {
+                result.append('\\');
+            }
+            result.append(c);
+        }
+        return result.toString();
+    }
+
+    /**
+     * A title of the catalogue inside a cell of a PlantUML table, whose cells end at {@code |}.
+     *
+     * @param text the title
+     * @return the title with {@code |} as its Unicode escape
+     */
+    static String plantUmlCell(final String text) {
+        return text.replace("|", "<U+007C>");
     }
 
     private List<String> plantUmlLegend(final String analysedText, final List<String> explanations) {
         final List<String> lines = new ArrayList<>();
         lines.add("legend top left");
         lines.add("|= " + texts.get("legend") + " |");
-        for (final String style : usedStyles("legend.context".equals(analysedText))) {
+        final boolean contextMap = "legend.context".equals(analysedText);
+        for (final String style : usedStyles(contextMap)) {
             lines.add("|<" + COLORS.get(style) + "> " + texts.get("application".equals(style) ? analysedText
                 : "legend." + style) + " |");
         }
-        explanations.forEach(text -> lines.add("| " + text + " |"));
+        // the name in the color of the outline, on white: dark colors of the palette stay readable
+        system.groups().systems().forEach(member -> lines.add("|<#FFFFFF> <color:" + member.color().hex() + ">**"
+            + plantUmlCell(member.title()) + "**</color> |"));
+        if (withoutSystem(contextMap)) {
+            lines.add("|<#FFFFFF> " + texts.get("legend.noSystem") + " |");
+        }
+        withSystemSentence(explanations).forEach(text -> lines.add("| " + text + " |"));
         lines.add("endlegend");
+        return lines;
+    }
+
+    /** The explanations, after the sentence about the systems when boxes belong to systems. */
+    private List<String> withSystemSentence(final List<String> explanations) {
+        if (system.groups().isEmpty()) {
+            return explanations;
+        }
+        final List<String> all = new ArrayList<>();
+        all.add(texts.get("legend.systems"));
+        all.addAll(explanations);
+        return all;
+    }
+
+    /** Whether a box drawn has no system next to boxes with one. */
+    private boolean withoutSystem(final boolean contextMap) {
+        return !system.groups().isEmpty() && system.participants().stream()
+            .filter(participant -> !"database".equals(style(participant)))
+            .filter(participant -> !contextMap || !foundDatabases.contains(participant.name()))
+            .anyMatch(participant -> membership(participant).isEmpty());
+    }
+
+    /**
+     * The system a box belongs to; a frontend may be known as frontend or as external system, and an analysed
+     * frontend stands in the overview as an application.
+     */
+    private Optional<SystemMembership> membership(final SystemParticipant participant) {
+        return system.groups().ofBox(participant.name(), participant instanceof ExternalParticipant);
+    }
+
+    /** The style class of a box in nomnoml: its kind, with the color of its system if it has one. */
+    private String systemStyle(final SystemParticipant participant, final String base) {
+        if (!NOMNOML_STYLES.containsKey(base)) {
+            return base;
+        }
+        return membership(participant).map(member -> base + "s" + member.color().index()).orElse(base);
+    }
+
+    /**
+     * The style classes for the kinds of boxes with the systems they belong to, each once, and those of the legend:
+     * the outline in the color of the system, fill and line as for the kind.
+     */
+    private List<String> systemStyles(final java.util.function.Function<SystemParticipant, String> base,
+            final boolean contextMap) {
+        if (system.groups().isEmpty()) {
+            return List.of();
+        }
+        final Set<String> styles = new TreeSet<>();
+        for (final SystemParticipant participant : system.participants()) {
+            if (contextMap && foundDatabases.contains(participant.name())) {
+                continue;
+            }
+            final String kind = base.apply(participant);
+            final String definition = NOMNOML_STYLES.get(kind);
+            membership(participant).filter(member -> definition != null).ifPresent(member -> styles.add("#." + kind
+                + "s" + member.color().index() + ": " + definition + " stroke=" + member.color().hex()));
+        }
+        final List<String> lines = new ArrayList<>(styles);
+        system.groups().systems().forEach(member -> lines.add("#.LGs" + member.color().index() + ": fill=#FFFFFF"
+            + " stroke=" + member.color().hex() + " bold"));
+        lines.add("#.LGnone: fill=#FFFFFF");
         return lines;
     }
 
@@ -502,15 +635,17 @@ final class SystemDiagrams {
     String componentsPlantUml() {
         final List<String> lines = new ArrayList<>(List.of("@startuml", "skinparam componentStyle rectangle",
             "left to right direction", "title " + texts.get("components")));
+        lines.addAll(outlineStyles());
         final Map<TypeRef, String> interfaceAliases = new LinkedHashMap<>();
         for (final SystemParticipant participant : system.participants()) {
             if ("database".equals(style(participant))) {
-                lines.add("database \"" + plantUmlLabel(participant) + "\" as " + alias(participant.name())
-                    + color(participant));
+                lines.add("database \"" + plantUmlLabel(participant) + "\"" + outlineStereotype(participant) + " as "
+                    + alias(participant.name()) + outlined(participant, color(participant)));
                 continue;
             }
-            lines.add("component \"" + plantUmlLabel(participant) + "\"" + stereotype(participant) + " as "
-                + alias(participant.name()) + color(participant));
+            lines.add("component \"" + plantUmlLabel(participant) + "\"" + stereotype(participant)
+                + outlineStereotype(participant) + " as " + alias(participant.name()) + outlined(participant,
+                    color(participant)));
             if (participant instanceof ApplicationParticipant application) {
                 for (final TypeRef offered : offeredTypes(application)) {
                     final String alias = interfaceAliases.computeIfAbsent(offered,
@@ -538,7 +673,8 @@ final class SystemDiagrams {
         int open = 0;
         for (final UsedInterface client : unresolved(connected)) {
             open++;
-            lines.add("interface \"" + shortName(client.client()) + "?\" <<unresolved>> as u" + open);
+            lines.add("interface \"" + openEnd(client, shortName(client.client())) + "?\" <<unresolved>> as u"
+                + open);
             lines.add(clientAlias(client.application(), client.client(), clientAliases, lines) + " --> u" + open);
         }
         lines.addAll(databaseAndChannelsPlantUml());
@@ -565,13 +701,15 @@ final class SystemDiagrams {
     String contextMapPlantUml() {
         final List<String> lines = new ArrayList<>(List.of("@startuml", "left to right direction",
             "title " + texts.get("contextMap")));
+        lines.addAll(outlineStyles());
         for (final SystemParticipant participant : system.participants()) {
             if (foundDatabases.contains(participant.name())) {
                 continue;
             }
             if (participant instanceof ApplicationParticipant application && application.framed()) {
-                lines.add("rectangle \"" + application.name() + "\" <<application>> as " + alias(application.name())
-                    + " {");
+                lines.add("rectangle \"" + application.name() + "\" <<application>>" + outlineStereotype(application)
+                    + " as " + alias(application.name()) + membership(application).map(member -> " #FFFFFF;line:"
+                        + member.color().hex().substring(1)).orElse("") + " {");
                 for (final BoundedContext context : application.boundedContexts()) {
                     lines.add("  rectangle \"" + context.name() + "\" <<" + (context.sharedKernel() ? "shared kernel"
                         : "bounded context") + ">>" + (context.classification() == null ? ""
@@ -587,8 +725,9 @@ final class SystemDiagrams {
                 }
                 lines.add("}");
             } else {
-                lines.add("rectangle \"" + plantUmlLabel(participant) + "\"" + contextStereotype(participant) + " as "
-                    + alias(participant.name()) + contextColor(participant));
+                lines.add("rectangle \"" + plantUmlLabel(participant) + "\"" + contextStereotype(participant)
+                    + outlineStereotype(participant) + " as " + alias(participant.name()) + outlined(participant,
+                        contextColor(participant)));
             }
         }
         for (final ContextRelation relation : system.contextRelations()) {
@@ -611,6 +750,14 @@ final class SystemDiagrams {
     }
 
     // ---------------------------------------------------------------------------------------------- helpers
+
+    /**
+     * The name at the open end of a client that matches no interface: the partner system its configuration key names,
+     * wherever the client lives (outbound adapter or a package of a layered application), else the client.
+     */
+    private static String openEnd(final UsedInterface client, final String clientName) {
+        return client.configKey() != null ? client.configKey() : clientName;
+    }
 
     private List<UsedInterface> unresolved(final Set<String> connected) {
         final List<UsedInterface> result = new ArrayList<>();
@@ -710,6 +857,51 @@ final class SystemDiagrams {
         final String classification = participant.classification() == null ? ""
             : " <<" + participant.classification().fileName() + ">>";
         return stereotype(participant) + classification;
+    }
+
+    /** Hidden stereotype of PlantUML whose style draws the outline of a box in a system thick. */
+    private static final String OUTLINED = "outlined";
+
+    /** Hidden stereotype of PlantUML whose style draws the outline of a planned box in a system thick and dashed. */
+    private static final String OUTLINED_DASHED = "outlineddashed";
+
+    /**
+     * The styles of PlantUML for the outlines of the boxes in a system: 3 px wide, dashed for planned systems, with
+     * their stereotypes hidden; nothing without systems, so that the diagrams look as before.
+     */
+    private List<String> outlineStyles() {
+        if (system.groups().isEmpty()) {
+            return List.of();
+        }
+        return List.of("<style>", "." + OUTLINED + " {", "  LineThickness 3", "}", "." + OUTLINED_DASHED + " {",
+            "  LineThickness 3", "  LineStyle 7-7", "}", "</style>", "hide <<" + OUTLINED + ">> stereotype",
+            "hide <<" + OUTLINED_DASHED + ">> stereotype");
+    }
+
+    /**
+     * The hidden stereotype of a box in PlantUML that belongs to a system and draws its outline thick, dashed for a
+     * planned system; empty without system.
+     */
+    private String outlineStereotype(final SystemParticipant participant) {
+        return membership(participant).map(member -> " <<" + (planned(participant) ? OUTLINED_DASHED : OUTLINED)
+            + ">>").orElse("");
+    }
+
+    /**
+     * The color of a box in PlantUML with the outline in the color of its system, if it belongs to one. Width and dash
+     * of that outline come from the style of its hidden stereotype, so the bold and dashed lines of the box give way.
+     */
+    private String outlined(final SystemParticipant participant, final String color) {
+        final Optional<SystemMembership> member = membership(participant);
+        if (member.isEmpty()) {
+            return color;
+        }
+        final String line = "line:" + member.get().color().hex().substring(1);
+        final String plain = color.replace(";line.bold", "").replace(";line.dashed", "");
+        if (plain.contains("line:9E9E9E")) {
+            return plain.replace("line:9E9E9E", line);
+        }
+        return plain + ";" + line;
     }
 
     private static String contextColor(final SystemParticipant participant) {

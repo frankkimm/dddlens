@@ -46,6 +46,7 @@ activate P3
 P3 -> P4 : modified(Path) [TextFilePort]
 P3 -> P5 : load(Path) [WorkspacePort]
 activate P5
+P5 -> P6 : reason()
 P5 -> P6 : entries()
 P5 -> P7 : read()
 P5 -> P8 : formats()
@@ -88,12 +89,14 @@ P14 -> P16 : deployment()
 P14 -> P16 : trees()
 P14 -> P16 : catalog()
 deactivate P14
+P3 -> P11 : readSystem(Path) [RunRecordPort]
 deactivate P3
 note right of P2 : internal: unknown
 note right of P2 : internal: configFile
 P2 -> P17 : read(Path) [ConfigurationEditPort]
 P2 -> P18 : load(Path) [ConfigurationPort]
 activate P18
+P18 -> P6 : reason()
 P18 -> P6 : entries()
 P18 -> P6 : position()
 P18 -> P19 : read()

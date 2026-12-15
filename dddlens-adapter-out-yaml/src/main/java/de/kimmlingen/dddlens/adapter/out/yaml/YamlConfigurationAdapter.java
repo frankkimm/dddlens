@@ -5,8 +5,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import de.kimmlingen.dddlens.application.error.DddlensException;
 import de.kimmlingen.dddlens.application.parts.model.PartitionsConfig;
 import de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration;
@@ -60,7 +58,7 @@ public class YamlConfigurationAdapter implements ConfigurationPort {
     /** Package of the outbound ports the convention diagramDefaults assumes, below a part or not. */
     static final String DEFAULT_PORT_PACKAGE = "application..port.out..";
 
-    private final ObjectMapper mapper = new ObjectMapper(new YAMLFactory())
+    private final ObjectMapper mapper = new ObjectMapper(YamlLocations.strictFactory())
         .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
         .enable(DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY);
 
@@ -141,9 +139,7 @@ public class YamlConfigurationAdapter implements ConfigurationPort {
         final JsonLocation location = e.getLocation();
         final String position = location == null ? ""
             : " at line " + location.getLineNr() + ", column " + location.getColumnNr();
-        final String reason = e instanceof UnrecognizedPropertyException unknown
-            ? "unknown key '" + unknown.getPropertyName() + "'"
-            : e.getOriginalMessage();
+        final String reason = YamlLocations.reason(e);
         final String path = e instanceof JsonMappingException mapping ? keyPath(mapping) : "";
         return file.getFileName() + position + (path.isEmpty() ? "" : " (" + path + ")") + ": " + reason;
     }

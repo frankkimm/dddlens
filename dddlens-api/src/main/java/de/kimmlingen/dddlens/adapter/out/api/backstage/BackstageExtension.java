@@ -106,7 +106,32 @@ public final class BackstageExtension implements CatalogExtension {
                 "domain")), text(spec, "type"), text(spec, "lifecycle"), links, assignment, texts(spec.path(
                     "providesApis")).stream().map(BackstageExtension::reference).toList(), texts(spec.path(
                         "consumesApis")).stream().map(BackstageExtension::reference).toList(), targets,
-            firstLine(lines, from, to)));
+            firstLine(lines, from, to), kind == CatalogEntry.Kind.API ? definition(spec.path("definition")) : null));
+    }
+
+    /**
+     * The definition of an interface entry: a substitution {@code $openapi}, {@code $text} or {@code $yaml} with the
+     * location of the specification, or the specification itself as text or as nested document; {@code null} for an
+     * empty or missing one.
+     */
+    private CatalogEntry.Definition definition(final JsonNode definition) {
+        if (definition.isTextual()) {
+            return definition.asText().isBlank() ? null : new CatalogEntry.Definition(true, definition.asText());
+        }
+        if (!definition.isObject() || definition.isEmpty()) {
+            return null;
+        }
+        for (final String substitution : List.of("$openapi", "$text", "$yaml")) {
+            final String location = definition.path(substitution).asText("");
+            if (definition.size() == 1 && !location.isBlank()) {
+                return new CatalogEntry.Definition(false, location.strip());
+            }
+        }
+        try {
+            return new CatalogEntry.Definition(true, mapper.writeValueAsString(definition));
+        } catch (final IOException e) {
+            return null;
+        }
     }
 
     /** The line of the first content of a document, from 1. */

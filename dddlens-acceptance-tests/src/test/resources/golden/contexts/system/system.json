@@ -176,7 +176,7 @@
       "category": "unmatched-client",
       "participant": "payment",
       "subject": "BankRestClient",
-      "message": "BankRestClient matches no interface in the workspace; declare its target in the workspace file"
+      "message": "BankRestClient (partner system bank in the configuration) matches no interface in the workspace; declare its target in the workspace file"
     },
     {
       "severity": "warning",

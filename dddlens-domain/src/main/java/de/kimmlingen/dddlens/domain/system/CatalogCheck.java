@@ -53,7 +53,9 @@ public final class CatalogCheck {
             final Map<String, String> offered = new LinkedHashMap<>();
             application.offered().forEach(interfaceOf -> offered.putIfAbsent(key(interfaceOf.type().simpleName()),
                 interfaceOf.type().simpleName()));
-            specifications(system, application.name()).forEach(name -> offered.putIfAbsent(key(name), name));
+            // a description the application names under consumesApis is one it uses, not one it offers
+            system.contracts().provided(application.name()).forEach(specification -> offered.putIfAbsent(
+                key(specification.name()), specification.name()));
             final Map<String, String> used = new LinkedHashMap<>();
             application.clients().forEach(client -> used.putIfAbsent(key(client.client().simpleName()),
                 client.client().simpleName()));

@@ -43,6 +43,15 @@ public class MicroProfileTechnology implements JavaTechnology {
         return type.isInterface() && type.annotated(REST_CLIENT);
     }
 
+    /**
+     * {@inheritDoc}.
+     */
+    @Override
+    public Optional<String> restClientKey(final JavaType type) {
+        return type.annotation(REST_CLIENT).flatMap(client -> client.text("configKey"))
+            .filter(key -> !key.isBlank());
+    }
+
     @Override
     public Optional<String> configuredValue(final JavaField field) {
         return field.annotation(CONFIG_PROPERTY).flatMap(MicroProfileTechnology::placeholder);

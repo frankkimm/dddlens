@@ -17,9 +17,10 @@ import java.util.Objects;
  * @param httpWrappers classes that wrap HTTP requests
  * @param repository   the repository dddlens fetches the frontend from at a fixed state; {@code null} for a local
  *                     directory
+ * @param system       the system the frontend belongs to, or {@code null}
  */
 public record Frontend(String name, Path directory, List<ApiSource> apis, List<PrefixMapping> prefixes,
-        List<HttpWrapper> httpWrappers, RepositorySource repository) {
+        List<HttpWrapper> httpWrappers, RepositorySource repository, String system) {
 
     /**
      * Copies the lists.
@@ -30,6 +31,7 @@ public record Frontend(String name, Path directory, List<ApiSource> apis, List<P
      * @param prefixes     {@code null} becomes empty
      * @param httpWrappers {@code null} becomes empty
      * @param repository   any
+     * @param system       {@code null} or blank for none; same characters as the name of an application
      */
     public Frontend {
         Objects.requireNonNull(name, "name");
@@ -37,6 +39,7 @@ public record Frontend(String name, Path directory, List<ApiSource> apis, List<P
         if (name.isBlank()) {
             throw new IllegalArgumentException("name must not be blank");
         }
+        system = SystemName.checked(system, "frontend " + name);
         apis = apis == null ? List.of() : List.copyOf(apis);
         prefixes = prefixes == null ? List.of() : List.copyOf(prefixes);
         httpWrappers = httpWrappers == null ? List.of() : List.copyOf(httpWrappers);
@@ -53,7 +56,23 @@ public record Frontend(String name, Path directory, List<ApiSource> apis, List<P
      */
     public Frontend(final String name, final Path directory, final List<ApiSource> apis,
             final List<PrefixMapping> prefixes, final List<HttpWrapper> httpWrappers) {
-        this(name, directory, apis, prefixes, httpWrappers, null);
+        this(name, directory, apis, prefixes, httpWrappers, null, null);
+    }
+
+    /**
+     * A frontend without system.
+     *
+     * @param name         not blank
+     * @param directory    the project directory
+     * @param apis         {@code null} becomes empty
+     * @param prefixes     {@code null} becomes empty
+     * @param httpWrappers {@code null} becomes empty
+     * @param repository   any
+     */
+    public Frontend(final String name, final Path directory, final List<ApiSource> apis,
+            final List<PrefixMapping> prefixes, final List<HttpWrapper> httpWrappers,
+            final RepositorySource repository) {
+        this(name, directory, apis, prefixes, httpWrappers, repository, null);
     }
 
     /**
@@ -63,7 +82,7 @@ public record Frontend(String name, Path directory, List<ApiSource> apis, List<P
      * @return the frontend
      */
     public Frontend in(final Path folder) {
-        return new Frontend(name, folder, apis, prefixes, httpWrappers, repository);
+        return new Frontend(name, folder, apis, prefixes, httpWrappers, repository, system);
     }
 
     /**

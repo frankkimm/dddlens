@@ -13,7 +13,11 @@ import de.kimmlingen.dddlens.domain.export.ExportedSystem.Participant;
 import de.kimmlingen.dddlens.domain.process.ProcessDelivery;
 import de.kimmlingen.dddlens.domain.process.StepCall;
 import de.kimmlingen.dddlens.domain.system.ContractChannelDrawing;
+import de.kimmlingen.dddlens.domain.system.MemberRef;
 import de.kimmlingen.dddlens.domain.system.ProcessLink;
+import de.kimmlingen.dddlens.domain.system.SystemColor;
+import de.kimmlingen.dddlens.domain.system.SystemGroups;
+import de.kimmlingen.dddlens.domain.system.SystemMembership;
 import java.util.Locale;
 
 import static de.kimmlingen.dddlens.adapter.out.output.export.json.JsonTree.list;
@@ -58,7 +62,53 @@ public class SystemExportReaderAdapter implements SystemExportReaderPort {
                 text(finding, "message"))),
             list(root, "processLinks", SystemExportReaderAdapter::processLink),
             new ExportedDeployment(DeploymentJson.deployment(root.path("deployment")),
-                DeploymentJson.trees(root.path("deployment")), DeploymentJson.catalog(root.path("catalog"))));
+                DeploymentJson.trees(root.path("deployment")), DeploymentJson.catalog(root.path("catalog"))),
+            list(root, "apiContracts", ApiContractJson::read), groups(root));
+    }
+
+    /**
+     * The systems the boxes belong to; tolerant: a system without a known color or origin takes the color of its
+     * position and the workspace as origin, a box naming a system the export does not list keeps none.
+     */
+    private static SystemGroups groups(final JsonNode root) {
+        final java.util.Map<String, SystemMembership> systems = new java.util.LinkedHashMap<>();
+        int position = 0;
+        for (final JsonNode node : root.path("systems")) {
+            final String name = text(node, "name");
+            if (name == null) {
+                continue;
+            }
+            final SystemColor color = color(text(node, "color"), position++);
+            final SystemMembership.Origin origin = "catalog".equals(text(node, "origin"))
+                ? SystemMembership.Origin.CATALOG : SystemMembership.Origin.WORKSPACE;
+            systems.put(name, new SystemMembership(name, text(node, "title") == null ? name : text(node, "title"),
+                origin, color));
+        }
+        if (systems.isEmpty()) {
+            return SystemGroups.NONE;
+        }
+        final java.util.Map<MemberRef, SystemMembership> memberships = new java.util.HashMap<>();
+        for (final JsonNode participant : root.path("participants")) {
+            final SystemMembership member = systems.get(text(participant, "system"));
+            if (member != null && text(participant, "name") != null) {
+                memberships.put("external".equals(text(participant, "type"))
+                    ? MemberRef.external(text(participant, "name"))
+                    : MemberRef.application(text(participant, "name")), member);
+            }
+        }
+        for (final JsonNode frontend : root.path("frontends")) {
+            final SystemMembership member = systems.get(text(frontend, "system"));
+            if (member != null && text(frontend, "name") != null) {
+                memberships.put(MemberRef.frontend(text(frontend, "name")), member);
+            }
+        }
+        return new SystemGroups(java.util.List.copyOf(systems.values()), memberships);
+    }
+
+    /** The color of a system as exported; one outside the palette takes the color of its position. */
+    private static SystemColor color(final String hex, final int position) {
+        final int index = hex == null ? -1 : SystemColor.PALETTE.indexOf(hex.toUpperCase(Locale.ROOT));
+        return SystemColor.at(index < 0 ? position : index);
     }
 
     /** A process of the process map with the applications taking part, its calls, messages and deliveries. */

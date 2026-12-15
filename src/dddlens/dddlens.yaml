@@ -129,6 +129,7 @@ partitions:
       domain.catalog.., application.deployment..]
     # domain types that serve this part, although their package belongs to another one
     classes:
+      - domain.documentation.ApiContractSection
       - domain.documentation.DeploymentSections
       - domain.documentation.SystemPageAssembler
       - domain.documentation.SystemPageInput

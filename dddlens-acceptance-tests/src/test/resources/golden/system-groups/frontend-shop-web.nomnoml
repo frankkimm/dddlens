@@ -1,0 +1,64 @@
+#.AF:visual=frame align=left
+#.CT:fill=#D5E8D4 bold
+#.API:fill=#EEE8D5 bold
+#.AM:fill=#DAE8FC bold
+#.AD:fill=#F8CECC bold
+#.JR:fill=#C0C0C0 bold
+#.JE:fill=#FFE6CC bold
+#.JK:fill=#FFF2CC bold
+#.TB:fill=#FFF2CC bold
+#.AR:fill=#88FF88 bold
+#.E:fill=#88AAFF bold
+#.VO:fill=#FFFFCC bold
+#.V:fill=#FFFFCC bold
+#.I:fill=#FFFFCC bold
+#.DC:fill=#FFB266 bold
+#.DE:fill=#CCFFFF bold
+#.AS:bold
+#.DS:fill=#E0E0E0 bold
+#.R:fill=#C0C0C0 bold
+#.OS:fill=#C0C0C0 bold
+#.QH:fill=#C0C0C0 bold
+#.RM:fill=#FFCCE5 bold
+#.ND:fill=#EAEAEA
+#font: Helvetica
+#direction: down
+#background: transparent
+[<ND> shop-web <<Frontend>>|
+[<CT> /orders <<Route>> |
+0 operations
+]
+[<CT> /orders/:id <<Route>> |
+1 operation
+]
+[<CT> /checkout <<Route>> |
+2 operations
+]
+[<AM> AppComponent <<Component>> ]
+[<AM> CheckoutPage <<Component>> ]
+[<AM> HeaderComponent <<Component>> ]
+[<AM> OrderDetailPage <<Component>> ]
+[<AM> OrdersPage <<Component>> ]
+[<AS> Gateway <<FrontendService>> ]
+[<AS> OrdersApiClient <<FrontendService>> ]
+[<RM> OrdersEffects <<Store>> ]
+[<AS> OrdersService <<FrontendService>> ]
+[<AS> placeOrder$ <<FrontendService>> ]
+[<AS> PaymentsStore <<FrontendService>> ]
+]
+[<ND> order-adapters <<Application>> |
+backend
+]
+[<ND> payment <<Application>> |
+backend
+]
+[<CT>/orders <<Route>>]  -> [<AM>OrdersPage <<Component>>]
+[<CT>/orders/:id <<Route>>]  -> [<AM>OrderDetailPage <<Component>>]
+[<CT>/checkout <<Route>>]  -> [<AM>CheckoutPage <<Component>>]
+[<AM>AppComponent <<Component>>]  +- [<AM>HeaderComponent <<Component>>]
+[<AM>OrdersPage <<Component>>]  -> [<AS>OrdersService <<FrontendService>>]
+[<RM>OrdersEffects <<Store>>]  -> [<AS>OrdersService <<FrontendService>>]
+[<AS>OrdersService <<FrontendService>>]  -> [<AS>Gateway <<FrontendService>>]
+[<AS>OrdersService <<FrontendService>>]  -[<label> 1 operation] -> [<ND>order-adapters <<Application>>]
+[<AS>placeOrder$ <<FrontendService>>]  -[<label> 1 operation] -> [<ND>order-adapters <<Application>>]
+[<AS>PaymentsStore <<FrontendService>>]  -[<label> 1 operation] -> [<ND>payment <<Application>>]

@@ -4,6 +4,7 @@ import de.kimmlingen.dddlens.domain.export.ExportedModel;
 import de.kimmlingen.dddlens.domain.export.ExportedSystem;
 import de.kimmlingen.dddlens.domain.workspace.Application;
 import de.kimmlingen.dddlens.domain.workspace.RunRecord;
+import de.kimmlingen.dddlens.domain.workspace.SystemRunRecord;
 import de.kimmlingen.dddlens.domain.workspace.Workspace;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -21,9 +22,10 @@ import java.util.Optional;
  * @param applications the applications in the order of the workspace file, by name
  * @param system       the system overview; {@code null} if there is none
  * @param stamps       times of the files read, to notice changes
+ * @param systemRun    how the system overview of the last run of all applications ended; {@code null} if unknown
  */
 public record WorkspaceSnapshot(Workspace workspace, Map<String, LoadedApplication> applications,
-        ExportedSystem system, Map<Path, Instant> stamps) {
+        ExportedSystem system, Map<Path, Instant> stamps, SystemRunRecord systemRun) {
 
     /**
      * Validates and copies the components.
@@ -32,11 +34,35 @@ public record WorkspaceSnapshot(Workspace workspace, Map<String, LoadedApplicati
      * @param applications applications; copied in their order
      * @param system       system or {@code null}
      * @param stamps       stamps; copied
+     * @param systemRun    record of the last overview or {@code null}
      */
     public WorkspaceSnapshot {
         Objects.requireNonNull(workspace, "workspace");
         applications = java.util.Collections.unmodifiableMap(new LinkedHashMap<>(applications));
         stamps = Map.copyOf(stamps);
+    }
+
+    /**
+     * Creates the snapshot without a record of the last system overview, e.g. of a recorded state.
+     *
+     * @param workspace    not {@code null}
+     * @param applications applications; copied in their order
+     * @param system       system or {@code null}
+     * @param stamps       stamps; copied
+     */
+    public WorkspaceSnapshot(final Workspace workspace, final Map<String, LoadedApplication> applications,
+            final ExportedSystem system, final Map<Path, Instant> stamps) {
+        this(workspace, applications, system, stamps, null);
+    }
+
+    /**
+     * Why the system overview is outdated: the last run of all applications could not make a new one, so that the
+     * one shown is left by an earlier run.
+     *
+     * @return the cause of the failure; empty if the overview is current or nothing is known
+     */
+    public Optional<String> systemOutdated() {
+        return systemRun == null || systemRun.successful() ? Optional.empty() : Optional.of(systemRun.message());
     }
 
     /**

@@ -150,6 +150,7 @@ public class EcjSourceCompilationAdapter implements SourceCompilationPort {
             known.addAll(more);
             return known;
         }));
+        final SortedMap<String, SortedSet<String>> supertypes = missingSupertypes(log, compilation.roots(), encoding);
         final List<Path> copied = new ArrayList<>();
         int filesRead = 0;
         for (final EcjLog.Source source : log.sources()) {
@@ -174,7 +175,7 @@ public class EcjSourceCompilationAdapter implements SourceCompilationPort {
             copyResources(entry.getKey(), entry.getValue());
         }
         final SourceReport report = new SourceReport(filesRead, skipped, missing, UncompilableMethods.in(copied),
-            List.of(), compilation.lombok());
+            List.of(), compilation.lombok(), supertypes);
         return new CompiledSources(List.copyOf(directories.values()), report);
     }
 
@@ -193,6 +194,26 @@ public class EcjSourceCompilationAdapter implements SourceCompilationPort {
             }
         }
         return missing;
+    }
+
+    /**
+     * The missing types the sources of the project extend or implement directly, by the binary name of the declaring
+     * type; the compiler leaves them out of the class files.
+     */
+    private static SortedMap<String, SortedSet<String>> missingSupertypes(final EcjLog log,
+            final Map<Path, Owner> roots, final String encoding) throws IOException {
+        final SortedMap<String, SortedSet<String>> result = new TreeMap<>();
+        for (final EcjLog.Source source : log.sources()) {
+            final Set<String> types = new TreeSet<>();
+            source.problems().stream().filter(problem -> MISSING_TYPE.contains(problem.id())
+                && !problem.arguments().isEmpty()).forEach(problem -> types.add(problem.arguments().getFirst()));
+            if (owner(roots, source.path()).isEmpty() || source.syntaxError() || types.isEmpty()) {
+                continue;
+            }
+            result.putAll(MissingSupertypes.in(Files.readString(source.path(), Charset.forName(encoding)),
+                source.packageName(), types));
+        }
+        return result;
     }
 
     /**

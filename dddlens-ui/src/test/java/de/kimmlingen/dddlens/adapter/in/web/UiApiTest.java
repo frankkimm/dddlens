@@ -292,6 +292,8 @@ class UiApiTest {
                 Path.of("/home/u/.dddlens/cache"), 2048, Path.of("/home/u/.m2/repository"),
                 new StartScripts(Path.of("/home/u/.dddlens/bin"),
                     command.action() == ManageMachineUseCase.Action.INSTALL_SCRIPTS
+                        ? List.of(Path.of("/home/u/.dddlens/bin/dddlens")) : List.of(),
+                    command.action() == ManageMachineUseCase.Action.INSTALL_SCRIPTS
                         ? List.of(Path.of("/home/u/.dddlens/bin/dddlens-ui")) : List.of(), "export PATH", false)));
         });
         base = "http://127.0.0.1:" + server.start();
@@ -798,8 +800,9 @@ class UiApiTest {
         assertThat(json.readTree(post("/api/command/machine", "{\"mavenRepository\":\"/data/m2\"}", key, null)
             .body()).path("mavenRepository").asText()).isEqualTo("/data/m2");
         assertThat(post("/api/command/machine/cache/clear", "{}", key, null).statusCode()).isEqualTo(200);
-        assertThat(json.readTree(post("/api/command/machine/scripts", "{}", key, null).body())
-            .path("scriptsWritten").get(0).asText()).endsWith("dddlens-ui");
+        final JsonNode installed = json.readTree(post("/api/command/machine/scripts", "{}", key, null).body());
+        assertThat(installed.path("scriptsWritten").get(0).asText()).endsWith("dddlens");
+        assertThat(installed.path("scriptsRemoved").get(0).asText()).endsWith("dddlens-ui");
         assertThat(post("/api/command/machine/scripts", "{}", null, null).statusCode()).isEqualTo(403);
 
         assertThat(machineCommands).extracting(ManageMachineUseCase.Command::action).containsExactly(

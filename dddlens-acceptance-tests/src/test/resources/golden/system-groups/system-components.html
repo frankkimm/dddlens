@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System – components</title>
+<style>
+  body { margin: 0; font-family: Helvetica, Arial, sans-serif; background: #ffffff; color: #222222; }
+  header { padding: 12px 16px; border-bottom: 1px solid #dddddd; }
+  header a { font-size: 14px; color: #0b5cad; }
+  h1 { font-size: 18px; margin: 0; }
+  #diagram { padding: 16px; overflow: auto; }
+  #diagram svg { max-width: none; }
+</style>
+</head>
+<body>
+<header><h1>System – components</h1><a href="index.html">Back to the report</a> · <a id="plantuml" href="system-components.puml" data-image="system-components.plantuml.svg">PlantUML</a><script>(function () { var link = document.getElementById('plantuml'); fetch(link.dataset.image, { method: 'HEAD' }).then(function (response) { if (response.ok) { link.href = link.dataset.image; } }).catch(function () {}); })();</script></header>
+<div id="diagram">Drawing the diagram …</div>
+<script type="text/plain" id="source">#direction: right
+#spacing: 120
+#padding: 16
+#.application: fill=#D5E8D4 bold
+#.notanalysed: fill=#F8CECC bold dashed
+#.frontend: fill=#DAE8FC bold
+#.partner: fill=#EAEAEA bold
+#.client: fill=#FFFFFF
+#.planned: fill=#F5F5F5 stroke=#9E9E9E dashed
+#.applications0: fill=#D5E8D4 bold stroke=#0A47B5
+#.applications1: fill=#D5E8D4 bold stroke=#853D00
+#.partners0: fill=#EAEAEA bold stroke=#0A47B5
+#.planneds1: fill=#F5F5F5 dashed stroke=#853D00
+#.LGs0: fill=#FFFFFF stroke=#0A47B5 bold
+#.LGs1: fill=#FFFFFF stroke=#853D00 bold
+#.LGnone: fill=#FFFFFF
+#.LG:fill=#FFFFFF italic
+[<LG> Legend |
+[<application> analysed application]
+[<partner> partner system]
+[<database> database (found in the code: kind of access on the connection)]
+[<planned> planned system, not connected yet]
+|
+[<LGs0> Billing]
+[<LGs1> shop]
+[<LGnone> without system]
+|
+Each box is a bounded context of its own; the color of its outline shows the system it belongs to
+-> derived from the code
+- - -> declared in the workspace file
+X? — client without matching interface; X is the partner system of its configuration, else the client
+]
+[<partners0> bank]
+[<planneds1> fraud-check | (planned)]
+[<application> invoicing]
+[invoicing] - [<lollipop> InvoiceStep]
+[<applications0> ledger]
+[ledger] - [<lollipop> BookingsController]
+[<database> ledger database]
+[<partner> mail]
+[<applications1> order-adapters]
+[order-adapters] - [<lollipop> OrdersApi]
+[<database> order-adapters database]
+[<applications0> payment]
+[payment] - [<lollipop> PaymentApi]
+[<applications1> shop-web]
+[invoicing] - [<client> LedgerClient]
+[<client> LedgerClient] -> [<lollipop> BookingsController]
+[order-adapters] - [<client> PaymentRestClient]
+[<client> PaymentRestClient] -> [<lollipop> PaymentApi]
+[payment] - [<client> BankRestClient]
+[<client> BankRestClient] --> [bank]
+[shop-web] - [<client> OrdersService]
+[<client> OrdersService] -> [<lollipop> OrdersApi]
+[shop-web] - [<client> PaymentsStore]
+[<client> PaymentsStore] -> [<lollipop> PaymentApi]
+[shop-web] - [<client> placeOrder.]
+[<client> placeOrder.] -> [<lollipop> OrdersApi]
+[shop-web] - [<client> OrdersApiClient]
+[<client> OrdersApiClient] -> [<socket> OrdersApiClient?]
+[ledger] -> JPA [ledger database]
+[order-adapters] -> JPA [order-adapters database]
+</script>
+<script src="assets/graphre-0.1.3.js"></script>
+<script src="assets/nomnoml-1.7.0.js"></script>
+<script>
+  var source = document.getElementById('source').textContent;
+  try {
+    document.getElementById('diagram').innerHTML = nomnoml.renderSvg(source);
+    var links = {"shop-web": "frontend-shop-web.html"};
+    document.querySelectorAll('#diagram svg text').forEach(function (text) {
+      var target = links[text.textContent.replace(/^\u27E6[^\u27E7]*\u27E7\s*/, '').trim()];
+      if (target) {
+        text.setAttribute('fill', '#0b5cad');
+        text.style.cursor = 'pointer';
+        text.style.textDecoration = 'underline';
+        text.addEventListener('click', function () { window.location.href = target; });
+      }
+    });
+  } catch (e) {
+    document.getElementById('diagram').textContent = 'The diagram could not be drawn: ' + e;
+  }
+</script>
+</body>
+</html>

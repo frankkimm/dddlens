@@ -60,27 +60,29 @@ participant "⟦a.out:jav⟧ JavaTechnologies" as P42 <<Adapter>>
 participant "⟦a.out:jav⟧ ApplicationSettingsAdapter" as P43 <<Adapter>>
 participant "⟦a.out:jav⟧ ProcessPatterns" as P44 <<Adapter>>
 participant "⟦a.out:jav⟧ AdapterFactsReader" as P45 <<Adapter>>
-participant "⟦a.out:jav⟧ LiquibaseForeignKeysAdapter" as P46 <<Adapter>>
-participant "⟦d:dom⟧ DataAccessDerivation" as P47 <<DomainService>>
-participant "⟦app:app⟧ ModuleFactsService" as P48 <<ApplicationService>>
-participant "⟦d:dom⟧ PlacementService" as P49 <<DomainService>>
-participant "⟦d:dom⟧ PartitionAssignmentService" as P50 <<DomainService>>
-participant "⟦d:dom⟧ PartitionRelationDerivation" as P51 <<DomainService>>
-participant "⟦d:dom⟧ ConceptualDependencyDerivation" as P52 <<DomainService>>
-participant "⟦app:app⟧ ProcessAnalysisService" as P53 <<ApplicationService>>
-participant "⟦a.out:pro⟧ BpmnProcessModelAdapter" as P54 <<Adapter>>
-participant "⟦a.out:pro⟧ ProcessFileFinder" as P55 <<Adapter>>
-participant "⟦a.out:pro⟧ BpmnModelReader" as P56 <<Adapter>>
-participant "⟦d:dom⟧ ProcessAssembly" as P57 <<DomainService>>
-participant "⟦d:dom⟧ ProcessMessages" as P58 <<DomainService>>
-participant "⟦app:app⟧ ConventionReportService" as P59 <<ApplicationService>>
-participant "⟦app:app⟧ UseCaseViewsService" as P60 <<ApplicationService>>
-participant "⟦d:dom⟧ UseCaseViewService" as P61 <<DomainService>>
-participant "⟦d:dom⟧ UseCaseKinds" as P62 <<DomainService>>
-participant "⟦a.out:jav⟧ AdapterCodeAdapter" as P63 <<Adapter>>
-participant "⟦d:dom⟧ SequenceEntries" as P64 <<DomainService>>
-participant "⟦d:dom⟧ AccessPolicy" as P65 <<DomainService>>
-participant "⟦a.out:aoy⟧ YamlTextEditor" as P66 <<Adapter>>
+participant "⟦a.out:jav⟧ JavaTechnology" as P46 <<Adapter>>
+participant "⟦a.out:jav⟧ AdapterTypes" as P47 <<Adapter>>
+participant "⟦a.out:jav⟧ LiquibaseForeignKeysAdapter" as P48 <<Adapter>>
+participant "⟦d:dom⟧ DataAccessDerivation" as P49 <<DomainService>>
+participant "⟦app:app⟧ ModuleFactsService" as P50 <<ApplicationService>>
+participant "⟦d:dom⟧ PlacementService" as P51 <<DomainService>>
+participant "⟦d:dom⟧ PartitionAssignmentService" as P52 <<DomainService>>
+participant "⟦d:dom⟧ PartitionRelationDerivation" as P53 <<DomainService>>
+participant "⟦d:dom⟧ ConceptualDependencyDerivation" as P54 <<DomainService>>
+participant "⟦app:app⟧ ProcessAnalysisService" as P55 <<ApplicationService>>
+participant "⟦a.out:pro⟧ BpmnProcessModelAdapter" as P56 <<Adapter>>
+participant "⟦a.out:pro⟧ ProcessFileFinder" as P57 <<Adapter>>
+participant "⟦a.out:pro⟧ BpmnModelReader" as P58 <<Adapter>>
+participant "⟦d:dom⟧ ProcessAssembly" as P59 <<DomainService>>
+participant "⟦d:dom⟧ ProcessMessages" as P60 <<DomainService>>
+participant "⟦app:app⟧ ConventionReportService" as P61 <<ApplicationService>>
+participant "⟦app:app⟧ UseCaseViewsService" as P62 <<ApplicationService>>
+participant "⟦d:dom⟧ UseCaseViewService" as P63 <<DomainService>>
+participant "⟦d:dom⟧ UseCaseKinds" as P64 <<DomainService>>
+participant "⟦a.out:jav⟧ AdapterCodeAdapter" as P65 <<Adapter>>
+participant "⟦d:dom⟧ SequenceEntries" as P66 <<DomainService>>
+participant "⟦d:dom⟧ AccessPolicy" as P67 <<DomainService>>
+participant "⟦a.out:aoy⟧ YamlTextEditor" as P68 <<Adapter>>
 [-> P1 : execute(AccessCommand)
 activate P1
 P1 -> P2 : save(AccessCommand)
@@ -90,6 +92,7 @@ activate P3
 P3 -> P4 : modified(Path) [TextFilePort]
 P3 -> P5 : load(Path) [WorkspacePort]
 activate P5
+P5 -> P6 : reason()
 P5 -> P6 : entries()
 P5 -> P7 : read()
 P5 -> P8 : formats()
@@ -132,6 +135,7 @@ P14 -> P16 : deployment()
 P14 -> P16 : trees()
 P14 -> P16 : catalog()
 deactivate P14
+P3 -> P11 : readSystem(Path) [RunRecordPort]
 deactivate P3
 P2 -> P17 : read(Path) [ConfigurationEditPort]
 P2 -> P17 : configuration(Path, String) [ConfigurationEditPort]
@@ -158,6 +162,7 @@ P20 -> P22 : checkout(RepositorySource, Path, boolean, Duration) [RepositoryChec
 activate P22
 P22 -> P13 : run()
 deactivate P22
+P20 -> P21 : revision(Path) [ProjectRevisionPort]
 note right of P20 : internal: failure,\nprepare
 P20 -> P22 : checkout(RepositorySource, Path, boolean, Duration) [RepositoryCheckoutPort]
 P20 -> P23 : run(Build, Duration, Path, Consumer) [BuildPort]
@@ -204,6 +209,7 @@ note right of P34 : implemented by DlcMarkerRoleSourceAdapter, JMoleculesRoleSou
 P32 -> P35 : resolve(Collection)
 note right of P32 : internal: domainValue
 P32 -> P36 : roles(TypeInventory, String, Set, String, Scope, Set)
+note right of P32 : internal: outsideAdapterNotes
 P32 -> P37 : validate(Map, Map, Scope)
 P32 -> P38 : derive(ArchitectureModel, ClassLinks)
 deactivate P32
@@ -217,84 +223,88 @@ P40 -> P43 : read()
 P40 -> P44 : read()
 P40 -> P45 : read()
 P40 -> P44 : registrars()
-P40 -> P41 : close()
 P40 -> P42 : recognises()
+P40 -> P46 : hints()
+P40 -> P41 : types()
+P40 -> P41 : missingDirectSupertypes()
+P40 -> P47 : packageName()
+P40 -> P41 : close()
 deactivate P40
 P39 -> P43 : read(AnalysisInput) [ApplicationSettingsPort]
 note right of P39 : internal: withValues,\nwithConfiguration
-P39 -> P46 : foreignKeys(AnalysisInput, String) [SchemaPort]
+P39 -> P48 : foreignKeys(AnalysisInput, String) [SchemaPort]
 note right of P39 : internal: orphanGroupEntries
 deactivate P39
 P28 -> P32 : dataAccess(ArchitectureModel, DddlensConfiguration)
 activate P32
-P32 -> P47 : apply(ArchitectureModel, ClassLinks)
+P32 -> P49 : apply(ArchitectureModel, ClassLinks)
 deactivate P32
 P28 -> P32 : place(ArchitectureModel, DddlensConfiguration)
 activate P32
-P32 -> P48 : moduleNames(Collection)
-P32 -> P49 : placements(Map, Map)
+P32 -> P50 : moduleNames(Collection)
+P32 -> P51 : placements(Map, Map)
 deactivate P32
 P28 -> P32 : partition(ArchitectureModel, DddlensConfiguration, boolean, boolean)
 activate P32
 note right of P32 : internal: types,\npresent
-P32 -> P50 : assign(ArchitectureModel, String, PartitionKind, List, boolean)
-P32 -> P51 : derive(ArchitectureModel, PartitionAssignments, List)
-P32 -> P52 : derive(ArchitectureModel, PartitionAssignments, List)
+P32 -> P52 : assign(ArchitectureModel, String, PartitionKind, List, boolean)
+P32 -> P53 : derive(ArchitectureModel, PartitionAssignments, List)
+P32 -> P54 : derive(ArchitectureModel, PartitionAssignments, List)
 deactivate P32
 P28 -> P32 : modules(ArchitectureModel, DddlensConfiguration, boolean, List)
 activate P32
-P32 -> P48 : attach(ArchitectureModel, DddlensConfiguration, boolean, Collection)
+P32 -> P50 : attach(ArchitectureModel, DddlensConfiguration, boolean, Collection)
 deactivate P32
-P28 -> P53 : analyse(ArchitectureModel, DddlensConfiguration, AnalysisInput, boolean)
-activate P53
-note right of P53 : internal: application
-P53 -> P54 : read(String, List, List, Path) [ProcessModelPort]
-activate P54
-P54 -> P55 : find()
-P54 -> P56 : read()
-deactivate P54
-P53 -> P57 : assemble(String, List, ProcessCode, List)
-P53 -> P58 : link(ProcessFacts, Collection, List)
-note right of P53 : internal: sends
-deactivate P53
+P28 -> P55 : analyse(ArchitectureModel, DddlensConfiguration, AnalysisInput, boolean)
+activate P55
+note right of P55 : internal: application
+P55 -> P56 : read(String, List, List, Path) [ProcessModelPort]
+activate P56
+P56 -> P57 : find()
+P56 -> P58 : read()
+deactivate P56
+P55 -> P59 : assemble(String, List, ProcessCode, List)
+P55 -> P60 : link(ProcessFacts, Collection, List)
+note right of P55 : internal: sends
+deactivate P55
 P28 -> P32 : conventionReport(DddlensConfiguration, Effective, ArchitectureModel, TypeInventory, Function)
 activate P32
-P32 -> P59 : report(DddlensConfiguration, Effective, ArchitectureModel, TypeInventory, Function)
+P32 -> P61 : report(DddlensConfiguration, Effective, ArchitectureModel, TypeInventory, Function)
 deactivate P32
 deactivate P28
 deactivate P19
-P2 -> P60 : portMethods(ArchitectureModel, RenderingEnvironment, TypeRef)
-activate P60
-P60 -> P61 : writing(String)
-P60 -> P61 : access(String, String)
-note right of P60 : internal: tables,\nentityTables,\nclient,\nhttp
-P60 -> P62 : stronger(AccessKind, AccessKind)
-note right of P60 : internal: clientOf,\nsent
-note right of P60 : internal: persistenceTechnology
-P60 -> P61 : writing(String)
-note right of P60 : internal: tablesOf
-note right of P60 : internal: callers,\nreceiver
-P60 -> P63 : open(RenderingEnvironment) [AdapterCodePort]
-activate P63
-P63 -> P41 : outside()
-deactivate P63
-P60 -> P61 : reachedSteps(ArchitectureModel, RimFacts, TypeRef)
-activate P61
-P61 -> P64 : marked(TypeRef)
-activate P64
-note right of P64 : internal: isQuery
-deactivate P64
-deactivate P61
-note right of P60 : internal: overrides
-deactivate P60
-note right of P2 : internal: reaching,\nexisting,\ntables
-P2 -> P65 : decide(String, Facts)
+P2 -> P62 : portMethods(ArchitectureModel, RenderingEnvironment, TypeRef)
+activate P62
+P62 -> P63 : writing(String)
+P62 -> P63 : access(String, String)
+note right of P62 : internal: tables,\nentityTables,\nclient,\nhttp
+P62 -> P64 : stronger(AccessKind, AccessKind)
+note right of P62 : internal: clientOf,\nsent
+note right of P62 : internal: persistenceTechnology
+P62 -> P63 : writing(String)
+note right of P62 : internal: tablesOf
+note right of P62 : internal: callers,\nreceiver
+P62 -> P65 : open(RenderingEnvironment) [AdapterCodePort]
 activate P65
-note right of P65 : internal: rejected,\naccepted
+P65 -> P41 : outside()
 deactivate P65
+P62 -> P63 : reachedSteps(ArchitectureModel, RimFacts, TypeRef)
+activate P63
+P63 -> P66 : marked(TypeRef)
+activate P66
+note right of P66 : internal: isQuery
+deactivate P66
+deactivate P63
+note right of P62 : internal: overrides
+deactivate P62
+note right of P2 : internal: reaching,\nexisting,\ntables
+P2 -> P67 : decide(String, Facts)
+activate P67
+note right of P67 : internal: rejected,\naccepted
+deactivate P67
 P2 -> P17 : edit(EditableText, ConfigurationChange) [ConfigurationEditPort]
 activate P17
-P17 -> P66 : apply()
+P17 -> P68 : apply()
 P17 -> P18 : load()
 deactivate P17
 P2 -> P17 : write(Path, String, String) [ConfigurationEditPort]

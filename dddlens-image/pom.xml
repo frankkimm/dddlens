@@ -6,14 +6,16 @@
     <parent>
         <groupId>de.kimmlingen.dddlens</groupId>
         <artifactId>dddlens-parent</artifactId>
-        <version>0.3.0</version>
+        <version>0.4.0</version>
     </parent>
 
     <artifactId>dddlens-image</artifactId>
     <packaging>pom</packaging>
     <name>dddlens-image</name>
-    <description>Container image of the web UI. Every build fills the Maven repository of the image with what dddlens
-        loads on demand and checks it offline; the profile container builds the image with the local Docker.</description>
+    <description>Offline archive and container image of dddlens. Every build fills a Maven repository with the web UI,
+        the command line and what dddlens loads on demand, checks it offline through the start artifact and packs the
+        offline archive dddlens-&lt;version&gt;-full.zip; the profile container builds the image with the local
+        Docker.</description>
 
     <properties>
         <dddlens.container.baseImage>eclipse-temurin:25-jre</dddlens.container.baseImage>
@@ -21,21 +23,27 @@
         <dddlens.container.image>dddlens-ui:${project.version}</dddlens.container.image>
     </properties>
 
-    <!-- Provided: nothing of this goes into a jar. The web UI comes as its jar only; what dddlens loads on demand comes
-         with its dependencies into target/repository. A module of its own, so that the web UI does not depend on the
-         modules it loads on demand. -->
+    <!-- Provided: nothing of this goes into a jar. The start artifact comes as its jar; the web UI, the command line
+         and what dddlens loads on demand come with their dependencies into target/repository. A module of its own,
+         so that the web UI does not depend on the modules it loads on demand. -->
     <dependencies>
+        <dependency>
+            <groupId>de.kimmlingen.dddlens</groupId>
+            <artifactId>dddlens</artifactId>
+            <version>${project.version}</version>
+            <scope>provided</scope>
+        </dependency>
         <dependency>
             <groupId>de.kimmlingen.dddlens</groupId>
             <artifactId>dddlens-ui</artifactId>
             <version>${project.version}</version>
             <scope>provided</scope>
-            <exclusions>
-                <exclusion>
-                    <groupId>*</groupId>
-                    <artifactId>*</artifactId>
-                </exclusion>
-            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>de.kimmlingen.dddlens</groupId>
+            <artifactId>dddlens-cli</artifactId>
+            <version>${project.version}</version>
+            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>de.kimmlingen.dddlens</groupId>
@@ -73,11 +81,26 @@
 
     <build>
         <plugins>
+            <!-- THIRD-PARTY.txt at the top of the offline archive: every library of its repository with its licence. The
+                 dependencies above are provided only to keep them out of a jar, so provided counts here; the native
+                 libraries of Helm for the other platforms are the same library helm-java under the same licence. -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>license-maven-plugin</artifactId>
+                <configuration>
+                    <excludedScopes>test,system</excludedScopes>
+                    <!-- the module has packaging pom, which the plugin skips by default -->
+                    <acceptPomPackaging>true</acceptPomPackaging>
+                    <outputDirectory>${project.build.directory}/third-party</outputDirectory>
+                    <generateBundle>false</generateBundle>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-dependency-plugin</artifactId>
                 <executions>
-                    <!-- a Maven repository: jars and POMs with their parents in the layout of a repository -->
+                    <!-- a Maven repository: jars and POMs with their parents in the layout of a repository; the start
+                         artifact itself comes as dddlens.jar beside it -->
                     <execution>
                         <id>container-repository</id>
                         <goals>
@@ -86,7 +109,7 @@
                         <phase>package</phase>
                         <configuration>
                             <includeScope>provided</includeScope>
-                            <excludeArtifactIds>dddlens-ui</excludeArtifactIds>
+                            <excludeArtifactIds>dddlens</excludeArtifactIds>
                             <useRepositoryLayout>true</useRepositoryLayout>
                             <copyPom>true</copyPom>
                             <addParentPoms>true</addParentPoms>
@@ -94,7 +117,8 @@
                         </configuration>
                     </execution>
                     <!-- the parent of dddlens imports the BOM of JUnit; without it the POMs of dddlens do not build;
-                         the jar of the web UI for the image and for the check -->
+                         the start artifact for the image, the archive and the check; the native libraries of Helm for
+                         Windows and macOS, which only the offline archive carries (the image runs on Linux) -->
                     <execution>
                         <id>container-files</id>
                         <goals>
@@ -112,10 +136,49 @@
                                 </artifactItem>
                                 <artifactItem>
                                     <groupId>de.kimmlingen.dddlens</groupId>
-                                    <artifactId>dddlens-ui</artifactId>
+                                    <artifactId>dddlens</artifactId>
                                     <version>${project.version}</version>
                                     <outputDirectory>${project.build.directory}</outputDirectory>
-                                    <destFileName>dddlens-ui.jar</destFileName>
+                                    <destFileName>dddlens.jar</destFileName>
+                                </artifactItem>
+                                <artifactItem>
+                                    <groupId>com.marcnuri.helm-java</groupId>
+                                    <artifactId>darwin-amd64</artifactId>
+                                    <version>${helm-java.version}</version>
+                                    <outputDirectory>${project.build.directory}/repository-full/com/marcnuri/helm-java/darwin-amd64/${helm-java.version}</outputDirectory>
+                                </artifactItem>
+                                <artifactItem>
+                                    <groupId>com.marcnuri.helm-java</groupId>
+                                    <artifactId>darwin-amd64</artifactId>
+                                    <version>${helm-java.version}</version>
+                                    <type>pom</type>
+                                    <outputDirectory>${project.build.directory}/repository-full/com/marcnuri/helm-java/darwin-amd64/${helm-java.version}</outputDirectory>
+                                </artifactItem>
+                                <artifactItem>
+                                    <groupId>com.marcnuri.helm-java</groupId>
+                                    <artifactId>darwin-arm64</artifactId>
+                                    <version>${helm-java.version}</version>
+                                    <outputDirectory>${project.build.directory}/repository-full/com/marcnuri/helm-java/darwin-arm64/${helm-java.version}</outputDirectory>
+                                </artifactItem>
+                                <artifactItem>
+                                    <groupId>com.marcnuri.helm-java</groupId>
+                                    <artifactId>darwin-arm64</artifactId>
+                                    <version>${helm-java.version}</version>
+                                    <type>pom</type>
+                                    <outputDirectory>${project.build.directory}/repository-full/com/marcnuri/helm-java/darwin-arm64/${helm-java.version}</outputDirectory>
+                                </artifactItem>
+                                <artifactItem>
+                                    <groupId>com.marcnuri.helm-java</groupId>
+                                    <artifactId>windows-amd64</artifactId>
+                                    <version>${helm-java.version}</version>
+                                    <outputDirectory>${project.build.directory}/repository-full/com/marcnuri/helm-java/windows-amd64/${helm-java.version}</outputDirectory>
+                                </artifactItem>
+                                <artifactItem>
+                                    <groupId>com.marcnuri.helm-java</groupId>
+                                    <artifactId>windows-amd64</artifactId>
+                                    <version>${helm-java.version}</version>
+                                    <type>pom</type>
+                                    <outputDirectory>${project.build.directory}/repository-full/com/marcnuri/helm-java/windows-amd64/${helm-java.version}</outputDirectory>
                                 </artifactItem>
                             </artifactItems>
                         </configuration>
@@ -138,14 +201,32 @@
                                      repository, not from the build of the reactor -->
                                 <copy file="${project.basedir}/../pom.xml"
                                     tofile="${project.build.directory}/repository/de/kimmlingen/dddlens/dddlens-parent/${project.version}/dddlens-parent-${project.version}.pom"/>
+                                <!-- the start scripts for the image and the archive -->
+                                <copy todir="${project.build.directory}/bin">
+                                    <fileset dir="${project.basedir}/src/dist/bin"/>
+                                </copy>
                                 <!-- what the image checks at its build: resolvable offline from its repository -->
-                                <echo file="${project.build.directory}/preloaded.txt"># loaded on demand
+                                <echo file="${project.build.directory}/preloaded.txt"># started by the start artifact
+de.kimmlingen.dddlens:dddlens-ui:${project.version}
+de.kimmlingen.dddlens:dddlens-cli:${project.version}
+# loaded on demand
 de.kimmlingen.dddlens:dddlens-deployment:${project.version}
 de.kimmlingen.dddlens:dddlens-renderer-plantuml:${project.version}
 de.kimmlingen.dddlens:dddlens-renderer-nomnoml:${project.version}
 de.kimmlingen.dddlens:dddlens-renderer-bpmn:${project.version}
 com.marcnuri.helm-java:linux-amd64:${helm-java.version}
 com.marcnuri.helm-java:linux-arm64:${helm-java.version}
+</echo>
+                                <!-- the check of the start artifact: no network, nothing but the repository -->
+                                <echo file="${project.build.directory}/offline-settings.xml"><![CDATA[<settings><offline>true</offline></settings>
+]]></echo>
+                                <delete dir="${project.build.directory}/prepare"/>
+                                <!-- the build context of the image is this folder: the offline archive and what only
+                                     the archive or the check need stay out of it -->
+                                <echo file="${project.build.directory}/.dockerignore">*.zip
+archive-tmp
+prepare
+repository-full
 </echo>
                             </target>
                         </configuration>
@@ -156,7 +237,29 @@ com.marcnuri.helm-java:linux-arm64:${helm-java.version}
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <executions>
-                    <!-- the same check as in the image, in every build: complete offline, or the build fails -->
+                    <!-- The same checks as in the image, in every build: complete offline, or the build fails. First the
+                         start artifact resolves the web UI and the command line as bin/dddlens does it, with the
+                         repository as its bundled one, an empty local repository and no network; then the check of the
+                         repository resolves every coordinate of preloaded.txt. -->
+                    <execution>
+                        <id>container-repository-prepare</id>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <phase>package</phase>
+                        <configuration>
+                            <executable>java</executable>
+                            <arguments>
+                                <argument>-Dmaven.repo.local=${project.build.directory}/prepare/m2</argument>
+                                <argument>-Dmaven.settings=${project.build.directory}/offline-settings.xml</argument>
+                                <argument>-Ddddlens.home=${project.build.directory}/prepare/home</argument>
+                                <argument>-Ddddlens.repository.bundled=${project.build.directory}/repository</argument>
+                                <argument>-jar</argument>
+                                <argument>${project.build.directory}/dddlens.jar</argument>
+                                <argument>--prepare</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
                     <execution>
                         <id>container-repository-check</id>
                         <goals>
@@ -165,13 +268,37 @@ com.marcnuri.helm-java:linux-arm64:${helm-java.version}
                         <phase>package</phase>
                         <configuration>
                             <executable>java</executable>
+                            <classpathScope>compile</classpathScope>
+                            <longClasspath>true</longClasspath>
                             <arguments>
-                                <argument>-cp</argument>
-                                <argument>${project.build.directory}/dddlens-ui.jar</argument>
+                                <argument>-classpath</argument>
+                                <classpath/>
                                 <argument>de.kimmlingen.dddlens.bootstrap.RepositoryCheck</argument>
                                 <argument>${project.build.directory}/repository</argument>
                                 <argument>${project.build.directory}/preloaded.txt</argument>
                             </arguments>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- The offline archive dddlens-<version>-full.zip for the GitHub release: start artifact, start scripts and
+                 the repository with the native libraries of Helm for every platform. Neither installed nor deployed. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-assembly-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>offline-archive</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>single</goal>
+                        </goals>
+                        <configuration>
+                            <finalName>dddlens-${project.version}</finalName>
+                            <attach>false</attach>
+                            <descriptors>
+                                <descriptor>src/assembly/full.xml</descriptor>
+                            </descriptors>
                         </configuration>
                     </execution>
                 </executions>

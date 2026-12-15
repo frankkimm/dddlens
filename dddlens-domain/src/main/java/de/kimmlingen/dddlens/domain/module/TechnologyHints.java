@@ -28,15 +28,21 @@ import java.util.Set;
  *                               the convention {@code technicalPackages} leaves them out of the analysis
  * @param managementPaths        path prefixes of management endpoints the technologies offer, e.g. health,
  *                               metrics or the interface description, each starting with a slash
+ * @param httpAnnotations        binary names of the inbound annotations that make a class serve HTTP, a part of
+ *                               {@code inboundAnnotations}
+ * @param httpPackages           package prefixes of the types of HTTP technologies a class serving HTTP uses, e.g. for
+ *                               its responses; they tell a class serving HTTP whose annotations sit on a missing
+ *                               interface
  */
 public record TechnologyHints(Map<String, LibraryGroup> libraryGroups, List<String> frameworkPackages,
         Set<String> inboundAnnotations, Set<String> serviceAnnotations, List<String> persistencePackages,
         Map<String, String> persistenceLibraries, List<String> markerPackages,
-        Map<String, String> switchedOffLibraries, List<String> technicalPackages, List<String> managementPaths) {
+        Map<String, String> switchedOffLibraries, List<String> technicalPackages, List<String> managementPaths,
+        Set<String> httpAnnotations, List<String> httpPackages) {
 
     /** No hints, e.g. for a run without technologies. */
     public static final TechnologyHints NONE = new TechnologyHints(null, null, null, null, null, null, null, null,
-        null, null);
+        null, null, null, null);
 
     /**
      * Copies the components.
@@ -51,6 +57,8 @@ public record TechnologyHints(Map<String, LibraryGroup> libraryGroups, List<Stri
      * @param switchedOffLibraries libraries of switched off technologies; {@code null} becomes empty
      * @param technicalPackages    names of technical packages; {@code null} becomes empty
      * @param managementPaths      path prefixes of management endpoints; {@code null} becomes empty
+     * @param httpAnnotations      annotations of classes serving HTTP; {@code null} becomes empty
+     * @param httpPackages         packages of HTTP types; {@code null} becomes empty
      */
     public TechnologyHints {
         libraryGroups = Collections.unmodifiableMap(libraryGroups == null ? new LinkedHashMap<>()
@@ -68,6 +76,9 @@ public record TechnologyHints(Map<String, LibraryGroup> libraryGroups, List<Stri
             : new LinkedHashMap<>(switchedOffLibraries));
         technicalPackages = technicalPackages == null ? List.of() : List.copyOf(technicalPackages);
         managementPaths = managementPaths == null ? List.of() : List.copyOf(managementPaths);
+        httpAnnotations = Collections.unmodifiableSet(httpAnnotations == null ? new LinkedHashSet<>()
+            : new LinkedHashSet<>(httpAnnotations));
+        httpPackages = httpPackages == null ? List.of() : List.copyOf(httpPackages);
     }
 
     /**
@@ -78,7 +89,8 @@ public record TechnologyHints(Map<String, LibraryGroup> libraryGroups, List<Stri
      */
     public TechnologyHints withSwitchedOff(final Map<String, String> libraries) {
         return new TechnologyHints(libraryGroups, frameworkPackages, inboundAnnotations, serviceAnnotations,
-            persistencePackages, persistenceLibraries, markerPackages, libraries, technicalPackages, managementPaths);
+            persistencePackages, persistenceLibraries, markerPackages, libraries, technicalPackages, managementPaths,
+            httpAnnotations, httpPackages);
     }
 
     /**
@@ -169,6 +181,8 @@ public record TechnologyHints(Map<String, LibraryGroup> libraryGroups, List<Stri
         private final Set<String> markerPackages = new LinkedHashSet<>();
         private final Set<String> technicalPackages = new LinkedHashSet<>();
         private final Set<String> managementPaths = new LinkedHashSet<>();
+        private final Set<String> httpAnnotations = new LinkedHashSet<>();
+        private final Set<String> httpPackages = new LinkedHashSet<>();
 
         private Builder() {
         }
@@ -241,6 +255,29 @@ public record TechnologyHints(Map<String, LibraryGroup> libraryGroups, List<Stri
         }
 
         /**
+         * Adds annotations of inbound interfaces that make a class serve HTTP; they count as inbound annotations too.
+         *
+         * @param names binary names
+         * @return this builder
+         */
+        public Builder http(final String... names) {
+            httpAnnotations.addAll(List.of(names));
+            inboundAnnotations.addAll(List.of(names));
+            return this;
+        }
+
+        /**
+         * Adds packages of the types of an HTTP technology, e.g. of its responses.
+         *
+         * @param prefixes package prefixes ending with a dot
+         * @return this builder
+         */
+        public Builder httpPackages(final String... prefixes) {
+            httpPackages.addAll(List.of(prefixes));
+            return this;
+        }
+
+        /**
          * Adds annotations of service classes.
          *
          * @param names binary names
@@ -282,7 +319,8 @@ public record TechnologyHints(Map<String, LibraryGroup> libraryGroups, List<Stri
         public TechnologyHints build() {
             return new TechnologyHints(libraryGroups, List.copyOf(frameworkPackages), inboundAnnotations,
                 serviceAnnotations, List.copyOf(persistencePackages), persistenceLibraries,
-                List.copyOf(markerPackages), null, List.copyOf(technicalPackages), List.copyOf(managementPaths));
+                List.copyOf(markerPackages), null, List.copyOf(technicalPackages), List.copyOf(managementPaths),
+                httpAnnotations, List.copyOf(httpPackages));
         }
     }
 }

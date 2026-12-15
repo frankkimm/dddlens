@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Offline archive of dddlens: unpack anywhere and run bin/dddlens (bin\dddlens.cmd on Windows). The start artifact,
+     its start scripts, the list of the bundled libraries with their licences (THIRD-PARTY.txt) and a Maven repository with the web UI, the command line, the renderers, the module for
+     deliveries and the native libraries of Helm for every platform: starts without network access. -->
+<assembly xmlns="http://maven.apache.org/ASSEMBLY/2.2.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/ASSEMBLY/2.2.0 https://maven.apache.org/xsd/assembly-2.2.0.xsd">
+    <id>full</id>
+    <formats>
+        <format>zip</format>
+    </formats>
+    <baseDirectory>dddlens-${project.version}</baseDirectory>
+
+    <files>
+        <file>
+            <source>${project.build.directory}/dddlens.jar</source>
+            <destName>dddlens-${project.version}.jar</destName>
+        </file>
+        <file>
+            <source>${project.build.directory}/third-party/THIRD-PARTY.txt</source>
+            <lineEnding>unix</lineEnding>
+        </file>
+        <file>
+            <source>src/dist/README.txt</source>
+            <filtered>true</filtered>
+            <lineEnding>unix</lineEnding>
+        </file>
+    </files>
+
+    <fileSets>
+        <fileSet>
+            <directory>${project.basedir}/..</directory>
+            <outputDirectory>.</outputDirectory>
+            <includes>
+                <include>LICENSE</include>
+                <include>NOTICE</include>
+            </includes>
+        </fileSet>
+        <fileSet>
+            <directory>src/dist/bin</directory>
+            <outputDirectory>bin</outputDirectory>
+            <includes>
+                <include>dddlens</include>
+            </includes>
+            <fileMode>0755</fileMode>
+            <lineEnding>unix</lineEnding>
+        </fileSet>
+        <fileSet>
+            <directory>src/dist/bin</directory>
+            <outputDirectory>bin</outputDirectory>
+            <includes>
+                <include>dddlens.cmd</include>
+            </includes>
+            <lineEnding>dos</lineEnding>
+        </fileSet>
+        <fileSet>
+            <directory>${project.build.directory}/repository</directory>
+            <outputDirectory>repository</outputDirectory>
+        </fileSet>
+        <fileSet>
+            <directory>${project.build.directory}/repository-full</directory>
+            <outputDirectory>repository</outputDirectory>
+        </fileSet>
+    </fileSets>
+</assembly>

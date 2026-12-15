@@ -7,6 +7,7 @@ import de.kimmlingen.dddlens.application.diagrams.service.DiagramPageService;
 import de.kimmlingen.dddlens.application.diagrams.service.ImageRenderingService;
 import de.kimmlingen.dddlens.application.error.DddlensException;
 import de.kimmlingen.dddlens.application.service.Labels;
+import de.kimmlingen.dddlens.application.workspace.model.ContractReading;
 import de.kimmlingen.dddlens.application.workspace.port.out.SystemDiagramPort;
 import de.kimmlingen.dddlens.application.workspace.port.out.SystemExportPort;
 import de.kimmlingen.dddlens.application.workspace.port.out.SystemReportPort;
@@ -15,6 +16,11 @@ import de.kimmlingen.dddlens.domain.frontend.AnalysedFrontend;
 import de.kimmlingen.dddlens.domain.output.Document;
 import de.kimmlingen.dddlens.domain.system.ApplicationInput;
 import de.kimmlingen.dddlens.domain.api.ApiSpecification;
+import de.kimmlingen.dddlens.domain.catalog.Catalog;
+import de.kimmlingen.dddlens.domain.system.ClientSpecifications;
+import de.kimmlingen.dddlens.domain.system.ContractAssembly;
+import de.kimmlingen.dddlens.domain.system.ContractSources;
+import de.kimmlingen.dddlens.domain.system.SystemGrouping;
 import de.kimmlingen.dddlens.domain.system.FrontendContribution;
 import de.kimmlingen.dddlens.domain.system.SystemAssembler;
 import de.kimmlingen.dddlens.domain.source.SourceCopies;
@@ -26,6 +32,7 @@ import de.kimmlingen.dddlens.domain.workspace.Workspace;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -48,6 +55,9 @@ public class SystemOverviewService {
     private final ImageRenderingService images;
     private final DiagramPageService pages;
     private final FrontendContribution contribution = new FrontendContribution();
+    private final ContractAssembly contractAssembly = new ContractAssembly();
+
+    private final SystemGrouping grouping = new SystemGrouping();
     private final DeploymentService deployment;
 
     /**
@@ -164,10 +174,28 @@ public class SystemOverviewService {
      */
     public Optional<SystemModel> model(final Workspace workspace, final Collection<ApplicationInput> inputs,
             final List<AnalysedFrontend> frontends, final Map<String, List<ApiSpecification>> contracts) {
+        return model(workspace, inputs, frontends, ContractReading.provided(contracts));
+    }
+
+    /**
+     * Assembles the system model with the frontends and all specifications read for the contracts without writing
+     * anything.
+     *
+     * @param workspace the whole workspace
+     * @param inputs    models or reasons per application
+     * @param frontends the frontends read and matched in the run
+     * @param reading   the specifications read for the contracts
+     * @return the system model; empty if it cannot be assembled or names something unknown
+     */
+    public Optional<SystemModel> model(final Workspace workspace, final Collection<ApplicationInput> inputs,
+            final List<AnalysedFrontend> frontends, final ContractReading reading) {
         try {
-            final SystemModel system = assembler.assemble(workspace, inputs, contracts);
-            return system.unknownReferences().isEmpty() ? Optional.of(delivered(workspace,
-                contribution.apply(system, frontends, workspace.relations())))
+            final Catalog catalog = catalog(workspace);
+            final ContractSources sources = reading.sources(catalog);
+            final SystemModel system = assembler.assemble(workspace, inputs, reading.all(), completing(reading,
+                catalog, sources, frontends));
+            return system.unknownReferences().isEmpty() ? Optional.of(contracted(workspace, delivered(workspace,
+                contribution.apply(system, frontends, workspace.relations())), sources))
                 : Optional.empty();
         } catch (final RuntimeException e) {
             return Optional.empty();
@@ -209,10 +237,28 @@ public class SystemOverviewService {
      */
     public SystemResult create(final Workspace workspace, final Collection<ApplicationInput> inputs,
             final List<AnalysedFrontend> frontends, final Map<String, List<ApiSpecification>> contracts) {
+        return create(workspace, inputs, frontends, ContractReading.provided(contracts));
+    }
+
+    /**
+     * Makes the overview with the frontends and with all specifications read for the contracts.
+     *
+     * @param workspace the complete workspace
+     * @param inputs    what is known about each application of the run
+     * @param frontends the frontends read and matched in the run
+     * @param reading   the specifications read for the contracts
+     * @return the result; failed if a declaration names something unknown or an output cannot be written
+     */
+    public SystemResult create(final Workspace workspace, final Collection<ApplicationInput> inputs,
+            final List<AnalysedFrontend> frontends, final ContractReading reading) {
         final Path output = workspace.system().output();
         SystemModel system;
+        final ContractSources sources;
         try {
-            system = assembler.assemble(workspace, inputs, contracts);
+            final Catalog catalog = catalog(workspace);
+            sources = reading.sources(catalog);
+            system = assembler.assemble(workspace, inputs, reading.all(), completing(reading, catalog, sources,
+                frontends));
         } catch (final RuntimeException e) {
             return SystemResult.failed(output, failure(e));
         }
@@ -222,7 +268,8 @@ public class SystemOverviewService {
                     .map(SystemFinding::message).collect(Collectors.joining("; ")));
         }
         try {
-            system = delivered(workspace, contribution.apply(system, frontends, workspace.relations()));
+            system = contracted(workspace, delivered(workspace, contribution.apply(system, frontends,
+                workspace.relations())), sources);
         } catch (final RuntimeException e) {
             return SystemResult.failed(output, failure(e));
         }
@@ -282,6 +329,47 @@ public class SystemOverviewService {
             return deployment.prepare(workspace, checkouts, fetch);
         }
         return DeploymentOutcome.NONE;
+    }
+
+    /**
+     * Adds the contracts of HTTP operations, with the specifications the catalogue of the system defines, and the
+     * systems the boxes belong to, with the product systems of the catalogue.
+     */
+    private SystemModel contracted(final Workspace workspace, final SystemModel system,
+            final ContractSources sources) {
+        return grouping.apply(contractAssembly.apply(system, workspace, sources), workspace);
+    }
+
+    /** The catalogue of the workspace, gathered first if needed; {@code null} without one. */
+    private Catalog catalog(final Workspace workspace) {
+        return deployment == null ? null : deployment.catalog(workspace);
+    }
+
+    /**
+     * The specifications that complete clients whose generated interface is missing, by precedence: those under
+     * {@code consumesApis} of the workspace entry, those the component in the catalogue consumes, then all known ones,
+     * of the applications, the catalogue and the frontends.
+     */
+    private static ClientSpecifications completing(final ContractReading reading, final Catalog catalog,
+            final ContractSources sources, final List<AnalysedFrontend> frontends) {
+        final Map<String, List<ApiSpecification>> fromCatalog = new LinkedHashMap<>();
+        if (catalog != null) {
+            catalog.applications().keySet().forEach(application -> catalog.component(application).ifPresent(
+                component -> {
+                    final List<ApiSpecification> consumed = sources.catalog().stream().filter(entry -> component
+                        .consumes().contains(entry.entity())).map(ContractSources.CatalogSpecification::specification)
+                        .toList();
+                    if (!consumed.isEmpty()) {
+                        fromCatalog.put(application, consumed);
+                    }
+                }));
+        }
+        final List<ApiSpecification> all = new ArrayList<>();
+        reading.all().values().forEach(all::addAll);
+        sources.catalog().forEach(entry -> all.add(entry.specification()));
+        (frontends == null ? List.<AnalysedFrontend>of() : frontends).forEach(frontend -> frontend.specifications()
+            .values().forEach(all::addAll));
+        return new ClientSpecifications(reading.consumed(), fromCatalog, all);
     }
 
     /** Adds the deliveries and the catalogue of the workspace, if it names any. */

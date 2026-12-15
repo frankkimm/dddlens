@@ -39,7 +39,8 @@ final class ProcessSourcesReader {
                 final JsonNode repository = entry.path("repository");
                 sources.add(new ProcessSource(ProcessSource.Kind.REPOSITORY,
                     path(Path.of(""), entry.path("directory").asText("")), new RepositorySource(
-                        repository.path("url").asText(null), repository.path("commit").asText(null),
+                        RepositorySource.resolved(repository.path("url").asText(null), directory),
+                        repository.path("commit").asText(null),
                         repository.path("tag").asText(null)), null));
             } else {
                 throw new IllegalArgumentException("an entry of processes is a path, a map with repository and "

@@ -1,0 +1,32 @@
+@startuml
+skinparam componentStyle rectangle
+left to right direction
+title System – components
+component "library-branch" as p1 #D5E8D4
+interface "ShelfController" as i1
+p1 -- i1
+database "library-branch database" as p2 #FFF2CC
+component "library-stock" as p3 #D5E8D4
+interface "StockController" as i2
+p3 -- i2
+database "library-stock database" as p4 #FFF2CC
+component "StockClient" <<client>> as c1
+p1 -- c1
+c1 --> i2
+component "ShelfService" <<client>> as c2
+p1 -- c2
+c2 --> i2
+interface "reviews?" <<unresolved>> as u1
+component "ReviewsClient" <<client>> as c3
+p1 -- c3
+c3 --> u1
+p1 --> p2 : JPA
+p3 --> p4 : JPA
+legend top left
+|= Legend |
+|<#D5E8D4> analysed application |
+|<#FFF2CC> database (found in the code: kind of access on the connection) |
+| -> derived from the code |
+| X? — client without matching interface; X is the partner system of its configuration, else the client |
+endlegend
+@enduml

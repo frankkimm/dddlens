@@ -6,7 +6,7 @@
     <parent>
         <groupId>de.kimmlingen.dddlens</groupId>
         <artifactId>dddlens-parent</artifactId>
-        <version>0.3.0</version>
+        <version>0.4.0</version>
     </parent>
 
     <artifactId>dddlens-acceptance-tests</artifactId>
@@ -92,6 +92,24 @@
             <groupId>de.kimmlingen.dddlens</groupId>
             <artifactId>dddlens-cli</artifactId>
         </dependency>
+        <!-- only the order of the build: the test of the distribution starts the offline archive and the start
+             artifact against the repository of dddlens-image. The start artifact stays off the class path of the
+             tests: its relocated libraries lie below the base package of dddlens, which the self description reads;
+             its coverage is checked in its own module -->
+        <dependency>
+            <groupId>de.kimmlingen.dddlens</groupId>
+            <artifactId>dddlens</artifactId>
+            <version>${project.version}</version>
+            <type>pom</type>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>de.kimmlingen.dddlens</groupId>
+            <artifactId>dddlens-image</artifactId>
+            <version>${project.version}</version>
+            <type>pom</type>
+            <scope>test</scope>
+        </dependency>
         <!-- only the order of the build: the self description reads the classes of the web UI, not its jar -->
         <dependency>
             <groupId>de.kimmlingen.dddlens</groupId>
@@ -154,6 +172,27 @@
         <dependency>
             <groupId>de.kimmlingen.dddlens</groupId>
             <artifactId>example-library-layered</artifactId>
+            <version>${project.version}</version>
+            <type>pom</type>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>de.kimmlingen.dddlens</groupId>
+            <artifactId>example-library-stock</artifactId>
+            <version>${project.version}</version>
+            <type>pom</type>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>de.kimmlingen.dddlens</groupId>
+            <artifactId>example-contracts-ledger</artifactId>
+            <version>${project.version}</version>
+            <type>pom</type>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>de.kimmlingen.dddlens</groupId>
+            <artifactId>example-library-layered-clients</artifactId>
             <version>${project.version}</version>
             <type>pom</type>
             <scope>test</scope>

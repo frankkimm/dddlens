@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System – components</title>
+<style>
+  body { margin: 0; font-family: Helvetica, Arial, sans-serif; background: #ffffff; color: #222222; }
+  header { padding: 12px 16px; border-bottom: 1px solid #dddddd; }
+  header a { font-size: 14px; color: #0b5cad; }
+  h1 { font-size: 18px; margin: 0; }
+  #diagram { padding: 16px; overflow: auto; }
+  #diagram svg { max-width: none; }
+</style>
+</head>
+<body>
+<header><h1>System – components</h1><a href="index.html">Back to the report</a> · <a id="plantuml" href="system-components.puml" data-image="system-components.plantuml.svg">PlantUML</a><script>(function () { var link = document.getElementById('plantuml'); fetch(link.dataset.image, { method: 'HEAD' }).then(function (response) { if (response.ok) { link.href = link.dataset.image; } }).catch(function () {}); })();</script></header>
+<div id="diagram">Drawing the diagram …</div>
+<script type="text/plain" id="source">#direction: right
+#spacing: 120
+#padding: 16
+#.application: fill=#D5E8D4 bold
+#.notanalysed: fill=#F8CECC bold dashed
+#.frontend: fill=#DAE8FC bold
+#.partner: fill=#EAEAEA bold
+#.client: fill=#FFFFFF
+#.LG:fill=#FFFFFF italic
+[<LG> Legend |
+[<application> analysed application]
+[<database> database (found in the code: kind of access on the connection)]
+|
+-> derived from the code
+X? — client without matching interface; X is the partner system of its configuration, else the client
+]
+[<application> library-branch]
+[library-branch] - [<lollipop> ShelfController]
+[<database> library-branch database]
+[<application> library-stock]
+[library-stock] - [<lollipop> StockController]
+[<database> library-stock database]
+[library-branch] - [<client> StockClient]
+[<client> StockClient] -> [<lollipop> StockController]
+[library-branch] - [<client> ShelfService]
+[<client> ShelfService] -> [<lollipop> StockController]
+[library-branch] - [<client> ReviewsClient]
+[<client> ReviewsClient] -> [<socket> reviews?]
+[library-branch] -> JPA [library-branch database]
+[library-stock] -> JPA [library-stock database]
+</script>
+<script src="assets/graphre-0.1.3.js"></script>
+<script src="assets/nomnoml-1.7.0.js"></script>
+<script>
+  var source = document.getElementById('source').textContent;
+  try {
+    document.getElementById('diagram').innerHTML = nomnoml.renderSvg(source);
+  } catch (e) {
+    document.getElementById('diagram').textContent = 'The diagram could not be drawn: ' + e;
+  }
+</script>
+</body>
+</html>

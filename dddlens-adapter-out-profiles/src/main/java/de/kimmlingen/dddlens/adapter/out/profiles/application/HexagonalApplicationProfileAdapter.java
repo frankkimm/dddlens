@@ -66,10 +66,12 @@ public class HexagonalApplicationProfileAdapter implements ArchitectureProfilePo
     @Override
     public ProfileAssessment assess(final TypeFacts facts) {
         final HexagonalCandidates building = new HexagonalCandidates(facts, hints);
-        final Map<TypeRef, RoleCandidate> candidates = candidates(building);
+        // the inbound adapters outside the adapter packages do not count, so that they never change the choice
+        final Map<TypeRef, RoleCandidate> candidates = candidates(building, false);
         final boolean ports = !building.inboundPorts().isEmpty()
             && building.outboundPorts().size() + building.repositories().size() > 0;
-        return new ProfileAssessment(NAME, ProfileSupport.coverage(facts, scope(building), candidates, List.of()),
+        return new ProfileAssessment(NAME, ProfileSupport.coverage(facts, scope(building, false), candidates,
+            List.of()),
             List.of(
                 new ProfileCharacteristic("ports in both directions", true, ports, building.inboundPorts().size()
                     + " inbound and " + (building.outboundPorts().size() + building.repositories().size())
@@ -86,18 +88,22 @@ public class HexagonalApplicationProfileAdapter implements ArchitectureProfilePo
     @Override
     public ProfileProposal propose(final TypeFacts facts) {
         final HexagonalCandidates building = new HexagonalCandidates(facts, hints);
-        return new ProfileProposal(ProfileSupport.withoutCodeRoles(facts, candidates(building)),
-            new StructureProposal(scope(building), List.of(), false, building.adapterStructure()));
+        return new ProfileProposal(ProfileSupport.withoutCodeRoles(facts, candidates(building, true)),
+            new StructureProposal(scope(building, true), List.of(), false, building.adapterStructure()));
     }
 
-    private static List<String> scope(final HexagonalCandidates building) {
+    private static List<String> scope(final HexagonalCandidates building, final boolean outside) {
         final TreeSet<TypeRef> inside = new TreeSet<>(building.domain());
         inside.addAll(building.application());
         inside.addAll(building.adapters());
+        if (outside) {
+            inside.addAll(building.primaryAdaptersOutside());
+        }
         return building.roots(inside);
     }
 
-    private static Map<TypeRef, RoleCandidate> candidates(final HexagonalCandidates building) {
+    private static Map<TypeRef, RoleCandidate> candidates(final HexagonalCandidates building,
+            final boolean outside) {
         final Map<TypeRef, RoleCandidate> result = new LinkedHashMap<>(building.domainCandidates(false));
         building.inboundPorts().forEach(type -> result.put(type, building.inboundPort(type,
             List.of(Role.APPLICATION_SERVICE, Role.PRIMARY_PORT))));
@@ -116,6 +122,10 @@ public class HexagonalApplicationProfileAdapter implements ArchitectureProfilePo
         }
         for (final TypeRef type : building.adapters()) {
             result.put(type, adapter(building, type));
+        }
+        for (final TypeRef type : outside ? building.primaryAdaptersOutside() : List.<TypeRef>of()) {
+            result.put(type, RoleCandidate.of(type, List.of(Role.PRIMARY_ADAPTER), null, List.of(
+                building.packageEvidence(type), Evidence.OUTSIDE_ADAPTER_PACKAGE)));
         }
         return result;
     }

@@ -11,6 +11,7 @@ import de.kimmlingen.dddlens.application.diagrams.service.DocumentationService;
 import de.kimmlingen.dddlens.application.error.DddlensException;
 import de.kimmlingen.dddlens.application.rolemodel.model.AnalysisInput;
 import de.kimmlingen.dddlens.application.rolemodel.model.DddlensConfiguration;
+import de.kimmlingen.dddlens.application.parts.model.PartitionsConfig;
 import de.kimmlingen.dddlens.application.rolemodel.model.RoleSourceResult;
 import de.kimmlingen.dddlens.application.rolemodel.model.SourceContext;
 import de.kimmlingen.dddlens.application.rolemodel.model.TypeInventory;
@@ -23,6 +24,7 @@ import de.kimmlingen.dddlens.domain.analysis.AdapterStructure;
 import de.kimmlingen.dddlens.domain.analysis.AnalysisStatus;
 import de.kimmlingen.dddlens.domain.analysis.Evidence;
 import de.kimmlingen.dddlens.domain.analysis.EvidenceKind;
+import de.kimmlingen.dddlens.domain.analysis.PartitionProposal;
 import de.kimmlingen.dddlens.domain.analysis.ProfileAssessment;
 import de.kimmlingen.dddlens.domain.analysis.ProfileCharacteristic;
 import de.kimmlingen.dddlens.domain.analysis.ProfileProposal;
@@ -70,6 +72,7 @@ class AnalysisServiceTest {
     private boolean fileAppears;
     private boolean foreignKeys;
     private double score = 0.9;
+    private StructureProposal structure;
 
     @Test
     @DisplayName("writes the configuration where the run looks for it, then report and export")
@@ -260,6 +263,49 @@ class AnalysisServiceTest {
         assertThat(AnalysisService.name(BASE, TypeRef.of("org.other.Type"))).isEqualTo("org.other.Type");
     }
 
+    @Test
+    @DisplayName("proposes all parts in a fresh analysis, also with HTTP classes outside the adapter packages")
+    void shouldProposeAllPartitionsWithResourcesOutsideTheAdapters() {
+        subjects();
+
+        service().analyze(input(), CONFIG, ANALYSIS, AnalysisOptions.DEFAULT);
+
+        final ConfigurationDraft draft = written.get(CONFIG);
+        // the package outside the layers is the profile's proposal (tested with the profiles); the parts must stay
+        assertThat(draft.partitions()).extracting(PartitionProposal::name).containsExactly("billing", "orders");
+    }
+
+    @Test
+    @DisplayName("leaves the parts out of the proposal when the existing configuration declares parts")
+    void shouldLeavePartitionsOutOfTheProposalWhenDeclared() {
+        subjects();
+        existingFiles.put(CONFIG, "hand-written");
+        existingConfiguration = new DddlensConfiguration(1, BASE, new DddlensConfiguration.ScopeConfig(
+            List.of("orders..", "billing..", "web.."), null, null), null, null, List.of(), List.of(), null, null,
+            null).withPartitions(new PartitionsConfig(null, List.of(new PartitionsConfig.PartitionConfig("orders",
+                null, false, null, null, List.of("orders.."), null, null, null, null),
+                new PartitionsConfig.PartitionConfig("billing", null, false, null, null, List.of("billing.."), null,
+                    null, null, null)), null, null, false));
+
+        final AnalysisService.Analysis analysis = service().analyze(input(), CONFIG, ANALYSIS,
+            AnalysisOptions.DEFAULT);
+
+        assertThat(written.get(ANALYSIS.resolve("dddlens.proposed.yaml")).partitions()).isEmpty();
+        assertThat(analysis.outcome().proposal().partitions()).extracting(PartitionProposal::name)
+            .containsExactly("billing", "orders");
+    }
+
+    /** Two subjects with layers of their own and a REST class outside the adapter packages of the profile. */
+    private void subjects() {
+        type("orders.domain.Order", TypeKind.CLASS);
+        type("orders.application.PlaceOrder", TypeKind.INTERFACE);
+        type("billing.domain.Invoice", TypeKind.CLASS);
+        type("billing.application.SendInvoice", TypeKind.INTERFACE);
+        type("web.OrderController", TypeKind.CLASS);
+        structure = new StructureProposal(List.of("orders..", "billing..", "web.."), null, false,
+            new AdapterStructure(null, "web..", null, null, null));
+    }
+
     private void shop() {
         type("domain.Money", TypeKind.RECORD);
         type("domain.Address", TypeKind.RECORD);
@@ -298,8 +344,9 @@ class AnalysisServiceTest {
 
             @Override
             public ProfileProposal propose(final TypeFacts facts) {
-                return new ProfileProposal(candidates, new StructureProposal(List.of("domain..", "application.."),
-                    null, false, new AdapterStructure(null, null, "adapter.out..", null, null)));
+                return new ProfileProposal(candidates, structure != null ? structure : new StructureProposal(
+                    List.of("domain..", "application.."), null, false, new AdapterStructure(null, null,
+                        "adapter.out..", null, null)));
             }
         };
         return new AnalysisService(documentation(), file -> {

@@ -1,0 +1,77 @@
+@startuml
+!pragma graphattributes layout=dot; newrank=true;
+title shop-web /orders/:id
+set separator none
+hide empty members
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam packageStyle frame
+skinparam package {
+  BackgroundColor #EEE8D5
+}
+skinparam class {
+  BackgroundColor<<Adapter>> #F8CECC
+  BackgroundColor<<AggregateRoot>> #88FF88
+  BackgroundColor<<Api>> #EEE8D5
+  BackgroundColor<<ApiEnum>> #DAE8FC
+  BackgroundColor<<ApiModel>> #DAE8FC
+  BackgroundColor<<ApplicationService>> #EEE8D5
+  BackgroundColor<<CollectionTable>> #FFF2CC
+  BackgroundColor<<Component>> #DAE8FC
+  BackgroundColor<<Controller>> #D5E8D4
+  BackgroundColor<<DomainCommand>> #FFB266
+  BackgroundColor<<DomainEvent>> #CCFFFF
+  BackgroundColor<<DomainService>> #E0E0E0
+  BackgroundColor<<Dto>> #EAEAEA
+  BackgroundColor<<Endpoint>> #F8CECC
+  BackgroundColor<<Entity>> #88AAFF
+  BackgroundColor<<Enum>> #FFFFCC
+  BackgroundColor<<FrontendService>> #EEE8D5
+  BackgroundColor<<Identity>> #FFFFCC
+  BackgroundColor<<JpaEntity>> #FFE6CC
+  BackgroundColor<<JpaKey>> #FFF2CC
+  BackgroundColor<<JpaRepository>> #C0C0C0
+  BackgroundColor<<NonDomain>> #EAEAEA
+  BackgroundColor<<Operation>> #FFF2CC
+  BackgroundColor<<OutboundService>> #C0C0C0
+  BackgroundColor<<Query>> #FFB266
+  BackgroundColor<<QueryHandler>> #C0C0C0
+  BackgroundColor<<ReadModel>> #FFCCE5
+  BackgroundColor<<Repository>> #C0C0C0
+  BackgroundColor<<Route>> #D5E8D4
+  BackgroundColor<<Store>> #FFCCE5
+  BackgroundColor<<Table>> #FFF2CC
+  BackgroundColor<<ValueObject>> #FFFFCC
+}
+package "shop-web" as F_shop_web <<Frontend>> {
+  class "/orders/:id" as C_shop_web___orders__id <<Route>> {
+    {field} OrderDetailPage
+  }
+  class "OrderDetailPage" as C_shop_web__OrderDetailPage <<Component>>
+  class "AppComponent" as C_shop_web__AppComponent <<Component>>
+  class "HeaderComponent" as C_shop_web__HeaderComponent <<Component>>
+  class "router-outlet" as C_shop_web__router_outlet <<Component>> {
+    {field} external
+  }
+  class "acme-button" as C_shop_web__acme_button <<Component>> {
+    {field} external
+  }
+  class "OrdersService" as C_shop_web__OrdersService <<FrontendService>>
+  class "OrdersEffects" as C_shop_web__OrdersEffects <<Store>>
+}
+package "order-adapters" as F_order_adapters <<Application>> {
+  class "GET /orders/{id}" as C_order_adapters__GET__orders__id_ <<Operation>> {
+    {field} getOrder
+  }
+  class "OrdersController.getOrder" as C_order_adapters__OrdersController_getOrder <<Endpoint>>
+}
+C_shop_web___orders__id --> C_shop_web__OrderDetailPage
+C_shop_web__AppComponent *-- C_shop_web__HeaderComponent
+C_shop_web__AppComponent *-- C_shop_web__router_outlet
+C_shop_web__HeaderComponent *-- C_shop_web__acme_button
+C_shop_web__OrderDetailPage --> C_shop_web__OrdersEffects : [Orders] Load Order
+C_shop_web__OrdersEffects --> C_shop_web__OrdersService
+C_order_adapters__GET__orders__id_ --> C_order_adapters__OrdersController_getOrder
+C_shop_web__OrdersService --> C_order_adapters__GET__orders__id_ : order
+@enduml

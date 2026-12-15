@@ -121,6 +121,7 @@ package "Workspace and system" as F_Workspace_and_system <<Part>> {
   class "⟦app:app⟧ CheckedOutRepository" as C_Workspace_and_system__CheckedOutRepository <<Area>>
   class "⟦app:app⟧ ClearedCopies" as C_Workspace_and_system__ClearedCopies <<Area>>
   class "⟦app:app⟧ CompiledSources" as C_Workspace_and_system__CompiledSources <<Area>>
+  class "⟦app:app⟧ ContractReading" as C_Workspace_and_system__ContractReading <<Area>>
   class "⟦app:app⟧ DocumentedApplication" as C_Workspace_and_system__DocumentedApplication <<Area>>
   class "⟦app:app⟧ ProjectStructure" as C_Workspace_and_system__ProjectStructure <<Area>>
   class "⟦app:app⟧ RunOptions" as C_Workspace_and_system__RunOptions <<Area>>
@@ -134,10 +135,12 @@ package "Workspace and system" as F_Workspace_and_system <<Part>> {
   class "⟦d:dom⟧ MeshCheck.Result" as C_Workspace_and_system__MeshCheck_Result <<Area>>
   class "⟦d:dom⟧ Reachability.Result" as C_Workspace_and_system__Reachability_Result <<Area>>
   class "RenderResult" as C_Workspace_and_system__RenderResult <<Area>>
-  class "⟦d:dom⟧ ChannelAssignmentService.Decision" as C_Workspace_and_system__ChannelAssignmentService_Decision <<Area>>
+  class "⟦d:dom⟧ ClientSpecifications" as C_Workspace_and_system__ClientSpecifications <<Area>>
+  class "⟦d:dom⟧ ContractSources" as C_Workspace_and_system__ContractSources <<Area>>
   class "⟦d:dom⟧ SystemModel" as C_Workspace_and_system__SystemModel <<Area>>
   class "⟦d:dom⟧ SystemParticipant.ApplicationParticipant" as C_Workspace_and_system__SystemParticipant_ApplicationParticipant <<Area>>
   class "⟦d:dom⟧ RunRecord" as C_Workspace_and_system__RunRecord <<Area>>
+  class "⟦d:dom⟧ SystemRunRecord" as C_Workspace_and_system__SystemRunRecord <<Area>>
   class "⟦d:dom⟧ Workspace" as C_Workspace_and_system__Workspace <<Area>>
   class "⟦d:dom⟧ WorkspaceResult" as C_Workspace_and_system__WorkspaceResult <<Area>>
 }
@@ -166,6 +169,7 @@ C_Diagrams__PageContext ..> C_Workspace_and_system__Workspace
 C_Diagrams__PageContext ..> C_Diagrams__SourceCopies
 C_Exploration__WorkspaceSnapshot ..> C_Workspace_and_system__Workspace
 C_Exploration__WorkspaceSnapshot ..> C_Comparison__ExportedSystem
+C_Exploration__WorkspaceSnapshot ..> C_Workspace_and_system__SystemRunRecord
 C_Exploration__WorkspaceSnapshot ..> C_Comparison__ExportedModel
 C_Exploration__WorkspaceSnapshot ..> C_Workspace_and_system__RunRecord
 C_Role_model__RoleSourceResult ..> C_Role_model__ArchitectureModel
@@ -229,7 +233,7 @@ C_Diagrams__ApplicationPageInput ..> C_Workspace_and_system__SystemParticipant_A
 C_Comparison__ExportedModel ..> C_Role_model__ArchitectureModel
 C_Comparison__ExportedSystem ..> C_Role_model__ArchitectureModel
 C_Comparison__ExportedSystem ..> C_Workspace_and_system__DeploymentAssignment
-C_Comparison__ExportedSystem ..> C_Workspace_and_system__ChannelAssignmentService_Decision
+C_Comparison__ExportedSystem ..> C_Workspace_and_system__ClientSpecifications
 C_Frontends__FrontendReach_Reached ..> C_Comparison__ExportedSystem
 C_Role_model__ArchitectureModel ..> C_Use_case_views__AccessOverrideService_Applied
 C_Role_model__ArchitectureModel ..> C_Analysis__RuleGeneralizer_Accepted
@@ -241,7 +245,8 @@ C_Role_model__ModelValidator_Validation ..> C_Role_model__ArchitectureModel
 C_Role_model__ModelValidator_Validation ..> C_Use_case_views__AccessOverrideService_Applied
 C_Role_model__PrecedenceRule_Resolution ..> C_Role_model__ArchitectureModel
 C_Role_model__PrecedenceRule_Resolution ..> C_Use_case_views__AccessOverrideService_Applied
-C_Workspace_and_system__ChannelAssignmentService_Decision ..> C_Use_case_views__AccessOverrideService_Applied
+C_Workspace_and_system__ClientSpecifications ..> C_Use_case_views__AccessOverrideService_Applied
+C_Workspace_and_system__ContractSources ..> C_Workspace_and_system__ClientSpecifications
 C_Workspace_and_system__SystemModel ..> C_Workspace_and_system__ConfigurationFlow_Result
 C_Workspace_and_system__SystemModel ..> C_Comparison__ExportedSystem
 C_Workspace_and_system__SystemModel ..> C_Workspace_and_system__DeploymentAssignment

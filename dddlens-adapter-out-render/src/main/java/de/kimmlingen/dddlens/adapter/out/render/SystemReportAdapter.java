@@ -79,31 +79,33 @@ public class SystemReportAdapter implements SystemReportPort {
         final StringBuilder body = new StringBuilder();
         body.append(section(texts.get("summary"))).append("<p>").append(escape(summary(system, texts)))
             .append("</p>\n");
+        // the systems and the contracts of HTTP operations are shown by the system page of the page model, the web UI
+        // and the export; the pictures here carry the legend of the systems
         body.append(section(texts.get("diagrams"))).append(diagrams(settings, texts));
-        body.append(section(texts.get("participants"))).append(participants(system, texts));
+        section(body, texts.get("participants"), participants(system, texts));
         final List<ApplicationParticipant> applications = system.participants().stream()
             .filter(ApplicationParticipant.class::isInstance).map(ApplicationParticipant.class::cast).toList();
         if (applications.stream().anyMatch(application -> application.offered().stream()
             .anyMatch(offered -> offered.kind() != InterfaceKind.JAVA_API))) {
-            body.append(section(texts.get("interfaces"))).append(interfaces(applications, texts));
+            section(body, texts.get("interfaces"), interfaces(applications, texts));
         }
         if (applications.stream().anyMatch(application -> !application.channels().isEmpty())) {
-            body.append(section(texts.get("channels"))).append(channels(applications, system.contracts(), texts));
+            section(body, texts.get("channels"), channels(applications, system.contracts(), texts));
         }
         if (!system.contracts().isEmpty()) {
-            body.append(section(texts.get("contracts"))).append(contracts(system.contracts(), texts));
+            section(body, texts.get("contracts"), contracts(system.contracts(), texts));
         }
         if (applications.stream().anyMatch(application -> application.database() != null)) {
-            body.append(section(texts.get("databases"))).append(databases(applications, texts));
+            section(body, texts.get("databases"), databases(applications, texts));
         }
-        body.append(section(texts.get("connections"))).append(connections(system, texts));
-        body.append(section(texts.get("relationships"))).append(relationships(system, texts));
+        section(body, texts.get("connections"), connections(system, texts));
+        section(body, texts.get("relationships"), relationships(system, texts));
         if (system.participants().stream().anyMatch(participant -> participant instanceof ApplicationParticipant
             application && application.framed())) {
-            body.append(section(texts.get("innerRelations"))).append(innerRelations(system, texts));
+            section(body, texts.get("innerRelations"), innerRelations(system, texts));
         }
         if (!system.conceptualRelations().isEmpty()) {
-            body.append(section(texts.get("conceptual"))).append(conceptual(system, texts));
+            section(body, texts.get("conceptual"), conceptual(system, texts));
         }
         final List<SystemFinding> open = system.findings().stream().filter(finding -> OPEN.contains(
             finding.category())).toList();
@@ -534,16 +536,19 @@ public class SystemReportAdapter implements SystemReportPort {
         return table(rows) + trees.append("</ul>\n") + mesh(model, texts);
     }
 
-    /** The entries of the software catalogue with kind, product system, owner, lifecycle, interfaces and file. */
+    /** The entries of the software catalogue with kind, product system, owner, lifecycle, interfaces, file and links. */
     private static String catalog(final SystemModel system, final SystemTexts texts) {
         final StringBuilder rows = new StringBuilder(header(texts, "catalogEntry", "meshKind", "catalogSystem",
-            "catalogOwner", "catalogLifecycle", "catalogApis", "catalogFile"));
+            "catalogOwner", "catalogLifecycle", "catalogApis", "catalogFile", "catalogLinks"));
         system.catalog().entries().stream().filter(entry -> entry.kind() != CatalogEntry.Kind.LOCATION)
             .forEach(entry -> rows.append(row(escape(entry.title() == null ? entry.name() : entry.title()),
-                escape(entry.kind().name().toLowerCase(Locale.ROOT)), escape(Objects.toString(entry.system(), "")),
+                escape(entry.kind().name().toLowerCase(Locale.ROOT)),
+                escape(Objects.toString(system.catalog().systemTitle(entry.system()), "")),
                 escape(Objects.toString(entry.owner(), "")), escape(Objects.toString(entry.lifecycle(), "")),
                 escape(String.join(", ", entry.provides()) + (entry.consumes().isEmpty() ? "" : " ← "
-                    + String.join(", ", entry.consumes()))), "<code>" + escape(entry.place()) + "</code>")));
+                    + String.join(", ", entry.consumes()))), "<code>" + escape(entry.place()) + "</code>",
+                entry.links().entrySet().stream().map(link -> "<a href=\"" + escape(link.getValue()) + "\">"
+                    + escape(link.getKey()) + "</a>").collect(Collectors.joining("<br>")))));
         return table(rows);
     }
 
@@ -558,6 +563,17 @@ public class SystemReportAdapter implements SystemReportPort {
             escape(rule.environment()), escape(texts.get("mesh." + rule.kind().name().toLowerCase(Locale.ROOT))),
             escape(rule.text()), "<code>" + escape(rule.resource()) + "</code>")));
         return "<h3>" + escape(texts.get("mesh")) + "</h3>\n" + table(rows);
+    }
+
+    /**
+     * Adds a section with its content, or leaves it out entirely when the content is empty or a table without rows,
+     * such as the contracts when no contract has a message channel.
+     */
+    private static void section(final StringBuilder body, final String title, final String content) {
+        if (content.isBlank() || content.startsWith("<table>") && !content.contains("<td>")) {
+            return;
+        }
+        body.append(section(title)).append(content);
     }
 
     private static String section(final String title) {
@@ -586,6 +602,7 @@ public class SystemReportAdapter implements SystemReportPort {
     private static String anchor(final String href, final String label) {
         return "<a href=\"" + escape(href) + "\">" + escape(label) + "</a>";
     }
+
 
     private static String header(final SystemTexts texts, final String... keys) {
         return "<tr>" + Arrays.stream(keys).map(key -> "<th>" + escape(texts.get(key)) + "</th>")

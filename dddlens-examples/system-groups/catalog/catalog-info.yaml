@@ -1,0 +1,31 @@
+# Software catalogue of the example: the payment service belongs to the billing system, which the catalogue
+# titles "Billing"; the catalogue puts the ledger into an accounting system, the workspace into billing.
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: billing
+  title: Billing
+spec:
+  owner: team-billing
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: payment
+  title: Payment
+spec:
+  type: service
+  owner: team-billing
+  lifecycle: production
+  system: billing
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: ledger
+  title: Ledger
+spec:
+  type: service
+  owner: team-accounting
+  lifecycle: production
+  system: accounting

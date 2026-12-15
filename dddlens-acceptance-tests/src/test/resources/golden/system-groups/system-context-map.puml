@@ -1,0 +1,44 @@
+@startuml
+left to right direction
+title System – context map
+<style>
+.outlined {
+  LineThickness 3
+}
+.outlineddashed {
+  LineThickness 3
+  LineStyle 7-7
+}
+</style>
+hide <<outlined>> stereotype
+hide <<outlineddashed>> stereotype
+rectangle "bank" <<partner>> <<outlined>> as p1 #EAEAEA;line:0A47B5
+rectangle "fraud-check\n(planned)" <<partner>> <<planned>> <<outlineddashed>> as p2 #F5F5F5;line:853D00;text:757575
+rectangle "invoicing" <<bounded context>> as p3 #D5E8D4
+rectangle "ledger" <<bounded context>> <<outlined>> as p4 #D5E8D4;line:0A47B5
+rectangle "mail" <<partner>> as p6 #EAEAEA
+rectangle "order-adapters" <<bounded context>> <<core>> <<outlined>> as p7 #A9D18E;line:853D00
+rectangle "payment" <<bounded context>> <<core>> <<outlined>> as p9 #A9D18E;line:0A47B5
+rectangle "shop-web" <<bounded context>> <<outlined>> as p10 #D5E8D4;line:853D00
+p3 "D" --> "U" p4
+p7 "D" ..> "U" p9 : //ACL?//
+p9 "D" ..> "U" p1 : //CF?//
+p10 "D" --> "U" p7
+p10 "D" --> "U" p9
+legend top left
+|= Legend |
+|<#D5E8D4> Bounded context (application) |
+|<#EAEAEA> partner system |
+|<#F5F5F5> planned system, not connected yet |
+|<#FFFFFF> <color:#0A47B5>**Billing**</color> |
+|<#FFFFFF> <color:#853D00>**shop**</color> |
+|<#FFFFFF> without system |
+| Each box is a bounded context of its own; the color of its outline shows the system it belongs to |
+| U — upstream (is used) |
+| D — downstream (uses) |
+| CF — Conformist |
+| ACL — Anticorruption Layer |
+| ? — suggested by dddlens, not declared |
+| «core» — core domain (stronger colour) |
+endlegend
+@enduml

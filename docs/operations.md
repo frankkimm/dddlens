@@ -41,6 +41,15 @@ catalogs:                               # further catalogue files besides <appli
   - ../catalog/all.yaml
 ```
 
+A `Location` of the catalogue names its files relative to itself or by the address of their web view in a Git host:
+GitHub (`…/blob/<ref>/<path>`), GitLab (`…/-/blob/<ref>/<path>`) and Bitbucket Data Center
+(`…/projects/<P>/repos/<r>/browse/<path>?at=<ref>`, fetched from `…/scm/<p>/<r>.git`). dddlens fetches the repository
+at that state, without `at` its default branch, and reaches it over `deployments.repositories` like the definitions.
+An address of another form, or one that cannot be fetched, is the finding `catalog-reference-missing`, which names
+the address and the key to map it. Every entry keeps its links (title and address); the catalogue card of an
+application in the Web UI also shows the links of its product system and business area, and the catalogue tables of
+the Web UI, the system page and the system report have a column „Links“.
+
 | Key | Meaning |
 |---|---|
 | `deployments.sources[].repository`, `ref`, `paths` | repository with delivery definitions or charts; fetched as a copy like the applications; `ref: HEAD` takes the state the repository has checked out, e.g. `repository: ../..` for charts next to the code |
@@ -74,7 +83,7 @@ the finding instead of the environment matrix.
 | Kubernetes | Deployment, StatefulSet, DaemonSet, Job, CronJob, Service, Ingress, ConfigMap, Secret, PersistentVolumeClaim, NetworkPolicy, HorizontalPodAutoscaler, ServiceAccount, Role, RoleBinding, PodDisruptionBudget, ServiceMonitor, PodMonitor, PrometheusRule, ExternalSecret |
 | OpenShift | Route, DeploymentConfig |
 | Istio | VirtualService, DestinationRule, Gateway, AuthorizationPolicy, ServiceEntry, PeerAuthentication, Sidecar |
-| Backstage | `catalog-info.yaml` with Component, System, Domain, API and Location |
+| Backstage | `catalog-info.yaml` with Component, System, Domain, API and Location; `spec.definition` of an `API` entry (`$openapi`, `$text`, `$yaml` relative to the catalogue file, or the description itself) becomes a contract of the system ([workspace.md](workspace.md#specifications-as-contracts)), an empty definition none; `spec.system` of a component is the system of the application, frontend or external system of the same name unless the workspace names one ([workspace.md](workspace.md#systems-of-the-boxes)) |
 
 The knowledge of each technology lies in an extension of the module `dddlens-deployment`, see
 [extensions.md](extensions.md). The command line, the web UI and the Maven plugin do not bring the module along: it is
@@ -148,8 +157,11 @@ Every origin of a value links to its source:
 
 The links lead to the page of the file on the Git host at the analysed commit, with the line. Where the host is not
 known, the place stays text, on the pages as in the Web UI: outputs never name a folder of the machine that wrote
-them ([documentation pages](documentation-pages.md#links-into-the-sources)). The file of the configuration is found in `src/main/resources` of the module whose classes are analysed,
-otherwise as the only file of that name in the sources of the repository. Without the sources, e.g. when only
+them ([documentation pages](documentation-pages.md#links-into-the-sources)). The file of the configuration is found in `src/main/resources` of the module whose classes are analysed, also when
+dddlens compiled the sources itself or reads the classes from an archive (then the module whose file has the same
+content), otherwise as the only file of that name in the sources of the repository. Its path is relative to the project
+folder, which is the root of the repository whenever a link is possible; a project in a sub folder of a larger
+repository gets no link. Without the sources, e.g. when only
 artifacts are analysed, only its name is known, and it stays without link. In the flow of the value in the Web UI the
 same places are links, and the arrow „↗“ next to a reader opens its line. In `system.json`, `place` names the file by
 its path in the repository of the application and `entries` the lines of the templates. The repository and commit
@@ -207,6 +219,6 @@ the tables keep one column per environment.
 | `retry-duplicated`, `timeout-duplicated` | DDDLENS-175, -176 | the mesh and the client in the code both retry, or both limit the time |
 | `catalog-api-not-in-code`, `code-api-not-in-catalog` | DDDLENS-177, -178 | the catalogue names an interface the code neither offers nor uses, or the other way round (only when the entry names interfaces in that direction) |
 | `property-without-value` | DDDLENS-166 | a key the application reads gets no value in an environment: nothing sets it there, the configuration files give none and the code names no default |
-| `catalog-reference-missing` | DDDLENS-179 | a catalogue location points to a file that does not exist |
+| `catalog-reference-missing` | DDDLENS-179 | a catalogue location points to a file that does not exist, to a web address of no known form or to a repository that cannot be fetched; the message names the address and `deployments.repositories` |
 | `catalog-image-without-workload` | DDDLENS-180 | the catalogue names an image no delivered workload runs |
 | `chart-dependency-missing` | DDDLENS-181 | a chart depends on a chart that is not in its folder `charts/` (chart, dependency, version, repository); dddlens renders the chart without it, and if its own templates need what the dependency brings, the rendering fails as well |

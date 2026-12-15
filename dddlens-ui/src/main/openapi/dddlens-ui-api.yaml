@@ -1762,7 +1762,7 @@ components:
         OPERATION, SPECIFICATION, FRONTEND_ELEMENT, CONTRACT_CHANNEL, MESSAGE, CONTRACT_OPERATION, PROCESS,
         PROCESS_VERSION, PROCESS_STEP, PROCESS_MESSAGE, PROCESS_ERROR, WORK_TYPE, PROCESS_PERFORMER, ENVIRONMENT,
         DELIVERY, RESOURCE, CHART, VALUES_FILE, CATALOG_ENTRY, PRODUCT_SYSTEM, BUSINESS_AREA, CATALOG_API,
-        PROCESS_DELIVERY, PROPERTY]
+        PROCESS_DELIVERY, PROPERTY, RELATION]
     ElementRef:
       type: object
       required: [kind, application, id, label]
@@ -1853,16 +1853,18 @@ components:
         planned: { type: boolean }
     RelationRow:
       type: object
-      required: [from, to, via, source, contractChannel]
+      required: [from, to, via, source, contractChannel, specification]
       properties:
         from: { $ref: '#/components/schemas/ElementRef' }
         to: { $ref: '#/components/schemas/ElementRef' }
         via: { type: [string, 'null'] }
         source: { type: [string, 'null'] }
         contractChannel: { description: the contract channel a connection over a channel rests on, oneOf: [{ $ref: '#/components/schemas/ElementRef' }, { type: 'null' }] }
+        specification: { description: the specification of HTTP operations a relation over an interface uses, oneOf: [{ $ref: '#/components/schemas/ElementRef' }, { type: 'null' }] }
     SystemView:
       type: object
-      required: [name, callers, applications, externals, relations, nodes, edges, files, specifications]
+      required: [name, callers, applications, externals, relations, nodes, edges, files, specifications, outdated, findings,
+        deliveryFindings, systems]
       properties:
         name: { type: string }
         callers: { type: array, items: { $ref: '#/components/schemas/ExternalRow' } }
@@ -1876,6 +1878,41 @@ components:
           description: the descriptions of interfaces the frontends read
           type: array
           items: { $ref: '#/components/schemas/SpecificationRow' }
+        outdated:
+          description: why the overview shown is outdated, the cause of the failure of the last run of all applications; null if it is current
+          type: [string, 'null']
+        findings:
+          description: the findings of the system overview in its order, except those about deliveries and catalogue
+          type: array
+          items: { $ref: '#/components/schemas/SystemFindingRow' }
+        deliveryFindings:
+          description: the findings about deliveries and catalogue, which the operations view shows as well
+          type: array
+          items: { $ref: '#/components/schemas/SystemFindingRow' }
+        systems:
+          description: the legend of the drawing, the systems its boxes belong to with their colors; a last row with
+            only nulls stands for the boxes without system; empty if no box belongs to a system
+          type: array
+          items: { $ref: '#/components/schemas/SystemLegendRow' }
+    SystemLegendRow:
+      type: object
+      description: A system in the legend of the drawn system
+      required: [name, title, origin, color]
+      properties:
+        name: { type: [string, 'null'], description: 'name of the system; null for the boxes without system' }
+        title: { type: [string, 'null'], description: 'title from the catalogue, else the name' }
+        origin: { type: [string, 'null'], description: 'workspace or catalog' }
+        color: { type: [string, 'null'], description: 'color of the outline of its boxes, e.g. #0A47B5' }
+    SystemFindingRow:
+      type: object
+      description: A finding of the system overview, with the columns of the page of the overview
+      required: [severity, category, participant, subject, message]
+      properties:
+        severity: { type: string, description: 'error, warning or info' }
+        category: { type: string }
+        participant: { oneOf: [{ $ref: '#/components/schemas/ElementRef' }, { type: 'null' }] }
+        subject: { type: string }
+        message: { type: string }
     SpecificationRow:
       type: object
       required: [ref, provider, operations, consumers]
@@ -1996,7 +2033,7 @@ components:
         parts: { type: array, items: { type: string } }
     Node:
       type: object
-      required: [id, ref, title, note, group, style]
+      required: [id, ref, title, note, group, style, system, systemTitle, systemColor]
       properties:
         id: { type: string }
         ref: { $ref: '#/components/schemas/ElementRef' }
@@ -2006,6 +2043,9 @@ components:
         style:
           type: string
           enum: [AGGREGATE, ROOT, TYPE, USE_CASE, PORT, ADAPTER, NEIGHBOUR, CALLER, APPLICATION, EXTERNAL, PLANNED]
+        system: { type: [string, 'null'], description: the system the box belongs to }
+        systemTitle: { type: [string, 'null'], description: the title of that system }
+        systemColor: { type: [string, 'null'], description: 'the color of the outline in that system, e.g. #0A47B5' }
     Edge:
       type: object
       required: [from, to, label, dashed]
@@ -2219,7 +2259,7 @@ components:
             - type: 'null'
     InterfaceView:
       type: object
-      required: [ref, offered, operations, callers, target, files]
+      required: [ref, offered, operations, callers, target, files, specifications]
       properties:
         ref: { $ref: '#/components/schemas/ElementRef' }
         offered: { type: boolean }
@@ -2233,10 +2273,14 @@ components:
           description: for an offered interface the images of the diagrams of the inbound adapters implementing it
           type: array
           items: { $ref: '#/components/schemas/FileLink' }
+        specifications:
+          description: the specifications whose operations it carries out or calls
+          type: array
+          items: { $ref: '#/components/schemas/ElementRef' }
     FrontendView:
       type: object
       required: [ref, framework, routes, specifications, operations, findings, missingPackages, problems, files,
-        prefixes, applications, nodes, edges]
+        prefixes, applications, nodes, edges, system]
       properties:
         ref: { $ref: '#/components/schemas/ElementRef' }
         framework: { type: [string, 'null'] }
@@ -2257,6 +2301,9 @@ components:
           type: array
           items: { $ref: '#/components/schemas/Node' }
         edges: { type: array, items: { $ref: '#/components/schemas/Edge' } }
+        system:
+          description: the system the frontend belongs to, with title and color; null if none
+          oneOf: [{ $ref: '#/components/schemas/SystemLegendRow' }, { type: 'null' }]
     RouteRow:
       type: object
       required: [ref, depth, component, redirect, lazy, calls, findings]
@@ -2355,10 +2402,13 @@ components:
         specification: { type: string }
         calls: { type: array, items: { $ref: '#/components/schemas/CallRow' } }
         routes: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
-        frontend: { $ref: '#/components/schemas/ElementRef' }
+        frontend:
+          description: the frontend that makes the calls; null for an operation no frontend calls
+          oneOf: [{ $ref: '#/components/schemas/ElementRef' }, { type: 'null' }]
     SpecificationView:
       type: object
-      required: [ref, source, file, provider, operations, consumers, routes, unmatched, findings]
+      required: [ref, source, file, provider, operations, consumers, routes, unmatched, findings, providers, users,
+        deviations]
       properties:
         ref: { $ref: '#/components/schemas/ElementRef' }
         source: { type: string, description: 'where it was read from: a file, an artifact or an address' }
@@ -2369,6 +2419,37 @@ components:
         routes: { type: array, items: { $ref: '#/components/schemas/ElementRef' } }
         unmatched: { type: array, items: { $ref: '#/components/schemas/CallRow' } }
         findings: { type: array, items: { $ref: '#/components/schemas/FrontendFinding' } }
+        providers: { type: array, items: { $ref: '#/components/schemas/ContractProviderRow' } }
+        users: { type: array, items: { $ref: '#/components/schemas/ContractUserRow' } }
+        deviations: { type: array, items: { $ref: '#/components/schemas/ContractDeviationRow' } }
+    ContractProviderRow:
+      type: object
+      required: [application, declared, covered, operations, stages]
+      properties:
+        application: { $ref: '#/components/schemas/ElementRef' }
+        declared: { type: boolean, description: the workspace or the catalogue names it as provider }
+        covered: { type: integer, description: operations its code carries out }
+        operations: { type: integer, description: operations of the specification }
+        stages:
+          type: array
+          description: the stages in which its endpoints were found, each once in the order of the stages
+          items: { type: string, enum: [withServerBase, withoutServerBase, withPathPrefix, operationId] }
+    ContractUserRow:
+      type: object
+      required: [participant, via, through, declared, operations]
+      properties:
+        participant: { $ref: '#/components/schemas/ElementRef' }
+        via: { type: string, enum: [client, processStep, frontend, declaration] }
+        through: { type: string, description: 'the qualified name of the client or the step of the process; empty otherwise' }
+        declared: { type: boolean, description: the workspace names it as user (consumesApis) }
+        operations: { type: array, items: { type: string }, description: identifiers of the operations it uses }
+    ContractDeviationRow:
+      type: object
+      required: [kind, application, subject]
+      properties:
+        kind: { type: string, enum: [operationWithoutEndpoint, endpointWithoutContract, unused, consumedWithoutClient] }
+        application: { oneOf: [{ $ref: '#/components/schemas/ElementRef' }, { type: 'null' }] }
+        subject: { type: string }
     SearchView:
       type: object
       required: [query, groups]
@@ -2931,7 +3012,7 @@ components:
     FullRun:
       type: object
       required: [id, running, result, record, build, started, finished, applications, recorded, problem, recording,
-        source, current, images]
+        source, current, images, system]
       properties:
         id: { type: string }
         running: { type: boolean }
@@ -2950,6 +3031,17 @@ components:
             - type: 'null'
         problem: { type: [string, 'null'] }
         recording: { type: boolean, description: "the outputs are being recorded as a commit, after the applications are done" }
+        system:
+          description: how the system overview of the run ended; null while running or if the run made none
+          oneOf:
+            - $ref: '#/components/schemas/RunSystem'
+            - type: 'null'
+    RunSystem:
+      type: object
+      required: [result, message]
+      properties:
+        result: { type: string, enum: [success, failed], description: "failed if no overview was made, so that the one of an earlier run stays" }
+        message: { type: [string, 'null'], description: why it failed, with the code of the error if it has one, as the command line names it }
     SettingsRequest:
       type: object
       properties:
@@ -2979,6 +3071,7 @@ components:
         binOnPath: { type: boolean, description: whether that folder is on the PATH }
         pathHint: { type: string, description: a command that adds the folder to the PATH on this system }
         scriptsWritten: { type: array, items: { type: string }, description: the start scripts just written }
+        scriptsRemoved: { type: array, items: { type: string }, description: the start scripts of the web UI earlier versions wrote, just removed }
     MachineRequest:
       type: object
       description: New values for the settings of this computer
@@ -3136,7 +3229,8 @@ components:
             - { type: 'null' }
     CatalogRow:
       type: object
-      required: [kind, name, title, owner, system, application, file, lifecycle, provides, consumes, links]
+      required: [kind, name, title, owner, system, application, file, lifecycle, provides, consumes, links, area,
+        systemLinks, areaLinks, specification]
       properties:
         kind: { type: string }
         name: { type: string }
@@ -3152,6 +3246,14 @@ components:
         provides: { type: array, items: { type: string }, description: interfaces it provides }
         consumes: { type: array, items: { type: string }, description: interfaces it consumes }
         links: { type: array, items: { $ref: '#/components/schemas/CatalogLink' } }
+        area: { type: [string, 'null'], description: "the business area: its own, else the one of its product system" }
+        systemLinks: { type: array, items: { $ref: '#/components/schemas/CatalogLink' }, description: links of its product system }
+        areaLinks: { type: array, items: { $ref: '#/components/schemas/CatalogLink' }, description: links of its business area }
+        specification:
+          description: for an interface, the specification its definition was read into
+          oneOf:
+            - { $ref: '#/components/schemas/ElementRef' }
+            - { type: 'null' }
     CatalogLink:
       type: object
       required: [title, url]
@@ -3357,7 +3459,7 @@ components:
         findings: { type: array, items: { $ref: '#/components/schemas/DeploymentFinding' } }
     PropertyRow:
       type: object
-      required: [key, channels, values, readers, readerSources]
+      required: [key, channels, values, readers, readerSources, readersInModel]
       properties:
         key: { type: string }
         channels: { type: array, items: { type: string } }
@@ -3370,6 +3472,10 @@ components:
           type: array
           items: { $ref: '#/components/schemas/SourceLink' }
           description: 'the line of each reader in the sources of the application, in the order of the readers; web is null for an unknown host or commit; empty if the sources are not known'
+        readersInModel:
+          type: array
+          items: { type: boolean }
+          description: 'whether the class of each reader is in the model of the application, in the order of the readers; a reader outside it, e.g. in an ignored package, has no view and is shown as text; empty if the model is not known'
     PropertyCell:
       type: object
       required: [environment, profile, value, source, variable, holder, origins, place, entries, configuration]

@@ -35,6 +35,7 @@ public final class PageTexts {
         both(TextKey.SECTION_SYSTEM_FINDINGS, "Findings", "Befunde");
         both(TextKey.SUB_PART, "{0}", "{0}");
         both(TextKey.SUB_AGGREGATE, "Aggregate {0}", "Aggregat {0}");
+        both(TextKey.SUB_ADAPTER, "Adapter {0}", "Adapter {0}");
         both(TextKey.SUB_USE_CASE, "{0}", "{0}");
         both(TextKey.SUB_INBOUND, "Inbound", "Eingehend");
         both(TextKey.SUB_OUTBOUND, "Outbound", "Ausgehend");
@@ -145,6 +146,7 @@ public final class PageTexts {
         both(TextKey.CAPTION_AGGREGATE, "Aggregate {0}", "Aggregat {0}");
         both(TextKey.CAPTION_USE_CASE, "Use case {0}", "Anwendungsfall {0}");
         both(TextKey.CAPTION_ADAPTERS, "{0}", "{0}");
+        both(TextKey.CAPTION_ADAPTER, "Adapter {0}", "Adapter {0}");
         both(TextKey.CAPTION_PARTS, "Parts of the application", "Teile der Anwendung");
         both(TextKey.CAPTION_MODULES, "Maven modules of the application", "Maven-Module der Anwendung");
         both(TextKey.COL_MODULE, "Module", "Modul");
@@ -215,6 +217,7 @@ public final class PageTexts {
         both(TextKey.COL_ENTRY, "Entry", "Eintrag");
         both(TextKey.COL_OWNER, "Owner", "Verantwortlich");
         both(TextKey.COL_FILE, "File", "Datei");
+        both(TextKey.COL_LINKS, "Links", "Links");
         both(TextKey.COL_WORKLOAD, "Workload", "Workload");
         both(TextKey.COL_REPLICAS, "Replicas", "Replikas");
         both(TextKey.COL_LIMITS, "Limits", "Limits");
@@ -244,6 +247,28 @@ public final class PageTexts {
         both(TextKey.MESH_EXTERNAL, "host outside", "Ziel außerhalb");
         both(TextKey.MESH_CONNECTION, "connection rule", "Verbindungsregel");
         both(TextKey.MESH_NETWORK, "network rule", "Netzregel");
+        both(TextKey.SECTION_API_CONTRACTS, "Interface specifications", "Schnittstellenverträge");
+        both(TextKey.COL_SPECIFICATION, "Specification", "Spezifikation");
+        both(TextKey.COL_PROVIDERS, "Provided by", "Angeboten von");
+        both(TextKey.COL_USERS, "Used by", "Genutzt von");
+        both(TextKey.COL_DEVIATIONS, "Deviations", "Abweichungen");
+        both(TextKey.USER_DECLARED, "{0} (declared)", "{0} (deklariert)");
+        both(TextKey.USER_DECLARED_WITHOUT_CLIENT, "{0} (declared, no client in the code)",
+            "{0} (deklariert, kein Client im Code)");
+        both(TextKey.DEVIATION_OPERATIONS_WITHOUT_ENDPOINT, "{0}: {1} operations without endpoint",
+            "{0}: {1} Operationen ohne Endpunkt");
+        both(TextKey.DEVIATION_ENDPOINTS_WITHOUT_CONTRACT, "{0}: {1} endpoints without specification",
+            "{0}: {1} Endpunkte ohne Spezifikation");
+        both(TextKey.DEVIATION_UNUSED, "not used", "nicht genutzt");
+        both(TextKey.DEVIATION_CONSUMED_WITHOUT_CLIENT, "{0}: declared as user, no client",
+            "{0}: als Nutzer deklariert, kein Client");
+        both(TextKey.COL_PRODUCT_SYSTEM, "System", "System");
+        both(TextKey.COL_COLOR, "Colour", "Farbe");
+        both(TextKey.SYSTEM_NONE, "without system", "ohne Systemangabe");
+        both(TextKey.SYSTEM_LEGEND_NOTE, "Each box is a bounded context of its own; the colour of its outline shows"
+            + " the system it belongs to", "Jeder Kasten ist ein eigener Bounded Context; die Farbe der Kontur zeigt"
+            + " das System, zu dem er gehört");
+        both(TextKey.ORIGIN_CATALOG, "catalogue", "Katalog");
         both(TextKey.COL_PROPERTY, "Property", "Eigenschaft");
         both(TextKey.PROPERTY_FROM_FILE, "configuration file {1}, profile {0}",
             "Konfigurationsdatei {1}, Profil {0}");

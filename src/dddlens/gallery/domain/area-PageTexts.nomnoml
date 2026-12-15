@@ -280,9 +280,11 @@ progress: WorkspaceProgress
 + SystemResult create(Workspace, Collection)
 + SystemResult create(Workspace, Collection, List)
 + SystemResult create(Workspace, Collection, List, Map)
++ SystemResult create(Workspace, Collection, List, ContractReading)
 + Optional<SystemModel> model(Workspace, Collection)
 + Optional<SystemModel> model(Workspace, Collection, List)
 + Optional<SystemModel> model(Workspace, Collection, List, Map)
++ Optional<SystemModel> model(Workspace, Collection, List, ContractReading)
 + DeploymentOutcome prepareDeployment(Workspace, Path, boolean)
 ]
 [<AF> PageTexts <<Model>>|

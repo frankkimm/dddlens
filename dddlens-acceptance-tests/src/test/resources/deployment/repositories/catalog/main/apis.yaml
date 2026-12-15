@@ -1,0 +1,11 @@
+# Interfaces of the shop, kept in a repository of their own and named by the address of its web view
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: payments-api
+spec:
+  type: openapi
+  lifecycle: production
+  owner: team-payments
+  system: shop
+  definition: ""

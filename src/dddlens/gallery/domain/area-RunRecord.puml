@@ -335,7 +335,9 @@ class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationS
 }
 class "⟦out:app⟧ RunRecordPort" as C_RunRecordPort <<SecondaryPort>> {
   {field} + List<RunRecord> read(Path)
+  {field} + Optional<SystemRunRecord> readSystem(Path)
   {field} + void write(Path, List)
+  {field} + void write(Path, List, SystemRunRecord)
 }
 class "⟦app:app⟧ WorkspacePreparationService" as C_WorkspacePreparationService <<ApplicationService>> {
   {field} + CheckedOutRepository checkout(RepositorySource, Path, boolean, Duration)

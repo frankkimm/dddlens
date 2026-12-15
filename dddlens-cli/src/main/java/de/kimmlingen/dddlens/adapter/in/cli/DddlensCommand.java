@@ -23,7 +23,9 @@ import picocli.CommandLine.Command;
  * Entry point of the command line {@code dddlens}.
  */
 @Command(name = "dddlens", mixinStandardHelpOptions = true, versionProvider = DddlensCommand.Version.class,
-    description = "Makes the domain-driven design of Java applications visible.")
+    description = "Makes the domain-driven design of Java applications visible.",
+    footer = {"", "The web UI: dddlens ui [<workspace file>] [--host <host>] [--port <port>] [--no-browser] "
+        + "[--run-only]", "(java -jar dddlens-<version>.jar ui …, started by the start artifact)."})
 public class DddlensCommand {
 
     /**

@@ -53,6 +53,7 @@ export type ProcessSourceRequest = Schemas['ProcessSourceRequest'];
 export type ProcessSourceResult = Schemas['ProcessSourceResult'];
 export type ChannelDeclarationResult = Schemas['ChannelDeclarationResult'];
 export type SpecificationRow = Schemas['SpecificationRow'];
+export type SystemFindingRow = Schemas['SystemFindingRow'];
 export type SearchView = Schemas['SearchView'];
 export type SearchGroup = Schemas['SearchGroup'];
 export type SearchHit = Schemas['SearchHit'];

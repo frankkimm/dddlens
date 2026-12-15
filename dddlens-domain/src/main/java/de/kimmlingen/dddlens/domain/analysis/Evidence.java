@@ -13,6 +13,13 @@ import java.util.Objects;
  */
 public record Evidence(EvidenceKind kind, String value, String detail) implements Comparable<Evidence> {
 
+    /**
+     * Sign of a class that serves an inbound interface, e.g. by a web annotation of its own or of a supertype, outside
+     * the packages of adapters; the run reports it, so that the package can be named in the configuration.
+     */
+    public static final Evidence OUTSIDE_ADAPTER_PACKAGE = new Evidence(EvidenceKind.ANNOTATION,
+        "inbound annotation outside the adapter packages", null);
+
     private static final Comparator<Evidence> ORDER = Comparator.comparing(Evidence::kind)
         .thenComparing(Evidence::value).thenComparing(Evidence::detail);
 

@@ -226,7 +226,25 @@ public final class NomnomlWriter {
         final String symbol = edge.kind().symbol();
         final String start = composition ? "+-" : symbol.startsWith("--") ? "--" : "-";
         final String end = composition ? "-" : symbol;
-        return List.of(from, start, "[<label> " + text + "]", end, to);
+        return List.of(from, start, "[<label> " + escaped(text) + "]", end, to);
+    }
+
+    /**
+     * A text inside a box of nomnoml, escaped with a backslash where nomnoml would end the line, e.g. the type of an
+     * action {@code [Checkout] Place Order}; nomnoml shows the text unchanged.
+     *
+     * @param text the text
+     * @return the text with {@code \}, square brackets, {@code |} and {@code ;} escaped
+     */
+    static String escaped(final String text) {
+        final StringBuilder result = new StringBuilder(text.length());
+        for (final char c : text.toCharArray()) {
+            if (c == '\\' || c == '[' || c == ']' || c == '|' || c == ';') {
+                result.append('\\');
+            }
+            result.append(c);
+        }
+        return result.toString();
     }
 
     /**

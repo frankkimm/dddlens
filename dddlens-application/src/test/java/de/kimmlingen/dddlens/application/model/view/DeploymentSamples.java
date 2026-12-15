@@ -46,6 +46,16 @@ public final class DeploymentSamples {
      * @return the snapshot
      */
     public static WorkspaceSnapshot snapshot() {
+        return snapshot(List.of());
+    }
+
+    /**
+     * The workspace of {@link ViewSamples} with deliveries and a property read by the given places in the code.
+     *
+     * @param readers the places that read the property, {@code <class>#<member>}
+     * @return the snapshot
+     */
+    public static WorkspaceSnapshot snapshot(final List<String> readers) {
         final DeploymentModel model = new DeploymentModel(List.of(new DeliveryDefinition("order-test",
             DeliveryDefinition.Kind.SINGLE, List.of(new DeliveryDefinition.Source("r", "main", "charts/order",
                 List.of(), false, null)), "shop", null, null, new DeliveryDefinition.Origin(
@@ -58,11 +68,16 @@ public final class DeploymentSamples {
                     "orders.queue", List.of(new PropertyValues.EnvironmentValue("test", "prod", "orders-test",
                         PropertyValues.Source.CONFIGURATION, "QUEUE", "ConfigMap/order queue", List.of(
                             new SourceLocation("https://github.com/example/shop.git", "main", null,
-                                "env/test/values.yaml", 2)))), List.of("orders"))), List.of(new Reachability.Reach(
+                                "env/test/values.yaml", 2)))), List.of("orders"), readers)), List.of(new Reachability.Reach(
                                     "order", "test", "Ingress/shop", List.of("shop.example.com"), "/", List.of(
                                         "GET /orders", "GET /api/orders/{orderId}"), true)), null);
         final Catalog catalog = new Catalog(List.of(new CatalogEntry(CatalogEntry.Kind.COMPONENT, "order", null,
-            null, "team", null, null, null, null, null, null, null, null, null, "catalog-info.yaml")),
+            null, "team", "shop", null, null, null, Map.of("Wiki", "https://wiki.example.com/order"), null,
+            null, null, null, "catalog-info.yaml"), new CatalogEntry(CatalogEntry.Kind.PRODUCT_SYSTEM, "shop", null,
+                null, null, null, "sales", null, null, Map.of("Board", "https://wiki.example.com/shop"), null, null,
+                null, null, "catalog-info.yaml"), new CatalogEntry(CatalogEntry.Kind.BUSINESS_AREA, "sales", null,
+                null, null, null, null, null, null, Map.of("Handbook", "https://wiki.example.com/sales"), null,
+                null, null, null, "catalog-info.yaml")),
             Map.of("order", "order"));
         final List<ResourceTreeDrawing> trees = model.placements().stream().map(placement -> ResourceTreeDrawing
             .of(model, placement.environment(), placement.application(), List.of())).toList();

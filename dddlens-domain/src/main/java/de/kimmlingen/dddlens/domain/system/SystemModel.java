@@ -23,12 +23,14 @@ import java.util.Objects;
  * @param processLinks        the process map: the processes of the applications with what they reach, sorted
  * @param deployment          how the applications are delivered; empty if the workspace names no deliveries
  * @param catalog             the entries of the software catalogue read for the workspace
+ * @param apiContracts        the specifications of HTTP operations as contracts, sorted by name
+ * @param groups              the systems the applications, frontends and external systems belong to
  */
 public record SystemModel(List<SystemParticipant> participants, List<InterfaceRelation> interfaceRelations,
         List<ContextRelation> contextRelations, List<SystemFinding> findings,
         List<ConceptualRelation> conceptualRelations, List<ChannelRelation> channelRelations,
         List<AnalysedFrontend> frontends, SystemContracts contracts, List<ProcessLink> processLinks,
-        DeploymentModel deployment, Catalog catalog) {
+        DeploymentModel deployment, Catalog catalog, List<ApiContract> apiContracts, SystemGroups groups) {
 
     /**
      * Copies and sorts the lists.
@@ -44,8 +46,12 @@ public record SystemModel(List<SystemParticipant> participants, List<InterfaceRe
      * @param processLinks        process map; {@code null} becomes empty
      * @param deployment          deliveries; {@code null} becomes none
      * @param catalog             catalogue; {@code null} becomes none
+     * @param apiContracts        contracts of HTTP operations; {@code null} becomes empty
+     * @param groups              systems of the boxes; {@code null} becomes none
      */
     public SystemModel {
+        groups = groups == null ? SystemGroups.NONE : groups;
+        apiContracts = apiContracts == null ? List.of() : apiContracts.stream().sorted().toList();
         deployment = deployment == null ? DeploymentModel.NONE : deployment;
         catalog = catalog == null ? Catalog.NONE : catalog;
         participants = participants == null ? List.of()
@@ -59,6 +65,84 @@ public record SystemModel(List<SystemParticipant> participants, List<InterfaceRe
         frontends = frontends == null ? List.of() : List.copyOf(frontends);
         contracts = contracts == null ? SystemContracts.NONE : contracts;
         processLinks = processLinks == null ? List.of() : processLinks.stream().sorted().toList();
+    }
+
+    /**
+     * Creates a system without contracts of HTTP operations.
+     *
+     * @param participants        participants
+     * @param interfaceRelations  connections
+     * @param contextRelations    relationships
+     * @param findings            findings
+     * @param conceptualRelations conceptual dependencies
+     * @param channelRelations    connections over channels
+     * @param frontends           the frontends read in the run
+     * @param contracts           contracts
+     * @param processLinks        process map
+     * @param deployment          deliveries
+     * @param catalog             catalogue
+     */
+    public SystemModel(final List<SystemParticipant> participants, final List<InterfaceRelation> interfaceRelations,
+            final List<ContextRelation> contextRelations, final List<SystemFinding> findings,
+            final List<ConceptualRelation> conceptualRelations, final List<ChannelRelation> channelRelations,
+            final List<AnalysedFrontend> frontends, final SystemContracts contracts,
+            final List<ProcessLink> processLinks, final DeploymentModel deployment, final Catalog catalog) {
+        this(participants, interfaceRelations, contextRelations, findings, conceptualRelations, channelRelations,
+            frontends, contracts, processLinks, deployment, catalog, null, null);
+    }
+
+    /**
+     * Creates a system whose boxes belong to no system.
+     *
+     * @param participants        participants
+     * @param interfaceRelations  connections
+     * @param contextRelations    relationships
+     * @param findings            findings
+     * @param conceptualRelations conceptual dependencies
+     * @param channelRelations    connections over channels
+     * @param frontends           the frontends read in the run
+     * @param contracts           contracts
+     * @param processLinks        process map
+     * @param deployment          deliveries
+     * @param catalog             catalogue
+     * @param apiContracts        contracts of HTTP operations
+     */
+    public SystemModel(final List<SystemParticipant> participants, final List<InterfaceRelation> interfaceRelations,
+            final List<ContextRelation> contextRelations, final List<SystemFinding> findings,
+            final List<ConceptualRelation> conceptualRelations, final List<ChannelRelation> channelRelations,
+            final List<AnalysedFrontend> frontends, final SystemContracts contracts,
+            final List<ProcessLink> processLinks, final DeploymentModel deployment, final Catalog catalog,
+            final List<ApiContract> apiContracts) {
+        this(participants, interfaceRelations, contextRelations, findings, conceptualRelations, channelRelations,
+            frontends, contracts, processLinks, deployment, catalog, apiContracts, null);
+    }
+
+    /**
+     * Returns this system with the systems its boxes belong to and the findings about them.
+     *
+     * @param assigned   the systems
+     * @param additional findings about the systems
+     * @return the system
+     */
+    public SystemModel withGroups(final SystemGroups assigned, final List<SystemFinding> additional) {
+        final List<SystemFinding> all = new java.util.ArrayList<>(findings);
+        all.addAll(additional);
+        return new SystemModel(participants, interfaceRelations, contextRelations, all, conceptualRelations,
+            channelRelations, frontends, contracts, processLinks, deployment, catalog, apiContracts, assigned);
+    }
+
+    /**
+     * Returns this system with its contracts of HTTP operations and the findings about them.
+     *
+     * @param contracts  the contracts
+     * @param additional findings about the contracts
+     * @return the system
+     */
+    public SystemModel withApiContracts(final List<ApiContract> contracts, final List<SystemFinding> additional) {
+        final List<SystemFinding> all = new java.util.ArrayList<>(findings);
+        all.addAll(additional);
+        return new SystemModel(participants, interfaceRelations, contextRelations, all, conceptualRelations,
+            channelRelations, frontends, this.contracts, processLinks, deployment, catalog, contracts, groups);
     }
 
     /**
@@ -93,7 +177,7 @@ public record SystemModel(List<SystemParticipant> participants, List<InterfaceRe
             : links.stream().map(link -> link.withDeliveries(link.deployed()
                 ? ProcessLinks.deliveries(deployment, link.application()) : List.of())).toList();
         return new SystemModel(participants, interfaceRelations, contextRelations, findings, conceptualRelations,
-            channelRelations, frontends, contracts, delivered, deployment, catalog);
+            channelRelations, frontends, contracts, delivered, deployment, catalog, apiContracts, groups);
     }
     /**
      * Returns this system with its deliveries, its catalogue and the findings about them.
@@ -112,7 +196,7 @@ public record SystemModel(List<SystemParticipant> participants, List<InterfaceRe
             : processLinks.stream().map(link -> link.withDeliveries(link.deployed()
                 ? ProcessLinks.deliveries(delivered, link.application()) : List.of())).toList();
         return new SystemModel(participants, interfaceRelations, contextRelations, all, conceptualRelations,
-            channelRelations, frontends, contracts, links, delivered, entries);
+            channelRelations, frontends, contracts, links, delivered, entries, apiContracts, groups);
     }
 
     /**
@@ -210,6 +294,6 @@ public record SystemModel(List<SystemParticipant> participants, List<InterfaceRe
         final List<SystemFinding> all = new java.util.ArrayList<>(findings);
         all.addAll(additional);
         return new SystemModel(participants, interfaceRelations, contextRelations, all, conceptualRelations,
-            channelRelations, frontends, contracts, processLinks, deployment, catalog);
+            channelRelations, frontends, contracts, processLinks, deployment, catalog, apiContracts, groups);
     }
 }

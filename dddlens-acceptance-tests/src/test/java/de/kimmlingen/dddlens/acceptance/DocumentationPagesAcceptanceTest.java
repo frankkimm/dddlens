@@ -59,8 +59,10 @@ class DocumentationPagesAcceptanceTest {
         final Path output = Examples.output("pages-" + example);
         delete(output);
         final Path configs = Files.createDirectories(Examples.output("pages-configs"));
+        // the section output of the example gives way to the one with the pages; a key may be given only once
         final String text = Files.readString(Path.of("../dddlens-examples", example, "dddlens.yaml"),
-            StandardCharsets.UTF_8) + "\noutput:\n  documentation:\n    enabled: true\n";
+            StandardCharsets.UTF_8).replaceAll("(?m)^output:\\R(?:[ \\t].*\\R?)*", "")
+            + "\noutput:\n  documentation:\n    enabled: true\n";
         final Path config = Files.writeString(configs.resolve(example + ".yaml"), text, StandardCharsets.UTF_8);
         Examples.runModulesNamed(example, config.toAbsolutePath().toString(), "pages-" + example, example);
 

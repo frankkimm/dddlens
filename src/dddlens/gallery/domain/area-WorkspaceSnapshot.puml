@@ -44,6 +44,7 @@ package "WorkspaceSnapshot" as F_WorkspaceSnapshot <<Model>> {
     {field} applications: Map<String, WorkspaceSnapshot.LoadedApplication>
     {field} system: ExportedSystem
     {field} stamps: Map<Path, Instant>
+    {field} systemRun: SystemRunRecord
   }
   class "⟦app:app⟧ LoadedApplication" as C_WorkspaceSnapshot__LoadedApplication <<ApplicationModel>> {
     {field} application: Application

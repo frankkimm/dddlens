@@ -1,10 +1,11 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, ElementRef as DomRef, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../core/api/api.service';
 import { I18n, type TextKey } from '../core/i18n';
 import { load } from '../core/load';
 import { Preferences } from '../core/preferences';
-import type { FileLink, MeshRow } from '../core/api/types';
+import type { FileLink, MeshRow, SystemFindingRow } from '../core/api/types';
 import { Graph, type GraphEdge } from '../ui/graph';
 import { Page } from '../core/page';
 import { routeOf } from '../core/routes';
@@ -20,7 +21,7 @@ const PROCESS_EDGE_LABELS: Record<string, TextKey> = { call: 'processMapStarts',
 /** The system: applications, callers, external systems and relations. */
 @Component({
   selector: 'dl-system',
-  imports: [RouterLink, RefLink, StateTag, ProblemNote, WhenPipe, CountPipe, MarkTag, Graph],
+  imports: [NgTemplateOutlet, RouterLink, RefLink, StateTag, ProblemNote, WhenPipe, CountPipe, MarkTag, Graph],
   template: `
     @if (view.problem(); as problem) {
       <dl-problem [problem]="problem" />
@@ -30,11 +31,29 @@ const PROCESS_EDGE_LABELS: Record<string, TextKey> = { call: 'processMapStarts',
           <h1 class="title">{{ i18n.t('system') }}</h1>
           <p class="sub">{{ v.applications.length }} {{ i18n.t('applications') }} · {{ v.externals.length }} {{ i18n.t('externals') }}
             · <a [routerLink]="['/contract-channels']">{{ i18n.t('contractChannels') }}</a></p>
+          @if (v.outdated) {
+            <p class="note warn outdated" role="status">{{ i18n.t('systemOutdated') }} <code>{{ v.outdated }}</code></p>
+          }
         </section>
         @if (v.nodes.length > 0) {
           <section class="card" aria-labelledby="drawing">
             <h2 id="drawing" class="h3">{{ i18n.t('systemDrawing') }}</h2>
             <dl-graph [nodes]="v.nodes" [edges]="edges()" [label]="i18n.t('systemDrawing')" />
+            @if (v.systems.length > 0) {
+              <div class="system-legend" role="list" [attr.aria-label]="i18n.t('systemLegend')">
+                @for (entry of v.systems; track entry.name) {
+                  <span class="system-entry" role="listitem">
+                    @if (entry.color) {
+                      <span class="swatch" [style.--system-color]="entry.color" aria-hidden="true"></span>{{ entry.title }}
+                      <span class="muted">({{ entry.origin === 'catalog' ? i18n.t('systemFromCatalog') : i18n.t('systemFromWorkspace') }})</span>
+                    } @else {
+                      <span class="swatch none" aria-hidden="true"></span>{{ i18n.t('withoutSystem') }}
+                    }
+                  </span>
+                }
+              </div>
+              <p class="muted small">{{ i18n.t('systemLegendNote') }}</p>
+            }
           </section>
         }
         @if (processMap.value(); as map) {
@@ -118,11 +137,51 @@ const PROCESS_EDGE_LABELS: Record<string, TextKey> = { call: 'processMapStarts',
             <div class="row">
               <span class="row-left"><dl-ref [ref]="relation.from" /> → <dl-ref [ref]="relation.to" />
                 @if (relation.via) { <span class="sub">· {{ relation.via }}</span> }
-                @if (relation.contractChannel) { <span class="sub">·</span> <dl-ref [ref]="relation.contractChannel" /> }</span>
+                @if (relation.contractChannel) { <span class="sub">·</span> <dl-ref [ref]="relation.contractChannel" /> }
+                @if (relation.specification) { <span class="sub">·</span> <dl-ref [ref]="relation.specification" /> }</span>
               @if (relation.source) { <span class="chip">{{ i18n.name(relation.source) }}</span> }
             </div>
           }
         </section>
+        @if (v.findings.length > 0 || v.deliveryFindings.length > 0) {
+          <section class="card" aria-labelledby="system-findings">
+            <h2 id="system-findings" class="h3">{{ i18n.t('findings') }}</h2>
+            @if (v.findings.length > 0) {
+              <ng-container *ngTemplateOutlet="findingTable; context: { $implicit: v.findings, label: i18n.t('systemFindingsTable') }" />
+            }
+            @if (v.deliveryFindings.length > 0) {
+              <details class="delivery">
+                <summary>{{ i18n.t('deliveryFindings') }} <span class="chip">{{ v.deliveryFindings.length }}</span></summary>
+                <p class="sub">{{ i18n.t('deliveryFindingsHelp') }} <a routerLink="/deployment">{{ i18n.t('ops.title') }}</a></p>
+                <ng-container *ngTemplateOutlet="findingTable; context: { $implicit: v.deliveryFindings, label: i18n.t('deliveryFindings') }" />
+              </details>
+            }
+          </section>
+        }
+        <ng-template #findingTable let-rows let-label="label">
+          <div class="scroll" tabindex="0" role="region" [attr.aria-label]="label">
+            <table class="table findings">
+              <thead><tr>
+                <th scope="col">{{ i18n.t('findingSeverity') }}</th>
+                <th scope="col">{{ i18n.t('findingCategory') }}</th>
+                <th scope="col">{{ i18n.t('findingParticipant') }}</th>
+                <th scope="col">{{ i18n.t('findingSubject') }}</th>
+                <th scope="col">{{ i18n.t('findingMessage') }}</th>
+              </tr></thead>
+              <tbody>
+                @for (finding of asFindings(rows); track $index) {
+                  <tr>
+                    <td><span class="tag" [class.del]="finding.severity === 'error'" [class.warn]="finding.severity === 'warning'">{{ finding.severity }}</span></td>
+                    <td class="mono">{{ finding.category }}</td>
+                    <td>@if (finding.participant) { <dl-ref [ref]="finding.participant" /> }</td>
+                    <td>{{ finding.subject }}</td>
+                    <td>{{ finding.message }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </ng-template>
         @if (mesh.value(); as net) {
           @if (net.rows.length > 0 || net.findings.length > 0) {
             <section class="card">
@@ -179,6 +238,13 @@ const PROCESS_EDGE_LABELS: Record<string, TextKey> = { call: 'processMapStarts',
     }`,
   styles: `
     .title { font-size: 20px; margin-bottom: 4px; }
+    .system-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 13px; }
+    .system-entry { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch { display: inline-block; width: 18px; height: 12px; border: 3px solid var(--system-color); border-radius: 3px; background: var(--surface); }
+    :host-context([data-theme='dark']) .swatch { border-color: color-mix(in srgb, var(--system-color) 55%, white); }
+    @media (prefers-color-scheme: dark) { :host-context(html:not([data-theme='light'])) .swatch { border-color: color-mix(in srgb, var(--system-color) 55%, white); } }
+    .swatch.none { border: 1px solid var(--line); }
+    .small { font-size: 12px; margin-top: 4px; }
     .lanes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; align-items: start; }
     .lanes section { display: flex; flex-direction: column; gap: 8px; }
     .lane-title, .h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 4px; font-weight: 600; }
@@ -195,6 +261,8 @@ const PROCESS_EDGE_LABELS: Record<string, TextKey> = { call: 'processMapStarts',
     .table th, .table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
     .table thead th { color: var(--muted); font-weight: 500; }
     .found { color: var(--warn); }
+    .delivery { margin-top: 8px; }
+    .delivery summary { cursor: pointer; }
     .picture { overflow: auto; background: #ffffff; border-radius: var(--radius-box); padding: 8px; }
     .picture img { display: block; max-width: none; }
     .pictures:fullscreen { overflow: auto; border-radius: 0; }`,
@@ -244,6 +312,11 @@ export class SystemView {
   protected readonly exposed = computed(() => new Set((this.reach.value()?.rows ?? [])
     .filter((row) => row.management).map((row) => row.application.id)));
   protected readonly link = routeOf;
+
+  /** The rows handed to the table of findings, typed for the template. */
+  protected asFindings(rows: SystemFindingRow[]): SystemFindingRow[] {
+    return rows;
+  }
 
   protected kind(row: MeshRow): string {
     return this.i18n.t(`ops.mesh.${row.kind}`);

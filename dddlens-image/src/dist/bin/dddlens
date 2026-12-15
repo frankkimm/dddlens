@@ -1,0 +1,29 @@
+#!/bin/sh
+# Starts dddlens from the offline archive or in the image: dddlens <command> the command line (run, diff, analyze,
+# clean, config, install), dddlens ui the web UI. Needs Java 25 or newer: JAVA_HOME or java on the PATH. Further JVM
+# options in DDDLENS_OPTS, e.g. DDDLENS_OPTS=-Xmx2g.
+# The libraries come from repository/ next to bin/, without network access; the local Maven repository of this
+# computer stays the place for what dddlens loads besides them.
+DDDLENS_APP=$(cd "$(dirname "$0")/.." && pwd)
+if [ -n "$JAVA_HOME" ]; then
+    JAVA="$JAVA_HOME/bin/java"
+else
+    JAVA=java
+fi
+DDDLENS_JAR=
+for jar in "$DDDLENS_APP"/dddlens*.jar; do
+    DDDLENS_JAR="$jar"
+done
+if [ ! -f "$DDDLENS_JAR" ]; then
+    echo "dddlens: no start artifact dddlens-<version>.jar in $DDDLENS_APP" >&2
+    exit 1
+fi
+# GraalJS reads TypeScript in this process; it loads native code and uses sun.misc.Unsafe
+if [ -d "$DDDLENS_APP/repository" ]; then
+    # shellcheck disable=SC2086
+    exec "$JAVA" --enable-native-access=ALL-UNNAMED --sun-misc-unsafe-memory-access=allow \
+        "-Ddddlens.repository.bundled=$DDDLENS_APP/repository" $DDDLENS_OPTS -jar "$DDDLENS_JAR" "$@"
+fi
+# shellcheck disable=SC2086
+exec "$JAVA" --enable-native-access=ALL-UNNAMED --sun-misc-unsafe-memory-access=allow $DDDLENS_OPTS \
+    -jar "$DDDLENS_JAR" "$@"

@@ -1,26 +1,20 @@
-// Runs the command line from its distribution on the same applications and compares the outputs byte by byte
+// Runs the command line through the start artifact on the same applications and compares the outputs byte by byte
 // with the goal workspace and with the goal diagram of the applications (without build.log and the entry page;
-// the goal diagram additionally names the figures of the code).
-import java.util.zip.ZipFile
-
-def zip = new File(localRepositoryPath,
-    "de/kimmlingen/dddlens/dddlens-cli/${projectVersion}/dddlens-cli-${projectVersion}-bin.zip")
-assert zip.isFile() : "no distribution of the command line at ${zip}"
-def home = new File(basedir, 'cli-dist')
-new ZipFile(zip).withCloseable { archive ->
-    archive.entries().each { entry ->
-        def target = new File(home, entry.name)
-        if (entry.directory) {
-            target.mkdirs()
-        } else {
-            target.parentFile.mkdirs()
-            target.bytes = archive.getInputStream(entry).bytes
-        }
-    }
-}
-def jar = new File(home, "dddlens-cli-${projectVersion}/dddlens-cli.jar")
+// the goal diagram additionally names the figures of the code). The start artifact resolves the command line from the
+// local test repository, where the build installed it with its dependencies.
+def jar = new File(localRepositoryPath,
+    "de/kimmlingen/dddlens/dddlens/${projectVersion}/dddlens-${projectVersion}.jar")
+assert jar.isFile() : "no start artifact at ${jar}"
 def java = new File(System.getProperty('java.home'), 'bin/java').path
-def version = new ProcessBuilder(java, '-jar', jar.path, '--version').redirectErrorStream(true).start()
+def start = [java, "-Dmaven.repo.local=${localRepositoryPath.path}".toString(),
+    "-Ddddlens.home=${new File(basedir, 'dddlens-home').path}".toString()]
+// a build with a Maven repository of its own reads what it lacks from a tail; the command line does the same
+def tail = System.getProperty('maven.repo.local.tail')
+if (tail) {
+    start << "-Dmaven.repo.local.tail=${tail}".toString()
+}
+start += ['-jar', jar.path]
+def version = new ProcessBuilder(start + ['--version']).redirectErrorStream(true).start()
 def versionText = version.inputStream.text
 version.waitFor()
 assert version.exitValue() == 0 : versionText
@@ -29,8 +23,8 @@ def versionLines = versionText.readLines()
 assert versionLines.first().trim() == "dddlens ${projectVersion}".toString()
 assert versionLines.contains('extensions:')
 assert versionLines.any { it.trim() == "java (language) ${projectVersion}, built-in".toString() }
-def process = new ProcessBuilder(java, '-jar', jar.path, 'run', new File(basedir, 'cli-workspace.yaml').path,
-    '--local-repository', localRepositoryPath.path).directory(basedir).redirectErrorStream(true).start()
+def process = new ProcessBuilder(start + ['run', new File(basedir, 'cli-workspace.yaml').path,
+    '--local-repository', localRepositoryPath.path]).directory(basedir).redirectErrorStream(true).start()
 def output = process.inputStream.text
 process.waitFor()
 println output

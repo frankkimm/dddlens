@@ -133,7 +133,7 @@ class EcjSourceCompilationAdapterTest {
     }
 
     @Test
-    @DisplayName("names missing types with the types that refer to them and the methods that could not be compiled")
+    @DisplayName("names missing types with the types that refer to them, missing supertypes and the methods that could not be compiled")
     void shouldReportMissingTypes() throws IOException {
         final ProjectModule web = module("shop-web", null);
         write(web, "demo/web/OrderController.java", """
@@ -159,6 +159,9 @@ class EcjSourceCompilationAdapterTest {
         assertThat(compiled.report().missingTypes()).containsKeys("Generated", "OrdersApi");
         assertThat(compiled.report().missingTypes().get("Generated")).containsExactly("demo.web.Mapper");
         assertThat(compiled.report().missingTypes().get("OrdersApi")).containsExactly("demo.web.OrderController");
+        // the compiler leaves the missing interface out of the class file; the source names it
+        assertThat(compiled.report().missingSupertypes()).containsOnlyKeys("demo.web.OrderController");
+        assertThat(compiled.report().missingSupertypes().get("demo.web.OrderController")).containsExactly("OrdersApi");
         // A type with an unresolved field or supertype loses all method bodies, not only the affected ones.
         assertThat(compiled.report().uncompilableMethods()).contains("demo.web.Mapper#size", "demo.web.Mapper#fine",
             "demo.web.OrderController#handle");

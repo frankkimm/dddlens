@@ -51,6 +51,7 @@ progress: WorkspaceProgress
 // !!! de.kimmlingen.dddlens.application.deployment.service.DeploymentService !!!
 [<AS> ⟦app:app⟧ DeploymentService <<ApplicationService>> |
 + SystemModel apply(Workspace, SystemModel)
++ Catalog catalog(Workspace)
 + SourceCopies copies(Workspace)
 + void forget()
 + DeploymentOutcome prepare(Workspace, Path, boolean)
@@ -65,9 +66,11 @@ progress: WorkspaceProgress
 + SystemResult create(Workspace, Collection)
 + SystemResult create(Workspace, Collection, List)
 + SystemResult create(Workspace, Collection, List, Map)
++ SystemResult create(Workspace, Collection, List, ContractReading)
 + Optional<SystemModel> model(Workspace, Collection)
 + Optional<SystemModel> model(Workspace, Collection, List)
 + Optional<SystemModel> model(Workspace, Collection, List, Map)
++ Optional<SystemModel> model(Workspace, Collection, List, ContractReading)
 + DeploymentOutcome prepareDeployment(Workspace, Path, boolean)
 ]
 // !!! de.kimmlingen.dddlens.domain.deployment.ConfigurationFlow !!!
@@ -158,6 +161,16 @@ CODE_API_NOT_IN_CATALOG
 CATALOG_REFERENCE_MISSING
 CATALOG_IMAGE_WITHOUT_WORKLOAD
 CHART_DEPENDENCY_MISSING
+CLIENT_TARGET_BY_COVERAGE
+CONTRACT_OPERATION_WITHOUT_ENDPOINT
+ENDPOINT_WITHOUT_CONTRACT
+CONTRACT_UNUSED
+CONTRACT_WITHOUT_PROVIDER
+CONTRACT_AMBIGUOUS
+CONSUMED_CONTRACT_WITHOUT_CLIENT
+PROVIDER_AMBIGUOUS
+SYSTEM_DIFFERS_FROM_CATALOG
+SYSTEM_COLORS_REPEATED
 ]
 [<VO>Result <<ValueObject>>]  +-[<label> findings 0..*] - [<VO>⟦d:dom⟧ SystemFinding <<ValueObject>>]
 [<VO>⟦d:dom⟧ SystemFinding <<ValueObject>>]  +-[<label> severity] - [<V>⟦d:dom⟧ Severity <<Enum>>]

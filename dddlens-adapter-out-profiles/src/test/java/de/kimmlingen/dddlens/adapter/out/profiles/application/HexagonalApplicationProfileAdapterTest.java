@@ -2,6 +2,7 @@ package de.kimmlingen.dddlens.adapter.out.profiles.application;
 
 import de.kimmlingen.dddlens.adapter.out.profiles.FactsBuilder;
 import de.kimmlingen.dddlens.adapter.out.profiles.ProfileTestHints;
+import de.kimmlingen.dddlens.domain.analysis.Evidence;
 import de.kimmlingen.dddlens.domain.analysis.ProfileAssessment;
 import de.kimmlingen.dddlens.domain.analysis.ProfileCharacteristic;
 import de.kimmlingen.dddlens.domain.analysis.ProfileProposal;
@@ -58,6 +59,53 @@ class HexagonalApplicationProfileAdapterTest {
         assertThat(roles(candidates, "adapter.in.ImportResource")).containsExactly(Role.PRIMARY_ADAPTER);
         assertThat(roles(candidates, "adapter.out.CatalogClient")).containsExactly(Role.SECONDARY_ADAPTER);
         assertThat(candidates.get(ref("adapter.out.CatalogMapper")).ignore()).isTrue();
+    }
+
+    @Test
+    @DisplayName("takes a class that inherits a web annotation as primary adapter outside the adapter packages")
+    void shouldProposeAdaptersOutsideTheAdapterPackages() {
+        final FactsBuilder facts = importer()
+            .type("api.ImportsApi", TypeKind.INTERFACE).annotate("api.ImportsApi", "jakarta.ws.rs.Path")
+            .type("resources.ImportsResource", TypeKind.CLASS, "api.ImportsApi")
+            .field("resources.ImportsResource", "imports", "application.port.in.ImportUseCase")
+            .type("resources.ImportsHelper", TypeKind.CLASS);
+        final ProfileProposal proposal = profile.propose(facts.build());
+        final Map<TypeRef, RoleCandidate> candidates = candidates(facts);
+
+        assertThat(roles(candidates, "resources.ImportsResource")).containsExactly(Role.PRIMARY_ADAPTER);
+        assertThat(candidates.get(ref("resources.ImportsResource")).evidence())
+            .contains(Evidence.OUTSIDE_ADAPTER_PACKAGE);
+        assertThat(candidates).doesNotContainKey(ref("resources.ImportsHelper"));
+        assertThat(roles(candidates, "adapter.in.ImportResource")).containsExactly(Role.PRIMARY_ADAPTER);
+        assertThat(candidates.get(ref("adapter.in.ImportResource")).evidence())
+            .doesNotContain(Evidence.OUTSIDE_ADAPTER_PACKAGE);
+        assertThat(proposal.structure().scopePackages()).contains("resources..");
+    }
+
+    @Test
+    @DisplayName("assesses the profile without the adapters outside the adapter packages")
+    void shouldAssessWithoutAdaptersOutsideTheAdapterPackages() {
+        final ProfileAssessment without = profile.assess(importer().build());
+        final ProfileAssessment with = profile.assess(importer()
+            .type("api.ImportsApi", TypeKind.INTERFACE).annotate("api.ImportsApi", "jakarta.ws.rs.Path")
+            .type("resources.ImportsResource", TypeKind.CLASS, "api.ImportsApi").build());
+
+        assertThat(with.coverage()).isEqualTo(without.coverage());
+        assertThat(with.score()).isEqualTo(without.score());
+    }
+
+    @Test
+    @DisplayName("leaves classes of the application and classes of other inbound interfaces outside the adapter packages")
+    void shouldTakeOnlyHttpClassesOutsideTheLayersAsAdapters() {
+        final FactsBuilder facts = importer()
+            .type("cli.ImportCommand", TypeKind.CLASS).annotate("cli.ImportCommand", "picocli.CommandLine$Command")
+            .type("application.web.ImportsEndpoint", TypeKind.CLASS)
+            .annotate("application.web.ImportsEndpoint", "jakarta.ws.rs.Path");
+        final Map<TypeRef, RoleCandidate> candidates = candidates(facts);
+
+        assertThat(candidates).doesNotContainKey(ref("cli.ImportCommand"));
+        assertThat(candidates.values()).noneMatch(candidate -> candidate.evidence()
+            .contains(Evidence.OUTSIDE_ADAPTER_PACKAGE));
     }
 
     @Test

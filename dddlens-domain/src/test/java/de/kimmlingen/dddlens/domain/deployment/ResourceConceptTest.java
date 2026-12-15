@@ -24,6 +24,33 @@ class ResourceConceptTest {
     }
 
     @Test
+    @DisplayName("keeps the keys of resources and selectors in their natural order, whatever order they came in")
+    void shouldKeepKeysInStableOrder() {
+        final Map<String, String> memoryFirst = new java.util.LinkedHashMap<>();
+        memoryFirst.put("memory", "512Mi");
+        memoryFirst.put("cpu", "500m");
+        final Map<String, String> cpuFirst = new java.util.LinkedHashMap<>();
+        cpuFirst.put("cpu", "500m");
+        cpuFirst.put("memory", "512Mi");
+
+        for (final Map<String, String> given : List.of(memoryFirst, cpuFirst, Map.of("memory", "512Mi", "cpu",
+            "500m"))) {
+            final ResourceConcept.Workload workload = new ResourceConcept.Workload(null, 1, given, given, null, null,
+                null, Map.of("tier", "web", "app", "order"), false);
+            assertThat(workload.limits().keySet()).containsExactly("cpu", "memory");
+            assertThat(workload.requests().keySet()).containsExactly("cpu", "memory");
+            assertThat(workload.selectorLabels().keySet()).containsExactly("app", "tier");
+            assertThat(workload.limits().toString()).isEqualTo("{cpu=500m, memory=512Mi}");
+        }
+        assertThat(new ResourceConcept.ServiceEndpoint(Map.of("tier", "web", "app", "order"), null).selector()
+            .keySet()).containsExactly("app", "tier");
+        assertThat(new ResourceConcept.NetworkRule(Map.of("tier", "web", "app", "order"), null, null).selector()
+            .keySet()).containsExactly("app", "tier");
+        assertThat(new ResourceConcept.CallPermission(Map.of("tier", "web", "app", "order"), null, null, null, null)
+            .selector().keySet()).containsExactly("app", "tier");
+    }
+
+    @Test
     @DisplayName("describes services, accesses and rules of the connection")
     void shouldDescribeNetwork() {
         assertThat(new ResourceConcept.ServiceEndpoint(Map.of("app", "order"), List.of(

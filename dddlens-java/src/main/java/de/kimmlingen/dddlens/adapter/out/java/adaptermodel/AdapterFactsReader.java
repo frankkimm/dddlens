@@ -183,7 +183,10 @@ final class AdapterFactsReader {
         final List<Serialization> serializations = new ArrayList<>();
         final Map<String, ConfigurationRead> configuration = new java.util.TreeMap<>();
         for (final TypeDescription type : types.code().types().values()) {
-            if (technologies.declared(type) && !usedByAdapters.contains(TypeRef.of(type.getName()))) {
+            // declared clients count wherever they are; those described with the annotations of resources only
+            // as types of the application, outside the outbound adapters as in layered applications
+            if ((technologies.declared(type) || technologies.restClient(type) && types.own(type))
+                && !usedByAdapters.contains(TypeRef.of(type.getName()))) {
                 clients.add(client(type));
             }
             technologies.programmatic(type).ifPresent(clients::add);
@@ -396,17 +399,39 @@ final class AdapterFactsReader {
                 declared.get().name() == null ? client.getSimpleName() : declared.get().name(), ClientStyle.DECLARATIVE,
                 ClientResilienceReader.of(client));
         }
-        final List<TypeDescription> apis = new ArrayList<>();
-        apis.add(client);
-        types.code().allSupertypes(client).stream().map(name -> types.code().find(name))
-            .flatMap(Optional::stream).forEach(apis::add);
+        final List<TypeDescription> apis = partnerInterfaces(types.code(), client);
         final Optional<String> clientPath = technologies.path(client);
         final List<Operation> operations = new ArrayList<>();
+        // an interface outside the own code, e.g. generated into a library, gives only its HTTP operations
         apis.forEach(api -> operations(api, clientPath.orElseGet(() -> typePath(api))).stream()
+            .filter(operation -> types.own(api) || operation.http() != null)
             .filter(operation -> !operations.contains(operation))
             .forEach(operations::add));
-        return new ClientUse(structure(client), operations, models(apis), null, null, ClientStyle.DECLARATIVE,
-            ClientResilienceReader.of(client));
+        return new ClientUse(structure(client), operations, models(apis.stream().filter(types::own).toList()), null,
+            null, ClientStyle.DECLARATIVE, ClientResilienceReader.of(client),
+            technologies.restClientKey(client).orElse(null));
+    }
+
+    /**
+     * The client and the interfaces it extends, own ones and those outside the own code that can be resolved, e.g.
+     * generated from a specification into another package; interfaces of the platform and of frameworks do not count.
+     *
+     * @param code   the types
+     * @param client the client
+     * @return the client first, then its supertypes
+     */
+    static List<TypeDescription> partnerInterfaces(final CodeTypes code, final TypeDescription client) {
+        final List<TypeDescription> apis = new ArrayList<>();
+        apis.add(client);
+        code.allSupertypes(client).stream().filter(name -> !platform(name)).map(code::describe)
+            .flatMap(Optional::stream).forEach(apis::add);
+        return apis;
+    }
+
+    private static boolean platform(final String name) {
+        return name.startsWith("java.") || name.startsWith("javax.") || name.startsWith("jakarta.")
+            || name.startsWith("org.eclipse.microprofile.") || name.startsWith("io.quarkus.")
+            || name.startsWith("org.springframework.");
     }
 
     /**

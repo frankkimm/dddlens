@@ -360,6 +360,7 @@ DEPLOYMENT
 ENVIRONMENT_PROPERTIES
 SYSTEM_DEPLOYMENT
 CATALOG
+API_CONTRACTS
 ]
 [<VO>⟦d:dom⟧ Page <<ValueObject>>]  +-[<label> header] - [<VO>⟦d:dom⟧ PageHeader <<ValueObject>>]
 [<VO>⟦d:dom⟧ Page <<ValueObject>>]  +-[<label> sections 0..*] - [<VO>⟦d:dom⟧ Section <<ValueObject>>]

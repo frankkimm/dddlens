@@ -1,0 +1,20 @@
+# Example system with REST clients outside outbound adapters: the branch of a library calls the stock of the central
+# library from its service with a MicroProfile REST client and a Spring RestClient; its client of the reviews has no
+# provider in the workspace. Install the examples first, then run from this folder:
+#   mvn -f ../pom.xml install
+#   dddlens run            (command line)
+# The outputs of the applications land in target/<application>/, the system overview in target/system/.
+version: 1
+system:
+  output: target/system
+applications:
+  - name: library-branch
+    version: 0.4.0
+    analysis: de.kimmlingen.dddlens:example-library-layered-clients
+    config: dddlens.yaml
+    output: target/library-branch
+  - name: library-stock
+    version: 0.4.0
+    analysis: de.kimmlingen.dddlens:example-library-stock
+    config: ../library-stock/dddlens.yaml
+    output: target/library-stock

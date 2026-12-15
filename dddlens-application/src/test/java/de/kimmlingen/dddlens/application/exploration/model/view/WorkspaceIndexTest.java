@@ -139,6 +139,19 @@ class WorkspaceIndexTest {
     }
 
     @Test
+    @DisplayName("finds the relations of the system by their client and the called participant")
+    void shouldFindRelations() {
+        assertThat(group(index.searchGroups("PaymentClient", 5), ElementRef.Kind.RELATION).hits())
+            .extracting(hit -> hit.ref().application(), hit -> hit.ref().label(), View.SearchHit::role)
+            .containsExactly(tuple("order", "PaymentClient → billing", null));
+        assertThat(group(index.searchGroups("frontend →", 5), ElementRef.Kind.RELATION).hits())
+            .extracting(hit -> hit.ref().label(), View.SearchHit::role)
+            .containsExactly(tuple("frontend → order", "OrdersApi"));
+        assertThat(ElementRef.relation("order", PAYMENT_CLIENT, "billing", null).id())
+            .isEqualTo("order " + PAYMENT_CLIENT + " → billing");
+    }
+
+    @Test
     @DisplayName("lists the hits of every kind of element")
     void shouldListEveryKindOfElement() {
         assertThat(WorkspaceIndex.searchOrder()).containsExactlyInAnyOrder(ElementRef.Kind.values());

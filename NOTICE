@@ -3,9 +3,19 @@ Copyright 2026 Frank Kimmlingen
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
 
-It uses third-party libraries under their own licenses. The command line (zip) lists the libraries it bundles with
-their licenses in THIRD-PARTY.txt; the web UI (executable jar) and the renderer artifacts, which load PlantUML,
-GraalJS and Viz.js on demand, list theirs in META-INF/<artifact>-THIRD-PARTY.txt.
+It uses third-party libraries under their own licenses. Each way dddlens is delivered lists them:
+
+- The start artifact dddlens-<version>.jar bundles and relocates the libraries it resolves the rest of dddlens with
+  (MIMA, Maven Resolver, Maven, HttpComponents, Plexus, Gson, ASM, SLF4J). It lists them with their licenses in
+  META-INF/dddlens-THIRD-PARTY.txt, carries their license texts in META-INF/licenses and their NOTICE texts merged in
+  META-INF/NOTICE.
+- The modules it loads through Maven (the web UI dddlens-ui, the command line dddlens-cli, the renderers and
+  dddlens-deployment) and the Maven plugin each list the libraries they bundle or depend on in
+  META-INF/<artifact>-THIRD-PARTY.txt; the renderer artifacts load PlantUML, GraalJS and Viz.js on demand.
+- The offline archive dddlens-<version>-full.zip holds the start artifact and a Maven repository with all of these
+  modules and their libraries; THIRD-PARTY.txt at its top lists every library of that repository with its license.
+- The container image contains the same repository; its base image and the packages it installs (Graphviz, git,
+  certificates) come with the licenses of their distribution.
 
 SootUp (https://github.com/soot-oss/SootUp) is bundled unmodified under the GNU Lesser General Public License,
 Version 2.1; its source is available there. It can be replaced by another version of the same libraries.

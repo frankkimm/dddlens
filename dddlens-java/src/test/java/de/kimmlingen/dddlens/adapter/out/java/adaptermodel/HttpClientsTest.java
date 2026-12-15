@@ -94,6 +94,28 @@ class HttpClientsTest {
     }
 
     @Test
+    @DisplayName("reads the configuration key of a client described with the annotations of resources")
+    void shouldReadConfigurationKeyOfRestClient() {
+        final TypeDescription keyed = type(ClientFixtures.KeyedRestClient.class);
+
+        assertThat(clients.restClient(keyed)).isTrue();
+        assertThat(clients.restClientKey(keyed)).contains("ledger");
+        assertThat(clients.restClientKey(type(ClientFixtures.PlainRestClient.class))).isEmpty();
+        assertThat(clients.restClient(type(ClientFixtures.StockClient.class))).isFalse();
+        assertThat(clients.restClientKey(type(ClientFixtures.StockClient.class))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("takes the interfaces a client extends outside the own code, but not those of the platform")
+    void shouldTakeInterfacesOutsideTheOwnCode() {
+        final TypeDescription client = type(ClientFixtures.GeneratedRestClient.class);
+
+        assertThat(AdapterFactsReader.partnerInterfaces(code, client)).extracting(TypeDescription::getName)
+            .containsExactly(ClientFixtures.GeneratedRestClient.class.getName(),
+                "de.kimmlingen.dddlens.adapter.out.java.adaptermodel.generatedapi.ReportsApi");
+    }
+
+    @Test
     @DisplayName("takes the path of an address without system, placeholder and query")
     void shouldReadPathOfAddress() {
         assertThat(ClientCalls.path("http://host:8080/a/b?x=1")).isEqualTo("/a/b");

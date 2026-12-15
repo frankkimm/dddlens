@@ -206,7 +206,10 @@ progress: WorkspaceProgress
 [<AS> ⟦app:app⟧ FrontendAnalysisService <<ApplicationService>> |
 + List<AnalysedFrontend> analyse(Workspace, Collection, RepositorySettings)
 + AnalysedFrontend analyse(Path, Frontend, Map, RepositorySettings)
++ Map<String, List<ApiSpecification>> consumedContracts(Workspace, RepositorySettings)
 + Map<String, List<ApiSpecification>> contracts(Workspace, RepositorySettings)
++ Optional<ApiSpecification> description(Path, ApiSource, RepositorySettings)
++ Optional<ApiSpecification> description(String, String)
 ]
 // !!! de.kimmlingen.dddlens.application.wizard.port.in.GenerateConfigurationUseCase !!!
 [<AS> ⟦in:app⟧ GenerateConfigurationUseCase <<ApplicationService>> |

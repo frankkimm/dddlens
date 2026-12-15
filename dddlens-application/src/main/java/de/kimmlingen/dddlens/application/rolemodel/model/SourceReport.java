@@ -19,10 +19,29 @@ import java.util.TreeSet;
  * @param uncompilableMethods    methods whose body could not be compiled, as {@code type#method}
  * @param unresolvedDependencies coordinates of dependencies that could not be resolved
  * @param lombok                 how Lombok took part
+ * @param missingSupertypes      binary name of a type of the sources with the missing types it extends or implements
+ *                               directly, as written in the source; the compiler leaves them out of the class file
  */
 public record SourceReport(int filesRead, List<SkippedFile> skippedFiles,
         SortedMap<String, SortedSet<String>> missingTypes, SortedSet<String> uncompilableMethods,
-        List<String> unresolvedDependencies, LombokUse lombok) {
+        List<String> unresolvedDependencies, LombokUse lombok,
+        SortedMap<String, SortedSet<String>> missingSupertypes) {
+
+    /**
+     * Creates a report without missing supertypes.
+     *
+     * @param filesRead              number; must not be negative
+     * @param skippedFiles           files or {@code null}
+     * @param missingTypes           missing types or {@code null}
+     * @param uncompilableMethods    methods or {@code null}
+     * @param unresolvedDependencies coordinates or {@code null}
+     * @param lombok                 Lombok or {@code null}
+     */
+    public SourceReport(final int filesRead, final List<SkippedFile> skippedFiles,
+            final SortedMap<String, SortedSet<String>> missingTypes, final SortedSet<String> uncompilableMethods,
+            final List<String> unresolvedDependencies, final LombokUse lombok) {
+        this(filesRead, skippedFiles, missingTypes, uncompilableMethods, unresolvedDependencies, lombok, null);
+    }
 
     /**
      * Copies and sorts the collections.
@@ -33,6 +52,7 @@ public record SourceReport(int filesRead, List<SkippedFile> skippedFiles,
      * @param uncompilableMethods    methods or {@code null}
      * @param unresolvedDependencies coordinates or {@code null}; sorted
      * @param lombok                 Lombok or {@code null} for {@link LombokUse#NONE}
+     * @param missingSupertypes      missing supertypes or {@code null}
      */
     public SourceReport {
         if (filesRead < 0) {
@@ -46,6 +66,12 @@ public record SourceReport(int filesRead, List<SkippedFile> skippedFiles,
                 Collections.unmodifiableSortedSet(new TreeSet<>(users))));
         }
         missingTypes = Collections.unmodifiableSortedMap(types);
+        final SortedMap<String, SortedSet<String>> supertypes = new TreeMap<>();
+        if (missingSupertypes != null) {
+            missingSupertypes.forEach((type, missing) -> supertypes.put(type,
+                Collections.unmodifiableSortedSet(new TreeSet<>(missing))));
+        }
+        missingSupertypes = Collections.unmodifiableSortedMap(supertypes);
         uncompilableMethods = Collections.unmodifiableSortedSet(
             uncompilableMethods == null ? new TreeSet<>() : new TreeSet<>(uncompilableMethods));
         unresolvedDependencies = unresolvedDependencies == null ? List.of()

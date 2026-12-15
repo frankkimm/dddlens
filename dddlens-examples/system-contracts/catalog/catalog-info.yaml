@@ -1,0 +1,52 @@
+# Software catalogue of the example: the ledger provides its interfaces through the catalogue instead of apis.
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: ledger
+  title: Ledger
+spec:
+  type: service
+  owner: team-accounting
+  lifecycle: production
+  providesApis: [ledger-api, reports-api]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: invoicing
+  title: Invoicing
+spec:
+  type: service
+  owner: team-accounting
+  lifecycle: production
+  consumesApis: [ledger-api]
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: ledger-api
+  title: Ledger API
+spec:
+  type: openapi
+  owner: team-accounting
+  definition:
+    $openapi: ../specs/ledger-api.yaml
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: reports-api
+spec:
+  type: openapi
+  owner: team-accounting
+  definition:
+    $text: ../specs/reports-api.yaml
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: draft-api
+spec:
+  type: openapi
+  owner: team-accounting
+  definition: ""

@@ -62,6 +62,7 @@ package "ManageMachineUseCase.Result" as F_ManageMachineUseCase_Result <<Model>>
   class "⟦app:app⟧ StartScripts" as C_ManageMachineUseCase_Result__StartScripts <<ApplicationModel>> {
     {field} folder: Path
     {field} written: List<Path>
+    {field} removed: List<Path>
     {field} pathHint: String
     {field} onPath: boolean
   }

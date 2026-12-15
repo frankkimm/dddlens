@@ -80,7 +80,9 @@ class AdapterDiagramPlacesAcceptanceTest {
     private static JsonNode run(final String example, final String text, final String name) throws IOException {
         final Path config = Examples.output(name).getParent().resolve(name + ".yaml");
         Files.createDirectories(config.getParent());
-        Files.writeString(config, text + IMAGES, StandardCharsets.UTF_8);
+        // the section output of the example gives way to the one with images; a key may be given only once
+        Files.writeString(config, text.replaceAll("(?m)^output:\\R(?:[ \\t].*\\R?)*", "") + IMAGES,
+            StandardCharsets.UTF_8);
         new DddlensRunner(new MimaArtifactResolutionAdapter(), new ClasspathRenderers(Set.of())).run(
             new DddlensRequest(config, List.of(Examples.classes(example)), Examples.classpath(), Examples.output(name),
                 false));

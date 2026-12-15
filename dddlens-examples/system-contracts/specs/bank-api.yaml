@@ -1,0 +1,13 @@
+openapi: 3.0.3
+info:
+  title: Bank API
+  version: 2.1.0
+servers:
+  - url: https://bank.example.org
+paths:
+  /transfers:
+    post:
+      operationId: transfer
+      responses:
+        '202':
+          description: accepted

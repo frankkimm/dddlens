@@ -5,6 +5,7 @@ import de.kimmlingen.dddlens.application.rolemodel.model.PluginSettings;
 import de.kimmlingen.dddlens.application.workspace.model.RunOptions;
 import de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceCommand;
 import de.kimmlingen.dddlens.bootstrap.DddlensRunner;
+import de.kimmlingen.dddlens.domain.workspace.WorkspaceResult;
 import java.awt.Desktop;
 import java.io.IOException;
 import java.io.PrintStream;
@@ -15,20 +16,24 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
+import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Starts the web UI: {@code java -jar dddlens-ui.jar [<workspace file>] [options]}.
+ * Starts the web UI: {@code java -jar dddlens-<version>.jar ui [<workspace file>] [options]}; the start artifact
+ * resolves this module with its dependencies and calls {@code main} with the arguments after {@code ui}.
  *
  * <ul>
  *   <li>{@code --port <n>}: port, default {@value #DEFAULT_PORT}</li>
  *   <li>{@code --host <address>}: address to bind to, default {@code 127.0.0.1}</li>
  *   <li>{@code --no-browser}: do not open the browser</li>
  *   <li>{@code --run[=<application>,…]}: run the workspace without builds before opening it</li>
- *   <li>{@code --run-only[=<application>,…]}: only run, without starting the server, e.g. to prepare a workspace</li>
+ *   <li>{@code --run-only[=<application>,…]}: only run, without starting the server, e.g. to prepare a workspace;
+ *       ends with {@value #RUN_FAILED} if an application failed or the system overview could not be written;
+ *       unlike the command line, error findings of the overview end with 0</li>
  * </ul>
  */
 public final class UiMain {
@@ -40,6 +45,9 @@ public final class UiMain {
 
     /** Exit code for invalid input, e.g. an unknown option or a port in use. */
     static final int INVALID_INPUT = 2;
+
+    /** Exit code of {@code --run-only} when an application failed or the system overview could not be written. */
+    static final int RUN_FAILED = 1;
 
     private UiMain() {
     }
@@ -106,10 +114,11 @@ public final class UiMain {
                 : DddlensRunner.plugins(options.workspace()));
         if (options.run() != null && options.workspace() != null) {
             out.println("dddlens ui: running " + options.workspace() + " without builds …");
-            runner.runWorkspace().execute(new RunWorkspaceCommand(options.workspace(), options.run(),
-                new RunOptions(true, false, null, null), null));
+            final WorkspaceResult result = runner.runWorkspace().execute(new RunWorkspaceCommand(
+                options.workspace(), options.run(), new RunOptions(true, false, null, null), null));
+            report(result, out);
             if (options.runOnly()) {
-                return new Started(null, 0);
+                return new Started(null, failed(result) ? RUN_FAILED : 0);
             }
         }
         final UiUseCases useCases = new UiUseCases(runner.loadView(), runner.openWorkspace(),
@@ -172,6 +181,61 @@ public final class UiMain {
      * @param exitCode exit code if there is no server
      */
     record Started(UiServer server, int exitCode) {
+    }
+
+    /**
+     * Reports how a run ended as the command line does: the failed applications, and how the system overview came
+     * out, with the folder only if it was written there. The lines also go to the
+     * log at INFO, which reaches only its file, so that the terminal shows each line once.
+     *
+     * @param result the result of the run
+     * @param out    where to report
+     */
+    static void report(final WorkspaceResult result, final PrintStream out) {
+        result.applications().stream().filter(application -> application.failed()).forEach(application -> {
+            out.println("[" + application.name() + "] failed - " + application.failure().stage().name()
+                .toLowerCase(Locale.ROOT) + ": " + ascii(application.failure().message()));
+            LOG.info("{} failed at {}: {}", application.name(), application.failure().stage(),
+                application.failure().message());
+        });
+        if (result.system() == null) {
+            return;
+        }
+        final String line = "[system] overview " + ascii(result.system().describe())
+            + (result.system().written() ? " -> " + folder(result.workspaceFile(), result.system().output()) : "");
+        out.println(line);
+        LOG.info("{}", line);
+    }
+
+    /**
+     * Names a folder as the command line does: relative to the folder of the workspace file, with a closing slash.
+     */
+    private static String folder(final Path workspaceFile, final Path directory) {
+        final Path absolute = directory.toAbsolutePath().normalize();
+        final Path parent = workspaceFile == null ? null : workspaceFile.toAbsolutePath().normalize().getParent();
+        String text;
+        try {
+            text = (parent == null ? absolute : parent.relativize(absolute)).toString().replace('\\', '/');
+        } catch (final IllegalArgumentException e) {
+            text = absolute.toString();
+        }
+        return text.isEmpty() ? "." : text + "/";
+    }
+
+    /**
+     * Tells whether a run failed, as on the command line: an application failed, the system overview could not be
+     * written, or the written overview has error findings.
+     *
+     * @param result the result of the run
+     * @return {@code true} if it failed
+     */
+    static boolean failed(final WorkspaceResult result) {
+        return !result.successful();
+    }
+
+    /** The typographic characters of a text in ASCII, as the command line writes them. */
+    private static String ascii(final String text) {
+        return text == null ? "" : text.replace("–", "-").replace("—", "-").replace("…", "...").replace("→", "->");
     }
 
     private static Throwable rootCause(final Throwable throwable) {

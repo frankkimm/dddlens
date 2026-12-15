@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System – report</title>
+<style>
+  body { margin: 0; padding: 16px; font-family: Helvetica, Arial, sans-serif; color: #222222; }
+  h1 { font-size: 20px; }
+  h2 { font-size: 16px; margin-top: 24px; }
+  table { border-collapse: collapse; }
+  th, td { text-align: left; vertical-align: top; padding: 4px 12px 4px 0; border-bottom: 1px solid #dddddd; }
+  td.error { color: #b00020; }
+  code { font-size: 13px; }
+  .figure { overflow: auto; }
+  .figure img { max-width: none; border: 1px solid #dddddd; }
+  .switch label { margin-right: 12px; }
+  ul { margin: 0; padding-left: 18px; }
+  a { color: #0b5cad; }
+</style>
+</head>
+<body>
+<h1>System – report</h1>
+<h2>Summary</h2>
+<p>5 application(s), 3 external system(s), 6 connection(s), 5 relationship(s), 0 error(s), 3 warning(s), 8 note(s)</p>
+<h2>Diagrams</h2>
+<p class="switch">Rendering: <label><input type="radio" name="rendering" value="default" checked> PlantUML</label> <label><input type="radio" name="rendering" value="alternative"> nomnoml</label></p>
+<h3>System – components</h3>
+<div class="figure">
+<a href="system-components.plantuml.svg" data-default="system-components.plantuml.svg" data-alternative="system-components.svg"><img src="system-components.plantuml.svg" alt="System – components" data-default="system-components.plantuml.svg" data-alternative="system-components.svg"></a>
+<p><a href="system-components.puml">PlantUML</a> · <a href="system-components.html">interactive (nomnoml)</a></p>
+</div>
+<h3>System – context map</h3>
+<div class="figure">
+<a href="system-context-map.plantuml.svg" data-default="system-context-map.plantuml.svg" data-alternative="system-context-map.svg"><img src="system-context-map.plantuml.svg" alt="System – context map" data-default="system-context-map.plantuml.svg" data-alternative="system-context-map.svg"></a>
+<p><a href="system-context-map.puml">PlantUML</a> · <a href="system-context-map.html">interactive (nomnoml)</a></p>
+</div>
+<script>
+  document.querySelectorAll('input[name="rendering"]').forEach(function (choice) {
+    choice.addEventListener('change', function () {
+      document.querySelectorAll('[data-alternative]').forEach(function (element) {
+        var path = element.getAttribute('data-' + choice.value);
+        element.setAttribute(element.tagName === 'IMG' ? 'src' : 'href', path);
+      });
+    });
+  });
+</script>
+<h2>Participants</h2>
+<table>
+<tr><th>Name</th><th>Kind</th><th>Status</th><th>Bounded contexts</th><th>offers</th><th>uses</th></tr>
+<tr><td>bank</td><td>partner</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>invoicing</td><td>application</td><td>analysed</td><td>invoicing</td><td><ul><li>com.example.invoicing.application.steps.InvoiceStep</li></ul></td><td><ul><li>com.example.invoicing.adapter.out.ledger.LedgerClient</li></ul></td></tr>
+<tr><td>ledger</td><td>application</td><td>analysed</td><td>ledger</td><td><ul><li>com.example.ledger.web.BookingsController</li></ul></td><td></td></tr>
+<tr><td>ledger database</td><td>database</td><td>found in the code: JPA</td><td></td><td></td><td></td></tr>
+<tr><td>order-adapters</td><td>application</td><td>analysed</td><td>order-adapters</td><td><ul><li>com.example.shop.api.rest.OrdersApi</li></ul></td><td><ul><li>com.example.shop.adapter.out.payment.PaymentRestClient</li></ul></td></tr>
+<tr><td>order-adapters database</td><td>database</td><td>found in the code: JPA</td><td></td><td></td><td></td></tr>
+<tr><td>payment</td><td>application</td><td>analysed</td><td>payment</td><td><ul><li>com.example.payment.api.rest.PaymentApi</li></ul></td><td><ul><li>com.example.payment.adapter.out.bank.BankRestClient</li></ul></td></tr>
+<tr><td>shop-web</td><td>application</td><td>analysed</td><td>shop-web</td><td></td><td><ul><li>OrdersApiClient</li><li>OrdersService</li><li>PaymentsStore</li></ul></td></tr>
+</table>
+<h2>Offered HTTP interfaces</h2>
+<table>
+<tr><th>application</th><th>Adapter</th><th>Kind</th><th>Endpoints</th></tr>
+<tr><td>ledger</td><td>com.example.ledger.web.BookingsController</td><td>rest</td><td><ul><li>PUT /bookings/{id}</li><li>GET /bookings</li></ul></td></tr>
+</table>
+<h2>Databases</h2>
+<table>
+<tr><th>application</th><th>Name</th><th>Access</th><th>Evidence</th></tr>
+<tr><td>ledger</td><td>ledger database</td><td>JPA</td><td>Booking</td></tr>
+<tr><td>order-adapters</td><td>order-adapters database</td><td>JPA</td><td>OrderEntity, OrderLineEntity</td></tr>
+</table>
+<h2>Connections</h2>
+<table>
+<tr><th>from</th><th>to</th><th>Source</th></tr>
+<tr><td>invoicing · LedgerClient</td><td>ledger · BookingsController</td><td>derived: <ul><li>PUT /bookings/{id} (book → book)</li></ul></td></tr>
+<tr><td>order-adapters · PaymentRestClient</td><td>payment · PaymentApi</td><td>derived: <ul><li>POST /payments (pay → pay)</li></ul></td></tr>
+<tr><td>payment · BankRestClient</td><td>bank</td><td>declared, line 48, column 5</td></tr>
+<tr><td>shop-web · OrdersService</td><td>order-adapters · OrdersApi</td><td>derived: <ul><li>GET /orders/{id} (order → getOrder)</li></ul></td></tr>
+<tr><td>shop-web · PaymentsStore</td><td>payment · PaymentApi</td><td>derived: <ul><li>POST /payments (pay → pay)</li></ul></td></tr>
+<tr><td>shop-web · placeOrder.</td><td>order-adapters · OrdersApi</td><td>derived: <ul><li>POST /orders (placeOrder$ → placeOrder)</li></ul></td></tr>
+</table>
+<h2>Relationships of the context map</h2>
+<table>
+<tr><th>from</th><th>to</th><th>Kind</th><th>Origin</th><th>Evidence</th><th>overridden</th></tr>
+<tr><td>invoicing (D)</td><td>ledger (U)</td><td></td><td>none</td><td></td><td></td></tr>
+<tr><td>order-adapters (D)</td><td>payment (U)</td><td>Anticorruption Layer</td><td>suggested</td><td><ul><li>PaymentClientAdapter translates with PaymentMapper</li><li>models of PaymentRestClient do not appear in PaymentPort</li></ul></td><td></td></tr>
+<tr><td>payment (D)</td><td>bank (U)</td><td>Conformist</td><td>suggested</td><td><ul><li>BankPort.transfer uses Transfer</li></ul></td><td></td></tr>
+<tr><td>shop-web (D)</td><td>order-adapters (U)</td><td></td><td>none</td><td></td><td></td></tr>
+<tr><td>shop-web (D)</td><td>payment (U)</td><td></td><td>none</td><td></td><td></td></tr>
+</table>
+<h2>Frontends</h2>
+<h3>shop-web</h3>
+<p>Overview of the frontend: <a href="frontend-shop-web.html">nomnoml</a> · <a href="frontend-shop-web.plantuml.svg">PlantUML</a></p>
+<p>5 routes, 4 calls of interfaces, 3 of them matched with an operation</p>
+<p>Packages used whose code is missing</p>
+<ul><li>@acme/design-system</li></ul><p>Descriptions of interfaces</p>
+<ul><li>Orders API → order-adapters</li><li>Payment API → payment</li></ul><table>
+<tr><th>Route</th><th>Component</th><th>Calls</th><th>Findings</th><th>Diagram</th></tr>
+<tr><td>/</td><td>→ /orders</td><td>0</td><td></td><td></td></tr>
+<tr><td>/orders</td><td>OrdersPage</td><td>1</td><td>unresolved-call src/app/core/gateway.ts:10</td><td><a href="route-shop-web-orders.html">nomnoml</a> · <a href="route-shop-web-orders.plantuml.svg">PlantUML</a></td></tr>
+<tr><td>/orders/:id</td><td>OrderDetailPage</td><td>1</td><td></td><td><a href="route-shop-web-orders-id.html">nomnoml</a> · <a href="route-shop-web-orders-id.plantuml.svg">PlantUML</a></td></tr>
+<tr><td>/checkout</td><td></td><td>0</td><td></td><td></td></tr>
+<tr><td>/checkout</td><td>CheckoutPage</td><td>3</td><td></td><td><a href="route-shop-web-checkout.html">nomnoml</a> · <a href="route-shop-web-checkout.plantuml.svg">PlantUML</a></td></tr>
+</table>
+<table>
+<tr><th>Category</th><th>Location</th><th>Reason</th></tr>
+<tr><td>unresolved-call</td><td>src/app/core/gateway.ts:10</td><td>the address is not known from the code: url</td></tr>
+<tr><td>unused-operation</td><td>listOrders</td><td>in the specification of order-adapters, no call of the frontend uses it</td></tr>
+<tr><td>no-endpoint</td><td>listOrders</td><td>order-adapters has no endpoint for GET /orders</td></tr>
+</table>
+<h2>Findings</h2>
+<table>
+<tr><th>Severity</th><th>Category</th><th>application</th><th>Subject</th><th>Message</th></tr>
+<tr><td>warning</td><td>DDDLENS-184 contract-operation-without-endpoint</td><td>ledger</td><td>monthlyReport</td><td>ledger carries out GET /reports/{month} of Reports API nowhere in its code; implement it or remove it from the specification</td></tr>
+<tr><td>warning</td><td>DDDLENS-184 contract-operation-without-endpoint</td><td>order-adapters</td><td>listOrders</td><td>order-adapters carries out GET /api/orders of Orders API nowhere in its code; implement it or remove it from the specification</td></tr>
+<tr><td>warning</td><td>DDDLENS-191 consumed-contract-without-client</td><td>invoicing</td><td>Archive API</td><td>invoicing names Archive API under consumesApis, but none of its clients calls an operation of it; check the client or remove the entry</td></tr>
+<tr><td>info</td><td>interface-without-consumer</td><td>invoicing</td><td>com.example.invoicing.application.steps.InvoiceStep</td><td>invoicing offers com.example.invoicing.application.steps.InvoiceStep, but no relation of the system reaches it</td></tr>
+<tr><td>info</td><td>relation-without-kind</td><td>invoicing</td><td>invoicing -&gt; ledger</td><td>neither declared nor suggested</td></tr>
+<tr><td>info</td><td>relation-without-kind</td><td>shop-web</td><td>shop-web -&gt; order-adapters</td><td>neither declared nor suggested</td></tr>
+<tr><td>info</td><td>relation-without-kind</td><td>shop-web</td><td>shop-web -&gt; payment</td><td>neither declared nor suggested</td></tr>
+<tr><td>info</td><td>DDDLENS-185 endpoint-without-contract</td><td>ledger</td><td>GET /bookings</td><td>ledger offers GET /bookings (BookingsController.list), which no specification it provides describes; add it to the specification or check whether others are meant to call it</td></tr>
+<tr><td>info</td><td>DDDLENS-186 contract-unused</td><td>ledger</td><td>Reports API</td><td>Reports API is used by no client, step of a process or frontend; name its users under consumesApis or check whether it is still needed</td></tr>
+<tr><td>info</td><td>DDDLENS-187 contract-without-provider</td><td></td><td>Archive API</td><td>Archive API is offered by no analysed application; list it under apis of the application that offers it</td></tr>
+<tr><td>info</td><td>DDDLENS-187 contract-without-provider</td><td></td><td>Bank API</td><td>Bank API is offered by no analysed application; list it under apis of the application that offers it</td></tr>
+</table>
+
+</body>
+</html>

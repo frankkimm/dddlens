@@ -181,7 +181,13 @@ public enum FindingCategory {
      * A pattern of the configuration of processes matches nothing: pattern, section.
      */
     PROCESS_PATTERN_UNUSED("DDDLENS-152", Severity.INFO, Severity.WARNING,
-        "The pattern {0} under processes.{1} matches nothing.");
+        "The pattern {0} under processes.{1} matches nothing."),
+    /**
+     * A class serves an inbound interface outside the packages of inbound adapters and is taken as one: class.
+     */
+    ADAPTER_OUTSIDE_PACKAGE("DDDLENS-153", Severity.INFO, Severity.INFO,
+        "{0} offers an interface but lies outside the package of inbound adapters; set adapters.in.package to"
+            + " classify it explicitly.");
 
     private final String code;
     private final Severity defaultSeverity;

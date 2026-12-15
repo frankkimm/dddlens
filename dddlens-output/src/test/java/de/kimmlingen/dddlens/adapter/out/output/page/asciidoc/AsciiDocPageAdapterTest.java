@@ -113,4 +113,18 @@ class AsciiDocPageAdapterTest {
             Section.of(SectionId.FINDINGS, List.of(new Block.Group(Text.of(TextKey.ENVIRONMENT_GROUP, "dev", "2"),
                 List.of(table))), List.of()).orElseThrow()));
     }
+
+    @Test
+    @DisplayName("shows the parts of a cell one after the other, a cell of one part as before")
+    void shouldShowThePartsOfACell() {
+        final Block.Table table = new Block.Table(List.of(Text.of(TextKey.COL_LINKS)), List.of(
+            List.of(Cell.joined(List.of(Cell.of("Wiki").linked("https://wiki.example.com/order"), Cell.of("Runbook")
+                .linked("https://wiki.example.com/run"), Cell.code("x")))),
+            List.of(Cell.joined(List.of(Cell.of("Wiki").linked("https://wiki.example.com/order"))))));
+        final Page parts = new Page("parts", Text.literal("Parts"), new PageHeader("parts", null, null, null), List.of(
+            Section.of(SectionId.FINDINGS, List.of(table), List.of()).orElseThrow()));
+
+        assertThat(adapter.render(parts, new PageContext("en", 1, null, null, null)).content()).contains("link:https://wiki.example.com/order[Wiki], link:https://wiki.example.com/run[Runbook], `+x+`",
+            "|link:https://wiki.example.com/order[Wiki]\n");
+    }
 }

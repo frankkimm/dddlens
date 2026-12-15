@@ -213,6 +213,16 @@ final class CodeTypes implements AutoCloseable {
         }
     }
 
+    /**
+     * Returns the direct supertypes of a type that cannot be found, from its class file.
+     *
+     * @param type the type
+     * @return binary names of the missing superclass and interfaces; empty if there are none
+     */
+    List<String> missingDirectSupertypes(final TypeDescription type) {
+        return directSupertypes(type).stream().filter(name -> describe(name).isEmpty()).toList();
+    }
+
     private List<String> directSupertypes(final TypeDescription type) {
         final List<String> names = new ArrayList<>();
         try {

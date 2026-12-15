@@ -89,6 +89,7 @@ class "⟦app:app⟧ DeploymentDiscoveryService" as C_DeploymentDiscoveryService
 }
 class "⟦app:app⟧ DeploymentService" as C_DeploymentService <<ApplicationService>> {
   {field} + SystemModel apply(Workspace, SystemModel)
+  {field} + Catalog catalog(Workspace)
   {field} + SourceCopies copies(Workspace)
   {field} + void forget()
   {field} + DeploymentOutcome prepare(Workspace, Path, boolean)
@@ -122,9 +123,11 @@ class "⟦app:app⟧ SystemOverviewService" as C_SystemOverviewService <<Applica
   {field} + SystemResult create(Workspace, Collection)
   {field} + SystemResult create(Workspace, Collection, List)
   {field} + SystemResult create(Workspace, Collection, List, Map)
+  {field} + SystemResult create(Workspace, Collection, List, ContractReading)
   {field} + Optional<SystemModel> model(Workspace, Collection)
   {field} + Optional<SystemModel> model(Workspace, Collection, List)
   {field} + Optional<SystemModel> model(Workspace, Collection, List, Map)
+  {field} + Optional<SystemModel> model(Workspace, Collection, List, ContractReading)
   {field} + DeploymentOutcome prepareDeployment(Workspace, Path, boolean)
 }
 C_AnalyzeWorkspaceUseCase --> C_DeploymentDiscoveryService

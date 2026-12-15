@@ -14,7 +14,7 @@ const GROUPS: Record<ElementKind, TextKey> = {
   ENVIRONMENT: 'ops.searchEnvironments', DELIVERY: 'ops.searchDeliveries', RESOURCE: 'ops.searchResources',
   CHART: 'ops.searchCharts', VALUES_FILE: 'ops.searchValues', CATALOG_ENTRY: 'ops.searchCatalog',
   PRODUCT_SYSTEM: 'ops.searchProductSystems', BUSINESS_AREA: 'ops.searchBusinessAreas', CATALOG_API: 'ops.searchCatalogApis',
-  PROCESS_DELIVERY: 'ops.searchProcessDeliveries', PROPERTY: 'ops.searchProperties',
+  PROCESS_DELIVERY: 'ops.searchProcessDeliveries', PROPERTY: 'ops.searchProperties', RELATION: 'relations',
 };
 
 /**
@@ -33,7 +33,7 @@ export const KINDS: Record<Exclude<ElementKind, 'TYPE'>, TextKey> = {
   ENVIRONMENT: 'hitEnvironment', DELIVERY: 'hitDelivery', RESOURCE: 'hitResource', CHART: 'hitChart',
   VALUES_FILE: 'hitValuesFile', CATALOG_ENTRY: 'hitCatalogEntry', PRODUCT_SYSTEM: 'hitProductSystem',
   BUSINESS_AREA: 'hitBusinessArea', CATALOG_API: 'hitCatalogApi', PROCESS_DELIVERY: 'hitProcessDelivery',
-  PROPERTY: 'hitProperty',
+  PROPERTY: 'hitProperty', RELATION: 'hitRelation',
 };
 
 /**

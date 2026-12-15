@@ -1,0 +1,37 @@
+# Texts of the slim overview images (docs/images/dddlens-overview-slim*.svg): key, English text, German text,
+# separated by tabs. An empty text leaves the element out. After a change run java scripts/OverviewSlim.java.
+aria	dddlens overview – your microservices through a DDD lens, zoomed out to the whole system and in to the aggregate: it reads code in Java and TypeScript, BPMN processes, contracts (OpenAPI, AsyncAPI and the catalogue), operations (Argo CD, Helm, Kubernetes) and configuration from Git, also offline; builds one model of roles, architecture and system; and shows diagrams, the web UI, a report with findings, a diff and an export. Its state lives in Git, without a database. It runs as a Maven plugin, on the command line, as a web UI and in a container.	dddlens im Überblick – Microservices unter der DDD-Lupe, vom Gesamtsystem bis zum Aggregat: liest Code in Java und TypeScript, BPMN-Prozesse, Verträge (OpenAPI, AsyncAPI und den Katalog), den Betrieb (Argo CD, Helm, Kubernetes) und die Konfiguration aus Git, auch offline; baut ein Modell aus Rollen, Architektur und System; und zeigt Diagramme, die Web-UI, einen Bericht mit Befunden, einen Diff und einen Export. Sein Stand liegt in Git, ohne Datenbank. Es läuft als Maven-Plugin, auf der Kommandozeile, als Web-UI und im Container.
+slogan1	Your microservices through a DDD lens:	Microservices unter der DDD-Lupe:
+slogan2	zoom out to the whole system,	herauszoomen aufs Gesamtsystem,
+slogan3	zoom in to the aggregate.	hineinzoomen bis zum Aggregat.
+subline1	Generated diagrams on every level: domain,	Generierte Diagramme auf jeder Ebene: Fachlichkeit,
+subline2	processes and operations, read from Git.	Prozesse und Betrieb, gelesen aus Git.
+reads	READS	LIEST
+readsSub	from Git, also offline	aus Git, auch offline
+code	Code	Code
+codeSub	Java · TypeScript	Java · TypeScript
+bpmn	BPMN processes	BPMN-Prozesse
+bpmnSub		
+contract	Contracts	Verträge
+contractSub	OpenAPI · AsyncAPI · catalogue	OpenAPI · AsyncAPI · Katalog
+ops	Operations	Betrieb
+opsSub	Argo CD · Helm · Kubernetes	Argo CD · Helm · Kubernetes
+config	Configuration	Konfiguration
+configSub	YAML · properties	YAML · Properties
+model	ONE MODEL	EIN MODELL
+roles	roles	Rollen
+architecture	architecture	Architektur
+system	system	System
+git	state in Git	Stand in Git
+gitSub	no database	keine Datenbank
+shows	SHOWS	ZEIGT
+diagram	Diagrams	Diagramme
+web	Web UI	Web-UI
+report	Report & findings	Bericht und Befunde
+diff	Diff	Diff
+export	Export	Export
+run	RUNS AS	LÄUFT ALS
+maven	Maven plugin	Maven-Plugin
+cli	Command line	Kommandozeile
+ui	Web UI	Web-UI
+container	Container	Container

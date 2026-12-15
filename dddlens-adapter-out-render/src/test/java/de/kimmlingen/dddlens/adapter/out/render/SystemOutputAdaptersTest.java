@@ -2,6 +2,7 @@ package de.kimmlingen.dddlens.adapter.out.render;
 
 import de.kimmlingen.dddlens.domain.adapter.HttpEndpoint;
 import de.kimmlingen.dddlens.domain.adapter.Operation;
+import de.kimmlingen.dddlens.domain.api.ApiSpecification;
 import de.kimmlingen.dddlens.domain.catalog.Catalog;
 import de.kimmlingen.dddlens.domain.context.Classification;
 import de.kimmlingen.dddlens.domain.deployment.DeploymentModel;
@@ -16,10 +17,15 @@ import de.kimmlingen.dddlens.domain.system.InterfaceRelation.Derived;
 import de.kimmlingen.dddlens.domain.system.InterfaceRelation.End;
 import de.kimmlingen.dddlens.domain.system.InterfaceRelation.OperationMatch;
 import de.kimmlingen.dddlens.domain.system.KindSuggestion;
+import de.kimmlingen.dddlens.domain.system.MemberRef;
 import de.kimmlingen.dddlens.domain.system.OfferedInterface;
 import de.kimmlingen.dddlens.domain.system.RelationKind;
 import de.kimmlingen.dddlens.domain.system.SourceLocation;
+import de.kimmlingen.dddlens.domain.system.SystemColor;
+import de.kimmlingen.dddlens.domain.system.SystemContracts;
 import de.kimmlingen.dddlens.domain.system.SystemFinding;
+import de.kimmlingen.dddlens.domain.system.SystemGroups;
+import de.kimmlingen.dddlens.domain.system.SystemMembership;
 import de.kimmlingen.dddlens.domain.system.SystemModel;
 import de.kimmlingen.dddlens.domain.system.SystemParticipant.ApplicationParticipant;
 import de.kimmlingen.dddlens.domain.system.SystemParticipant.ExternalParticipant;
@@ -47,6 +53,8 @@ class SystemOutputAdaptersTest {
     static final TypeRef PAYMENT_CLIENT = TypeRef.of("com.example.order.adapter.out.PaymentRestClient");
     static final TypeRef BANK_CLIENT = TypeRef.of("com.example.payment.adapter.out.BankRestClient");
     static final TypeRef AUDIT_CLIENT = TypeRef.of("com.example.payment.adapter.out.AuditClient");
+
+    static final TypeRef REPORT_CLIENT = TypeRef.of("com.example.payment.restclients.ReportClient");
     static final TypeRef ADAPTER = TypeRef.of("com.example.Adapter");
 
     @TempDir
@@ -68,7 +76,10 @@ class SystemOutputAdaptersTest {
                 new ApplicationParticipant("payment", null,
                     List.of(new OfferedInterface("payment", PAYMENT_API, ADAPTER, List.of(pay))),
                     List.of(new UsedInterface("payment", BANK_CLIENT, ADAPTER, List.of(), List.of()),
-                        new UsedInterface("payment", AUDIT_CLIENT, ADAPTER, List.of(), List.of()))),
+                        new UsedInterface("payment", AUDIT_CLIENT, ADAPTER, List.of(), List.of()),
+                        // a client in a package of a layered application, named by its configuration key
+                        new UsedInterface("payment", REPORT_CLIENT, REPORT_CLIENT, List.of(), List.of(), null, null,
+                            null, "reporting"))),
                 new ApplicationParticipant("archive", "build failed", null, null),
                 new ExternalParticipant(new ExternalSystem("shop", ExternalSystem.Kind.FRONTEND, "Web <shop>")),
                 new ExternalParticipant(new ExternalSystem("bank", ExternalSystem.Kind.PARTNER, null))),
@@ -105,9 +116,11 @@ class SystemOutputAdaptersTest {
             "[shop] --> [<lollipop> OrdersApi]", "[payment] - [<client> AuditClient]",
             "[<client> AuditClient] -> [<socket> AuditClient?]", "[<LG> Legend |",
             "-> derived from the code", "- - -> declared in the workspace file",
-            "X? — client without matching interface");
+            "[<client> ReportClient] -> [<socket> reporting?]",
+            "X? — client without matching interface; X is the partner system of its configuration, else the client");
         assertThat(read("system-components.puml")).startsWith("@startuml").contains("<<partner>>",
-            "<<not analysed>>", "interface \"AuditClient?\" <<unresolved>>", " ..> ", " --> ").endsWith("@enduml\n");
+            "<<not analysed>>", "interface \"AuditClient?\" <<unresolved>>", "interface \"reporting?\" <<unresolved>>",
+            " ..> ", " --> ").endsWith("@enduml\n");
         assertThat(read("system-context-map.nomnoml")).contains(
             "[order] D --> U ACL? [payment]", "ACL — Anticorruption Layer", "? — suggested by dddlens, not declared",
             "[<context> Bounded context (application)]", "#spacing: 120",
@@ -134,6 +147,20 @@ class SystemOutputAdaptersTest {
             "<td class=\"error\">error</td>", "unmatched-client");
         assertThat(new SystemReportAdapter().write(new SystemModel(null, null, null, null), settings("en")))
             .content(StandardCharsets.UTF_8).contains("No findings.");
+    }
+
+    @Test
+    @DisplayName("leaves out sections without content, such as the contracts without message channels")
+    void shouldLeaveOutEmptySections() throws IOException {
+        final SystemContracts contracts = new SystemContracts(Map.of("order", List.of(new ApiSpecification(
+            "order-api", "order-api.yaml", List.of(), List.of(), List.of(), List.of()))), List.of(), List.of());
+        final SystemModel system = new SystemModel(null, null, null, null, null, null, null, contracts);
+
+        final String html = Files.readString(new SystemReportAdapter().write(system, settings("en")),
+            StandardCharsets.UTF_8);
+
+        assertThat(html).doesNotContain("<h2>Contracts</h2>", "<h2>Connections</h2>", "<h2>Relationships</h2>",
+            "<th>").contains("No findings.");
     }
 
     @Test
@@ -164,6 +191,65 @@ class SystemOutputAdaptersTest {
         assertThat(read("system-components.puml")).contains("p2 .[#9E9E9E,dashed].> p3");
         assertThat(Files.readString(report, StandardCharsets.UTF_8)).contains("<th>Einstufung</th>",
             "<th>Bounded Contexts</th>", "<td>core</td>", "<td>geplant — keys</td>");
+    }
+
+    @Test
+    @DisplayName("umrandet die Kästen in der Farbe ihres Systems und nennt die Systeme in der Legende")
+    void shouldOutlineBoxesInTheColorOfTheirSystem() throws IOException {
+        final SystemMembership billing = new SystemMembership("billing", "Billing", SystemMembership.Origin.CATALOG,
+            SystemColor.at(0));
+        final SystemMembership shop = new SystemMembership("shop", "shop", SystemMembership.Origin.WORKSPACE,
+            SystemColor.at(1));
+        final SystemModel system = system().withGroups(new SystemGroups(List.of(billing, shop), Map.of(
+            MemberRef.application("payment"), billing, MemberRef.external("bank"), billing,
+            MemberRef.application("order"), shop, MemberRef.frontend("shop"), shop)), List.of());
+
+        new SystemDiagramAdapter().write(system, settings("en"));
+        final Path report = new SystemReportAdapter().write(system, settings("en"));
+
+        assertThat(read("system-components.nomnoml")).contains(
+            "#.applications0: fill=#D5E8D4 bold stroke=#0A47B5", "#.applications1: fill=#D5E8D4 bold stroke=#853D00",
+            "#.frontends1: fill=#DAE8FC bold stroke=#853D00", "#.partners0: fill=#EAEAEA bold stroke=#0A47B5",
+            "[<applications0> payment]", "[<applications1> order]", "[<frontends1> shop]", "[<partners0> bank]",
+            "[<notanalysed> archive]", "#.LGs0: fill=#FFFFFF stroke=#0A47B5 bold", "[<LGs0> Billing]",
+            "[<LGs1> shop]", "[<LGnone> without system]",
+            "Each box is a bounded context of its own; the color of its outline shows the system it belongs to");
+        assertThat(read("system-context-map.nomnoml")).contains("#.contexts0: fill=#D5E8D4 bold stroke=#0A47B5",
+            "[<contexts0> payment]", "[<contexts1> order]", "[<LGs0> Billing]");
+        // the outline of a box in a system is 3 px wide through the style of its hidden stereotype
+        assertThat(read("system-components.puml")).contains("#D5E8D4;line:0A47B5\n",
+            "#DAE8FC;line:853D00\n", "|<#FFFFFF> <color:#0A47B5>**Billing**</color> |",
+            "|<#FFFFFF> <color:#853D00>**shop**</color> |", "|<#FFFFFF> without system |",
+            ".outlined {\n  LineThickness 3\n}", "hide <<outlined>> stereotype", "\"payment\" <<outlined>> as ");
+        assertThat(read("system-context-map.puml")).contains("|<#FFFFFF> <color:#0A47B5>**Billing**</color> |",
+            "#D5E8D4;line:0A47B5\n", "#D5E8D4;line:853D00\n", "<<outlined>> as ").doesNotContain("line.bold");
+        // the systems are a section of the system page of the page model, not of the report
+        assertThat(Files.readString(report, StandardCharsets.UTF_8)).doesNotContain("<code>#0A47B5</code>");
+    }
+
+    @Test
+    @DisplayName("umrandet ein geplantes System gestrichelt in der Farbe seines Systems")
+    void shouldOutlinePlannedSystemDashed() throws IOException {
+        final SystemMembership registry = new SystemMembership("registry", "registry",
+            SystemMembership.Origin.WORKSPACE, SystemColor.at(2));
+        final SystemModel system = new SystemModel(List.of(
+            new ApplicationParticipant("order", null, null, null, Classification.CORE, null),
+            new ExternalParticipant(new ExternalSystem("registry", ExternalSystem.Kind.PARTNER, "keys",
+                Classification.GENERIC, SystemStatus.PLANNED))),
+            List.of(new InterfaceRelation(new End("order", null), new End("registry", null), new Declared(null))),
+            List.of(new ContextRelation("order", "registry", null, Origin.NONE, null, null)), null)
+            .withGroups(new SystemGroups(List.of(registry), Map.of(MemberRef.external("registry"), registry)),
+                List.of());
+
+        new SystemDiagramAdapter().write(system, settings("en"));
+
+        assertThat(read("system-context-map.nomnoml")).contains("#.planneds2: fill=#F5F5F5 dashed stroke=#0F5E12",
+            "[<planneds2> registry | «generic» (planned)]", "[<core> order | «core»]", "[<LGnone> without system]");
+        // the dash comes from the style of the hidden stereotype; the core domain without system keeps its bold line
+        assertThat(read("system-context-map.puml")).contains("<<outlineddashed>> as ", "#F5F5F5;line:0F5E12;text:757575",
+            "  LineThickness 3\n  LineStyle 7-7", "#A9D18E;line.bold");
+        assertThat(read("system-components.puml")).contains("<<outlineddashed>> as ",
+            "#F5F5F5;line:0F5E12;text:757575");
     }
 
     @Test

@@ -297,9 +297,11 @@ progress: WorkspaceProgress
 + SystemResult create(Workspace, Collection)
 + SystemResult create(Workspace, Collection, List)
 + SystemResult create(Workspace, Collection, List, Map)
++ SystemResult create(Workspace, Collection, List, ContractReading)
 + Optional<SystemModel> model(Workspace, Collection)
 + Optional<SystemModel> model(Workspace, Collection, List)
 + Optional<SystemModel> model(Workspace, Collection, List, Map)
++ Optional<SystemModel> model(Workspace, Collection, List, ContractReading)
 + DeploymentOutcome prepareDeployment(Workspace, Path, boolean)
 ]
 // !!! de.kimmlingen.dddlens.domain.context.PartitionRelationDerivation !!!
@@ -332,6 +334,7 @@ progress: WorkspaceProgress
 [<DS> ⟦d:dom⟧ SystemAssembler <<DomainService>> |
 + SystemModel assemble(Workspace, Collection)
 + SystemModel assemble(Workspace, Collection, Map)
++ SystemModel assemble(Workspace, Collection, Map, ClientSpecifications)
 ]
 [<AF> SystemParticipant.ApplicationParticipant <<Model>>|
 // !!! de.kimmlingen.dddlens.domain.system.SystemParticipant$ApplicationParticipant !!!
@@ -366,6 +369,7 @@ models: List<TypeRef>
 target: String
 name: String
 resilience: ClientResilience
+configKey: String
 ]
 // !!! de.kimmlingen.dddlens.domain.context.Classification !!!
 [<V> ⟦d:dom⟧ Classification <<Enum>> |

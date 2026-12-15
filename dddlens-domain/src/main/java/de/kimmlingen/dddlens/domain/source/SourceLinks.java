@@ -1,6 +1,8 @@
 package de.kimmlingen.dddlens.domain.source;
 
 import java.net.URI;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.Matcher;
@@ -14,6 +16,40 @@ import java.util.regex.Pattern;
 public final class SourceLinks {
 
     private static final Pattern SCP = Pattern.compile("^(?:[^@/]+@)?([^:/]+):(?!//)(.+)$");
+
+    /** Web view of a file on GitHub: {@code <repository>/blob/<ref>/<path>}. */
+    private static final Pattern GITHUB_FILE = Pattern.compile("^(https?://[^/]+/[^/]+/[^/]+)/blob/([^/]+)/(.+)$");
+
+    /** Web view of a file on GitLab, in groups of any depth: {@code <repository>/-/blob/<ref>/<path>}. */
+    private static final Pattern GITLAB_FILE = Pattern.compile("^(https?://[^/]+/.+?)/-/blob/([^/]+)/(.+)$");
+
+    /** Web view of a file on Bitbucket Data Center: {@code /projects/<p>/repos/<r>/browse/<path>}. */
+    private static final Pattern SERVER_FILE = Pattern.compile(
+        "^(https?://[^/]+(?:/[^/]+)*?)/projects/([^/]+)/repos/([^/]+)/browse/(.+)$");
+
+    /**
+     * A file of a repository as a web view addresses it.
+     *
+     * @param repository address of the repository to fetch, e.g. {@code https://github.com/org/repo}
+     * @param ref        branch, tag or commit; {@code null} if the address names none, i.e. the default branch
+     * @param path       path of the file inside the repository, without leading slash
+     */
+    public record WebLocation(String repository, String ref, String path) {
+
+        /**
+         * Checks the parts.
+         *
+         * @param repository address of the repository, not blank
+         * @param ref        branch, tag or commit; {@code null} or blank for the default branch, kept as {@code null}
+         * @param path       path of the file, not blank
+         */
+        public WebLocation {
+            if (repository == null || repository.isBlank() || path == null || path.isBlank()) {
+                throw new IllegalArgumentException("A web location needs a repository and a path");
+            }
+            ref = ref == null || ref.isBlank() ? null : ref;
+        }
+    }
 
     private SourceLinks() {
     }
@@ -134,6 +170,56 @@ public final class SourceLinks {
             case AZURE_DEVOPS -> base + "?path=/" + file + "&version=GC" + commit + (lined ? "&line=" + line
                 + "&lineEnd=" + line + "&lineStartColumn=1&lineEndColumn=1" : "");
         });
+    }
+
+    /**
+     * Splits the address of a file in the web view of a hosting service into repository, ref and path, the reverse
+     * of {@link #hosted}: GitHub {@code …/blob/<ref>/<path>}, GitLab {@code …/-/blob/<ref>/<path>} and Bitbucket
+     * Data Center {@code …/projects/<P>/repos/<r>/browse/<path>[?at=<ref>]}, whose repository is fetched at
+     * {@code …/scm/<p>/<r>.git}. A query and an anchor of the other forms are dropped; the scheme stays, so that the
+     * mapping of repositories matches the address as written, and the path is decoded. In the forms of GitHub and
+     * GitLab the ref is the first segment after {@code blob}: a branch with a slash in its name cannot be told from
+     * the path there.
+     *
+     * @param url the address, e.g. {@code https://github.com/org/repo/blob/main/catalog/apis.yaml}
+     * @return the parts; empty if the address has none of these forms
+     */
+    public static Optional<WebLocation> parse(final String url) {
+        if (url == null) {
+            return Optional.empty();
+        }
+        final String address = url.strip();
+        final int anchor = address.indexOf('#');
+        final String withQuery = anchor < 0 ? address : address.substring(0, anchor);
+        final int question = withQuery.indexOf('?');
+        final String plain = question < 0 ? withQuery : withQuery.substring(0, question);
+        final String query = question < 0 ? "" : withQuery.substring(question + 1);
+        final Matcher server = SERVER_FILE.matcher(plain);
+        if (server.matches()) {
+            String ref = null;
+            for (final String parameter : query.split("&")) {
+                if (parameter.startsWith("at=")) {
+                    ref = URLDecoder.decode(parameter.substring(3), StandardCharsets.UTF_8)
+                        .replaceFirst("^refs/(heads|tags)/", "");
+                }
+            }
+            return Optional.of(new WebLocation(server.group(1) + "/scm/" + server.group(2).toLowerCase(Locale.ROOT)
+                + "/" + server.group(3) + ".git", ref, decoded(server.group(4))));
+        }
+        final Matcher gitlab = GITLAB_FILE.matcher(plain);
+        if (gitlab.matches()) {
+            return Optional.of(new WebLocation(gitlab.group(1), gitlab.group(2), decoded(gitlab.group(3))));
+        }
+        final Matcher github = GITHUB_FILE.matcher(plain);
+        if (github.matches()) {
+            return Optional.of(new WebLocation(github.group(1), github.group(2), decoded(github.group(3))));
+        }
+        return Optional.empty();
+    }
+
+    /** Decodes the escapes of a path ({@code %20}); a plus stays a plus, as in paths of addresses. */
+    private static String decoded(final String path) {
+        return URLDecoder.decode(path.replace("+", "%2B"), StandardCharsets.UTF_8);
     }
 
     /** Turns {@code /scm/<project>/<repo>} into {@code /projects/<project>/repos/<repo>}. */

@@ -14,7 +14,7 @@
 |
 -> derived from the code
 - - -> declared in the workspace file
-X? — client without matching interface
+X? — client without matching interface; X is the partner system of its configuration, else the client
 ]
 [<application> payment]
 [payment] - [<lollipop> PaymentApi]
@@ -24,4 +24,4 @@ X? — client without matching interface
 [shop] - [<client> PaymentRestClient]
 [<client> PaymentRestClient] -> [<lollipop> PaymentApi]
 [payment] - [<client> BankRestClient]
-[<client> BankRestClient] -> [<socket> BankRestClient?]
+[<client> BankRestClient] -> [<socket> bank?]

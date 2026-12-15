@@ -1,0 +1,1402 @@
+{
+  "formatVersion": 1,
+  "systems": [
+    {
+      "name": "billing",
+      "title": "Billing",
+      "origin": "workspace",
+      "color": "#0A47B5"
+    },
+    {
+      "name": "shop",
+      "title": "shop",
+      "origin": "workspace",
+      "color": "#853D00"
+    }
+  ],
+  "participants": [
+    {
+      "name": "bank",
+      "type": "external",
+      "kind": "partner",
+      "system": "billing"
+    },
+    {
+      "name": "fraud-check",
+      "type": "external",
+      "kind": "partner",
+      "status": "planned",
+      "system": "shop"
+    },
+    {
+      "name": "invoicing",
+      "type": "application",
+      "status": "analysed",
+      "boundedContexts": [
+        {
+          "name": "invoicing",
+          "kind": "REGULAR",
+          "implicit": true
+        }
+      ],
+      "offered": [
+        {
+          "interface": "com.example.invoicing.application.steps.InvoiceStep",
+          "adapter": "com.example.invoicing.application.steps.BookInvoiceStep",
+          "operations": [
+            {
+              "name": "type"
+            },
+            {
+              "name": "perform"
+            }
+          ]
+        },
+        {
+          "interface": "com.example.invoicing.application.steps.InvoiceStep",
+          "adapter": "com.example.invoicing.application.steps.CheckInvoiceStep",
+          "operations": [
+            {
+              "name": "type"
+            },
+            {
+              "name": "perform"
+            }
+          ]
+        }
+      ],
+      "clients": [
+        {
+          "client": "com.example.invoicing.adapter.out.ledger.LedgerClient",
+          "adapter": "com.example.invoicing.adapter.out.ledger.LedgerAdapter",
+          "operations": [
+            {
+              "name": "book",
+              "http": {
+                "method": "PUT",
+                "path": "/bookings/{id}"
+              }
+            }
+          ],
+          "models": []
+        }
+      ]
+    },
+    {
+      "name": "ledger",
+      "type": "application",
+      "status": "analysed",
+      "boundedContexts": [
+        {
+          "name": "ledger",
+          "kind": "REGULAR",
+          "implicit": true
+        }
+      ],
+      "offered": [
+        {
+          "interface": "com.example.ledger.web.BookingsController",
+          "adapter": "com.example.ledger.web.BookingsController",
+          "kind": "rest",
+          "operations": [
+            {
+              "name": "book",
+              "http": {
+                "method": "PUT",
+                "path": "/bookings/{id}"
+              }
+            },
+            {
+              "name": "list",
+              "http": {
+                "method": "GET",
+                "path": "/bookings"
+              }
+            }
+          ]
+        }
+      ],
+      "clients": [],
+      "database": {
+        "name": "ledger database",
+        "access": [
+          "jpa"
+        ],
+        "evidence": [
+          "com.example.ledger.model.Booking"
+        ]
+      },
+      "system": "billing"
+    },
+    {
+      "name": "ledger database",
+      "type": "external",
+      "kind": "database",
+      "description": "found in the code: JPA"
+    },
+    {
+      "name": "mail",
+      "type": "external",
+      "kind": "partner"
+    },
+    {
+      "name": "order-adapters",
+      "type": "application",
+      "status": "analysed",
+      "classification": "core",
+      "boundedContexts": [
+        {
+          "name": "order-adapters",
+          "kind": "REGULAR",
+          "classification": "core",
+          "implicit": true
+        }
+      ],
+      "offered": [
+        {
+          "interface": "com.example.shop.api.rest.OrdersApi",
+          "adapter": "com.example.shop.adapter.in.rest.OrdersController",
+          "operations": [
+            {
+              "name": "placeOrder",
+              "http": {
+                "method": "POST",
+                "path": "/orders"
+              }
+            },
+            {
+              "name": "getOrder",
+              "http": {
+                "method": "GET",
+                "path": "/orders/{id}"
+              }
+            }
+          ]
+        }
+      ],
+      "clients": [
+        {
+          "client": "com.example.shop.adapter.out.payment.PaymentRestClient",
+          "adapter": "com.example.shop.adapter.out.payment.PaymentClientAdapter",
+          "operations": [
+            {
+              "name": "pay",
+              "http": {
+                "method": "POST",
+                "path": "/payments"
+              }
+            }
+          ],
+          "models": [
+            "com.example.shop.client.payment.model.PaymentRequest",
+            "com.example.shop.client.payment.model.PaymentResponse"
+          ]
+        }
+      ],
+      "database": {
+        "name": "order-adapters database",
+        "access": [
+          "jpa"
+        ],
+        "evidence": [
+          "com.example.shop.adapter.out.persistence.OrderEntity",
+          "com.example.shop.adapter.out.persistence.OrderLineEntity"
+        ]
+      },
+      "system": "shop"
+    },
+    {
+      "name": "order-adapters database",
+      "type": "external",
+      "kind": "database",
+      "description": "found in the code: JPA"
+    },
+    {
+      "name": "payment",
+      "type": "application",
+      "status": "analysed",
+      "classification": "core",
+      "boundedContexts": [
+        {
+          "name": "payment",
+          "kind": "REGULAR",
+          "classification": "core",
+          "implicit": true
+        }
+      ],
+      "offered": [
+        {
+          "interface": "com.example.payment.api.rest.PaymentApi",
+          "adapter": "com.example.payment.adapter.in.rest.PaymentsController",
+          "operations": [
+            {
+              "name": "pay",
+              "http": {
+                "method": "POST",
+                "path": "/payments"
+              }
+            }
+          ]
+        }
+      ],
+      "clients": [
+        {
+          "client": "com.example.payment.adapter.out.bank.BankRestClient",
+          "adapter": "com.example.payment.adapter.out.bank.BankAdapter",
+          "operations": [
+            {
+              "name": "transfer",
+              "http": {
+                "method": "POST",
+                "path": "/transfers"
+              }
+            }
+          ],
+          "models": [
+            "com.example.payment.client.bank.model.Transfer"
+          ]
+        }
+      ],
+      "system": "billing"
+    },
+    {
+      "name": "shop-web",
+      "type": "application",
+      "status": "analysed",
+      "boundedContexts": [
+        {
+          "name": "shop-web",
+          "kind": "REGULAR",
+          "implicit": true
+        }
+      ],
+      "offered": [],
+      "clients": [
+        {
+          "client": "OrdersApiClient",
+          "adapter": "OrdersApiClient",
+          "operations": [
+            {
+              "name": "placeOrder",
+              "http": {
+                "method": "POST",
+                "path": "/api/orders-service/orders"
+              }
+            },
+            {
+              "name": "getOrder",
+              "http": {
+                "method": "GET",
+                "path": "/api/orders-service/orders/{…}"
+              }
+            }
+          ],
+          "models": []
+        },
+        {
+          "client": "OrdersService",
+          "adapter": "OrdersService",
+          "operations": [
+            {
+              "name": "order",
+              "http": {
+                "method": "GET",
+                "path": "/api/orders-service/orders/{…}"
+              }
+            }
+          ],
+          "models": []
+        },
+        {
+          "client": "PaymentsStore",
+          "adapter": "PaymentsStore",
+          "operations": [
+            {
+              "name": "pay",
+              "http": {
+                "method": "POST",
+                "path": "/api/payment-service/payments"
+              }
+            }
+          ],
+          "models": []
+        }
+      ],
+      "system": "shop"
+    }
+  ],
+  "apiContracts": [
+    {
+      "name": "Orders API",
+      "source": "../../../../dddlens-examples/shop-web/api/orders-api.yaml",
+      "version": "1.0.0",
+      "operations": [
+        {
+          "operationId": "placeOrder",
+          "method": "POST",
+          "path": "/orders"
+        },
+        {
+          "operationId": "listOrders",
+          "method": "GET",
+          "path": "/orders"
+        },
+        {
+          "operationId": "getOrder",
+          "method": "GET",
+          "path": "/orders/{id}"
+        }
+      ],
+      "origins": [
+        {
+          "type": "frontend",
+          "frontend": "shop-web"
+        }
+      ],
+      "providers": [
+        {
+          "application": "order-adapters",
+          "declared": false,
+          "analysed": true,
+          "operations": [
+            {
+              "operationId": "placeOrder",
+              "method": "POST",
+              "path": "/orders",
+              "endpoint": "com.example.shop.api.rest.OrdersApi#placeOrder",
+              "endpointPath": "POST /orders",
+              "stage": "withServerBase"
+            },
+            {
+              "operationId": "listOrders",
+              "method": "GET",
+              "path": "/orders"
+            },
+            {
+              "operationId": "getOrder",
+              "method": "GET",
+              "path": "/orders/{id}",
+              "endpoint": "com.example.shop.api.rest.OrdersApi#getOrder",
+              "endpointPath": "GET /orders/{id}",
+              "stage": "withServerBase"
+            }
+          ]
+        }
+      ],
+      "users": [
+        {
+          "participant": "shop-web",
+          "declared": false,
+          "via": {
+            "type": "frontend",
+            "frontend": "shop-web"
+          },
+          "operations": [
+            "placeOrder",
+            "getOrder"
+          ]
+        }
+      ],
+      "deviations": [
+        {
+          "kind": "operationWithoutEndpoint",
+          "application": "order-adapters",
+          "subject": "listOrders"
+        }
+      ]
+    },
+    {
+      "name": "Payment API",
+      "source": "../../../../dddlens-examples/shop-web/api/payment-api.yaml",
+      "version": "1.0.0",
+      "operations": [
+        {
+          "operationId": "pay",
+          "method": "POST",
+          "path": "/payments"
+        }
+      ],
+      "origins": [
+        {
+          "type": "frontend",
+          "frontend": "shop-web"
+        }
+      ],
+      "providers": [
+        {
+          "application": "payment",
+          "declared": false,
+          "analysed": true,
+          "operations": [
+            {
+              "operationId": "pay",
+              "method": "POST",
+              "path": "/payments",
+              "endpoint": "com.example.payment.api.rest.PaymentApi#pay",
+              "endpointPath": "POST /payments",
+              "stage": "withServerBase"
+            }
+          ]
+        }
+      ],
+      "users": [
+        {
+          "participant": "order-adapters",
+          "declared": false,
+          "via": {
+            "type": "client",
+            "client": "com.example.shop.adapter.out.payment.PaymentRestClient"
+          },
+          "operations": [
+            "pay"
+          ]
+        },
+        {
+          "participant": "shop-web",
+          "declared": false,
+          "via": {
+            "type": "frontend",
+            "frontend": "shop-web"
+          },
+          "operations": [
+            "pay"
+          ]
+        }
+      ]
+    }
+  ],
+  "interfaceRelations": [
+    {
+      "from": {
+        "participant": "invoicing",
+        "client": "com.example.invoicing.adapter.out.ledger.LedgerClient"
+      },
+      "to": {
+        "participant": "ledger",
+        "interface": "com.example.ledger.web.BookingsController"
+      },
+      "source": {
+        "type": "derived",
+        "matches": [
+          {
+            "method": "PUT",
+            "path": "/bookings/{id}",
+            "clientOperation": "book",
+            "offeredOperation": "book"
+          }
+        ]
+      }
+    },
+    {
+      "from": {
+        "participant": "order-adapters",
+        "client": "com.example.shop.adapter.out.payment.PaymentRestClient"
+      },
+      "to": {
+        "participant": "payment",
+        "interface": "com.example.payment.api.rest.PaymentApi"
+      },
+      "source": {
+        "type": "derived",
+        "matches": [
+          {
+            "method": "POST",
+            "path": "/payments",
+            "clientOperation": "pay",
+            "offeredOperation": "pay"
+          }
+        ]
+      }
+    },
+    {
+      "from": {
+        "participant": "payment",
+        "client": "com.example.payment.adapter.out.bank.BankRestClient"
+      },
+      "to": {
+        "participant": "bank"
+      },
+      "source": {
+        "type": "declared",
+        "line": 52,
+        "column": 5
+      }
+    },
+    {
+      "from": {
+        "participant": "shop-web",
+        "client": "OrdersService"
+      },
+      "to": {
+        "participant": "order-adapters",
+        "interface": "com.example.shop.api.rest.OrdersApi"
+      },
+      "source": {
+        "type": "derived",
+        "matches": [
+          {
+            "method": "GET",
+            "path": "/orders/{id}",
+            "clientOperation": "order",
+            "offeredOperation": "getOrder"
+          }
+        ]
+      }
+    },
+    {
+      "from": {
+        "participant": "shop-web",
+        "client": "PaymentsStore"
+      },
+      "to": {
+        "participant": "payment",
+        "interface": "com.example.payment.api.rest.PaymentApi"
+      },
+      "source": {
+        "type": "derived",
+        "matches": [
+          {
+            "method": "POST",
+            "path": "/payments",
+            "clientOperation": "pay",
+            "offeredOperation": "pay"
+          }
+        ]
+      }
+    },
+    {
+      "from": {
+        "participant": "shop-web",
+        "client": "placeOrder$"
+      },
+      "to": {
+        "participant": "order-adapters",
+        "interface": "com.example.shop.api.rest.OrdersApi"
+      },
+      "source": {
+        "type": "derived",
+        "matches": [
+          {
+            "method": "POST",
+            "path": "/orders",
+            "clientOperation": "placeOrder$",
+            "offeredOperation": "placeOrder"
+          }
+        ]
+      }
+    }
+  ],
+  "processLinks": [
+    {
+      "application": "invoicing",
+      "process": "invoicing",
+      "name": "Invoicing",
+      "deployed": true,
+      "performers": [
+        "invoicing"
+      ],
+      "reached": [
+        "ledger"
+      ],
+      "stepCalls": [
+        {
+          "element": "Task_book",
+          "participant": "ledger",
+          "kind": "application",
+          "interface": "com.example.ledger.web.BookingsController",
+          "client": "com.example.invoicing.adapter.out.ledger.LedgerClient"
+        }
+      ]
+    }
+  ],
+  "contextRelations": [
+    {
+      "downstream": "invoicing",
+      "upstream": "ledger",
+      "kindOrigin": "none",
+      "evidence": [],
+      "overridden": []
+    },
+    {
+      "downstream": "order-adapters",
+      "upstream": "payment",
+      "kind": "anticorruption-layer",
+      "kindOrigin": "suggested",
+      "evidence": [
+        "PaymentClientAdapter translates with PaymentMapper",
+        "models of PaymentRestClient do not appear in PaymentPort"
+      ],
+      "overridden": []
+    },
+    {
+      "downstream": "payment",
+      "upstream": "bank",
+      "kind": "conformist",
+      "kindOrigin": "suggested",
+      "evidence": [
+        "BankPort.transfer uses Transfer"
+      ],
+      "overridden": []
+    },
+    {
+      "downstream": "shop-web",
+      "upstream": "order-adapters",
+      "kindOrigin": "none",
+      "evidence": [],
+      "overridden": []
+    },
+    {
+      "downstream": "shop-web",
+      "upstream": "payment",
+      "kindOrigin": "none",
+      "evidence": [],
+      "overridden": []
+    }
+  ],
+  "findings": [
+    {
+      "severity": "info",
+      "category": "interface-without-consumer",
+      "participant": "invoicing",
+      "subject": "com.example.invoicing.application.steps.InvoiceStep",
+      "message": "invoicing offers com.example.invoicing.application.steps.InvoiceStep, but no relation of the system reaches it"
+    },
+    {
+      "severity": "info",
+      "category": "relation-without-kind",
+      "participant": "invoicing",
+      "subject": "invoicing -> ledger",
+      "message": "neither declared nor suggested"
+    },
+    {
+      "severity": "info",
+      "category": "relation-without-kind",
+      "participant": "shop-web",
+      "subject": "shop-web -> order-adapters",
+      "message": "neither declared nor suggested"
+    },
+    {
+      "severity": "info",
+      "category": "relation-without-kind",
+      "participant": "shop-web",
+      "subject": "shop-web -> payment",
+      "message": "neither declared nor suggested"
+    },
+    {
+      "severity": "info",
+      "category": "system-differs-from-catalog",
+      "code": "DDDLENS-189",
+      "participant": "ledger",
+      "subject": "ledger",
+      "message": "ledger belongs to the system billing in the workspace, its component in the catalogue to accounting; the workspace wins, align the two"
+    }
+  ],
+  "operations": [
+    {
+      "frontend": "shop-web",
+      "operations": [
+        {
+          "application": "order-adapters",
+          "specification": "Orders API",
+          "operationId": "placeOrder",
+          "method": "POST",
+          "path": "/orders",
+          "endpoint": {
+            "adapter": "com.example.shop.adapter.in.rest.OrdersController",
+            "method": "placeOrder",
+            "path": "/orders"
+          },
+          "callers": [
+            {
+              "owner": "placeOrder$",
+              "member": "placeOrder$",
+              "method": "*",
+              "file": "src/app/checkout/checkout.effects.ts",
+              "line": 10
+            }
+          ]
+        },
+        {
+          "application": "order-adapters",
+          "specification": "Orders API",
+          "operationId": "listOrders",
+          "method": "GET",
+          "path": "/orders",
+          "callers": []
+        },
+        {
+          "application": "order-adapters",
+          "specification": "Orders API",
+          "operationId": "getOrder",
+          "method": "GET",
+          "path": "/orders/{id}",
+          "endpoint": {
+            "adapter": "com.example.shop.adapter.in.rest.OrdersController",
+            "method": "getOrder",
+            "path": "/orders/{id}"
+          },
+          "callers": [
+            {
+              "owner": "OrdersService",
+              "member": "order",
+              "method": "GET",
+              "path": "/api/orders-service/orders/{…}",
+              "file": "src/app/orders/orders.service.ts",
+              "line": 23
+            }
+          ]
+        },
+        {
+          "application": "payment",
+          "specification": "Payment API",
+          "operationId": "pay",
+          "method": "POST",
+          "path": "/payments",
+          "endpoint": {
+            "adapter": "com.example.payment.adapter.in.rest.PaymentsController",
+            "method": "pay",
+            "path": "/payments"
+          },
+          "callers": [
+            {
+              "owner": "PaymentsStore",
+              "member": "pay",
+              "method": "POST",
+              "path": "/api/payment-service/payments",
+              "file": "src/app/payments/payments.store.ts",
+              "line": 12
+            }
+          ]
+        }
+      ],
+      "callsWithoutOperation": [
+        {
+          "owner": "Gateway",
+          "member": "send",
+          "method": "GET",
+          "unresolved": "the address is not known from the code: url",
+          "file": "src/app/core/gateway.ts",
+          "line": 10
+        }
+      ],
+      "findings": [
+        {
+          "kind": "unresolved-call",
+          "element": "src/app/core/gateway.ts:10",
+          "reason": "the address is not known from the code: url"
+        },
+        {
+          "kind": "unused-operation",
+          "element": "listOrders",
+          "reason": "in the specification of order-adapters, no call of the frontend uses it"
+        },
+        {
+          "kind": "no-endpoint",
+          "element": "listOrders",
+          "reason": "order-adapters has no endpoint for GET /orders"
+        }
+      ]
+    }
+  ],
+  "frontends": [
+    {
+      "name": "shop-web",
+      "problems": [],
+      "specifications": {
+        "order-adapters": [
+          {
+            "name": "Orders API",
+            "source": "../../../../dddlens-examples/shop-web/api/orders-api.yaml",
+            "operations": [
+              {
+                "specification": "Orders API",
+                "operationId": "placeOrder",
+                "method": "POST",
+                "path": "/orders"
+              },
+              {
+                "specification": "Orders API",
+                "operationId": "listOrders",
+                "method": "GET",
+                "path": "/orders"
+              },
+              {
+                "specification": "Orders API",
+                "operationId": "getOrder",
+                "method": "GET",
+                "path": "/orders/{id}"
+              }
+            ]
+          }
+        ],
+        "payment": [
+          {
+            "name": "Payment API",
+            "source": "../../../../dddlens-examples/shop-web/api/payment-api.yaml",
+            "operations": [
+              {
+                "specification": "Payment API",
+                "operationId": "pay",
+                "method": "POST",
+                "path": "/payments"
+              }
+            ]
+          }
+        ]
+      },
+      "framework": "typescript-angular",
+      "shell": [
+        "AppComponent"
+      ],
+      "missingPackages": [
+        "@acme/design-system"
+      ],
+      "routes": [
+        {
+          "path": "",
+          "redirect": "orders",
+          "lazy": false,
+          "file": "src/app/app.routes.ts",
+          "line": 0,
+          "children": []
+        },
+        {
+          "path": "orders",
+          "component": "OrdersPage",
+          "lazy": false,
+          "file": "src/app/app.routes.ts",
+          "line": 0,
+          "children": []
+        },
+        {
+          "path": "orders/:id",
+          "component": "OrderDetailPage",
+          "lazy": true,
+          "file": "src/app/app.routes.ts",
+          "line": 0,
+          "children": []
+        },
+        {
+          "path": "checkout",
+          "lazy": true,
+          "file": "src/app/app.routes.ts",
+          "line": 0,
+          "children": [
+            {
+              "path": "checkout",
+              "component": "CheckoutPage",
+              "lazy": false,
+              "file": "src/app/checkout/checkout.routes.ts",
+              "line": 0,
+              "children": []
+            }
+          ]
+        }
+      ],
+      "components": [
+        {
+          "name": "AppComponent",
+          "selector": "shop-root",
+          "external": false,
+          "file": "src/app/app.component.ts",
+          "line": 5,
+          "children": [
+            "HeaderComponent",
+            "router-outlet"
+          ],
+          "injected": [],
+          "calls": []
+        },
+        {
+          "name": "CheckoutPage",
+          "selector": "shop-checkout",
+          "external": false,
+          "file": "src/app/checkout/checkout.page.ts",
+          "line": 6,
+          "children": [],
+          "injected": [
+            "Store",
+            "PaymentsStore"
+          ],
+          "calls": [
+            "Store.constructor",
+            "PaymentsStore.constructor",
+            "action:[Checkout] Place Order",
+            "PaymentsStore.pay"
+          ]
+        },
+        {
+          "name": "HeaderComponent",
+          "selector": "shop-header",
+          "external": false,
+          "file": "src/app/header.component.ts",
+          "line": 5,
+          "children": [
+            "acme-button"
+          ],
+          "injected": [],
+          "calls": []
+        },
+        {
+          "name": "OrderDetailPage",
+          "selector": "shop-order-detail",
+          "external": false,
+          "file": "src/app/orders/order-detail.page.ts",
+          "line": 5,
+          "children": [],
+          "injected": [
+            "Store"
+          ],
+          "calls": [
+            "Store.constructor",
+            "action:[Orders] Load Order",
+            "OrderDetailPage.id"
+          ]
+        },
+        {
+          "name": "OrdersPage",
+          "selector": "shop-orders",
+          "external": false,
+          "file": "src/app/orders/orders.page.ts",
+          "line": 4,
+          "children": [],
+          "injected": [
+            "OrdersService"
+          ],
+          "calls": [
+            "OrdersService.constructor",
+            "OrdersService.cancel"
+          ]
+        },
+        {
+          "name": "router-outlet",
+          "selector": "router-outlet",
+          "external": true,
+          "children": [],
+          "injected": [],
+          "calls": []
+        },
+        {
+          "name": "acme-button",
+          "selector": "acme-button",
+          "external": true,
+          "children": [],
+          "injected": [],
+          "calls": []
+        }
+      ],
+      "services": [
+        {
+          "name": "Gateway",
+          "file": "src/app/core/gateway.ts",
+          "line": 5,
+          "injected": [
+            "HttpClient"
+          ],
+          "members": {
+            "http": [],
+            "send": [],
+            "constructor": []
+          }
+        },
+        {
+          "name": "OrdersApiClient",
+          "file": "src/app/generated/orders-api.client.ts",
+          "line": 11,
+          "injected": [
+            "HttpClient"
+          ],
+          "members": {
+            "basePath": [],
+            "constructor": [],
+            "placeOrder": [],
+            "getOrder": []
+          }
+        },
+        {
+          "name": "OrdersEffects",
+          "file": "src/app/orders/orders.effects.ts",
+          "line": 7,
+          "injected": [
+            "Actions",
+            "OrdersService"
+          ],
+          "members": {
+            "actions$": [],
+            "orders": [],
+            "loadOrder$": [
+              "Actions.pipe",
+              "OrdersService.order"
+            ],
+            "constructor": [
+              "Actions.constructor",
+              "OrdersService.constructor"
+            ]
+          }
+        },
+        {
+          "name": "OrdersService",
+          "file": "src/app/orders/orders.service.ts",
+          "line": 7,
+          "injected": [
+            "HttpClient",
+            "Gateway"
+          ],
+          "members": {
+            "http": [],
+            "gateway": [],
+            "base": [],
+            "order": [
+              "OrdersService.read"
+            ],
+            "cancel": [
+              "Gateway.send"
+            ],
+            "read": [],
+            "constructor": [
+              "Gateway.constructor"
+            ]
+          }
+        }
+      ],
+      "store": [
+        {
+          "kind": "action",
+          "name": "[Checkout] Place Order",
+          "file": "src/app/checkout/checkout.actions.ts",
+          "line": 3,
+          "triggers": [],
+          "calls": []
+        },
+        {
+          "kind": "action",
+          "name": "[Orders] Load Order",
+          "file": "src/app/orders/orders.actions.ts",
+          "line": 4,
+          "triggers": [],
+          "calls": []
+        },
+        {
+          "kind": "action",
+          "name": "[Orders] Order Loaded",
+          "file": "src/app/orders/orders.actions.ts",
+          "line": 4,
+          "triggers": [],
+          "calls": []
+        },
+        {
+          "kind": "action",
+          "name": "[Orders] Clear",
+          "file": "src/app/orders/orders.actions.ts",
+          "line": 4,
+          "triggers": [],
+          "calls": []
+        },
+        {
+          "kind": "effect",
+          "name": "OrdersEffects.loadOrder$",
+          "file": "src/app/orders/orders.effects.ts",
+          "line": 12,
+          "triggers": [
+            "[Orders] Load Order"
+          ],
+          "calls": [
+            "OrdersEffects.loadOrder$",
+            "Actions.pipe",
+            "OrdersService.order"
+          ]
+        },
+        {
+          "kind": "effect",
+          "name": "placeOrder$",
+          "file": "src/app/checkout/checkout.effects.ts",
+          "line": 7,
+          "triggers": [
+            "[Checkout] Place Order"
+          ],
+          "calls": [
+            "placeOrder$.placeOrder$",
+            "Actions.pipe",
+            "OrdersApiClient.placeOrder"
+          ]
+        },
+        {
+          "kind": "method",
+          "name": "PaymentsStore.pay",
+          "file": "src/app/payments/payments.store.ts",
+          "line": 12,
+          "triggers": [],
+          "calls": []
+        }
+      ],
+      "calls": [
+        {
+          "owner": "Gateway",
+          "member": "send",
+          "method": "GET",
+          "unresolved": "the address is not known from the code: url",
+          "generated": false,
+          "file": "src/app/core/gateway.ts",
+          "line": 10
+        },
+        {
+          "owner": "OrdersApiClient",
+          "member": "placeOrder",
+          "method": "POST",
+          "path": "/api/orders-service/orders",
+          "generated": true,
+          "file": "src/app/generated/orders-api.client.ts",
+          "line": 18
+        },
+        {
+          "owner": "OrdersApiClient",
+          "member": "getOrder",
+          "method": "GET",
+          "path": "/api/orders-service/orders/{…}",
+          "generated": true,
+          "file": "src/app/generated/orders-api.client.ts",
+          "line": 22
+        },
+        {
+          "owner": "OrdersService",
+          "member": "order",
+          "method": "GET",
+          "path": "/api/orders-service/orders/{…}",
+          "generated": false,
+          "file": "src/app/orders/orders.service.ts",
+          "line": 23,
+          "application": "order-adapters",
+          "operation": {
+            "specification": "Orders API",
+            "operationId": "getOrder",
+            "method": "GET",
+            "path": "/orders/{id}"
+          },
+          "endpoint": {
+            "application": "order-adapters",
+            "method": "GET",
+            "path": "/orders/{id}",
+            "adapter": "com.example.shop.adapter.in.rest.OrdersController",
+            "handler": "getOrder",
+            "interface": "com.example.shop.api.rest.OrdersApi"
+          }
+        },
+        {
+          "owner": "placeOrder$",
+          "member": "placeOrder$",
+          "method": "*",
+          "operationId": "placeOrder",
+          "generated": false,
+          "file": "src/app/checkout/checkout.effects.ts",
+          "line": 10,
+          "application": "order-adapters",
+          "operation": {
+            "specification": "Orders API",
+            "operationId": "placeOrder",
+            "method": "POST",
+            "path": "/orders"
+          },
+          "endpoint": {
+            "application": "order-adapters",
+            "method": "POST",
+            "path": "/orders",
+            "adapter": "com.example.shop.adapter.in.rest.OrdersController",
+            "handler": "placeOrder",
+            "interface": "com.example.shop.api.rest.OrdersApi"
+          }
+        },
+        {
+          "owner": "PaymentsStore",
+          "member": "pay",
+          "method": "POST",
+          "path": "/api/payment-service/payments",
+          "generated": false,
+          "file": "src/app/payments/payments.store.ts",
+          "line": 12,
+          "application": "payment",
+          "operation": {
+            "specification": "Payment API",
+            "operationId": "pay",
+            "method": "POST",
+            "path": "/payments"
+          },
+          "endpoint": {
+            "application": "payment",
+            "method": "POST",
+            "path": "/payments",
+            "adapter": "com.example.payment.adapter.in.rest.PaymentsController",
+            "handler": "pay",
+            "interface": "com.example.payment.api.rest.PaymentApi"
+          }
+        }
+      ],
+      "operations": [
+        {
+          "application": "order-adapters",
+          "operation": {
+            "specification": "Orders API",
+            "operationId": "placeOrder",
+            "method": "POST",
+            "path": "/orders"
+          },
+          "endpoint": {
+            "application": "order-adapters",
+            "method": "POST",
+            "path": "/orders",
+            "adapter": "com.example.shop.adapter.in.rest.OrdersController",
+            "handler": "placeOrder",
+            "interface": "com.example.shop.api.rest.OrdersApi"
+          },
+          "callers": [
+            4
+          ]
+        },
+        {
+          "application": "order-adapters",
+          "operation": {
+            "specification": "Orders API",
+            "operationId": "listOrders",
+            "method": "GET",
+            "path": "/orders"
+          },
+          "callers": []
+        },
+        {
+          "application": "order-adapters",
+          "operation": {
+            "specification": "Orders API",
+            "operationId": "getOrder",
+            "method": "GET",
+            "path": "/orders/{id}"
+          },
+          "endpoint": {
+            "application": "order-adapters",
+            "method": "GET",
+            "path": "/orders/{id}",
+            "adapter": "com.example.shop.adapter.in.rest.OrdersController",
+            "handler": "getOrder",
+            "interface": "com.example.shop.api.rest.OrdersApi"
+          },
+          "callers": [
+            3
+          ]
+        },
+        {
+          "application": "payment",
+          "operation": {
+            "specification": "Payment API",
+            "operationId": "pay",
+            "method": "POST",
+            "path": "/payments"
+          },
+          "endpoint": {
+            "application": "payment",
+            "method": "POST",
+            "path": "/payments",
+            "adapter": "com.example.payment.adapter.in.rest.PaymentsController",
+            "handler": "pay",
+            "interface": "com.example.payment.api.rest.PaymentApi"
+          },
+          "callers": [
+            5
+          ]
+        }
+      ],
+      "findings": [
+        {
+          "kind": "unresolved-call",
+          "element": "src/app/core/gateway.ts:10",
+          "reason": "the address is not known from the code: url"
+        },
+        {
+          "kind": "unused-operation",
+          "element": "listOrders",
+          "reason": "in the specification of order-adapters, no call of the frontend uses it"
+        },
+        {
+          "kind": "no-endpoint",
+          "element": "listOrders",
+          "reason": "order-adapters has no endpoint for GET /orders"
+        }
+      ],
+      "system": "shop"
+    }
+  ],
+  "catalog": {
+    "entries": [
+      {
+        "kind": "COMPONENT",
+        "name": "ledger",
+        "title": "Ledger",
+        "description": "",
+        "owner": "team-accounting",
+        "system": "accounting",
+        "area": "",
+        "type": "service",
+        "lifecycle": "production",
+        "links": {},
+        "assignment": {
+          "images": [],
+          "resourceSelector": "",
+          "deliverySelector": "",
+          "deliveryInstance": ""
+        },
+        "provides": [],
+        "consumes": [],
+        "targets": [],
+        "file": "../../../../dddlens-examples/system-groups/catalog/catalog-info.yaml",
+        "line": 22
+      },
+      {
+        "kind": "COMPONENT",
+        "name": "payment",
+        "title": "Payment",
+        "description": "",
+        "owner": "team-billing",
+        "system": "billing",
+        "area": "",
+        "type": "service",
+        "lifecycle": "production",
+        "links": {},
+        "assignment": {
+          "images": [],
+          "resourceSelector": "",
+          "deliverySelector": "",
+          "deliveryInstance": ""
+        },
+        "provides": [],
+        "consumes": [],
+        "targets": [],
+        "file": "../../../../dddlens-examples/system-groups/catalog/catalog-info.yaml",
+        "line": 11
+      },
+      {
+        "kind": "PRODUCT_SYSTEM",
+        "name": "billing",
+        "title": "Billing",
+        "description": "",
+        "owner": "team-billing",
+        "system": "",
+        "area": "",
+        "type": "",
+        "lifecycle": "",
+        "links": {},
+        "assignment": {
+          "images": [],
+          "resourceSelector": "",
+          "deliverySelector": "",
+          "deliveryInstance": ""
+        },
+        "provides": [],
+        "consumes": [],
+        "targets": [],
+        "file": "../../../../dddlens-examples/system-groups/catalog/catalog-info.yaml",
+        "line": 3
+      }
+    ],
+    "applications": {
+      "ledger": "ledger",
+      "payment": "payment"
+    }
+  }
+}

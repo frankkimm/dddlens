@@ -81,6 +81,10 @@ export function readableSize(bytes: number): string {
             <p class="note ok" role="status">{{ i18n.t('machineScriptsWritten') }}
               @for (script of m.scriptsWritten; track script) { <code>{{ script }}</code> }</p>
           }
+          @if (m.scriptsRemoved?.length) {
+            <p class="note ok" role="status">{{ i18n.t('machineScriptsRemoved') }}
+              @for (script of m.scriptsRemoved; track script) { <code>{{ script }}</code> }</p>
+          }
           @if (m.binOnPath) {
             <p class="sub">{{ i18n.t('machinePathDone') }}</p>
           } @else {

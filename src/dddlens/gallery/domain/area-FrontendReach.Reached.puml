@@ -54,12 +54,16 @@ class "⟦in:app⟧ RunWorkspaceCommand" as C_RunWorkspaceCommand <<DomainComman
 class "⟦app:app⟧ FrontendAnalysisService" as C_FrontendAnalysisService <<ApplicationService>> {
   {field} + List<AnalysedFrontend> analyse(Workspace, Collection, RepositorySettings)
   {field} + AnalysedFrontend analyse(Path, Frontend, Map, RepositorySettings)
+  {field} + Map<String, List<ApiSpecification>> consumedContracts(Workspace, RepositorySettings)
   {field} + Map<String, List<ApiSpecification>> contracts(Workspace, RepositorySettings)
+  {field} + Optional<ApiSpecification> description(Path, ApiSource, RepositorySettings)
+  {field} + Optional<ApiSpecification> description(String, String)
 }
 class "⟦in:app⟧ RunWorkspaceUseCase" as C_RunWorkspaceUseCase <<ApplicationService>> {
   {field} + WorkspaceResult execute(RunWorkspaceCommand)
 }
 class "⟦d:dom⟧ ApiMatchingService" as C_ApiMatchingService <<DomainService>> {
+  {field} + boolean fits(ApiOperation, String, String)
   {field} + ApiMatch match(FrontendApplication, List, Map, Map)
 }
 class "⟦d:dom⟧ FrontendReach" as C_FrontendReach <<DomainService>> {

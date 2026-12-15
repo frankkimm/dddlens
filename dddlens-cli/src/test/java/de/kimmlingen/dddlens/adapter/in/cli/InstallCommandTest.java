@@ -52,7 +52,18 @@ class InstallCommandTest {
 
         assertThat(actions).containsExactly(Action.INSTALL_SCRIPTS);
         assertThat(out.toString()).contains("Start scripts in " + BIN, "  dddlens.cmd",
-            "export PATH=\"/home/u/.dddlens/bin:$PATH\"");
+            "export PATH=\"/home/u/.dddlens/bin:$PATH\"").doesNotContain("Removed");
+    }
+
+    @Test
+    @DisplayName("names the start scripts of an earlier version it removed")
+    void shouldNameTheRemovedScripts() {
+        scripts = new StartScripts(BIN, List.of(BIN.resolve("dddlens")), List.of(BIN.resolve("dddlens-ui"),
+            BIN.resolve("dddlens-ui.cmd")), "hint", true);
+
+        assertThat(run(this::answer)).isEqualTo(InstallCommand.DONE);
+        assertThat(out.toString()).contains("Removed start scripts of an earlier version (dddlens ui replaces them):",
+            "  dddlens-ui", "  dddlens-ui.cmd");
     }
 
     @Test
@@ -65,11 +76,11 @@ class InstallCommandTest {
     }
 
     @Test
-    @DisplayName("fails without an archive to start and when the folder cannot be written")
+    @DisplayName("fails without a start artifact to start and when the folder cannot be written")
     void shouldFail() {
         scripts = new StartScripts(BIN, List.of(), "hint", false);
         assertThat(run(this::answer)).isEqualTo(InstallCommand.FAILED);
-        assertThat(err.toString()).contains("dddlens-cli.jar");
+        assertThat(err.toString()).contains("java -jar dddlens-<version>.jar install");
 
         assertThat(run(command -> {
             throw new DddlensException(DddlensException.INVALID_INPUT, "cannot write " + BIN);

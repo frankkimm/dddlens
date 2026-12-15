@@ -20,8 +20,13 @@ import java.util.List;
  * UI runs it while it is built, so that an image for an isolated network is complete or not built at all.
  *
  * <pre>
- * java -cp dddlens-ui.jar de.kimmlingen.dddlens.bootstrap.RepositoryCheck &lt;repository&gt; &lt;list&gt;
+ * java -cp &lt;class path of the command line&gt; de.kimmlingen.dddlens.bootstrap.RepositoryCheck &lt;repository&gt; &lt;list&gt;
  * </pre>
+ *
+ * <p>
+ * The class path is the one the start artifact remembers after {@code java -jar dddlens-<version>.jar --prepare}
+ * (in the image) or the one of the Maven build (module {@code dddlens-image}).
+ * </p>
  *
  * <p>
  * The list names one coordinate {@code group:artifact:version} per line; empty lines and lines starting with

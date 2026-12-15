@@ -11,7 +11,7 @@ p2 .[#9E9E9E,dashed].> p3
 component "PaymentRestClient" <<client>> as c1
 p3 -- c1
 c1 --> i1
-interface "BankRestClient?" <<unresolved>> as u1
+interface "bank?" <<unresolved>> as u1
 component "BankRestClient" <<client>> as c2
 p1 -- c2
 c2 --> u1
@@ -21,6 +21,6 @@ legend top left
 |<#F5F5F5> planned system, not connected yet |
 | -> derived from the code |
 | - - -> declared in the workspace file |
-| X? — client without matching interface |
+| X? — client without matching interface; X is the partner system of its configuration, else the client |
 endlegend
 @enduml

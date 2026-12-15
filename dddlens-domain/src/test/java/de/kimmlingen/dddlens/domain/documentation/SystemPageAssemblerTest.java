@@ -14,13 +14,18 @@ import de.kimmlingen.dddlens.domain.model.TypeRef;
 import de.kimmlingen.dddlens.domain.system.ChannelRelation;
 import de.kimmlingen.dddlens.domain.system.ExternalSystem;
 import de.kimmlingen.dddlens.domain.system.InterfaceRelation;
+import de.kimmlingen.dddlens.domain.system.MemberRef;
 import de.kimmlingen.dddlens.domain.system.ProcessLink;
+import de.kimmlingen.dddlens.domain.system.SystemColor;
 import de.kimmlingen.dddlens.domain.system.SystemFinding;
+import de.kimmlingen.dddlens.domain.system.SystemGroups;
+import de.kimmlingen.dddlens.domain.system.SystemMembership;
 import de.kimmlingen.dddlens.domain.system.SystemModel;
 import de.kimmlingen.dddlens.domain.system.SystemParticipant;
 import de.kimmlingen.dddlens.domain.system.SystemStatus;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -70,7 +75,7 @@ class SystemPageAssemblerTest {
                 new MessageChannel.Technology("JMS"), "Shop events#orderEvents", null,
                 ChannelRelation.Basis.CONTRACT)));
         final Page page = assembler.assemble(new SystemPageInput("index", HEADER, model, List.of(), null, null, null,
-            null, java.util.Map.of("Shop events#orderEvents", "SYSTEM:contract-channel-shop-events-orderevents")));
+            null, Map.of("Shop events#orderEvents", "SYSTEM:contract-channel-shop-events-orderevents")));
 
         assertThat(section(page, SectionId.CONTEXT).blocks()).singleElement().isEqualTo(new Block.DiagramRef(
             "SYSTEM:contract-channel-shop-events-orderevents", Text.of(TextKey.CAPTION_CONTRACT_CHANNEL,
@@ -118,6 +123,45 @@ class SystemPageAssemblerTest {
         assertThat(selected.contents()).containsExactly(SectionId.CONTEXT);
     }
 
+    @Test
+    @DisplayName("zeigt unter den Diagrammen die Legende der Systeme mit Farbe, Titel und Herkunft")
+    void shouldShowTheLegendOfTheSystems() {
+        final SystemMembership billing = new SystemMembership("billing", "Billing", SystemMembership.Origin.CATALOG,
+            SystemColor.at(0));
+        final SystemMembership shop = new SystemMembership("shop", "shop", SystemMembership.Origin.WORKSPACE,
+            SystemColor.at(1));
+        final SystemModel base = model();
+        final SystemModel model = new SystemModel(List.of(base.participants().getFirst(),
+            new SystemParticipant.ApplicationParticipant("orders", null, null, null),
+            new SystemParticipant.ApplicationParticipant("archive", null, null, null)), base.interfaceRelations(),
+            null, base.findings()).withGroups(new SystemGroups(List.of(billing, shop), Map.of(
+                MemberRef.external("bank"), billing, MemberRef.application("orders"), shop)), List.of());
+
+        final Page page = assembler.assemble(new SystemPageInput("index", HEADER, model, List.of(), null,
+            "SYSTEM:context-map", "SYSTEM:components", null));
+
+        final List<Block> blocks = section(page, SectionId.CONTEXT).blocks();
+        assertThat(blocks).hasSize(3);
+        final Block.Group legend = (Block.Group) blocks.get(2);
+        assertThat(legend.title()).isEqualTo(Text.of(TextKey.COL_PRODUCT_SYSTEM));
+        final Block.Table table = (Block.Table) legend.blocks().getFirst();
+        assertThat(table.rows()).hasSize(3);
+        assertThat(table.rows().get(0)).containsExactly(Cell.color("#0A47B5"), Cell.of("Billing"),
+            Cell.of(TextKey.ORIGIN_CATALOG));
+        assertThat(table.rows().get(1)).containsExactly(Cell.color("#853D00"), Cell.of("shop"),
+            Cell.of(TextKey.ORIGIN_WORKSPACE));
+        assertThat(table.rows().get(2).get(1)).isEqualTo(Cell.of(TextKey.SYSTEM_NONE));
+        assertThat(legend.blocks().get(1)).isEqualTo(new Block.Paragraph(Text.of(TextKey.SYSTEM_LEGEND_NOTE)));
+
+        final SystemModel all = new SystemModel(List.of(base.participants().getFirst()), null, null, null)
+            .withGroups(new SystemGroups(List.of(billing), Map.of(MemberRef.frontend("bank"), billing)), List.of());
+        final Block.Group alone = (Block.Group) section(assembler.assemble(new SystemPageInput("index", HEADER, all,
+            List.of(), null, "SYSTEM:context-map", null, null)), SectionId.CONTEXT).blocks().get(1);
+        assertThat(((Block.Table) alone.blocks().getFirst()).rows()).hasSize(1);
+        assertThat(assembler.assemble(new SystemPageInput("index", HEADER, model, List.of(), null, null, null,
+            null)).contents()).doesNotContain(SectionId.CONTEXT);
+    }
+
     private static SystemPageInput input(final List<SystemPageInput.ApplicationEntry> applications) {
         return new SystemPageInput("index", HEADER, model(), applications, List.of(new UnusedInterface("orders",
             "com.example.OrdersQueryApi", UnusedInterface.Certainty.CONSUMER_UNDETERMINED)), "SYSTEM:context-map",
@@ -148,7 +192,8 @@ class SystemPageAssemblerTest {
                 ""), null, "shop", "prod", null, List.of("orders"), Delivery.Rendering.NOT_RENDERED, null, null)),
             null, null, null, null);
         final Catalog catalog = new Catalog(List.of(new CatalogEntry(CatalogEntry.Kind.COMPONENT, "orders", null,
-            null, "team-a", "shop", null, null, null, null, null, null, null, null, "catalog-info.yaml"),
+            null, "team-a", "shop", null, null, null, Map.of("Wiki", "https://wiki.example.com/orders"),
+            null, null, null, null, "catalog-info.yaml"),
             new CatalogEntry(CatalogEntry.Kind.LOCATION, "all", null, null, null, null, null, null, null, null, null,
                 null, null, null, "all.yaml")), null);
         final SystemModel model = model().withDeployment(deployment.withAnalyses(List.of(), List.of(), List.of(
@@ -167,7 +212,10 @@ class SystemPageAssemblerTest {
             assertThat(row.get(2).text().literal()).isEqualTo("order 1.2.0 · 1.4");
         });
         assertThat(table(page, SectionId.CATALOG).rows()).singleElement()
-            .satisfies(row -> assertThat(row.get(3).text().literal()).isEqualTo("team-a"));
+            .satisfies(row -> {
+                assertThat(row.get(3).text().literal()).isEqualTo("team-a");
+                assertThat(row.get(5)).isEqualTo(Cell.of("Wiki").linked("https://wiki.example.com/orders"));
+            });
         assertThat(section(page, SectionId.SYSTEM_DEPLOYMENT).blocks()).hasSize(3).element(1)
             .isEqualTo(new Block.Paragraph(Text.of(TextKey.MESH_INTRO)));
         assertThat(((Block.Table) section(page, SectionId.SYSTEM_DEPLOYMENT).blocks().get(2)).rows())

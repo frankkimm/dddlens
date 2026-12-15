@@ -394,7 +394,9 @@ progress: WorkspaceProgress
 // !!! de.kimmlingen.dddlens.application.workspace.port.out.RunRecordPort !!!
 [<SP> ⟦out:app⟧ RunRecordPort <<SecondaryPort>> |
 + List<RunRecord> read(Path)
++ Optional<SystemRunRecord> readSystem(Path)
 + void write(Path, List)
++ void write(Path, List, SystemRunRecord)
 ]
 // !!! de.kimmlingen.dddlens.application.workspace.service.WorkspacePreparationService !!!
 [<AS> ⟦app:app⟧ WorkspacePreparationService <<ApplicationService>> |

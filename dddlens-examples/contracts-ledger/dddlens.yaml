@@ -1,0 +1,16 @@
+# Ledger in layers: entity, service and a JAX-RS controller.
+version: 1
+basePackage: com.example.ledger
+
+scope:
+  packages: [model.., service.., web..]
+
+rules:
+  - { id: services, package: service, nameSuffix: Service, role: APPLICATION_SERVICE }
+  - { id: controllers, package: web, nameSuffix: Controller, role: PRIMARY_ADAPTER }
+
+classes:
+  - { class: model.Booking, role: AGGREGATE_ROOT, identity: id }
+
+output:
+  formats: [nomnoml, plantuml, html]   # without svg: no images, no renderers needed

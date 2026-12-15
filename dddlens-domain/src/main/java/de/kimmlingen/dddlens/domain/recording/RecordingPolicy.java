@@ -102,7 +102,7 @@ public final class RecordingPolicy {
         OPERATION_IN_PROGRESS,
         /** Name or e-mail of the author are not set. */
         NO_IDENTITY,
-        /** An application of the run failed. */
+        /** An application of the run failed, or its system overview could not be written. */
         RUN_FAILED,
         /** The run changed no file. */
         NOTHING_CHANGED

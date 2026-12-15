@@ -143,6 +143,17 @@ class RunCommandTest {
     }
 
     @Test
+    @DisplayName("names the web UI next to the commands in the help and for an unknown command")
+    void shouldNameTheWebUi() {
+        assertThat(run(results(), "--help")).isZero();
+        assertThat(out.toString()).contains("run", "install", "dddlens ui [<workspace file>]",
+            "java -jar dddlens-<version>.jar ui");
+
+        assertThat(run(results(), "unknown")).isEqualTo(2);
+        assertThat(err.toString()).contains("unknown", "dddlens ui [<workspace file>]");
+    }
+
+    @Test
     @DisplayName("shows the outcome of builds, passed on build lines and where the complete build log is")
     void shouldShowBuildProgress() {
         final Path log = DIR.resolve("billing/build.log");

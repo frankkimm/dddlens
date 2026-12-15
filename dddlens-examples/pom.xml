@@ -6,7 +6,7 @@
     <parent>
         <groupId>de.kimmlingen.dddlens</groupId>
         <artifactId>dddlens-parent</artifactId>
-        <version>0.3.0</version>
+        <version>0.4.0</version>
     </parent>
 
     <artifactId>dddlens-examples</artifactId>
@@ -24,6 +24,11 @@
         <module>payment</module>
         <module>shop-contexts</module>
         <module>library-layered</module>
+        <module>library-stock</module>
+        <module>library-layered-clients</module>
+        <module>contracts-ledger</module>
+        <module>lending-resources</module>
+        <module>lending-kiosk</module>
         <module>order-spring</module>
         <module>billing-spring</module>
         <module>library-contexts</module>

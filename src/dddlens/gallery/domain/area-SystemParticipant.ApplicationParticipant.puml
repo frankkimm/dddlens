@@ -69,6 +69,7 @@ package "SystemParticipant.ApplicationParticipant" as F_SystemParticipant_Applic
     {field} target: String
     {field} name: String
     {field} resilience: ClientResilience
+    {field} configKey: String
   }
   class "⟦d:dom⟧ Classification" as C_SystemParticipant_ApplicationParticipant__Classification <<Enum>> {
     {field} CORE
@@ -471,9 +472,11 @@ class "⟦app:app⟧ SystemOverviewService" as C_SystemOverviewService <<Applica
   {field} + SystemResult create(Workspace, Collection)
   {field} + SystemResult create(Workspace, Collection, List)
   {field} + SystemResult create(Workspace, Collection, List, Map)
+  {field} + SystemResult create(Workspace, Collection, List, ContractReading)
   {field} + Optional<SystemModel> model(Workspace, Collection)
   {field} + Optional<SystemModel> model(Workspace, Collection, List)
   {field} + Optional<SystemModel> model(Workspace, Collection, List, Map)
+  {field} + Optional<SystemModel> model(Workspace, Collection, List, ContractReading)
   {field} + DeploymentOutcome prepareDeployment(Workspace, Path, boolean)
 }
 class "⟦d:dom⟧ PartitionRelationDerivation" as C_PartitionRelationDerivation <<DomainService>> {
@@ -499,6 +502,7 @@ class "⟦d:dom⟧ RelationKindRule" as C_RelationKindRule <<DomainService>> {
 class "⟦d:dom⟧ SystemAssembler" as C_SystemAssembler <<DomainService>> {
   {field} + SystemModel assemble(Workspace, Collection)
   {field} + SystemModel assemble(Workspace, Collection, Map)
+  {field} + SystemModel assemble(Workspace, Collection, Map, ClientSpecifications)
 }
 C_ApplicationSettingsPort ..> F_SystemParticipant_ApplicationParticipant : «provides» ApplicationSettingsPort.read ConfigurationValue
 C_AdapterModelService --> C_ApplicationSettingsPort

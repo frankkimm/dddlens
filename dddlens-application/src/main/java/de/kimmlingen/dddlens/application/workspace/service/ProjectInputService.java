@@ -293,7 +293,7 @@ public class ProjectInputService {
 
     private static SourceReport withUnresolved(final SourceReport report, final List<String> unresolved) {
         return new SourceReport(report.filesRead(), report.skippedFiles(), report.missingTypes(),
-            report.uncompilableMethods(), unresolved, report.lombok());
+            report.uncompilableMethods(), unresolved, report.lombok(), report.missingSupertypes());
     }
 
     private static Path temporaryFolder() {

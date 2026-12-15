@@ -352,6 +352,7 @@ missingTypes: SortedMap<String, SortedSet<String>>
 uncompilableMethods: SortedSet<String>
 unresolvedDependencies: List<String>
 lombok: LombokUse
+missingSupertypes: SortedMap<String, SortedSet<String>>
 ]
 // !!! de.kimmlingen.dddlens.application.rolemodel.model.RepositoryOrigin !!!
 [<APM> ⟦app:app⟧ RepositoryOrigin <<ApplicationModel>> |

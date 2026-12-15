@@ -22,6 +22,10 @@ import { RefLink } from '../ui/ref-link';
         <section class="card">
           <h1 class="title">{{ v.ref.label }} <span class="chip">{{ i18n.t('frontend') }}</span>
             @if (v.framework) { <span class="chip">{{ v.framework }}</span> }</h1>
+          @if (v.system; as system) {
+            <p class="system-line">{{ i18n.t('systemOf') }}: <span class="system-swatch" [style.--system-color]="system.color" aria-hidden="true"></span>{{ system.title }}
+              <span class="muted">({{ system.origin === 'catalog' ? i18n.t('systemFromCatalog') : i18n.t('systemFromWorkspace') }})</span></p>
+          }
           @if (v.problems.length > 0) { <p>{{ i18n.t('notRead') }}: {{ v.problems.join('; ') }}</p> }
           @if (v.specifications.length > 0) {
             <p>{{ i18n.t('specifications') }}: @for (spec of v.specifications; track spec.id; let last = $last) {
@@ -123,7 +127,11 @@ import { RefLink } from '../ui/ref-link';
     }`,
   styles: `
     .title { font-size: 20px; margin-bottom: 4px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; overflow-wrap: anywhere; }
-    .h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; font-weight: 600; }`,
+    .h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+    .system-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .system-swatch { display: inline-block; width: 18px; height: 12px; border: 3px solid var(--system-color); border-radius: 3px; background: var(--surface); }
+    :host-context([data-theme='dark']) .system-swatch { border-color: color-mix(in srgb, var(--system-color) 55%, white); }
+    @media (prefers-color-scheme: dark) { :host-context(html:not([data-theme='light'])) .system-swatch { border-color: color-mix(in srgb, var(--system-color) 55%, white); } }`,
 })
 export class FrontendPage {
   readonly frontend = input.required<string>();

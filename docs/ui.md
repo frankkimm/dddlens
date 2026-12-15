@@ -13,10 +13,11 @@ Build dddlens with the profile `ui`; it downloads Node itself and puts the user 
 mvn -Pui clean install -DskipTests
 ```
 
-Start the jar in the folder with the workspace file:
+Start the web UI with the start artifact in the folder with the workspace file (from a release: `java -jar
+dddlens-<version>.jar ui …`; the first start loads the web UI through Maven):
 
 ```bash
-java -jar <dddlens>/dddlens-ui/target/dddlens-ui-0.3.0.jar dddlens-workspace.yaml
+java -jar <dddlens>/dddlens-launcher/target/dddlens-0.4.0.jar ui dddlens-workspace.yaml
 ```
 
 | Option | Meaning |
@@ -26,7 +27,7 @@ java -jar <dddlens>/dddlens-ui/target/dddlens-ui-0.3.0.jar dddlens-workspace.yam
 | `--host <address>` | address to listen on, default `127.0.0.1`; any other address prints a warning |
 | `--no-browser` | do not open the browser |
 | `--run[=<application>,…]` | run the workspace (without builds) before opening it, all or the named applications |
-| `--run-only[=<application>,…]` | only run, without starting the server |
+| `--run-only[=<application>,…]` | only run, without starting the server; reports each failed application and the system overview with the same lines as the command line, and ends like the command line: with exit code 1 if an application failed, the system overview could not be written (the one of an earlier run then stays) or the written overview has error findings, otherwise with 0 |
 
 An application without outputs is shown as *never run*, one whose last run failed as *run failed* with the stage and
 the message of the failure; both can be opened, their parts stay empty.
@@ -48,7 +49,7 @@ applications that call each other, one of them from sources, one that fails.
 | View | Address | Shows |
 |---|---|---|
 | Start | `#/` | open a workspace, recently opened; `#/?change=1` with an open workspace to change it |
-| System | `#/system` | the system drawn: callers, applications and external systems with arrows from the user to the used one, labelled with the kind of relation between the contexts (`?` suggested by dddlens, dashed for using concepts only), and arrows from sender to receiver over channels, labelled with the contract channel; the component diagram and the context map of the last run in tabs; applications with version, revision, last run and figures; external callers and called systems; relations |
+| System | `#/system` | the system drawn: callers, applications and external systems with arrows from the user to the used one, labelled with the kind of relation between the contexts (`?` suggested by dddlens, dashed for using concepts only), and arrows from sender to receiver over channels, labelled with the contract channel; the component diagram and the context map of the last run in tabs; applications with version, revision, last run and figures; external callers and called systems; relations, with the description of interfaces they use. With systems of the boxes ([workspace.md](workspace.md#systems-of-the-boxes)) the outline of each box takes the color of its system and a legend names the systems with title and origin. The context map shows only known contexts; the open end of a client without target appears only in the component diagram and as finding `unmatched-client`, until the workspace names the target as external system with a relation ([workspace.md](workspace.md#how-clients-are-connected)) |
 | Application | `#/app/<name>` | first the aggregates, drawn (one frame per aggregate with its root and members, dashed arrows to other aggregates it refers to) and listed with the use cases writing and reading them, repository, part and members; then parts, modules, use cases with their callers, interfaces, tables, findings, files |
 | Types | `#/app/<name>/types` | all types; filters by name, role, source of the role, layer, part and *without role* stay in the address |
 | Part | `#/app/<name>/part/<part>` | aggregates with their members, use cases and lines between them; parts it uses and that use it |
@@ -58,6 +59,7 @@ applications that call each other, one of them from sources, one that fails.
 | Target | `#/reach/<table\|channel\|external>/<name>` | every use case that reaches it, also through a use case of another application |
 | Frontend | `#/frontend/<name>` | a frontend read from its sources ([frontends.md](frontends.md)): its routes as a tree with the calls each reaches and the findings at them, the descriptions of interfaces per application, the operations it uses with endpoint and the use case they start, packages whose code is missing, the findings of the match; *Prefixes · Fix …* sets, changes or removes which application serves a prefix of its addresses in the workspace file, effective with the next full run |
 | Route | `#/frontend/<name>/route/<path>` | the components the route shows (external ones marked), the services and stores whose calls it reaches, these calls with their place in the code and the operations, endpoints and use cases they lead to, the findings at them; the diagram of the route |
+| Specification | `#/specification/<description>` | a description of interfaces as contract of the system: its operations, the providers with the stage each operation was matched in, the users (clients, steps of processes, frontends, and the applications that name it under `consumesApis`, marked *declared*) and the deviations; linked from interfaces, relations and the catalogue card |
 | Operation | `#/operation/<description>#<operation>` | an operation of a description of interfaces: endpoint and use case, the calls of the frontends using it and the routes that reach them |
 | Contract channels | `#/contract-channels` | the channels of the AsyncAPI descriptions of the workspace with address, senders and receivers ([events.md](events.md)) |
 | Contract channel | `#/contract-channel/<description>#<channel>` | description, address, messages and operations; the drawing of the channel, the same as its diagram (use cases over the tables of the handover paths, senders and receivers with their adapters, distribution and queues), each box leading to its page, and the diagram files; senders and receivers with their channel in the code, distribution or subscription and the basis of the assignment; handover paths with their triggers; findings. _Fix …_ declares that an external system of the workspace receives from or sends to the channel, with the queue it reads through |
@@ -75,7 +77,8 @@ Every address can be kept as a bookmark; Back and Forward of the browser go thro
 
 `Ctrl K` (`⌘ K`) searches every kind of element by name: applications, use cases, types, interfaces, parts, tables,
 channels found in the code, external systems, frontends with their routes, components and services, descriptions of
-interfaces with their operations, contract channels with their messages and operations, and with deliveries their
+interfaces with their operations (also those of the contracts), the relations of the system by client and called
+application, contract channels with their messages and operations, and with deliveries their
 environments, definitions, charts, values files, resources, the processes in the environments they are delivered in and the entries of the software catalogue. The hits are grouped by
 kind under a heading of their own, at most five each; a message or operation of a contract leads to its channel. Every hit has a second line: a type, use case or interface its role, a part its
 classification, an application the number of its use cases, a table, channel or external system the number of use
@@ -106,7 +109,9 @@ server and links to it. A dialog of the system ends by itself when the server is
 comes from (see below), the size of its caches with *Clear cache*, and the local Maven repository the renderers and
 dependencies are resolved into; empty, it is the one of Maven (`~/.m2/repository` or the Maven settings), otherwise it
 is used from then on. A central folder set here applies from the next start. *Set up start scripts* writes `dddlens`
-and `dddlens-ui` (shell script and `.cmd`) for the running archive into `bin/` of the central folder; dddlens never
+(shell script and `.cmd`) for the running start artifact into `bin/` of the central folder: `dddlens <command>` starts
+the command line, `dddlens ui` the web UI. The scripts `dddlens-ui` and `dddlens-ui.cmd` of versions up to 0.3.0 are
+removed and named when dddlens wrote them; files of the same name that dddlens did not write stay. dddlens never
 changes the `PATH` itself and shows the line that adds the folder, or that it is there already. The command line does
 the same with `dddlens install`.
 
@@ -226,7 +231,8 @@ in the analysis and the images rendered in the output (`Images 40/185 · Order`)
 run of only some of them reads for the calls between applications are listed as well, while they are read. One full
 run at a time; a second is rejected while one is going on. *Cancel* stops it, also during the build; nothing is
 recorded then. While the commit after the run is made (with the hooks of the repository, which may take a while),
-the panel says so instead of offering *Cancel*.
+the panel says so instead of offering *Cancel*. A run whose system overview could not be written counts as failed and
+names the code and message of the cause; the system view then marks the overview of the earlier run as outdated.
 
 The way of the run is chosen in the panel ([sources.md](sources.md)):
 

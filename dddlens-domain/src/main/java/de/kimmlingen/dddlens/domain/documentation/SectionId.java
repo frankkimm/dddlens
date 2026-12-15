@@ -51,7 +51,9 @@ public enum SectionId {
     /** Environment matrix, reachability and network rules of the system; chosen together with {@link #DEPLOYMENT}. */
     SYSTEM_DEPLOYMENT,
     /** Software catalogue of the system. */
-    CATALOG;
+    CATALOG,
+    /** Specifications of HTTP operations as contracts of the system: providers, users and deviations. */
+    API_CONTRACTS;
 
     // Sections planned for 0.3.0. They are appended after SYSTEM_FINDINGS in this order, so that the existing values
     // keep their place and the features adding them can be merged in either order:

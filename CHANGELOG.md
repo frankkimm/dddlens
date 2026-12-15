@@ -7,6 +7,179 @@ still change.
 Changes are collected under the next version, marked _unreleased_; the release puts its date there. The release
 workflow takes the section of the tagged version as the text of the GitHub release.
 
+## [0.4.0] – 2026-12-15
+
+### Highlights
+
+- **Start in one line:** `java -jar dddlens-<version>.jar ui` – one start artifact of 4.3 MB from Maven Central that
+  loads the rest on demand, and an offline archive `dddlens-<version>-full.zip` for networks without Maven access.
+- **System view with interface contracts:** OpenAPI descriptions become contracts of the system with providers, users
+  and deviations from the code; the boxes of the system diagrams are outlined in the color of their system.
+- **More found in real code:** REST classes outside the adapter packages and with inherited `@Path`, REST clients in
+  services of layered applications, clients completed from specifications, classes recognised by the supertypes of
+  libraries.
+- **Seen at a glance:** screenshots of the web UI in light and dark, a slim overview and „Start in one line“ in the
+  README and on the GitHub Pages, and a gallery of public DDD and hexagonal projects documented by dddlens.
+- **Sharper findings:** the system view lists the findings of the system, a failed overview is named as such, duplicate
+  keys in configuration files are rejected.
+
+### Added
+
+- **Catalogue locations by web address.** A `Location` of the Backstage catalogue may name its files by the address
+  of their web view on GitHub, GitLab or Bitbucket Data Center; dddlens fetches the repository at that state over
+  `deployments.repositories`. An address that cannot be read is the finding `catalog-reference-missing`
+  (`DDDLENS-179`) naming the address and the key to map it.
+- **Links of the catalogue.** The catalogue card of an application shows the links of its product system and business
+  area; the catalogue tables of the Web UI, the system page and the system report have a column „Links“. The page
+  model takes cells of several parts (text and link), cells of one part are written as before.
+- **REST classes outside the adapter packages.** A Jakarta REST class is recognised also when only an own interface or
+  superclass declares `@Path`, e.g. an interface generated from a description of the interface; its interface is
+  offered and clients of other applications find it. The profile `hexagonal-application` takes such classes outside
+  the packages of the layers as `PRIMARY_ADAPTER` and notes them (`DDDLENS-153`) unless `adapters.in.package` covers them.
+  The proposed configuration puts their root package into the scope (it can be narrowed by hand). With the profile
+  `hexagonal` such a class gives `adapters.in.package`, without role and outside the scope; proposals of such
+  applications can therefore differ from earlier versions.
+- **Specifications of HTTP operations as contracts of the system.** An OpenAPI description under
+  `applications[].apis`, under the new key `applications[].consumesApis`, read by a frontend or named by an `API`
+  entry of the catalogue (`spec.definition`) becomes a contract: who provides it (named, or, when nobody is named,
+  carrying out the most of its operations by their paths, at least half of them), who uses it (clients, steps of processes, frontends, and the applications that name it under
+  `consumesApis`, marked as declared) and where the code deviates from it. Operations are matched with and without the
+  base path of the server, with `pathPrefix` and by `operationId`. New findings: `contract-operation-without-endpoint`
+  (`DDDLENS-184`), `endpoint-without-contract` (`DDDLENS-185`), `contract-unused` (`DDDLENS-186`),
+  `contract-without-provider` (`DDDLENS-187`), `contract-ambiguous` (`DDDLENS-188`) and
+  `consumed-contract-without-client` (`DDDLENS-191`) and `provider-ambiguous` (`DDDLENS-192`) for several
+  applications that carry out the same largest part of an unnamed specification, but not all of it. The system page has a section „Interface specifications“,
+  `system.json` the list `apiContracts`; the Web UI shows providers, users and deviations on the page
+  of a specification and links it from interfaces, relations and the catalogue. In source mode the operations of a
+  client whose generated interface is missing come from the specification whose tag names it: first from those under
+  `consumesApis` of the application, then from those its component in the catalogue consumes, then from all known
+  ones, also of the catalogue and the frontends; if several of one level do, from the one that describes the missing
+  interfaces of all clients of the application, as one run of a generator makes them. The finding
+  `api-description-not-evaluated` (`DDDLENS-182`) of the previous snapshots is gone. Example `system-contracts`.
+- **REST clients outside outbound adapters.** A MicroProfile REST client or a Spring `RestClient`/`WebClient` used
+  in a service of a layered application is connected like one in an adapter; its operations come from the interface
+  it extends. A client without provider in the workspace names its `configKey` in the finding, and its open end in
+  the system diagrams carries the `configKey` as name of the partner system (`bank?` instead of `BankRestClient?`),
+  for clients in adapters and in layered applications alike. Examples `library-layered-clients` and `library-stock`.
+- **Systems of the boxes.** The new key `system` of applications, frontends and external systems names the system a
+  box belongs to; without it dddlens takes `spec.system` of the component of the same name in the catalogue. The
+  context map, the component diagram (nomnoml and PlantUML), the Web UI and the page of the overview draw the outline
+  of each box 3 px wide in the color of its system and name the systems with their title in a legend; the fill keeps
+  showing kind and classification. The eight colors differ clearly in hue (blue, orange, green, purple and red first,
+  then teal, magenta and olive) and keep a contrast of at least 4.5:1 on every fill of the boxes. `system.json` lists the systems under `systems` and the system of each participant and
+  frontend. New findings: `system-differs-from-catalog` (`DDDLENS-189`) and `system-colors-repeated`
+  (`DDDLENS-190`). Workspaces without systems look as before. Example `system-groups`.
+- **Failed system overview.** `dddlens-run.json` keeps how the system overview of the last run of all applications
+  ended; the Web UI names the cause in the full run and marks the system view as outdated. `ui --run-only` reports the
+  outcome as the command line does and ends like the command line: with 1 if an application failed, the overview could not be written or has error findings.
+- **Findings of the system in the Web UI.** The system view lists the findings of the system overview with the columns
+  of the system page; those about deliveries and catalogue are collapsed in a group of their own that links to the
+  operations view.
+- **Client target by coverage.** A client that matches interfaces of several applications is connected with the only
+  one offering all its operations; the note `client-target-by-coverage` (`DDDLENS-183`) names the others and how many
+  operations they offer. Otherwise it stays `ambiguous-client`.
+- **Offline archive.** Every GitHub release carries `dddlens-<version>-full.zip`: the start artifact, `bin/dddlens`
+  and `bin/dddlens.cmd` and a Maven repository with the web UI, the command line, the renderers, the module for
+  deliveries and the native libraries of Helm for Linux, Windows and macOS. Unpacked anywhere it starts without
+  network and downloads nothing of dddlens.
+- **Command line in the container image.** `dddlens` is on the `PATH` of the image: `docker exec … dddlens run …`,
+  `kubectl exec … -- dddlens run …`. The build of `dddlens-image` resolves web UI and command line offline from the
+  repository of the image and stops if anything is missing.
+
+### Changed
+
+- **One start artifact.** dddlens starts with `java -jar dddlens-<version>.jar` (Maven Central
+  `de.kimmlingen.dddlens:dddlens`, about 4 MB): `ui` starts the web UI, every other command the command line, without
+  arguments it shows the help (exit code 2). The first start loads the web UI or the command line through Maven with
+  the mirrors and proxy of `settings.xml` and remembers the class path in `launcher/<version>/` of the central folder;
+  later starts need no network, a missing jar is loaded once again. `dddlens-ui` is no longer an executable jar and
+  the zip of the command line is gone:
+
+  | Up to 0.3.0 | From 0.4.0 on |
+  |---|---|
+  | `java -jar dddlens-ui-<v>.jar <workspace> [options]` | `java -jar dddlens-<v>.jar ui <workspace> [options]` |
+  | `java -jar dddlens-ui-<v>.jar` (without workspace) | `java -jar dddlens-<v>.jar ui` |
+  | `bin/dddlens <command> …` from `dddlens-cli-<v>-bin.zip` | `bin/dddlens <command> …` from `dddlens-<v>-full.zip`, or `java -jar dddlens-<v>.jar <command> …` |
+  | download `de/kimmlingen/dddlens/dddlens-ui/<v>/dddlens-ui-<v>.jar` | `de/kimmlingen/dddlens/dddlens/<v>/dddlens-<v>.jar` |
+  | start scripts of `dddlens install` (on the fat jar or the zip) | run `java -jar dddlens-<v>.jar install` again; the scripts call `dddlens-<v>.jar`, and the old scripts `bin/dddlens-ui` and `bin/dddlens-ui.cmd` are removed when dddlens wrote them (files of your own stay) |
+  | `docker run … dddlens-ui:<v> <workspace> …` | unchanged |
+  | Maven plugin `de.kimmlingen.dddlens:dddlens-maven-plugin` | unchanged |
+
+- **Smaller release.** Full Javadoc only for `dddlens-spi` and `dddlens-java`, the other modules carry a Javadoc jar
+  with a pointer to the documentation and the sources; Javadoc without web fonts; checksums MD5 and SHA-1 only. The
+  release workflow counts and measures the bundle for Maven Central before uploading it.
+- **Licences of the deliveries.** `NOTICE` describes the deliveries of 0.4.0. The start artifact merges the NOTICE
+  texts of the libraries it bundles into one `META-INF/NOTICE` and carries their licence texts in
+  `META-INF/licenses`; the offline archive lists every library of its repository with its licence in
+  `THIRD-PARTY.txt` at its top.
+- **Chart in the version of dddlens.** The chart `charts/dddlens` and its image tag carry the version of dddlens; the
+  release sets them.
+
+### Possibly incompatible
+
+- In `strict` mode the new warnings `contract-operation-without-endpoint` (`DDDLENS-184`), `contract-ambiguous`
+  (`DDDLENS-188`), `consumed-contract-without-client` (`DDDLENS-191`) and `provider-ambiguous` (`DDDLENS-192`) can
+  fail a run that passed before. A
+  description only frontends read gives neither 184, 185 (`endpoint-without-contract`) nor 188 for several endpoints
+  of one operation; it gets at most the notes 186 and 187. In source mode a client whose generated interface is
+  missing can get 188 when several descriptions, also those of frontends, describe that interface.
+- The finding `api-description-not-evaluated` (`DDDLENS-182`) is gone; its code is not given again.
+- Workspaces whose catalogue names `spec.system` for its components now draw the outlines of their boxes in the color
+  of the system and get a legend.
+- REST clients outside outbound adapters are new relations; without provider in the workspace they are the warning
+  `unmatched-client` as in adapters, and they can be `ambiguous-client` or meet `no-http-endpoints`.
+
+### Fixed
+
+- On the architecture page the diagrams of the single inbound and outbound adapters are embedded like those of the
+  aggregates, each with its heading and picture linked to its page, in HTML, Markdown, AsciiDoc and the web UI;
+  before, they were only a list of links, and in the web UI the linked nomnoml pages stayed empty.
+- The system report (`system/index.html`) leaves out sections without content; before, e.g. the contracts showed only
+  a header row when no contract has a message channel.
+- A REST client that extends an interface outside the base package of the application, e.g. generated into a library
+  or another package, takes the HTTP operations of that interface; before, it had none (`no-http-endpoints`).
+- A local path as `url` of a `repository` (of an application, a frontend or a source of processes), e.g.
+  `../shop-web`, is read relative to the workspace file; before, git read it relative to the copy and the fetch failed.
+- A label with square brackets, e.g. the type `[Checkout] Place Order` of an action of a store, broke the nomnoml
+  picture of the route (`image-not-rendered`); the brackets are now escaped and shown unchanged.
+- An inbound adapter that extends or implements a missing type directly, e.g. an interface generated from an
+  OpenAPI description, is named under Open (`interface-unresolved`) with the missing type and the advice to add its
+  artifact to the class path; before, its interface was lost without a word.
+- The catalogue names the product system of an entry by its title (else by its name), and the links of an entry
+  keep the order of the catalogue file instead of being sorted, in the pages, the report and the web UI.
+- In the properties of the web UI a reader whose class is not in the model of the application, e.g. in an ignored
+  package, is shown as text instead of a link to a missing page.
+- **Possibly breaking:** a key given twice in the same section of a configuration or workspace file is rejected
+  like an unknown key (`DDDLENS-001` resp. `DDDLENS-004`, with file, line and key); before, the last value counted
+  without a word. Files with such keys now stop the run until one of the keys is removed.
+- `mvn clean` deletes the read-only Git objects that acceptance tests and probes leave (maven-clean-plugin 3.5.0
+  with `force`).
+- The origin of a configuration value names the file of the analysed module, also for sources compiled by dddlens and
+  classes read from archives, and links it to the Git host; before, a second module with a file of the same name left
+  the bare file name.
+- The container image creates `tmp` in the central folder before Java starts, so that an empty volume works.
+- The keys of `limits`, `requests` and selectors of a delivery are written in a fixed order, so that the same
+  delivery gives the same pages, tables and export.
+- `dddlens install` removes the old start scripts `bin/dddlens-ui` and `bin/dddlens-ui.cmd` when dddlens wrote them.
+- The probes of the web UI take the fallback of the Maven repository from `DDDLENS_PROBE_M2_TAIL`.
+- A fixed `commit:` analysed in a copy of its own links to the repository of the project folder (`origin`), no
+  longer to the local folder the copy was cloned from; the links into the sources work again.
+- The line of the system overview on the console names its folder only if the overview was written there and calls an
+  overview written with error findings `written – N error finding(s)` instead of `failed`, also on the entry page and
+  in the summary; the Web UI
+  writes each line once and names a failed overview in the head of the run instead of failed applications.
+
+### Documentation
+
+- A slim overview image for narrow screens at the top of the READMEs and the GitHub Pages, with „Start in one line“;
+  the detailed overview, brought up to date (one small jar, contracts and catalogue, systems, state in Git), moves
+  further down as „The whole picture“; new features „Git is the memory“ and „Distribution“.
+- Screenshots of the web UI in light and dark (system, process, operations, use case, aggregate) in the README and on
+  the GitHub Pages, written reproducibly by `dddlens-ui/src/main/web-app/e2e/screenshots.mjs`.
+- „See it on real projects“ at the top of the READMEs and the GitHub Pages links the
+  [gallery](https://frankkimm.github.io/dddlens-showcase/) of public DDD and hexagonal repositories; the introduction
+  says that the code need not be textbook DDD; DomainLifeCycles is linked by its project site.
+
 ## [0.3.0] – 2026-12-13
 
 ### Added
@@ -324,6 +497,7 @@ First public release: Maven plugin, command line and web UI; roles from DomainLi
 `dddlens.yaml`; domain, adapter, sequence and system diagrams; report, architecture diff and model export; analysis
 without a build, from sources and from git repositories; workspaces of several applications.
 
+[0.4.0]: https://github.com/frankkimm/dddlens/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/frankkimm/dddlens/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/frankkimm/dddlens/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/frankkimm/dddlens/releases/tag/v0.1.0

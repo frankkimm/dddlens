@@ -64,8 +64,9 @@ class ImageKindsAcceptanceTest {
         final Path base = Examples.classes(example).getParent().getParent();
         final Path config = Examples.output(name).getParent().resolve(name + ".yaml");
         Files.createDirectories(config.getParent());
-        Files.writeString(config, Files.readString(base.resolve("dddlens.yaml"), StandardCharsets.UTF_8) + IMAGES,
-            StandardCharsets.UTF_8);
+        // the section output of the example gives way to the one with images; a key may be given only once
+        Files.writeString(config, Files.readString(base.resolve("dddlens.yaml"), StandardCharsets.UTF_8)
+            .replaceAll("(?m)^output:\\R(?:[ \\t].*\\R?)*", "") + IMAGES, StandardCharsets.UTF_8);
         final GenerationResult result = new DddlensRunner(new MimaArtifactResolutionAdapter(),
             new ClasspathRenderers(Set.of())).run(new DddlensRequest(config, List.of(Examples.classes(example)),
                 Examples.classpath(), Examples.output(name), false));

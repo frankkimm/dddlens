@@ -181,12 +181,13 @@ function cellText(cell: MatrixCell): string {
             <table class="t">
               <thead><tr><th scope="col">{{ i18n.t('ops.component') }}</th><th scope="col">{{ i18n.t('ops.kind') }}</th>
                 <th scope="col">{{ i18n.t('ops.productSystem') }}</th><th scope="col">{{ i18n.t('ops.owner') }}</th>
-                <th scope="col">{{ i18n.t('application') }}</th></tr></thead>
+                <th scope="col">{{ i18n.t('application') }}</th><th scope="col">{{ i18n.t('ops.links') }}</th></tr></thead>
               <tbody>
                 @for (entry of v.catalog; track entry.kind + entry.name) {
                   <tr><td>{{ entry.title || entry.name }}<br><span class="mono sub">{{ entry.file }}</span></td>
                     <td class="nowrap">{{ entry.kind }}</td><td>{{ entry.system ?? '–' }}</td><td>{{ entry.owner ?? '–' }}</td>
-                    <td>@if (entry.application; as app) { <dl-ref [ref]="app" /> } @else { – }</td></tr>
+                    <td>@if (entry.application; as app) { <dl-ref [ref]="app" /> } @else if (entry.specification; as spec) { <dl-ref [ref]="spec" /> } @else { – }</td>
+                    <td class="links">@for (link of entry.links; track link.url; let last = $last) { <a [href]="link.url" target="_blank" rel="noopener">{{ link.title }}</a>@if (!last) {<br>} } @empty { – }</td></tr>
                 }
               </tbody>
             </table>

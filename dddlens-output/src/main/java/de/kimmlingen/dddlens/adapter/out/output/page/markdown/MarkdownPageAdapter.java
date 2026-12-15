@@ -24,6 +24,9 @@ import java.util.List;
  */
 public class MarkdownPageAdapter implements PageFormatExtension {
 
+    /** Separator between the parts of a cell, e.g. several links. */
+    private static final String PART_SEPARATOR = ", ";
+
     /** Identifier of the format. */
     public static final String ID = "markdown";
 
@@ -135,6 +138,12 @@ public class MarkdownPageAdapter implements PageFormatExtension {
     }
 
     private String cell(final Cell cell, final PageContext context) {
+        final StringBuilder shown = new StringBuilder(part(cell, context));
+        cell.more().forEach(further -> shown.append(PART_SEPARATOR).append(part(further, context)));
+        return shown.toString();
+    }
+
+    private String part(final Cell cell, final PageContext context) {
         final String raw = text(cell.text(), context);
         if (raw.isEmpty()) {
             return "";

@@ -94,6 +94,7 @@ package "ArchitectureModel" as F_ArchitectureModel <<Model>> {
   class "⟦d:dom⟧ TypeMapping" as C_ArchitectureModel__TypeMapping <<ValueObject>>
   class "⟦d:dom⟧ ModelUse" as C_ArchitectureModel__ModelUse <<ValueObject>>
   class "⟦d:dom⟧ ClientStyle" as C_ArchitectureModel__ClientStyle <<Enum>>
+  class "Reason" as C_ArchitectureModel__Reason <<Enum>>
   class "⟦d:dom⟧ PartitionKind" as C_ArchitectureModel__PartitionKind <<Enum>>
   class "⟦d:dom⟧ Partition" as C_ArchitectureModel__Partition <<ValueObject>>
   class "⟦d:dom⟧ PartitionAssignment" as C_ArchitectureModel__PartitionAssignment <<ValueObject>>
@@ -170,6 +171,7 @@ package "ArchitectureModel" as F_ArchitectureModel <<Model>> {
   C_ArchitectureModel__MapperInfo *-- C_ArchitectureModel__TypeMapping : mappings 0..*
   C_ArchitectureModel__ClientUse *-- C_ArchitectureModel__ModelUse : models 0..*
   C_ArchitectureModel__ClientUse *-- C_ArchitectureModel__ClientStyle : style
+  C_ArchitectureModel__UnresolvedInterface *-- C_ArchitectureModel__Reason : reason
   C_ArchitectureModel__PartitionAssignments *-- C_ArchitectureModel__PartitionKind : kind
   C_ArchitectureModel__PartitionAssignments *-- C_ArchitectureModel__Partition : partitions 0..*
   C_ArchitectureModel__PartitionAssignments *-- C_ArchitectureModel__PartitionAssignment : byType 0..*
@@ -194,6 +196,17 @@ package "ArchitectureModel" as F_ArchitectureModel <<Model>> {
   C_ArchitectureModel__RoleSource *-- C_ArchitectureModel__RoleSourceKind : kind
   C_ArchitectureModel__SignatureType *-- C_ArchitectureModel__Direction : direction
 }
+package "View.AccessOptions" as F_View_AccessOptions <<Model>> {
+  class "⟦app:app⟧ AccessOptions" as C_View_AccessOptions__AccessOptions <<ApplicationModel>>
+  class "⟦app:app⟧ ElementRef" as C_View_AccessOptions__ElementRef <<ApplicationModel>>
+  class "⟦app:app⟧ AccessMethod" as C_View_AccessOptions__AccessMethod <<ApplicationModel>>
+  class "Kind" as C_View_AccessOptions__Kind <<Enum>>
+  C_View_AccessOptions__AccessOptions *-- C_View_AccessOptions__ElementRef : useCase
+  C_View_AccessOptions__AccessOptions *-- C_View_AccessOptions__AccessMethod : methods 0..*
+  C_View_AccessOptions__ElementRef *-- C_View_AccessOptions__Kind : kind
+  C_View_AccessOptions__AccessMethod *-- C_View_AccessOptions__ElementRef : port
+  C_View_AccessOptions__AccessMethod *-- C_View_AccessOptions__ElementRef : adapters 0..*
+}
 package "RuleGeneralizer.Accepted" as F_RuleGeneralizer_Accepted <<Model>> {
   class "⟦d:dom⟧ Accepted" as C_RuleGeneralizer_Accepted__Accepted <<ValueObject>>
   class "⟦d:dom⟧ Key" as C_RuleGeneralizer_Accepted__Key <<ValueObject>>
@@ -208,17 +221,6 @@ package "RuleGeneralizer.Accepted" as F_RuleGeneralizer_Accepted <<Model>> {
   C_RuleGeneralizer_Accepted__Key *-- C_RuleGeneralizer_Accepted__Role : roles 0..*
   C_RuleGeneralizer_Accepted__Description *-- C_RuleGeneralizer_Accepted__TypeKind : kind
   C_RuleGeneralizer_Accepted__Description *-- C_RuleGeneralizer_Accepted__TypeRef : supertype
-}
-package "View.AccessOptions" as F_View_AccessOptions <<Model>> {
-  class "⟦app:app⟧ AccessOptions" as C_View_AccessOptions__AccessOptions <<ApplicationModel>>
-  class "⟦app:app⟧ ElementRef" as C_View_AccessOptions__ElementRef <<ApplicationModel>>
-  class "⟦app:app⟧ AccessMethod" as C_View_AccessOptions__AccessMethod <<ApplicationModel>>
-  class "Kind" as C_View_AccessOptions__Kind <<Enum>>
-  C_View_AccessOptions__AccessOptions *-- C_View_AccessOptions__ElementRef : useCase
-  C_View_AccessOptions__AccessOptions *-- C_View_AccessOptions__AccessMethod : methods 0..*
-  C_View_AccessOptions__ElementRef *-- C_View_AccessOptions__Kind : kind
-  C_View_AccessOptions__AccessMethod *-- C_View_AccessOptions__ElementRef : port
-  C_View_AccessOptions__AccessMethod *-- C_View_AccessOptions__ElementRef : adapters 0..*
 }
 package "Workspace" as F_Workspace <<Model>> {
   class "⟦d:dom⟧ Workspace" as C_Workspace__Workspace <<ValueObject>>
@@ -282,6 +284,7 @@ package "Workspace" as F_Workspace <<Model>> {
   C_Workspace__ApplicationContracts *-- C_Workspace__ApiSource : apis 0..*
   C_Workspace__ApplicationContracts *-- C_Workspace__ChannelDeclaration : channels 0..*
   C_Workspace__ApplicationContracts *-- C_Workspace__ProcessSource : processes 0..*
+  C_Workspace__ApplicationContracts *-- C_Workspace__ApiSource : consumesApis 0..*
   C_Workspace__DeploymentSettings *-- C_Workspace__Source : sources 0..*
   C_Workspace__DeploymentSettings *-- C_Workspace__RepositoryMapping : repositories 0..*
   C_Workspace__DeploymentSettings *-- C_Workspace__EnvironmentNaming : environments
@@ -313,6 +316,8 @@ package "ExportedSystem" as F_ExportedSystem <<Model>> {
   class "⟦d:dom⟧ Finding" as C_ExportedSystem__Finding <<ValueObject>>
   class "⟦d:dom⟧ ProcessLink" as C_ExportedSystem__ProcessLink <<ValueObject>>
   class "⟦d:dom⟧ ExportedDeployment" as C_ExportedSystem__ExportedDeployment <<ValueObject>>
+  class "⟦d:dom⟧ ApiContract" as C_ExportedSystem__ApiContract <<ValueObject>>
+  class "⟦d:dom⟧ SystemGroups" as C_ExportedSystem__SystemGroups <<ValueObject>>
   class "⟦d:dom⟧ FrontendApplication" as C_ExportedSystem__FrontendApplication <<ValueObject>>
   class "⟦d:dom⟧ ApiMatch" as C_ExportedSystem__ApiMatch <<ValueObject>>
   class "⟦d:dom⟧ ContractChannelDrawing" as C_ExportedSystem__ContractChannelDrawing <<ValueObject>>
@@ -320,6 +325,11 @@ package "ExportedSystem" as F_ExportedSystem <<Model>> {
   class "⟦d:dom⟧ Message" as C_ExportedSystem__Message <<ValueObject>>
   class "⟦d:dom⟧ DeploymentModel" as C_ExportedSystem__DeploymentModel <<ValueObject>>
   class "⟦d:dom⟧ ResourceTreeDrawing" as C_ExportedSystem__ResourceTreeDrawing <<ValueObject>>
+  class "⟦d:dom⟧ ContractOrigin" as C_ExportedSystem__ContractOrigin <<ValueObject>>
+  class "⟦d:dom⟧ ContractProvider" as C_ExportedSystem__ContractProvider <<ValueObject>>
+  class "⟦d:dom⟧ ContractUser" as C_ExportedSystem__ContractUser <<ValueObject>>
+  class "⟦d:dom⟧ ContractDeviation" as C_ExportedSystem__ContractDeviation <<ValueObject>>
+  class "⟦d:dom⟧ SystemMembership" as C_ExportedSystem__SystemMembership <<ValueObject>>
   class "⟦d:dom⟧ Route" as C_ExportedSystem__Route <<ValueObject>>
   class "⟦d:dom⟧ FrontendComponent" as C_ExportedSystem__FrontendComponent <<ValueObject>>
   class "⟦d:dom⟧ FrontendService" as C_ExportedSystem__FrontendService <<ValueObject>>
@@ -340,6 +350,11 @@ package "ExportedSystem" as F_ExportedSystem <<Model>> {
   class "⟦d:dom⟧ Card" as C_ExportedSystem__Card <<ValueObject>>
   class "⟦a.out:aor⟧ Frame" as C_ExportedSystem__Frame <<ValueObject>>
   class "⟦a.out:aor⟧ Edge" as C_ExportedSystem__Edge <<ValueObject>>
+  class "⟦d:dom⟧ OperationEndpoint" as C_ExportedSystem__OperationEndpoint <<ValueObject>>
+  class "⟦d:dom⟧ UseVia" as C_ExportedSystem__UseVia <<ValueObject>>
+  class "⟦d:dom⟧ DeviationKind" as C_ExportedSystem__DeviationKind <<Enum>>
+  class "Origin" as C_ExportedSystem__Origin <<Enum>>
+  class "⟦d:dom⟧ SystemColor" as C_ExportedSystem__SystemColor <<ValueObject>>
   class "⟦d:dom⟧ SourceLocation" as C_ExportedSystem__SourceLocation <<ValueObject>>
   class "Kind" as C_ExportedSystem__Kind <<Enum>>
   class "⟦d:dom⟧ ApiEndpoint" as C_ExportedSystem__ApiEndpoint <<ValueObject>>
@@ -355,6 +370,7 @@ package "ExportedSystem" as F_ExportedSystem <<Model>> {
   class "Kind" as C_ExportedSystem__Kind <<Enum>>
   class "Target" as C_ExportedSystem__Target <<ValueObject>>
   class "⟦d:dom⟧ Row" as C_ExportedSystem__Row <<ValueObject>>
+  class "⟦d:dom⟧ MatchStage" as C_ExportedSystem__MatchStage <<Enum>>
   class "⟦d:dom⟧ ValuesReference" as C_ExportedSystem__ValuesReference <<ValueObject>>
   class "⟦d:dom⟧ ResourceConcept" as C_ExportedSystem__ResourceConcept <<ValueObject>>
   class "Source" as C_ExportedSystem__Source <<Enum>>
@@ -371,6 +387,8 @@ package "ExportedSystem" as F_ExportedSystem <<Model>> {
   C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__Finding : findings 0..*
   C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__ProcessLink : processLinks 0..*
   C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__ExportedDeployment : deployment
+  C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__ApiContract : apiContracts 0..*
+  C_ExportedSystem__ExportedSystem *-- C_ExportedSystem__SystemGroups : groups
   C_ExportedSystem__AnalysedFrontend *-- C_ExportedSystem__FrontendApplication : frontend
   C_ExportedSystem__AnalysedFrontend *-- C_ExportedSystem__ApiMatch : match
   C_ExportedSystem__ContractChannelDetail *-- C_ExportedSystem__ContractChannelDrawing : drawing
@@ -378,6 +396,12 @@ package "ExportedSystem" as F_ExportedSystem <<Model>> {
   C_ExportedSystem__ProcessLink *-- C_ExportedSystem__Message : messages 0..*
   C_ExportedSystem__ExportedDeployment *-- C_ExportedSystem__DeploymentModel : model
   C_ExportedSystem__ExportedDeployment *-- C_ExportedSystem__ResourceTreeDrawing : trees 0..*
+  C_ExportedSystem__ApiContract *-- C_ExportedSystem__ContractOrigin : origins 0..*
+  C_ExportedSystem__ApiContract *-- C_ExportedSystem__ContractProvider : providers 0..*
+  C_ExportedSystem__ApiContract *-- C_ExportedSystem__ContractUser : users 0..*
+  C_ExportedSystem__ApiContract *-- C_ExportedSystem__ContractDeviation : deviations 0..*
+  C_ExportedSystem__SystemGroups *-- C_ExportedSystem__SystemMembership : systems 0..*
+  C_ExportedSystem__SystemGroups *-- C_ExportedSystem__SystemMembership : memberships 0..*
   C_ExportedSystem__FrontendApplication *-- C_ExportedSystem__Route : routes 0..*
   C_ExportedSystem__FrontendApplication *-- C_ExportedSystem__FrontendComponent : components 0..*
   C_ExportedSystem__FrontendApplication *-- C_ExportedSystem__FrontendService : services 0..*
@@ -399,6 +423,11 @@ package "ExportedSystem" as F_ExportedSystem <<Model>> {
   C_ExportedSystem__ResourceTreeDrawing *-- C_ExportedSystem__Card : sources 0..*
   C_ExportedSystem__ResourceTreeDrawing *-- C_ExportedSystem__Frame : frames 0..*
   C_ExportedSystem__ResourceTreeDrawing *-- C_ExportedSystem__Edge : edges 0..*
+  C_ExportedSystem__ContractProvider *-- C_ExportedSystem__OperationEndpoint : operations 0..*
+  C_ExportedSystem__ContractUser *-- C_ExportedSystem__UseVia : via
+  C_ExportedSystem__ContractDeviation *-- C_ExportedSystem__DeviationKind : kind
+  C_ExportedSystem__SystemMembership *-- C_ExportedSystem__Origin : origin
+  C_ExportedSystem__SystemMembership *-- C_ExportedSystem__SystemColor : color
   C_ExportedSystem__Route *-- C_ExportedSystem__SourceLocation : source
   C_ExportedSystem__FrontendComponent *-- C_ExportedSystem__SourceLocation : source
   C_ExportedSystem__FrontendService *-- C_ExportedSystem__SourceLocation : source
@@ -421,6 +450,8 @@ package "ExportedSystem" as F_ExportedSystem <<Model>> {
   C_ExportedSystem__MeshRule *-- C_ExportedSystem__Kind : kind
   C_ExportedSystem__Card *-- C_ExportedSystem__Target : target
   C_ExportedSystem__Frame *-- C_ExportedSystem__Row : rows 0..*
+  C_ExportedSystem__OperationEndpoint *-- C_ExportedSystem__ApiEndpoint : endpoint
+  C_ExportedSystem__OperationEndpoint *-- C_ExportedSystem__MatchStage : stage
   C_ExportedSystem__Source *-- C_ExportedSystem__ValuesReference : values 0..*
   C_ExportedSystem__Resource *-- C_ExportedSystem__ResourceConcept : concept
   C_ExportedSystem__EnvironmentValue *-- C_ExportedSystem__Source : source
@@ -558,6 +589,28 @@ package "AccessOverrideService.Applied" as F_AccessOverrideService_Applied <<Mod
 package "View" as F_View <<Model>> {
   class "⟦app:app⟧ View" as C_View__View <<ApplicationModel>>
 }
+package "SystemModel" as F_SystemModel <<Model>> {
+  class "⟦d:dom⟧ SystemModel" as C_SystemModel__SystemModel <<ValueObject>>
+  class "⟦d:dom⟧ SystemParticipant" as C_SystemModel__SystemParticipant <<ValueObject>>
+  class "⟦d:dom⟧ InterfaceRelation" as C_SystemModel__InterfaceRelation <<ValueObject>>
+  class "⟦d:dom⟧ ContextRelation" as C_SystemModel__ContextRelation <<ValueObject>>
+  class "⟦d:dom⟧ ConceptualRelation" as C_SystemModel__ConceptualRelation <<ValueObject>>
+  class "⟦d:dom⟧ SystemContracts" as C_SystemModel__SystemContracts <<ValueObject>>
+  class "End" as C_SystemModel__End <<ValueObject>>
+  class "Source" as C_SystemModel__Source <<ValueObject>>
+  class "Origin" as C_SystemModel__Origin <<Enum>>
+  class "⟦d:dom⟧ KindSuggestion" as C_SystemModel__KindSuggestion <<ValueObject>>
+  C_SystemModel__SystemModel *-- C_SystemModel__SystemParticipant : participants 0..*
+  C_SystemModel__SystemModel *-- C_SystemModel__InterfaceRelation : interfaceRelations 0..*
+  C_SystemModel__SystemModel *-- C_SystemModel__ContextRelation : contextRelations 0..*
+  C_SystemModel__SystemModel *-- C_SystemModel__ConceptualRelation : conceptualRelations 0..*
+  C_SystemModel__SystemModel *-- C_SystemModel__SystemContracts : contracts
+  C_SystemModel__InterfaceRelation *-- C_SystemModel__End : from
+  C_SystemModel__InterfaceRelation *-- C_SystemModel__End : to
+  C_SystemModel__InterfaceRelation *-- C_SystemModel__Source : source
+  C_SystemModel__ContextRelation *-- C_SystemModel__Origin : origin
+  C_SystemModel__ContextRelation *-- C_SystemModel__KindSuggestion : overridden 0..*
+}
 package "BuildModelResult" as F_BuildModelResult <<Model>> {
   class "⟦in:app⟧ BuildModelResult" as C_BuildModelResult__BuildModelResult <<ApplicationModel>>
   class "⟦app:app⟧ DddlensConfiguration" as C_BuildModelResult__DddlensConfiguration <<ApplicationModel>>
@@ -604,28 +657,6 @@ package "BuildModelResult" as F_BuildModelResult <<Model>> {
   C_BuildModelResult__ProcessesConfig *-- C_BuildModelResult__MessageMapping : messages 0..*
   C_BuildModelResult__UseCasesConfig *-- C_BuildModelResult__AccessConfig : access 0..*
   C_BuildModelResult__WorkerPattern *-- C_BuildModelResult__Kind : kind
-}
-package "SystemModel" as F_SystemModel <<Model>> {
-  class "⟦d:dom⟧ SystemModel" as C_SystemModel__SystemModel <<ValueObject>>
-  class "⟦d:dom⟧ SystemParticipant" as C_SystemModel__SystemParticipant <<ValueObject>>
-  class "⟦d:dom⟧ InterfaceRelation" as C_SystemModel__InterfaceRelation <<ValueObject>>
-  class "⟦d:dom⟧ ContextRelation" as C_SystemModel__ContextRelation <<ValueObject>>
-  class "⟦d:dom⟧ ConceptualRelation" as C_SystemModel__ConceptualRelation <<ValueObject>>
-  class "⟦d:dom⟧ SystemContracts" as C_SystemModel__SystemContracts <<ValueObject>>
-  class "End" as C_SystemModel__End <<ValueObject>>
-  class "Source" as C_SystemModel__Source <<ValueObject>>
-  class "Origin" as C_SystemModel__Origin <<Enum>>
-  class "⟦d:dom⟧ KindSuggestion" as C_SystemModel__KindSuggestion <<ValueObject>>
-  C_SystemModel__SystemModel *-- C_SystemModel__SystemParticipant : participants 0..*
-  C_SystemModel__SystemModel *-- C_SystemModel__InterfaceRelation : interfaceRelations 0..*
-  C_SystemModel__SystemModel *-- C_SystemModel__ContextRelation : contextRelations 0..*
-  C_SystemModel__SystemModel *-- C_SystemModel__ConceptualRelation : conceptualRelations 0..*
-  C_SystemModel__SystemModel *-- C_SystemModel__SystemContracts : contracts
-  C_SystemModel__InterfaceRelation *-- C_SystemModel__End : from
-  C_SystemModel__InterfaceRelation *-- C_SystemModel__End : to
-  C_SystemModel__InterfaceRelation *-- C_SystemModel__Source : source
-  C_SystemModel__ContextRelation *-- C_SystemModel__Origin : origin
-  C_SystemModel__ContextRelation *-- C_SystemModel__KindSuggestion : overridden 0..*
 }
 package "ConfigurationProposal" as F_ConfigurationProposal <<Model>> {
   class "⟦d:dom⟧ ConfigurationProposal" as C_ConfigurationProposal__ConfigurationProposal <<ValueObject>>
@@ -736,6 +767,23 @@ package "View.ProcessDetail" as F_View_ProcessDetail <<Model>> {
   C_View_ProcessDetail__ProcessElementRow *-- C_View_ProcessDetail__ProcessPerformerRow : performers 0..*
   C_View_ProcessDetail__ProcessElementRow *-- C_View_ProcessDetail__ProcessCallRow : calls 0..*
 }
+package "ClientSpecifications" as F_ClientSpecifications <<Model>> {
+  class "⟦d:dom⟧ ClientSpecifications" as C_ClientSpecifications__ClientSpecifications <<ValueObject>>
+  class "⟦d:dom⟧ ApiSpecification" as C_ClientSpecifications__ApiSpecification <<ValueObject>>
+  class "⟦d:dom⟧ ApiOperation" as C_ClientSpecifications__ApiOperation <<ValueObject>>
+  class "⟦d:dom⟧ ContractChannel" as C_ClientSpecifications__ContractChannel <<ValueObject>>
+  class "⟦d:dom⟧ MessageOperation" as C_ClientSpecifications__MessageOperation <<ValueObject>>
+  class "⟦d:dom⟧ AddressTemplate" as C_ClientSpecifications__AddressTemplate <<ValueObject>>
+  class "⟦d:dom⟧ ContractMessage" as C_ClientSpecifications__ContractMessage <<ValueObject>>
+  class "⟦d:dom⟧ Direction" as C_ClientSpecifications__Direction <<Enum>>
+  C_ClientSpecifications__ClientSpecifications *-- C_ClientSpecifications__ApiSpecification : all 0..*
+  C_ClientSpecifications__ApiSpecification *-- C_ClientSpecifications__ApiOperation : operations 0..*
+  C_ClientSpecifications__ApiSpecification *-- C_ClientSpecifications__ContractChannel : channels 0..*
+  C_ClientSpecifications__ApiSpecification *-- C_ClientSpecifications__MessageOperation : messageOperations 0..*
+  C_ClientSpecifications__ContractChannel *-- C_ClientSpecifications__AddressTemplate : address
+  C_ClientSpecifications__ContractChannel *-- C_ClientSpecifications__ContractMessage : messages 0..*
+  C_ClientSpecifications__MessageOperation *-- C_ClientSpecifications__Direction : direction
+}
 package "CompiledInput" as F_CompiledInput <<Model>> {
   class "⟦in:app⟧ CompiledInput" as C_CompiledInput__CompiledInput <<ApplicationModel>>
   class "⟦app:app⟧ AnalysisInput" as C_CompiledInput__AnalysisInput <<ApplicationModel>>
@@ -748,9 +796,11 @@ package "View.Frontend" as F_View_Frontend <<Model>> {
   class "⟦app:app⟧ RouteRow" as C_View_Frontend__RouteRow <<ApplicationModel>>
   class "⟦app:app⟧ OperationRow" as C_View_Frontend__OperationRow <<ApplicationModel>>
   class "⟦app:app⟧ FrontendFinding" as C_View_Frontend__FrontendFinding <<ApplicationModel>>
+  class "⟦app:app⟧ SystemLegendRow" as C_View_Frontend__SystemLegendRow <<ApplicationModel>>
   C_View_Frontend__Frontend *-- C_View_Frontend__RouteRow : routes 0..*
   C_View_Frontend__Frontend *-- C_View_Frontend__OperationRow : operations 0..*
   C_View_Frontend__Frontend *-- C_View_Frontend__FrontendFinding : findings 0..*
+  C_View_Frontend__Frontend *-- C_View_Frontend__SystemLegendRow : system
 }
 package "DocumentedApplication" as F_DocumentedApplication <<Model>> {
   class "⟦app:app⟧ DocumentedApplication" as C_DocumentedApplication__DocumentedApplication <<ApplicationModel>>
@@ -787,10 +837,24 @@ package "Page" as F_Page <<Model>> {
   C_Page__Page *-- C_Page__Section : sections 0..*
   C_Page__Section *-- C_Page__SectionId : id
 }
+package "TechnologyHints" as F_TechnologyHints <<Model>> {
+  class "⟦d:dom⟧ TechnologyHints" as C_TechnologyHints__TechnologyHints <<ValueObject>>
+}
 package "View.FrontendElement" as F_View_FrontendElement <<Model>> {
   class "⟦app:app⟧ FrontendElement" as C_View_FrontendElement__FrontendElement <<ApplicationModel>>
   class "⟦app:app⟧ CallRow" as C_View_FrontendElement__CallRow <<ApplicationModel>>
   C_View_FrontendElement__FrontendElement *-- C_View_FrontendElement__CallRow : calls 0..*
+}
+package "View.System" as F_View_System <<Model>> {
+  class "⟦app:app⟧ System" as C_View_System__System <<ApplicationModel>>
+  class "⟦app:app⟧ ExternalRow" as C_View_System__ExternalRow <<ApplicationModel>>
+  class "⟦app:app⟧ RelationRow" as C_View_System__RelationRow <<ApplicationModel>>
+  class "⟦app:app⟧ SystemFindingRow" as C_View_System__SystemFindingRow <<ApplicationModel>>
+  C_View_System__System *-- C_View_System__ExternalRow : callers 0..*
+  C_View_System__System *-- C_View_System__ExternalRow : externals 0..*
+  C_View_System__System *-- C_View_System__RelationRow : relations 0..*
+  C_View_System__System *-- C_View_System__SystemFindingRow : findings 0..*
+  C_View_System__System *-- C_View_System__SystemFindingRow : deliveryFindings 0..*
 }
 package "SystemDiff" as F_SystemDiff <<Model>> {
   class "⟦d:dom⟧ SystemDiff" as C_SystemDiff__SystemDiff <<ValueObject>>
@@ -907,13 +971,15 @@ package "View.UseCase" as F_View_UseCase <<Model>> {
   C_View_UseCase__UseCase *-- C_View_UseCase__UseCaseCall : calls 0..*
   C_View_UseCase__Column *-- C_View_UseCase__Box : boxes 0..*
 }
+package "WorkspaceSnapshot" as F_WorkspaceSnapshot <<Model>> {
+  class "⟦app:app⟧ WorkspaceSnapshot" as C_WorkspaceSnapshot__WorkspaceSnapshot <<ApplicationModel>>
+  class "⟦app:app⟧ LoadedApplication" as C_WorkspaceSnapshot__LoadedApplication <<ApplicationModel>>
+  C_WorkspaceSnapshot__WorkspaceSnapshot *-- C_WorkspaceSnapshot__LoadedApplication : applications 0..*
+}
 package "SourceContext" as F_SourceContext <<Model>> {
   class "⟦app:app⟧ SourceContext" as C_SourceContext__SourceContext <<ApplicationModel>>
   class "⟦app:app⟧ TypeInventory" as C_SourceContext__TypeInventory <<ApplicationModel>>
   C_SourceContext__SourceContext *-- C_SourceContext__TypeInventory : inventory
-}
-package "TechnologyHints" as F_TechnologyHints <<Model>> {
-  class "⟦d:dom⟧ TechnologyHints" as C_TechnologyHints__TechnologyHints <<ValueObject>>
 }
 package "ProcessBinding.Applied" as F_ProcessBinding_Applied <<Model>> {
   class "⟦d:dom⟧ Applied" as C_ProcessBinding_Applied__Applied <<ValueObject>>
@@ -976,24 +1042,6 @@ package "ProcessBinding.Applied" as F_ProcessBinding_Applied <<Model>> {
   C_ProcessBinding_Applied__Work *-- C_ProcessBinding_Applied__Assignment : assignment
   C_ProcessBinding_Applied__Timer *-- C_ProcessBinding_Applied__Kind : kind
 }
-package "WorkspaceSnapshot" as F_WorkspaceSnapshot <<Model>> {
-  class "⟦app:app⟧ WorkspaceSnapshot" as C_WorkspaceSnapshot__WorkspaceSnapshot <<ApplicationModel>>
-  class "⟦app:app⟧ LoadedApplication" as C_WorkspaceSnapshot__LoadedApplication <<ApplicationModel>>
-  C_WorkspaceSnapshot__WorkspaceSnapshot *-- C_WorkspaceSnapshot__LoadedApplication : applications 0..*
-}
-package "DiagramScope" as F_DiagramScope <<Model>> {
-  class "⟦d:dom⟧ DiagramScope" as C_DiagramScope__DiagramScope <<ValueObject>>
-}
-package "WorkspaceDiff" as F_WorkspaceDiff <<Model>> {
-  class "⟦app:app⟧ WorkspaceDiff" as C_WorkspaceDiff__WorkspaceDiff <<ApplicationModel>>
-  class "⟦app:app⟧ ApplicationDiff" as C_WorkspaceDiff__ApplicationDiff <<ApplicationModel>>
-  class "State" as C_WorkspaceDiff__State <<Enum>>
-  C_WorkspaceDiff__WorkspaceDiff *-- C_WorkspaceDiff__ApplicationDiff : applications 0..*
-  C_WorkspaceDiff__ApplicationDiff *-- C_WorkspaceDiff__State : state
-}
-package "CorrectionResult" as F_CorrectionResult <<Model>> {
-  class "⟦app:app⟧ CorrectionResult" as C_CorrectionResult__CorrectionResult <<ApplicationModel>>
-}
 package "DeploymentView.Overview" as F_DeploymentView_Overview <<Model>> {
   class "⟦app:app⟧ Overview" as C_DeploymentView_Overview__Overview <<ApplicationModel>>
   class "⟦app:app⟧ EnvironmentColumn" as C_DeploymentView_Overview__EnvironmentColumn <<ApplicationModel>>
@@ -1016,15 +1064,31 @@ package "DeploymentView.Overview" as F_DeploymentView_Overview <<Model>> {
   C_DeploymentView_Overview__ProcessRow *-- C_DeploymentView_Overview__MatrixCell : cells 0..*
   C_DeploymentView_Overview__DefinitionRow *-- C_DeploymentView_Overview__SourceLink : source
   C_DeploymentView_Overview__CatalogRow *-- C_DeploymentView_Overview__CatalogLink : links 0..*
+  C_DeploymentView_Overview__CatalogRow *-- C_DeploymentView_Overview__CatalogLink : systemLinks 0..*
+  C_DeploymentView_Overview__CatalogRow *-- C_DeploymentView_Overview__CatalogLink : areaLinks 0..*
   C_DeploymentView_Overview__EnvironmentLayout *-- C_DeploymentView_Overview__EnvironmentGroup : groups 0..*
 }
-package "View.System" as F_View_System <<Model>> {
-  class "⟦app:app⟧ System" as C_View_System__System <<ApplicationModel>>
-  class "⟦app:app⟧ ExternalRow" as C_View_System__ExternalRow <<ApplicationModel>>
-  class "⟦app:app⟧ RelationRow" as C_View_System__RelationRow <<ApplicationModel>>
-  C_View_System__System *-- C_View_System__ExternalRow : callers 0..*
-  C_View_System__System *-- C_View_System__ExternalRow : externals 0..*
-  C_View_System__System *-- C_View_System__RelationRow : relations 0..*
+package "DiagramScope" as F_DiagramScope <<Model>> {
+  class "⟦d:dom⟧ DiagramScope" as C_DiagramScope__DiagramScope <<ValueObject>>
+}
+package "WorkspaceDiff" as F_WorkspaceDiff <<Model>> {
+  class "⟦app:app⟧ WorkspaceDiff" as C_WorkspaceDiff__WorkspaceDiff <<ApplicationModel>>
+  class "⟦app:app⟧ ApplicationDiff" as C_WorkspaceDiff__ApplicationDiff <<ApplicationModel>>
+  class "State" as C_WorkspaceDiff__State <<Enum>>
+  C_WorkspaceDiff__WorkspaceDiff *-- C_WorkspaceDiff__ApplicationDiff : applications 0..*
+  C_WorkspaceDiff__ApplicationDiff *-- C_WorkspaceDiff__State : state
+}
+package "CorrectionResult" as F_CorrectionResult <<Model>> {
+  class "⟦app:app⟧ CorrectionResult" as C_CorrectionResult__CorrectionResult <<ApplicationModel>>
+}
+package "View.Specification" as F_View_Specification <<Model>> {
+  class "⟦app:app⟧ Specification" as C_View_Specification__Specification <<ApplicationModel>>
+  class "⟦app:app⟧ ContractProviderRow" as C_View_Specification__ContractProviderRow <<ApplicationModel>>
+  class "⟦app:app⟧ ContractUserRow" as C_View_Specification__ContractUserRow <<ApplicationModel>>
+  class "⟦app:app⟧ ContractDeviationRow" as C_View_Specification__ContractDeviationRow <<ApplicationModel>>
+  C_View_Specification__Specification *-- C_View_Specification__ContractProviderRow : providers 0..*
+  C_View_Specification__Specification *-- C_View_Specification__ContractUserRow : users 0..*
+  C_View_Specification__Specification *-- C_View_Specification__ContractDeviationRow : deviations 0..*
 }
 package "ModelDiff" as F_ModelDiff <<Model>> {
   class "⟦d:dom⟧ ModelDiff" as C_ModelDiff__ModelDiff <<ValueObject>>
@@ -1070,7 +1134,7 @@ package "View.ProcessMap" as F_View_ProcessMap <<Model>> {
   C_View_ProcessMap__ProcessMapRow *-- C_View_ProcessMap__ProcessMapMessage : messages 0..*
 }
 package "View.ProcessStep" as F_View_ProcessStep <<Model>> {
-  class "⟦app:app⟧ ProcessStep" as C_View_ProcessStep__ProcessStep <<ApplicationModel>>
+  class "ProcessStep" as C_View_ProcessStep__ProcessStep <<ApplicationModel>>
   class "⟦app:app⟧ StepChain" as C_View_ProcessStep__StepChain <<ApplicationModel>>
   C_View_ProcessStep__ProcessStep *-- C_View_ProcessStep__StepChain : chains 0..*
 }
@@ -1112,9 +1176,6 @@ package "RuleChangeResult" as F_RuleChangeResult <<Model>> {
   class "NotApplied" as C_RuleChangeResult__NotApplied <<ApplicationModel>>
   C_RuleChangeResult__RuleChangeResult *-- C_RuleChangeResult__TypeChange : changed 0..*
   C_RuleChangeResult__RuleChangeResult *-- C_RuleChangeResult__NotApplied : notApplied 0..*
-}
-package "View.Specification" as F_View_Specification <<Model>> {
-  class "⟦app:app⟧ Specification" as C_View_Specification__Specification <<ApplicationModel>>
 }
 package "View.Type" as F_View_Type <<Model>> {
   class "Type" as C_View_Type__Type <<ApplicationModel>>
@@ -1163,6 +1224,11 @@ package "View.FixOptions" as F_View_FixOptions <<Model>> {
   C_View_FixOptions__FixOptions *-- C_View_FixOptions__RoleRow : codeRoles 0..*
   C_View_FixOptions__FixOptions *-- C_View_FixOptions__FieldRow : fields 0..*
 }
+package "View.Interface" as F_View_Interface <<Model>> {
+  class "Interface" as C_View_Interface__Interface <<ApplicationModel>>
+  class "⟦d:dom⟧ Operation" as C_View_Interface__Operation <<ApplicationModel>>
+  C_View_Interface__Interface *-- C_View_Interface__Operation : operations 0..*
+}
 package "View.PendingChanges" as F_View_PendingChanges <<Model>> {
   class "⟦app:app⟧ PendingChanges" as C_View_PendingChanges__PendingChanges <<ApplicationModel>>
 }
@@ -1196,34 +1262,26 @@ package "Wizard.Inspection" as F_Wizard_Inspection <<Model>> {
   C_Wizard_Inspection__DeploymentEntry *-- C_Wizard_Inspection__ChartEntry : charts 0..*
   C_Wizard_Inspection__ChartEntry *-- C_Wizard_Inspection__EnvironmentEntry : environments 0..*
 }
+package "DeploymentAssignment" as F_DeploymentAssignment <<Model>> {
+  class "⟦d:dom⟧ DeploymentAssignment" as C_DeploymentAssignment__DeploymentAssignment <<ValueObject>>
+  class "⟦d:dom⟧ Hints" as C_DeploymentAssignment__Hints <<ValueObject>>
+  class "⟦d:dom⟧ Catalog" as C_DeploymentAssignment__Catalog <<ValueObject>>
+  class "⟦d:dom⟧ CatalogEntry" as C_DeploymentAssignment__CatalogEntry <<ValueObject>>
+  class "Kind" as C_DeploymentAssignment__Kind <<Enum>>
+  class "Assignment" as C_DeploymentAssignment__Assignment <<ValueObject>>
+  class "⟦d:dom⟧ Definition" as C_DeploymentAssignment__Definition <<ValueObject>>
+  C_DeploymentAssignment__DeploymentAssignment *-- C_DeploymentAssignment__Hints : hints 0..*
+  C_DeploymentAssignment__DeploymentAssignment *-- C_DeploymentAssignment__Catalog : catalog
+  C_DeploymentAssignment__Catalog *-- C_DeploymentAssignment__CatalogEntry : entries 0..*
+  C_DeploymentAssignment__CatalogEntry *-- C_DeploymentAssignment__Kind : kind
+  C_DeploymentAssignment__CatalogEntry *-- C_DeploymentAssignment__Assignment : assignment
+  C_DeploymentAssignment__CatalogEntry *-- C_DeploymentAssignment__Definition : definition
+}
 package "DisplayValues" as F_DisplayValues <<Model>> {
   class "⟦d:dom⟧ DisplayValues" as C_DisplayValues__DisplayValues <<ValueObject>>
 }
 package "SystemPageInput" as F_SystemPageInput <<Model>> {
   class "⟦d:dom⟧ SystemPageInput" as C_SystemPageInput__SystemPageInput <<ApplicationModel>>
-}
-package "ChannelAssignmentService.Decision" as F_ChannelAssignmentService_Decision <<Model>> {
-  class "⟦d:dom⟧ Decision" as C_ChannelAssignmentService_Decision__Decision <<ValueObject>>
-  class "⟦d:dom⟧ Candidate" as C_ChannelAssignmentService_Decision__Candidate <<ValueObject>>
-  class "⟦d:dom⟧ Basis" as C_ChannelAssignmentService_Decision__Basis <<Enum>>
-  class "⟦d:dom⟧ ApiSpecification" as C_ChannelAssignmentService_Decision__ApiSpecification <<ValueObject>>
-  class "⟦d:dom⟧ ContractChannel" as C_ChannelAssignmentService_Decision__ContractChannel <<ValueObject>>
-  class "⟦d:dom⟧ ApiOperation" as C_ChannelAssignmentService_Decision__ApiOperation <<ValueObject>>
-  class "⟦d:dom⟧ MessageOperation" as C_ChannelAssignmentService_Decision__MessageOperation <<ValueObject>>
-  class "⟦d:dom⟧ AddressTemplate" as C_ChannelAssignmentService_Decision__AddressTemplate <<ValueObject>>
-  class "⟦d:dom⟧ ContractMessage" as C_ChannelAssignmentService_Decision__ContractMessage <<ValueObject>>
-  class "⟦d:dom⟧ Direction" as C_ChannelAssignmentService_Decision__Direction <<Enum>>
-  C_ChannelAssignmentService_Decision__Decision *-- C_ChannelAssignmentService_Decision__Candidate : chosen
-  C_ChannelAssignmentService_Decision__Decision *-- C_ChannelAssignmentService_Decision__Basis : basis
-  C_ChannelAssignmentService_Decision__Decision *-- C_ChannelAssignmentService_Decision__Candidate : fitting 0..*
-  C_ChannelAssignmentService_Decision__Candidate *-- C_ChannelAssignmentService_Decision__ApiSpecification : specification
-  C_ChannelAssignmentService_Decision__Candidate *-- C_ChannelAssignmentService_Decision__ContractChannel : channel
-  C_ChannelAssignmentService_Decision__ApiSpecification *-- C_ChannelAssignmentService_Decision__ApiOperation : operations 0..*
-  C_ChannelAssignmentService_Decision__ApiSpecification *-- C_ChannelAssignmentService_Decision__ContractChannel : channels 0..*
-  C_ChannelAssignmentService_Decision__ApiSpecification *-- C_ChannelAssignmentService_Decision__MessageOperation : messageOperations 0..*
-  C_ChannelAssignmentService_Decision__ContractChannel *-- C_ChannelAssignmentService_Decision__AddressTemplate : address
-  C_ChannelAssignmentService_Decision__ContractChannel *-- C_ChannelAssignmentService_Decision__ContractMessage : messages 0..*
-  C_ChannelAssignmentService_Decision__MessageOperation *-- C_ChannelAssignmentService_Decision__Direction : direction
 }
 package "RimFacts" as F_RimFacts <<Model>> {
   class "⟦d:dom⟧ RimFacts" as C_RimFacts__RimFacts <<ValueObject>>
@@ -1263,11 +1321,6 @@ package "View.Comparison" as F_View_Comparison <<Model>> {
   class "Difference" as C_View_Comparison__Difference <<ApplicationModel>>
   C_View_Comparison__Comparison *-- C_View_Comparison__Difference : differences 0..*
 }
-package "View.Interface" as F_View_Interface <<Model>> {
-  class "Interface" as C_View_Interface__Interface <<ApplicationModel>>
-  class "⟦d:dom⟧ Operation" as C_View_Interface__Operation <<ApplicationModel>>
-  C_View_Interface__Interface *-- C_View_Interface__Operation : operations 0..*
-}
 package "View.OperationDetail" as F_View_OperationDetail <<Model>> {
   class "⟦app:app⟧ OperationDetail" as C_View_OperationDetail__OperationDetail <<ApplicationModel>>
 }
@@ -1296,19 +1349,6 @@ package "RuleImpact.Impact" as F_RuleImpact_Impact <<Model>> {
   C_RuleImpact_Impact__Impact *-- C_RuleImpact_Impact__Change : changed 0..*
   C_RuleImpact_Impact__Impact *-- C_RuleImpact_Impact__NotApplied : notApplied 0..*
   C_RuleImpact_Impact__NotApplied *-- C_RuleImpact_Impact__Reason : reason
-}
-package "DeploymentAssignment" as F_DeploymentAssignment <<Model>> {
-  class "⟦d:dom⟧ DeploymentAssignment" as C_DeploymentAssignment__DeploymentAssignment <<ValueObject>>
-  class "⟦d:dom⟧ Hints" as C_DeploymentAssignment__Hints <<ValueObject>>
-  class "⟦d:dom⟧ Catalog" as C_DeploymentAssignment__Catalog <<ValueObject>>
-  class "⟦d:dom⟧ CatalogEntry" as C_DeploymentAssignment__CatalogEntry <<ValueObject>>
-  class "Kind" as C_DeploymentAssignment__Kind <<Enum>>
-  class "Assignment" as C_DeploymentAssignment__Assignment <<ValueObject>>
-  C_DeploymentAssignment__DeploymentAssignment *-- C_DeploymentAssignment__Hints : hints 0..*
-  C_DeploymentAssignment__DeploymentAssignment *-- C_DeploymentAssignment__Catalog : catalog
-  C_DeploymentAssignment__Catalog *-- C_DeploymentAssignment__CatalogEntry : entries 0..*
-  C_DeploymentAssignment__CatalogEntry *-- C_DeploymentAssignment__Kind : kind
-  C_DeploymentAssignment__CatalogEntry *-- C_DeploymentAssignment__Assignment : assignment
 }
 package "SourceCopies" as F_SourceCopies <<Model>> {
   class "⟦d:dom⟧ SourceCopies" as C_SourceCopies__SourceCopies <<ValueObject>>
@@ -1577,12 +1617,23 @@ package "ModelValidator.Validation" as F_ModelValidator_Validation <<Model>> {
 package "PrecedenceRule.Resolution" as F_PrecedenceRule_Resolution <<Model>> {
   class "⟦d:dom⟧ Resolution" as C_PrecedenceRule_Resolution__Resolution <<ValueObject>>
 }
+package "ChannelAssignmentService.Decision" as F_ChannelAssignmentService_Decision <<Model>> {
+  class "⟦d:dom⟧ Decision" as C_ChannelAssignmentService_Decision__Decision <<ValueObject>>
+  class "⟦d:dom⟧ Candidate" as C_ChannelAssignmentService_Decision__Candidate <<ValueObject>>
+  class "⟦d:dom⟧ Basis" as C_ChannelAssignmentService_Decision__Basis <<Enum>>
+  C_ChannelAssignmentService_Decision__Decision *-- C_ChannelAssignmentService_Decision__Candidate : chosen
+  C_ChannelAssignmentService_Decision__Decision *-- C_ChannelAssignmentService_Decision__Basis : basis
+  C_ChannelAssignmentService_Decision__Decision *-- C_ChannelAssignmentService_Decision__Candidate : fitting 0..*
+}
 package "ProjectDraft" as F_ProjectDraft <<Model>> {
   class "⟦d:dom⟧ ProjectDraft" as C_ProjectDraft__ProjectDraft <<ValueObject>>
   class "⟦d:dom⟧ SourceKind" as C_ProjectDraft__SourceKind <<Enum>>
   class "⟦d:dom⟧ ConfigPlace" as C_ProjectDraft__ConfigPlace <<Enum>>
   C_ProjectDraft__ProjectDraft *-- C_ProjectDraft__SourceKind : kind
   C_ProjectDraft__ProjectDraft *-- C_ProjectDraft__ConfigPlace : configPlace
+}
+package "SystemRunRecord" as F_SystemRunRecord <<Model>> {
+  class "⟦d:dom⟧ SystemRunRecord" as C_SystemRunRecord__SystemRunRecord <<ValueObject>>
 }
 package "AnalysisResult" as F_AnalysisResult <<Model>> {
   class "⟦in:app⟧ AnalysisResult" as C_AnalysisResult__AnalysisResult <<ApplicationModel>>
@@ -1760,6 +1811,11 @@ package "ChannelRelations.End" as F_ChannelRelations_End <<Model>> {
   class "⟦d:dom⟧ Basis" as C_ChannelRelations_End__Basis <<Enum>>
   C_ChannelRelations_End__End *-- C_ChannelRelations_End__Basis : basis
 }
+package "ContractSources" as F_ContractSources <<Model>> {
+  class "⟦d:dom⟧ ContractSources" as C_ContractSources__ContractSources <<ValueObject>>
+  class "⟦d:dom⟧ CatalogSpecification" as C_ContractSources__CatalogSpecification <<ValueObject>>
+  C_ContractSources__ContractSources *-- C_ContractSources__CatalogSpecification : catalog 0..*
+}
 package "InterfaceMatcher.Result" as F_InterfaceMatcher_Result <<Model>> {
   class "Result" as C_InterfaceMatcher_Result__Result <<ValueObject>>
 }
@@ -1865,6 +1921,9 @@ package "RemoteRepositoryPort.State" as F_RemoteRepositoryPort_State <<Model>> {
 }
 package "BuildRun" as F_BuildRun <<Model>> {
   class "⟦app:app⟧ BuildRun" as C_BuildRun__BuildRun <<ApplicationModel>>
+}
+package "ContractReading" as F_ContractReading <<Model>> {
+  class "⟦app:app⟧ ContractReading" as C_ContractReading__ContractReading <<ApplicationModel>>
 }
 package "ProjectRevisionPort.Revision" as F_ProjectRevisionPort_Revision <<Model>> {
   class "⟦d:dom⟧ Revision" as C_ProjectRevisionPort_Revision__Revision <<ApplicationModel>>
@@ -2008,6 +2067,9 @@ package "ProcessConnections" as F_ProcessConnections <<Model>> {
   C_ProcessConnections__ProcessConnections *-- C_ProcessConnections__ErrorUse : errors 0..*
   C_ProcessConnections__ProcessConnections *-- C_ProcessConnections__VariableUse : variables 0..*
 }
+package "SourceLinks.WebLocation" as F_SourceLinks_WebLocation <<Model>> {
+  class "⟦d:dom⟧ WebLocation" as C_SourceLinks_WebLocation__WebLocation <<ValueObject>>
+}
 package "InterfaceRelation.Declared" as F_InterfaceRelation_Declared <<Model>> {
   class "⟦d:dom⟧ Declared" as C_InterfaceRelation_Declared__Declared <<ValueObject>>
   class "⟦d:dom⟧ SourceLocation" as C_InterfaceRelation_Declared__SourceLocation <<ValueObject>>
@@ -2015,6 +2077,9 @@ package "InterfaceRelation.Declared" as F_InterfaceRelation_Declared <<Model>> {
 }
 package "ProcessLinks.ChannelReceivers" as F_ProcessLinks_ChannelReceivers <<Model>> {
   class "⟦d:dom⟧ ChannelReceivers" as C_ProcessLinks_ChannelReceivers__ChannelReceivers <<ValueObject>>
+}
+package "UseVia.Client" as F_UseVia_Client <<Model>> {
+  class "⟦d:dom⟧ Client" as C_UseVia_Client__Client <<ValueObject>>
 }
 package "UseCaseViewService.Visit" as F_UseCaseViewService_Visit <<Model>> {
   class "⟦d:dom⟧ Visit" as C_UseCaseViewService_Visit__Visit <<ValueObject>>
@@ -2098,6 +2163,9 @@ package "DeploymentView.Icons" as F_DeploymentView_Icons <<Model>> {
 package "DeploymentView.SourceFile" as F_DeploymentView_SourceFile <<Model>> {
   class "SourceFile" as C_DeploymentView_SourceFile__SourceFile <<ApplicationModel>>
 }
+package "SpecificationKeys" as F_SpecificationKeys <<Model>> {
+  class "⟦app:app⟧ SpecificationKeys" as C_SpecificationKeys__SpecificationKeys <<ApplicationModel>>
+}
 package "ViewQuery.Application" as F_ViewQuery_Application <<Model>> {
   class "⟦d:dom⟧ Application" as C_ViewQuery_Application__Application <<ApplicationModel>>
 }
@@ -2138,7 +2206,7 @@ package "ViewQuery.ProcessModel" as F_ViewQuery_ProcessModel <<Model>> {
   class "⟦d:dom⟧ ProcessModel" as C_ViewQuery_ProcessModel__ProcessModel <<ApplicationModel>>
 }
 package "ViewQuery.ProcessStep" as F_ViewQuery_ProcessStep <<Model>> {
-  class "⟦app:app⟧ ProcessStep" as C_ViewQuery_ProcessStep__ProcessStep <<ApplicationModel>>
+  class "ProcessStep" as C_ViewQuery_ProcessStep__ProcessStep <<ApplicationModel>>
 }
 package "ViewQuery.Processes" as F_ViewQuery_Processes <<Model>> {
   class "⟦app:app⟧ Processes" as C_ViewQuery_Processes__Processes <<ApplicationModel>>
@@ -2268,6 +2336,18 @@ package "SourceRef" as F_SourceRef <<Model>> {
   class "Kind" as C_SourceRef__Kind <<Enum>>
   C_SourceRef__SourceRef *-- C_SourceRef__Kind : kind
 }
+package "ContractOrigin.Catalog" as F_ContractOrigin_Catalog <<Model>> {
+  class "⟦d:dom⟧ Catalog" as C_ContractOrigin_Catalog__Catalog <<ValueObject>>
+}
+package "ContractOrigin.Consumed" as F_ContractOrigin_Consumed <<Model>> {
+  class "⟦d:dom⟧ Consumed" as C_ContractOrigin_Consumed__Consumed <<ValueObject>>
+}
+package "ContractOrigin.Frontend" as F_ContractOrigin_Frontend <<Model>> {
+  class "⟦d:dom⟧ Frontend" as C_ContractOrigin_Frontend__Frontend <<ValueObject>>
+}
+package "ContractOrigin.Workspace" as F_ContractOrigin_Workspace <<Model>> {
+  class "⟦d:dom⟧ Workspace" as C_ContractOrigin_Workspace__Workspace <<ValueObject>>
+}
 package "InterfaceMatcher.Key" as F_InterfaceMatcher_Key <<Model>> {
   class "⟦d:dom⟧ Key" as C_InterfaceMatcher_Key__Key <<ValueObject>>
   class "⟦d:dom⟧ PathTemplate" as C_InterfaceMatcher_Key__PathTemplate <<ValueObject>>
@@ -2277,6 +2357,20 @@ package "InterfaceRelation.Derived" as F_InterfaceRelation_Derived <<Model>> {
   class "⟦d:dom⟧ Derived" as C_InterfaceRelation_Derived__Derived <<ValueObject>>
   class "⟦d:dom⟧ OperationMatch" as C_InterfaceRelation_Derived__OperationMatch <<ValueObject>>
   C_InterfaceRelation_Derived__Derived *-- C_InterfaceRelation_Derived__OperationMatch : matches 0..*
+}
+package "MemberRef" as F_MemberRef <<Model>> {
+  class "⟦d:dom⟧ MemberRef" as C_MemberRef__MemberRef <<ValueObject>>
+  class "Kind" as C_MemberRef__Kind <<Enum>>
+  C_MemberRef__MemberRef *-- C_MemberRef__Kind : kind
+}
+package "UseVia.Declaration" as F_UseVia_Declaration <<Model>> {
+  class "Declaration" as C_UseVia_Declaration__Declaration <<ValueObject>>
+}
+package "UseVia.FrontendCall" as F_UseVia_FrontendCall <<Model>> {
+  class "⟦d:dom⟧ FrontendCall" as C_UseVia_FrontendCall__FrontendCall <<ValueObject>>
+}
+package "UseVia.ProcessStep" as F_UseVia_ProcessStep <<Model>> {
+  class "ProcessStep" as C_UseVia_ProcessStep__ProcessStep <<ValueObject>>
 }
 package "WorkspaceViolation" as F_WorkspaceViolation <<Model>> {
   class "⟦d:dom⟧ WorkspaceViolation" as C_WorkspaceViolation__WorkspaceViolation <<ValueObject>>
@@ -2504,6 +2598,7 @@ class "⟦d:dom⟧ SequenceEntries" as C_SequenceEntries <<DomainService>>
 class "⟦d:dom⟧ ModelDiffService" as C_ModelDiffService <<DomainService>>
 class "⟦d:dom⟧ SystemDiffService" as C_SystemDiffService <<DomainService>>
 class "⟦d:dom⟧ ViewsDiffService" as C_ViewsDiffService <<DomainService>>
+class "⟦d:dom⟧ ApiContractSection" as C_ApiContractSection <<DomainService>>
 class "⟦d:dom⟧ ApplicationPageAssembler" as C_ApplicationPageAssembler <<DomainService>>
 class "⟦d:dom⟧ DeploymentSections" as C_DeploymentSections <<DomainService>>
 class "⟦d:dom⟧ ProcessSection" as C_ProcessSection <<DomainService>>
@@ -2537,11 +2632,14 @@ class "⟦d:dom⟧ CatalogCheck" as C_CatalogCheck <<DomainService>>
 class "⟦d:dom⟧ ChannelAssignmentService" as C_ChannelAssignmentService <<DomainService>>
 class "⟦d:dom⟧ ChannelRelations" as C_ChannelRelations <<DomainService>>
 class "⟦d:dom⟧ ConformistRule" as C_ConformistRule <<DomainService>>
+class "⟦d:dom⟧ ContractAssembly" as C_ContractAssembly <<DomainService>>
+class "⟦d:dom⟧ ContractMatcher" as C_ContractMatcher <<DomainService>>
 class "⟦d:dom⟧ FrontendContribution" as C_FrontendContribution <<DomainService>>
 class "⟦d:dom⟧ InterfaceMatcher" as C_InterfaceMatcher <<DomainService>>
 class "⟦d:dom⟧ ProcessLinks" as C_ProcessLinks <<DomainService>>
 class "⟦d:dom⟧ RelationKindRule" as C_RelationKindRule <<DomainService>>
 class "⟦d:dom⟧ SystemAssembler" as C_SystemAssembler <<DomainService>>
+class "⟦d:dom⟧ SystemGrouping" as C_SystemGrouping <<DomainService>>
 class "⟦d:dom⟧ UnusedInterfaces" as C_UnusedInterfaces <<DomainService>>
 class "⟦d:dom⟧ AccessOverrideService" as C_AccessOverrideService <<DomainService>>
 class "⟦d:dom⟧ CrossApplicationViewService" as C_CrossApplicationViewService <<DomainService>>
@@ -2550,6 +2648,7 @@ class "⟦d:dom⟧ ReverseIndex" as C_ReverseIndex <<DomainService>>
 class "⟦d:dom⟧ UseCaseKinds" as C_UseCaseKinds <<DomainService>>
 class "⟦d:dom⟧ UseCaseViewService" as C_UseCaseViewService <<DomainService>>
 class "⟦d:dom⟧ WizardPolicy" as C_WizardPolicy <<DomainService>>
+class "⟦d:dom⟧ SystemName" as C_SystemName <<DomainService>>
 F_AdapterCode_Call ..> F_RuleGeneralizer_Accepted : owner TypeRef
 C_AnalysisOutcome__AnalysisOutcome ..> C_ConfigurationProposal__ConfigurationProposal : proposal
 C_AnalysisOutcome__AnalysisOutcome ..> C_ComparisonResult__ComparisonResult : comparison
@@ -2586,6 +2685,7 @@ F_DeploymentView_Comparison ..> F_View_AccessOptions : application ElementRef
 F_DeploymentView_Overview ..> F_DeploymentView_Mesh : findings FindingRow
 F_DeploymentView_Overview ..> F_View_AccessOptions : application ElementRef
 F_DeploymentView_Overview ..> F_View_AccessOptions : process ElementRef
+F_DeploymentView_Overview ..> F_View_AccessOptions : specification ElementRef
 F_DeploymentView_Properties ..> F_View_AccessOptions : application ElementRef
 F_DeploymentView_Properties ..> F_DeploymentView_Mesh : findings FindingRow
 F_DeploymentView_Properties ..> F_View_AccessOptions : readers ElementRef
@@ -2667,6 +2767,7 @@ F_View_Interface ..> F_View_AccessOptions : ref ElementRef
 F_View_Interface ..> F_View_AccessOptions : callers ElementRef
 F_View_Interface ..> F_View_AccessOptions : target ElementRef
 F_View_Interface ..> F_View_Application : files FileLink
+F_View_Interface ..> F_View_AccessOptions : specifications ElementRef
 F_View_Interface ..> F_View_AccessOptions : useCase ElementRef
 F_View_OperationDetail ..> F_View_AccessOptions : ref ElementRef
 F_View_OperationDetail ..> F_View_Frontend : row OperationRow
@@ -2741,16 +2842,21 @@ F_View_Specification ..> F_View_AccessOptions : consumers ElementRef
 F_View_Specification ..> F_View_AccessOptions : routes ElementRef
 F_View_Specification ..> F_View_FrontendElement : unmatched CallRow
 F_View_Specification ..> F_View_Frontend : findings FrontendFinding
+F_View_Specification ..> F_View_AccessOptions : application ElementRef
+F_View_Specification ..> F_View_AccessOptions : participant ElementRef
 F_View_Status ..> F_View_Application : applications ApplicationCard
 F_View_System ..> F_View_Application : applications ApplicationCard
 F_View_System ..> F_View_Application : nodes Node
 F_View_System ..> F_View_Application : edges Edge
 F_View_System ..> F_View_Application : files FileLink
 F_View_System ..> F_View_Application : specifications SpecificationRow
+F_View_System ..> F_View_Frontend : systems SystemLegendRow
 F_View_System ..> F_View_AccessOptions : ref ElementRef
 F_View_System ..> F_View_AccessOptions : from ElementRef
 F_View_System ..> F_View_AccessOptions : to ElementRef
 F_View_System ..> F_View_AccessOptions : contractChannel ElementRef
+F_View_System ..> F_View_AccessOptions : specification ElementRef
+F_View_System ..> F_View_AccessOptions : participant ElementRef
 F_View_Type ..> F_View_AccessOptions : ref ElementRef
 F_View_Type ..> F_View_FixOptions : roles RoleRow
 F_View_Type ..> F_View_AccessOptions : part ElementRef
@@ -2776,6 +2882,7 @@ C_WorkspaceIndex__WorkspaceIndex ..> F_View_AccessOptions : targets ElementRef
 C_WorkspaceIndex__WorkspaceIndex ..> F_View_AccessOptions : searchable ElementRef
 C_WorkspaceSnapshot__WorkspaceSnapshot ..> C_Workspace__Workspace : workspace
 C_WorkspaceSnapshot__WorkspaceSnapshot ..> C_ExportedSystem__ExportedSystem : system
+C_WorkspaceSnapshot__WorkspaceSnapshot ..> C_SystemRunRecord__SystemRunRecord : systemRun
 C_WorkspaceSnapshot__WorkspaceSnapshot ..> C_Workspace__Workspace : application Application
 C_WorkspaceSnapshot__WorkspaceSnapshot ..> C_ExportedModel__ExportedModel : model
 C_WorkspaceSnapshot__WorkspaceSnapshot ..> C_RunRecord__RunRecord : record
@@ -2949,8 +3056,10 @@ C_ExportedModel__ExportedModel ..> C_ArchitectureModel__ArchitectureModel : proc
 C_ExportedSystem__ExportedSystem ..> C_ArchitectureModel__ArchitectureModel : deliveries ProcessDelivery
 C_ExportedSystem__ExportedSystem ..> C_ArchitectureModel__ArchitectureModel : stepCalls StepCall
 C_ExportedSystem__ExportedSystem ..> C_DeploymentAssignment__DeploymentAssignment : catalog Catalog
+C_ExportedSystem__ExportedSystem ..> C_ClientSpecifications__ClientSpecifications : specification ApiSpecification
 C_ExportedSystem__ExportedSystem ..> C_EnvironmentMatrix__EnvironmentMatrix : environments Environment
-C_ExportedSystem__ExportedSystem ..> F_ChannelAssignmentService_Decision : operation ApiOperation
+C_ExportedSystem__ExportedSystem ..> C_ClientSpecifications__ClientSpecifications : operations ApiOperation
+C_ExportedSystem__ExportedSystem ..> C_ClientSpecifications__ClientSpecifications : operation ApiOperation
 C_ExportedSystem__ExportedSystem ..> C_EnvironmentMatrix__EnvironmentMatrix : rendering Rendering
 C_ExportedSystem__ExportedSystem ..> F_ResourceConcept_Described : group ResourceGroup
 F_FrontendReach_Reached ..> C_ExportedSystem__ExportedSystem : calls ApiCall
@@ -3022,13 +3131,16 @@ F_ModelValidator_Validation ..> C_ArchitectureModel__ArchitectureModel : roles R
 F_ModelValidator_Validation ..> F_AccessOverrideService_Applied : findings Finding
 F_PrecedenceRule_Resolution ..> C_ArchitectureModel__ArchitectureModel : roles ResolvedRoles
 F_PrecedenceRule_Resolution ..> F_AccessOverrideService_Applied : findings Finding
-F_ChannelAssignmentService_Decision ..> F_AccessOverrideService_Applied : findings Finding
+F_ChannelAssignmentService_Decision ..> C_ClientSpecifications__ClientSpecifications : specification ApiSpecification
+F_ChannelAssignmentService_Decision ..> C_ClientSpecifications__ClientSpecifications : channel ContractChannel
 F_ChannelAssignmentService_Result ..> F_ConfigurationFlow_Result : findings SystemFinding
 F_ChannelAssignmentService_Result ..> F_ChannelAssignmentService_Decision : basis Basis
 F_ChannelRelations_End ..> F_SystemParticipant_ApplicationParticipant : distribution Distribution
 F_ChannelRelations_Result ..> F_ConfigurationFlow_Result : findings SystemFinding
 F_ChannelRelations_Result ..> F_SystemParticipant_ApplicationParticipant : technology Technology
 F_ChannelRelations_Result ..> F_ChannelRelations_End : basis Basis
+C_ClientSpecifications__ClientSpecifications ..> F_AccessOverrideService_Applied : findings Finding
+C_ContractSources__ContractSources ..> C_ClientSpecifications__ClientSpecifications : specification ApiSpecification
 F_InterfaceMatcher_Result ..> F_SystemParticipant_ApplicationParticipant : withEndpoint Operation
 F_InterfaceMatcher_Target ..> F_SystemParticipant_ApplicationParticipant : offered OfferedInterface
 F_InterfaceMatcher_Target ..> F_SystemParticipant_ApplicationParticipant : operation Operation
@@ -3040,6 +3152,8 @@ C_SystemModel__SystemModel ..> C_ExportedSystem__ExportedSystem : frontends Anal
 C_SystemModel__SystemModel ..> C_ExportedSystem__ExportedSystem : processLinks ProcessLink
 C_SystemModel__SystemModel ..> C_ExportedSystem__ExportedSystem : deployment DeploymentModel
 C_SystemModel__SystemModel ..> C_DeploymentAssignment__DeploymentAssignment : catalog Catalog
+C_SystemModel__SystemModel ..> C_ExportedSystem__ExportedSystem : apiContracts ApiContract
+C_SystemModel__SystemModel ..> C_ExportedSystem__ExportedSystem : groups SystemGroups
 C_SystemModel__SystemModel ..> F_SystemParticipant_ApplicationParticipant : kind RelationKind
 C_SystemModel__SystemModel ..> F_RuleGeneralizer_Accepted : concepts TypeRef
 C_SystemModel__SystemModel ..> F_RuleGeneralizer_Accepted : usedBy TypeRef
@@ -3055,6 +3169,7 @@ F_SystemParticipant_ApplicationParticipant ..> F_RuleGeneralizer_Accepted : evid
 F_SystemParticipant_ApplicationParticipant ..> F_RuleGeneralizer_Accepted : from TypeRef
 F_SystemParticipant_ApplicationParticipant ..> F_RuleGeneralizer_Accepted : to TypeRef
 F_SystemParticipant_ExternalParticipant ..> F_SystemParticipant_ApplicationParticipant : classification Classification
+F_UseVia_Client ..> F_RuleGeneralizer_Accepted : client TypeRef
 F_AccessOverrideService_Applied ..> F_RuleGeneralizer_Accepted : port TypeRef
 F_AccessOverrideService_Applied ..> F_RuleGeneralizer_Accepted : adapter TypeRef
 F_AccessOverrideService_Applied ..> F_RuleGeneralizer_Accepted : persistence TypeRef
@@ -3329,6 +3444,7 @@ C_DeploymentService --> C_Reachability
 C_DeploymentService --> C_MeshCheck
 C_DeploymentService ..> C_Workspace__Workspace : «uses»
 C_DeploymentService ..> C_DeploymentOutcome__DeploymentOutcome : «provides» DeploymentService.prepare
+C_DeploymentService ..> C_DeploymentAssignment__DeploymentAssignment : «provides» DeploymentService.catalog Catalog
 C_DeploymentService ..> C_SystemModel__SystemModel : «uses»
 C_DeploymentService ..> C_SystemModel__SystemModel : «provides» DeploymentService.apply
 C_DeploymentService ..> C_SourceCopies__SourceCopies : «provides» DeploymentService.copies
@@ -3517,7 +3633,7 @@ C_ReadSourceFileUseCase --> C_SourceFilePort
 C_ReadSourceFileUseCase --> C_TextFilePort
 C_ReadSourceFileUseCase --> C_SourceLocationService
 C_ReadSourceFileUseCase ..> F_ReadSourceFileUseCase_Source : «provides» ReadSourceFileHandler.execute
-C_ApiDescriptionPort ..> F_ChannelAssignmentService_Decision : «provides» ApiDescriptionPort.read ApiSpecification
+C_ApiDescriptionPort ..> C_ClientSpecifications__ClientSpecifications : «provides» ApiDescriptionPort.read ApiSpecification
 C_FrontendFolderPort ..> F_FrontendDetection_Folder : «provides» FrontendFolderPort.frontend
 C_FrontendSourcePort ..> C_ExportedSystem__ExportedSystem : «provides» FrontendSourcePort.read FrontendApplication
 C_FrontendAnalysisService --> C_FrontendSourcePort
@@ -3530,7 +3646,10 @@ C_FrontendAnalysisService ..> C_Workspace__Workspace : «uses»
 C_FrontendAnalysisService ..> C_RunOptions__RunOptions : «uses» RepositorySettings
 C_FrontendAnalysisService ..> C_ExportedSystem__ExportedSystem : «provides» FrontendAnalysisService.analyse AnalysedFrontend
 C_FrontendAnalysisService ..> C_Workspace__Workspace : «uses» Frontend
-C_FrontendAnalysisService ..> F_ChannelAssignmentService_Decision : «provides» FrontendAnalysisService.contracts ApiSpecification
+C_FrontendAnalysisService ..> C_ClientSpecifications__ClientSpecifications : «provides» FrontendAnalysisService.contracts ApiSpecification
+C_FrontendAnalysisService ..> C_ClientSpecifications__ClientSpecifications : «provides» FrontendAnalysisService.consumedContracts ApiSpecification
+C_FrontendAnalysisService ..> C_Workspace__Workspace : «uses» ApiSource
+C_FrontendAnalysisService ..> C_ClientSpecifications__ClientSpecifications : «provides» FrontendAnalysisService.description ApiSpecification
 C_CodeChangesPort ..> F_CodeChangesPort_Changes : «provides» CodeChangesPort.between
 C_HistoryPort ..> F_CodeChangesPort_Changes : «provides» HistoryPort.log Commit
 C_CodeChangesService --> C_StateSnapshotService
@@ -3761,6 +3880,8 @@ C_RepositoryCheckoutPort ..> C_Workspace__Workspace : «uses» RepositorySource
 C_RepositoryCheckoutPort ..> C_CheckedOutRepository__CheckedOutRepository : «provides» RepositoryCheckoutPort.checkout
 C_RepositoryCheckoutPort ..> C_FetchedState__FetchedState : «provides» RepositoryCheckoutPort.checkoutRef
 C_RunRecordPort ..> C_RunRecord__RunRecord : «provides» RunRecordPort.read
+C_RunRecordPort ..> C_SystemRunRecord__SystemRunRecord : «provides» RunRecordPort.readSystem
+C_RunRecordPort ..> C_SystemRunRecord__SystemRunRecord : «uses»
 C_SourceCompilationPort ..> C_CompiledSources__CompiledSources : «provides» SourceCompilationPort.compile
 C_StateCopiesPort ..> C_ClearedCopies__ClearedCopies : «provides» StateCopiesPort.list StateCopy
 C_SystemDiagramPort ..> C_SystemModel__SystemModel : «uses»
@@ -3789,9 +3910,12 @@ C_SystemOverviewService --> C_SystemExportPort
 C_SystemOverviewService --> C_ImageRenderingService
 C_SystemOverviewService --> C_DiagramPageService
 C_SystemOverviewService --> C_FrontendContribution
+C_SystemOverviewService --> C_ContractAssembly
+C_SystemOverviewService --> C_SystemGrouping
 C_SystemOverviewService --> C_DeploymentService
 C_SystemOverviewService ..> C_Workspace__Workspace : «uses»
 C_SystemOverviewService ..> C_SystemModel__SystemModel : «provides» SystemOverviewService.model
+C_SystemOverviewService ..> C_ContractReading__ContractReading : «uses»
 C_SystemOverviewService ..> C_WorkspaceResult__WorkspaceResult : «provides» SystemOverviewService.create SystemResult
 C_SystemOverviewService ..> C_SourceCopies__SourceCopies : «provides» SystemOverviewService.copies
 C_SystemOverviewService ..> C_DeploymentOutcome__DeploymentOutcome : «provides» SystemOverviewService.prepareDeployment
@@ -3850,10 +3974,11 @@ C_RuleGeneralizer ..> F_RuleGeneralizer_Generalization : «provides» RuleGenera
 C_ApiMatchingService --> C_FrontendReach
 C_ApiMatchingService ..> C_ExportedSystem__ExportedSystem : «uses» FrontendApplication
 C_ApiMatchingService ..> C_ExportedSystem__ExportedSystem : «provides» ApiMatchingService.match ApiMatch
+C_ApiMatchingService ..> C_ClientSpecifications__ClientSpecifications : «uses» ApiOperation
 C_GeneratedEndpoints ..> C_ExportedSystem__ExportedSystem : «provides» GeneratedEndpoints.complete ApiEndpoint
 C_GeneratedEndpoints ..> C_ArchitectureModel__ArchitectureModel : «uses»
 C_GeneratedEndpoints ..> C_ArchitectureModel__ArchitectureModel : «provides» GeneratedEndpoints.complete
-C_SpecificationOwners ..> F_ChannelAssignmentService_Decision : «provides» SpecificationOwners.assign ApiSpecification
+C_SpecificationOwners ..> C_ClientSpecifications__ClientSpecifications : «provides» SpecificationOwners.assign ApiSpecification
 C_ConceptualDependencyDerivation ..> C_ArchitectureModel__ArchitectureModel : «uses»
 C_ConceptualDependencyDerivation ..> C_ArchitectureModel__ArchitectureModel : «uses» PartitionAssignments
 C_ConceptualDependencyDerivation ..> F_ConceptualDependencyDerivation_Result : «provides» ConceptualDependencyDerivation.derive
@@ -3960,6 +4085,8 @@ C_Builder ..> C_ArchitectureModel__ArchitectureModel : «uses» LibraryGroup
 C_Builder ..> C_TechnologyHints__TechnologyHints : «provides» Builder.library
 C_Builder ..> C_TechnologyHints__TechnologyHints : «provides» Builder.frameworks
 C_Builder ..> C_TechnologyHints__TechnologyHints : «provides» Builder.inbound
+C_Builder ..> C_TechnologyHints__TechnologyHints : «provides» Builder.http
+C_Builder ..> C_TechnologyHints__TechnologyHints : «provides» Builder.httpPackages
 C_Builder ..> C_TechnologyHints__TechnologyHints : «provides» Builder.services
 C_Builder ..> C_TechnologyHints__TechnologyHints : «provides» Builder.persistence
 C_Builder ..> C_TechnologyHints__TechnologyHints : «provides» Builder.persistenceLibrary
@@ -3990,6 +4117,7 @@ C_PlacementService ..> C_ArchitectureModel__ArchitectureModel : «provides» Pla
 C_PlacementService ..> F_RuleGeneralizer_Accepted : «uses» TypeRef
 C_PlacementService ..> C_ArchitectureModel__ArchitectureModel : «provides» PlacementService.layer Layer
 C_PrecedenceRule ..> F_PrecedenceRule_Resolution : «provides» PrecedenceRule.resolve
+C_SourceLinks ..> F_SourceLinks_WebLocation : «provides» SourceLinks.parse
 C_AnticorruptionLayerRule ..|> C_RelationKindRule
 C_CatalogCheck ..> C_SystemModel__SystemModel : «uses»
 C_CatalogCheck ..> F_ConfigurationFlow_Result : «provides» CatalogCheck.check SystemFinding
@@ -3997,6 +4125,15 @@ C_ChannelAssignmentService ..> F_ChannelAssignmentService_Result : «provides» 
 C_ChannelRelations ..> C_SystemModel__SystemModel : «uses» SystemContracts
 C_ChannelRelations ..> F_ChannelRelations_Result : «provides» ChannelRelations.connect
 C_ConformistRule ..|> C_RelationKindRule
+C_ContractAssembly ..> C_SystemModel__SystemModel : «uses»
+C_ContractAssembly ..> C_Workspace__Workspace : «uses»
+C_ContractAssembly ..> C_ContractSources__ContractSources : «uses»
+C_ContractAssembly ..> C_SystemModel__SystemModel : «provides» ContractAssembly.apply
+C_ContractMatcher ..> C_ClientSpecifications__ClientSpecifications : «uses» ApiSpecification
+C_ContractMatcher ..> C_ClientSpecifications__ClientSpecifications : «uses» ApiOperation
+C_ContractMatcher ..> C_ExportedSystem__ExportedSystem : «provides» ContractMatcher.endpoint OperationEndpoint
+C_ContractMatcher ..> C_ClientSpecifications__ClientSpecifications : «provides» ContractMatcher.operation ApiOperation
+C_ContractMatcher ..> C_ClientSpecifications__ClientSpecifications : «provides» ContractMatcher.operations ApiOperation
 C_FrontendContribution ..> C_SystemModel__SystemModel : «uses»
 C_FrontendContribution ..> C_SystemModel__SystemModel : «provides» FrontendContribution.apply
 C_InterfaceMatcher ..> F_SystemParticipant_ApplicationParticipant : «uses» UsedInterface
@@ -4011,6 +4148,10 @@ C_RelationKindRule ..> C_SystemModel__SystemModel : «provides» RelationKindRul
 C_SystemAssembler --> C_RelationKindRule
 C_SystemAssembler ..> C_Workspace__Workspace : «uses»
 C_SystemAssembler ..> C_SystemModel__SystemModel : «provides» SystemAssembler.assemble
+C_SystemAssembler ..> C_ClientSpecifications__ClientSpecifications : «uses»
+C_SystemGrouping ..> C_SystemModel__SystemModel : «uses»
+C_SystemGrouping ..> C_Workspace__Workspace : «uses»
+C_SystemGrouping ..> C_SystemModel__SystemModel : «provides» SystemGrouping.apply
 C_UnusedInterfaces ..> C_SystemModel__SystemModel : «uses»
 C_UnusedInterfaces ..> C_UnusedInterface__UnusedInterface : «provides» UnusedInterfaces.find
 C_UnusedInterfaces ..> C_UnusedInterface__UnusedInterface : «provides» UnusedInterfaces.of

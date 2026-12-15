@@ -57,9 +57,15 @@ public class JaxRsTechnology implements JavaTechnology {
         return Extension.builtInTechnology(ID, "java");
     }
 
+    /**
+     * {@inheritDoc}. A resource class is one whose own type or one of its supertypes declares the path, e.g. a
+     * class that implements an interface generated from a description of the interface without repeating its path.
+     */
     @Override
     public boolean controller(final JavaType type, final JavaCode code) {
-        return !type.isInterface() && !type.isAbstract() && !type.isAnnotation() && path(type).isPresent();
+        return !type.isInterface() && !type.isAbstract() && !type.isAnnotation() && (path(type).isPresent()
+            || PathMappings.typePath(type, PathMappings.supertypes(type, code), JaxRsTechnology::declaredPath)
+                .isPresent());
     }
 
     @Override
@@ -182,6 +188,7 @@ public class JaxRsTechnology implements JavaTechnology {
     @Override
     public void hints(final TechnologyHints.Builder hints) {
         hints.library("jakarta.ws.rs", LibraryGroup.WEB).library("javax.ws.rs", LibraryGroup.WEB)
-            .frameworks("javax.ws.").inbound("jakarta.ws.rs.Path", "javax.ws.rs.Path");
+            .frameworks("javax.ws.").http("jakarta.ws.rs.Path", "javax.ws.rs.Path")
+            .httpPackages("jakarta.ws.rs.", "javax.ws.rs.");
     }
 }

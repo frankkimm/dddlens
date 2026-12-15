@@ -135,8 +135,10 @@ test('der Tab „Eigenschaften je Umgebung“ zeigt den Wert und seinen Weg aus 
   await expect(flow).toContainText('charts/shipping/values.yaml:2');
   await expect(flow).toContainText('ConfigMap/shipping queue');
   await expect(flow).toContainText('application.yaml:13');
-  // the line of the configuration file leads to its page on the Git host at the analysed commit
-  await expect(flow.getByRole('link', { name: 'src/main/resources/application.yaml:13' })).toHaveAttribute('href',
+  // the line of the configuration file leads to its page on the Git host at the analysed commit, the file of the
+  // analysed module, not the one of the same name in tools/
+  await expect(flow).not.toContainText('tools/src/main/resources/application.yaml');
+  await expect(flow.getByRole('link', { name: 'src/main/resources/application.yaml:13', exact: true })).toHaveAttribute('href',
     /^https:\/\/github\.com\/example\/shipping\/blob\/[0-9a-f]{40}\/src\/main\/resources\/application\.yaml#L13$/);
   // the entries of the templates of the chart the value passes
   await expect(flow).toContainText('Template');
@@ -150,7 +152,9 @@ test('der Tab „Eigenschaften je Umgebung“ zeigt den Wert und seinen Weg aus 
   const timeout = table.getByRole('row').filter({ hasText: 'carrier.timeout' });
   await expect(timeout).toContainText('5s');
   await expect(timeout).toContainText('Default im Code');
-  await expect(timeout.getByRole('link', { name: 'CarrierClient.timeout', exact: true })).toBeVisible();
+  // the class of the reader is no type of the model: its name stands as text, not as a link to a missing page
+  await expect(timeout.locator('.readers')).toContainText('CarrierClient.timeout');
+  await expect(timeout.getByRole('link', { name: 'CarrierClient.timeout', exact: true })).toHaveCount(0);
   // the place in the code leads to its line on the Git host
   await expect(timeout.getByRole('link', { name: 'Quelle von CarrierClient.timeout' })).toHaveAttribute('href',
     /^https:\/\/github\.com\/example\/shipping\/blob\/[0-9a-f]{40}\/src\/main\/java\/.+\/CarrierClient\.java#L\d+$/);
@@ -204,6 +208,20 @@ test('der Tab „Erreichbarkeit“ zeigt die Zugänge von außen und offene Verw
   await page.goto('/#/system');
   await expect(main(page).getByRole('link', { name: /order/ }).filter({ hasText: 'von außen erreichbar' }))
     .toHaveCount(1);
+});
+
+test('die Systemsicht zeigt die Befunde des Systems, die zur Auslieferung zugeklappt', async ({ page }) => {
+  await page.goto('/#/system');
+
+  const findings = main(page).locator('section[aria-labelledby="system-findings"]');
+  await expect(findings.getByRole('heading', { name: 'Befunde' })).toBeVisible();
+  const group = findings.locator('details.delivery');
+  await expect(group).not.toHaveAttribute('open', /.*/);
+  await expect(group.locator('summary')).toContainText('Befunde zu Auslieferung und Katalog');
+  await group.locator('summary').click();
+  await expect(group.getByRole('row').filter({ hasText: 'permission-without-call' }).first()).toBeVisible();
+  await expect(group.getByRole('link', { name: 'Betrieb' })).toHaveAttribute('href', /deployment/);
+  expect((await new AxeBuilder({ page }).include('main').analyze()).violations).toEqual([]);
 });
 
 test('die Systemsicht zeigt Netz und Mesh an den Verbindungen', async ({ page }) => {
@@ -335,4 +353,29 @@ test('ein Chart in der Suche nennt seinen Namen und seine Art', async ({ page })
   await expect(chart).toContainText(/order \S+ · /);
   await expect(chart).toContainText('Chart · order');
   await expect(chart).not.toContainText(/^\s*· /);
+});
+
+test('der Katalog liest eine Datei über die Web-Adresse eines Repositorys und zeigt die Links', async ({ page }) => {
+  await page.goto('/#/deployment');
+
+  // the interface comes from the repository named by the web address of its file; the column shows the links
+  const catalog = main(page).getByRole('region', { name: 'Katalog' });
+  await expect(catalog.getByRole('columnheader', { name: 'Links' })).toBeVisible();
+  await expect(catalog.getByRole('row', { name: /payments-api/ })).toContainText('apis.yaml');
+  await expect(catalog.getByRole('row', { name: /^Shop/ }).getByRole('link', { name: 'Shop board' }))
+    .toHaveAttribute('href', 'https://docs.example.com/shop');
+  expect((await new AxeBuilder({ page }).include('main').analyze()).violations).toEqual([]);
+
+  // the card of an application: its links and those of its product system and business area
+  await page.goto('/#/app/order');
+  const card = main(page).getByRole('region', { name: 'Katalog' });
+  await expect(card.getByRole('link', { name: 'Handbook', exact: true })).toHaveAttribute('href',
+    'https://docs.example.com/order');
+  await expect(card.getByRole('link', { name: 'Shop board' })).toHaveAttribute('href', 'https://docs.example.com/shop');
+  await expect(card.getByRole('link', { name: 'Sales handbook' })).toHaveAttribute('href',
+    'https://docs.example.com/sales');
+  await expect(card).toContainText('Links des Produktsystems');
+  // the product system by its title, not by its name
+  await expect(card.locator('dd').filter({ hasText: /^Shop$/ })).toHaveCount(1);
+  await expect(card).toContainText('Links der Domäne');
 });

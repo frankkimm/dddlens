@@ -139,6 +139,8 @@ rb — dddlens-renderer-bpmn
 |
 + List<RunRecord> read(Path)
 + void write(Path, List<RunRecord>)
++ Optional<SystemRunRecord> readSystem(Path)
++ void write(Path, List<RunRecord>, SystemRunRecord)
 ]
 [<AD> ⟦a.out:aop2⟧ MachineFolderAdapter <<Adapter>> ]
 [<SP> ⟦out:app⟧ MachineFolderPort <<SecondaryPort>> |

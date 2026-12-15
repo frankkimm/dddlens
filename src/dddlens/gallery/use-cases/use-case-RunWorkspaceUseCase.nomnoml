@@ -107,14 +107,15 @@ ui — dddlens-ui
 ]
 [<AF> Workspace and system <<Part>>|
 [<DS> ⟦d:dom⟧ AnticorruptionLayerRule <<DomainService>> ]
+[<DS> ⟦d:dom⟧ ApiContractSection <<DomainService>> ]
 [<DS> ⟦d:dom⟧ CatalogCheck <<DomainService>> ]
 [<DS> ⟦d:dom⟧ ChannelAssignmentService <<DomainService>> ]
 [<DS> ⟦d:dom⟧ ChannelRelations <<DomainService>> ]
 [<DS> ⟦d:dom⟧ ConfigurationFlow <<DomainService>> ]
 [<DS> ⟦d:dom⟧ ConformistRule <<DomainService>> ]
+[<DS> ⟦d:dom⟧ ContractAssembly <<DomainService>> ]
+[<DS> ⟦d:dom⟧ ContractMatcher <<DomainService>> ]
 [<DS> ⟦d:dom⟧ CrossApplicationViewService <<DomainService>> ]
-[<DS> ⟦d:dom⟧ DeliveryCheck <<DomainService>> ]
-[<DS> ⟦d:dom⟧ DeploymentSections <<DomainService>> ]
 ]
 [<AF> Frontends <<Part>>|
 [<DS> ⟦d:dom⟧ ApiMatchingService <<DomainService>> ]
@@ -126,10 +127,7 @@ ui — dddlens-ui
 [<AF> Parts <<Part>>|
 [<DS> ⟦d:dom⟧ ConceptualDependencyDerivation <<DomainService>> ]
 ]
-[<AF> Role model <<Part>>|
-[<DS> ⟦d:dom⟧ DataAccessDerivation <<DomainService>> ]
-]
-[<ND> + 39 more <<More>> ]
+[<ND> + 44 more <<More>> ]
 ]
 [<AF> Outbound ports <<Layer>>|
 [<AF> Adapter model <<Part>>|
@@ -193,7 +191,6 @@ ui — dddlens-ui
 [<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ DeploymentAnalysisPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ DeploymentSourcesPort <<SecondaryPort>>]
 [<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ ConfigurationFlow <<DomainService>>]
-[<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ DeliveryCheck <<DomainService>>]
 [<AS>⟦app:app⟧ DeploymentService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ CatalogCheck <<DomainService>>]
 [<SP>⟦out:app⟧ AdapterDiagramPort <<SecondaryPort>>]  -> [<AD>⟦a.out:aor⟧ AdapterDiagramAdapter <<Adapter>>]
 [<AS>⟦app:app⟧ DiagramPageService <<ApplicationService>>]  -> [<SP>⟦out:app⟧ DiagramPagePort <<SecondaryPort>>]
@@ -202,6 +199,8 @@ ui — dddlens-ui
 [<SP>⟦out:app⟧ ApiDescriptionPort <<SecondaryPort>>]  -> [<AD>⟦a.out:api⟧ AsyncApiExtension <<Adapter>>]
 [<SP>⟦out:app⟧ ApiTextPort <<SecondaryPort>>]  -> [<AD>⟦a.out:api⟧ ApiTextAdapter <<Adapter>>]
 [<AS>⟦app:app⟧ ConventionReportService <<ApplicationService>>]  -> [<AS>⟦app:app⟧ ConventionService <<ApplicationService>>]
-[<AS>⟦app:app⟧ ConventionReportService <<ApplicationService>>]  -> [<DS>⟦d:dom⟧ DataAccessDerivation <<DomainService>>]
 [<DS>⟦d:dom⟧ ApiMatchingService <<DomainService>>]  -> [<DS>⟦d:dom⟧ ApiPaths <<DomainService>>]
-[<DS>⟦d:dom⟧ DeploymentSections <<DomainService>>]  -> [<DS>⟦d:dom⟧ ApiPaths <<DomainService>>]
+[<DS>⟦d:dom⟧ ContractAssembly <<DomainService>>]  -> [<DS>⟦d:dom⟧ ApiPaths <<DomainService>>]
+[<DS>⟦d:dom⟧ ContractAssembly <<DomainService>>]  -> [<DS>⟦d:dom⟧ ContractMatcher <<DomainService>>]
+[<DS>⟦d:dom⟧ ContractMatcher <<DomainService>>]  -> [<DS>⟦d:dom⟧ ApiMatchingService <<DomainService>>]
+[<DS>⟦d:dom⟧ ContractMatcher <<DomainService>>]  -> [<DS>⟦d:dom⟧ ApiPaths <<DomainService>>]

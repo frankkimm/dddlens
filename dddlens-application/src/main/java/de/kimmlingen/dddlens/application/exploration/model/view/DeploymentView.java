@@ -115,16 +115,21 @@ public sealed interface DeploymentView extends View permits DeploymentView.Overv
      * @param name        its name
      * @param title       its title
      * @param owner       who is responsible
-     * @param system      the product system
+     * @param system      the product system by the title of its entry, else by its name
      * @param application the application it stands for; {@code null} if none
      * @param file        where it is written
      * @param lifecycle   its lifecycle, e.g. {@code production}; {@code null} if none
      * @param provides    the interfaces it provides
      * @param consumes    the interfaces it consumes
      * @param links       its links as title and address
+     * @param area        the business area: its own, else the one of its product system; {@code null} if none
+     * @param systemLinks the links of its product system, looked up by name
+     * @param areaLinks   the links of its business area, looked up by name
+     * @param specification for an interface: the specification its definition was read into; {@code null} if none
      */
     record CatalogRow(String kind, String name, String title, String owner, String system, ElementRef application,
-            String file, String lifecycle, List<String> provides, List<String> consumes, List<CatalogLink> links) {
+            String file, String lifecycle, List<String> provides, List<String> consumes, List<CatalogLink> links,
+            String area, List<CatalogLink> systemLinks, List<CatalogLink> areaLinks, ElementRef specification) {
     }
 
     /**
@@ -311,9 +316,12 @@ public sealed interface DeploymentView extends View permits DeploymentView.Overv
      *                 member, e.g. {@code OrderClient.timeout}
      * @param readerSources the line of each reader in the sources of the application, in the order of the readers;
      *                 empty if the sources are not known
+     * @param readersInModel whether the class of each reader is in the model of the application, in the order of the
+     *                 readers; a reader outside it, e.g. in an ignored package, is shown without a link to its view;
+     *                 empty if the model is not known
      */
     record PropertyRow(String key, List<String> channels, List<PropertyCell> values, List<ElementRef> readers,
-            List<SourceLink> readerSources) {
+            List<SourceLink> readerSources, List<Boolean> readersInModel) {
 
         /**
          * Creates a row whose readers have no known lines.
@@ -325,7 +333,7 @@ public sealed interface DeploymentView extends View permits DeploymentView.Overv
          */
         public PropertyRow(final String key, final List<String> channels, final List<PropertyCell> values,
                 final List<ElementRef> readers) {
-            this(key, channels, values, readers, List.of());
+            this(key, channels, values, readers, List.of(), List.of());
         }
     }
 

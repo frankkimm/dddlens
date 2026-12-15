@@ -185,6 +185,8 @@ dom — dddlens-domain
 [<VO> ⟦app:app⟧ ClearedCopies <<Area>> ]
 // !!! de.kimmlingen.dddlens.application.workspace.model.CompiledSources !!!
 [<VO> ⟦app:app⟧ CompiledSources <<Area>> ]
+// !!! de.kimmlingen.dddlens.application.workspace.model.ContractReading !!!
+[<VO> ⟦app:app⟧ ContractReading <<Area>> ]
 // !!! de.kimmlingen.dddlens.application.workspace.model.DocumentedApplication !!!
 [<VO> ⟦app:app⟧ DocumentedApplication <<Area>> ]
 // !!! de.kimmlingen.dddlens.application.workspace.model.ProjectStructure !!!
@@ -211,14 +213,18 @@ dom — dddlens-domain
 [<VO> ⟦d:dom⟧ Reachability.Result <<Area>> ]
 // !!! de.kimmlingen.dddlens.domain.deployment.RenderResult !!!
 [<VO> RenderResult <<Area>> ]
-// !!! de.kimmlingen.dddlens.domain.system.ChannelAssignmentService$Decision !!!
-[<VO> ⟦d:dom⟧ ChannelAssignmentService.Decision <<Area>> ]
+// !!! de.kimmlingen.dddlens.domain.system.ClientSpecifications !!!
+[<VO> ⟦d:dom⟧ ClientSpecifications <<Area>> ]
+// !!! de.kimmlingen.dddlens.domain.system.ContractSources !!!
+[<VO> ⟦d:dom⟧ ContractSources <<Area>> ]
 // !!! de.kimmlingen.dddlens.domain.system.SystemModel !!!
 [<VO> ⟦d:dom⟧ SystemModel <<Area>> ]
 // !!! de.kimmlingen.dddlens.domain.system.SystemParticipant$ApplicationParticipant !!!
 [<VO> ⟦d:dom⟧ SystemParticipant.ApplicationParticipant <<Area>> ]
 // !!! de.kimmlingen.dddlens.domain.workspace.RunRecord !!!
 [<VO> ⟦d:dom⟧ RunRecord <<Area>> ]
+// !!! de.kimmlingen.dddlens.domain.workspace.SystemRunRecord !!!
+[<VO> ⟦d:dom⟧ SystemRunRecord <<Area>> ]
 // !!! de.kimmlingen.dddlens.domain.workspace.Workspace !!!
 [<VO> ⟦d:dom⟧ Workspace <<Area>> ]
 // !!! de.kimmlingen.dddlens.domain.workspace.WorkspaceResult !!!
@@ -249,6 +255,7 @@ dom — dddlens-domain
 [<VO>⟦out:app⟧ PageContext <<Area>>]  --> [<VO>⟦d:dom⟧ SourceCopies <<Area>>]
 [<VO>⟦app:app⟧ WorkspaceSnapshot <<Area>>]  --> [<VO>⟦d:dom⟧ Workspace <<Area>>]
 [<VO>⟦app:app⟧ WorkspaceSnapshot <<Area>>]  --> [<VO>⟦d:dom⟧ ExportedSystem <<Area>>]
+[<VO>⟦app:app⟧ WorkspaceSnapshot <<Area>>]  --> [<VO>⟦d:dom⟧ SystemRunRecord <<Area>>]
 [<VO>⟦app:app⟧ WorkspaceSnapshot <<Area>>]  --> [<VO>⟦d:dom⟧ ExportedModel <<Area>>]
 [<VO>⟦app:app⟧ WorkspaceSnapshot <<Area>>]  --> [<VO>⟦d:dom⟧ RunRecord <<Area>>]
 [<VO>⟦app:app⟧ RoleSourceResult <<Area>>]  --> [<VO>⟦d:dom⟧ ArchitectureModel <<Area>>]
@@ -312,7 +319,7 @@ dom — dddlens-domain
 [<VO>⟦d:dom⟧ ExportedModel <<Area>>]  --> [<VO>⟦d:dom⟧ ArchitectureModel <<Area>>]
 [<VO>⟦d:dom⟧ ExportedSystem <<Area>>]  --> [<VO>⟦d:dom⟧ ArchitectureModel <<Area>>]
 [<VO>⟦d:dom⟧ ExportedSystem <<Area>>]  --> [<VO>⟦d:dom⟧ DeploymentAssignment <<Area>>]
-[<VO>⟦d:dom⟧ ExportedSystem <<Area>>]  --> [<VO>⟦d:dom⟧ ChannelAssignmentService.Decision <<Area>>]
+[<VO>⟦d:dom⟧ ExportedSystem <<Area>>]  --> [<VO>⟦d:dom⟧ ClientSpecifications <<Area>>]
 [<VO>⟦d:dom⟧ FrontendReach.Reached <<Area>>]  --> [<VO>⟦d:dom⟧ ExportedSystem <<Area>>]
 [<VO>⟦d:dom⟧ ArchitectureModel <<Area>>]  --> [<VO>⟦d:dom⟧ AccessOverrideService.Applied <<Area>>]
 [<VO>⟦d:dom⟧ ArchitectureModel <<Area>>]  --> [<VO>⟦d:dom⟧ RuleGeneralizer.Accepted <<Area>>]
@@ -324,7 +331,8 @@ dom — dddlens-domain
 [<VO>⟦d:dom⟧ ModelValidator.Validation <<Area>>]  --> [<VO>⟦d:dom⟧ AccessOverrideService.Applied <<Area>>]
 [<VO>⟦d:dom⟧ PrecedenceRule.Resolution <<Area>>]  --> [<VO>⟦d:dom⟧ ArchitectureModel <<Area>>]
 [<VO>⟦d:dom⟧ PrecedenceRule.Resolution <<Area>>]  --> [<VO>⟦d:dom⟧ AccessOverrideService.Applied <<Area>>]
-[<VO>⟦d:dom⟧ ChannelAssignmentService.Decision <<Area>>]  --> [<VO>⟦d:dom⟧ AccessOverrideService.Applied <<Area>>]
+[<VO>⟦d:dom⟧ ClientSpecifications <<Area>>]  --> [<VO>⟦d:dom⟧ AccessOverrideService.Applied <<Area>>]
+[<VO>⟦d:dom⟧ ContractSources <<Area>>]  --> [<VO>⟦d:dom⟧ ClientSpecifications <<Area>>]
 [<VO>⟦d:dom⟧ SystemModel <<Area>>]  --> [<VO>⟦d:dom⟧ ConfigurationFlow.Result <<Area>>]
 [<VO>⟦d:dom⟧ SystemModel <<Area>>]  --> [<VO>⟦d:dom⟧ ExportedSystem <<Area>>]
 [<VO>⟦d:dom⟧ SystemModel <<Area>>]  --> [<VO>⟦d:dom⟧ DeploymentAssignment <<Area>>]

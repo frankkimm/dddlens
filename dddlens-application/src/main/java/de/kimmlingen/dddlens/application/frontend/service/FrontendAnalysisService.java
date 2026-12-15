@@ -172,10 +172,54 @@ public class FrontendAnalysisService {
      */
     public Map<String, List<ApiSpecification>> contracts(final Workspace workspace,
             final RepositorySettings repository) {
+        return contracts(workspace, repository, application -> workspace.contracts(application).apis());
+    }
+
+    /**
+     * Reads the descriptions of HTTP operations the workspace lists as used by its applications
+     * ({@code consumesApis}), with the documents they refer to. A description that cannot be read stands with a
+     * finding and without operations.
+     *
+     * @param workspace  the workspace
+     * @param repository where artifacts are resolved
+     * @return the descriptions by application; applications without such descriptions are left out
+     */
+    public Map<String, List<ApiSpecification>> consumedContracts(final Workspace workspace,
+            final RepositorySettings repository) {
+        return contracts(workspace, repository, application -> workspace.contracts(application).consumesApis());
+    }
+
+    /**
+     * Reads one description of interfaces named relative to a file, e.g. the definition of an interface entry of the
+     * catalogue.
+     *
+     * @param base       the directory a relative location is resolved against
+     * @param source     the description
+     * @param repository where artifacts are resolved
+     * @return the description; empty if it cannot be read
+     */
+    public Optional<ApiSpecification> description(final Path base, final ApiSource source,
+            final RepositorySettings repository) {
+        return specification(base, source, repository, new ArrayList<>());
+    }
+
+    /**
+     * Reads a description of interfaces given as text, e.g. written into an entry of the catalogue.
+     *
+     * @param location where the text is written, as the description names its source
+     * @param text     the description
+     * @return the description; empty if no reader knows it
+     */
+    public Optional<ApiSpecification> description(final String location, final String text) {
+        return read(new ApiSource(ApiSource.Kind.FILE, location), location, text);
+    }
+
+    private Map<String, List<ApiSpecification>> contracts(final Workspace workspace,
+            final RepositorySettings repository, final java.util.function.Function<String, List<ApiSource>> sources) {
         final Map<String, List<ApiSpecification>> result = new LinkedHashMap<>();
         workspace.applications().forEach(application -> {
             final List<ApiSpecification> read = new ArrayList<>();
-            for (final ApiSource source : workspace.contracts(application.name()).apis()) {
+            for (final ApiSource source : sources.apply(application.name())) {
                 final List<String> problems = new ArrayList<>();
                 read.addAll(specifications(workspace.directory(), source, repository, problems));
                 problems.forEach(problem -> read.add(new ApiSpecification(source.location(), source.location(),

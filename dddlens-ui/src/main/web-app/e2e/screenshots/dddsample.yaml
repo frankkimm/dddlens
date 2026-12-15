@@ -1,0 +1,50 @@
+# The cargo example dddsample (github.com/citerus/dddsample-core) for the screenshot of its aggregate Cargo; the
+# configuration the analysis of dddlens proposed for it (profile layered), as the showcase of dddlens uses it.
+version: 1
+basePackage: se.citerus.dddsample
+profile: layered
+
+scope:
+  packages: [application.., domain.., infrastructure..]
+  ignorePackages:
+    - infrastructure.messaging.jms..  # uncertain: 5 types without a role
+    - infrastructure.sampledata..  # uncertain: 3 types without a role
+
+rules:
+  # Adapters
+  - { id: primary-adapters, package: interfaces.., kind: class, nameSuffix: Controller, role: PRIMARY_ADAPTER }
+  # Ignored
+  - { id: ignored, package: interfaces.., kind: class, nameSuffix: DTO, role: IGNORE }
+
+classes:
+  - { class: domain.model.cargo.Cargo, role: AGGREGATE_ROOT, identity: id }
+  - { class: domain.model.cargo.CargoRepository, role: REPOSITORY, aggregate: domain.model.cargo.Cargo }
+  - { class: domain.model.cargo.Leg, role: ENTITY, identity: id }
+  - { class: domain.model.handling.HandlingEvent, role: AGGREGATE_ROOT, identity: id }
+  - { class: domain.model.handling.HandlingEventRepository, role: REPOSITORY,
+      aggregate: domain.model.handling.HandlingEvent }
+  - { class: domain.model.location.Location, role: AGGREGATE_ROOT, identity: id }
+  - { class: domain.model.location.LocationRepository, role: REPOSITORY, aggregate: domain.model.location.Location }
+  - { class: domain.model.voyage.CarrierMovement, role: ENTITY, identity: id }
+  - { class: domain.model.voyage.Voyage, role: AGGREGATE_ROOT, identity: id }
+  - { class: domain.model.voyage.VoyageRepository, role: REPOSITORY, aggregate: domain.model.voyage.Voyage }
+  - { class: domain.shared.DomainEntity, role: IGNORE }
+  - { class: domain.shared.DomainEvent, role: IGNORE }
+  - { class: domain.shared.ValueObject, role: IGNORE }
+  - { class: infrastructure.persistence.jpa.CargoRepositoryJPA, role: REPOSITORY, aggregate: domain.model.cargo.Cargo }
+  - { class: infrastructure.persistence.jpa.HandlingEventRepositoryJPA, role: REPOSITORY,
+      aggregate: domain.model.handling.HandlingEvent }
+  - { class: infrastructure.persistence.jpa.LocationRepositoryJPA, role: REPOSITORY,
+      aggregate: domain.model.location.Location }
+  - { class: infrastructure.persistence.jpa.VoyageRepositoryJPA, role: REPOSITORY,
+      aggregate: domain.model.voyage.Voyage }
+  - { class: interfaces.handling.ws.HandlingReportServiceImpl, role: PRIMARY_ADAPTER }
+  - { class: interfaces.tracking.ws.CargoTrackingRestService, role: PRIMARY_ADAPTER }
+
+adapters:
+  in:
+    package: interfaces..
+
+output:
+  documentation:
+    enabled: true

@@ -20,8 +20,9 @@ participant "⟦a.out:jav⟧ EcjSourceCompilationAdapter" as P2 <<Adapter>>
 participant "⟦a.out:jav⟧ EcjCompiler" as P3 <<Adapter>>
 participant "⟦a.out:jav⟧ UncompilableMethods" as P4 <<Adapter>>
 participant "⟦a.out:jav⟧ MissingAnnotations" as P5 <<Adapter>>
-participant "⟦app:app⟧ ProjectInputService" as P6 <<ApplicationService>>
-participant "⟦app:app⟧ CodeFactsService" as P7 <<ApplicationService>>
+participant "⟦a.out:jav⟧ MissingSupertypes" as P6 <<Adapter>>
+participant "⟦app:app⟧ ProjectInputService" as P7 <<ApplicationService>>
+participant "⟦app:app⟧ CodeFactsService" as P8 <<ApplicationService>>
 [-> P1 : execute(CompileSourcesCommand)
 activate P1
 P1 -> P2 : compile(List, List, List, Path) [SourceCompilationPort]
@@ -32,14 +33,15 @@ P2 -> P3 : compile()
 P2 -> P4 : in()
 P2 -> P5 : used()
 P2 -> P5 : strip()
+P2 -> P6 : in()
 deactivate P2
-P1 -> P6 : code(List)
-activate P6
-P6 -> P7 : collect(Collection, Collection)
+P1 -> P7 : code(List)
 activate P7
-note right of P7 : internal: folder
+P7 -> P8 : collect(Collection, Collection)
+activate P8
+note right of P8 : internal: folder
+deactivate P8
 deactivate P7
-deactivate P6
 deactivate P1
 legend top left
 <b>Legend</b>

@@ -12,6 +12,11 @@ import de.kimmlingen.dddlens.domain.adapter.MessageChannel.Technology;
 import de.kimmlingen.dddlens.domain.adapter.Operation;
 import de.kimmlingen.dddlens.domain.adapter.OutboundAdapterInfo.ClientStyle;
 import de.kimmlingen.dddlens.domain.adapter.OutboundAdapterInfo.ClientUse;
+import de.kimmlingen.dddlens.domain.api.AddressTemplate;
+import de.kimmlingen.dddlens.domain.api.ApiOperation;
+import de.kimmlingen.dddlens.domain.api.ApiSpecification;
+import de.kimmlingen.dddlens.domain.api.ContractChannel;
+import de.kimmlingen.dddlens.domain.finding.Severity;
 import de.kimmlingen.dddlens.domain.model.ArchitectureModel;
 import de.kimmlingen.dddlens.domain.model.TypeRef;
 import de.kimmlingen.dddlens.domain.system.InterfaceRelation.End;
@@ -19,6 +24,7 @@ import de.kimmlingen.dddlens.domain.system.SystemFinding.Category;
 import de.kimmlingen.dddlens.domain.system.SystemParticipant.ApplicationParticipant;
 import de.kimmlingen.dddlens.domain.system.SystemParticipant.ExternalParticipant;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -142,18 +148,18 @@ class SystemInterfacesTest {
     @Test
     @DisplayName("assigns the channels of all applications to the contracts and reports unused contract channels")
     void shouldAssignChannelsToContracts() {
-        final de.kimmlingen.dddlens.domain.api.ApiSpecification events =
-            new de.kimmlingen.dddlens.domain.api.ApiSpecification("Order events", "events.yaml", null, List.of(
-                new de.kimmlingen.dddlens.domain.api.ContractChannel("orderEvents",
-                    de.kimmlingen.dddlens.domain.api.AddressTemplate.of("orders.{kind}"), null, null, null),
-                new de.kimmlingen.dddlens.domain.api.ContractChannel("refunds",
-                    de.kimmlingen.dddlens.domain.api.AddressTemplate.of("refunds"), null, null, null)),
+        final ApiSpecification events =
+            new ApiSpecification("Order events", "events.yaml", null, List.of(
+                new ContractChannel("orderEvents",
+                    AddressTemplate.of("orders.{kind}"), null, null, null),
+                new ContractChannel("refunds",
+                    AddressTemplate.of("refunds"), null, null, null)),
                 null, List.of(de.kimmlingen.dddlens.domain.finding.Finding.of(
                     de.kimmlingen.dddlens.domain.finding.FindingCategory.REFERENCE_UNRESOLVED, null, "events.yaml",
                     "./missing.yaml", "the document cannot be read")));
 
         final SystemModel system = ASSEMBLER.assemble(workspace(List.of(), List.of(), application("order"),
-            application("billing")), inputs(), java.util.Map.of("order", List.of(events)));
+            application("billing")), inputs(), Map.of("order", List.of(events)));
 
         assertThat(system.contracts().assignments()).extracting(ChannelAssignment::application,
             ChannelAssignment::channel, ChannelAssignment::contractChannel, ChannelAssignment::basis).containsExactly(
@@ -173,11 +179,36 @@ class SystemInterfacesTest {
     }
 
     @Test
+    @DisplayName("leaves a description of HTTP operations listed for an application to the contracts")
+    void shouldLeaveDescriptionsOfOperationsToTheContracts() {
+        final ApiSpecification orders =
+            new ApiSpecification("Orders", "api/orders.yaml", List.of(
+                new ApiOperation("Orders", "findOrder", "GET", "/orders/{id}")));
+        final ApiSpecification events =
+            new ApiSpecification("Order events", "events.yaml", null, List.of(
+                new ContractChannel("orderEvents",
+                    AddressTemplate.of("orders.{kind}"), null, null, null)), null,
+                null);
+        final ApiSpecification empty =
+            new ApiSpecification("Empty", "empty.yaml", List.of());
+
+        final SystemModel system = ASSEMBLER.assemble(workspace(List.of(), List.of(), application("order"),
+            application("billing")), inputs(), Map.of("order", List.of(orders, events, empty)));
+
+        // the operations become contracts of the system; the assembler only assigns channels
+        assertThat(system.findings()).extracting(SystemFinding::subject).doesNotContain("api/orders.yaml");
+        assertThat(system.contracts().distinct()).contains(orders, events);
+        assertThat(Category.values()).extracting(Category::code).doesNotContain(java.util.Optional.of(
+            "DDDLENS-182"));
+        assertThat(Category.CONSUMED_CONTRACT_WITHOUT_CLIENT.code()).hasValue("DDDLENS-191");
+    }
+
+    @Test
     @DisplayName("assigns a channel by the type of its messages and reports messages of the contract no type carries")
     void shouldAssignByMessageTypeAndReportUnusedMessages() {
-        final de.kimmlingen.dddlens.domain.api.ApiSpecification events =
-            new de.kimmlingen.dddlens.domain.api.ApiSpecification("Order events", "events.yaml", null, List.of(
-                new de.kimmlingen.dddlens.domain.api.ContractChannel("orderEvents", null, null, null, List.of(
+        final ApiSpecification events =
+            new ApiSpecification("Order events", "events.yaml", null, List.of(
+                new ContractChannel("orderEvents", null, null, null, List.of(
                     new de.kimmlingen.dddlens.domain.api.ContractMessage("OrderPlaced", null, null, null),
                     new de.kimmlingen.dddlens.domain.api.ContractMessage("OrderCancelled", null, null, null)))),
                 null, null);
@@ -186,7 +217,7 @@ class SystemInterfacesTest {
                 .withMessageTypes(List.of(TypeRef.of("com.example.generated.events.OrderPlacedDto")))), JPA));
 
         final SystemModel system = ASSEMBLER.assemble(workspace(List.of(), List.of(), application("order")),
-            List.of(ApplicationInput.analysed("order", typed)), java.util.Map.of("order", List.of(events)));
+            List.of(ApplicationInput.analysed("order", typed)), Map.of("order", List.of(events)));
 
         assertThat(system.contracts().assignments()).extracting(ChannelAssignment::channel,
             ChannelAssignment::contractChannel, ChannelAssignment::basis).containsExactly(

@@ -1,5 +1,6 @@
 package de.kimmlingen.dddlens.domain.catalog;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
@@ -48,5 +49,23 @@ class CatalogTest {
         assertThat(titled.place()).isEqualTo("catalog-info.yaml");
         assertThat(new CatalogEntry(CatalogEntry.Kind.API, "orders", null, null, null, null, null, null, null, null,
             null, null, null, null, "catalog-info.yaml", 12).place()).isEqualTo("catalog-info.yaml:12");
+    }
+
+    @Test
+    @DisplayName("names a product system by its title, else by its name, and keeps the links in the order of the file")
+    void shouldNameTheProductSystemByTitleAndKeepTheOrderOfLinks() {
+        final LinkedHashMap<String, String> links = new LinkedHashMap<>();
+        links.put("Wiki", "https://wiki.example.com");
+        links.put("Board", "https://board.example.com");
+        final CatalogEntry shop = new CatalogEntry(CatalogEntry.Kind.PRODUCT_SYSTEM, "shop", "Online shop", null, null,
+            null, null, null, null, links, null, null, null, null, null);
+        final Catalog catalog = new Catalog(List.of(shop, entry(CatalogEntry.Kind.PRODUCT_SYSTEM, "billing")),
+            Map.of());
+
+        assertThat(catalog.systemTitle("shop")).isEqualTo("Online shop");
+        assertThat(catalog.systemTitle("billing")).isEqualTo("billing");
+        assertThat(catalog.systemTitle("unknown")).isEqualTo("unknown");
+        assertThat(catalog.systemTitle("")).isEmpty();
+        assertThat(shop.links().keySet()).containsExactly("Wiki", "Board");
     }
 }

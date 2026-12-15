@@ -144,6 +144,45 @@ class SourceWorkspaceAcceptanceTest {
     }
 
     @Test
+    @DisplayName("names an inbound adapter that implements a missing interface, but not other classes that do")
+    void shouldNameInboundAdapterWithMissingInterface() throws IOException {
+        Files.writeString(project.resolve("src/main/java/com/example/shop/adapter/in/rest/StockResource.java"), """
+            package com.example.shop.adapter.in.rest;
+
+            import com.example.shop.generated.StockApi;
+
+            // the generated interface holds the annotations of the endpoints
+            public class StockResource implements StockApi {
+                public String stock() {
+                    return "many";
+                }
+            }
+            """, StandardCharsets.UTF_8);
+        Files.writeString(project.resolve("src/main/java/com/example/shop/application/StockMapper.java"), """
+            package com.example.shop.application;
+
+            public class StockMapper implements com.example.shop.generated.MapperBase {
+            }
+            """, StandardCharsets.UTF_8);
+        final Path workspace = workspace("""
+            version: 1
+            applications:
+              - name: order-adapters
+                directory: ../projects/order-adapters
+                config: %s
+            """.formatted(EXAMPLES.resolve("order-adapters/dddlens.yaml").toAbsolutePath().toString()
+                .replace('\\', '/')));
+
+        final WorkspaceResult result = new DddlensRunner().runWorkspace()
+            .execute(new RunWorkspaceCommand(workspace, null, RunOptions.DEFAULT, null));
+
+        assertThat(result.applications().getFirst().failure()).as("failure").isNull();
+        final String report = Files.readString(result.system().report(), StandardCharsets.UTF_8);
+        assertThat(report).contains("StockResource implements the missing type StockApi; its interface cannot be "
+            + "recognised - add the artifact of StockApi to the class path").doesNotContain("StockMapper implements");
+    }
+
+    @Test
     @DisplayName("proposes a configuration for a project without build and without configuration")
     void shouldAnalyseFromSources() throws IOException {
         final Path workspace = workspace("""

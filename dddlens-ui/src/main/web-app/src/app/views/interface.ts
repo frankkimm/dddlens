@@ -27,6 +27,9 @@ import type { InterfaceView as InterfaceData } from '../core/api/types';
           @if (v.callers.length > 0) {
             <p>{{ i18n.t('callers') }}: @for (caller of v.callers; track caller.id; let last = $last) { <dl-ref [ref]="caller" />@if (!last) {, } }</p>
           }
+          @if (v.specifications.length > 0) {
+            <p>{{ i18n.t('specificationLink') }}: @for (spec of v.specifications; track spec.id; let last = $last) { <dl-ref [ref]="spec" />@if (!last) {, } }</p>
+          }
         </section>
         <section class="card scroll-x">
           <h2 class="h3">{{ i18n.t('operations') }}</h2>

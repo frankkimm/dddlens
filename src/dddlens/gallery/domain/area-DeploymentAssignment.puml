@@ -70,6 +70,7 @@ package "DeploymentAssignment" as F_DeploymentAssignment <<Model>> {
     {field} targets: List<String>
     {field} file: String
     {field} line: int
+    {field} definition: CatalogEntry.Definition
   }
   class "Kind" as C_DeploymentAssignment__Kind <<Enum>> {
     {field} COMPONENT
@@ -84,11 +85,16 @@ package "DeploymentAssignment" as F_DeploymentAssignment <<Model>> {
     {field} deliverySelector: String
     {field} deliveryInstance: String
   }
+  class "⟦d:dom⟧ Definition" as C_DeploymentAssignment__Definition <<ValueObject>> {
+    {field} inline: boolean
+    {field} value: String
+  }
   C_DeploymentAssignment__DeploymentAssignment *-- C_DeploymentAssignment__Hints : hints 0..*
   C_DeploymentAssignment__DeploymentAssignment *-- C_DeploymentAssignment__Catalog : catalog
   C_DeploymentAssignment__Catalog *-- C_DeploymentAssignment__CatalogEntry : entries 0..*
   C_DeploymentAssignment__CatalogEntry *-- C_DeploymentAssignment__Kind : kind
   C_DeploymentAssignment__CatalogEntry *-- C_DeploymentAssignment__Assignment : assignment
+  C_DeploymentAssignment__CatalogEntry *-- C_DeploymentAssignment__Definition : definition
 }
 class "⟦in:app⟧ RunWorkspaceCommand" as C_RunWorkspaceCommand <<DomainCommand>> {
   {field} workspaceFile: Path
@@ -101,6 +107,7 @@ class "⟦out:app⟧ CatalogPort" as C_CatalogPort <<SecondaryPort>> {
 }
 class "⟦app:app⟧ DeploymentService" as C_DeploymentService <<ApplicationService>> {
   {field} + SystemModel apply(Workspace, SystemModel)
+  {field} + Catalog catalog(Workspace)
   {field} + SourceCopies copies(Workspace)
   {field} + void forget()
   {field} + DeploymentOutcome prepare(Workspace, Path, boolean)
@@ -113,13 +120,16 @@ class "⟦app:app⟧ SystemOverviewService" as C_SystemOverviewService <<Applica
   {field} + SystemResult create(Workspace, Collection)
   {field} + SystemResult create(Workspace, Collection, List)
   {field} + SystemResult create(Workspace, Collection, List, Map)
+  {field} + SystemResult create(Workspace, Collection, List, ContractReading)
   {field} + Optional<SystemModel> model(Workspace, Collection)
   {field} + Optional<SystemModel> model(Workspace, Collection, List)
   {field} + Optional<SystemModel> model(Workspace, Collection, List, Map)
+  {field} + Optional<SystemModel> model(Workspace, Collection, List, ContractReading)
   {field} + DeploymentOutcome prepareDeployment(Workspace, Path, boolean)
 }
 C_CatalogPort ..> C_DeploymentAssignment__DeploymentAssignment : «provides» CatalogPort.entries CatalogEntry
 C_DeploymentService --> C_CatalogPort
+C_DeploymentService ..> C_DeploymentAssignment__DeploymentAssignment : «provides» DeploymentService.catalog Catalog
 C_SystemOverviewService --> C_DeploymentService
 C_RunWorkspaceUseCase --> C_SystemOverviewService
 C_RunWorkspaceCommand ..> C_RunWorkspaceUseCase : «is processed by» RunWorkspaceHandler.execute

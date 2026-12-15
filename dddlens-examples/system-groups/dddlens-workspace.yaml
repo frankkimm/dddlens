@@ -1,0 +1,69 @@
+# Example of the systems the boxes of the overview belong to: the shop and the billing system.
+# What the example shows in the context map, the components, the web UI and the page of the system:
+#   - the outline of each box in the color of its system, the legend with the title of each system
+#   - order-adapters names its system here, payment takes it from the software catalogue (spec.system)
+#   - ledger names another system here than its component in the catalogue: the workspace wins, an INFO says so
+#   - invoicing and the mail service belong to no system: the legend names the boxes without system
+#   - the web shop (an analysed frontend) and the bank name their system here, the planned fraud check as well
+#   - a core domain in both systems: the fill shows the classification, the outline the system
+# Install the examples first, then run from this folder:
+#   mvn -f ../pom.xml install
+#   dddlens run
+version: 1
+catalogs:
+  - catalog/catalog-info.yaml
+system:
+  output: target/system
+applications:
+  - name: order-adapters
+    version: 0.4.0
+    analysis: de.kimmlingen.dddlens:example-order-adapters
+    config: ../order-adapters/dddlens.yaml
+    output: target/order-adapters
+    classification: core
+    system: shop
+  - name: payment
+    version: 0.4.0
+    analysis: de.kimmlingen.dddlens:example-payment
+    config: ../payment/dddlens.yaml
+    output: target/payment
+    classification: core
+  - name: ledger
+    version: 0.4.0
+    analysis: de.kimmlingen.dddlens:example-contracts-ledger
+    config: ../contracts-ledger/dddlens.yaml
+    output: target/ledger
+    system: billing
+  - name: invoicing
+    version: 0.4.0
+    analysis: de.kimmlingen.dddlens:example-process-client
+    config: ../process-client/dddlens.yaml
+    output: target/invoicing
+frontends:
+  - name: shop-web
+    directory: ../shop-web
+    system: shop
+    apis:
+      - ../shop-web/api/orders-api.yaml
+      - ../shop-web/api/payment-api.yaml
+    prefixes:
+      - { prefix: /api/orders-service, application: order-adapters, rewrite: "" }
+      - { prefix: /api/payment-service, application: payment, rewrite: "" }
+externalSystems:
+  - name: bank
+    kind: partner
+    description: Bank that carries out the transfers
+    system: billing
+  - name: fraud-check
+    kind: partner
+    description: Checks orders before they are paid
+    status: planned
+    system: shop
+  - name: mail
+    kind: partner
+    description: Sends the invoices
+relations:
+  - from: payment
+    client: BankRestClient
+    to: bank
+    kind: conformist

@@ -42,7 +42,8 @@ class SourceEquivalenceAcceptanceTest {
 
     @ParameterizedTest(name = "{0}")
     @ValueSource(strings = {"order-yaml", "order-adapters", "order-mixed", "order-markers", "order-application-only",
-        "payment", "shop-contexts", "library-layered", "order-spring", "billing-spring", "library-contexts"})
+        "payment", "shop-contexts", "library-layered", "order-spring", "billing-spring", "library-contexts",
+        "library-layered-clients"})
     @DisplayName("an example, including roles from DLC markers and jMolecules and the foreign keys of Liquibase")
     void shouldAgreeForExample(final String example) throws IOException {
         final Path project = ROOT.resolve("dddlens-examples").resolve(example);

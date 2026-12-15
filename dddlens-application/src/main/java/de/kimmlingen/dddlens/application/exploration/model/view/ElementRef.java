@@ -215,6 +215,29 @@ public record ElementRef(Kind kind, String application, String id, String label)
         PROCESS_DELIVERY,
 
         /** A key of the configuration an application reads; the id is the key. */
-        PROPERTY
+        PROPERTY,
+
+        /**
+         * A relation of the system from a client or caller to the participant it calls; the application is the
+         * calling one, the id is {@code from client → to interface}, the label {@code client → to}. Its view is the
+         * system.
+         */
+        RELATION
+    }
+
+    /**
+     * Creates the reference to a relation of the system.
+     *
+     * @param from          calling participant
+     * @param client        qualified name of the client or {@code null}
+     * @param to            called participant
+     * @param interfaceType qualified name of the called interface or {@code null}
+     * @return the reference, labelled with the simple name of the client (or the caller) and the called participant
+     */
+    public static ElementRef relation(final String from, final String client, final String to,
+            final String interfaceType) {
+        final String id = from + " " + (client == null ? "" : client) + " → " + to + " "
+            + (interfaceType == null ? "" : interfaceType);
+        return new ElementRef(Kind.RELATION, from, id.strip(), (client == null ? from : simple(client)) + " → " + to);
     }
 }

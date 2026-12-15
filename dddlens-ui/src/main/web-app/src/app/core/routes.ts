@@ -82,5 +82,8 @@ export function routeOf(ref: ElementRef): string[] {
     }
     case 'PROCESS_PERFORMER':
       return ['/app', app, 'type', ref.id];
+    case 'RELATION':
+      // a relation of the system: listed in the view of the system
+      return ['/system'];
   }
 }

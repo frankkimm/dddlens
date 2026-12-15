@@ -196,6 +196,41 @@ class YamlWorkspaceEditAdapterTest {
     }
 
     @Test
+    @DisplayName("behält consumesApis, wenn es Beschreibungen unter apis ergänzt")
+    void shouldKeepConsumedSpecifications() throws IOException {
+        final EditableText current = existing();
+        final String consuming = current.text().replace("    source: sources", "    source: sources\n"
+            + "    consumesApis: [specs/payment.yaml]");
+        final EditableText withConsumed = new EditableText(current.file(), consuming, current.fingerprint(),
+            current.modified());
+
+        final String added = adapter.withApis(withConsumed, "first", List.of(new ApiSource(ApiSource.Kind.FILE,
+            "../shop/events.yaml")));
+
+        assertThat(added).contains("consumesApis: [specs/payment.yaml]");
+        assertThat(new YamlWorkspaceAdapter().parse(current.file(), added).contracts("first").consumesApis())
+            .containsExactly(new ApiSource(ApiSource.Kind.FILE, "specs/payment.yaml"));
+    }
+
+    @Test
+    @DisplayName("behält das System einer Anwendung beim Bearbeiten")
+    void shouldKeepSystemOfApplication() throws IOException {
+        final EditableText current = existing();
+        final String grouped = current.text().replace("    source: sources", "    source: sources\n"
+            + "    system: shop # the product system");
+        final EditableText withSystem = new EditableText(current.file(), grouped, current.fingerprint(),
+            current.modified());
+
+        final String added = adapter.withApis(withSystem, "first", List.of(new ApiSource(ApiSource.Kind.FILE,
+            "../shop/events.yaml")));
+
+        assertThat(added).contains("system: shop # the product system");
+        assertThat(new YamlWorkspaceAdapter().parse(current.file(), added).applications())
+            .filteredOn(application -> application.name().equals("first")).singleElement()
+            .satisfies(application -> assertThat(application.system()).isEqualTo("shop"));
+    }
+
+    @Test
     @DisplayName("adds sources of process models under processes, each once, and keeps the comments")
     void shouldAddProcessSources() throws IOException {
         final EditableText current = existing();

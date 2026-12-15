@@ -63,6 +63,26 @@ class YamlWorkspaceAdapterTest {
     }
 
     @Test
+    @DisplayName("reads the local repository of a frontend relative to the folder of the file")
+    void shouldReadALocalRepositoryRelativeToTheFile() throws IOException {
+        final Workspace workspace = adapter.load(write("""
+            version: 1
+            applications:
+              - name: backend
+                analysis: com.example:backend:1.0
+            frontends:
+              - name: web
+                repository: { url: ../shop, commit: 0123456789abcdef0123456789abcdef01234567 }
+                directory: src/web
+            """));
+
+        final de.kimmlingen.dddlens.domain.workspace.Frontend web = workspace.frontends().getFirst();
+        assertThat(web.repository().url()).isEqualTo(dir.resolve("../shop").toAbsolutePath().normalize().toUri()
+            .toString());
+        assertThat(web.directory()).isEqualTo(Path.of("src/web"));
+    }
+
+    @Test
     @DisplayName("reads a complete workspace and resolves paths against the folder of the file")
     void shouldReadCompleteWorkspace() throws IOException {
         final Workspace workspace = adapter.load(write("""
@@ -190,6 +210,22 @@ class YamlWorkspaceAdapterTest {
         assertThatThrownBy(() -> adapter.load(file)).isInstanceOf(DddlensException.class)
             .hasMessageContaining("DDDLENS-004").hasMessageContaining("at line ")
             .hasMessageContaining("(applications[0].ouptut): unknown key 'ouptut'");
+    }
+
+    @Test
+    @DisplayName("reports a key given twice in an application with line and key")
+    void shouldReportDuplicateKey() throws IOException {
+        final Path file = write("""
+            version: 1
+            applications:
+              - name: billing
+                analysis: com.example:billing-domain:2.0
+                name: invoicing
+            """);
+
+        assertThatThrownBy(() -> adapter.load(file)).isInstanceOf(DddlensException.class)
+            .hasMessageContaining("DDDLENS-004").hasMessageContaining("at line 5")
+            .hasMessageContaining("key 'name' is given twice in the same section");
     }
 
     @Test

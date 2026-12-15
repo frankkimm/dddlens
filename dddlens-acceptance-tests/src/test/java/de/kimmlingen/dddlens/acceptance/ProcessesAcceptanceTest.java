@@ -163,7 +163,8 @@ class ProcessesAcceptanceTest {
         final Path base = Examples.classes("process-annotation").getParent().getParent();
         final Path config = Examples.output("processes-image").getParent().resolve("processes-image.yaml");
         Files.createDirectories(config.getParent());
-        Files.writeString(config, Files.readString(base.resolve("dddlens.yaml"), StandardCharsets.UTF_8) + """
+        Files.writeString(config, withoutOutput(Files.readString(base.resolve("dddlens.yaml"),
+            StandardCharsets.UTF_8)) + """
 
             output:
               formats: [plantuml, html, svg]
@@ -194,7 +195,8 @@ class ProcessesAcceptanceTest {
         final Path base = Examples.classes("order-adapters").getParent().getParent();
         final Path config = Examples.output("processes-none").getParent().resolve("processes-none.yaml");
         Files.createDirectories(config.getParent());
-        Files.writeString(config, Files.readString(base.resolve("dddlens.yaml"), StandardCharsets.UTF_8) + """
+        Files.writeString(config, withoutOutput(Files.readString(base.resolve("dddlens.yaml"),
+            StandardCharsets.UTF_8)) + """
 
             output:
               formats: [svg]
@@ -344,5 +346,10 @@ class ProcessesAcceptanceTest {
 
     private static String text(final Finding finding) {
         return finding.category().code() + " " + String.join(" ", finding.arguments()).strip();
+    }
+
+    /** The configuration without its section output, which the test gives itself; a key may be given only once. */
+    private static String withoutOutput(final String configuration) {
+        return configuration.replaceAll("(?m)^output:\\R(?:[ \\t].*\\R?)*", "");
     }
 }

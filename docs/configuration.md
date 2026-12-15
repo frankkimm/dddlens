@@ -76,6 +76,10 @@ adapters:                                   # optional; adapters in the model, t
   in:
     package: adapter.in..                   # inbound adapters: role PRIMARY_ADAPTER or a field typed as
     exclude: []                             # application service / primary port; default adapter.in..
+                                            # the profile hexagonal-application takes a class serving HTTP by an
+                                            # annotation of its own or of a supertype (@Path, @RestController,
+                                            # @Controller) outside the packages of the layers as PRIMARY_ADAPTER and
+                                            # notes it (DDDLENS-153), unless this package covers it
   out:
     package: adapter.out..                  # outbound adapters: classes implementing a port of portPackage
     portPackage: application.port.out..     # defaults adapter.out.. and application..port.out.. (diagramDefaults)
@@ -270,7 +274,7 @@ display:
   allowed values. `output.layout` and `display.layout` with different values are an error.
 - A `display.diagrams` entry whose identifier matches no diagram of the run is the warning `DDDLENS-112`.
 - **Origin**: an abbreviation of layer and module in front of every class name, e.g. `⟦in:aiw⟧ PlaceOrderUseCase`;
-  the legend explains it. nomnoml cannot escape square brackets, so dddlens uses `⟦` and `⟧`. A simple name shared by
+  the legend explains it. The abbreviation stands in `⟦` and `⟧`, so that it differs from square brackets in names, which nomnoml shows escaped. A simple name shared by
   types of different origin gets none. `context` shows the abbreviation of the declared part of the application,
   `all` layer, module and part (`⟦d:sc:bil⟧ Invoice`); without declared parts `context` shows nothing and `all` the
   same as `both`.

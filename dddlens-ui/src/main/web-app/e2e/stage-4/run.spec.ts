@@ -250,3 +250,31 @@ test('das Log des Servers ist aus den Einstellungen erreichbar und durchsuchbar'
   const results = await new AxeBuilder({ page }).include('main').analyze();
   expect(results.violations).toEqual([]);
 });
+
+test('ein Lauf, dessen Systemüberblick scheitert, nennt Code und Meldung; die Systemsicht zeigt den Überblick als veraltet', async ({ page }) => {
+  // the server reports a run whose overview could not be made and the overview of an earlier run as outdated; the
+  // run itself is covered by the tests of the start of the web UI
+  const message = 'DDDLENS-007 the relation from order names the client MissingClient, which the code does not have';
+  await page.route('**/api/query/runs/current', (route) => route.fulfill({ json: {
+    id: 'failed-overview', running: false, result: 'failed', record: false, build: false, source: null,
+    current: false, images: true, started: '2026-12-13T20:00:00Z', finished: '2026-12-13T20:01:00Z',
+    applications: [], recorded: null, problem: null, recording: false,
+    system: { result: 'failed', message },
+  } }));
+  await page.route('**/api/query/system', async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), outdated: message } });
+  });
+
+  await page.goto('/#/runs/failed-overview');
+  await expect(main(page).getByRole('alert')).toContainText('Der Systemüberblick ist gescheitert');
+  await expect(main(page).getByRole('alert')).toContainText(message);
+  // no application failed: the head names the overview, not the applications
+  await expect(main(page)).toContainText('Die Anwendungen sind fertig; der Systemüberblick ist gescheitert.');
+  await expect(main(page)).not.toContainText('bei mindestens einer Anwendung gescheitert');
+
+  await page.goto('/#/system');
+  const note = main(page).getByRole('status').filter({ hasText: 'Überblick veraltet' });
+  await expect(note).toContainText(message);
+  expect((await new AxeBuilder({ page }).include('main').analyze()).violations).toEqual([]);
+});

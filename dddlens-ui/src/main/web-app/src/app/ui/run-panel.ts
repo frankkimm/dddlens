@@ -2,6 +2,7 @@ import { A11yModule } from '@angular/cdk/a11y';
 import { Component, HostListener, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { ApiService, problemOf } from '../core/api/api.service';
 import type { RecordResult, SettingsView, StatusView } from '../core/api/types';
+import { runResultKey } from '../core/run-result';
 import { I18n, TextKey } from '../core/i18n';
 import { Runs } from '../core/runs';
 import { RouterLink } from '@angular/router';
@@ -53,7 +54,7 @@ const REASONS: Record<string, TextKey> = {
         </header>
         @if (run(); as r) {
           <section aria-live="polite">
-            <p class="sub">{{ r.running ? i18n.t('runRunning') : resultText(r.result) }}</p>
+            <p class="sub">{{ r.running ? i18n.t('runRunning') : i18n.t(resultKey(r)) }}</p>
             <dl-run-steps [run]="r" />
             <p class="page-link"><a [routerLink]="['/runs', r.id]" (click)="state.close()">{{ i18n.t('runAsPage') }}</a></p>
             @if (r.problem) { <p class="note error" role="alert">{{ r.problem }}</p> }
@@ -226,10 +227,7 @@ export class RunPanel {
     this.load();
   }
 
-  protected resultText(result: string | null | undefined): string {
-    return result === 'success' ? this.i18n.t('runSucceeded') : result === 'cancelled' ? this.i18n.t('runCancelled')
-      : this.i18n.t('runEndedFailed');
-  }
+  protected readonly resultKey = runResultKey;
 
   protected reasonText(reason: string): string {
     return REASONS[reason] ? this.i18n.t(REASONS[reason]) : reason;

@@ -11,7 +11,7 @@ function hit(kind: ElementKind, role: string | null): SearchHit {
 describe('Every kind of element in the search', () => {
   it('has a heading of its own in both languages and a page to go to', () => {
     const i18n = new I18n();
-    expect(ELEMENT_KINDS).toHaveLength(36);
+    expect(ELEMENT_KINDS).toHaveLength(37);
     for (const language of ['de', 'en'] as const) {
       i18n.language.set(language);
       const headings = ELEMENT_KINDS.map((kind) => groupName(i18n, kind));
@@ -69,6 +69,14 @@ describe('Every kind of element in the search', () => {
       label: 'GET /orders/{id}' })).toEqual(['/app', 'order', 'interface', 'com.acme.OrderApi', 'op', 'GET /orders/{id}']);
     expect(routeOf({ kind: 'OPERATION', application: 'order', id: 'orders.yaml#findOrder', label: 'findOrder' }))
       .toEqual(['/operation', 'orders.yaml#findOrder']);
+  });
+
+  it('leads a relation of the system to the view of the system and names the interface it calls', () => {
+    expect(routeOf({ kind: 'RELATION', application: 'order', id: 'order com.acme.PaymentClient → payment',
+      label: 'PaymentClient → payment' })).toEqual(['/system']);
+    const i18n = new I18n();
+    i18n.language.set('de');
+    expect(hitNote(i18n, hit('RELATION', 'PaymentApi'))).toBe('Beziehung: PaymentApi · order');
   });
 
   it('leads messages and operations of a contract to their channel', () => {

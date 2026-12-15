@@ -13,6 +13,14 @@ class NomnomlWriterTest {
     private final NomnomlWriter writer = new NomnomlWriter();
 
     @Test
+    @DisplayName("escapes square brackets, bars, semicolons and backslashes of a label with a backslash")
+    void shouldWriteBracketsOfALabel() {
+        assertThat(NomnomlWriter.escaped("[Checkout] Place Order")).isEqualTo("\\[Checkout\\] Place Order");
+        assertThat(NomnomlWriter.escaped("a|b;c\\d")).isEqualTo("a\\|b\\;c\\\\d");
+        assertThat(NomnomlWriter.escaped("dispatches")).isEqualTo("dispatches");
+    }
+
+    @Test
     @DisplayName("writes footer, header with legend styles, legend before all boxes, boxes, frames and edges")
     void shouldWriteADomainDiagram() {
         final String text = writer.write(Pictures.domain(false, LegendLayout.HORIZONTAL));

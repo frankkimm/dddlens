@@ -1,0 +1,17 @@
+# Branch of a library in layers: its service calls the stock of the central library with REST clients directly,
+# without ports and outbound adapters.
+version: 1
+basePackage: com.example.branch
+
+scope:
+  packages: [model.., service.., web.., client..]
+
+rules:
+  - { id: services, package: service, nameSuffix: Service, role: APPLICATION_SERVICE }
+  - { id: controllers, package: web, nameSuffix: Controller, role: PRIMARY_ADAPTER }
+
+classes:
+  - { class: model.Shelf, role: AGGREGATE_ROOT, identity: isbn }
+
+output:
+  formats: [nomnoml, plantuml, html]   # without svg: no images, no renderers needed

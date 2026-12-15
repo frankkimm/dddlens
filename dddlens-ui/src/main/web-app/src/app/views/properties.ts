@@ -59,7 +59,10 @@ import { SourceCode } from '../ui/source-code';
                         }
                         @for (reader of row.readers ?? []; track reader.label; let i = $index) {
                           <span>
-                            <dl-ref class="mono" [ref]="reader" [from]="app()" />
+                            <!-- a class outside the model has no view: its name as text -->
+                            @if (row.readersInModel?.[i] === false) {
+                              <span class="mono">{{ reader.label }}</span>
+                            } @else { <dl-ref class="mono" [ref]="reader" [from]="app()" /> }
                             @if (row.readerSources?.[i]?.web; as web) {
                               <a class="src" [href]="web" target="_blank" rel="noopener"
                                 [attr.aria-label]="i18n.t('ops.sourceOf') + ' ' + reader.label">↗</a>

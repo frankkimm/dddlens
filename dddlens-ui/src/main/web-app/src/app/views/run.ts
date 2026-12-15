@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, input, signal } from '@angular/cor
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../core/api/api.service';
 import type { FullRun } from '../core/api/types';
+import { runResultKey } from '../core/run-result';
 import { I18n } from '../core/i18n';
 import { Page } from '../core/page';
 import { Runs } from '../core/runs';
@@ -22,11 +23,14 @@ import { RunSteps } from '../ui/run-steps';
         <section class="card">
           <h1 class="title">{{ i18n.t('fullRun') }}</h1>
           <p class="sub">{{ r.started | when }}@if (r.finished) { – {{ r.finished | when }} } ·
-            {{ r.running ? i18n.t('runRunning') : resultText(r.result) }}@if (!r.build) { · {{ i18n.t(r.source === 'sources' ? 'fromSources' : 'withoutBuild') }} }</p>
+            {{ r.running ? i18n.t('runRunning') : i18n.t(resultKey(r)) }}@if (!r.build) { · {{ i18n.t(r.source === 'sources' ? 'fromSources' : 'withoutBuild') }} }</p>
         </section>
         <section class="card" aria-live="polite">
           <dl-run-steps [run]="r" />
           @if (r.problem) { <p class="note error" role="alert">{{ r.problem }}</p> }
+          @if (r.system?.result === 'failed') {
+            <p class="note error system-failed" role="alert">{{ i18n.t('runSystemFailed') }} <code>{{ r.system?.message }}</code></p>
+          }
           @if (r.running && r.recording) { <p class="note info" role="status">{{ i18n.t('runRecording') }}</p> }
           @if (r.recorded; as rec) {
             @if (rec.committed) {
@@ -92,8 +96,5 @@ export class RunView {
     void this.api.cancelRun(id);
   }
 
-  protected resultText(result: string | null | undefined): string {
-    return result === 'success' ? this.i18n.t('runSucceeded') : result === 'cancelled' ? this.i18n.t('runCancelled')
-      : this.i18n.t('runEndedFailed');
-  }
+  protected readonly resultKey = runResultKey;
 }

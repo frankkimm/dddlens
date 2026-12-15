@@ -55,14 +55,3 @@ spec:
   owner: team-orders
   system: shop
   definition: ""
----
-apiVersion: backstage.io/v1alpha1
-kind: API
-metadata:
-  name: payments-api
-spec:
-  type: openapi
-  lifecycle: production
-  owner: team-payments
-  system: shop
-  definition: ""

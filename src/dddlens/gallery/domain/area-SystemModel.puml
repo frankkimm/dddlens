@@ -52,6 +52,8 @@ package "SystemModel" as F_SystemModel <<Model>> {
     {field} processLinks: List<ProcessLink>
     {field} deployment: DeploymentModel
     {field} catalog: Catalog
+    {field} apiContracts: List<ApiContract>
+    {field} groups: SystemGroups
   }
   class "⟦d:dom⟧ SystemParticipant" as C_SystemModel__SystemParticipant <<ValueObject>>
   class "⟦d:dom⟧ InterfaceRelation" as C_SystemModel__InterfaceRelation <<ValueObject>> {
@@ -76,6 +78,7 @@ package "SystemModel" as F_SystemModel <<Model>> {
   }
   class "⟦d:dom⟧ SystemContracts" as C_SystemModel__SystemContracts <<ValueObject>> {
     {field} specifications: Map<String, List<ApiSpecification>>
+    {field} consumed: Map<String, List<ApiSpecification>>
     {field} assignments: List<ChannelAssignment>
     {field} choices: List<ChannelChoice>
   }
@@ -125,6 +128,7 @@ class "⟦in:app⟧ RunWorkspaceCommand" as C_RunWorkspaceCommand <<DomainComman
 }
 class "⟦app:app⟧ DeploymentService" as C_DeploymentService <<ApplicationService>> {
   {field} + SystemModel apply(Workspace, SystemModel)
+  {field} + Catalog catalog(Workspace)
   {field} + SourceCopies copies(Workspace)
   {field} + void forget()
   {field} + DeploymentOutcome prepare(Workspace, Path, boolean)
@@ -150,9 +154,11 @@ class "⟦app:app⟧ SystemOverviewService" as C_SystemOverviewService <<Applica
   {field} + SystemResult create(Workspace, Collection)
   {field} + SystemResult create(Workspace, Collection, List)
   {field} + SystemResult create(Workspace, Collection, List, Map)
+  {field} + SystemResult create(Workspace, Collection, List, ContractReading)
   {field} + Optional<SystemModel> model(Workspace, Collection)
   {field} + Optional<SystemModel> model(Workspace, Collection, List)
   {field} + Optional<SystemModel> model(Workspace, Collection, List, Map)
+  {field} + Optional<SystemModel> model(Workspace, Collection, List, ContractReading)
   {field} + DeploymentOutcome prepareDeployment(Workspace, Path, boolean)
 }
 class "⟦d:dom⟧ DeploymentSections" as C_DeploymentSections <<DomainService>> {
@@ -172,6 +178,9 @@ class "⟦d:dom⟧ ChannelRelations" as C_ChannelRelations <<DomainService>> {
 class "⟦d:dom⟧ ConformistRule" as C_ConformistRule <<DomainService>> {
   {field} + Optional<KindSuggestion> suggest(UsedInterface, ArchitectureModel)
 }
+class "⟦d:dom⟧ ContractAssembly" as C_ContractAssembly <<DomainService>> {
+  {field} + SystemModel apply(SystemModel, Workspace, ContractSources)
+}
 class "⟦d:dom⟧ FrontendContribution" as C_FrontendContribution <<DomainService>> {
   {field} + SystemModel apply(SystemModel, List)
   {field} + SystemModel apply(SystemModel, List, List)
@@ -182,6 +191,10 @@ class "⟦d:dom⟧ RelationKindRule" as C_RelationKindRule <<DomainService>> {
 class "⟦d:dom⟧ SystemAssembler" as C_SystemAssembler <<DomainService>> {
   {field} + SystemModel assemble(Workspace, Collection)
   {field} + SystemModel assemble(Workspace, Collection, Map)
+  {field} + SystemModel assemble(Workspace, Collection, Map, ClientSpecifications)
+}
+class "⟦d:dom⟧ SystemGrouping" as C_SystemGrouping <<DomainService>> {
+  {field} + SystemModel apply(SystemModel, Workspace)
 }
 class "⟦d:dom⟧ UnusedInterfaces" as C_UnusedInterfaces <<DomainService>> {
   {field} + List<UnusedInterface> find(SystemModel)
@@ -201,6 +214,8 @@ C_SystemOverviewService --> C_SystemDiagramPort
 C_SystemOverviewService --> C_SystemReportPort
 C_SystemOverviewService --> C_SystemExportPort
 C_SystemOverviewService --> C_FrontendContribution
+C_SystemOverviewService --> C_ContractAssembly
+C_SystemOverviewService --> C_SystemGrouping
 C_SystemOverviewService --> C_DeploymentService
 C_SystemOverviewService ..> C_SystemModel__SystemModel : «provides» SystemOverviewService.model
 C_RunWorkspaceUseCase --> C_SystemOverviewService
@@ -210,11 +225,15 @@ C_AnticorruptionLayerRule ..|> C_RelationKindRule
 C_CatalogCheck ..> C_SystemModel__SystemModel : «uses»
 C_ChannelRelations ..> C_SystemModel__SystemModel : «uses» SystemContracts
 C_ConformistRule ..|> C_RelationKindRule
+C_ContractAssembly ..> C_SystemModel__SystemModel : «uses»
+C_ContractAssembly ..> C_SystemModel__SystemModel : «provides» ContractAssembly.apply
 C_FrontendContribution ..> C_SystemModel__SystemModel : «uses»
 C_FrontendContribution ..> C_SystemModel__SystemModel : «provides» FrontendContribution.apply
 C_RelationKindRule ..> C_SystemModel__SystemModel : «provides» RelationKindRule.suggest KindSuggestion
 C_SystemAssembler --> C_RelationKindRule
 C_SystemAssembler ..> C_SystemModel__SystemModel : «provides» SystemAssembler.assemble
+C_SystemGrouping ..> C_SystemModel__SystemModel : «uses»
+C_SystemGrouping ..> C_SystemModel__SystemModel : «provides» SystemGrouping.apply
 C_UnusedInterfaces ..> C_SystemModel__SystemModel : «uses»
 C_CrossApplicationViewService ..> C_SystemModel__SystemModel : «uses»
 legend top left

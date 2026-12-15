@@ -12,6 +12,8 @@ import de.kimmlingen.dddlens.domain.process.ProcessElement;
 import de.kimmlingen.dddlens.domain.process.ProcessFacts;
 import de.kimmlingen.dddlens.domain.process.ProcessDelivery;
 import de.kimmlingen.dddlens.domain.process.ProcessModel;
+import de.kimmlingen.dddlens.domain.system.ApiContract;
+import de.kimmlingen.dddlens.domain.system.ContractProvider;
 import de.kimmlingen.dddlens.domain.system.ProcessLink;
 import de.kimmlingen.dddlens.domain.system.ProcessLinks;
 import java.util.ArrayList;
@@ -24,6 +26,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Connections across the applications of a workspace, made once per read workspace: which use cases reach a table,
@@ -55,6 +58,9 @@ public final class WorkspaceIndex {
     /** Prefix of the key of the method of an endpoint, which the search shows as its note. */
     private static final String ENDPOINT_KEY = "endpoint:";
 
+    /** Prefix of the key of a relation, whose called interface the search shows as its note. */
+    private static final String RELATION_KEY = "relation:";
+
     private final Map<String, String> roles = new LinkedHashMap<>();
     /** Titles of the contract channels by key, noted next to their messages and operations. */
     private final Map<String, String> contractTitles = new LinkedHashMap<>();
@@ -85,11 +91,14 @@ public final class WorkspaceIndex {
         snapshot.applications().keySet().forEach(name -> index.searchable.add(ElementRef.application(name)));
         index.searchable.addAll(index.targets.values());
         if (snapshot.system() != null) {
-            snapshot.system().frontends().stream().filter(AnalysedFrontend::read).forEach(index::addFrontend);
+            final SpecificationKeys keys = SpecificationKeys.of(snapshot.system().apiContracts());
+            snapshot.system().frontends().stream().filter(AnalysedFrontend::read)
+                .forEach(frontend -> index.addFrontend(frontend, keys));
             index.searchable.addAll(DeploymentSearch.refs(snapshot.system().deployment(),
                 snapshot.system().processLinks(), (ref, note) -> index.roles.put(key(ref.application(),
                     RESOURCE_KEY + ref.id()), note)));
             snapshot.system().contractDetails().forEach(index::addContractChannel);
+            snapshot.system().apiContracts().forEach(contract -> index.addApiContract(contract, keys));
             index.addStepCalls(snapshot.system().processLinks());
             if (snapshot.system().deployment() != null) {
                 snapshot.withModel().forEach(loaded -> index.addDeliveries(loaded.name(), loaded.model().views()
@@ -102,6 +111,16 @@ public final class WorkspaceIndex {
             snapshot.system().participants().stream().filter(participant -> "external".equals(participant.type()))
                 .forEach(participant -> index.searchable.add(new ElementRef(ElementRef.Kind.EXTERNAL, null,
                     participant.name(), participant.name())));
+            // relations by their client and the called participant, noted with the interface they call
+            snapshot.system().interfaceRelations().forEach(link -> {
+                final ElementRef relation = ElementRef.relation(link.from(), link.client(), link.to(),
+                    link.interfaceType());
+                index.searchable.add(relation);
+                if (link.interfaceType() != null) {
+                    index.roles.putIfAbsent(key(link.from(), RELATION_KEY + relation.id()),
+                        ElementRef.simple(link.interfaceType()));
+                }
+            });
         }
         return index;
     }
@@ -123,8 +142,36 @@ public final class WorkspaceIndex {
             null, detail.key(), operation)));
     }
 
+    /**
+     * Makes a specification of HTTP operations and its operations searchable, under the application that provides
+     * it, the declared one first, under the key of the specification; what a frontend already made searchable stays
+     * once.
+     */
+    private void addApiContract(final ApiContract contract, final SpecificationKeys keys) {
+        final String application = contract.providers().stream().sorted(Comparator.comparing(
+            (ContractProvider provider) -> !provider.declared())).map(ContractProvider::application).findFirst()
+            .orElse("");
+        final String key = keys.key(contract);
+        final ElementRef specification = new ElementRef(ElementRef.Kind.SPECIFICATION, application, key, key);
+        // the ids already searchable once per contract, not once per operation
+        final Set<String> known = searchable.stream().filter(ref -> ref.kind() == ElementRef.Kind.SPECIFICATION
+            || ref.kind() == ElementRef.Kind.OPERATION).map(ref -> ref.kind() + "|" + ref.id())
+            .collect(Collectors.toSet());
+        if (known.add(ElementRef.Kind.SPECIFICATION + "|" + key)) {
+            searchable.add(specification);
+        }
+        contract.specification().operations().forEach(operation -> {
+            final String id = operation.specification() + "#" + operation.id();
+            if (known.add(ElementRef.Kind.OPERATION + "|" + id)) {
+                searchable.add(new ElementRef(ElementRef.Kind.OPERATION, application, id,
+                    operation.operationId() == null ? operation.verb() + " " + operation.path()
+                        : operation.operationId()));
+            }
+        });
+    }
+
     /** Makes a frontend, its routes, the descriptions of interfaces it reads and their operations searchable. */
-    private void addFrontend(final AnalysedFrontend frontend) {
+    private void addFrontend(final AnalysedFrontend frontend, final SpecificationKeys keys) {
         searchable.add(new ElementRef(ElementRef.Kind.FRONTEND, frontend.name(), frontend.name(), frontend.name()));
         frontend.frontend().allRoutes().stream().filter(route -> route.component() != null).forEach(route ->
             searchable.add(new ElementRef(ElementRef.Kind.ROUTE, frontend.name(), route.id(), "/" + route.path())));
@@ -134,8 +181,8 @@ public final class WorkspaceIndex {
         frontend.frontend().services().forEach(service -> searchable.add(new ElementRef(
             ElementRef.Kind.FRONTEND_ELEMENT, frontend.name(), service.name(), service.name())));
         frontend.specifications().forEach((application, specifications) -> specifications.forEach(specification -> {
-            searchable.add(new ElementRef(ElementRef.Kind.SPECIFICATION, application, specification.name(),
-                specification.name()));
+            searchable.add(new ElementRef(ElementRef.Kind.SPECIFICATION, application, keys.key(specification),
+                keys.key(specification)));
             specification.operations().forEach(operation -> searchable.add(new ElementRef(ElementRef.Kind.OPERATION,
                 application, operation.specification() + "#" + operation.id(), operation.operationId() == null
                     ? operation.verb() + " " + operation.path() : operation.operationId())));
@@ -447,6 +494,7 @@ public final class WorkspaceIndex {
             case RESOURCE -> roles.get(key(ref.application(), RESOURCE_KEY + ref.id()));
             case PROCESS -> roles.get(key(ref.application(), PROCESS_KEY + ref.id()));
             case OPERATION -> roles.get(key(ref.application(), ENDPOINT_KEY + ref.id()));
+            case RELATION -> roles.get(key(ref.application(), RELATION_KEY + ref.id()));
             case MESSAGE, CONTRACT_OPERATION -> contractTitles.get(ref.id());
             default -> null;
         };
@@ -517,7 +565,8 @@ public final class WorkspaceIndex {
     /** Kinds of elements in the order hits of the same name are listed: the code before what it reaches. */
     private static final List<ElementRef.Kind> SEARCH_ORDER = List.of(ElementRef.Kind.APPLICATION,
         ElementRef.Kind.USE_CASE, ElementRef.Kind.TYPE, ElementRef.Kind.INTERFACE, ElementRef.Kind.PART,
-        ElementRef.Kind.MODULE, ElementRef.Kind.TABLE, ElementRef.Kind.CHANNEL, ElementRef.Kind.FRONTEND,
+        ElementRef.Kind.MODULE, ElementRef.Kind.RELATION, ElementRef.Kind.TABLE, ElementRef.Kind.CHANNEL,
+        ElementRef.Kind.FRONTEND,
         ElementRef.Kind.ROUTE, ElementRef.Kind.FRONTEND_ELEMENT, ElementRef.Kind.SPECIFICATION,
         ElementRef.Kind.OPERATION, ElementRef.Kind.CONTRACT_CHANNEL, ElementRef.Kind.MESSAGE,
         ElementRef.Kind.CONTRACT_OPERATION, ElementRef.Kind.EXTERNAL, ElementRef.Kind.SYSTEM, ElementRef.Kind.PROCESS,

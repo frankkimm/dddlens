@@ -37,7 +37,19 @@ class DeploymentViewsTest {
             .containsExactly("workload-without-limits", "property-without-value", "management-endpoint-exposed");
         assertThat(view.definitions()).singleElement().satisfies(definition -> assertThat(definition.source().web())
             .startsWith("https://github.com/example/shop/blob/main/apps/order.yaml"));
-        assertThat(view.catalog()).extracting(DeploymentView.CatalogRow::owner).containsExactly("team");
+        assertThat(view.catalog()).extracting(DeploymentView.CatalogRow::kind, DeploymentView.CatalogRow::owner)
+            .containsExactly(tuple("component", "team"), tuple("product_system", ""),
+                tuple("business_area", ""));
+        // the component names its product system; the business area is the one of its product system
+        assertThat(view.catalog().getFirst()).satisfies(row -> {
+            assertThat(row.links()).containsExactly(new DeploymentView.CatalogLink("Wiki",
+                "https://wiki.example.com/order"));
+            assertThat(row.area()).isEqualTo("sales");
+            assertThat(row.systemLinks()).containsExactly(new DeploymentView.CatalogLink("Board",
+                "https://wiki.example.com/shop"));
+            assertThat(row.areaLinks()).containsExactly(new DeploymentView.CatalogLink("Handbook",
+                "https://wiki.example.com/sales"));
+        });
         // the process of the application with the cells of its application and the mark of differing versions
         assertThat(view.processes()).singleElement().satisfies(row -> {
             assertThat(row.process()).isEqualTo(new ElementRef(ElementRef.Kind.PROCESS, "order", "ordering",

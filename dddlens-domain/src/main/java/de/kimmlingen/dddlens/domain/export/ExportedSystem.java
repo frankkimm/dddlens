@@ -1,8 +1,10 @@
 package de.kimmlingen.dddlens.domain.export;
 
 import de.kimmlingen.dddlens.domain.frontend.AnalysedFrontend;
+import de.kimmlingen.dddlens.domain.system.ApiContract;
 import de.kimmlingen.dddlens.domain.system.ContractChannelDrawing;
 import de.kimmlingen.dddlens.domain.system.ProcessLink;
+import de.kimmlingen.dddlens.domain.system.SystemGroups;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -24,12 +26,15 @@ import java.util.Objects;
  * @param findings           the findings of the system overview
  * @param processLinks       the process map: the processes of the applications with what they reach, sorted
  * @param deployment         the deliveries and the catalogue; {@link ExportedDeployment#NONE} without
+ * @param apiContracts       the specifications of HTTP operations as contracts, sorted
+ * @param groups             the systems the applications, frontends and external systems belong to
  */
 public record ExportedSystem(String label, int formatVersion, List<Participant> participants,
         List<InterfaceLink> interfaceRelations, List<ContextLink> contextRelations, List<ConceptLink> conceptLinks,
         List<AnalysedFrontend> frontends, List<Channel> channels, List<String> contractChannels,
         List<ContractChannelDetail> contractDetails, List<ChannelLink> channelLinks, List<Finding> findings,
-        List<ProcessLink> processLinks, ExportedDeployment deployment) {
+        List<ProcessLink> processLinks, ExportedDeployment deployment, List<ApiContract> apiContracts,
+        SystemGroups groups) {
 
     /**
      * Validates and normalises the components.
@@ -48,8 +53,12 @@ public record ExportedSystem(String label, int formatVersion, List<Participant> 
      * @param findings           {@code null} becomes empty
      * @param processLinks       {@code null} becomes empty
      * @param deployment         {@code null} becomes {@link ExportedDeployment#NONE}
+     * @param apiContracts       {@code null} becomes empty
+     * @param groups             {@code null} becomes none
      */
     public ExportedSystem {
+        groups = groups == null ? SystemGroups.NONE : groups;
+        apiContracts = apiContracts == null ? List.of() : apiContracts.stream().sorted().toList();
         deployment = deployment == null ? ExportedDeployment.NONE : deployment;
         processLinks = processLinks == null ? List.of() : processLinks.stream().sorted().toList();
         contractDetails = contractDetails == null ? List.of() : List.copyOf(contractDetails);
@@ -69,6 +78,65 @@ public record ExportedSystem(String label, int formatVersion, List<Participant> 
         contextRelations = contextRelations == null ? List.of() : contextRelations.stream().sorted().toList();
         conceptLinks = conceptLinks == null ? List.of() : conceptLinks.stream().sorted().toList();
         frontends = frontends == null ? List.of() : List.copyOf(frontends);
+    }
+
+    /**
+     * Creates an export whose boxes belong to no system.
+     *
+     * @param label              name for reports
+     * @param formatVersion      version of the format
+     * @param participants       the participants
+     * @param interfaceRelations the connections over interfaces
+     * @param contextRelations   the relationships of the context map
+     * @param conceptLinks       the conceptual dependencies
+     * @param frontends          the frontends
+     * @param channels           the named message channels
+     * @param contractChannels   the channels of the contracts
+     * @param contractDetails    the channels of the contracts in detail
+     * @param channelLinks       the connections over channels
+     * @param findings           the findings
+     * @param processLinks       the process map
+     * @param deployment         the deliveries and the catalogue
+     * @param apiContracts       the contracts of HTTP operations
+     */
+    public ExportedSystem(final String label, final int formatVersion, final List<Participant> participants,
+            final List<InterfaceLink> interfaceRelations, final List<ContextLink> contextRelations,
+            final List<ConceptLink> conceptLinks, final List<AnalysedFrontend> frontends,
+            final List<Channel> channels, final List<String> contractChannels,
+            final List<ContractChannelDetail> contractDetails, final List<ChannelLink> channelLinks,
+            final List<Finding> findings, final List<ProcessLink> processLinks, final ExportedDeployment deployment,
+            final List<ApiContract> apiContracts) {
+        this(label, formatVersion, participants, interfaceRelations, contextRelations, conceptLinks, frontends,
+            channels, contractChannels, contractDetails, channelLinks, findings, processLinks, deployment,
+            apiContracts, null);
+    }
+
+    /**
+     * Creates an export without contracts of HTTP operations.
+     *
+     * @param label              name for reports
+     * @param formatVersion      version of the format
+     * @param participants       the participants
+     * @param interfaceRelations the connections over interfaces
+     * @param contextRelations   the relationships of the context map
+     * @param conceptLinks       the conceptual dependencies
+     * @param frontends          the frontends
+     * @param channels           the named message channels
+     * @param contractChannels   the channels of the contracts
+     * @param contractDetails    the channels of the contracts in detail
+     * @param channelLinks       the connections over channels
+     * @param findings           the findings
+     * @param processLinks       the process map
+     * @param deployment         the deliveries and the catalogue
+     */
+    public ExportedSystem(final String label, final int formatVersion, final List<Participant> participants,
+            final List<InterfaceLink> interfaceRelations, final List<ContextLink> contextRelations,
+            final List<ConceptLink> conceptLinks, final List<AnalysedFrontend> frontends,
+            final List<Channel> channels, final List<String> contractChannels,
+            final List<ContractChannelDetail> contractDetails, final List<ChannelLink> channelLinks,
+            final List<Finding> findings, final List<ProcessLink> processLinks, final ExportedDeployment deployment) {
+        this(label, formatVersion, participants, interfaceRelations, contextRelations, conceptLinks, frontends,
+            channels, contractChannels, contractDetails, channelLinks, findings, processLinks, deployment, null);
     }
 
     /**

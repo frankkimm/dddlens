@@ -142,7 +142,8 @@ public class WorkspaceSnapshotService {
         stamp(stamps, systemFile);
         final ExportedSystem system = files.read(systemFile).map(json -> systems.read(json, systemFile.toString()))
             .orElse(null);
-        final WorkspaceSnapshot snapshot = new WorkspaceSnapshot(workspace, applications, system, stamps);
+        final WorkspaceSnapshot snapshot = new WorkspaceSnapshot(workspace, applications, system, stamps,
+            records.readSystem(workspace.directory()).orElse(null));
         return new Loaded(snapshot, WorkspaceIndex.of(snapshot));
     }
 

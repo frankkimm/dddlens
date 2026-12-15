@@ -14,9 +14,9 @@ import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Spec;
 
 /**
- * {@code dddlens install}: writes the start scripts of the command line into {@code bin/} of the central folder of
- * dddlens ({@code ~/.dddlens} or {@code DDDLENS_HOME}) and tells how to add that folder to the {@code PATH}; the
- * {@code PATH} itself stays as it is.
+ * {@code dddlens install}: writes the start scripts of the start artifact ({@code dddlens <command>},
+ * {@code dddlens ui}) into {@code bin/} of the central folder of dddlens ({@code ~/.dddlens} or {@code DDDLENS_HOME})
+ * and tells how to add that folder to the {@code PATH}; the {@code PATH} itself stays as it is.
  */
 @picocli.CommandLine.Command(name = "install", mixinStandardHelpOptions = true,
     description = "Write the start scripts into bin/ of the central folder of dddlens (~/.dddlens or DDDLENS_HOME).")
@@ -58,13 +58,20 @@ public class InstallCommand implements Callable<Integer> {
             return FAILED;
         }
         if (scripts.written().isEmpty()) {
-            err.println("No start scripts written: dddlens was not started from its archive (dddlens-cli.jar).");
+            err.println("No start scripts written: dddlens was not started from its start artifact "
+                + "(java -jar dddlens-<version>.jar install).");
             err.flush();
             return FAILED;
         }
         out.println("Start scripts in " + scripts.folder() + ":");
         for (final Path script : scripts.written()) {
             out.println("  " + script.getFileName());
+        }
+        if (!scripts.removed().isEmpty()) {
+            out.println("Removed start scripts of an earlier version (dddlens ui replaces them):");
+            for (final Path script : scripts.removed()) {
+                out.println("  " + script.getFileName());
+            }
         }
         if (scripts.onPath()) {
             out.println("The folder is on the PATH already.");

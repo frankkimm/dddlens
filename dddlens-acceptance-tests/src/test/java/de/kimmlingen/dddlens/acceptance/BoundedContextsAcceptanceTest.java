@@ -71,7 +71,8 @@ class BoundedContextsAcceptanceTest {
                 aggregates: [domain.Invoice]
                 classes: [application.port.out.PaymentPort]
             """, "").replace("contextRelations:\n  - { from: Billing, to: Ordering, kind: customer-supplier }\n",
-            "") + "conventions:\n  partitionDerivation: false   # the types of Billing shall stay without part\n");
+            "").replace("conventions:\n  diagramDefaults: false\n", "")
+            + "conventions:\n  partitionDerivation: false   # the types of Billing shall stay without part\n");
         final Path withoutShared = write("contexts-ambiguous.yaml", configuration.replace("""
               - name: Shared
                 kind: shared-kernel

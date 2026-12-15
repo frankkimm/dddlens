@@ -85,6 +85,7 @@ package "AnalysisOutcome" as F_AnalysisOutcome <<Model>> {
     {field} uncompilableMethods: SortedSet<String>
     {field} unresolvedDependencies: List<String>
     {field} lombok: LombokUse
+    {field} missingSupertypes: SortedMap<String, SortedSet<String>>
   }
   class "⟦app:app⟧ RepositoryOrigin" as C_AnalysisOutcome__RepositoryOrigin <<ApplicationModel>> {
     {field} url: String

@@ -12,6 +12,7 @@ import de.kimmlingen.dddlens.domain.system.RelationKind;
 import de.kimmlingen.dddlens.domain.system.SourceLocation;
 import de.kimmlingen.dddlens.domain.system.SystemStatus;
 import de.kimmlingen.dddlens.domain.workspace.ApiSource;
+import de.kimmlingen.dddlens.domain.workspace.Application;
 import de.kimmlingen.dddlens.domain.workspace.ApplicationContracts;
 import de.kimmlingen.dddlens.domain.workspace.Workspace;
 import java.io.IOException;
@@ -280,6 +281,102 @@ class YamlWorkspaceAdapterSystemTest {
         assertThatThrownBy(() -> adapter.load(write("version: 1\n" + APPLICATIONS.replace("pathPrefix: /api",
             "apis: [{ file: x.yaml }]")))).isInstanceOf(DddlensException.class)
             .hasMessageContaining("applications[0]").hasMessageContaining("an entry of apis");
+    }
+
+    @Test
+    @DisplayName("reads the specifications an application uses and names the key of a wrong entry")
+    void shouldReadConsumedSpecifications() throws IOException {
+        final Workspace workspace = adapter.load(write("""
+            version: 1
+            applications:
+              - name: order
+                analysis: com.example:order:1.0
+                consumesApis:
+                  - specs/payment.yaml
+                  - artifact: com.example:payment-api:1.0
+              - name: payment
+                analysis: com.example:payment:1.0
+            """));
+
+        final ApplicationContracts order = workspace.contracts("order");
+        assertThat(order.consumesApis()).extracting(ApiSource::kind).containsExactly(ApiSource.Kind.FILE,
+            ApiSource.Kind.ARTIFACT);
+        assertThat(order.apis()).isEmpty();
+        assertThat(order.isEmpty()).isFalse();
+        assertThatThrownBy(() -> adapter.load(write("version: 1\n" + APPLICATIONS.replace("pathPrefix: /api",
+            "consumesApis: [{ file: x.yaml }]")))).isInstanceOf(DddlensException.class)
+            .hasMessageContaining("applications[0]").hasMessageContaining("an entry of consumesApis");
+    }
+
+    @Test
+    @DisplayName("liest das System von Anwendungen, Frontends und externen Systemen, getrennt vom Block system")
+    void shouldReadSystemOfTheBoxes() throws IOException {
+        final Workspace workspace = adapter.load(write("""
+            version: 1
+            system:
+              output: overview
+            applications:
+              - name: order
+                analysis: com.example:order:1.0
+                system: shop
+              - name: payment
+                analysis: com.example:payment:1.0
+            frontends:
+              - name: shop-web
+                directory: web
+                system: shop
+            externalSystems:
+              - name: bank
+                kind: partner
+                system: " billing "
+              - name: archive
+                kind: partner
+            """));
+
+        assertThat(workspace.applications()).extracting(Application::system).containsExactly("shop", null);
+        assertThat(workspace.frontends()).singleElement().satisfies(frontend ->
+            assertThat(frontend.system()).isEqualTo("shop"));
+        assertThat(workspace.externalSystems()).extracting(ExternalSystem::system).containsExactly("billing", null);
+        assertThat(workspace.system().output().getFileName()).isEqualTo(Path.of("overview"));
+    }
+
+    @Test
+    @DisplayName("weist ein System mit ungültigem Namen mit Zeile und Spalte ab")
+    void shouldRejectInvalidSystemName() throws IOException {
+        final Path application = write("""
+            version: 1
+            applications:
+              - name: order
+                analysis: com.example:order:1.0
+                system: shop web
+            """);
+        assertThatThrownBy(() -> adapter.load(application)).isInstanceOf(DddlensException.class)
+            .hasMessageContaining("at line 3, column").hasMessageContaining("invalid system 'shop web'");
+        final Path external = write("""
+            version: 1
+            applications:
+              - name: order
+                analysis: com.example:order:1.0
+            externalSystems:
+              - name: bank
+                kind: partner
+                system: "a/b"
+            """);
+        assertThatThrownBy(() -> adapter.load(external)).isInstanceOf(DddlensException.class)
+            .hasMessageContaining("externalSystems[0]").hasMessageContaining("invalid system 'a/b'");
+        final Path frontend = write("""
+            version: 1
+            applications:
+              - name: order
+                analysis: com.example:order:1.0
+            frontends:
+              - name: web
+                directory: web
+                system: "x y"
+            """);
+        assertThatThrownBy(() -> adapter.load(frontend)).isInstanceOf(DddlensException.class)
+            .hasMessageContaining("DDDLENS-004").hasMessageContaining("at line 6, column 5 (frontends[0])")
+            .hasMessageContaining("invalid system 'x y'");
     }
 
     private Path write(final String content) throws IOException {

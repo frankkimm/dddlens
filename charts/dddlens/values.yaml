@@ -3,8 +3,8 @@
 
 image:
   repository: dddlens-ui
-  # a fixed state; never latest
-  tag: "0.3.0"
+  # a fixed state, never latest: the version of dddlens, set by the release like the versions in Chart.yaml
+  tag: "0.4.0"
   pullPolicy: IfNotPresent
 
 replicaCount: 1

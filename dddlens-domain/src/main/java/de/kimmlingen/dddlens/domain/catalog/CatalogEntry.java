@@ -1,5 +1,7 @@
 package de.kimmlingen.dddlens.domain.catalog;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -17,17 +19,19 @@ import java.util.Objects;
  * @param area        the business area it belongs to; empty if none
  * @param type        type, e.g. {@code service} or {@code openapi}; empty if none
  * @param lifecycle   lifecycle, e.g. {@code production}; empty if none
- * @param links       links by title
+ * @param links       links by title, in the order of the file
  * @param assignment  how the entry is found in the deliveries
  * @param provides    names of the interfaces it provides
  * @param consumes    names of the interfaces it consumes
  * @param targets     files a reference entry points to
  * @param file        file the entry is written in
  * @param line        line of the file where the entry starts, from 1; 0 if unknown
+ * @param definition  the definition of an interface entry, e.g. the file of its specification; {@code null} if none
  */
 public record CatalogEntry(Kind kind, String name, String title, String description, String owner, String system,
         String area, String type, String lifecycle, Map<String, String> links, Assignment assignment,
-        List<String> provides, List<String> consumes, List<String> targets, String file, int line) {
+        List<String> provides, List<String> consumes, List<String> targets, String file, int line,
+        Definition definition) {
 
     /**
      * Validates and copies.
@@ -48,6 +52,7 @@ public record CatalogEntry(Kind kind, String name, String title, String descript
      * @param targets     {@code null} becomes empty
      * @param file        {@code null} becomes empty
      * @param line        negative becomes 0
+     * @param definition  definition or {@code null}
      */
     public CatalogEntry {
         Objects.requireNonNull(kind, "kind");
@@ -61,13 +66,41 @@ public record CatalogEntry(Kind kind, String name, String title, String descript
         area = text(area);
         type = text(type);
         lifecycle = text(lifecycle);
-        links = links == null ? Map.of() : java.util.Collections.unmodifiableMap(new java.util.TreeMap<>(links));
+        links = links == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(links));
         assignment = assignment == null ? Assignment.NONE : assignment;
         provides = provides == null ? List.of() : List.copyOf(provides);
         consumes = consumes == null ? List.of() : List.copyOf(consumes);
         targets = targets == null ? List.of() : List.copyOf(targets);
         file = text(file);
         line = Math.max(0, line);
+    }
+
+    /**
+     * Creates an entry without definition.
+     *
+     * @param kind        kind of entry
+     * @param name        name
+     * @param title       title or {@code null}
+     * @param description description or {@code null}
+     * @param owner       owner or {@code null}
+     * @param system      system or {@code null}
+     * @param area        area or {@code null}
+     * @param type        type or {@code null}
+     * @param lifecycle   lifecycle or {@code null}
+     * @param links       links or {@code null}
+     * @param assignment  assignment or {@code null}
+     * @param provides    provided interfaces or {@code null}
+     * @param consumes    consumed interfaces or {@code null}
+     * @param targets     targets or {@code null}
+     * @param file        file or {@code null}
+     * @param line        line, from 1; 0 if unknown
+     */
+    public CatalogEntry(final Kind kind, final String name, final String title, final String description,
+            final String owner, final String system, final String area, final String type, final String lifecycle,
+            final Map<String, String> links, final Assignment assignment, final List<String> provides,
+            final List<String> consumes, final List<String> targets, final String file, final int line) {
+        this(kind, name, title, description, owner, system, area, type, lifecycle, links, assignment, provides,
+            consumes, targets, file, line, null);
     }
 
     /**
@@ -165,6 +198,37 @@ public record CatalogEntry(Kind kind, String name, String title, String descript
             resourceSelector = resourceSelector == null ? "" : resourceSelector;
             deliverySelector = deliverySelector == null ? "" : deliverySelector;
             deliveryInstance = deliveryInstance == null ? "" : deliveryInstance;
+        }
+    }
+
+    /**
+     * The definition of an interface entry: the specification itself, or where it is, relative to the file of the
+     * catalogue or as an address.
+     *
+     * @param inline whether the value is the specification itself
+     * @param value  the specification or its location; not blank
+     */
+    public record Definition(boolean inline, String value) {
+
+        /**
+         * Validates.
+         *
+         * @param inline whether inline
+         * @param value  not blank
+         */
+        public Definition {
+            if (value == null || value.isBlank()) {
+                throw new IllegalArgumentException("a definition needs a value");
+            }
+        }
+
+        /**
+         * Whether the value is an address, e.g. {@code https://example.org/openapi.yaml}.
+         *
+         * @return {@code true} for a location with a scheme
+         */
+        public boolean address() {
+            return !inline && value.contains("://");
         }
     }
 }

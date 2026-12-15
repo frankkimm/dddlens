@@ -228,6 +228,7 @@ progress: WorkspaceProgress
 // !!! de.kimmlingen.dddlens.application.deployment.service.DeploymentService !!!
 [<AS> ⟦app:app⟧ DeploymentService <<ApplicationService>> |
 + SystemModel apply(Workspace, SystemModel)
++ Catalog catalog(Workspace)
 + SourceCopies copies(Workspace)
 + void forget()
 + DeploymentOutcome prepare(Workspace, Path, boolean)
@@ -277,7 +278,10 @@ progress: WorkspaceProgress
 [<AS> ⟦app:app⟧ FrontendAnalysisService <<ApplicationService>> |
 + List<AnalysedFrontend> analyse(Workspace, Collection, RepositorySettings)
 + AnalysedFrontend analyse(Path, Frontend, Map, RepositorySettings)
++ Map<String, List<ApiSpecification>> consumedContracts(Workspace, RepositorySettings)
 + Map<String, List<ApiSpecification>> contracts(Workspace, RepositorySettings)
++ Optional<ApiSpecification> description(Path, ApiSource, RepositorySettings)
++ Optional<ApiSpecification> description(String, String)
 ]
 // !!! de.kimmlingen.dddlens.application.history.port.in.LoadCodeChangesUseCase !!!
 [<AS> ⟦in:app⟧ LoadCodeChangesUseCase <<ApplicationService>> |
@@ -415,13 +419,16 @@ progress: WorkspaceProgress
 + SystemResult create(Workspace, Collection)
 + SystemResult create(Workspace, Collection, List)
 + SystemResult create(Workspace, Collection, List, Map)
++ SystemResult create(Workspace, Collection, List, ContractReading)
 + Optional<SystemModel> model(Workspace, Collection)
 + Optional<SystemModel> model(Workspace, Collection, List)
 + Optional<SystemModel> model(Workspace, Collection, List, Map)
++ Optional<SystemModel> model(Workspace, Collection, List, ContractReading)
 + DeploymentOutcome prepareDeployment(Workspace, Path, boolean)
 ]
 // !!! de.kimmlingen.dddlens.domain.api.ApiMatchingService !!!
 [<DS> ⟦d:dom⟧ ApiMatchingService <<DomainService>> |
++ boolean fits(ApiOperation, String, String)
 + ApiMatch match(FrontendApplication, List, Map, Map)
 ]
 // !!! de.kimmlingen.dddlens.domain.api.GeneratedEndpoints !!!
@@ -455,6 +462,12 @@ progress: WorkspaceProgress
 + FrontendReach.Reached reach(FrontendApplication, Route)
 + List<ApiCall> unreachable(FrontendApplication)
 ]
+// !!! de.kimmlingen.dddlens.domain.system.ContractMatcher !!!
+[<DS> ⟦d:dom⟧ ContractMatcher <<DomainService>> |
++ OperationEndpoint endpoint(ApiSpecification, ApiOperation, List, String)
++ Optional<ApiOperation> operation(ApiSpecification, String, String, String)
++ List<ApiOperation> operations(ApiSpecification, String, String, String)
+]
 // !!! de.kimmlingen.dddlens.domain.system.ProcessLinks !!!
 [<DS> ⟦d:dom⟧ ProcessLinks <<DomainService>> |
 + List<ProcessDelivery> deliveries(DeploymentModel, String)
@@ -478,6 +491,8 @@ channelLinks: List<ExportedSystem.ChannelLink>
 findings: List<ExportedSystem.Finding>
 processLinks: List<ProcessLink>
 deployment: ExportedDeployment
+apiContracts: List<ApiContract>
+groups: SystemGroups
 ]
 // !!! de.kimmlingen.dddlens.domain.export.ExportedSystem$Participant !!!
 [<VO> ⟦d:dom⟧ Participant <<ValueObject>> |
@@ -580,6 +595,19 @@ model: DeploymentModel
 trees: List<ResourceTreeDrawing>
 catalog: Catalog
 ]
+// !!! de.kimmlingen.dddlens.domain.system.ApiContract !!!
+[<VO> ⟦d:dom⟧ ApiContract <<ValueObject>> |
+specification: ApiSpecification
+origins: List<ContractOrigin>
+providers: List<ContractProvider>
+users: List<ContractUser>
+deviations: List<ContractDeviation>
+]
+// !!! de.kimmlingen.dddlens.domain.system.SystemGroups !!!
+[<VO> ⟦d:dom⟧ SystemGroups <<ValueObject>> |
+systems: List<SystemMembership>
+memberships: Map<MemberRef, SystemMembership>
+]
 // !!! de.kimmlingen.dddlens.domain.frontend.FrontendApplication !!!
 [<VO> ⟦d:dom⟧ FrontendApplication <<ValueObject>> |
 name: String
@@ -640,6 +668,35 @@ application: String
 sources: List<ResourceTreeDrawing.Card>
 frames: List<ResourceTreeDrawing.Frame>
 edges: List<ResourceTreeDrawing.Edge>
+]
+// !!! de.kimmlingen.dddlens.domain.system.ContractOrigin !!!
+[<VO> ⟦d:dom⟧ ContractOrigin <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.system.ContractProvider !!!
+[<VO> ⟦d:dom⟧ ContractProvider <<ValueObject>> |
+application: String
+declared: boolean
+analysed: boolean
+operations: List<OperationEndpoint>
+]
+// !!! de.kimmlingen.dddlens.domain.system.ContractUser !!!
+[<VO> ⟦d:dom⟧ ContractUser <<ValueObject>> |
+participant: String
+via: UseVia
+declared: boolean
+operations: List<ApiOperation>
+]
+// !!! de.kimmlingen.dddlens.domain.system.ContractDeviation !!!
+[<VO> ⟦d:dom⟧ ContractDeviation <<ValueObject>> |
+kind: DeviationKind
+application: String
+subject: String
+]
+// !!! de.kimmlingen.dddlens.domain.system.SystemMembership !!!
+[<VO> ⟦d:dom⟧ SystemMembership <<ValueObject>> |
+system: String
+title: String
+origin: SystemMembership.Origin
+color: SystemColor
 ]
 // !!! de.kimmlingen.dddlens.domain.frontend.Route !!!
 [<VO> ⟦d:dom⟧ Route <<ValueObject>> |
@@ -805,6 +862,31 @@ from: String
 to: String
 label: String
 ]
+// !!! de.kimmlingen.dddlens.domain.system.OperationEndpoint !!!
+[<VO> ⟦d:dom⟧ OperationEndpoint <<ValueObject>> |
+operation: ApiOperation
+endpoint: ApiEndpoint
+stage: MatchStage
+]
+// !!! de.kimmlingen.dddlens.domain.system.UseVia !!!
+[<VO> ⟦d:dom⟧ UseVia <<ValueObject>> ]
+// !!! de.kimmlingen.dddlens.domain.system.DeviationKind !!!
+[<V> ⟦d:dom⟧ DeviationKind <<Enum>> |
+OPERATION_WITHOUT_ENDPOINT
+ENDPOINT_WITHOUT_CONTRACT
+UNUSED
+CONSUMED_WITHOUT_CLIENT
+]
+// !!! de.kimmlingen.dddlens.domain.system.SystemMembership$Origin !!!
+[<V> Origin <<Enum>> |
+WORKSPACE
+CATALOG
+]
+// !!! de.kimmlingen.dddlens.domain.system.SystemColor !!!
+[<VO> ⟦d:dom⟧ SystemColor <<ValueObject>> |
+index: int
+hex: String
+]
 // !!! de.kimmlingen.dddlens.domain.frontend.SourceLocation !!!
 [<VO> ⟦d:dom⟧ SourceLocation <<ValueObject>> |
 file: String
@@ -929,6 +1011,13 @@ source: SourceLocation
 group: ResourceGroup
 cards: List<ResourceTreeDrawing.Card>
 ]
+// !!! de.kimmlingen.dddlens.domain.system.MatchStage !!!
+[<V> ⟦d:dom⟧ MatchStage <<Enum>> |
+WITH_SERVER_BASE
+WITHOUT_SERVER_BASE
+WITH_PATH_PREFIX
+OPERATION_ID
+]
 // !!! de.kimmlingen.dddlens.domain.deployment.DeliveryDefinition$ValuesReference !!!
 [<VO> ⟦d:dom⟧ ValuesReference <<ValueObject>> |
 repository: String
@@ -981,6 +1070,8 @@ OTHER
 [<VO>⟦d:dom⟧ ExportedSystem <<ValueObject>>]  +-[<label> findings 0..*] - [<VO>⟦d:dom⟧ Finding <<ValueObject>>]
 [<VO>⟦d:dom⟧ ExportedSystem <<ValueObject>>]  +-[<label> processLinks 0..*] - [<VO>⟦d:dom⟧ ProcessLink <<ValueObject>>]
 [<VO>⟦d:dom⟧ ExportedSystem <<ValueObject>>]  +-[<label> deployment] - [<VO>⟦d:dom⟧ ExportedDeployment <<ValueObject>>]
+[<VO>⟦d:dom⟧ ExportedSystem <<ValueObject>>]  +-[<label> apiContracts 0..*] - [<VO>⟦d:dom⟧ ApiContract <<ValueObject>>]
+[<VO>⟦d:dom⟧ ExportedSystem <<ValueObject>>]  +-[<label> groups] - [<VO>⟦d:dom⟧ SystemGroups <<ValueObject>>]
 [<VO>⟦d:dom⟧ AnalysedFrontend <<ValueObject>>]  +-[<label> frontend] - [<VO>⟦d:dom⟧ FrontendApplication <<ValueObject>>]
 [<VO>⟦d:dom⟧ AnalysedFrontend <<ValueObject>>]  +-[<label> match] - [<VO>⟦d:dom⟧ ApiMatch <<ValueObject>>]
 [<VO>⟦d:dom⟧ ContractChannelDetail <<ValueObject>>]  +-[<label> drawing] - [<VO>⟦d:dom⟧ ContractChannelDrawing <<ValueObject>>]
@@ -988,6 +1079,12 @@ OTHER
 [<VO>⟦d:dom⟧ ProcessLink <<ValueObject>>]  +-[<label> messages 0..*] - [<VO>⟦d:dom⟧ Message <<ValueObject>>]
 [<VO>⟦d:dom⟧ ExportedDeployment <<ValueObject>>]  +-[<label> model] - [<VO>⟦d:dom⟧ DeploymentModel <<ValueObject>>]
 [<VO>⟦d:dom⟧ ExportedDeployment <<ValueObject>>]  +-[<label> trees 0..*] - [<VO>⟦d:dom⟧ ResourceTreeDrawing <<ValueObject>>]
+[<VO>⟦d:dom⟧ ApiContract <<ValueObject>>]  +-[<label> origins 0..*] - [<VO>⟦d:dom⟧ ContractOrigin <<ValueObject>>]
+[<VO>⟦d:dom⟧ ApiContract <<ValueObject>>]  +-[<label> providers 0..*] - [<VO>⟦d:dom⟧ ContractProvider <<ValueObject>>]
+[<VO>⟦d:dom⟧ ApiContract <<ValueObject>>]  +-[<label> users 0..*] - [<VO>⟦d:dom⟧ ContractUser <<ValueObject>>]
+[<VO>⟦d:dom⟧ ApiContract <<ValueObject>>]  +-[<label> deviations 0..*] - [<VO>⟦d:dom⟧ ContractDeviation <<ValueObject>>]
+[<VO>⟦d:dom⟧ SystemGroups <<ValueObject>>]  +-[<label> systems 0..*] - [<VO>⟦d:dom⟧ SystemMembership <<ValueObject>>]
+[<VO>⟦d:dom⟧ SystemGroups <<ValueObject>>]  +-[<label> memberships 0..*] - [<VO>⟦d:dom⟧ SystemMembership <<ValueObject>>]
 [<VO>⟦d:dom⟧ FrontendApplication <<ValueObject>>]  +-[<label> routes 0..*] - [<VO>⟦d:dom⟧ Route <<ValueObject>>]
 [<VO>⟦d:dom⟧ FrontendApplication <<ValueObject>>]  +-[<label> components 0..*] - [<VO>⟦d:dom⟧ FrontendComponent <<ValueObject>>]
 [<VO>⟦d:dom⟧ FrontendApplication <<ValueObject>>]  +-[<label> services 0..*] - [<VO>⟦d:dom⟧ FrontendService <<ValueObject>>]
@@ -1009,6 +1106,11 @@ OTHER
 [<VO>⟦d:dom⟧ ResourceTreeDrawing <<ValueObject>>]  +-[<label> sources 0..*] - [<VO>⟦d:dom⟧ Card <<ValueObject>>]
 [<VO>⟦d:dom⟧ ResourceTreeDrawing <<ValueObject>>]  +-[<label> frames 0..*] - [<VO>⟦a.out:aor⟧ Frame <<ValueObject>>]
 [<VO>⟦d:dom⟧ ResourceTreeDrawing <<ValueObject>>]  +-[<label> edges 0..*] - [<VO>⟦a.out:aor⟧ Edge <<ValueObject>>]
+[<VO>⟦d:dom⟧ ContractProvider <<ValueObject>>]  +-[<label> operations 0..*] - [<VO>⟦d:dom⟧ OperationEndpoint <<ValueObject>>]
+[<VO>⟦d:dom⟧ ContractUser <<ValueObject>>]  +-[<label> via] - [<VO>⟦d:dom⟧ UseVia <<ValueObject>>]
+[<VO>⟦d:dom⟧ ContractDeviation <<ValueObject>>]  +-[<label> kind] - [<V>⟦d:dom⟧ DeviationKind <<Enum>>]
+[<VO>⟦d:dom⟧ SystemMembership <<ValueObject>>]  +-[<label> origin] - [<V>Origin <<Enum>>]
+[<VO>⟦d:dom⟧ SystemMembership <<ValueObject>>]  +-[<label> color] - [<VO>⟦d:dom⟧ SystemColor <<ValueObject>>]
 [<VO>⟦d:dom⟧ Route <<ValueObject>>]  +-[<label> source] - [<VO>⟦d:dom⟧ SourceLocation <<ValueObject>>]
 [<VO>⟦d:dom⟧ FrontendComponent <<ValueObject>>]  +-[<label> source] - [<VO>⟦d:dom⟧ SourceLocation <<ValueObject>>]
 [<VO>⟦d:dom⟧ FrontendService <<ValueObject>>]  +-[<label> source] - [<VO>⟦d:dom⟧ SourceLocation <<ValueObject>>]
@@ -1032,6 +1134,8 @@ OTHER
 [<VO>⟦d:dom⟧ MeshRule <<ValueObject>>]  +-[<label> kind] - [<V>Kind <<Enum>>]
 [<VO>⟦d:dom⟧ Card <<ValueObject>>]  +-[<label> target] - [<VO>Target <<ValueObject>>]
 [<VO>⟦a.out:aor⟧ Frame <<ValueObject>>]  +-[<label> rows 0..*] - [<VO>⟦d:dom⟧ Row <<ValueObject>>]
+[<VO>⟦d:dom⟧ OperationEndpoint <<ValueObject>>]  +-[<label> endpoint] - [<VO>⟦d:dom⟧ ApiEndpoint <<ValueObject>>]
+[<VO>⟦d:dom⟧ OperationEndpoint <<ValueObject>>]  +-[<label> stage] - [<V>⟦d:dom⟧ MatchStage <<Enum>>]
 [<VO>Source <<ValueObject>>]  +-[<label> values 0..*] - [<VO>⟦d:dom⟧ ValuesReference <<ValueObject>>]
 [<VO>⟦d:dom⟧ Resource <<ValueObject>>]  +-[<label> concept] - [<VO>⟦d:dom⟧ ResourceConcept <<ValueObject>>]
 [<VO>⟦d:dom⟧ EnvironmentValue <<ValueObject>>]  +-[<label> source] - [<V>Source <<Enum>>]
@@ -1144,5 +1248,6 @@ OTHER
 [<DS>⟦d:dom⟧ FrontendReach <<DomainService>>]  --[<label> <<uses>> FrontendApplication] --> [<AF> ExportedSystem <<Model>>]
 [<DS>⟦d:dom⟧ FrontendReach <<DomainService>>]  --[<label> <<uses>> Route] --> [<AF> ExportedSystem <<Model>>]
 [<DS>⟦d:dom⟧ FrontendReach <<DomainService>>]  --[<label> <<provides>> FrontendReach.unreachable ApiCall] --> [<AF> ExportedSystem <<Model>>]
+[<DS>⟦d:dom⟧ ContractMatcher <<DomainService>>]  --[<label> <<provides>> ContractMatcher.endpoint OperationEndpoint] --> [<AF> ExportedSystem <<Model>>]
 [<DS>⟦d:dom⟧ ProcessLinks <<DomainService>>]  --[<label> <<provides>> ProcessLinks.of ProcessLink] --> [<AF> ExportedSystem <<Model>>]
 [<DS>⟦d:dom⟧ ProcessLinks <<DomainService>>]  --[<label> <<uses>> DeploymentModel] --> [<AF> ExportedSystem <<Model>>]

@@ -30,6 +30,7 @@ import de.kimmlingen.dddlens.domain.deployment.Resource;
 import de.kimmlingen.dddlens.domain.deployment.ResourceIcon;
 import de.kimmlingen.dddlens.domain.deployment.TemplateLines;
 import de.kimmlingen.dddlens.domain.source.SourceCopies;
+import de.kimmlingen.dddlens.domain.source.SourceLinks;
 import de.kimmlingen.dddlens.domain.system.CatalogCheck;
 import de.kimmlingen.dddlens.domain.system.InterfaceRelation;
 import de.kimmlingen.dddlens.domain.system.SystemFinding;
@@ -142,6 +143,19 @@ public class DeploymentService {
             fetch);
         gathered.put(workspace, outcome);
         return outcome;
+    }
+
+    /**
+     * The catalogue of a workspace, gathering the deliveries and the catalogue first unless the run did.
+     *
+     * @param workspace the whole workspace
+     * @return the catalogue; {@code null} if the workspace names no deliveries and no catalogue
+     */
+    public synchronized Catalog catalog(final Workspace workspace) {
+        if (!workspace.deployment().any()) {
+            return null;
+        }
+        return gathered.computeIfAbsent(workspace, key -> gather(key, key.checkouts(), true)).catalog();
     }
 
     /**
@@ -619,11 +633,44 @@ public class DeploymentService {
                     if (!target.contains("://")) {
                         result.addAll(catalogFile(file.getParent().resolve(target).normalize(), read, depth + 1,
                             run));
+                    } else {
+                        result.addAll(webCatalogFile(target, file, read, depth + 1, run));
                     }
                 }
             }
         }
         return result;
+    }
+
+    /**
+     * Reads a file of the catalogue that a location names by the address of its web view: the repository is fetched
+     * at the named state, reached over the mappings of addresses of the deployment settings, as for the further
+     * files of the workspace.
+     */
+    private List<CatalogEntry> webCatalogFile(final String url, final Path from, final Set<Path> read,
+            final int depth, final Run run) {
+        if (depth > DEEPEST_NESTING) {
+            return List.of();
+        }
+        final Optional<SourceLinks.WebLocation> location = SourceLinks.parse(url);
+        if (location.isEmpty()) {
+            run.findings.add(SystemFinding.of(SystemFinding.Category.CATALOG_REFERENCE_MISSING, "", url,
+                "The catalogue file " + url + " named in " + run.shown(from) + " cannot be read: the address is"
+                    + " no file in the web view of GitHub, GitLab or Bitbucket Data Center; name the file of the"
+                    + " repository under deployments.catalogs as <repository>#<ref>:<path>"));
+            return List.of();
+        }
+        final String ref = location.get().ref() == null ? DeploymentDiscoveryService.CHECKED_OUT
+            : location.get().ref();
+        final FetchedState state = run.fetch(location.get().repository(), ref);
+        if (!state.available()) {
+            run.findings.add(SystemFinding.of(SystemFinding.Category.CATALOG_REFERENCE_MISSING, "", url,
+                "The catalogue file " + url + " named in " + run.shown(from) + " cannot be read: " + state.message()
+                    + "; map the address " + location.get().repository() + " under deployments.repositories to"
+                    + " one that can be reached"));
+            return List.of();
+        }
+        return catalogFile(state.directory().resolve(location.get().path()).normalize(), read, depth, run);
     }
 
     private static String top(final String text, final String key) {

@@ -68,7 +68,7 @@ final class DeploymentViews {
             .filter(DeploymentViews::aboutDeliveries).toList();
         return switch (query) {
             case DeploymentQuery.Overview ignored -> overview(deployment, findings, system == null ? List.of()
-                : system.processLinks());
+                : system.processLinks(), entity -> ViewAssemblyService.catalogSpecification(snapshot, entity));
             case DeploymentQuery.Tree q -> tree(deployment, q.environment(), q.application());
             case DeploymentQuery.Resource q -> resource(deployment, findings, q);
             case DeploymentQuery.Icons ignored -> new DeploymentView.Icons(icons(deployment.model()));
@@ -82,7 +82,13 @@ final class DeploymentViews {
         };
     }
 
-    private static boolean aboutDeliveries(final ExportedSystem.Finding finding) {
+    /**
+     * Whether a finding of the system overview is about deliveries or the catalogue, which the operations view shows.
+     *
+     * @param finding the finding
+     * @return {@code true} for a finding about deliveries or the catalogue
+     */
+    static boolean aboutDeliveries(final ExportedSystem.Finding finding) {
         return category(finding).map(CATEGORIES::contains).orElse(false);
     }
 
@@ -96,7 +102,8 @@ final class DeploymentViews {
     }
 
     private static DeploymentView.Overview overview(final ExportedDeployment deployment,
-            final List<ExportedSystem.Finding> findings, final List<ProcessLink> processLinks) {
+            final List<ExportedSystem.Finding> findings, final List<ProcessLink> processLinks,
+            final java.util.function.Function<String, ElementRef> specifications) {
         final DeploymentModel model = deployment.model();
         final List<DeploymentView.EnvironmentColumn> columns = model.environments().stream()
             .map(environment -> new DeploymentView.EnvironmentColumn(environment.id(), environment.namespace(),
@@ -117,7 +124,8 @@ final class DeploymentViews {
                         definition.origin().repository(), definition.origin().ref(), null, definition.origin()
                             .file(), definition.origin().line())))).toList();
         final EnvironmentGroups layout = EnvironmentGroups.of(model);
-        return new DeploymentView.Overview(columns, rows, processes, definitions, catalog(deployment.catalog()),
+        return new DeploymentView.Overview(columns, rows, processes, definitions, catalog(deployment.catalog(),
+            specifications),
             findings.stream().map(DeploymentViews::finding).toList(), new DeploymentView.EnvironmentLayout(
                 layout.rotated(), EnvironmentGroups.THRESHOLD, layout.basis().name(), layout.groups().stream()
                     .map(group -> new DeploymentView.EnvironmentGroup(group.name(), group.environments())).toList()));
@@ -138,16 +146,43 @@ final class DeploymentViews {
             && finding.subject() != null && finding.subject().startsWith(environment + " ")).count();
     }
 
-    private static List<DeploymentView.CatalogRow> catalog(final Catalog catalog) {
+    private static List<DeploymentView.CatalogRow> catalog(final Catalog catalog,
+            final java.util.function.Function<String, ElementRef> specifications) {
         final Map<String, String> applications = new TreeMap<>();
         catalog.applications().forEach((application, component) -> applications.put(component, application));
         return catalog.entries().stream().filter(entry -> entry.kind() != CatalogEntry.Kind.LOCATION)
-            .map(entry -> new DeploymentView.CatalogRow(entry.kind().name().toLowerCase(Locale.ROOT), entry.name(),
-                entry.title(), entry.owner(), entry.system(), entry.kind() == CatalogEntry.Kind.COMPONENT
-                    && applications.containsKey(entry.name()) ? ElementRef.application(applications.get(
-                        entry.name())) : null, entry.place(), entry.lifecycle(), entry.provides(), entry.consumes(),
-                entry.links().entrySet().stream().map(link -> new DeploymentView.CatalogLink(link.getKey(),
-                    link.getValue())).toList())).toList();
+            .map(entry -> {
+                final Optional<CatalogEntry> system = named(catalog, CatalogEntry.Kind.PRODUCT_SYSTEM,
+                    entry.system());
+                final String area = !blank(entry.area()) ? entry.area()
+                    : system.map(CatalogEntry::area).filter(name -> !blank(name)).orElse(null);
+                return new DeploymentView.CatalogRow(entry.kind().name().toLowerCase(Locale.ROOT), entry.name(),
+                    entry.title(), entry.owner(), catalog.systemTitle(entry.system()),
+                    entry.kind() == CatalogEntry.Kind.COMPONENT
+                        && applications.containsKey(entry.name()) ? ElementRef.application(applications.get(
+                            entry.name())) : null, entry.place(), entry.lifecycle(), entry.provides(),
+                    entry.consumes(), links(entry), area, system.map(DeploymentViews::links).orElse(List.of()),
+                    named(catalog, CatalogEntry.Kind.BUSINESS_AREA, area).map(DeploymentViews::links)
+                        .orElse(List.of()), entry.kind() == CatalogEntry.Kind.API ? specifications.apply(entry.name())
+                            : null);
+            }).toList();
+    }
+
+    /** The entry of a kind with a name, e.g. the product system a component names. */
+    private static Optional<CatalogEntry> named(final Catalog catalog, final CatalogEntry.Kind kind,
+            final String name) {
+        return blank(name) ? Optional.empty() : catalog.entries().stream()
+            .filter(entry -> entry.kind() == kind && entry.name().equals(name)).findFirst();
+    }
+
+    /** The links of an entry as title and address. */
+    private static List<DeploymentView.CatalogLink> links(final CatalogEntry entry) {
+        return entry.links().entrySet().stream().map(link -> new DeploymentView.CatalogLink(link.getKey(),
+            link.getValue())).toList();
+    }
+
+    private static boolean blank(final String text) {
+        return text == null || text.isBlank();
     }
 
     private static DeploymentView.FindingRow finding(final ExportedSystem.Finding finding) {

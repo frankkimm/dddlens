@@ -51,7 +51,10 @@ progress: WorkspaceProgress
 [<AS> ⟦app:app⟧ FrontendAnalysisService <<ApplicationService>> |
 + List<AnalysedFrontend> analyse(Workspace, Collection, RepositorySettings)
 + AnalysedFrontend analyse(Path, Frontend, Map, RepositorySettings)
++ Map<String, List<ApiSpecification>> consumedContracts(Workspace, RepositorySettings)
 + Map<String, List<ApiSpecification>> contracts(Workspace, RepositorySettings)
++ Optional<ApiSpecification> description(Path, ApiSource, RepositorySettings)
++ Optional<ApiSpecification> description(String, String)
 ]
 // !!! de.kimmlingen.dddlens.application.workspace.port.in.RunWorkspaceUseCase !!!
 [<AS> ⟦in:app⟧ RunWorkspaceUseCase <<ApplicationService>> |
@@ -59,6 +62,7 @@ progress: WorkspaceProgress
 ]
 // !!! de.kimmlingen.dddlens.domain.api.ApiMatchingService !!!
 [<DS> ⟦d:dom⟧ ApiMatchingService <<DomainService>> |
++ boolean fits(ApiOperation, String, String)
 + ApiMatch match(FrontendApplication, List, Map, Map)
 ]
 // !!! de.kimmlingen.dddlens.domain.frontend.FrontendReach !!!

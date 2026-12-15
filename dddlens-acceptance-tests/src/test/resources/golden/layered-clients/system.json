@@ -1,0 +1,234 @@
+{
+  "formatVersion": 1,
+  "participants": [
+    {
+      "name": "library-branch",
+      "type": "application",
+      "status": "analysed",
+      "boundedContexts": [
+        {
+          "name": "library-branch",
+          "kind": "REGULAR",
+          "implicit": true
+        }
+      ],
+      "offered": [
+        {
+          "interface": "com.example.branch.web.ShelfController",
+          "adapter": "com.example.branch.web.ShelfController",
+          "kind": "rest",
+          "operations": [
+            {
+              "name": "available",
+              "http": {
+                "method": "GET",
+                "path": "/shelves/{isbn}"
+              }
+            },
+            {
+              "name": "reviews",
+              "http": {
+                "method": "GET",
+                "path": "/shelves/{isbn}/reviews"
+              }
+            },
+            {
+              "name": "order",
+              "http": {
+                "method": "POST",
+                "path": "/shelves/{isbn}/orders"
+              }
+            }
+          ]
+        }
+      ],
+      "clients": [
+        {
+          "client": "com.example.branch.client.ReviewsClient",
+          "adapter": "com.example.branch.client.ReviewsClient",
+          "operations": [
+            {
+              "name": "reviews",
+              "http": {
+                "method": "GET",
+                "path": "/reviews/{isbn}"
+              }
+            }
+          ],
+          "models": []
+        },
+        {
+          "client": "com.example.branch.client.StockClient",
+          "adapter": "com.example.branch.client.StockClient",
+          "operations": [
+            {
+              "name": "available",
+              "http": {
+                "method": "GET",
+                "path": "/stock/{isbn}"
+              }
+            }
+          ],
+          "models": []
+        },
+        {
+          "client": "com.example.branch.service.ShelfService",
+          "adapter": "com.example.branch.service.ShelfService",
+          "name": "ShelfService",
+          "operations": [
+            {
+              "name": "order",
+              "http": {
+                "method": "POST",
+                "path": "/stock/{isbn}/reservations"
+              }
+            }
+          ],
+          "models": []
+        }
+      ],
+      "database": {
+        "name": "library-branch database",
+        "access": [
+          "jpa"
+        ],
+        "evidence": [
+          "com.example.branch.model.Shelf"
+        ]
+      }
+    },
+    {
+      "name": "library-branch database",
+      "type": "external",
+      "kind": "database",
+      "description": "found in the code: JPA"
+    },
+    {
+      "name": "library-stock",
+      "type": "application",
+      "status": "analysed",
+      "boundedContexts": [
+        {
+          "name": "library-stock",
+          "kind": "REGULAR",
+          "implicit": true
+        }
+      ],
+      "offered": [
+        {
+          "interface": "com.example.stock.web.StockController",
+          "adapter": "com.example.stock.web.StockController",
+          "kind": "rest",
+          "operations": [
+            {
+              "name": "available",
+              "http": {
+                "method": "GET",
+                "path": "/stock/{isbn}"
+              }
+            },
+            {
+              "name": "reserve",
+              "http": {
+                "method": "POST",
+                "path": "/stock/{isbn}/reservations"
+              }
+            }
+          ]
+        }
+      ],
+      "clients": [],
+      "database": {
+        "name": "library-stock database",
+        "access": [
+          "jpa"
+        ],
+        "evidence": [
+          "com.example.stock.model.StockItem"
+        ]
+      }
+    },
+    {
+      "name": "library-stock database",
+      "type": "external",
+      "kind": "database",
+      "description": "found in the code: JPA"
+    }
+  ],
+  "interfaceRelations": [
+    {
+      "from": {
+        "participant": "library-branch",
+        "client": "com.example.branch.client.StockClient"
+      },
+      "to": {
+        "participant": "library-stock",
+        "interface": "com.example.stock.web.StockController"
+      },
+      "source": {
+        "type": "derived",
+        "matches": [
+          {
+            "method": "GET",
+            "path": "/stock/{isbn}",
+            "clientOperation": "available",
+            "offeredOperation": "available"
+          }
+        ]
+      }
+    },
+    {
+      "from": {
+        "participant": "library-branch",
+        "client": "com.example.branch.service.ShelfService"
+      },
+      "to": {
+        "participant": "library-stock",
+        "interface": "com.example.stock.web.StockController"
+      },
+      "source": {
+        "type": "derived",
+        "matches": [
+          {
+            "method": "POST",
+            "path": "/stock/{isbn}/reservations",
+            "clientOperation": "order",
+            "offeredOperation": "reserve"
+          }
+        ]
+      }
+    }
+  ],
+  "contextRelations": [
+    {
+      "downstream": "library-branch",
+      "upstream": "library-stock",
+      "kindOrigin": "none",
+      "evidence": [],
+      "overridden": []
+    }
+  ],
+  "findings": [
+    {
+      "severity": "warning",
+      "category": "unmatched-client",
+      "participant": "library-branch",
+      "subject": "ReviewsClient",
+      "message": "ReviewsClient (partner system reviews in the configuration) matches no interface in the workspace; declare its target in the workspace file"
+    },
+    {
+      "severity": "info",
+      "category": "interface-without-consumer",
+      "participant": "library-branch",
+      "subject": "com.example.branch.web.ShelfController",
+      "message": "library-branch offers com.example.branch.web.ShelfController, but no relation of the system reaches it"
+    },
+    {
+      "severity": "info",
+      "category": "relation-without-kind",
+      "participant": "library-branch",
+      "subject": "library-branch -> library-stock",
+      "message": "neither declared nor suggested"
+    }
+  ]
+}

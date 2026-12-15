@@ -1,6 +1,7 @@
 # Releases a tagged version: full build with all tests, then the published modules signed to Maven Central through
-# the Central Portal, then a GitHub release with the command line (zip) and the web UI (executable jar); its text is
-# the section of the version in CHANGELOG.md.
+# the Central Portal after counting and measuring its bundle, then a GitHub release with the start artifact
+# dddlens-<version>.jar and the offline archive dddlens-<version>-full.zip; its text is the section of the version in
+# CHANGELOG.md.
 # The tag is set by the transfer from the development repository; the version in the POMs is already the release
 # version then.
 # Secrets: MAVEN_GPG_PRIVATE_KEY (armored), MAVEN_GPG_PASSPHRASE, CENTRAL_TOKEN_USERNAME, CENTRAL_TOKEN_PASSWORD.
@@ -50,8 +51,32 @@ jobs:
       - name: Install Graphviz
         run: sudo apt-get update && sudo apt-get install -y graphviz
 
+      # with the profile ui: the web UI carries the browser application, and the offline archive of dddlens-image
+      # takes it from this build
       - name: Build and test
-        run: mvn -B -ntp install
+        run: mvn -B -ntp -Pui install
+
+      # the offline archive must carry the web UI with its browser application
+      - name: Offline archive
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          archive="dddlens-image/target/dddlens-$version-full.zip"
+          unzip -p "$archive" "dddlens-$version/repository/de/kimmlingen/dddlens/dddlens-ui/$version/dddlens-ui-$version.jar" \
+            > "$RUNNER_TEMP/dddlens-ui.jar"
+          unzip -l "$RUNNER_TEMP/dddlens-ui.jar" | grep -q 'web/index.html' \
+            || { echo "the web UI in $archive has no browser application"; exit 1; }
+          ls -l "$archive" "dddlens-launcher/target/dddlens-$version.jar"
+
+      # The bundle for Maven Central is counted and measured before anything is uploaded: above the limits of the
+      # account (files and megabytes per month) the release stops here. The plugin builds no bundle without uploading
+      # it, so the release modules are installed into a repository of their own and counted there, each file with the
+      # signature and the checksums the bundle adds.
+      - name: Bundle for Maven Central
+        run: |
+          modules="$(grep -vE '^\s*(#|$)' scripts/release-modules.txt | paste -sd, -)"
+          mvn -B -ntp -Prelease,ui -DskipTests -Dinvoker.skip=true -Dgpg.skip -pl "$modules" -am install \
+            -Dmaven.repo.local="$RUNNER_TEMP/staged" -Dmaven.repo.local.tail="$HOME/.m2/repository"
+          bash scripts/check-bundle.sh "$RUNNER_TEMP/staged"
 
       - name: Sign and publish to Maven Central
         env:
@@ -63,6 +88,7 @@ jobs:
           modules="$(grep -vE '^\s*(#|$)' scripts/release-modules.txt | paste -sd, -)"
           mvn -B -ntp -Prelease,ui -DskipTests -pl "$modules" -am deploy
 
+      # the start artifact and the offline archive; everything else comes from Maven Central at the first start
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -70,5 +96,5 @@ jobs:
           version="${GITHUB_REF_NAME#v}"
           gh release create "$GITHUB_REF_NAME" --title "dddlens $version" \
             --notes-file "$RUNNER_TEMP/release-notes.md" \
-            "dddlens-cli/target/dddlens-cli-$version-bin.zip" \
-            "dddlens-ui/target/dddlens-ui-$version.jar"
+            "dddlens-launcher/target/dddlens-$version.jar" \
+            "dddlens-image/target/dddlens-$version-full.zip"

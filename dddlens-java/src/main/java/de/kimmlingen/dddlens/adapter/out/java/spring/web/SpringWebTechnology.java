@@ -238,6 +238,7 @@ public class SpringWebTechnology implements JavaTechnology {
             .library("org.springframework:spring-webflux", LibraryGroup.WEB)
             .library("org.springframework.boot:spring-boot-starter-web", LibraryGroup.WEB)
             .library("org.springframework.boot:spring-boot-starter-webflux", LibraryGroup.WEB)
-            .inbound(REST_CONTROLLER, CONTROLLER, REQUEST_MAPPING);
+            .http(REST_CONTROLLER, CONTROLLER).inbound(REQUEST_MAPPING)
+            .httpPackages("org.springframework.http.", "org.springframework.web.");
     }
 }

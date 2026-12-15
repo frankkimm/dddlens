@@ -1,0 +1,49 @@
+#direction: right
+#spacing: 120
+#padding: 16
+#.context: fill=#D5E8D4 bold
+#.notanalysed: fill=#F8CECC bold dashed
+#.frontend: fill=#DAE8FC bold
+#.partner: fill=#EAEAEA bold
+#.core: fill=#A9D18E bold
+#.planned: fill=#F5F5F5 stroke=#9E9E9E dashed
+#.contexts0: fill=#D5E8D4 bold stroke=#0A47B5
+#.contexts1: fill=#D5E8D4 bold stroke=#853D00
+#.cores0: fill=#A9D18E bold stroke=#0A47B5
+#.cores1: fill=#A9D18E bold stroke=#853D00
+#.partners0: fill=#EAEAEA bold stroke=#0A47B5
+#.planneds1: fill=#F5F5F5 dashed stroke=#853D00
+#.LGs0: fill=#FFFFFF stroke=#0A47B5 bold
+#.LGs1: fill=#FFFFFF stroke=#853D00 bold
+#.LGnone: fill=#FFFFFF
+#.LG:fill=#FFFFFF italic
+[<LG> Legend |
+[<context> Bounded context (application)]
+[<partner> partner system]
+[<planned> planned system, not connected yet]
+|
+[<LGs0> Billing]
+[<LGs1> shop]
+[<LGnone> without system]
+|
+Each box is a bounded context of its own; the color of its outline shows the system it belongs to
+U — upstream (is used)
+D — downstream (uses)
+CF — Conformist
+ACL — Anticorruption Layer
+? — suggested by dddlens, not declared
+«core» — core domain (stronger colour)
+]
+[<partners0> bank]
+[<planneds1> fraud-check | (planned)]
+[<context> invoicing]
+[<contexts0> ledger]
+[<partner> mail]
+[<cores1> order-adapters | «core»]
+[<cores0> payment | «core»]
+[<contexts1> shop-web]
+[invoicing] D -> U [ledger]
+[order-adapters] D --> U ACL? [payment]
+[payment] D --> U CF? [bank]
+[shop-web] D -> U [order-adapters]
+[shop-web] D -> U [payment]

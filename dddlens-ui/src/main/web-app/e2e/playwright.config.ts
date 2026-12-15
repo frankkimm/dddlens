@@ -35,6 +35,7 @@ export default defineConfig({
     { command: 'node serve.mjs deployment 8691', url: 'http://127.0.0.1:8691/api/query/status', timeout: 300_000, reuseExistingServer: false, stdout: 'ignore' },
     { command: 'node serve.mjs deployment-missing 8690', url: 'http://127.0.0.1:8690/api/query/status', timeout: 300_000, reuseExistingServer: false, stdout: 'ignore' },
     { command: 'node serve.mjs deployment-many 8700', url: 'http://127.0.0.1:8700/api/query/status', timeout: 300_000, reuseExistingServer: false, stdout: 'ignore' },
+    { command: 'node serve.mjs system 8689', url: 'http://127.0.0.1:8689/api/query/status', timeout: 240_000, reuseExistingServer: false, stdout: 'ignore' },
     { command: 'node serve.mjs empty 8699', url: 'http://127.0.0.1:8699/api/query/status', timeout: 60_000, reuseExistingServer: false, stdout: 'ignore' },
   ],
 });

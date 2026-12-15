@@ -9,9 +9,10 @@ public final class ProfileTestHints {
 
     /** Inbound annotations, services, persistence packages and framework packages of Spring, Jakarta and others. */
     public static final TechnologyHints JAVA = TechnologyHints.builder()
-        .inbound("jakarta.ws.rs.Path", "javax.ws.rs.Path", "org.springframework.web.bind.annotation.RestController",
-            "org.springframework.stereotype.Controller", "org.springframework.web.bind.annotation.RequestMapping",
-            "picocli.CommandLine$Command", "org.apache.maven.plugins.annotations.Mojo")
+        .http("jakarta.ws.rs.Path", "javax.ws.rs.Path", "org.springframework.web.bind.annotation.RestController",
+            "org.springframework.stereotype.Controller")
+        .inbound("org.springframework.web.bind.annotation.RequestMapping", "picocli.CommandLine$Command",
+            "org.apache.maven.plugins.annotations.Mojo")
         .services("org.springframework.stereotype.Service", "jakarta.enterprise.context.ApplicationScoped",
             "javax.enterprise.context.ApplicationScoped", "jakarta.ejb.Stateless", "javax.ejb.Stateless")
         .persistence("jakarta.persistence.", "javax.persistence.").markers("org.jmolecules.")

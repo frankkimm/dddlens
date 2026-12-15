@@ -87,12 +87,18 @@ public final class OpenApiExtension implements ApiDescriptionExtension {
                 if (!VERBS.contains(verb) || !method.getValue().isObject()) {
                     continue;
                 }
+                final List<String> tags = new ArrayList<>();
+                method.getValue().path("tags").forEach(tag -> {
+                    if (tag.isTextual() && !tag.asText().isBlank()) {
+                        tags.add(tag.asText());
+                    }
+                });
                 operations.add(new ApiOperation(specification, method.getValue().path("operationId").asText(null),
-                    verb, ApiPaths.normalise(base + "/" + path.getKey())));
+                    verb, ApiPaths.normalise(base + "/" + path.getKey()), tags));
             }
         }
         return Optional.of(new ApiSpecification(specification, source, operations, null, null,
-            resolver.findings()));
+            resolver.findings(), base, root.path("info").path("version").asText("")));
     }
 
     /** The path of the first server, e.g. {@code /api} of {@code https://example.com/api}; empty without one. */

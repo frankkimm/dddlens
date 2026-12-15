@@ -136,6 +136,24 @@ class CodeStatesAcceptanceTest {
 
     @Test
     @Order(2)
+    @DisplayName("links a fixed state analysed in its copy to the repository of the project directory")
+    void shouldLinkTheFixedStateToTheRepositoryOfTheProject() throws Exception {
+        final Path workspace = workspace("fixed-origin", mainCommit);
+        git(PROJECT, "remote", "add", "origin", "https://github.com/example/shop.git");
+        try {
+            final ApplicationResult fixed = run(workspace, false);
+
+            assertThat(fixed.failure()).isNull();
+            assertThat(Files.readString(fixed.outputDirectory().resolve("model.json"), StandardCharsets.UTF_8))
+                .contains("\"commit\": \"" + mainCommit + "\"", "\"repository\": \"https://github.com/example/shop\"")
+                .doesNotContain("file:");
+        } finally {
+            git(PROJECT, "remote", "remove", "origin");
+        }
+    }
+
+    @Test
+    @Order(2)
     @DisplayName("takes the project directory itself when it is at the fixed commit, without copy")
     void shouldTakeTheDirectoryAtTheFixedCommit() throws Exception {
         final Path workspace = workspace("at-head", featureCommit);

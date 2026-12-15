@@ -6,13 +6,19 @@
     <parent>
         <groupId>de.kimmlingen.dddlens</groupId>
         <artifactId>dddlens-parent</artifactId>
-        <version>0.3.0</version>
+        <version>0.4.0</version>
     </parent>
 
     <artifactId>dddlens-java</artifactId>
     <name>dddlens-java</name>
     <description>The language Java: reads class files and sources (type inventory, relations, adapters, sequences),
         weaves marker interfaces into copies, and holds the Java technologies, each in a package of its own.</description>
+
+    <!-- in the release the full Javadoc: others program against this module -->
+    <properties>
+        <dddlens.javadoc.skip>false</dddlens.javadoc.skip>
+        <dddlens.javadoc.placeholder.phase>none</dddlens.javadoc.placeholder.phase>
+    </properties>
 
     <dependencies>
         <dependency>
@@ -105,6 +111,11 @@
         <dependency>
             <groupId>org.eclipse.microprofile.config</groupId>
             <artifactId>microprofile-config-api</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.eclipse.microprofile.rest.client</groupId>
+            <artifactId>microprofile-rest-client-api</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>

@@ -6,7 +6,7 @@ system:
   output: target/system
 applications:
   - name: stock
-    version: 0.3.0
+    version: 0.4.0
     analysis: de.kimmlingen.dddlens:example-events-artemis-mismatch
     config: dddlens.yaml
     output: target/stock
